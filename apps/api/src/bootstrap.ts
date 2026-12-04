@@ -1,0 +1,25 @@
+import { INestApplication } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
+import { AllExceptionsFilter } from './common/http-exception.filter';
+import { env } from './config/env';
+
+/** Shared app setup, used by main.ts and by e2e tests. */
+export function configureApp(app: INestApplication) {
+  app.useLogger(app.get(Logger));
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(cookieParser());
+  app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: true });
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.enableShutdownHooks();
+
+  const config = new DocumentBuilder()
+    .setTitle('Education Listing API')
+    .setVersion('1.0')
+    .addCookieAuth('access_token')
+    .build();
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
+  return app;
+}

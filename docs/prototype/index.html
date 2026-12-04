@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Education Listing — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16324f;--navy-deep:#0f2740;--orange:#f39c32;--orange-text:#b25a00;--bg:#f4f6f9;--card:#fff;--border:#e3e8ee;--text:#1c2733;--muted:#5b6774}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+h1,h2,h3,.logo{font-family:"Space Grotesk",sans-serif;margin:0}
+a{color:var(--navy)}button,.btn{font:inherit;min-height:44px;border-radius:9px;border:1px solid transparent;padding:0 18px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn-o{background:var(--orange);color:var(--navy)}.btn-n{background:var(--navy);color:#fff}.btn-g{background:#fff;border-color:var(--border);color:var(--text)}.btn-w{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff}header.top .wrap{display:flex;align-items:center;height:64px;gap:24px}
+.logo{font-weight:700;font-size:20px;letter-spacing:.5px}.logo b{color:var(--orange)}
+nav.main{display:flex;gap:20px;flex:1}nav.main a{color:#dbe4ee;text-decoration:none;font-weight:500}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;border:1px solid var(--border);background:#fff;color:var(--text)}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.b-green{background:#dff3e6;color:#1d6b37}.b-amber{background:#fdf0df;color:#8a4b00}.b-purple{background:#e7e2fb;color:#4b2fa3}.b-blue{background:#e3ebf8;color:#22488f}.b-red{background:#fbe3e1;color:#a3261b}
+.muted{color:var(--muted)}.price{color:var(--orange-text);font-weight:700}
+.screen{display:none}.screen.on{display:block}
+.proto-nav{position:fixed;right:12px;bottom:12px;z-index:50;background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.proto-nav button{min-height:36px;padding:0 10px;font-size:13px}
+/* home */
+.hero{background:var(--navy);color:#fff;padding:48px 0 56px}.hero h1{font-size:36px;max-width:640px}
+.tabs{display:flex;gap:4px;margin:24px 0 12px;flex-wrap:wrap}.tabs button{background:rgba(255,255,255,.08);color:#fff}.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.sbox{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;background:#fff;padding:8px;border-radius:14px}
+.sbox input{min-height:48px;border:1px solid var(--border);border-radius:9px;padding:0 14px;font:inherit}
+.hero .chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.hero .chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ph{height:140px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#c9d6e3,#e8eef5)}
+.pad{padding:16px}section{padding:40px 0}
+/* search */
+.layout{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+.filters h3{font-size:15px;margin:16px 0 8px}.filters label{display:flex;gap:8px;align-items:center;min-height:32px}
+.res{display:grid;grid-template-columns:200px 1fr;overflow:hidden;margin-bottom:12px}.res .ph{height:100%;min-height:150px;border-radius:0}
+.cmpbar{position:sticky;bottom:0;background:var(--navy);color:#fff;padding:12px 0;margin-top:24px}
+/* profile */
+.gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:140px 140px;gap:8px}.gal div{background:linear-gradient(135deg,#c9d6e3,#e8eef5);border-radius:14px}.gal div:first-child{grid-row:span 2}
+.secnav{display:flex;gap:20px;border-bottom:1px solid var(--border);margin:16px 0;overflow-x:auto}.secnav a{padding:12px 0;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap}.secnav a.on{color:var(--navy);border-bottom:3px solid var(--orange)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}.sticky{position:sticky;top:16px}
+.form label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.form input,.form select,.form textarea{width:100%;min-height:44px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font:inherit}
+.tbox{overflow-x:auto;border:1px solid var(--border);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:520px;background:#fff}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)}th{font-size:13px;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}.seg button{border-radius:0;background:#fff}.seg button.on{background:var(--navy);color:#fff}
+/* dashboard */
+.dash{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{background:var(--navy);color:#fff;padding:20px 12px}.side a{display:block;color:#dbe4ee;text-decoration:none;padding:10px 12px;border-radius:9px;margin:2px 0;font-weight:500}.side a.on{background:var(--navy-deep);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.kpi .n{font-family:"Space Grotesk";font-size:28px;font-weight:700}
+.meter{height:10px;background:var(--border);border-radius:999px;overflow:hidden}.meter i{display:block;height:100%;width:72%;background:var(--orange)}
+@media (max-width:900px){.grid4{grid-template-columns:1fr 1fr}.grid3,.layout,.two{grid-template-columns:1fr}.filters{display:none}.kpis{grid-template-columns:1fr 1fr}.dash{grid-template-columns:1fr}.side{display:none}nav.main{display:none}}
+@media (max-width:560px){.grid4{grid-template-columns:1fr}.sbox{grid-template-columns:1fr}.res{grid-template-columns:1fr}.res .ph{min-height:140px}.hero h1{font-size:26px}.gal{grid-template-columns:1fr;grid-template-rows:200px}.gal div:not(:first-child){display:none}header.top .btn-w{display:none}}
+</style>
+</head>
+<body>
+
+<div class="proto-nav" role="navigation" aria-label="Prototype screens">
+  <button class="btn-g" data-go="home">Home</button><button class="btn-g" data-go="search">Search</button>
+  <button class="btn-g" data-go="profile">School profile</button><button class="btn-g" data-go="dash">School dashboard</button>
+</div>
+
+<header class="top" id="hdr"><div class="wrap">
+  <span class="logo">EDUCATION<b>LISTING</b></span>
+  <nav class="main"><a href="#" data-go="search">Schools</a><a href="#" data-go="search">Universities &amp; Colleges</a><a href="#" data-go="search">E-Learning</a><a href="#" data-go="dash">For schools</a></nav>
+  <a class="btn btn-w" href="#">Log in</a><a class="btn btn-o" href="#">List your school</a>
+</div></header>
+
+<!-- HOME -->
+<main id="home" class="screen on">
+  <div class="hero"><div class="wrap">
+    <h1>Find the right school, course or study material in Uganda</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="0">Schools</button>
+      <button role="tab" aria-selected="false" data-tab="1">Universities &amp; Colleges</button>
+      <button role="tab" aria-selected="false" data-tab="2">E-Learning</button>
+    </div>
+    <form class="sbox" onsubmit="go('search');return false">
+      <input id="q1" aria-label="What" placeholder="School name or level, e.g. Primary boarding">
+      <input id="q2" aria-label="Where" placeholder="District, town or Near me">
+      <button class="btn-o" type="submit">Search</button>
+    </form>
+    <div class="chips" id="qchips"></div>
+  </div></div>
+  <section><div class="wrap">
+    <h2 style="margin-bottom:16px">Popular schools near Kampala</h2>
+    <div class="grid4" id="popular"></div>
+  </div></section>
+  <section style="background:#fff"><div class="wrap">
+    <h2 style="margin-bottom:16px">How it works</h2>
+    <div class="grid3">
+      <div class="card pad"><h3>1. Search</h3><p class="muted">Filter by area, fees, boarding, course, intake or subject.</p></div>
+      <div class="card pad"><h3>2. Compare</h3><p class="muted">Put up to 3 options side by side. Every listing is checked by our team.</p></div>
+      <div class="card pad"><h3>3. Enquire or download</h3><p class="muted">Message schools directly, or get materials with Mobile Money.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<!-- SEARCH -->
+<main id="search" class="screen"><div class="wrap" style="padding-top:20px">
+  <div class="tabs" style="margin-top:0"><button class="btn-n">Schools (128)</button><button class="btn-g">Universities &amp; Colleges (42)</button><button class="btn-g">E-Learning (310)</button></div>
+  <p><span class="chip">Primary ✕</span> <span class="chip">Wakiso ✕</span> <span class="chip">Up to UGX 1,000,000 ✕</span> <a href="#">Clear all</a></p>
+  <div class="layout">
+    <aside class="card pad filters" aria-label="Filters">
+      <h3 style="margin-top:0">Level</h3>
+      <label><input type="checkbox"> Kindergarten</label><label><input type="checkbox" checked> Primary</label><label><input type="checkbox"> O-Level</label><label><input type="checkbox"> A-Level</label>
+      <h3>Fees per term (UGX)</h3><input type="range" min="0" max="5000000" value="1000000" style="width:100%" aria-label="Maximum fees">
+      <h3>Boarding</h3><label><input type="radio" name="b"> Day</label><label><input type="radio" name="b" checked> Boarding</label><label><input type="radio" name="b"> Both</label>
+      <h3>Gender</h3><label><input type="radio" name="g" checked> Mixed</label><label><input type="radio" name="g"> Girls</label><label><input type="radio" name="g"> Boys</label>
+      <h3>Curriculum</h3><label><input type="checkbox" checked> UNEB</label><label><input type="checkbox"> Cambridge</label>
+    </aside>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+        <strong>128 schools</strong>
+        <div style="display:flex;gap:8px"><select class="btn btn-g" aria-label="Sort"><option>Best match</option><option>Lowest price</option><option>Top rated</option><option>Nearest</option></select>
+        <div class="seg"><button class="on">List</button><button>Map</button></div></div>
+      </div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+<div class="cmpbar"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center"><span>2 of 3 schools selected to compare</span><button class="btn-o">Compare now</button></div></div>
+</main>
+
+<!-- PROFILE -->
+<main id="profile" class="screen"><div class="wrap" style="padding-top:20px;padding-bottom:40px">
+  <div class="gal"><div></div><div></div><div></div><div></div><div></div></div>
+  <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-size:28px">Lakeview Primary School</h1><span class="badge b-green">✔ Verified</span></div>
+  <p class="muted">★ 4.6 (32 reviews) · Nsangi, Wakiso · Primary · Boarding &amp; Day · Mixed · UNEB</p>
+  <nav class="secnav"><a class="on" href="#">About</a><a href="#">Fees</a><a href="#">Facilities</a><a href="#">Admissions</a><a href="#">Reviews</a><a href="#">Location</a></nav>
+  <div class="two">
+    <div>
+      <div class="card pad" style="margin-bottom:16px"><h2 style="font-size:20px">About</h2><p class="muted">A mixed day and boarding primary school founded in 2004, with small classes, a strong PLE record and a large sports field.</p></div>
+      <div class="card pad" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="font-size:20px">Fees 2027 (per term)</h2><div class="seg"><button class="on">Boarding</button><button>Day</button></div></div>
+        <div class="tbox" style="margin-top:12px"><table><thead><tr><th>Class</th><th>Tuition</th><th>Requirements</th></tr></thead><tbody>
+          <tr><td>Primary 1 – Primary 3</td><td class="price">UGX 850,000</td><td>UGX 120,000</td></tr>
+          <tr><td>Primary 4 – Primary 6</td><td class="price">UGX 920,000</td><td>UGX 120,000</td></tr>
+          <tr><td>Primary 7</td><td class="price">UGX 980,000</td><td>UGX 150,000</td></tr></tbody></table></div>
+      </div>
+      <div class="card pad"><h2 style="font-size:20px">Admissions</h2><p><span class="badge b-amber">8 places left in P1</span> <span class="badge b-blue">Interviews 15 Jan 2027</span></p><p class="muted">Birth certificate, last report card, 2 passport photos.</p></div>
+    </div>
+    <aside class="card pad sticky form" aria-label="Enquiry">
+      <h2 style="font-size:18px">Ask this school</h2>
+      <label for="en">Your name</label><input id="en">
+      <label for="ep">Phone</label><input id="ep" placeholder="07XX XXX XXX">
+      <label for="ec">Class</label><select id="ec"><option>Primary 1</option><option>Primary 4</option></select>
+      <label for="em">Message</label><textarea id="em" rows="3"></textarea>
+      <button class="btn-o" style="width:100%;margin-top:12px">Send enquiry</button>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-g" style="flex:1">♡ Shortlist</button><button class="btn-g" style="flex:1">Call</button></div>
+      <p class="muted" style="font-size:13px">Usually replies within 4 hours</p>
+    </aside>
+  </div>
+</div></main>
+
+<!-- DASHBOARD -->
+<main id="dash" class="screen"><div class="dash">
+  <nav class="side" aria-label="Dashboard"><div class="logo" style="padding:0 12px 16px">EDUCATION<b>LISTING</b></div>
+    <a class="on" href="#">Overview</a><a href="#">Enquiries (3)</a><a href="#">Profile</a><a href="#">Fees &amp; classes</a><a href="#">Admissions</a><a href="#">Staff</a><a href="#">Plans &amp; payments</a><a href="#">Analytics</a></nav>
+  <div class="pad" style="padding:24px">
+    <h1 style="font-size:24px;margin-bottom:16px">Lakeview Primary School</h1>
+    <div class="kpis">
+      <div class="card pad kpi"><div class="muted">New enquiries</div><div class="n">3</div></div>
+      <div class="card pad kpi"><div class="muted">Profile views (30d)</div><div class="n">1,284</div></div>
+      <div class="card pad kpi"><div class="muted">Shortlisted by parents</div><div class="n">57</div></div>
+      <div class="card pad kpi"><div class="muted">Rating</div><div class="n">4.6</div></div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="card pad"><h2 style="font-size:18px;margin-bottom:12px">Enquiry inbox</h2>
+        <div class="tbox"><table><thead><tr><th>Parent</th><th>Class</th><th>Received</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Grace N.</td><td>P1</td><td>Today 09:12</td><td><span class="badge b-amber">New</span></td></tr>
+          <tr><td>Ronald K.</td><td>P4</td><td>Yesterday</td><td><span class="badge b-purple">Replied</span></td></tr>
+          <tr><td>Aisha M.</td><td>P1</td><td>2 Dec</td><td><span class="badge b-blue">Visit booked</span></td></tr>
+          <tr><td>Peter O.</td><td>P6</td><td>28 Nov</td><td><span class="badge b-green">Admitted</span></td></tr></tbody></table></div></div>
+      <div class="card pad"><h2 style="font-size:18px">Profile strength</h2><p><strong>72%</strong></p><div class="meter"><i></i></div>
+        <ul class="muted" style="padding-left:18px"><li>Add 4 more photos</li><li>Add 2027 Day fees</li><li>Add reporting date</li></ul>
+        <button class="btn-o" style="width:100%">Upgrade to Featured</button></div>
+    </div>
+  </div>
+</div></main>
+
+<script>
+const tabs=[
+ {w:"School name or level, e.g. Primary boarding",h:"District, town or Near me",c:["Nursery","Primary","O-Level","A-Level","Boarding","International"]},
+ {w:"Course, programme or institution, e.g. Nursing",h:"District or Anywhere",c:["Degrees","Diplomas","Certificates","Evening","Online","January intake"]},
+ {w:"Subject, topic or title, e.g. S4 Chemistry",h:"Level",c:["Past papers","Free","PLE","UCE","UACE","Video lessons"]}];
+function setTab(i){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab==i));
+ q1.placeholder=tabs[i].w;q2.placeholder=tabs[i].h;qchips.innerHTML=tabs[i].c.map(c=>`<button class="chip" type="button">${c}</button>`).join("")}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));setTab(0);
+function go(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));hdr.style.display=id==="dash"?"none":"";scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
+const schools=[["Lakeview Primary School","Wakiso","850,000","4.6","32",1],["Kisubi Hill Junior","Wakiso","720,000","4.4","18",0],["Greenfields Nursery & Primary","Kampala","1,100,000","4.8","51",1],["Mukono Parents' Primary","Mukono","540,000","4.1","9",0]];
+popular.innerHTML=schools.map(s=>`<a class="card" href="#" data-go="profile" style="text-decoration:none;color:inherit"><div class="ph"></div><div class="pad"><strong>${s[0]}</strong> <span class="badge b-green">✔</span><div class="muted">${s[1]} · Primary</div><div>From <span class="price">UGX ${s[2]}</span>/term</div><div class="muted">★ ${s[3]} (${s[4]})</div></div></a>`).join("");
+results.innerHTML=schools.map(s=>`<article class="card res"><div class="ph"></div><div class="pad">${s[5]?'<span class="badge b-amber">Featured</span> ':''}<h3 style="display:inline">${s[0]}</h3> <span class="badge b-green">✔ Verified</span>
+<div class="muted">${s[1]} · Primary · Boarding · Mixed · UNEB</div><div>Fees from <span class="price">UGX ${s[2]}</span> / term · ★ ${s[3]} (${s[4]})</div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn-g">♡ Shortlist</button><button class="btn-g">+ Compare</button><button class="btn-n" data-go="profile">View school</button></div></div></article>`).join("");
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
+</script>
+</body>
+</html>

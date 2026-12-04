@@ -1,0 +1,232 @@
+import { z } from 'zod';
+import {
+  AWARD_LEVELS,
+  BOARDING_TYPES,
+  CATEGORIES,
+  CURRICULA,
+  GENDERS,
+  INSTITUTION_TYPES,
+  INTAKES,
+  MATERIAL_LEVELS,
+  MATERIAL_TYPES,
+  PROVIDER_TYPES,
+  RELIGIONS,
+  SCHOOL_LEVELS,
+  STUDY_MODES,
+} from './constants';
+
+export const SORTS = [
+  'relevance',
+  'price_asc',
+  'price_desc',
+  'rating',
+  'distance',
+  'newest',
+  'popular',
+] as const;
+export type Sort = (typeof SORTS)[number];
+export const SORT_LABELS: Record<Sort, string> = {
+  relevance: 'Best match',
+  price_asc: 'Lowest price',
+  price_desc: 'Highest price',
+  rating: 'Top rated',
+  distance: 'Nearest',
+  newest: 'Newest',
+  popular: 'Most popular',
+};
+
+/** Turn `a,b` or ['a','b'] or ['a,b','c'] into a cleaned list; drop values not in the allowed list. */
+const list = <T extends readonly string[]>(allowed?: T) =>
+  z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      const items = (Array.isArray(v) ? v : [v])
+        .flatMap((s) => s.split(','))
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const ok = allowed ? items.filter((s) => (allowed as readonly string[]).includes(s)) : items;
+      return ok.length ? Array.from(new Set(ok)) : undefined;
+    });
+
+/** A number that silently becomes undefined when invalid ("never a 500"). */
+const num = (min = -Infinity, max = Infinity) =>
+  z
+    .union([z.string(), z.number()])
+    .optional()
+    .transform((v) => {
+      if (v === undefined || v === '') return undefined;
+      const n = Number(v);
+      return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
+    });
+
+const one = <T extends readonly [string, ...string[]]>(allowed: T) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => ((allowed as readonly string[]).includes(v ?? '') ? (v as T[number]) : undefined));
+
+const bool = z
+  .union([z.string(), z.boolean()])
+  .optional()
+  .transform((v) => (v === true || v === 'true' || v === '1' ? true : undefined));
+
+export const searchParamsSchema = z.object({
+  category: one(CATEGORIES).transform((v) => v ?? 'schools'),
+  q: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().slice(0, 100) || undefined),
+  where: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().toLowerCase().slice(0, 60) || undefined),
+  sort: one(SORTS).transform((v) => v ?? 'relevance'),
+  page: num(1, 500).transform((v) => Math.floor(v ?? 1)),
+  view: one(['programmes', 'institutions'] as const),
+  lat: num(-90, 90),
+  lng: num(-180, 180),
+  radiusKm: num(1, 200),
+  district: list(),
+  ratingMin: num(0, 5),
+  // schools
+  level: list([...SCHOOL_LEVELS, ...MATERIAL_LEVELS] as const),
+  feesMin: num(0),
+  feesMax: num(0),
+  boarding: one(BOARDING_TYPES),
+  gender: one(GENDERS),
+  curriculum: list(CURRICULA),
+  religion: list(RELIGIONS),
+  facilities: list(),
+  // institutions
+  type: list([...INSTITUTION_TYPES, ...MATERIAL_TYPES] as const),
+  award: list(AWARD_LEVELS),
+  faculty: list(),
+  mode: list(STUDY_MODES),
+  intake: list(INTAKES),
+  tuitionMin: num(0),
+  tuitionMax: num(0),
+  durationMax: num(1, 120),
+  accredited: bool,
+  hostels: bool,
+  // materials
+  class: list(),
+  subject: list(),
+  price: one(['FREE', 'PAID'] as const),
+  priceMin: num(0),
+  priceMax: num(0),
+  providerType: list(PROVIDER_TYPES),
+  yearMin: num(1990, 2100),
+  yearMax: num(1990, 2100),
+});
+
+export type SearchParams = z.output<typeof searchParamsSchema>;
+export type SearchParamsInput = z.input<typeof searchParamsSchema>;
+
+/** Keys that are filters (shown as chips, removed by "Clear all"). */
+export const FILTER_KEYS = [
+  'district',
+  'ratingMin',
+  'level',
+  'feesMin',
+  'feesMax',
+  'boarding',
+  'gender',
+  'curriculum',
+  'religion',
+  'facilities',
+  'type',
+  'award',
+  'faculty',
+  'mode',
+  'intake',
+  'tuitionMin',
+  'tuitionMax',
+  'durationMax',
+  'accredited',
+  'hostels',
+  'class',
+  'subject',
+  'price',
+  'priceMin',
+  'priceMax',
+  'providerType',
+  'yearMin',
+  'yearMax',
+  'radiusKm',
+  'where',
+] as const;
+
+export interface SearchResultBase {
+  id: string;
+  slug: string;
+  name: string;
+  featured: boolean;
+  rating: number;
+  reviewCount: number;
+  distanceKm: number | null;
+  imageUrl: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+export interface SchoolResult extends SearchResultBase {
+  kind: 'school';
+  district: string;
+  levels: string[];
+  boardingType: string;
+  gender: string;
+  curricula: string[];
+  feesFrom: number | null;
+  verified: boolean;
+}
+export interface ProgrammeResult extends SearchResultBase {
+  kind: 'programme';
+  institutionName: string;
+  institutionSlug: string;
+  awardLevel: string;
+  durationMonths: number;
+  studyModes: string[];
+  intakes: string[];
+  tuitionPerSemester: number;
+  district: string;
+}
+export interface InstitutionResult extends SearchResultBase {
+  kind: 'institution';
+  type: string;
+  district: string;
+  programmeCount: number;
+  hostels: boolean;
+  accredited: boolean;
+  tuitionFrom: number | null;
+}
+export interface MaterialResult extends SearchResultBase {
+  kind: 'material';
+  type: string;
+  level: string;
+  classLabel: string | null;
+  subject: string;
+  priceUGX: number;
+  providerName: string;
+  pages: number | null;
+  videoDurationSec: number | null;
+}
+export type SearchResult = SchoolResult | ProgrammeResult | InstitutionResult | MaterialResult;
+
+export interface SearchResponse {
+  category: string;
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: Record<string, number>;
+  results: SearchResult[];
+  suggestions?: { didYouMean?: string; relaxFilter?: { key: string; count: number } };
+  searchId?: string;
+}
+
+export interface Suggestion {
+  type: 'school' | 'institution' | 'programme' | 'subject' | 'district' | 'material';
+  label: string;
+  value: string;
+  href?: string;
+}

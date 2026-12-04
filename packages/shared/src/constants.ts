@@ -1,0 +1,167 @@
+export const ROLES = [
+  'LEARNER',
+  'SCHOOL_ADMIN',
+  'SCHOOL_STAFF',
+  'INSTITUTION_ADMIN',
+  'INSTITUTION_STAFF',
+  'PROVIDER',
+  'MODERATOR',
+  'SUPER_ADMIN',
+] as const;
+export type Role = (typeof ROLES)[number];
+export const SELF_REGISTER_ROLES = ['LEARNER', 'PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN'] as const;
+export type SelfRegisterRole = (typeof SELF_REGISTER_ROLES)[number];
+export const ADMIN_ROLES: readonly Role[] = ['MODERATOR', 'SUPER_ADMIN'];
+
+export const CATEGORIES = ['schools', 'institutions', 'materials'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const SCHOOL_LEVELS = ['KINDERGARTEN', 'PRIMARY', 'O_LEVEL', 'A_LEVEL'] as const;
+export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
+export const BOARDING_TYPES = ['DAY', 'BOARDING', 'BOTH'] as const;
+export type BoardingType = (typeof BOARDING_TYPES)[number];
+export const GENDERS = ['MIXED', 'GIRLS', 'BOYS'] as const;
+export const CURRICULA = ['UNEB', 'CAMBRIDGE', 'IB', 'OTHER'] as const;
+export const RELIGIONS = [
+  'CATHOLIC',
+  'ANGLICAN',
+  'ISLAMIC',
+  'SDA',
+  'PENTECOSTAL',
+  'NON_DENOMINATIONAL',
+  'OTHER',
+] as const;
+export const INSTITUTION_TYPES = ['UNIVERSITY', 'COLLEGE', 'TECHNICAL'] as const;
+export const AWARD_LEVELS = ['CERTIFICATE', 'DIPLOMA', 'DEGREE', 'POSTGRAD'] as const;
+export const STUDY_MODES = ['DAY', 'EVENING', 'WEEKEND', 'ONLINE'] as const;
+export const INTAKES = ['JAN', 'MAY', 'AUG'] as const;
+export const MATERIAL_TYPES = ['PAST_PAPER', 'NOTES', 'REVISION_GUIDE', 'EBOOK', 'VIDEO', 'COURSE'] as const;
+export const MATERIAL_LEVELS = ['PRIMARY', 'O_LEVEL', 'A_LEVEL', 'TERTIARY'] as const;
+export const PROVIDER_TYPES = ['TEACHER', 'PUBLISHER', 'SCHOOL', 'INSTITUTION'] as const;
+export const ENQUIRY_STATUSES = ['NEW', 'REPLIED', 'VISIT_BOOKED', 'ADMITTED', 'CLOSED'] as const;
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+
+export const CLASS_LABELS = {
+  KINDERGARTEN: ['Baby Class', 'Middle Class', 'Top Class'],
+  PRIMARY: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'],
+  O_LEVEL: ['S1', 'S2', 'S3', 'S4'],
+  A_LEVEL: ['S5', 'S6'],
+  TERTIARY: ['Year 1', 'Year 2', 'Year 3', 'Year 4'],
+} as const;
+
+export const FACILITIES = [
+  { slug: 'science-labs', name: 'Science labs' },
+  { slug: 'computer-lab', name: 'Computer lab' },
+  { slug: 'library', name: 'Library' },
+  { slug: 'swimming-pool', name: 'Swimming pool' },
+  { slug: 'sports-field', name: 'Sports field' },
+  { slug: 'sick-bay', name: 'Sick bay' },
+  { slug: 'school-bus', name: 'School bus' },
+  { slug: 'chapel-mosque', name: 'Chapel / mosque' },
+  { slug: 'music-room', name: 'Music room' },
+] as const;
+
+export const FACULTIES = [
+  { slug: 'health', name: 'Health Sciences' },
+  { slug: 'business', name: 'Business & Management' },
+  { slug: 'education', name: 'Education' },
+  { slug: 'engineering', name: 'Engineering & Technology' },
+  { slug: 'ict', name: 'Computing & ICT' },
+  { slug: 'law', name: 'Law' },
+  { slug: 'agriculture', name: 'Agriculture & Environment' },
+  { slug: 'arts', name: 'Arts & Social Sciences' },
+] as const;
+
+export const SUBJECTS = [
+  'Mathematics',
+  'English',
+  'Science',
+  'Social Studies',
+  'Physics',
+  'Chemistry',
+  'Biology',
+  'Geography',
+  'History',
+  'Literature',
+  'CRE',
+  'IRE',
+  'Agriculture',
+  'Computer Studies',
+  'Entrepreneurship',
+  'Economics',
+  'Kiswahili',
+  'Luganda',
+] as const;
+
+export const LABELS: Record<string, string> = {
+  KINDERGARTEN: 'Nursery',
+  PRIMARY: 'Primary',
+  O_LEVEL: 'O-Level',
+  A_LEVEL: 'A-Level',
+  TERTIARY: 'Tertiary',
+  DAY: 'Day',
+  BOARDING: 'Boarding',
+  BOTH: 'Day & Boarding',
+  MIXED: 'Mixed',
+  GIRLS: 'Girls',
+  BOYS: 'Boys',
+  UNEB: 'UNEB',
+  CAMBRIDGE: 'Cambridge',
+  IB: 'IB',
+  OTHER: 'Other',
+  CATHOLIC: 'Catholic',
+  ANGLICAN: 'Anglican',
+  ISLAMIC: 'Islamic',
+  SDA: 'Seventh-day Adventist',
+  PENTECOSTAL: 'Pentecostal',
+  NON_DENOMINATIONAL: 'Non-denominational',
+  UNIVERSITY: 'University',
+  COLLEGE: 'College',
+  TECHNICAL: 'Technical institute',
+  CERTIFICATE: 'Certificate',
+  DIPLOMA: 'Diploma',
+  DEGREE: 'Degree',
+  POSTGRAD: 'Postgraduate',
+  EVENING: 'Evening',
+  WEEKEND: 'Weekend',
+  ONLINE: 'Online',
+  JAN: 'January',
+  MAY: 'May',
+  AUG: 'August',
+  PAST_PAPER: 'Past paper',
+  NOTES: 'Notes',
+  REVISION_GUIDE: 'Revision guide',
+  EBOOK: 'E-book',
+  VIDEO: 'Video lesson',
+  COURSE: 'Short course',
+  TEACHER: 'Teacher',
+  PUBLISHER: 'Publisher',
+  SCHOOL: 'School',
+  INSTITUTION: 'Institution',
+  NEW: 'New',
+  REPLIED: 'Replied',
+  VISIT_BOOKED: 'Visit booked',
+  ADMITTED: 'Admitted',
+  CLOSED: 'Closed',
+  PENDING: 'Pending',
+  VERIFIED: 'Verified',
+  REJECTED: 'Rejected',
+  SUSPENDED: 'Suspended',
+  DRAFT: 'Draft',
+  IN_REVIEW: 'In review',
+  PUBLISHED: 'Published',
+  REMOVED: 'Removed',
+};
+export const label = (v: string): string => LABELS[v] ?? v;
+
+export const DEFAULT_SETTINGS = {
+  commissionRatePct: 20,
+  featuredPerPage: 3,
+  pesapalFeeBorneBy: 'PROVIDER' as 'PROVIDER' | 'PLATFORM',
+  pesapalFeePct: 3.5,
+  minPayoutUGX: 50_000,
+  compareMax: 3,
+};
+
+export const PAGE_SIZE = 20;
+export const TIMEZONE = 'Africa/Kampala';

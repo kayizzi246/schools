@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+
+  --color-navy: #16324f;
+  --color-navy-deep: #0f2740;
+  --color-orange: #f39c32;
+  --color-orange-hover: #e58a1c;
+  --color-orange-text: #b25a00;
+  --color-page: #f4f6f9;
+  --color-card: #ffffff;
+  --color-line: #e3e8ee;
+  --color-ink: #1c2733;
+  --color-muted: #5b6774;
+
+  --color-ok-bg: #dff3e6;
+  --color-ok: #1d6b37;
+  --color-warn-bg: #fdf0df;
+  --color-warn: #8a4b00;
+  --color-violet-bg: #e7e2fb;
+  --color-violet: #4b2fa3;
+  --color-info-bg: #e3ebf8;
+  --color-info: #22488f;
+  --color-bad-bg: #fbe3e1;
+  --color-bad: #a3261b;
+  --color-neutral-bg: #eef1f4;
+
+  --radius-card: 14px;
+  --radius-btn: 9px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1200px] px-4 md:px-6;
+}

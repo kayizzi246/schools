@@ -1,0 +1,67 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const bool = z
+  .string()
+  .optional()
+  .transform((v) => v === 'true' || v === '1');
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4000),
+  WEB_ORIGIN: z.string().default('http://localhost:3001'),
+  API_PUBLIC_URL: z.string().default('http://localhost:4000'),
+  DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().default('redis://localhost:6379'),
+  JWT_ACCESS_SECRET: z.string().min(16),
+  JWT_REFRESH_SECRET: z.string().min(16),
+  COOKIE_DOMAIN: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  COOKIE_SECURE: bool,
+  S3_ENDPOINT: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  S3_PUBLIC_URL: z.string().default('http://localhost:9000'),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_ACCESS_KEY: z.string().default(''),
+  S3_SECRET_KEY: z.string().default(''),
+  S3_BUCKET_PRIVATE: z.string().default('edu-private'),
+  S3_BUCKET_PUBLIC: z.string().default('edu-public'),
+  S3_FORCE_PATH_STYLE: bool,
+  SMS_PROVIDER: z.enum(['console', 'egosms']).default('console'),
+  EGOSMS_USERNAME: z.string().optional(),
+  EGOSMS_PASSWORD: z.string().optional(),
+  EGOSMS_SENDER_ID: z.string().optional(),
+  EGOSMS_URL: z.string().default('https://www.egosms.co/api/v1/json/'),
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_SECURE: bool,
+  EMAIL_FROM: z.string().default('Education Listing <no-reply@example.ug>'),
+  PESAPAL_ENV: z.enum(['mock', 'sandbox', 'live']).default('mock'),
+  PESAPAL_CONSUMER_KEY: z.string().optional(),
+  PESAPAL_CONSUMER_SECRET: z.string().optional(),
+  PESAPAL_IPN_ID: z.string().optional(),
+  SENTRY_DSN: z.string().optional(),
+  LOG_LEVEL: z.string().default('info'),
+});
+
+export type Env = z.infer<typeof schema>;
+
+function load(): Env {
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new Error(`Invalid environment variables:\n${issues}`);
+  }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_ACCESS_SECRET.startsWith('dev-')) {
+    throw new Error('Set real JWT secrets in production');
+  }
+  return parsed.data;
+}
+
+export const env: Env = load();

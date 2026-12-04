@@ -1,0 +1,96 @@
+# Education Listing Platform (Uganda)
+
+## What we are building
+
+A responsive web platform (installable PWA) where parents, students and learners in Uganda find and contact
+education providers, and buy or download learning materials. Three categories:
+
+1. **Schools** — Kindergarten / Nursery, Primary, Secondary (O-Level & A-Level)
+2. **Institutions** — Universities and Colleges (incl. technical / vocational institutes) with programmes & courses
+3. **E-Learning Materials** — notes, past papers, revision guides, e-books, video lessons, short courses (free or paid)
+
+Every listing and every material is verified by an Admin before it goes live.
+Paid placements are always labelled "Featured" and never shown if they do not match the user's filters.
+
+## Reference documents (read before each phase)
+
+- `docs/CONCEPT.md` — concept paper: problem, users, core flows F1–F6, business model
+- `docs/SEARCH_SPEC.md` — search filters, URL format, ranking, featured rules, 12 acceptance tests
+- `docs/PROTOTYPE_SCREENS.md` + `docs/prototype/index.html` — approved screen layouts
+- `docs/OPEN_QUESTIONS.md` — unconfirmed business rules and the defaults in use
+- `docs/BUILD_PROMPTS.md` — phase-by-phase build plan
+- `docs/DECISIONS.md` — technical decisions log
+
+## Users / roles
+
+- PUBLIC (not logged in): search, view profiles, browse library
+- LEARNER (parent / student): shortlist, compare, enquiries, reviews, buy materials, My Library
+- SCHOOL_ADMIN, SCHOOL_STAFF: manage one school listing, enquiry inbox, plans
+- INSTITUTION_ADMIN, INSTITUTION_STAFF: manage one institution, programmes, enquiry inbox, plans
+- PROVIDER: upload materials, sales & earnings, payouts (a teacher, publisher, or a school/institution account)
+- MODERATOR: verify listings/materials/reviews (limited admin)
+- SUPER_ADMIN: everything, incl. commission rate, payouts, reports, users
+
+## Tech stack (do not change without asking)
+
+- Monorepo: **Turborepo + pnpm**
+  - `apps/web` — **Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui**, `output: "standalone"`
+  - `apps/api` — **NestJS (TypeScript)** REST API, OpenAPI/Swagger at `/docs`
+  - `packages/shared` — shared TypeScript types, zod schemas, constants (categories, levels, districts)
+  - `packages/db` — **Prisma** schema + migrations + seed (PostgreSQL)
+- Database: **PostgreSQL 16 + PostGIS** (location search) + `pg_trgm` (typo-tolerant search) + full-text search
+- Queue / cache: **Redis + BullMQ** (SMS, email, payment callbacks, payouts, image processing)
+- File storage: **S3-compatible** — MinIO in development and on the server; code must also work with Cloudflare R2 (env switch)
+- Auth: phone number + password (JWT access + refresh tokens in httpOnly cookies); SMS OTP only at sign-up / new device; email + password also allowed
+- SMS: **EgoSMS** (Pahappa) HTTP API — docs at developers.pahappa.com
+- Email: **Brevo** free plan (300 emails/day) via SMTP + Nodemailer
+- Payments: **Pesapal API 3.0** (Mobile Money + card) — subscriptions and material purchases, IPN callbacks
+- Maps: Leaflet + OpenStreetMap tiles in MVP (free); keep a map provider interface so Google Maps / Mapbox can be added later
+- Hosting: **Contabo VPS + Coolify** (Docker). Each app has its own Dockerfile. Cloudflare in front (DNS, caching, SSL proxy)
+- Testing: Vitest/Jest for units, Supertest for API e2e, **Playwright** for web e2e
+- Analytics: Google Analytics 4 (web) + our own `SearchLog` table
+
+## Design system (from the approved prototype)
+
+- Fonts: **Inter** (body), **Space Grotesk** (headings, logo) via next/font
+- Colours:
+  - navy `#16324f` (header, sidebars, primary dark buttons), navy-deep `#0f2740` (active nav)
+  - orange `#f39c32` (primary call-to-action buttons — text on orange is navy `#16324f`, never white)
+  - orange-text `#b25a00` (orange text on white, for contrast)
+  - page bg `#f4f6f9`, card bg `#ffffff`, border `#e3e8ee`, text `#1c2733`, muted text `#5b6774`
+  - badges: green `#dff3e6`/`#1d6b37` (Verified, Live, Admitted), amber `#fdf0df`/`#8a4b00` (New, Pending, Featured),
+    purple `#e7e2fb`/`#4b2fa3` (Replied), blue `#e3ebf8`/`#22488f` (In review), red `#fbe3e1`/`#a3261b` (Rejected)
+- Radius: cards 14px, buttons 9px, chips 999px. Buttons min height 44px (touch targets).
+- Logo text: "EDUCATION" white + "LISTING" orange (placeholder brand: `[BRAND NAME]`).
+- Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, filters open as a bottom sheet on phones.
+- Accessibility: real <button>/<a>/<label>, visible focus rings, text contrast ≥ 4.5:1.
+
+## Business rules
+
+- Only VERIFIED listings and PUBLISHED materials appear in public search.
+- Any edit to fees, programmes or documents by a school/institution goes back to "Pending" for re-check (the live version stays visible until approved).
+- Featured listings: max 3 per results page, always labelled "Featured", must match the filters.
+- Compare: up to 3 items of the same category.
+- Commission on paid materials: configurable by SUPER_ADMIN (default `[20]%`). Provider earnings = price − commission − Pesapal fee (configurable who bears the fee).
+- Payouts: provider requests, admin approves, admin marks as paid (manual MoMo/bank in MVP).
+- Reviews are moderated before publishing. One review per user per item.
+- Money is stored as integers in UGX (no decimals).
+- All timestamps UTC in DB; display in Africa/Kampala.
+
+## Coding rules
+
+- TypeScript strict everywhere. No `any` unless commented why.
+- Validate all input with zod (web) / class-validator or zod pipes (api). Never trust the client.
+- Role checks in the API with guards; every school/institution/provider endpoint must check ownership.
+- No secrets in code. Use `.env` files; keep `.env.example` up to date.
+- Write tests for every service with business logic and an e2e test for every main flow.
+- Small, focused commits with clear messages. Run lint, typecheck and tests before saying a task is done.
+- When something is unclear, ask me before guessing on business rules. For technical details, pick the
+  simplest solution that fits this file and tell me what you chose.
+- Keep `docs/DECISIONS.md` updated with any important technical decision.
+
+## Commands (keep this section updated)
+
+- `pnpm dev` — run web + api + (docker) postgres, redis, minio
+- `pnpm test` / `pnpm test:e2e` / `pnpm lint` / `pnpm typecheck`
+- `pnpm db:migrate` / `pnpm db:seed`

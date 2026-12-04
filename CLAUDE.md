@@ -93,4 +93,6 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 - `pnpm dev` — run web + api + (docker) postgres, redis, minio
 - `pnpm test` / `pnpm test:e2e` / `pnpm lint` / `pnpm typecheck`
-- `pnpm db:migrate` / `pnpm db:seed`
+- `pnpm db:migrate` (apply) / `pnpm db:new-migration <name>` (create from schema) / `pnpm db:seed` / `pnpm db:reset`
+- `pnpm docker:up` / `pnpm docker:down` — dev services: Postgres :5440, Redis :6379, S3 :9000, Mailpit :8025
+- Demo logins: phones +256700000001…10, password `Demo1234` (see seed output)

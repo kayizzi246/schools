@@ -1,0 +1,36 @@
+{
+  "name": "@edu/db",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "generate": "prisma generate",
+    "migrate:dev": "node scripts/new-migration.mjs && prisma migrate deploy",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:reset": "prisma migrate reset --force",
+    "seed": "tsx prisma/seed.ts",
+    "studio": "prisma studio",
+    "lint": "eslint src prisma",
+    "typecheck": "tsc --noEmit",
+    "test": "echo no tests",
+    "migrate:new": "node scripts/new-migration.mjs"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "~6.1.0"
+  },
+  "devDependencies": {
+    "@edu/shared": "workspace:*",
+    "@node-rs/argon2": "^2.0.2",
+    "dotenv": "^16.4.7",
+    "prisma": "~6.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "@types/node": "^22.10.2"
+  }
+}

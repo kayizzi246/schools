@@ -1,0 +1,19 @@
+# Keep the build context small and free of secrets.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/test-results
+**/playwright-report
+**/e2e/.auth
+.git
+.github
+.husky
+.docker-data
+docs
+*.log

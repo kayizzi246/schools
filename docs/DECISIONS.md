@@ -188,3 +188,25 @@ Newest first. Each entry: date · decision · why.
   a signed-in user who tapped quickly on a slow phone was treated as a guest and sent to the login page.
 - **E2E:** the shared login helper checks a cached session with `GET /me`, logs in through the API (waiting out a
   429), and the login form has its own spec. Local runs use 4 workers and 10 s assertion timeouts.
+
+## Phase 7 — Deployment (2026-12-05)
+
+- **One API image, three commands:** `node dist/main.js` (API), `node dist/worker.js` (BullMQ worker),
+  `node scripts/migrate.cjs` (`prisma migrate deploy`, the one-off release job). The Prisma CLI is therefore a
+  runtime dependency of `@edu/db`. Multi-stage build on `node:22-bookworm-slim` (glibc keeps sharp/argon2/Prisma
+  prebuilt binaries working), production-only `node_modules`, non-root `node` user, `tini` as PID 1.
+- **Web image** uses Next standalone output (~450 MB with Chromium-free deps). `NEXT_PUBLIC_*` are build args
+  (one image per environment, built in GitHub Actions); server-only values are runtime env. The build never needs
+  a live API: build-time pages fall back and refresh via ISR.
+- **Images are built in GitHub Actions and pushed to GHCR** (`latest` + short sha); Coolify only pulls. Deploy runs
+  after CI succeeds on `main`, then calls the Coolify webhook. Rollback = `IMAGE_TAG=<sha>`.
+- **Release order** is enforced in compose: `migrate` must exit 0 (`service_completed_successfully`) before api and
+  worker start; web waits for a healthy api.
+- **Worker healthcheck** is a heartbeat file written every 30 s after a Redis ping (no HTTP server in the worker).
+- **Production storage:** SeaweedFS service (`files`) — MinIO no longer ships images — or Cloudflare R2.
+  `S3_ENDPOINT` must be the public HTTPS address because browsers upload straight to presigned URLs. Buckets,
+  public-read policy and CORS are created once with `scripts/s3-setup.cjs`.
+- **Backups:** Postgres daily via Coolify to off-site S3 (R2/B2), files nightly via rclone container
+  (`infra/scripts/backup-files.sh`), monthly `infra/scripts/restore-test.sh` (restores into a throwaway PostGIS
+  container and checks counts). Docker logs rotate at 20 MB × 5 per container.
+- Root `prepare` is `husky || true` so production installs (no dev deps) do not fail.

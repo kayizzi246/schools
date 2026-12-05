@@ -18,7 +18,7 @@
     "db:migrate": "pnpm --filter @edu/db migrate:deploy",
     "db:deploy": "pnpm --filter @edu/db migrate:deploy",
     "db:seed": "pnpm --filter @edu/db seed",
-    "prepare": "husky",
+    "prepare": "husky || true",
     "db:new-migration": "pnpm --filter @edu/db migrate:new",
     "db:reset": "pnpm --filter @edu/db migrate:reset && pnpm db:seed"
   },

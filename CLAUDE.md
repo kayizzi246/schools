@@ -99,4 +99,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Payments in development: `PESAPAL_ENV=mock` → test checkout page at /payments/mock
 - `pnpm --filter @edu/web make-icons` — regenerate PWA icons (public/icons, src/app/icon.png)
 - Local e2e: set `THROTTLE_MULTIPLIER=50` in apps/api/.env (keep 1 in production); API on :4000 and web on :3001 must be running
+- Docker images: `docker build -f apps/api/Dockerfile -t edu-api .` / `docker build -f apps/web/Dockerfile -t edu-web .` (from repo root)
+- Production: `docker-compose.prod.yml` + `.env.prod.example`; step by step in docs/DEPLOY.md. In the api container: `node scripts/migrate.cjs`, `node scripts/s3-setup.cjs`
+- Restore test: `infra/scripts/restore-test.sh <backup.dmp>`
 - Demo logins: phones +256700000001…10, password `Demo1234` (see seed output)

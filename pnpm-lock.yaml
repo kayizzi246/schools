@@ -241,6 +241,9 @@ importers:
       '@prisma/client':
         specifier: ~6.1.0
         version: 6.1.0(prisma@6.1.0)
+      prisma:
+        specifier: ~6.1.0
+        version: 6.1.0
     devDependencies:
       '@edu/shared':
         specifier: workspace:*
@@ -254,9 +257,6 @@ importers:
       dotenv:
         specifier: ^16.4.7
         version: 16.6.1
-      prisma:
-        specifier: ~6.1.0
-        version: 6.1.0
       tsx:
         specifier: ^4.19.2
         version: 4.23.15

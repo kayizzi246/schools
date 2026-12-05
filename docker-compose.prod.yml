@@ -1,0 +1,192 @@
+# Production stack (reference, and usable with Coolify's "Docker Compose" build pack).
+# Images are built by GitHub Actions and pulled from GHCR, so the VPS never builds.
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod pull
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Order on every release: postgres/redis healthy → migrate (prisma migrate deploy, exits) → api, worker → web.
+# No ports are published: Coolify's proxy (Traefik) routes the domains to web:3000, api:4000 and files:8333.
+# See docs/DEPLOY.md (and .env.prod.example for every variable).
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: '4000'
+  WEB_ORIGIN: ${WEB_ORIGIN:?}
+  WEB_INTERNAL_URL: http://web:3000
+  API_PUBLIC_URL: ${API_PUBLIC_URL:?}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-edu}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:-edu}?schema=public&connect_timeout=15
+  REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+  COOKIE_DOMAIN: ${COOKIE_DOMAIN:?}
+  COOKIE_SECURE: 'true'
+  S3_ENDPOINT: ${S3_ENDPOINT:?}
+  S3_PUBLIC_URL: ${S3_PUBLIC_URL:?}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:-edu-public}
+  S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:-edu-private}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+  SMS_PROVIDER: ${SMS_PROVIDER:-egosms}
+  EGOSMS_USERNAME: ${EGOSMS_USERNAME:-}
+  EGOSMS_PASSWORD: ${EGOSMS_PASSWORD:-}
+  EGOSMS_SENDER_ID: ${EGOSMS_SENDER_ID:-}
+  NEW_DEVICE_OTP: ${NEW_DEVICE_OTP:-true}
+  SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  EMAIL_FROM: ${EMAIL_FROM:?}
+  PESAPAL_ENV: ${PESAPAL_ENV:-sandbox}
+  PESAPAL_CONSUMER_KEY: ${PESAPAL_CONSUMER_KEY:-}
+  PESAPAL_CONSUMER_SECRET: ${PESAPAL_CONSUMER_SECRET:-}
+  PESAPAL_IPN_ID: ${PESAPAL_IPN_ID:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+  CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
+  CLAMAV_PORT: '3310'
+  CLAMAV_FAIL_OPEN: ${CLAMAV_FAIL_OPEN:-false}
+  QUEUE_MODE: redis
+  RUN_WORKER: 'false'
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  THROTTLE_MULTIPLIER: '1'
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '20m', max-file: '5' } # ~100 MB of logs per container, then rotated
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-edu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:-edu}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # AOF so queued jobs (SMS, emails, payment checks) survive a restart. noeviction: BullMQ needs every key.
+    command:
+      [
+        'redis-server',
+        '--requirepass',
+        '${REDIS_PASSWORD:?}',
+        '--appendonly',
+        'yes',
+        '--maxmemory-policy',
+        'noeviction',
+      ]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep PONG']
+      interval: 10s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    logging: *logging
+
+  # S3-compatible file storage (SeaweedFS; MinIO no longer ships Docker images — see docs/DECISIONS.md).
+  # Skip this service and point S3_* at Cloudflare R2 to keep files off the VPS.
+  files:
+    image: chrislusf/seaweedfs:4.56
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        cat > /tmp/s3.json <<JSON
+        {"identities":[
+          {"name":"app","credentials":[{"accessKey":"$${S3_ACCESS_KEY}","secretKey":"$${S3_SECRET_KEY}"}],"actions":["Admin","Read","Write","List","Tagging"]},
+          {"name":"anonymous","actions":["Read:$${S3_BUCKET_PUBLIC}"]}]}
+        JSON
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json -master.volumeSizeLimitMB=1024 -volume.max=0
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:-edu-public}
+    volumes: [filesdata:/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1']
+      interval: 15s
+      retries: 10
+      start_period: 20s
+    logging: *logging
+
+  # Virus scanning of uploads (needs ~1.5 GB RAM). To run without it set CLAMAV_HOST= (empty) and remove this service.
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes: [clamdb:/var/lib/clamav]
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 60s
+      retries: 5
+      start_period: 300s # first start downloads the virus database
+    logging: *logging
+
+  # One-off release job: apply database migrations, then exit. api and worker wait for it to succeed.
+  migrate:
+    image: ghcr.io/${GHCR_OWNER:?}/edu-api:${IMAGE_TAG:-latest}
+    command: ['node', 'scripts/migrate.cjs']
+    restart: 'no'
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    logging: *logging
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:?}/edu-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment: *api-env
+    expose: ['4000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      files: { condition: service_started }
+    logging: *logging
+
+  worker:
+    image: ghcr.io/${GHCR_OWNER:?}/edu-api:${IMAGE_TAG:-latest}
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *api-env
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/worker-health.cjs']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    logging: *logging
+
+  web:
+    # NEXT_PUBLIC_* values are baked in when GitHub Actions builds this image (see .github/workflows/deploy.yml).
+    image: ghcr.io/${GHCR_OWNER:?}/edu-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+    expose: ['3000']
+    depends_on:
+      api: { condition: service_healthy }
+    logging: *logging
+
+volumes:
+  pgdata:
+  redisdata:
+  filesdata:
+  clamdb:

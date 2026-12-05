@@ -337,7 +337,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-h-dvh min-w-0 bg-white lg:my-4 lg:mr-4 lg:min-h-[calc(100dvh-2rem)] lg:rounded-[28px]">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-line bg-white/95 px-3 py-2 backdrop-blur md:px-8 lg:top-4 lg:min-h-20 lg:rounded-t-[28px]">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-line bg-white/95 px-3 py-2 backdrop-blur md:px-6 lg:top-4 lg:min-h-20 lg:rounded-t-[28px]">
           <button
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-[12px] hover:bg-page lg:hidden"
@@ -422,7 +422,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main id="main" className="mx-auto max-w-6xl px-3 py-5 md:px-8 md:py-7">
+        <main id="main" className="max-w-[1400px] px-3 py-5 md:px-6 md:py-6">
           {children}
         </main>
       </div>

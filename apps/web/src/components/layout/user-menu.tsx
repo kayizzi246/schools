@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
-import { buttonVariants } from '@/components/ui/button';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
@@ -81,8 +80,8 @@ function Dropdown({
         aria-controls={id}
         onClick={() => (open ? onClose() : onOpen())}
         className={cn(
-          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 text-[14px] font-semibold text-ink hover:text-navy',
-          open && 'text-navy',
+          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-2.5 xl:text-[14px] text-white/90 hover:text-white',
+          open && 'text-white',
         )}
       >
         {entry.label}
@@ -119,8 +118,17 @@ function Dropdown({
   );
 }
 
-function Tag({ children }: { children: string }) {
-  return <sup className="ml-1 text-[10px] font-extrabold tracking-wide text-orange-text">{children}</sup>;
+function Tag({ children, dark = false }: { children: string; dark?: boolean }) {
+  return (
+    <sup
+      className={cn(
+        'ml-1 text-[10px] font-extrabold tracking-wide',
+        dark ? 'text-orange' : 'text-orange-text',
+      )}
+    >
+      {children}
+    </sup>
+  );
 }
 
 export function HeaderActions() {
@@ -147,38 +155,62 @@ export function HeaderActions() {
     };
   }, []);
 
-  const account = user ? (
-    <>
-      <Link
-        href={homeFor(user.role)}
-        className={cn(buttonVariants({ variant: 'navy', size: 'sm' }), 'gap-1.5 px-4')}
-      >
-        <LayoutDashboard className="size-4" aria-hidden /> Dashboard
-      </Link>
-      <button
-        type="button"
-        onClick={() => void logout()}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-2 text-[14px] font-medium text-ink hover:text-navy"
-      >
-        <LogOut className="size-4" aria-hidden /> Log out
-      </button>
-    </>
-  ) : (
-    <>
-      <Link
-        href="/login"
-        className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[14px] font-medium text-ink hover:text-navy"
-      >
-        Log in
-      </Link>
-      <Link
-        href="/register?type=SCHOOL_ADMIN"
-        className={cn(buttonVariants({ variant: 'navy', size: 'sm' }), 'min-h-10 px-4')}
-      >
-        List your school
-      </Link>
-    </>
-  );
+  /** Account buttons: pills on the dark header (dark=true), full-width buttons in the white phone menu. */
+  const account = (dark: boolean) =>
+    user ? (
+      <>
+        <Link
+          href={homeFor(user.role)}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-bold whitespace-nowrap',
+            dark ? 'bg-orange text-navy hover:bg-orange-hover' : 'bg-navy text-white hover:bg-navy-deep',
+          )}
+        >
+          <LayoutDashboard className="size-4" aria-hidden /> Dashboard
+        </Link>
+        {dark && <span className="h-6 w-px bg-white/30" aria-hidden />}
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold whitespace-nowrap',
+            dark ? 'text-white hover:underline' : 'text-ink hover:text-navy',
+          )}
+        >
+          <LogOut className="size-4" aria-hidden /> Log out
+        </button>
+      </>
+    ) : (
+      <>
+        <Link
+          href="/register?type=SCHOOL_ADMIN"
+          className={cn(
+            'inline-flex min-h-11 items-center rounded-full border px-5 text-[14px] font-bold whitespace-nowrap',
+            dark
+              ? 'hidden border-white/80 text-white hover:bg-white/10 xl:inline-flex'
+              : 'border-line text-ink hover:bg-page',
+          )}
+        >
+          List your school
+        </Link>
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center rounded-full bg-orange px-5 text-[14px] font-bold whitespace-nowrap text-navy shadow-[0_8px_20px_-10px_#f39c32] hover:bg-orange-hover"
+        >
+          Sign up
+        </Link>
+        {dark && <span className="h-6 w-px bg-white/30" aria-hidden />}
+        <Link
+          href="/login"
+          className={cn(
+            'inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-bold whitespace-nowrap',
+            dark ? 'text-white hover:underline' : 'text-navy hover:underline',
+          )}
+        >
+          Log in
+        </Link>
+      </>
+    );
 
   return (
     <>
@@ -196,20 +228,25 @@ export function HeaderActions() {
             <Link
               key={n.href}
               href={n.href}
-              className="inline-flex min-h-11 items-center rounded-[9px] px-2.5 text-[14px] font-semibold text-ink hover:text-navy"
+              className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-2.5 xl:text-[14px] text-white/90 hover:text-white"
             >
               {n.label}
-              {n.tag && <Tag>{n.tag}</Tag>}
+              {n.tag && <Tag dark>{n.tag}</Tag>}
             </Link>
           ),
         )}
       </nav>
-      <div className={cn('ml-auto hidden items-center gap-3 font-display lg:flex', loading && 'invisible')}>
-        {account}
+      <div
+        className={cn(
+          'ml-auto hidden shrink-0 items-center gap-2 font-display xl:gap-3 lg:flex',
+          loading && 'invisible',
+        )}
+      >
+        {account(true)}
       </div>
       <button
         type="button"
-        className="ml-auto inline-flex size-11 items-center justify-center rounded-[9px] text-navy hover:bg-page lg:hidden"
+        className="ml-auto inline-flex size-11 items-center justify-center rounded-[9px] text-white hover:bg-white/10 lg:hidden"
         aria-label={mobile ? 'Close menu' : 'Open menu'}
         aria-expanded={mobile}
         onClick={() => setMobile(!mobile)}
@@ -251,7 +288,7 @@ export function HeaderActions() {
               ),
             )}
           </nav>
-          <div className="mt-6 flex flex-col gap-2 font-display [&>*]:justify-center">{account}</div>
+          <div className="mt-6 flex flex-col gap-2 font-display [&>*]:justify-center">{account(false)}</div>
         </div>
       )}
     </>

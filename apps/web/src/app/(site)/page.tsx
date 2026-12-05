@@ -1,5 +1,14 @@
 import Link from 'next/link';
-import { Building2, GitCompareArrows, MessageSquare, School, Search, BookOpen } from 'lucide-react';
+import {
+  Building2,
+  GitCompareArrows,
+  MessageSquare,
+  School,
+  Search,
+  BookOpen,
+  ShieldCheck,
+} from 'lucide-react';
+import { HeroBoard } from '@/components/home/hero-board';
 import { MaterialMiniCard, ProgrammeMiniCard, SchoolMiniCard } from '@/components/listing/mini-cards';
 import { HeroSearch } from '@/components/search/hero-search';
 import { buttonVariants } from '@/components/ui/button';
@@ -19,18 +28,40 @@ export default async function HomePage() {
   const data = await serverApi<HomeData>('/home', { revalidate: 300, tags: ['home'] }).catch(() => null);
   return (
     <>
-      <section className="bg-navy pt-10 pb-14 text-white md:pt-14 md:pb-20">
-        <div className="container-page">
-          <h1 className="max-w-3xl text-3xl leading-tight font-bold text-white md:text-5xl">
-            Find the right school, course or study material in Uganda
-          </h1>
-          {data && (
-            <p className="mt-3 text-[#c7d3e0]">
-              {data.counts.schools} verified schools · {data.counts.programmes} programmes ·{' '}
-              {data.counts.materials} learning materials
+      <section className="overflow-hidden bg-white">
+        <div className="container-page grid items-center gap-12 pt-10 pb-14 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
+          <div>
+            <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-tight text-navy md:text-[48px] xl:text-[52px]">
+              Find the right school.
+              <br />
+              Shape their future.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+              Compare verified schools, universities, colleges and study materials across Uganda — fees,
+              reviews and admissions in one place.
             </p>
+            <HeroSearch tone="light" />
+            <hr className="mt-8 w-24 border-line" />
+            <div className="mt-6 flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 size-6 shrink-0 text-ok" aria-hidden />
+              <div>
+                <p className="font-display text-lg font-bold text-ink">
+                  Every listing is checked before it goes live
+                </p>
+                {data && (
+                  <p className="text-muted">
+                    {data.counts.schools} verified schools · {data.counts.programmes} programmes ·{' '}
+                    {data.counts.materials} learning materials
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          {data && data.popularSchools.length >= 2 && (
+            <div className="hidden px-8 pt-6 pb-16 md:block">
+              <HeroBoard schools={data.popularSchools.slice(0, 2)} material={data.popularMaterials[0]} />
+            </div>
           )}
-          <HeroSearch />
         </div>
       </section>
 

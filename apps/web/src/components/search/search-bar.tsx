@@ -59,12 +59,15 @@ export function SearchBar({
   initialWhere = '',
   variant = 'hero',
   extraParams,
+  stacked = false,
 }: {
   category: Category;
   initialQ?: string;
   initialWhere?: string;
   variant?: 'hero' | 'compact';
   extraParams?: Record<string, string>;
+  /** "What" on its own row, then "Where" + button: for narrow columns such as the split home hero. */
+  stacked?: boolean;
 }) {
   const router = useRouter();
   const [q, setQ] = useState(initialQ);
@@ -169,7 +172,8 @@ export function SearchBar({
         if (!box.current?.contains(e.relatedTarget as Node)) setTimeout(() => setFocus(null), 120);
       }}
       className={cn(
-        'relative grid gap-2 sm:grid-cols-[1fr_1fr_auto]',
+        'relative grid gap-2',
+        stacked ? 'sm:grid-cols-[1fr_auto]' : 'sm:grid-cols-[1fr_1fr_auto]',
         hero ? 'rounded-[14px] bg-white p-2 shadow-lg' : '',
       )}
     >
@@ -177,7 +181,7 @@ export function SearchBar({
       {Object.entries(extraParams ?? {}).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <label className="relative block">
+      <label className={cn('relative block', stacked && 'sm:col-span-2')}>
         <span className="sr-only">What</span>
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"

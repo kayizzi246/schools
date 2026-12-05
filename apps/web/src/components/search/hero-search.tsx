@@ -12,7 +12,9 @@ const TABS: { id: Category; label: string }[] = [
   { id: 'materials', label: 'E-Learning' },
 ];
 
-export function HeroSearch() {
+/** Home search with category tabs. tone="light" sits on a white hero, "dark" on navy. */
+export function HeroSearch({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
+  const light = tone === 'light';
   const [tab, setTab] = useState<Category>('schools');
   return (
     <div>
@@ -28,7 +30,13 @@ export function HeroSearch() {
             onClick={() => setTab(t.id)}
             className={cn(
               'min-h-11 rounded-[9px] px-4 text-[15px] font-semibold transition-colors',
-              tab === t.id ? 'bg-white text-navy' : 'bg-white/10 text-white hover:bg-white/20',
+              light
+                ? tab === t.id
+                  ? 'bg-navy text-white'
+                  : 'border border-line bg-white text-ink hover:bg-page'
+                : tab === t.id
+                  ? 'bg-white text-navy'
+                  : 'bg-white/10 text-white hover:bg-white/20',
             )}
           >
             {t.label}
@@ -36,13 +44,18 @@ export function HeroSearch() {
         ))}
       </div>
       <div id="hero-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <SearchBar key={tab} category={tab} />
+        <SearchBar key={tab} category={tab} stacked={light} />
         <div className="mt-4 flex flex-wrap gap-2">
           {TAB_COPY[tab].chips.map((c) => (
             <Link
               key={c.label}
               href={`/search?${new URLSearchParams({ category: tab, ...c.params })}`}
-              className="inline-flex min-h-9 items-center rounded-full border border-white/35 px-3 text-sm text-white hover:bg-white/10"
+              className={cn(
+                'inline-flex min-h-9 items-center rounded-full border px-3 text-sm',
+                light
+                  ? 'border-line bg-white text-ink hover:bg-page'
+                  : 'border-white/35 text-white hover:bg-white/10',
+              )}
             >
               {c.label}
             </Link>

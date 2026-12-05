@@ -12,8 +12,8 @@ export function ImageOrPlaceholder({
   className?: string;
 }) {
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element -- images come from S3/R2 variants already sized by the image worker
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs
       <img
         src={src}
         alt={alt}

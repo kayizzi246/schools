@@ -14,6 +14,12 @@ import { SearchModule } from './search/search.module';
 import { ListingsModule } from './listings/listings.module';
 import { EnquiriesModule } from './enquiries/enquiries.module';
 import { EngagementModule } from './engagement/engagement.module';
+import { AuditModule } from './audit/audit.service';
+import { MediaModule } from './media/media.module';
+import { ManageModule } from './manage/manage.module';
+import { ProviderModule } from './provider/provider.module';
+import { AdminModule } from './admin/admin.module';
+import { LibraryModule } from './library/library.module';
 
 @Module({
   imports: [
@@ -41,6 +47,12 @@ import { EngagementModule } from './engagement/engagement.module';
     ListingsModule,
     EnquiriesModule,
     EngagementModule,
+    AuditModule,
+    MediaModule,
+    ManageModule,
+    ProviderModule,
+    AdminModule,
+    LibraryModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

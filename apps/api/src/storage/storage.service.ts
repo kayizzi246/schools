@@ -26,6 +26,9 @@ export class StorageService implements OnModuleInit {
     endpoint: env.S3_ENDPOINT,
     forcePathStyle: env.S3_FORCE_PATH_STYLE,
     credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
+    // Newer SDKs add CRC32 checksums to presigned URLs by default; SeaweedFS/MinIO/R2 reject those browser uploads.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   });
 
   bucket(b: Bucket) {

@@ -3,8 +3,9 @@ import { LoggerModule } from 'nestjs-pino';
 import { env } from './config/env';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { MediaModule } from './media/media.module';
 
-/** Background worker: BullMQ jobs (notifications; scheduled jobs are added by later modules). */
+/** Background worker: BullMQ jobs (notifications, media; scheduled jobs are added by later modules). */
 @Module({
   imports: [
     LoggerModule.forRoot({
@@ -15,6 +16,7 @@ import { PrismaModule } from './prisma/prisma.module';
     }),
     PrismaModule,
     NotificationsModule,
+    MediaModule,
   ],
 })
 export class WorkerModule {}

@@ -10,6 +10,9 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
   WEB_ORIGIN: z.string().default('http://localhost:3001'),
+  /** Internal URL of the web app for on-demand ISR revalidation (POST /api/revalidate). Empty = skip. */
+  WEB_INTERNAL_URL: z.string().default(''),
+  REVALIDATE_SECRET: z.string().default(''),
   API_PUBLIC_URL: z.string().default('http://localhost:4000'),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().default('redis://localhost:6379'),

@@ -1,0 +1,165 @@
+'use client';
+
+import { useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
+import { FormAlert } from '@/components/forms';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ApiError, api } from '@/lib/api';
+import { date, label, ugx } from '@/lib/format';
+import { useApi } from '@/lib/use-api';
+import type { Kind, Overview } from './types';
+
+interface Plan {
+  code: 'FREE' | 'STANDARD' | 'FEATURED';
+  name: string;
+  priceUGX: number;
+  periodDays: number;
+  features: string[];
+}
+interface Payments {
+  items: {
+    id: string;
+    merchantRef: string;
+    totalUGX: number;
+    status: string;
+    createdAt: string;
+    paidAt: string | null;
+    plan: string | null;
+  }[];
+}
+
+/** Plans & payments. Paying opens Pesapal (Mobile Money or card); the plan starts when the payment is confirmed. */
+export function PlansPage({ kind }: { kind: Kind }) {
+  const plans = useApi<Plan[]>('/plans');
+  const overview = useApi<Overview>(`/manage/${kind}/overview`);
+  const history = useApi<Payments>(`/subscriptions/mine?kind=${kind}`);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if ((plans.loading && !plans.data) || (overview.loading && !overview.data)) return <Loading />;
+  if (plans.error || overview.error || !plans.data || !overview.data)
+    return <LoadError error={plans.error ?? overview.error} retry={() => void overview.reload()} />;
+  const current = overview.data.listing.planCode;
+  const verified = overview.data.listing.status === 'VERIFIED';
+
+  const buy = async (code: string) => {
+    setError(null);
+    setBusy(code);
+    try {
+      const r = await api<{ redirectUrl: string }>('/subscriptions', {
+        method: 'POST',
+        json: { kind, planCode: code },
+      });
+      window.location.href = r.redirectUrl;
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not start the payment');
+      setBusy(null);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Plans & payments"
+        intro={
+          <>
+            You are on the <strong>{label(current)}</strong> plan
+            {overview.data.subscription ? ` until ${date(overview.data.subscription.endsAt)}` : ''}. Prices
+            are per term (about 4 months). Pay with MTN MoMo, Airtel Money or card.
+          </>
+        }
+      />
+      <FormAlert>{error}</FormAlert>
+      {!verified && (
+        <p className="mb-4 rounded-[9px] bg-info-bg p-3 text-sm text-info">
+          You can upgrade once your listing is verified.
+        </p>
+      )}
+      <div className="grid gap-4 md:grid-cols-3">
+        {plans.data.map((p) => {
+          const isCurrent = p.code === current;
+          return (
+            <Card
+              key={p.code}
+              className={
+                isCurrent
+                  ? 'border-2 border-navy p-5'
+                  : p.code === 'FEATURED'
+                    ? 'border-2 border-orange p-5'
+                    : 'p-5'
+              }
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold">{p.name}</h2>
+                {isCurrent && <Badge tone="blue">Current</Badge>}
+              </div>
+              <p className="mt-2 text-3xl font-bold">
+                {p.priceUGX ? ugx(p.priceUGX) : 'Free'}
+                {p.priceUGX > 0 && <span className="text-base font-normal text-muted"> / term</span>}
+              </p>
+              <ul className="mt-4 space-y-2">
+                {p.features.map((f) => (
+                  <li key={f} className="flex gap-2 text-sm">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              {p.priceUGX > 0 && (
+                <Button
+                  className="mt-5 w-full"
+                  variant={p.code === 'FEATURED' ? 'primary' : 'navy'}
+                  disabled={!verified || Boolean(busy)}
+                  onClick={() => void buy(p.code)}
+                >
+                  {busy === p.code
+                    ? 'Opening payment…'
+                    : isCurrent
+                      ? 'Renew for another term'
+                      : `Choose ${p.name}`}
+                </Button>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-sm text-muted">
+        “Featured” places you at the top of matching searches (max 3 per page, always labelled “Featured”). It
+        never shows you for searches you don’t match.
+      </p>
+      <Panel title="Payment history" className="mt-5">
+        {!history.data || history.data.items.length === 0 ? (
+          <p className="text-sm text-muted">No payments yet.</p>
+        ) : (
+          <TableBox minWidth={520}>
+            <thead>
+              <tr>
+                <Th>Date</Th>
+                <Th>Reference</Th>
+                <Th>Plan</Th>
+                <Th>Amount</Th>
+                <Th>Status</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.data.items.map((o) => (
+                <tr key={o.id}>
+                  <Td>{date(o.paidAt ?? o.createdAt)}</Td>
+                  <Td className="font-mono text-xs">{o.merchantRef}</Td>
+                  <Td>{o.plan ?? '—'}</Td>
+                  <Td>{ugx(o.totalUGX)}</Td>
+                  <Td>
+                    <Badge status={o.status}>{label(o.status)}</Badge>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </TableBox>
+        )}
+      </Panel>
+    </>
+  );
+}

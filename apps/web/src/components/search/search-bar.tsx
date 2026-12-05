@@ -156,6 +156,9 @@ export function SearchBar({
     <form
       ref={box}
       role="search"
+      // Works before JavaScript loads (slow phones): a plain GET to /search with the same params.
+      action="/search"
+      method="get"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -168,6 +171,10 @@ export function SearchBar({
         hero ? 'rounded-[14px] bg-white p-2 shadow-lg' : '',
       )}
     >
+      <input type="hidden" name="category" value={category} />
+      {Object.entries(extraParams ?? {}).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
       <label className="relative block">
         <span className="sr-only">What</span>
         <Search

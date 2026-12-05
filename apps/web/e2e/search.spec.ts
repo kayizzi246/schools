@@ -13,6 +13,7 @@ async function cards(page: Page) {
 
 test('AT-01 home search goes to a shareable URL with only matching verified schools', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
   await page.getByRole('tab', { name: /schools/i }).click();
   await page.getByRole('combobox').first().fill('Primary');
   await page.getByRole('combobox').nth(1).fill('Wakiso');

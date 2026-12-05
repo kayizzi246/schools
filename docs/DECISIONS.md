@@ -90,3 +90,30 @@ Newest first. Each entry: date · decision · why.
   sends — one flow, no page change.
 - **Tests:** Playwright covers AT-01…AT-11 on desktop and a phone viewport; the API e2e covers AT-10's SearchLog row,
   AT-12 (hidden statuses), featured rules and the enquiry flow incl. ownership checks.
+
+## 2026-12-05 · Phase 4 dashboards
+
+- **What needs review:** profile fields (description, contacts, location, facilities…) go live at once. Fees,
+  programmes, documents and changes to a _published_ material create a `ChangeRequest` (before/after JSON); the live
+  version stays visible and `hasPendingChanges` is set. Drafts and rejected items are edited directly.
+- **One moderation service** (`admin/moderation.service.ts`) handles new listings, materials, reviews and change
+  requests: oldest first, decision = approve / ask for changes / reject (a reason is required for the last two and
+  is sent to the owner). Approving a change applies it in a transaction, writes the audit log and revalidates the
+  public page by tag (`POST /api/revalidate` on the web app, shared secret `REVALIDATE_SECRET`).
+- **Uploads go straight to storage** with presigned PUT URLs (type and size checked when signing and again with
+  `HEAD` before attaching). The S3 client uses `requestChecksumCalculation: 'WHEN_REQUIRED'` so presigned PUTs work
+  with MinIO/SeaweedFS/R2. A BullMQ `media` queue makes WebP photo sizes (400/800/1600) with sharp and a 3-page
+  watermarked PDF preview with pdf-lib (inline in tests).
+- **Plan limits:** photos Free 3 / Standard 20 / Featured 40; staff accounts and daily analytics need Standard+.
+- **Payouts** reserve the amount from the provider balance with a conditional decrement when requested (no
+  double-spend), one open payout at a time; a rejection refunds it. Admin actions use conditional updates so two
+  admins cannot act on the same payout.
+- **Reports** are built on the API as CSV (UTF-8 BOM for Excel, formula-injection guard) or A4 PDF (pdf-lib).
+- **Programme import** is CSV (Excel → "CSV UTF-8"), always dry-run first; rows with errors are listed and skipped;
+  existing programme names are skipped, not overwritten.
+- **Web dashboards** are client components (data is per user, no SEO) sharing a small kit in
+  `components/dashboard/*` and a `useApi` hook; the dashboard layout wraps pages in `<Suspense>` (needed for
+  `useSearchParams` in the production build).
+- **Search bar** now also works before JavaScript loads (plain `GET /search` form with hidden category).
+- **E2E logins** are cached per role in `apps/web/e2e/.auth/` (git-ignored, 10 minutes) because `/auth/login` is
+  limited to 10 attempts per minute per IP.

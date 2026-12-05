@@ -1,0 +1,139 @@
+export type Kind = 'school' | 'institution';
+
+export interface Photo {
+  id: string;
+  url: string;
+  thumb: string;
+  caption: string | null;
+  isCover: boolean;
+  sortOrder: number;
+}
+export interface Doc {
+  id: string;
+  kind: string;
+  name: string;
+  createdAt: string;
+  url: string;
+}
+export interface Staff {
+  userId: string;
+  name: string;
+  phone: string;
+  role: 'OWNER' | 'STAFF';
+  lastLoginAt: string | null;
+}
+export interface Change {
+  id: string;
+  entity: string;
+  entityId: string;
+  section: string;
+  status: string;
+  reason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+export interface FeeRow {
+  classLabel: string;
+  boardingType: 'DAY' | 'BOARDING';
+  tuitionUGX: number | string;
+  requirementsUGX: number | string | null;
+}
+export interface Admission {
+  classLabel: string;
+  requirements: string | null;
+  interviewDate: string | null;
+  reportingDate: string | null;
+  placesLeft: number | string | null;
+  year: number;
+}
+export interface Programme {
+  id: string;
+  slug: string;
+  status: string;
+  hasPendingEdit: boolean;
+  name: string;
+  code: string | null;
+  facultyName: string | null;
+  facultyField: string | null;
+  awardLevel: string;
+  durationMonths: number;
+  studyModes: string[];
+  intakes: string[];
+  tuitionPerSemesterUGX: number;
+  entryRequirements: string | null;
+  description: string | null;
+  careers: string | null;
+}
+export interface Campus {
+  id: string;
+  name: string;
+  districtSlug: string;
+  district: string;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  isMain: boolean;
+}
+
+interface Base {
+  id: string;
+  slug: string;
+  name: string;
+  status: string;
+  rejectionReason: string | null;
+  hasPendingChanges: boolean;
+  planCode: 'FREE' | 'STANDARD' | 'FEATURED';
+  photoLimit: number;
+  photos: Photo[];
+  documents: Doc[];
+  staff: Staff[];
+  changes: Change[];
+}
+export interface SchoolData extends Base {
+  kind: 'school';
+  profile: Record<string, unknown>;
+  feesYear: number | null;
+  fees: FeeRow[];
+  pendingFees: { year: number; fees: FeeRow[] } | null;
+  admissions: Admission[];
+}
+export interface InstitutionData extends Base {
+  kind: 'institution';
+  profile: Record<string, unknown>;
+  campuses: Campus[];
+  faculties: { id: string; name: string; field: string }[];
+  programmes: Programme[];
+}
+export type ListingData = SchoolData | InstitutionData;
+
+export interface Overview {
+  listing: {
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    planCode: string;
+    avgRating: number;
+    reviewCount: number;
+    profileScore: number;
+    rejectionReason: string | null;
+    hasPendingChanges: boolean;
+    responseTimeMins: number | null;
+  };
+  kpis: {
+    newEnquiries: number;
+    views30d: number;
+    enquiries30d: number;
+    shortlisted: number;
+    rating: number;
+    reviewCount: number;
+  };
+  fullAnalytics: boolean;
+  series: { date: string; views: number; enquiries: number; shortlists: number }[];
+  strength: { score: number; tips: string[] };
+  recentEnquiries: { id: string; name: string; about: string | null; status: string; createdAt: string }[];
+  subscription: { plan: string; code: string; endsAt: string } | null;
+  topProgrammes: { name: string; enquiries: number }[];
+}
+
+export const base = (kind: Kind) => `/dashboard/${kind}`;

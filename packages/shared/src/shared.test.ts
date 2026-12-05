@@ -46,3 +46,84 @@ it('has districts with unique slugs', () => {
   expect(DISTRICTS.length).toBeGreaterThan(130);
   expect(new Set(DISTRICTS.map((d) => d.slug)).size).toBe(DISTRICTS.length);
 });
+
+import { feesSchema, materialSchema, parseCsv, profileStrength, schoolProfileSchema } from './manage';
+
+describe('manage schemas', () => {
+  it('parses CSV with quotes and semicolons', () => {
+    expect(parseCsv('a,b\r\n"x, y","say ""hi"""\n\n1;2')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'say "hi"'],
+      ['1', '2'],
+    ]);
+  });
+  it('rejects decimals in money', () => {
+    expect(
+      feesSchema.safeParse({
+        year: 2027,
+        fees: [{ classLabel: 'P1', boardingType: 'DAY', tuitionUGX: 100.5 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      feesSchema.safeParse({
+        year: 2027,
+        fees: [{ classLabel: 'P1', boardingType: 'DAY', tuitionUGX: '450000', requirementsUGX: '' }],
+      }).success,
+    ).toBe(true);
+  });
+  it('normalises phone and website, keeps lat/lng inside Uganda', () => {
+    const base = {
+      name: 'Test School',
+      districtSlug: 'kampala',
+      levels: ['PRIMARY'],
+      boardingType: 'DAY',
+      gender: 'MIXED',
+      curricula: ['UNEB'],
+    };
+    const ok = schoolProfileSchema.parse({
+      ...base,
+      phone: '0772 123456',
+      website: 'example.ug',
+      lat: '0.3',
+      lng: '32.5',
+    });
+    expect(ok.phone).toBe('+256772123456');
+    expect(ok.website).toBe('https://example.ug');
+    expect(schoolProfileSchema.safeParse({ ...base, lat: 51.5, lng: 0 }).success).toBe(false);
+  });
+  it('paid materials cost at least UGX 500', () => {
+    const m = {
+      title: 'S4 Chemistry notes',
+      type: 'NOTES',
+      level: 'O_LEVEL',
+      subjectSlug: 'chemistry',
+      curriculum: 'UNEB',
+      description: 'All topics for the S4 syllabus with worked examples.',
+    };
+    expect(materialSchema.safeParse({ ...m, priceUGX: 100 }).success).toBe(false);
+    expect(materialSchema.safeParse({ ...m, priceUGX: 0 }).success).toBe(true);
+  });
+  it('profile strength gives tips for what is missing', () => {
+    const r = profileStrength({ photos: 0, hasCover: false, documents: 0 }, 'school');
+    expect(r.score).toBe(0);
+    expect(r.tips).toContain('Add at least 3 photos');
+    const full = profileStrength(
+      {
+        description: 'x'.repeat(200),
+        phone: '1',
+        email: 'a',
+        website: 'w',
+        lat: 0.3,
+        photos: 6,
+        hasCover: true,
+        fees: 4,
+        admissions: 1,
+        facilities: 5,
+        documents: 1,
+        foundedYear: 1990,
+      },
+      'school',
+    );
+    expect(full).toEqual({ score: 100, tips: [] });
+  });
+});

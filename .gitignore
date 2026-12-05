@@ -36,3 +36,6 @@ Thumbs.db
 
 # local docker data
 .docker-data/
+
+# Playwright cached sessions
+apps/web/e2e/.auth/

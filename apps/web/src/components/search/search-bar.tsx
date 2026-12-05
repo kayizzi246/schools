@@ -87,6 +87,14 @@ export function SearchBar({
 
   useEffect(() => setQ(initialQ), [initialQ]);
   useEffect(() => setWhere(initialWhere), [initialWhere]);
+  // "Where" means a place for schools/institutions but a level for materials: clear it when the category changes.
+  const lastCategory = useRef(category);
+  useEffect(() => {
+    if (lastCategory.current === category) return;
+    lastCategory.current = category;
+    setWhere('');
+    setItems([]);
+  }, [category]);
 
   const term = focus === 'where' ? where : q;
   useEffect(() => {
@@ -187,7 +195,7 @@ export function SearchBar({
       className={cn(
         'relative grid gap-2',
         glow
-          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 shadow-[0_0_0_1px_rgba(79,124,255,.25),0_0_48px_-6px_rgba(59,108,255,.65)] md:grid-cols-[180px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
+          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 shadow-[0_0_0_1px_rgba(79,124,255,.25),0_0_48px_-6px_rgba(59,108,255,.65)] md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
           : stacked
             ? 'sm:grid-cols-[1fr_auto]'
             : 'sm:grid-cols-[1fr_1fr_auto]',

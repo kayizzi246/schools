@@ -5,10 +5,10 @@
 
 ## Global
 
-- **Header (navy `#16324f`, 64 px):** logo "EDUCATION" (white) + "LISTING" (orange), Space Grotesk 700.
+- **Header (navy `#091e6c`, 64 px):** logo "EDUCATION" (white) + "LISTING" (orange), Manrope 800.
   Links: Schools · Universities & Colleges · E-Learning · For schools. Right: "Log in" (ghost white) + "List your school" (orange).
   Phone: logo + hamburger → full-height drawer.
-- **Footer (navy-deep `#0f2740`):** 4 columns (Find, For providers, Company, Help) → stacked on phone.
+- **Footer (navy-deep `#061450`):** 4 columns (Find, For providers, Company, Help) → stacked on phone.
 - Page background `#f4f6f9`, max content width 1200 px, 16 px side padding on phone, 24 px on desktop.
 
 ## S1 — Home `/`

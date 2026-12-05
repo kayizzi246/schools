@@ -47,7 +47,7 @@ export function HeaderActions() {
 
   return (
     <>
-      <nav aria-label="Main" className="hidden flex-1 items-center gap-6 lg:flex">
+      <nav aria-label="Main" className="font-display hidden flex-1 items-center gap-6 lg:flex">
         {NAV.map((n) => (
           <Link
             key={n.href}
@@ -69,7 +69,7 @@ export function HeaderActions() {
       </button>
       {open && (
         <div className="fixed inset-x-0 top-16 bottom-0 z-40 bg-navy px-4 py-6 md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col gap-1">
+          <nav aria-label="Mobile" className="flex flex-col gap-1 font-display">
             {NAV.map((n) => (
               <Link
                 key={n.href}

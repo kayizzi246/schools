@@ -219,10 +219,10 @@ export function renderEmail(t: { heading: string; body: string; cta?: { label: s
   return `<!doctype html><html><body style="margin:0;background:#f4f6f9;font-family:Inter,Arial,sans-serif;color:#1c2733">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff;border:1px solid #e3e8ee;border-radius:14px;overflow:hidden">
-<tr><td style="background:#16324f;padding:18px 24px;font-weight:700;font-size:18px;letter-spacing:.5px;color:#fff">${a ?? ''}<span style="color:#f39c32">${b ?? ''}</span></td></tr>
-<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:20px;color:#16324f">${t.heading}</h1>
+<tr><td style="background:#091e6c;padding:18px 24px;font-weight:700;font-size:18px;letter-spacing:.5px;color:#fff">${a ?? ''}<span style="color:#f39c32">${b ?? ''}</span></td></tr>
+<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:20px;color:#091e6c">${t.heading}</h1>
 <div style="font-size:15px;line-height:1.6">${t.body}</div>
-${t.cta ? `<p style="margin:24px 0 0"><a href="${t.cta.href}" style="display:inline-block;background:#f39c32;color:#16324f;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:9px">${t.cta.label}</a></p>` : ''}
+${t.cta ? `<p style="margin:24px 0 0"><a href="${t.cta.href}" style="display:inline-block;background:#f39c32;color:#091e6c;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:9px">${t.cta.label}</a></p>` : ''}
 </td></tr><tr><td style="padding:16px 24px;border-top:1px solid #e3e8ee;font-size:12px;color:#5b6774">You received this email because you have an account with ${brand}.</td></tr>
 </table></td></tr></table></body></html>`;
 }

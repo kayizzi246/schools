@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  weight: ['500', '700'],
+// Manrope: headings, navigation, hero text, titles (Medium–ExtraBold). Inter: body, forms, tables, buttons.
+// Self-hosted (OFL licence): Google's Manrope URLs break next/font/google, and builds need no network for it.
+const manrope = localFont({
+  src: './fonts/manrope-latin-var.woff2',
+  variable: '--font-manrope',
+  weight: '500 800',
   display: 'swap',
 });
 
@@ -27,11 +30,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
 };
-export const viewport: Viewport = { themeColor: '#16324f', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#091e6c', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-UG" className={`${inter.variable} ${grotesk.variable}`}>
+    <html lang="en-UG" className={`${inter.variable} ${manrope.variable}`}>
       <body>
         <a
           href="#main"

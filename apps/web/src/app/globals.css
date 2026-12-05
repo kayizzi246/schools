@@ -2,10 +2,10 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), sans-serif;
 
-  --color-navy: #16324f;
-  --color-navy-deep: #0f2740;
+  --color-navy: #091e6c;
+  --color-navy-deep: #061450;
   --color-orange: #f39c32;
   --color-orange-hover: #e58a1c;
   --color-orange-text: #b25a00;

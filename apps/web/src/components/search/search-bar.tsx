@@ -195,7 +195,7 @@ export function SearchBar({
           aria-expanded={focus === 'q' && items.length > 0}
           aria-controls={listId}
           aria-activedescendant={active >= 0 && focus === 'q' ? `${listId}-${active}` : undefined}
-          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
         />
       </label>
       <label className="relative block">
@@ -209,7 +209,7 @@ export function SearchBar({
             name="where"
             value={where}
             onChange={(e) => setWhere(e.target.value)}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
           >
             <option value="">Any level</option>
             {MATERIAL_LEVELS.map((l) => (
@@ -231,7 +231,7 @@ export function SearchBar({
             role="combobox"
             aria-expanded={focus === 'where' && items.length > 0}
             aria-controls={listId}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
           />
         )}
         <datalist id={`${listId}-near`}>

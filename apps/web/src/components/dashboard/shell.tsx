@@ -263,7 +263,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden bg-navy px-3 py-5 lg:block">
         <div className="sticky top-5">
           <Logo className="mb-6 block px-3" />
-          <nav aria-label="Dashboard">{side}</nav>
+          <nav aria-label="Dashboard" className="font-display">
+            {side}
+          </nav>
         </div>
       </aside>
 
@@ -329,7 +331,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <X aria-hidden />
                 </button>
               </div>
-              <nav aria-label="Dashboard">{side}</nav>
+              <nav aria-label="Dashboard" className="font-display">
+                {side}
+              </nav>
             </div>
           </div>
         )}

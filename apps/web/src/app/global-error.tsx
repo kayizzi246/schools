@@ -28,7 +28,7 @@ export default function GlobalError({
             borderRadius: 9,
             border: 0,
             background: '#f39c32',
-            color: '#16324f',
+            color: '#091e6c',
             fontWeight: 600,
           }}
         >

@@ -52,10 +52,10 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Design system (from the approved prototype)
 
-- Fonts: **Inter** (body), **Space Grotesk** (headings, logo) via next/font
+- Fonts: **Inter** (body), **Manrope** (headings, navigation, hero text, titles, logo; weights 500–800) via next/font
 - Colours:
-  - navy `#16324f` (header, sidebars, primary dark buttons), navy-deep `#0f2740` (active nav)
-  - orange `#f39c32` (primary call-to-action buttons — text on orange is navy `#16324f`, never white)
+  - navy `#091e6c` (header, sidebars, primary dark buttons), navy-deep `#061450` (active nav)
+  - orange `#f39c32` (primary call-to-action buttons — text on orange is navy `#091e6c`, never white)
   - orange-text `#b25a00` (orange text on white, for contrast)
   - page bg `#f4f6f9`, card bg `#ffffff`, border `#e3e8ee`, text `#1c2733`, muted text `#5b6774`
   - badges: green `#dff3e6`/`#1d6b37` (Verified, Live, Admitted), amber `#fdf0df`/`#8a4b00` (New, Pending, Featured),

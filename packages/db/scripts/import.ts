@@ -258,7 +258,7 @@ async function writeTemplate(file: string) {
     }));
     const head = ws.getRow(1);
     head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16324F' } };
+    head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF091E6C' } };
     cols.forEach((c, i) => (head.getCell(i + 1).note = c.help));
     const help = ws.addRow(cols.map((c) => c.help));
     help.font = { italic: true, size: 9, color: { argb: 'FF5B6774' } };

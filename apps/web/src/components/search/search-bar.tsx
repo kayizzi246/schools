@@ -3,7 +3,7 @@
 import { track } from '@/lib/analytics';
 import { MapPin, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { MATERIAL_LEVELS, type Category, type Suggestion } from '@edu/shared';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -60,6 +60,8 @@ export function SearchBar({
   variant = 'hero',
   extraParams,
   stacked = false,
+  glow = false,
+  leading,
 }: {
   category: Category;
   initialQ?: string;
@@ -68,6 +70,10 @@ export function SearchBar({
   extraParams?: Record<string, string>;
   /** "What" on its own row, then "Where" + button: for narrow columns such as the split home hero. */
   stacked?: boolean;
+  /** Dark single-row bar with a soft blue glow (home hero). */
+  glow?: boolean;
+  /** Extra control before the "What" box, e.g. the category picker in the home hero. */
+  leading?: ReactNode;
 }) {
   const router = useRouter();
   const [q, setQ] = useState(initialQ);
@@ -156,7 +162,14 @@ export function SearchBar({
     } else if (e.key === 'Escape') setItems([]);
   }
 
-  const hero = variant === 'hero';
+  const hero = variant === 'hero' && !glow;
+  const field = glow
+    ? 'min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
+    : 'min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
+  const icon = cn(
+    'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
+    glow ? 'left-4 text-white/70' : 'left-3 text-muted',
+  );
   return (
     <form
       ref={box}
@@ -173,7 +186,11 @@ export function SearchBar({
       }}
       className={cn(
         'relative grid gap-2',
-        stacked ? 'sm:grid-cols-[1fr_auto]' : 'sm:grid-cols-[1fr_1fr_auto]',
+        glow
+          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 shadow-[0_0_0_1px_rgba(79,124,255,.25),0_0_48px_-6px_rgba(59,108,255,.65)] md:grid-cols-[180px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
+          : stacked
+            ? 'sm:grid-cols-[1fr_auto]'
+            : 'sm:grid-cols-[1fr_1fr_auto]',
         hero ? 'rounded-[14px] bg-white p-2 shadow-lg' : '',
       )}
     >
@@ -181,12 +198,10 @@ export function SearchBar({
       {Object.entries(extraParams ?? {}).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <label className={cn('relative block', stacked && 'sm:col-span-2')}>
+      {leading}
+      <label className={cn('relative block', stacked && !glow && 'sm:col-span-2')}>
         <span className="sr-only">What</span>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
+        <Search className={icon} aria-hidden />
         <input
           name="q"
           value={q}
@@ -199,22 +214,14 @@ export function SearchBar({
           aria-expanded={focus === 'q' && items.length > 0}
           aria-controls={listId}
           aria-activedescendant={active >= 0 && focus === 'q' ? `${listId}-${active}` : undefined}
-          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
+          className={field}
         />
       </label>
       <label className="relative block">
         <span className="sr-only">{category === 'materials' ? 'Level' : 'Where'}</span>
-        <MapPin
-          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
+        <MapPin className={icon} aria-hidden />
         {category === 'materials' ? (
-          <select
-            name="where"
-            value={where}
-            onChange={(e) => setWhere(e.target.value)}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
-          >
+          <select name="where" value={where} onChange={(e) => setWhere(e.target.value)} className={field}>
             <option value="">Any level</option>
             {MATERIAL_LEVELS.map((l) => (
               <option key={l} value={l.toLowerCase()}>
@@ -235,14 +242,14 @@ export function SearchBar({
             role="combobox"
             aria-expanded={focus === 'where' && items.length > 0}
             aria-controls={listId}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
+            className={field}
           />
         )}
         <datalist id={`${listId}-near`}>
           <option value="Near me" />
         </datalist>
       </label>
-      <Button type="submit" size="lg" className="min-h-12">
+      <Button type="submit" size="lg" className={cn('min-h-12', glow && 'rounded-full px-7')}>
         Search
       </Button>
       {focus && items.length > 0 && (

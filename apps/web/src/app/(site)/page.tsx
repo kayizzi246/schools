@@ -65,33 +65,25 @@ export default async function HomePage() {
   ]);
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[#061450]">
-        {/* Colour: deep navy into royal blue, with soft glows and a faint dot grid */}
+      <section className="relative isolate overflow-hidden bg-[#050a24]">
+        {/* Same deep navy as the header, with one soft blue glow under the search bar */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_85%_20%,#2c4fd6_0%,rgba(44,79,214,0)_60%),radial-gradient(50%_60%_at_10%_100%,#4b2fa3_0%,rgba(75,47,163,0)_70%),linear-gradient(135deg,#061450_0%,#091e6c_55%,#0d2a8f_100%)]"
+          className="absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(45%_60%_at_50%_100%,rgba(59,108,255,.28),rgba(59,108,255,0))]"
         />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 opacity-[0.12] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_85%)]"
-        />
-        <div className="container-page pt-12 pb-16 md:pt-20 md:pb-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-              <span className="size-2 rounded-full bg-orange" aria-hidden />
-              Schools, universities and study materials in Uganda
-            </p>
-            <h1 className="mt-5 text-[36px] leading-[1.04] font-extrabold tracking-tight text-white md:text-[44px] xl:text-[50px]">
-              Find the right school.
-              <br />
-              <span className="text-orange">Shape their future.</span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[#c9d4f5] md:text-xl">
-              Compare verified schools, universities, colleges and study materials across Uganda, with fees,
-              reviews and admissions in one place.
-            </p>
-            <HeroSearch tone="dark" />
-          </div>
+        <div className="container-page pt-14 pb-16 text-center md:pt-20 md:pb-24">
+          <h1 className="mx-auto max-w-4xl text-[38px] leading-[1.06] font-semibold tracking-tight text-white md:text-[56px] xl:text-[64px]">
+            Find the right school,
+            <br />
+            <span className="bg-[linear-gradient(90deg,#f39c32_0%,#e0739a_45%,#6d8bff_100%)] bg-clip-text font-bold text-transparent">
+              shape their future
+            </span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/85 md:text-xl">
+            Verified schools, universities, colleges and study materials. Fees, reviews and admissions in one
+            place.
+          </p>
+          <HeroSearch />
         </div>
       </section>
 

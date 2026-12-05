@@ -159,6 +159,15 @@ Then:
    and set `EMAIL_FROM="[BRAND NAME] <no-reply@example.ug>"`.
 4. The free plan allows 300 emails a day. Watch the daily total in Brevo once traffic grows.
 
+### Google sign-in (optional)
+
+1. Google Cloud console > APIs & Services > OAuth consent screen: set the app name, support email and the
+   `openid`, `email` and `profile` scopes, then publish it.
+2. Credentials > Create credentials > OAuth client ID > Web application. Authorised redirect URI:
+   `https://api.<your domain>/auth/google/callback` (API_PUBLIC_URL plus `/auth/google/callback`).
+3. Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and redeploy the API. The
+   "Continue with Google" button appears on the login and sign-up pages within 5 minutes.
+
 ### Cloudflare Email Routing (info@, support@)
 
 Go to Cloudflare → **Email → Email Routing → Enable**. Cloudflare adds its MX and SPF records; merge its SPF include

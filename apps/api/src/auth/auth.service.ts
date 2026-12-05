@@ -1,8 +1,9 @@
 import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
-import type { User } from '@edu/db';
+import type { OtpPurpose, User } from '@edu/db';
 import { hash, verify } from '@node-rs/argon2';
-import { maskPhone, normalizeUgPhone, type RegisterInput } from '@edu/shared';
-import { sha256 } from '../common/crypto';
+import { maskPhone, normalizeUgPhone, type RegisterInput, type SelfRegisterRole } from '@edu/shared';
+import { randomToken, sha256 } from '../common/crypto';
+import type { GoogleProfile } from './google.service';
 import { env } from '../config/env';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,6 +16,8 @@ export type LoginOutcome =
   | { kind: 'ok'; user: User }
   | { kind: 'verify_phone'; phone: string }
   | { kind: 'verify_device'; phone: string };
+
+export type GoogleOutcome = LoginOutcome | { kind: 'new' };
 
 @Injectable()
 export class AuthService {
@@ -47,7 +50,7 @@ export class AuthService {
     return { phone: user.phone, masked: maskPhone(user.phone) };
   }
 
-  async sendOtp(phone: string, purpose: 'VERIFY_PHONE' | 'RESET_PASSWORD' | 'NEW_DEVICE') {
+  async sendOtp(phone: string, purpose: OtpPurpose) {
     const code = await this.otp.create(phone, purpose);
     await this.notify.send({ phone, template: 'otp', data: { code }, channels: ['sms'] });
   }
@@ -129,6 +132,94 @@ export class AuthService {
     }
     await this.touchLogin(user.id, deviceId);
     return { kind: 'ok', user };
+  }
+
+  /** Sends a login code by SMS. Silent for unknown numbers, so it cannot be used to find accounts. */
+  async requestLoginCode(phone: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user || user.status !== 'ACTIVE' || !user.isPhoneVerified) return;
+    await this.sendOtp(phone, 'LOGIN');
+  }
+
+  /** Log in with the SMS code. Having the phone proves the device too, so no new-device check follows. */
+  async loginWithCode(phone: string, code: string, deviceId: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user || !user.isPhoneVerified) throw new UnauthorizedException('The code is not valid');
+    this.assertCanLogin(user);
+    await this.otp.verify(phone, 'LOGIN', code);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginCount: 0, lockedUntil: null },
+    });
+    await this.touchLogin(user.id, deviceId);
+    return user;
+  }
+
+  /**
+   * Google sign-in. Finds the account by Google id, or links it by a Google-verified email.
+   * Returns kind 'new' when no account exists yet: the user then adds a phone number (googleRegister).
+   */
+  async googleLogin(g: GoogleProfile, deviceId: string): Promise<GoogleOutcome> {
+    let user = await this.prisma.user.findUnique({ where: { googleId: g.sub } });
+    if (!user && g.email && g.emailVerified) {
+      const byEmail = await this.prisma.user.findUnique({ where: { email: g.email } });
+      if (byEmail && !byEmail.googleId) {
+        user = await this.prisma.user.update({
+          where: { id: byEmail.id },
+          data: { googleId: g.sub, isEmailVerified: true },
+        });
+      }
+    }
+    if (!user) return { kind: 'new' };
+    this.assertCanLogin(user);
+    if (!user.isPhoneVerified) {
+      await this.sendOtp(user.phone, 'VERIFY_PHONE');
+      return { kind: 'verify_phone', phone: user.phone };
+    }
+    await this.touchLogin(user.id, deviceId);
+    return { kind: 'ok', user };
+  }
+
+  /** Creates the account on a first Google sign-in, then confirms the phone by SMS like a normal sign-up. */
+  async googleRegister(g: GoogleProfile, phone: string, role: SelfRegisterRole) {
+    const existing = await this.prisma.user.findUnique({ where: { phone } });
+    if (existing?.isPhoneVerified)
+      throw new ConflictException(
+        'An account with this phone number already exists. Log in with your phone number instead.',
+      );
+    const linked = await this.prisma.user.findUnique({ where: { googleId: g.sub } });
+    if (linked && linked.id !== existing?.id)
+      throw new ConflictException('This Google account is already linked to another account.');
+    const email = g.email && g.emailVerified ? g.email : null;
+    if (email) {
+      const byEmail = await this.prisma.user.findUnique({ where: { email } });
+      if (byEmail && byEmail.id !== existing?.id)
+        throw new ConflictException('This email is already used by another account.');
+    }
+    const data = {
+      name: g.name,
+      email,
+      isEmailVerified: Boolean(email),
+      googleId: g.sub,
+      role,
+      // No password yet: a random one nobody knows. The user can set one later with "Forgot password".
+      passwordHash: await this.hashPassword(randomToken(32)),
+    };
+    const user = existing
+      ? await this.prisma.user.update({ where: { id: existing.id }, data })
+      : await this.prisma.user.create({ data: { ...data, phone } });
+    await this.sendOtp(user.phone, 'VERIFY_PHONE');
+    return { phone: user.phone, masked: maskPhone(user.phone) };
+  }
+
+  private assertCanLogin(user: User) {
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      const mins = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
+      throw new ForbiddenException(
+        `Too many failed attempts. Try again in ${mins} minute(s) or reset your password.`,
+      );
+    }
+    if (user.status !== 'ACTIVE') throw new ForbiddenException('This account is suspended. Contact support.');
   }
 
   async verifyDevice(phone: string, code: string, deviceId: string) {

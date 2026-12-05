@@ -40,6 +40,9 @@ const schema = z.object({
   EGOSMS_SENDER_ID: z.string().optional(),
   EGOSMS_URL: z.string().default('https://comms.egosms.co/api/v1/json/'),
   NEW_DEVICE_OTP: bool,
+  /** Google sign-in (OAuth client of type "Web application"). Leave empty to hide the Google button. */
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
   QUEUE_MODE: z.enum(['redis', 'inline']).default('redis'),
   RUN_WORKER: bool,
   SMTP_HOST: z.string().default('localhost'),

@@ -3,33 +3,46 @@ import {
   Controller,
   Get,
   HttpCode,
+  NotFoundException,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { JwtService } from '@nestjs/jwt';
 import {
   forgotPasswordSchema,
+  googleRegisterSchema,
+  homeFor,
+  loginCodeRequestSchema,
+  loginCodeSchema,
   loginSchema,
   maskPhone,
   phoneSchema,
   registerSchema,
   resetPasswordSchema,
+  safeNextPath,
   verifyPhoneSchema,
 } from '@edu/shared';
 import type { User } from '@edu/db';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { randomToken, safeEqual } from '../common/crypto';
 import { ZodPipe } from '../common/zod.pipe';
-import { throttleFactor } from '../config/env';
+import { env, throttleFactor } from '../config/env';
 import type { AppRequest, RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { Auth, CurrentUser } from './decorators';
+import { GoogleAuthService, type GoogleProfile } from './google.service';
 import { TokenService } from './token.service';
+
+const G_STATE = 'g_state';
+const G_PENDING = 'g_pending';
 
 const T = throttleFactor(1000);
 const strict = { default: { limit: 10 * T, ttl: 60_000 } };
@@ -57,6 +70,8 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly tokens: TokenService,
     private readonly prisma: PrismaService,
+    private readonly google: GoogleAuthService,
+    private readonly jwt: JwtService,
   ) {}
 
   private async startSession(user: User, req: AppRequest, res: Response) {
@@ -95,12 +110,15 @@ export class AuthController {
   async resend(
     @Body(
       new ZodPipe(
-        z.object({ phone: phoneSchema, purpose: z.enum(['VERIFY_PHONE', 'NEW_DEVICE', 'RESET_PASSWORD']) }),
+        z.object({
+          phone: phoneSchema,
+          purpose: z.enum(['VERIFY_PHONE', 'NEW_DEVICE', 'RESET_PASSWORD', 'LOGIN']),
+        }),
       ),
     )
     body: {
       phone: string;
-      purpose: 'VERIFY_PHONE' | 'NEW_DEVICE' | 'RESET_PASSWORD';
+      purpose: 'VERIFY_PHONE' | 'NEW_DEVICE' | 'RESET_PASSWORD' | 'LOGIN';
     },
   ) {
     const user = await this.prisma.user.findUnique({ where: { phone: body.phone } });
@@ -123,6 +141,139 @@ export class AuthController {
     if (out.kind === 'verify_device')
       return { next: 'verify_device', phone: out.phone, masked: maskPhone(out.phone) };
     return this.startSession(out.user, req, res);
+  }
+
+  /** Which sign-in methods are switched on (the web shows the Google button only when it works). */
+  @Get('auth/providers')
+  providers() {
+    return { google: this.google.enabled };
+  }
+
+  @Post('auth/login/code/request')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async requestLoginCode(
+    @Body(new ZodPipe(loginCodeRequestSchema)) body: z.infer<typeof loginCodeRequestSchema>,
+  ) {
+    await this.auth.requestLoginCode(body.phone);
+    return { ok: true, masked: maskPhone(body.phone) };
+  }
+
+  @Post('auth/login/code')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async loginWithCode(
+    @Body(new ZodPipe(loginCodeSchema)) body: z.infer<typeof loginCodeSchema>,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    const user = await this.auth.loginWithCode(body.phone, body.code, did);
+    return this.startSession(user, req, res);
+  }
+
+  /** Step 1 of Google sign-in: send the browser to Google with a one-time state value. */
+  @Get('auth/google')
+  googleStart(@Query('next') next: string | undefined, @Res() res: Response) {
+    if (!this.google.enabled) throw new NotFoundException('Google sign-in is not set up');
+    const state = randomToken(18);
+    const value = JSON.stringify({ state, next: safeNextPath(next) });
+    res.cookie(G_STATE, value, { ...this.tempCookie(), maxAge: 10 * 60_000 });
+    res.redirect(this.google.authUrl(state));
+  }
+
+  /** Step 2: Google sends the browser back here. Log in, or start the "add your phone" step for new users. */
+  @Get('auth/google/callback')
+  @Throttle(strict)
+  async googleCallback(
+    @Query('code') code: string | undefined,
+    @Query('state') state: string | undefined,
+    @Req() req: AppRequest,
+    @Res() res: Response,
+  ) {
+    const web = env.WEB_ORIGIN.split(',')[0]!.replace(/\/$/, '');
+    const fail = (reason: string) => res.redirect(`${web}/login?error=${reason}`);
+    let saved: { state?: string; next?: string | null } = {};
+    try {
+      saved = JSON.parse(String(req.cookies?.[G_STATE] ?? '{}')) as typeof saved;
+    } catch {
+      /* treated as a missing state below */
+    }
+    res.clearCookie(G_STATE, this.tempCookie());
+    if (!code || !state || !saved.state || !safeEqual(state, saved.state)) return fail('google');
+    const next = safeNextPath(saved.next);
+    try {
+      const profile = await this.google.exchange(code);
+      const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+      const out = await this.auth.googleLogin(profile, did);
+      if (out.kind === 'new') {
+        const pending = await this.jwt.signAsync(
+          { typ: 'google_pending', ...profile },
+          { secret: env.JWT_ACCESS_SECRET, expiresIn: '20m' },
+        );
+        res.cookie(G_PENDING, pending, { ...this.tempCookie(), maxAge: 20 * 60_000 });
+        const q = new URLSearchParams(next ? { next } : {});
+        return res.redirect(`${web}/register/google${q.size ? `?${q}` : ''}`);
+      }
+      if (out.kind === 'verify_phone' || out.kind === 'verify_device') {
+        const q = new URLSearchParams({ phone: out.phone, purpose: 'VERIFY_PHONE' });
+        if (next) q.set('next', next);
+        return res.redirect(`${web}/verify?${q}`);
+      }
+      await this.startSession(out.user, req, res);
+      return res.redirect(`${web}${next ?? homeFor(out.user.role)}`);
+    } catch (e) {
+      const suspended = e instanceof Error && 'status' in e && (e as { status: number }).status === 403;
+      return fail(suspended ? 'blocked' : 'google');
+    }
+  }
+
+  /** The name and email Google gave us, shown on the "add your phone" page. */
+  @Get('auth/google/pending')
+  async googlePending(@Req() req: AppRequest) {
+    const g = await this.readPending(req);
+    return { name: g.name, email: g.email };
+  }
+
+  /** Step 3 for new users: add a phone number; the SMS code then finishes sign-up at /verify. */
+  @Post('auth/google/register')
+  @HttpCode(200)
+  @Throttle(strict)
+  async googleRegister(
+    @Body(new ZodPipe(googleRegisterSchema)) body: z.infer<typeof googleRegisterSchema>,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const g = await this.readPending(req);
+    this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    const out = await this.auth.googleRegister(g, body.phone, body.role);
+    res.clearCookie(G_PENDING, this.tempCookie());
+    return out;
+  }
+
+  private async readPending(req: AppRequest): Promise<GoogleProfile> {
+    const token = req.cookies?.[G_PENDING] as string | undefined;
+    const expired = new UnauthorizedException('Your Google sign-in has expired. Please try again.');
+    if (!token) throw expired;
+    try {
+      const p = await this.jwt.verifyAsync<GoogleProfile & { typ?: string }>(token, {
+        secret: env.JWT_ACCESS_SECRET,
+      });
+      if (p.typ !== 'google_pending') throw expired;
+      return { sub: p.sub, email: p.email, emailVerified: p.emailVerified, name: p.name };
+    } catch {
+      throw expired;
+    }
+  }
+
+  private tempCookie() {
+    return {
+      httpOnly: true,
+      secure: env.COOKIE_SECURE,
+      sameSite: 'lax' as const,
+      domain: env.COOKIE_DOMAIN,
+      path: '/auth',
+    };
   }
 
   @Post('auth/verify-device')

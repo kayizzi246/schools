@@ -73,3 +73,12 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;
+
+/** Log in with a one-time SMS code instead of a password. */
+export const loginCodeRequestSchema = z.object({ phone: phoneSchema });
+export const loginCodeSchema = verifyPhoneSchema;
+/** Finish a Google sign-up: every account needs a confirmed phone number (SMS notifications). */
+export const googleRegisterSchema = z.object({
+  phone: phoneSchema,
+  role: z.enum(SELF_REGISTER_ROLES),
+});

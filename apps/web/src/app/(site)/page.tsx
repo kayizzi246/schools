@@ -1,14 +1,7 @@
 import Link from 'next/link';
-import {
-  Building2,
-  GitCompareArrows,
-  MessageSquare,
-  School,
-  Search,
-  BookOpen,
-  ShieldCheck,
-} from 'lucide-react';
-import { HeroBoard } from '@/components/home/hero-board';
+import { Building2, GitCompareArrows, MessageSquare, School, Search, BookOpen } from 'lucide-react';
+import Image from 'next/image';
+import heroImage from '../../../public/images/hero.png';
 import { MaterialMiniCard, ProgrammeMiniCard, SchoolMiniCard } from '@/components/listing/mini-cards';
 import { HeroSearch } from '@/components/search/hero-search';
 import { buttonVariants } from '@/components/ui/button';
@@ -41,27 +34,16 @@ export default async function HomePage() {
               reviews and admissions in one place.
             </p>
             <HeroSearch tone="light" />
-            <hr className="mt-8 w-24 border-line" />
-            <div className="mt-6 flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 size-6 shrink-0 text-ok" aria-hidden />
-              <div>
-                <p className="font-display text-lg font-bold text-ink">
-                  Every listing is checked before it goes live
-                </p>
-                {data && (
-                  <p className="text-muted">
-                    {data.counts.schools} verified schools · {data.counts.programmes} programmes ·{' '}
-                    {data.counts.materials} learning materials
-                  </p>
-                )}
-              </div>
-            </div>
           </div>
-          {data && data.popularSchools.length >= 2 && (
-            <div className="hidden px-8 pt-6 pb-16 md:block">
-              <HeroBoard schools={data.popularSchools.slice(0, 2)} material={data.popularMaterials[0]} />
-            </div>
-          )}
+          <div className="relative">
+            <Image
+              src={heroImage}
+              alt=""
+              priority
+              sizes="(min-width: 1024px) 520px, 100vw"
+              className="h-auto w-full"
+            />
+          </div>
         </div>
       </section>
 

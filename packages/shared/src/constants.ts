@@ -165,3 +165,27 @@ export const DEFAULT_SETTINGS = {
 
 export const PAGE_SIZE = 20;
 export const TIMEZONE = 'Africa/Kampala';
+
+/** Where each role lands after login (used by the web app and by the API's Google sign-in redirect). */
+export function homeFor(role: Role): string {
+  switch (role) {
+    case 'SCHOOL_ADMIN':
+    case 'SCHOOL_STAFF':
+      return '/dashboard/school';
+    case 'INSTITUTION_ADMIN':
+    case 'INSTITUTION_STAFF':
+      return '/dashboard/institution';
+    case 'PROVIDER':
+      return '/dashboard/provider';
+    case 'MODERATOR':
+    case 'SUPER_ADMIN':
+      return '/dashboard/admin';
+    default:
+      return '/dashboard';
+  }
+}
+
+/** A same-site path that is safe to redirect to after login ("/x", never "//host" or a full URL). */
+export function safeNextPath(next: string | null | undefined): string | null {
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : null;
+}

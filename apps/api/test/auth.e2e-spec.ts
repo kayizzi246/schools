@@ -1,5 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { JwtService } from '@nestjs/jwt';
+import { AuthService } from '../src/auth/auth.service';
+import { parseGoogleIdToken } from '../src/auth/google.service';
+import { env } from '../src/config/env';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, randomPhone } from './helpers';
 
@@ -159,5 +163,109 @@ describe('Auth flow (e2e)', () => {
 
   it('role guard: learner cannot reach admin-only notification of others', async () => {
     await request(app.getHttpServer()).get('/notifications').expect(401);
+  });
+  it('log in with an SMS code instead of a password', async () => {
+    const phone = randomPhone();
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Code Login', phone, password: 'Secret123', role: 'LEARNER' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/auth/verify-phone')
+      .send({ phone, code: sms.lastCode(phone) })
+      .expect(200);
+
+    const agent = request.agent(app.getHttpServer());
+    await agent.post('/auth/login/code/request').send({ phone }).expect(200);
+    const code = sms.lastCode(phone);
+    await agent
+      .post('/auth/login/code')
+      .send({ phone, code: code === '000000' ? '111111' : '000000' })
+      .expect(400);
+    const res = await agent.post('/auth/login/code').send({ phone, code }).expect(200);
+    expect(res.body.user.name).toBe('Code Login');
+    expect(cookieNames(res)).toEqual(expect.arrayContaining(['access_token', 'refresh_token']));
+    await agent.get('/me').expect(200);
+
+    // Unknown numbers get the same answer, and no SMS is sent.
+    const stranger = randomPhone();
+    await request(app.getHttpServer()).post('/auth/login/code/request').send({ phone: stranger }).expect(200);
+    expect(sms.lastCode(stranger)).toBeUndefined();
+  });
+
+  it('Google: hidden until configured; ID token checks', async () => {
+    const res = await request(app.getHttpServer()).get('/auth/providers').expect(200);
+    expect(res.body).toEqual({ google: false });
+    await request(app.getHttpServer()).get('/auth/google').expect(404);
+
+    const tok = (claims: Record<string, unknown>) =>
+      `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
+    const good = { iss: 'https://accounts.google.com', aud: 'cid', sub: '123', exp: Date.now() / 1000 + 60 };
+    expect(parseGoogleIdToken(tok({ ...good, email: 'A@B.UG', email_verified: true }), 'cid')).toMatchObject({
+      sub: '123',
+      email: 'a@b.ug',
+      emailVerified: true,
+    });
+    expect(() => parseGoogleIdToken(tok({ ...good, aud: 'other' }), 'cid')).toThrow();
+    expect(() => parseGoogleIdToken(tok({ ...good, iss: 'evil.com' }), 'cid')).toThrow();
+    expect(() => parseGoogleIdToken(tok({ ...good, exp: 1 }), 'cid')).toThrow();
+  });
+
+  it('Google: first sign-in adds a phone, links by verified email, then logs straight in', async () => {
+    const auth = app.get(AuthService);
+    const sub = `g-${Date.now()}`;
+    const email = `${sub}@gmail.test`;
+    const profile = { sub, email, emailVerified: true, name: 'Google Parent' };
+    expect(await auth.googleLogin(profile, 'device-google-1')).toEqual({ kind: 'new' });
+
+    // The callback leaves a signed "pending" cookie; the web page then posts the phone number.
+    const pending = await app
+      .get(JwtService)
+      .signAsync({ typ: 'google_pending', ...profile }, { secret: env.JWT_ACCESS_SECRET, expiresIn: '20m' });
+    const phone = randomPhone();
+    await request(app.getHttpServer())
+      .post('/auth/google/register')
+      .send({ phone, role: 'LEARNER' })
+      .expect(401); // no pending cookie
+    await request(app.getHttpServer())
+      .post('/auth/google/register')
+      .set('Cookie', `g_pending=${pending}`)
+      .send({ phone, role: 'LEARNER' })
+      .expect(200);
+    const res = await request(app.getHttpServer())
+      .post('/auth/verify-phone')
+      .send({ phone, code: sms.lastCode(phone) })
+      .expect(200);
+    expect(res.body.user.name).toBe('Google Parent');
+    const user = await prisma.user.findUniqueOrThrow({ where: { phone } });
+    expect(user).toMatchObject({ googleId: sub, email, isEmailVerified: true });
+
+    const again = await auth.googleLogin(profile, 'device-google-2');
+    expect(again.kind).toBe('ok');
+
+    // An existing phone account with the same verified email gets linked, not duplicated.
+    const phone2 = randomPhone();
+    const email2 = `linked-${Date.now()}@gmail.test`;
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Phone First', phone: phone2, email: email2, password: 'Secret123', role: 'LEARNER' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/auth/verify-phone')
+      .send({ phone: phone2, code: sms.lastCode(phone2) })
+      .expect(200);
+    const linked = await auth.googleLogin(
+      { sub: `${sub}-2`, email: email2, emailVerified: true, name: 'Phone First' },
+      'device-google-3',
+    );
+    expect(linked.kind).toBe('ok');
+    expect((await prisma.user.findUniqueOrThrow({ where: { phone: phone2 } })).googleId).toBe(`${sub}-2`);
+
+    // An unverified Google email never links to an existing account.
+    const unverified = await auth.googleLogin(
+      { sub: `${sub}-3`, email: email2, emailVerified: false, name: 'Someone' },
+      'device-google-4',
+    );
+    expect(unverified).toEqual({ kind: 'new' });
   });
 });

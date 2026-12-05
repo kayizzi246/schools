@@ -35,6 +35,7 @@ enum OtpPurpose {
   VERIFY_PHONE
   RESET_PASSWORD
   NEW_DEVICE
+  LOGIN
 }
 
 enum RegionName {
@@ -262,6 +263,8 @@ model User {
   id                String      @id @default(cuid())
   phone             String      @unique // E.164 +256…
   email             String?     @unique
+  /// Google account id ("sub") once the user has signed in with Google.
+  googleId          String?     @unique
   passwordHash      String
   role              Role        @default(LEARNER)
   name              String

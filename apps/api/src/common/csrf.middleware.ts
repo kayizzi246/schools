@@ -15,7 +15,7 @@ const EXEMPT = [/^\/payments\/ipn\b/, /^\/health\b/];
 export function csrfGuard(req: Request, _res: Response, next: NextFunction) {
   if (SAFE.has(req.method) || EXEMPT.some((r) => r.test(req.path))) return next();
   const cookies = (req as Request & { cookies?: Record<string, string> }).cookies ?? {};
-  if (!cookies.access_token && !cookies.refresh_token) return next();
+  if (!cookies.access_token && !cookies.refresh_token && !cookies.g_pending) return next();
   const allowed = env.WEB_ORIGIN.split(',').map((o) => o.trim().replace(/\/$/, ''));
   const origin = req.get('origin') ?? (req.get('referer') ? safeOrigin(req.get('referer')!) : undefined);
   if (!origin || allowed.includes(origin)) return next();

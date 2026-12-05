@@ -236,3 +236,25 @@ Newest first. Each entry: date · decision · why.
   **Inter** stays for body, forms, tables and buttons. Manrope is self-hosted with `next/font/local`
   (`apps/web/src/app/fonts/manrope-latin-var.woff2`, SIL Open Font Licence): `next/font/google` failed on
   Google's Manrope file URLs, and a local file also makes builds independent of Google at build time.
+
+## Sign-in options and UI refresh (2026-12-05)
+
+- **Sign-in order** (client request): phone number first (password, or a one-time **SMS code** instead), then
+  **Google**, then **email** as the last option. Sign-up stays phone-first; email is optional and listed last.
+- **SMS-code login**: `POST /auth/login/code/request` then `POST /auth/login/code` (new OTP purpose `LOGIN`, same
+  limits as other codes: 3 sends per 15 min, 5 tries). Unknown numbers get the same answer and no SMS. Possessing
+  the phone also counts as device verification. Each login by code costs one SMS.
+- **Google sign-in**: OAuth authorization-code flow handled by the API (`GET /auth/google` → Google →
+  `/auth/google/callback`), no extra library. The ID token comes straight from Google's token endpoint over TLS
+  with our client secret, so its claims (issuer, audience, expiry) are checked without a signature check (OIDC Core
+  §3.1.3.7). Off until `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set; the web asks `GET /auth/providers`.
+  - Existing accounts are found by `googleId`, or linked by a **Google-verified** email (never an unverified one).
+  - A first Google sign-in must still add a **phone number confirmed by SMS** (`/register/google`), because
+    enquiries and notifications go by SMS and `User.phone` is required. The Google account has a random unknown
+    password; the user can set one with "Forgot password".
+  - Google sign-in skips the new-device SMS check (Google already authenticated the person).
+- Redirects after login go through `safeNextPath` (shared): same-site paths only, closing a `//host` open
+  redirect in the verify page.
+- **UI**: no em dashes in user-facing copy (empty values read "Not given"); one-step-smaller type scale; dark
+  five-column footer with social icons only when `NEXT_PUBLIC_SOCIAL_*` are set; split login/sign-up layout; the
+  home hero uses the client's image (`apps/web/public/images/hero.png`).

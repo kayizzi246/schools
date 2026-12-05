@@ -127,3 +127,20 @@ describe('manage schemas', () => {
     expect(full).toEqual({ score: 100, tips: [] });
   });
 });
+
+describe('safeNextPath and homeFor', () => {
+  it('only allows same-site paths', async () => {
+    const { safeNextPath } = await import('./constants');
+    expect(safeNextPath('/dashboard')).toBe('/dashboard');
+    expect(safeNextPath('//evil.com')).toBeNull();
+    expect(safeNextPath('/\\evil.com')).toBeNull();
+    expect(safeNextPath('https://evil.com')).toBeNull();
+    expect(safeNextPath(null)).toBeNull();
+  });
+  it('sends each role to its dashboard', async () => {
+    const { homeFor } = await import('./constants');
+    expect(homeFor('LEARNER')).toBe('/dashboard');
+    expect(homeFor('SCHOOL_STAFF')).toBe('/dashboard/school');
+    expect(homeFor('SUPER_ADMIN')).toBe('/dashboard/admin');
+  });
+});

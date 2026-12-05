@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { serverApi } from '@/lib/server-api';
 import { RegisterForm } from './register-form';
 
 export const metadata: Metadata = { title: 'Create an account', robots: { index: false } };
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const providers = await serverApi<{ google: boolean }>('/auth/providers', { revalidate: 300 }).catch(
+    () => null,
+  );
   return (
     <Suspense>
-      <RegisterForm />
+      <RegisterForm google={providers?.google ?? false} />
     </Suspense>
   );
 }

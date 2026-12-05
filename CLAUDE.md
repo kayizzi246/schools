@@ -95,6 +95,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - `pnpm test` / `pnpm test:e2e` / `pnpm lint` / `pnpm typecheck`
 - `pnpm db:migrate` (apply) / `pnpm db:new-migration <name>` (create from schema) / `pnpm db:seed` / `pnpm db:reset`
 - `pnpm docker:up` / `pnpm docker:down` — dev services: Postgres :5440, Redis :6379, S3 :9000, Mailpit :8025
+- `pnpm --filter @edu/api create-admin --phone 07XXXXXXXX --name "Name" [--role MODERATOR]` — create or promote an admin login (prod: `node scripts/create-admin.cjs` in the api container)
 - `pnpm --filter @edu/api pesapal:register-ipn` — register the Pesapal IPN URL (sandbox/live), prints PESAPAL_IPN_ID
 - Payments in development: `PESAPAL_ENV=mock` → test checkout page at /payments/mock
 - `pnpm --filter @edu/web make-icons` — regenerate PWA icons (public/icons, src/app/icon.png)

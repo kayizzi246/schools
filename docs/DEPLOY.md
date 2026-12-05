@@ -113,12 +113,14 @@ node scripts/s3-setup.cjs          # buckets, public read on edu-public, CORS fo
 
 Then:
 
-1. **Super admin:** the seed only creates demo data, so do **not** run it in production. Register normally on the
-   site with your phone number, then promote that account:
+1. **Super admin:** the seed only creates demo data, so do **not** run it in production. Create the first admin
+   login in the api container (it asks for the password without showing it):
    ```bash
-   docker exec -it <postgres-container> psql -U edu -d edu \
-     -c "UPDATE \"User\" SET role='SUPER_ADMIN' WHERE phone='+2567XXXXXXXX';"
+   docker exec -it <api-container> node scripts/create-admin.cjs --phone 07XXXXXXXX --name "Your Name"
    ```
+   Add `--role MODERATOR` for a moderator, and `--email you@example.ug` to allow email login too. If the phone
+   number already has an account, that account is promoted (and signed out everywhere so the new role applies).
+   Pass the password as `ADMIN_PASSWORD=...` instead of typing it when running without a terminal.
 2. Open `https://example.ug/dashboard/admin/plans` and check the commission (default 20%) and plan prices.
 3. Check `https://api.example.ug/health` → `{"status":"ok"}`.
    The API documentation at `https://api.example.ug/docs` is public. Restrict it with a Cloudflare Access rule if

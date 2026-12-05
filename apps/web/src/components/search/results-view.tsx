@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import { CATEGORIES, PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
+import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
 import { Filters, type Lists } from './filters';
 import { LazyMap } from './lazy-map';
 import { LoadMore } from './load-more';
 import { RankedHeader, ResultCard, ranks } from './result-card';
-import { SearchBar } from './search-bar';
+import { AdvancedSearch } from './advanced-search';
 import { SearchContextProvider } from './search-context';
 import { SortAndView } from './sort-and-view';
 
@@ -49,35 +49,14 @@ export function SearchResultsView({
 
   return (
     <SearchContextProvider searchId={data.searchId}>
-      <div className="border-b border-line bg-white py-4">
-        <div className="container-page space-y-4">
-          <SearchBar
+      <div className="bg-[linear-gradient(180deg,#eef2fb_0%,#f4f6f9_100%)] pt-5">
+        <div className="container-page">
+          <AdvancedSearch
             category={category}
-            variant="compact"
-            initialQ={params.q ?? ''}
-            initialWhere={params.where ?? ''}
+            counts={data.counts}
+            q={params.q ?? ''}
+            where={params.where ?? ''}
           />
-          <nav aria-label="Categories" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-            {CATEGORIES.map((c) => (
-              <Link
-                key={c}
-                href={`/search?${qs({ q: params.q, where: c === 'materials' ? undefined : params.where }, { category: c })}`}
-                aria-current={c === category ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] px-4 text-[14px] font-semibold',
-                  c === category
-                    ? 'bg-navy text-white'
-                    : 'border border-line bg-white text-ink hover:bg-page',
-                )}
-                data-testid={`tab-${c}`}
-              >
-                {TAB_LABEL[c]}
-                <span className={cn('rounded-full px-2 text-xs', c === category ? 'bg-white/20' : 'bg-page')}>
-                  {data.counts[c] ?? 0}
-                </span>
-              </Link>
-            ))}
-          </nav>
         </div>
       </div>
 

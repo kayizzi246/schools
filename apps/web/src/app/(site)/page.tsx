@@ -67,27 +67,44 @@ export default async function HomePage() {
   ]);
   return (
     <>
-      <section className="overflow-hidden bg-white">
-        <div className="container-page grid items-center gap-12 pt-10 pb-14 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
+      <section className="relative isolate overflow-hidden bg-[#061450]">
+        {/* Colour: deep navy into royal blue, with soft glows and a faint dot grid */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_85%_20%,#2c4fd6_0%,rgba(44,79,214,0)_60%),radial-gradient(50%_60%_at_10%_100%,#4b2fa3_0%,rgba(75,47,163,0)_70%),linear-gradient(135deg,#061450_0%,#091e6c_55%,#0d2a8f_100%)]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 opacity-[0.12] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_85%)]"
+        />
+        <div className="container-page grid items-center gap-10 pt-12 pb-16 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
           <div>
-            <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-tight text-navy md:text-[42px] xl:text-[46px]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+              <span className="size-2 rounded-full bg-orange" aria-hidden />
+              Schools, universities and study materials in Uganda
+            </p>
+            <h1 className="mt-5 text-[36px] leading-[1.04] font-extrabold tracking-tight text-white md:text-[44px] xl:text-[50px]">
               Find the right school.
               <br />
-              Shape their future.
+              <span className="text-orange">Shape their future.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#c9d4f5] md:text-xl">
               Compare verified schools, universities, colleges and study materials across Uganda, with fees,
               reviews and admissions in one place.
             </p>
-            <HeroSearch tone="light" />
+            <HeroSearch tone="dark" />
           </div>
           <div className="relative">
+            <div
+              aria-hidden
+              className="absolute inset-x-[8%] top-[12%] bottom-[4%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0))]"
+            />
             <Image
               src={heroImage}
               alt=""
               priority
-              sizes="(min-width: 1024px) 520px, 100vw"
-              className="h-auto w-full"
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="h-auto w-full drop-shadow-[0_30px_40px_rgba(0,0,0,.35)]"
             />
           </div>
         </div>

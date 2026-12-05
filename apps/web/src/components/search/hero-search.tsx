@@ -44,7 +44,7 @@ export function HeroSearch({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
         ))}
       </div>
       <div id="hero-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <SearchBar key={tab} category={tab} stacked={light} />
+        <SearchBar key={tab} category={tab} stacked />
         <div className="mt-4 flex flex-wrap gap-2">
           {TAB_COPY[tab].chips.map((c) => (
             <Link

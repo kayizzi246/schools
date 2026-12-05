@@ -24,17 +24,17 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-line bg-page/95 px-4 backdrop-blur md:mx-0 md:px-0"
+      className="sticky top-16 z-20 -mx-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur md:mx-0 md:rounded-full md:border md:border-line md:bg-white/90 md:p-1.5 md:shadow-[0_8px_24px_-16px_rgba(9,30,108,.35)]"
     >
-      <ul className="flex gap-6">
+      <ul className="flex gap-1">
         {sections.map((s) => (
           <li key={s.id}>
             <a
               href={`#${s.id}`}
               aria-current={active === s.id ? 'location' : undefined}
               className={cn(
-                'inline-block border-b-3 py-3 text-[14px] font-semibold whitespace-nowrap',
-                active === s.id ? 'border-orange text-navy' : 'border-transparent text-muted hover:text-ink',
+                'inline-flex min-h-10 items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
+                active === s.id ? 'bg-navy text-white' : 'text-muted hover:bg-page hover:text-ink',
               )}
             >
               {s.label}

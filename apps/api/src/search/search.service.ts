@@ -8,6 +8,7 @@ import {
   MATERIAL_TYPES,
   PAGE_SIZE,
   SCHOOL_LEVELS,
+  searchParamsSchema,
   type SearchParams,
   type SearchResponse,
   type SearchResult,
@@ -88,6 +89,20 @@ export class SearchService {
       },
     });
     return { ...response, searchId: log.id };
+  }
+
+  /** Highest-rated results (institutions, not programmes), for the home page. Not logged; never Featured. */
+  async topRated(category: 'schools' | 'institutions' | 'materials', limit: number) {
+    const p = searchParamsSchema.parse({
+      category,
+      sort: 'rating',
+      ...(category === 'institutions' ? { view: 'institutions' } : {}),
+    });
+    const key = await cacheKey(p);
+    const cached = await getCached<SearchResponse>(key);
+    const response = cached ?? (await this.compute(p));
+    if (!cached) await setCached(key, response);
+    return { category, results: response.results.slice(0, limit) };
   }
 
   private async compute(p: SearchParams): Promise<SearchResponse> {

@@ -258,3 +258,9 @@ Newest first. Each entry: date · decision · why.
 - **UI**: no em dashes in user-facing copy (empty values read "Not given"); one-step-smaller type scale; dark
   five-column footer with social icons only when `NEXT_PUBLIC_SOCIAL_*` are set; split login/sign-up layout; the
   home hero uses the client's image (`apps/web/public/images/hero.png`).
+- **Ranked comparison layout** (client reference: a dark comparison site; kept on our light brand): search
+  results and the new home section "Compare the best … in Uganda, {year}" use ranked rows with a rank badge
+  (gold, silver and bronze for the top 3), logo, name, rating, details as chips, price and actions. **Featured
+  (paid) results never get a rank number**; they show "Featured" instead, so payment never looks like a ranking.
+  The home table comes from `GET /search/top` (sort by rating, verified only, no Featured, not written to
+  SearchLog so it does not skew search analytics).

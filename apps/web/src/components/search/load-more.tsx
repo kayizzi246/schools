@@ -2,22 +2,22 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import type { SearchResponse, SearchResult } from '@edu/shared';
+import { PAGE_SIZE, type SearchResponse, type SearchResult } from '@edu/shared';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { ResultCard } from './result-card';
+import { ResultCard, ranks } from './result-card';
 
 /** Phones: "Load more" appends the next page instead of numbered pagination. */
 export function LoadMore({ page, totalPages }: { page: number; totalPages: number }) {
   const params = useSearchParams();
-  const [extra, setExtra] = useState<SearchResult[]>([]);
+  const [extra, setExtra] = useState<{ r: SearchResult; rank: number | null }[]>([]);
   const [next, setNext] = useState(page + 1);
   const [busy, setBusy] = useState(false);
   if (next > totalPages && !extra.length) return null;
   return (
     <div className="space-y-3 md:hidden">
-      {extra.map((r) => (
-        <ResultCard key={r.id} result={r} />
+      {extra.map(({ r, rank }) => (
+        <ResultCard key={r.id} result={r} rank={rank} />
       ))}
       {next <= totalPages && (
         <Button
@@ -30,7 +30,8 @@ export function LoadMore({ page, totalPages }: { page: number; totalPages: numbe
             q.set('page', String(next));
             try {
               const r = await api<SearchResponse>(`/search?${q}`);
-              setExtra((e) => [...e, ...r.results]);
+              const rk = ranks(r.results, next, PAGE_SIZE);
+              setExtra((e) => [...e, ...r.results.map((x, i) => ({ r: x, rank: rk[i] ?? null }))]);
               setNext(next + 1);
             } finally {
               setBusy(false);

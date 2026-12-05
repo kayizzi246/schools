@@ -3,10 +3,53 @@ import { Building2, GitCompareArrows, MessageSquare, School, Search, BookOpen } 
 import Image from 'next/image';
 import heroImage from '../../../public/images/hero.png';
 import { MaterialMiniCard, ProgrammeMiniCard, SchoolMiniCard } from '@/components/listing/mini-cards';
+import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HeroSearch } from '@/components/search/hero-search';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import type { SearchResult } from '@edu/shared';
 import { serverApi } from '@/lib/server-api';
+
+const TOP = 5;
+
+/** Top-rated lists for the home comparison table: ranked by reviews only, Featured never included. */
+async function topRanked(): Promise<RankedTab[]> {
+  const get = (category: RankedTab['key']) =>
+    serverApi<{ results: SearchResult[] }>(`/search/top?category=${category}&limit=${TOP}`, {
+      revalidate: 300,
+      tags: ['home'],
+    })
+      .then((r) => r?.results ?? [])
+      .catch(() => []);
+  const [schools, institutions, materials] = await Promise.all([
+    get('schools'),
+    get('institutions'),
+    get('materials'),
+  ]);
+  return [
+    {
+      key: 'schools',
+      label: 'Schools',
+      title: 'schools',
+      results: schools,
+      href: '/search?category=schools&sort=rating',
+    },
+    {
+      key: 'institutions',
+      label: 'Universities & Colleges',
+      title: 'universities and colleges',
+      results: institutions,
+      href: '/search?category=institutions&view=institutions&sort=rating',
+    },
+    {
+      key: 'materials',
+      label: 'E-Learning',
+      title: 'study materials',
+      results: materials,
+      href: '/search?category=materials&sort=rating',
+    },
+  ];
+}
 
 export const revalidate = 300;
 
@@ -18,7 +61,10 @@ interface HomeData {
 }
 
 export default async function HomePage() {
-  const data = await serverApi<HomeData>('/home', { revalidate: 300, tags: ['home'] }).catch(() => null);
+  const [data, ranked] = await Promise.all([
+    serverApi<HomeData>('/home', { revalidate: 300, tags: ['home'] }).catch(() => null),
+    topRanked(),
+  ]);
   return (
     <>
       <section className="overflow-hidden bg-white">
@@ -46,6 +92,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 
       {data && (
         <>

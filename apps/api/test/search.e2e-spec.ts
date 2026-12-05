@@ -55,6 +55,28 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     expect(await prisma.searchLog.count()).toBe(before);
   });
 
+  it('home "top rated": verified only, ranked by reviews, never Featured, not logged', async () => {
+    const before = await prisma.searchLog.count();
+    for (const category of ['schools', 'institutions', 'materials']) {
+      const res = await request(app.getHttpServer()).get(`/search/top?category=${category}`).expect(200);
+      const rows = res.body.results as (Result & { rating: number; kind: string })[];
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.length).toBeLessThanOrEqual(5);
+      expect(rows.some((r) => r.featured)).toBe(false);
+      const ratings = rows.map((r) => r.rating);
+      expect(ratings).toEqual([...ratings].sort((a, b) => b - a));
+      if (category === 'institutions') expect(rows.every((r) => r.kind === 'institution')).toBe(true);
+    }
+    const schools = await request(app.getHttpServer()).get('/search/top?category=schools&limit=10');
+    const live = await prisma.school.findMany({
+      where: { id: { in: (schools.body.results as Result[]).map((r) => r.id) } },
+      select: { status: true },
+    });
+    expect(live.every((s) => s.status === 'VERIFIED')).toBe(true);
+    await request(app.getHttpServer()).get('/search/top?category=schools&limit=50').expect(400);
+    expect(await prisma.searchLog.count()).toBe(before);
+  });
+
   it('AT-08 featured: ≤ 3, page 1 only, best match only, always matching the filters', async () => {
     const p1 = await get('category=schools');
     const featured = (p1.body.results as Result[]).filter((r) => r.featured);

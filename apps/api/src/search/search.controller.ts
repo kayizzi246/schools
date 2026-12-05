@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { searchParamsSchema, type SearchParams } from '@edu/shared';
@@ -11,6 +11,10 @@ import { env, throttleFactor } from '../config/env';
 import { SearchService } from './search.service';
 
 const T = throttleFactor(100);
+const topSchema = z.object({
+  category: z.enum(['schools', 'institutions', 'materials']),
+  limit: z.coerce.number().int().min(1).max(10).default(5),
+});
 
 @ApiTags('search')
 @Controller('search')
@@ -41,6 +45,13 @@ export class SearchController {
     @Res({ passthrough: true }) res: Response,
   ) {
     return this.search.search(params, { userId: req.user?.id, sessionId: this.sessionId(req, res) });
+  }
+
+  /** Top-rated verified listings for the home page table. Ranked by reviews only (no Featured), not logged. */
+  @Get('top')
+  @Header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  top(@Query(new ZodPipe(topSchema)) q: z.infer<typeof topSchema>) {
+    return this.search.topRated(q.category, q.limit);
   }
 
   @Get('suggest')

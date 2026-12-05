@@ -6,7 +6,7 @@ import { ActiveChips } from './active-chips';
 import { Filters, type Lists } from './filters';
 import { LazyMap } from './lazy-map';
 import { LoadMore } from './load-more';
-import { ResultCard } from './result-card';
+import { RankedHeader, ResultCard, ranks } from './result-card';
 import { SearchBar } from './search-bar';
 import { SearchContextProvider } from './search-context';
 import { SortAndView } from './sort-and-view';
@@ -120,13 +120,14 @@ export function SearchResultsView({
             <LazyMap results={data.results} />
           ) : (
             <>
-              <ul className="space-y-3" aria-label="Results">
-                {data.results.map((r) => (
+              <RankedHeader category={category} />
+              <ol className="space-y-3" aria-label="Results">
+                {data.results.map((r, i) => (
                   <li key={r.id}>
-                    <ResultCard result={r} />
+                    <ResultCard result={r} rank={ranks(data.results, data.page, PAGE_SIZE)[i]} />
                   </li>
                 ))}
-              </ul>
+              </ol>
               <LoadMore page={data.page} totalPages={totalPages} />
               {totalPages > 1 && <Pagination params={params} page={data.page} totalPages={totalPages} />}
             </>

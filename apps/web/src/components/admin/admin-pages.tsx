@@ -1010,6 +1010,11 @@ const REPORTS = [
   ['payouts', 'Payouts', 'Payout requests and what was paid.'],
   ['subscriptions', 'Subscriptions', 'Plan payments by schools and institutions.'],
   ['searches', 'Searches', 'Top searches and searches with no results.'],
+  [
+    'reconciliation',
+    'Payment reconciliation',
+    'Every Pesapal payment next to its order and earnings, with a check column for anything that does not add up.',
+  ],
 ] as const;
 
 export function AdminReports() {

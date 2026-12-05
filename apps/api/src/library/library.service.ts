@@ -1,13 +1,27 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { maskPhone } from '@edu/shared';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
 
+/** PDFs bigger than this are served unstamped (stamping is done in memory). */
+const WATERMARK_MAX_BYTES = 40 * 1024 * 1024;
+
 /** "My Library": free claims, purchased items, and short-lived links to open them. */
 @Injectable()
 export class LibraryService {
+  private readonly logger = new Logger(LibraryService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
@@ -87,8 +101,54 @@ export class LibraryService {
     if (!m.fileKey) throw new NotFoundException('The file is not available yet');
     const ext = m.fileMime === 'video/mp4' ? 'mp4' : 'pdf';
     const name = `${m.title.replace(/[^\w\- ]+/g, '').slice(0, 80) || 'material'}.${ext}`;
-    const url = await this.storage.presignGet('private', m.fileKey, 300, download ? name : undefined);
-    return { url, mime: m.fileMime, expiresInSec: 300, title: m.title };
+    // Paid PDFs: a copy stamped with the buyer's name and phone (made once per buyer and file version).
+    let key = m.fileKey;
+    if (
+      item.source === 'PURCHASE' &&
+      m.fileMime === 'application/pdf' &&
+      (m.fileSize ?? 0) <= WATERMARK_MAX_BYTES
+    ) {
+      key =
+        (await this.watermarked(user.id, m.id, m.fileKey).catch((e: Error) => {
+          this.logger.warn(`Watermark failed for ${m.id}: ${e.message}`);
+          return null;
+        })) ?? m.fileKey;
+    }
+    const url = await this.storage.presignGet('private', key, 300, download ? name : undefined);
+    return { url, mime: m.fileMime, expiresInSec: 300, title: m.title, watermarked: key !== m.fileKey };
+  }
+
+  /** Stamp every page with "Licensed to <name> · <phone>" and keep the copy in the private bucket. */
+  private async watermarked(userId: string, materialId: string, fileKey: string) {
+    const version = createHash('sha1').update(fileKey).digest('hex').slice(0, 10);
+    const key = `watermarked/${materialId}/${userId}-${version}.pdf`;
+    if (await this.storage.head('private', key)) return key;
+    const u = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { name: true, phone: true },
+    });
+    const pdf = await PDFDocument.load(await this.storage.getBuffer('private', fileKey), {
+      ignoreEncryption: true,
+    });
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const text = `Licensed to ${u.name} · ${maskPhone(u.phone)} — do not share`.replace(/[^ -~·—]/g, '');
+    const safe = text.replace(/·/g, '-').replace(/—/g, '-');
+    for (const page of pdf.getPages()) {
+      const { width, height } = page.getSize();
+      page.drawText(safe, { x: 24, y: 14, size: 8, font, color: rgb(0.35, 0.4, 0.45), opacity: 0.8 });
+      page.drawText(safe, {
+        x: width * 0.12,
+        y: height * 0.3,
+        size: 18,
+        font,
+        color: rgb(0.6, 0.6, 0.6),
+        opacity: 0.12,
+        rotate: degrees(35),
+      });
+    }
+    pdf.setSubject(`Licensed to ${u.name}`);
+    await this.storage.put('private', key, Buffer.from(await pdf.save()), 'application/pdf');
+    return key;
   }
 
   /** Learner dashboard KPIs. */

@@ -20,6 +20,7 @@ import { ManageModule } from './manage/manage.module';
 import { ProviderModule } from './provider/provider.module';
 import { AdminModule } from './admin/admin.module';
 import { LibraryModule } from './library/library.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { LibraryModule } from './library/library.module';
     ProviderModule,
     AdminModule,
     LibraryModule,
+    PaymentsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

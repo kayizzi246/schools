@@ -275,7 +275,7 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {s.photos.map((ph) => (
               <a key={ph.id} href={ph.url} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- thumbnails already sized by the image worker */}
                 <img
                   src={ph.thumb}
                   alt={ph.caption ?? ''}
@@ -375,8 +375,8 @@ function MaterialView({ m }: { m: MaterialItem }) {
   return (
     <Panel title="Material">
       <div className="flex flex-col gap-4 sm:flex-row">
-        {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs */}
         {m.coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs
           <img src={m.coverUrl} alt="" className="h-40 w-32 rounded-md border border-line object-cover" />
         )}
         <Facts

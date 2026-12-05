@@ -1,35 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { login } from './auth';
 
 /** Phase 4: every role reaches its dashboard and the key screens render with data. */
-// Reuse sessions across tests and workers: /auth/login allows 10 attempts per minute per IP.
-// Cached on disk (git-ignored) for 10 minutes; the refresh cookie renews the access token.
-const AUTH_DIR = path.join(__dirname, '.auth');
-
-async function login(page: Page, phone: string) {
-  const file = path.join(AUTH_DIR, `${phone.replace(/\D/g, '')}.json`);
-  if (fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 10 * 60_000) {
-    await page
-      .context()
-      .addCookies(
-        JSON.parse(fs.readFileSync(file, 'utf8')) as Parameters<ReturnType<Page['context']>['addCookies']>[0],
-      );
-    return;
-  }
-  await doLogin(page, phone);
-  fs.mkdirSync(AUTH_DIR, { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(await page.context().cookies()));
-}
-
-async function doLogin(page: Page, phone: string) {
-  await page.goto('/login');
-  await page.getByLabel(/phone number or email/i).fill(phone);
-  await page.getByLabel(/^password$/i).fill('Demo1234');
-  await page.getByRole('button', { name: /log in/i }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
-}
-
 test('school owner sees overview, enquiries and fees', async ({ page }) => {
   await login(page, '+256700000003');
   await page.goto('/dashboard/school');

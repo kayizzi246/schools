@@ -1,0 +1,496 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Order, Payment, PlanCode, Prisma } from '@edu/db';
+import { formatUGX, splitEarning } from '@edu/shared';
+import { randomBytes } from 'node:crypto';
+import { AuditService } from '../audit/audit.service';
+import { OwnershipService } from '../auth/ownership.service';
+import type { RequestUser } from '../common/request-user';
+import { env } from '../config/env';
+import { NotificationService } from '../notifications/notification.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { SettingsService } from '../settings/settings.service';
+import { PesapalClient, type PesapalStatus } from './pesapal.client';
+
+type Tx = Prisma.TransactionClient;
+export type ListingKind = 'school' | 'institution';
+
+const DAY = 864e5;
+const web = () => env.WEB_ORIGIN.split(',')[0]!;
+/** Unique, unguessable, ≤ 50 chars (Pesapal limit), safe in URLs. */
+export const newMerchantRef = () =>
+  `EDU-${Date.now().toString(36).toUpperCase()}-${randomBytes(4).toString('hex').toUpperCase()}`;
+
+/**
+ * Orders and payments. Flow: create Order (PENDING) → SubmitOrderRequest → redirect to Pesapal → IPN (and the
+ * return page) → GetTransactionStatus → fulfil once. Fulfilment is idempotent: the Payment row moves out of
+ * PENDING with a conditional update inside the same transaction that grants the goods, so repeated IPNs, the
+ * return page and the reconciliation job can all call handle() safely.
+ */
+@Injectable()
+export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly pesapal: PesapalClient,
+    private readonly settings: SettingsService,
+    private readonly audit: AuditService,
+    private readonly notify: NotificationService,
+    private readonly own: OwnershipService,
+  ) {}
+
+  // ───────────────────────── create ─────────────────────────
+
+  async buyMaterials(user: RequestUser, materialIds: string[]) {
+    const ids = [...new Set(materialIds)];
+    const materials = await this.prisma.material.findMany({
+      where: { id: { in: ids }, status: 'PUBLISHED' },
+      select: { id: true, title: true, priceUGX: true, provider: { select: { userId: true } } },
+    });
+    if (materials.length !== ids.length)
+      throw new NotFoundException('One of these materials is not available');
+    if (materials.some((m) => m.priceUGX <= 0))
+      throw new BadRequestException('Free materials are added with “Get free”');
+    if (materials.some((m) => m.provider.userId === user.id))
+      throw new BadRequestException('You cannot buy your own material');
+    const owned = await this.prisma.libraryItem.findMany({
+      where: { userId: user.id, materialId: { in: ids } },
+      select: { materialId: true },
+    });
+    if (owned.length) throw new ConflictException('Already in your library');
+    const total = materials.reduce((s, m) => s + m.priceUGX, 0);
+    const order = await this.prisma.order.create({
+      data: {
+        userId: user.id,
+        type: 'MATERIALS',
+        merchantRef: newMerchantRef(),
+        totalUGX: total,
+        items: { create: materials.map((m) => ({ materialId: m.id, priceUGX: m.priceUGX })) },
+      },
+    });
+    const description =
+      materials.length === 1 ? materials[0]!.title : `${materials.length} learning materials`;
+    return this.checkout(user, order, description);
+  }
+
+  async buyPlan(user: RequestUser, kind: ListingKind, planCode: PlanCode) {
+    if (planCode === 'FREE') throw new BadRequestException('The Free plan needs no payment');
+    const listing = await this.myListing(user, kind);
+    if (listing.status !== 'VERIFIED')
+      throw new BadRequestException('You can choose a paid plan once your listing is verified');
+    const plan = await this.prisma.plan.findUnique({ where: { code: planCode } });
+    if (!plan || !plan.active) throw new NotFoundException('Plan not available');
+    const sub = await this.prisma.subscription.create({
+      data: {
+        planId: plan.id,
+        ...(kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id }),
+        priceUGX: plan.priceUGX,
+        createdById: user.id,
+      },
+    });
+    const order = await this.prisma.order.create({
+      data: {
+        userId: user.id,
+        type: 'SUBSCRIPTION',
+        merchantRef: newMerchantRef(),
+        totalUGX: plan.priceUGX,
+        subscriptionId: sub.id,
+      },
+    });
+    return this.checkout(user, order, `${plan.name} plan — ${listing.name}`);
+  }
+
+  private async checkout(user: RequestUser, order: Order, description: string) {
+    const u = await this.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { name: true, phone: true, email: true },
+    });
+    const [firstName, ...rest] = u.name.trim().split(/\s+/);
+    const r = await this.pesapal.submitOrder({
+      merchantRef: order.merchantRef,
+      amountUGX: order.totalUGX,
+      description,
+      callbackUrl: `${web()}/payments/return`,
+      customer: {
+        phone: u.phone,
+        email: u.email,
+        firstName: firstName ?? 'Customer',
+        lastName: rest.join(' ') || '-',
+      },
+    });
+    await this.prisma.payment.create({
+      data: {
+        orderId: order.id,
+        trackingId: r.trackingId,
+        merchantRef: order.merchantRef,
+        redirectUrl: r.redirectUrl,
+        amountUGX: order.totalUGX,
+      },
+    });
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'Order',
+      entityId: order.id,
+      action: 'checkout',
+      after: { type: order.type, totalUGX: order.totalUGX },
+    });
+    return { orderId: order.id, merchantRef: order.merchantRef, redirectUrl: r.redirectUrl };
+  }
+
+  private async myListing(user: RequestUser, kind: ListingKind) {
+    if (kind === 'school') {
+      const id = await this.own.mySchoolId(user);
+      await this.own.assertSchool(user, id);
+      return this.prisma.school.findUniqueOrThrow({
+        where: { id },
+        select: { id: true, name: true, slug: true, status: true, planCode: true },
+      });
+    }
+    const id = await this.own.myInstitutionId(user);
+    await this.own.assertInstitution(user, id);
+    return this.prisma.institution.findUniqueOrThrow({
+      where: { id },
+      select: { id: true, name: true, slug: true, status: true, planCode: true },
+    });
+  }
+
+  // ───────────────────────── confirm (IPN / return page / reconciliation) ─────────────────────────
+
+  /** Ask Pesapal for the status and apply it. Safe to call any number of times for the same payment. */
+  async handle(trackingId: string): Promise<{ payment: Payment; changed: boolean }> {
+    const payment = await this.prisma.payment.findUnique({ where: { trackingId } });
+    if (!payment) throw new NotFoundException('Unknown payment');
+    await this.prisma.payment.update({
+      where: { id: payment.id },
+      data: { ipnCount: { increment: 1 }, lastIpnAt: new Date() },
+    });
+    if (payment.status !== 'PENDING' && payment.status !== 'COMPLETED') return { payment, changed: false };
+
+    const st = await this.pesapal.getStatus(trackingId);
+    if (payment.status === 'COMPLETED') {
+      if (st.status === 'REVERSED') await this.reversed(payment, st);
+      return { payment, changed: false };
+    }
+    if (st.status === 'PENDING' || (st.status === 'INVALID' && st.statusCode === null))
+      return { payment, changed: false };
+
+    // Never trust an amount we did not ask for.
+    const amountOk =
+      st.amount === payment.amountUGX &&
+      st.currency.toUpperCase() === 'UGX' &&
+      (!st.merchantRef || st.merchantRef === payment.merchantRef);
+    const next =
+      st.status === 'COMPLETED' && !amountOk
+        ? 'INVALID'
+        : st.status === 'COMPLETED'
+          ? 'COMPLETED'
+          : st.status === 'FAILED'
+            ? 'FAILED'
+            : st.status === 'INVALID'
+              ? 'INVALID'
+              : 'REVERSED';
+    if (next === 'INVALID' && st.status === 'COMPLETED')
+      this.logger.error(
+        `Amount mismatch on ${payment.merchantRef}: expected ${payment.amountUGX} UGX, got ${st.amount} ${st.currency}`,
+      );
+    // Pesapal says INVALID for orders the customer has not paid yet; keep those pending.
+    if (next === 'INVALID' && st.status === 'INVALID') return { payment, changed: false };
+
+    const done = await this.prisma.$transaction(async (tx) => {
+      const n = await tx.payment.updateMany({
+        where: { id: payment.id, status: 'PENDING' },
+        data: {
+          status: next,
+          statusCode: st.statusCode,
+          method: st.method,
+          confirmationCode: st.confirmationCode,
+          rawStatus: st.raw as Prisma.InputJsonValue,
+        },
+      });
+      if (n.count === 0) return false; // someone else handled it
+      const order = await tx.order.findUniqueOrThrow({ where: { id: payment.orderId } });
+      if (next === 'COMPLETED') {
+        await tx.order.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: new Date() } });
+        if (order.type === 'MATERIALS') await this.fulfilMaterials(tx, order);
+        else await this.fulfilSubscription(tx, order);
+      } else {
+        await tx.order.update({ where: { id: order.id }, data: { status: 'FAILED' } });
+        if (order.subscriptionId)
+          await tx.subscription.update({
+            where: { id: order.subscriptionId },
+            data: { status: 'CANCELLED' },
+          });
+      }
+      await this.audit.log(
+        {
+          actorId: null,
+          entity: 'Payment',
+          entityId: payment.id,
+          action: `payment_${next.toLowerCase()}`,
+          after: { amount: st.amount, method: st.method, code: st.confirmationCode },
+        },
+        tx,
+      );
+      return true;
+    });
+    const fresh = await this.prisma.payment.findUniqueOrThrow({ where: { id: payment.id } });
+    if (done && next === 'COMPLETED') await this.afterPaid(payment.orderId, fresh);
+    return { payment: fresh, changed: done };
+  }
+
+  /** Each material: library access for the buyer, an Earning for the provider, balance and sales count. */
+  private async fulfilMaterials(tx: Tx, order: Order) {
+    const s = await this.settings.all();
+    const items = await tx.orderItem.findMany({
+      where: { orderId: order.id },
+      include: { material: { select: { providerId: true } } },
+    });
+    for (const it of items) {
+      await tx.libraryItem.upsert({
+        where: { userId_materialId: { userId: order.userId, materialId: it.materialId } },
+        update: {},
+        create: { userId: order.userId, materialId: it.materialId, orderId: order.id, source: 'PURCHASE' },
+      });
+      const split = splitEarning(it.priceUGX, s.commissionRatePct, s.pesapalFeePct, s.pesapalFeeBorneBy);
+      await tx.earning.create({
+        data: {
+          providerId: it.material.providerId,
+          orderId: order.id,
+          orderItemId: it.id,
+          materialId: it.materialId,
+          grossUGX: split.gross,
+          commissionUGX: split.commission,
+          feeUGX: split.fee,
+          netUGX: split.net,
+        },
+      });
+      await tx.providerProfile.update({
+        where: { id: it.material.providerId },
+        data: { balanceUGX: { increment: split.net } },
+      });
+      await tx.material.update({ where: { id: it.materialId }, data: { salesCount: { increment: 1 } } });
+    }
+  }
+
+  /**
+   * Same plan as the active one → renewal, starts when the current term ends. A different plan → starts now and
+   * replaces the current one (no pro-rata refunds in the MVP). Featured plan → featured until the end date.
+   */
+  private async fulfilSubscription(tx: Tx, order: Order) {
+    const sub = await tx.subscription.findUniqueOrThrow({
+      where: { id: order.subscriptionId! },
+      include: { plan: true },
+    });
+    const listing = sub.schoolId ? { schoolId: sub.schoolId } : { institutionId: sub.institutionId! };
+    const now = new Date();
+    const current = await tx.subscription.findFirst({
+      where: { ...listing, status: 'ACTIVE', endsAt: { gt: now }, id: { not: sub.id } },
+      orderBy: { endsAt: 'desc' },
+      include: { plan: true },
+    });
+    let startsAt = now;
+    if (current && current.plan.code === sub.plan.code) startsAt = current.endsAt!;
+    else if (current)
+      await tx.subscription.updateMany({
+        where: { ...listing, status: 'ACTIVE', id: { not: sub.id } },
+        data: { status: 'CANCELLED' },
+      });
+    const endsAt = new Date(startsAt.getTime() + sub.plan.periodDays * DAY);
+    await tx.subscription.update({ where: { id: sub.id }, data: { status: 'ACTIVE', startsAt, endsAt } });
+    const data = {
+      planCode: sub.plan.code,
+      ...(sub.plan.code === 'FEATURED' ? { isFeatured: true, featuredUntil: endsAt } : {}),
+    };
+    if (sub.schoolId) await tx.school.update({ where: { id: sub.schoolId }, data });
+    else await tx.institution.update({ where: { id: sub.institutionId! }, data });
+  }
+
+  private async afterPaid(orderId: string, payment: Payment) {
+    const order = await this.prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: {
+        items: { include: { material: { select: { title: true, slug: true } } } },
+        subscription: {
+          include: {
+            plan: true,
+            school: { select: { slug: true, name: true } },
+            institution: { select: { slug: true, name: true } },
+          },
+        },
+      },
+    });
+    const listing = order.subscription?.school ?? order.subscription?.institution;
+    const kind = order.subscription?.school ? 'school' : 'institution';
+    const items =
+      order.type === 'MATERIALS'
+        ? order.items.map((i) => `${i.material.title} — ${formatUGX(i.priceUGX)}`).join('<br>')
+        : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} until ${order.subscription?.endsAt?.toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala', day: 'numeric', month: 'long', year: 'numeric' })}`;
+    await this.notify.send({
+      userId: order.userId,
+      template: 'receipt',
+      channels: ['email', 'inApp'],
+      data: {
+        ref: order.merchantRef,
+        items,
+        total: order.totalUGX,
+        method: payment.method ?? 'Pesapal',
+        link: order.type === 'MATERIALS' ? '/dashboard/library' : `/dashboard/${kind}/plans`,
+        ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : 'View plan',
+      },
+    });
+    if (listing) this.audit.revalidate([`${kind}:${listing.slug}`, 'listings']);
+  }
+
+  /** A completed payment later reversed (chargeback / MoMo reversal): flag it; an admin decides what to undo. */
+  private async reversed(payment: Payment, st: PesapalStatus) {
+    const n = await this.prisma.payment.updateMany({
+      where: { id: payment.id, status: 'COMPLETED' },
+      data: { status: 'REVERSED', statusCode: st.statusCode, rawStatus: st.raw as Prisma.InputJsonValue },
+    });
+    if (n.count) {
+      await this.audit.log({
+        actorId: null,
+        entity: 'Payment',
+        entityId: payment.id,
+        action: 'payment_reversed',
+        after: { merchantRef: payment.merchantRef },
+      });
+      this.logger.warn(
+        `Payment ${payment.merchantRef} was REVERSED by Pesapal — check the reconciliation report`,
+      );
+    }
+  }
+
+  /** Return page: the buyer may arrive before the IPN; check with Pesapal if still pending. */
+  async status(user: RequestUser, ref: { trackingId?: string; merchantRef?: string }) {
+    const payment = await this.prisma.payment.findFirst({
+      where: ref.trackingId ? { trackingId: ref.trackingId } : { merchantRef: ref.merchantRef },
+      include: {
+        order: {
+          include: {
+            items: { include: { material: { select: { title: true, slug: true, id: true } } } },
+            subscription: { include: { plan: { select: { name: true } }, school: { select: { id: true } } } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!payment) throw new NotFoundException('Payment not found');
+    if (payment.order.userId !== user.id && !['SUPER_ADMIN', 'MODERATOR'].includes(user.role))
+      throw new ForbiddenException();
+    let status = payment.status;
+    if (status === 'PENDING' && payment.trackingId)
+      status = (await this.handle(payment.trackingId)).payment.status;
+    const o = payment.order;
+    return {
+      merchantRef: o.merchantRef,
+      type: o.type,
+      totalUGX: o.totalUGX,
+      status,
+      method: payment.method,
+      items: o.items.map((i) => ({
+        id: i.material.id,
+        title: i.material.title,
+        slug: i.material.slug,
+        priceUGX: i.priceUGX,
+      })),
+      plan: o.subscription?.plan.name ?? null,
+      kind: o.subscription ? (o.subscription.school ? 'school' : 'institution') : null,
+      retryUrl: status === 'PENDING' ? payment.redirectUrl : null,
+    };
+  }
+
+  // ───────────────────────── history ─────────────────────────
+
+  async myOrders(user: RequestUser) {
+    const orders = await this.prisma.order.findMany({
+      where: { userId: user.id, type: 'MATERIALS' },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        items: { include: { material: { select: { id: true, title: true, slug: true } } } },
+        payments: { orderBy: { createdAt: 'desc' }, take: 1 },
+      },
+    });
+    return orders.map((o) => ({
+      id: o.id,
+      merchantRef: o.merchantRef,
+      totalUGX: o.totalUGX,
+      status: o.status,
+      createdAt: o.createdAt,
+      paidAt: o.paidAt,
+      method: o.payments[0]?.method ?? null,
+      retryUrl: o.status === 'PENDING' ? (o.payments[0]?.redirectUrl ?? null) : null,
+      items: o.items.map((i) => ({
+        id: i.material.id,
+        title: i.material.title,
+        slug: i.material.slug,
+        priceUGX: i.priceUGX,
+      })),
+    }));
+  }
+
+  async mySubscriptionPayments(user: RequestUser, kind: ListingKind) {
+    const listing = await this.myListing(user, kind);
+    const orders = await this.prisma.order.findMany({
+      where: {
+        type: 'SUBSCRIPTION',
+        subscription: kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: { subscription: { include: { plan: { select: { name: true } } } } },
+    });
+    return {
+      items: orders.map((o) => ({
+        id: o.id,
+        merchantRef: o.merchantRef,
+        totalUGX: o.totalUGX,
+        status: o.status,
+        createdAt: o.createdAt,
+        paidAt: o.paidAt,
+        plan: o.subscription?.plan.name ?? null,
+        startsAt: o.subscription?.startsAt ?? null,
+        endsAt: o.subscription?.endsAt ?? null,
+      })),
+    };
+  }
+
+  /** Pending payments older than 15 minutes whose IPN never arrived: ask Pesapal (run by the scheduler). */
+  async reconcilePending(maxAgeHours = 48) {
+    const rows = await this.prisma.payment.findMany({
+      where: {
+        status: 'PENDING',
+        trackingId: { not: null },
+        createdAt: { lt: new Date(Date.now() - 15 * 60_000), gt: new Date(Date.now() - maxAgeHours * 36e5) },
+      },
+      take: 200,
+      select: { trackingId: true },
+    });
+    let changed = 0;
+    for (const r of rows) {
+      try {
+        if ((await this.handle(r.trackingId!)).changed) changed++;
+      } catch (e) {
+        this.logger.warn(`Reconcile ${r.trackingId} failed: ${(e as Error).message}`);
+      }
+    }
+    // Orders nobody paid within 48 h are closed so they do not clutter history.
+    const stale = await this.prisma.order.updateMany({
+      where: { status: 'PENDING', createdAt: { lt: new Date(Date.now() - maxAgeHours * 36e5) } },
+      data: { status: 'CANCELLED' },
+    });
+    await this.prisma.subscription.updateMany({
+      where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(Date.now() - maxAgeHours * 36e5) } },
+      data: { status: 'CANCELLED' },
+    });
+    return { checked: rows.length, changed, cancelled: stale.count };
+  }
+}

@@ -1,0 +1,228 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Clock, Smartphone, XCircle } from 'lucide-react';
+import { FormAlert } from '@/components/forms';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ApiError, api } from '@/lib/api';
+import { ugx } from '@/lib/format';
+
+interface PaymentStatus {
+  merchantRef: string;
+  type: 'MATERIALS' | 'SUBSCRIPTION';
+  totalUGX: number;
+  status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'INVALID' | 'REVERSED';
+  method: string | null;
+  items: { id: string; title: string; slug: string; priceUGX: number }[];
+  plan: string | null;
+  kind: 'school' | 'institution' | null;
+  retryUrl: string | null;
+}
+
+/**
+ * Pesapal sends the buyer back here (?OrderTrackingId=…&OrderMerchantReference=…). The IPN may arrive a little
+ * later, so we ask the API (which asks Pesapal) every few seconds for up to 2 minutes.
+ */
+export function PaymentReturn() {
+  const sp = useSearchParams();
+  const tracking = sp.get('OrderTrackingId');
+  const ref = sp.get('OrderMerchantReference');
+  const [data, setData] = useState<PaymentStatus | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const tries = useRef(0);
+
+  useEffect(() => {
+    if (!tracking && !ref) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const q = new URLSearchParams({
+      ...(tracking && { OrderTrackingId: tracking }),
+      ...(ref && { OrderMerchantReference: ref }),
+    });
+    const check = async () => {
+      try {
+        const r = await api<PaymentStatus>(`/payments/status?${q}`);
+        setData(r);
+        setError(null);
+        if (r.status === 'PENDING' && ++tries.current < 40) timer = setTimeout(check, 3000);
+      } catch (e) {
+        setError(e instanceof ApiError ? e : new ApiError(0, 'Could not check the payment'));
+      }
+    };
+    void check();
+    return () => clearTimeout(timer);
+  }, [tracking, ref]);
+
+  if (!tracking && !ref) return <Box tone="bad" title="Missing payment reference" />;
+  if (error?.status === 401)
+    return (
+      <Box tone="bad" title="Please log in to see this payment">
+        <Link
+          href={`/login?next=${encodeURIComponent(`/payments/return?${sp.toString()}`)}`}
+          className={buttonVariants()}
+        >
+          Log in
+        </Link>
+      </Box>
+    );
+  if (error) return <Box tone="bad" title={error.message} />;
+  if (!data) return <Box tone="wait" title="Checking your payment…" />;
+
+  const what =
+    data.type === 'MATERIALS'
+      ? data.items.length === 1
+        ? data.items[0]!.title
+        : `${data.items.length} materials`
+      : `${data.plan} plan`;
+  if (data.status === 'COMPLETED')
+    return (
+      <Box tone="ok" title="Payment received — thank you!">
+        <p>
+          {what} · <strong>{ugx(data.totalUGX)}</strong>
+          {data.method ? ` · ${data.method}` : ''}
+        </p>
+        <p className="text-sm text-muted">Reference {data.merchantRef}. A receipt was sent to your email.</p>
+        <div className="flex flex-wrap gap-2 pt-2">
+          {data.type === 'MATERIALS' ? (
+            <>
+              {data.items.length === 1 && (
+                <Link href={`/dashboard/library/${data.items[0]!.id}`} className={buttonVariants()}>
+                  Open now
+                </Link>
+              )}
+              <Link
+                href="/dashboard/library"
+                className={buttonVariants({ variant: data.items.length === 1 ? 'outline' : 'primary' })}
+              >
+                My Library
+              </Link>
+            </>
+          ) : (
+            <Link href={`/dashboard/${data.kind}/plans`} className={buttonVariants()}>
+              View your plan
+            </Link>
+          )}
+        </div>
+      </Box>
+    );
+  if (data.status === 'PENDING')
+    return (
+      <Box tone="wait" title="Waiting for your payment…">
+        <p>
+          {what} · <strong>{ugx(data.totalUGX)}</strong>
+        </p>
+        <p className="text-sm text-muted">
+          If you paid with Mobile Money, approve the prompt on your phone (enter your PIN). This page updates
+          by itself.
+          {tries.current >= 40 && ' Still nothing? It can take a few minutes — check “Purchases” later.'}
+        </p>
+        <div className="flex flex-wrap gap-2 pt-2">
+          {data.retryUrl && (
+            <a href={data.retryUrl} className={buttonVariants({ variant: 'outline' })}>
+              Open the payment page again
+            </a>
+          )}
+          <Link href="/dashboard/orders" className={buttonVariants({ variant: 'ghost' })}>
+            Purchases
+          </Link>
+        </div>
+      </Box>
+    );
+  return (
+    <Box
+      tone="bad"
+      title={
+        data.status === 'INVALID' ? 'We could not confirm this payment' : 'The payment did not go through'
+      }
+    >
+      <p>
+        {what} · {ugx(data.totalUGX)} · reference {data.merchantRef}
+      </p>
+      <p className="text-sm text-muted">
+        No money was taken for this order. If your account was charged, contact us with the reference above.
+      </p>
+      <div className="pt-2">
+        <Link
+          href={
+            data.type === 'MATERIALS' && data.items[0]
+              ? `/materials/${data.items[0].slug}`
+              : `/dashboard/${data.kind}/plans`
+          }
+          className={buttonVariants()}
+        >
+          Try again
+        </Link>
+      </div>
+    </Box>
+  );
+}
+
+function Box({
+  tone,
+  title,
+  children,
+}: {
+  tone: 'ok' | 'bad' | 'wait';
+  title: string;
+  children?: React.ReactNode;
+}) {
+  const Icon = tone === 'ok' ? CheckCircle2 : tone === 'bad' ? XCircle : Clock;
+  const color = tone === 'ok' ? 'text-ok' : tone === 'bad' ? 'text-bad' : 'text-orange-text';
+  return (
+    <Card
+      className="mx-auto max-w-lg space-y-3 p-6 text-center md:p-8"
+      role={tone === 'wait' ? 'status' : undefined}
+      aria-live="polite"
+    >
+      <Icon className={`mx-auto size-12 ${color} ${tone === 'wait' ? 'animate-pulse' : ''}`} aria-hidden />
+      <h1 className="text-2xl font-bold">{title}</h1>
+      {children && <div className="space-y-2">{children}</div>}
+    </Card>
+  );
+}
+
+/** Development only (PESAPAL_ENV=mock): stands in for Pesapal's hosted checkout. */
+export function MockCheckout() {
+  const sp = useSearchParams();
+  const tracking = sp.get('tracking') ?? '';
+  const ref = sp.get('ref') ?? '';
+  const amount = Number(sp.get('amount') ?? 0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const settle = async (result: 'COMPLETED' | 'FAILED') => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/payments/mock/${encodeURIComponent(tracking)}`, { method: 'POST', json: { result } });
+      window.location.href = `/payments/return?${new URLSearchParams({ OrderTrackingId: tracking, OrderMerchantReference: ref })}`;
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Mock payment failed');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="mx-auto max-w-md space-y-4 p-6">
+      <p className="rounded-[9px] bg-warn-bg px-3 py-2 text-sm font-semibold text-warn">
+        Test checkout — no real money. Shown only while PESAPAL_ENV=mock.
+      </p>
+      <h1 className="text-2xl font-bold">Pay {ugx(amount)}</h1>
+      <p className="text-sm text-muted">Reference {ref}</p>
+      <FormAlert>{error}</FormAlert>
+      <Button className="w-full" disabled={busy || !tracking} onClick={() => void settle('COMPLETED')}>
+        <Smartphone className="size-4" aria-hidden /> Pay with Mobile Money (test)
+      </Button>
+      <Button
+        className="w-full"
+        variant="outline"
+        disabled={busy || !tracking}
+        onClick={() => void settle('FAILED')}
+      >
+        Simulate a failed payment
+      </Button>
+    </Card>
+  );
+}

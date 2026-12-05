@@ -3,7 +3,15 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf
 import { TIMEZONE, formatUGX } from '@edu/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
-export const REPORTS = ['listings', 'enquiries', 'sales', 'payouts', 'searches', 'subscriptions'] as const;
+export const REPORTS = [
+  'listings',
+  'enquiries',
+  'sales',
+  'payouts',
+  'searches',
+  'subscriptions',
+  'reconciliation',
+] as const;
 export type ReportName = (typeof REPORTS)[number];
 type Cell = string | number | null;
 interface Table {
@@ -151,6 +159,69 @@ export class ReportsService {
           money: [7],
         };
       }
+      case 'reconciliation': {
+        // Every payment in the period next to its order and the earnings it created. "Check" flags anything odd.
+        const pays = await this.prisma.payment.findMany({
+          where: { createdAt: range },
+          orderBy: { createdAt: 'asc' },
+          include: { order: { include: { earnings: true, items: true } } },
+        });
+        return {
+          title: 'Payment reconciliation',
+          columns: [
+            'Created',
+            'Reference',
+            'Type',
+            'Payment status',
+            'Order status',
+            'Method',
+            'Pesapal code',
+            'Order total',
+            'Paid amount',
+            'Earnings gross',
+            'Commission',
+            'Fee',
+            'Provider net',
+            'Check',
+          ],
+          rows: pays.map((p) => {
+            const e = p.order.earnings;
+            const sum = (k: 'grossUGX' | 'commissionUGX' | 'feeUGX' | 'netUGX') =>
+              e.reduce((t, x) => t + x[k], 0);
+            const problems: string[] = [];
+            if (p.amountUGX !== p.order.totalUGX) problems.push('amount differs from order');
+            if (p.status === 'COMPLETED' && p.order.status !== 'PAID')
+              problems.push('paid but order not marked paid');
+            if (p.status === 'COMPLETED' && p.order.type === 'MATERIALS' && e.length !== p.order.items.length)
+              problems.push('missing earnings');
+            if (
+              p.status === 'COMPLETED' &&
+              p.order.type === 'MATERIALS' &&
+              sum('grossUGX') !== p.order.totalUGX
+            )
+              problems.push('earnings ≠ total');
+            if (p.status === 'REVERSED') problems.push('reversed — follow up');
+            if (p.status === 'INVALID') problems.push('invalid / amount mismatch');
+            return [
+              kampala(p.createdAt),
+              p.merchantRef,
+              p.order.type,
+              p.status,
+              p.order.status,
+              p.method,
+              p.confirmationCode,
+              p.order.totalUGX,
+              p.status === 'COMPLETED' ? p.amountUGX : 0,
+              sum('grossUGX'),
+              sum('commissionUGX'),
+              sum('feeUGX'),
+              sum('netUGX'),
+              problems.join('; ') || 'OK',
+            ];
+          }),
+          money: [7, 8, 9, 10, 11, 12],
+        };
+      }
       case 'subscriptions': {
         const rows = await this.prisma.order.findMany({
           where: { type: 'SUBSCRIPTION', status: 'PAID', paidAt: range },
@@ -273,17 +344,15 @@ export class ReportsService {
       );
       y -= 13;
     }
-    doc
-      .getPages()
-      .forEach((p, i, all) =>
-        p.drawText(`Page ${i + 1} of ${all.length} · ${t.rows.length} rows`, {
-          x: margin,
-          y: 16,
-          size: 7,
-          font,
-          color: rgb(0.36, 0.4, 0.45),
-        }),
-      );
+    doc.getPages().forEach((p, i, all) =>
+      p.drawText(`Page ${i + 1} of ${all.length} · ${t.rows.length} rows`, {
+        x: margin,
+        y: 16,
+        size: 7,
+        font,
+        color: rgb(0.36, 0.4, 0.45),
+      }),
+    );
     return Buffer.from(await doc.save());
   }
 }

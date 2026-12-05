@@ -174,17 +174,17 @@ export const TEMPLATES = {
   },
   subscription_expiring: {
     sms: (d) =>
-      `Your ${s(d.plan)} plan for ${s(d.name)} expires on ${s(d.date)}. Renew at ${web()}/dashboard/plans`,
+      `Your ${s(d.plan)} plan for ${s(d.name)} expires on ${s(d.date)}. Renew at ${web()}${s(d.link) || '/dashboard'}`,
     email: (d) => ({
       subject: `Your ${s(d.plan)} plan expires on ${s(d.date)}`,
       heading: 'Your plan is expiring soon',
       body: `The ${s(d.plan)} plan for <strong>${s(d.name)}</strong> ends on ${s(d.date)}. Renew to keep your benefits.`,
-      cta: { label: 'Renew plan', href: `${web()}/dashboard/plans` },
+      cta: { label: 'Renew plan', href: `${web()}${s(d.link) || '/dashboard'}` },
     }),
     inApp: (d) => ({
       title: 'Plan expiring soon',
       body: `${s(d.plan)} ends ${s(d.date)}`,
-      link: '/dashboard/plans',
+      link: s(d.link) || '/dashboard',
     }),
   },
   subscription_expired: {
@@ -192,12 +192,12 @@ export const TEMPLATES = {
       subject: `Your ${s(d.plan)} plan has ended`,
       heading: 'Your plan has ended',
       body: `${s(d.name)} is now on the Free plan.`,
-      cta: { label: 'Upgrade again', href: `${web()}/dashboard/plans` },
+      cta: { label: 'Upgrade again', href: `${web()}${s(d.link) || '/dashboard'}` },
     }),
     inApp: (d) => ({
       title: 'Plan ended',
       body: `${s(d.name)} is now on the Free plan.`,
-      link: '/dashboard/plans',
+      link: s(d.link) || '/dashboard',
     }),
   },
   staff_invited: {

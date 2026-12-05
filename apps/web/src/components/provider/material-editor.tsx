@@ -265,8 +265,8 @@ function FilePanel({ m, onDone }: { m: MyMaterial; onDone: (msg: string) => void
           </a>
         )}
         <div className="flex items-center gap-3 border-t border-line pt-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs */}
           {m.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs
             <img src={m.coverUrl} alt="" className="h-20 w-16 rounded-md border border-line object-cover" />
           ) : (
             <div className="grid h-20 w-16 place-items-center rounded-md bg-page text-xs text-muted">

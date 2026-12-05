@@ -117,3 +117,38 @@ Newest first. Each entry: date · decision · why.
 - **Search bar** now also works before JavaScript loads (plain `GET /search` form with hidden category).
 - **E2E logins** are cached per role in `apps/web/e2e/.auth/` (git-ignored, 10 minutes) because `/auth/login` is
   limited to 10 attempts per minute per IP.
+
+## 2026-12-05 · Phase 5 payments (Pesapal 3.0)
+
+- **`PesapalClient`** is an abstract class with two implementations chosen by `PESAPAL_ENV`: `HttpPesapalClient`
+  (sandbox `cybqa.pesapal.com/pesapalv3`, live `pay.pesapal.com/v3`, token cached ≤ 4 min) and
+  `MockPesapalClient` (in-memory; the "checkout" is our `/payments/mock` page). Tests and local development use mock.
+- **Never trust the IPN body.** `GET|POST /payments/ipn` only takes the tracking id and calls
+  `GetTransactionStatus`. Pesapal status 1/2/3 are final (COMPLETED / FAILED / REVERSED); 0 "INVALID" and
+  "pending" mean "not paid yet" and leave the payment PENDING. A completed payment whose amount, currency or
+  merchant reference differs from ours becomes **INVALID** and grants nothing (logged as an error).
+- **Idempotent fulfilment:** the Payment leaves PENDING with a conditional `updateMany(where status = PENDING)` in the
+  same transaction that writes LibraryItem, Earning (via `splitEarning`), provider balance and sales count, or the
+  subscription. The IPN, the return page and the reconcile job can all call `handle()` any number of times.
+- **Reconcile job** (every 30 min): asks Pesapal about payments still pending after 15 minutes (IPN lost), and
+  cancels orders unpaid after 48 h. **Subscriptions job** (daily 06:00 Kampala): reminders (email 7 days, SMS 3 days
+  before the end, each sent once) and expiry → Free (Featured removed unless an admin featured it beyond the term).
+  Both are BullMQ job schedulers in the worker; `POST /admin/jobs/:name/run` (super admin) runs them on demand.
+- **Plans:** paying for the same plan while one is active queues a renewal that starts when the current term
+  ends; a different plan starts now and replaces the current one (no pro-rata refund in the MVP). Featured plan sets
+  `isFeatured` until the term ends.
+- **Reversed payments** (after completion) are flagged in the audit log and the reconciliation report; access and
+  earnings are not removed automatically — an admin decides.
+- **Paid PDFs** are stamped on every page with "Licensed to <name> - <masked phone>" (pdf-lib), stored once per
+  buyer and file version under `watermarked/` in the private bucket, and opened through 5-minute signed URLs. PDFs
+  over 40 MB and videos (signed MP4 URLs, range requests supported by S3) are served unstamped. HLS is a later option.
+- **Receipts** are email + in-app (`receipt` template); the learner's Purchases page lists material orders, and the
+  plan page lists subscription payments.
+- **Reconciliation report** (`/admin/reports/reconciliation`, CSV/PDF): payment vs order vs earnings with a
+  "Check" column (amount differs, paid but order not paid, missing earnings, reversed, invalid).
+- **IPN registration:** `pnpm --filter @edu/api pesapal:register-ipn` registers `${API_PUBLIC_URL}/payments/ipn`
+  (GET) and prints `PESAPAL_IPN_ID`.
+- **Local DB URL** uses `127.0.0.1` with `connect_timeout=15&pool_timeout=20`: on Windows + Docker Desktop,
+  `localhost` connections through the port proxy were dropped now and then under parallel e2e load ("Can't reach
+  database server"). After the change the full Playwright run is clean and about 3× faster.
+- **E2E logins** go through `apps/web/e2e/auth.ts` (shared, atomic cache file per role).

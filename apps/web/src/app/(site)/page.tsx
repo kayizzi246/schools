@@ -1,7 +1,5 @@
 import Link from 'next/link';
 import { Building2, GitCompareArrows, MessageSquare, School, Search, BookOpen } from 'lucide-react';
-import Image from 'next/image';
-import heroImage from '../../../public/images/hero.png';
 import { MaterialMiniCard, ProgrammeMiniCard, SchoolMiniCard } from '@/components/listing/mini-cards';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HeroSearch } from '@/components/search/hero-search';
@@ -77,8 +75,8 @@ export default async function HomePage() {
           aria-hidden
           className="absolute inset-0 -z-10 opacity-[0.12] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_85%)]"
         />
-        <div className="container-page grid items-center gap-10 pt-12 pb-16 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
-          <div>
+        <div className="container-page pt-12 pb-16 md:pt-20 md:pb-24">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
               <span className="size-2 rounded-full bg-orange" aria-hidden />
               Schools, universities and study materials in Uganda
@@ -88,24 +86,11 @@ export default async function HomePage() {
               <br />
               <span className="text-orange">Shape their future.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#c9d4f5] md:text-xl">
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[#c9d4f5] md:text-xl">
               Compare verified schools, universities, colleges and study materials across Uganda, with fees,
               reviews and admissions in one place.
             </p>
             <HeroSearch tone="dark" />
-          </div>
-          <div className="relative">
-            <div
-              aria-hidden
-              className="absolute inset-x-[8%] top-[12%] bottom-[4%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0))]"
-            />
-            <Image
-              src={heroImage}
-              alt=""
-              priority
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="h-auto w-full drop-shadow-[0_30px_40px_rgba(0,0,0,.35)]"
-            />
           </div>
         </div>
       </section>

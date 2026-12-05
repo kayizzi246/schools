@@ -18,7 +18,11 @@ export function HeroSearch({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
   const [tab, setTab] = useState<Category>('schools');
   return (
     <div>
-      <div role="tablist" aria-label="What are you looking for?" className="mt-6 mb-3 flex flex-wrap gap-1">
+      <div
+        role="tablist"
+        aria-label="What are you looking for?"
+        className="mt-6 mb-3 flex flex-wrap justify-center gap-1"
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -45,7 +49,7 @@ export function HeroSearch({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
       </div>
       <div id="hero-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <SearchBar key={tab} category={tab} stacked />
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
           {TAB_COPY[tab].chips.map((c) => (
             <Link
               key={c.label}

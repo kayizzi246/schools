@@ -66,11 +66,6 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-[#050a24]">
-        {/* Same deep navy as the header, with one soft blue glow under the search bar */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(45%_60%_at_50%_100%,rgba(59,108,255,.28),rgba(59,108,255,0))]"
-        />
         <div className="container-page pt-14 pb-16 text-center md:pt-20 md:pb-24">
           <h1 className="mx-auto max-w-4xl text-[38px] leading-[1.06] font-semibold tracking-tight text-white md:text-[56px] xl:text-[64px]">
             Find the right school,

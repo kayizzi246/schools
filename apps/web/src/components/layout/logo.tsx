@@ -1,0 +1,18 @@
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+
+export function Logo({ className, dark = false }: { className?: string; dark?: boolean }) {
+  return (
+    <Link
+      href="/"
+      className={cn(
+        'font-display text-lg font-bold tracking-wide md:text-xl',
+        dark ? 'text-navy' : 'text-white',
+        className,
+      )}
+      aria-label="Education Listing — home"
+    >
+      EDUCATION<span className={dark ? 'text-orange-text' : 'text-orange'}>LISTING</span>
+    </Link>
+  );
+}

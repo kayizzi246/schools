@@ -1,0 +1,228 @@
+import { formatUGX } from '@edu/shared';
+import { env } from '../config/env';
+
+/**
+ * Notification templates. SMS policy (CLAUDE.md): SMS only for otp, enquiry_received, enquiry_reply,
+ * subscription_expiring. Everything else is email + in-app.
+ */
+export type TemplateData = Record<string, string | number | undefined | null>;
+
+export interface Template {
+  sms?: (d: TemplateData) => string;
+  email?: (d: TemplateData) => {
+    subject: string;
+    heading: string;
+    body: string;
+    cta?: { label: string; href: string };
+  };
+  inApp?: (d: TemplateData) => { title: string; body: string; link?: string };
+}
+
+const web = () => env.WEB_ORIGIN.split(',')[0]!;
+const s = (v: unknown) => (v === undefined || v === null ? '' : String(v));
+
+export const TEMPLATES = {
+  otp: {
+    sms: (d) => `Your verification code is ${s(d.code)}. It expires in 10 minutes. Do not share it.`,
+    email: (d) => ({
+      subject: 'Your verification code',
+      heading: 'Your verification code',
+      body: `Use this code: <strong style="font-size:22px;letter-spacing:4px">${s(d.code)}</strong><br>It expires in 10 minutes.`,
+    }),
+  },
+  welcome: {
+    email: (d) => ({
+      subject: 'Welcome!',
+      heading: `Welcome, ${s(d.name)}`,
+      body: 'Your account is ready. Search verified schools, universities and study materials across Uganda.',
+      cta: { label: 'Start searching', href: `${web()}/search` },
+    }),
+    inApp: () => ({ title: 'Welcome!', body: 'Your account is ready.', link: '/search' }),
+  },
+  password_reset: {
+    email: (d) => ({
+      subject: 'Reset your password',
+      heading: 'Reset your password',
+      body: 'We received a request to reset your password. The link is valid for 1 hour. If you did not ask for this, ignore this email.',
+      cta: {
+        label: 'Reset password',
+        href: `${web()}/reset-password?identifier=${encodeURIComponent(s(d.email))}&code=${encodeURIComponent(s(d.code))}`,
+      },
+    }),
+  },
+  enquiry_received: {
+    sms: (d) =>
+      `New enquiry from ${s(d.parentName)}${d.classLabel ? ` for ${s(d.classLabel)}` : ''}. Reply at ${web()}/dashboard`,
+    email: (d) => ({
+      subject: `New enquiry from ${s(d.parentName)}`,
+      heading: 'You have a new enquiry',
+      body: `<strong>${s(d.parentName)}</strong>${d.classLabel ? ` (${s(d.classLabel)})` : ''} wrote:<br><em>“${s(d.message)}”</em>`,
+      cta: { label: 'Reply now', href: `${web()}${s(d.link)}` },
+    }),
+    inApp: (d) => ({
+      title: 'New enquiry',
+      body: `${s(d.parentName)}: ${s(d.message).slice(0, 120)}`,
+      link: s(d.link),
+    }),
+  },
+  enquiry_reply: {
+    sms: (d) => `${s(d.listingName)} replied to your enquiry. Read it at ${web()}/dashboard/enquiries`,
+    email: (d) => ({
+      subject: `${s(d.listingName)} replied`,
+      heading: `${s(d.listingName)} replied to your enquiry`,
+      body: `<em>“${s(d.message)}”</em>`,
+      cta: { label: 'Open conversation', href: `${web()}${s(d.link)}` },
+    }),
+    inApp: (d) => ({
+      title: `${s(d.listingName)} replied`,
+      body: s(d.message).slice(0, 140),
+      link: s(d.link),
+    }),
+  },
+  listing_approved: {
+    email: (d) => ({
+      subject: `${s(d.name)} is now live`,
+      heading: 'Your listing is verified and live',
+      body: `${s(d.name)} now appears in search results. Complete your profile to rank higher.`,
+      cta: { label: 'Open dashboard', href: `${web()}/dashboard` },
+    }),
+    inApp: (d) => ({ title: 'Listing approved', body: `${s(d.name)} is now live.`, link: '/dashboard' }),
+  },
+  listing_rejected: {
+    email: (d) => ({
+      subject: `Action needed: ${s(d.name)}`,
+      heading: 'Your listing needs changes',
+      body: `Reason: <strong>${s(d.reason)}</strong><br>Please update your listing and submit it again.`,
+      cta: { label: 'Fix listing', href: `${web()}/dashboard` },
+    }),
+    inApp: (d) => ({ title: 'Listing needs changes', body: s(d.reason), link: '/dashboard' }),
+  },
+  change_reviewed: {
+    email: (d) => ({
+      subject: `Your ${s(d.section)} update was ${s(d.result)}`,
+      heading: `Update ${s(d.result)}`,
+      body: `Your changes to <strong>${s(d.section)}</strong> for ${s(d.name)} were ${s(d.result)}.${d.reason ? `<br>Reason: ${s(d.reason)}` : ''}`,
+      cta: { label: 'Open dashboard', href: `${web()}/dashboard` },
+    }),
+    inApp: (d) => ({
+      title: `Update ${s(d.result)}`,
+      body: `${s(d.section)} — ${s(d.name)}${d.reason ? `: ${s(d.reason)}` : ''}`,
+      link: '/dashboard',
+    }),
+  },
+  material_approved: {
+    email: (d) => ({
+      subject: `Published: ${s(d.title)}`,
+      heading: 'Your material is published',
+      body: `<strong>${s(d.title)}</strong> is now available to learners.`,
+      cta: { label: 'View', href: `${web()}/materials/${s(d.slug)}` },
+    }),
+    inApp: (d) => ({ title: 'Material published', body: s(d.title), link: '/dashboard/provider' }),
+  },
+  material_rejected: {
+    email: (d) => ({
+      subject: `Not approved: ${s(d.title)}`,
+      heading: 'Your material was not approved',
+      body: `<strong>${s(d.title)}</strong><br>Reason: ${s(d.reason)}`,
+      cta: { label: 'Open dashboard', href: `${web()}/dashboard/provider` },
+    }),
+    inApp: (d) => ({
+      title: 'Material not approved',
+      body: `${s(d.title)}: ${s(d.reason)}`,
+      link: '/dashboard/provider',
+    }),
+  },
+  review_moderated: {
+    inApp: (d) => ({
+      title: `Your review was ${s(d.result)}`,
+      body: s(d.reason) || 'Thank you for your feedback.',
+      link: '/dashboard',
+    }),
+  },
+  receipt: {
+    email: (d) => ({
+      subject: `Receipt ${s(d.ref)}`,
+      heading: 'Payment received — thank you',
+      body: `Reference: <strong>${s(d.ref)}</strong><br>${s(d.items)}<br>Total paid: <strong>${formatUGX(Number(d.total ?? 0))}</strong><br>Method: ${s(d.method)}`,
+      cta: { label: s(d.ctaLabel) || 'Open dashboard', href: `${web()}${s(d.link) || '/dashboard'}` },
+    }),
+    inApp: (d) => ({
+      title: 'Payment received',
+      body: `${formatUGX(Number(d.total ?? 0))} — ${s(d.ref)}`,
+      link: s(d.link) || '/dashboard',
+    }),
+  },
+  payout_sent: {
+    email: (d) => ({
+      subject: 'Your payout has been sent',
+      heading: 'Payout sent',
+      body: `${formatUGX(Number(d.amount ?? 0))} was sent to ${s(d.number)}.<br>Reference: <strong>${s(d.reference)}</strong>`,
+    }),
+    inApp: (d) => ({
+      title: 'Payout sent',
+      body: `${formatUGX(Number(d.amount ?? 0))} — ref ${s(d.reference)}`,
+      link: '/dashboard/provider/earnings',
+    }),
+  },
+  payout_rejected: {
+    email: (d) => ({
+      subject: 'Payout request not approved',
+      heading: 'Payout request not approved',
+      body: `Reason: ${s(d.reason)}. The amount is back in your balance.`,
+    }),
+    inApp: (d) => ({ title: 'Payout not approved', body: s(d.reason), link: '/dashboard/provider/earnings' }),
+  },
+  subscription_expiring: {
+    sms: (d) =>
+      `Your ${s(d.plan)} plan for ${s(d.name)} expires on ${s(d.date)}. Renew at ${web()}/dashboard/plans`,
+    email: (d) => ({
+      subject: `Your ${s(d.plan)} plan expires on ${s(d.date)}`,
+      heading: 'Your plan is expiring soon',
+      body: `The ${s(d.plan)} plan for <strong>${s(d.name)}</strong> ends on ${s(d.date)}. Renew to keep your benefits.`,
+      cta: { label: 'Renew plan', href: `${web()}/dashboard/plans` },
+    }),
+    inApp: (d) => ({
+      title: 'Plan expiring soon',
+      body: `${s(d.plan)} ends ${s(d.date)}`,
+      link: '/dashboard/plans',
+    }),
+  },
+  subscription_expired: {
+    email: (d) => ({
+      subject: `Your ${s(d.plan)} plan has ended`,
+      heading: 'Your plan has ended',
+      body: `${s(d.name)} is now on the Free plan.`,
+      cta: { label: 'Upgrade again', href: `${web()}/dashboard/plans` },
+    }),
+    inApp: (d) => ({
+      title: 'Plan ended',
+      body: `${s(d.name)} is now on the Free plan.`,
+      link: '/dashboard/plans',
+    }),
+  },
+  staff_invited: {
+    sms: (d) => `You were added as staff for ${s(d.name)}. Log in at ${web()}/login with this phone number.`,
+    inApp: (d) => ({
+      title: 'Staff access granted',
+      body: `You can now manage ${s(d.name)}.`,
+      link: '/dashboard',
+    }),
+  },
+} satisfies Record<string, Template>;
+
+export type TemplateName = keyof typeof TEMPLATES;
+
+/** Branded HTML email (navy header, orange CTA with navy text). Inline styles for email clients. */
+export function renderEmail(t: { heading: string; body: string; cta?: { label: string; href: string } }) {
+  const brand = process.env.BRAND_NAME ?? 'Education Listing';
+  const [a, b] = brand.toUpperCase().split(' ');
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f9;font-family:Inter,Arial,sans-serif;color:#1c2733">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" style="max-width:560px;background:#fff;border:1px solid #e3e8ee;border-radius:14px;overflow:hidden">
+<tr><td style="background:#16324f;padding:18px 24px;font-weight:700;font-size:18px;letter-spacing:.5px;color:#fff">${a ?? ''}<span style="color:#f39c32">${b ?? ''}</span></td></tr>
+<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:20px;color:#16324f">${t.heading}</h1>
+<div style="font-size:15px;line-height:1.6">${t.body}</div>
+${t.cta ? `<p style="margin:24px 0 0"><a href="${t.cta.href}" style="display:inline-block;background:#f39c32;color:#16324f;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:9px">${t.cta.label}</a></p>` : ''}
+</td></tr><tr><td style="padding:16px 24px;border-top:1px solid #e3e8ee;font-size:12px;color:#5b6774">You received this email because you have an account with ${brand}.</td></tr>
+</table></td></tr></table></body></html>`;
+}

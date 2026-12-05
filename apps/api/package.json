@@ -10,7 +10,7 @@
     "lint": "eslint src test --no-error-on-unmatched-pattern",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "jest --passWithNoTests",
-    "test:e2e": "jest --config test/jest-e2e.json --runInBand --passWithNoTests"
+    "test:e2e": "jest --config test/jest-e2e.json --runInBand --passWithNoTests --forceExit"
   },
   "dependencies": {
     "@edu/shared": "workspace:*",
@@ -26,7 +26,13 @@
     "pino-http": "^10.3.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "zod": "^3.24.1"
+    "zod": "^3.24.1",
+    "@edu/db": "workspace:*",
+    "@nestjs/jwt": "^11.0.0",
+    "@node-rs/argon2": "^2.0.2",
+    "bullmq": "^5.34.0",
+    "ioredis": "^5.4.2",
+    "nodemailer": "^6.9.16"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
@@ -42,7 +48,8 @@
     "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
-    "typescript": "~5.7.2"
+    "typescript": "~5.7.2",
+    "@types/nodemailer": "^6.4.17"
   },
   "jest": {
     "moduleFileExtensions": [
@@ -51,6 +58,9 @@
       "ts"
     ],
     "rootDir": "src",
+    "setupFiles": [
+      "<rootDir>/../test/unit-env.ts"
+    ],
     "testRegex": "[.]spec[.]ts$",
     "transform": {
       "^.+[.]ts$": "ts-jest"

@@ -1,0 +1,222 @@
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import type { User } from '@edu/db';
+import { hash, verify } from '@node-rs/argon2';
+import { maskPhone, normalizeUgPhone, type RegisterInput } from '@edu/shared';
+import { sha256 } from '../common/crypto';
+import { env } from '../config/env';
+import { NotificationService } from '../notifications/notification.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { OtpService } from './otp.service';
+
+export const MAX_FAILED_LOGINS = 5;
+export const LOCK_MINUTES = 15;
+
+export type LoginOutcome =
+  | { kind: 'ok'; user: User }
+  | { kind: 'verify_phone'; phone: string }
+  | { kind: 'verify_device'; phone: string };
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly otp: OtpService,
+    private readonly notify: NotificationService,
+  ) {}
+
+  hashPassword(p: string) {
+    return hash(p);
+  }
+
+  async register(input: RegisterInput) {
+    const existing = await this.prisma.user.findUnique({ where: { phone: input.phone } });
+    if (existing?.isPhoneVerified)
+      throw new ConflictException('An account with this phone number already exists. Please log in.');
+    if (input.email) {
+      const byEmail = await this.prisma.user.findUnique({ where: { email: input.email } });
+      if (byEmail && byEmail.id !== existing?.id)
+        throw new ConflictException('This email is already used by another account.');
+    }
+    const passwordHash = await this.hashPassword(input.password);
+    const data = { name: input.name, email: input.email ?? null, role: input.role, passwordHash };
+    // An unverified account (abandoned sign-up) can be re-registered with the same phone.
+    const user = existing
+      ? await this.prisma.user.update({ where: { id: existing.id }, data })
+      : await this.prisma.user.create({ data: { ...data, phone: input.phone } });
+    await this.sendOtp(user.phone, 'VERIFY_PHONE');
+    return { phone: user.phone, masked: maskPhone(user.phone) };
+  }
+
+  async sendOtp(phone: string, purpose: 'VERIFY_PHONE' | 'RESET_PASSWORD' | 'NEW_DEVICE') {
+    const code = await this.otp.create(phone, purpose);
+    await this.notify.send({ phone, template: 'otp', data: { code }, channels: ['sms'] });
+  }
+
+  /** Confirms the phone, activates provider profile if needed, remembers the device. */
+  async verifyPhone(phone: string, code: string, deviceId: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user) throw new UnauthorizedException('Account not found');
+    await this.otp.verify(phone, 'VERIFY_PHONE', code);
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { isPhoneVerified: true },
+    });
+    if (updated.role === 'PROVIDER') {
+      await this.prisma.providerProfile.upsert({
+        where: { userId: user.id },
+        update: {},
+        create: { userId: user.id, type: 'TEACHER', displayName: updated.name },
+      });
+    }
+    await this.rememberDevice(user.id, deviceId);
+    if (!user.isPhoneVerified) {
+      await this.notify.send({
+        userId: user.id,
+        template: 'welcome',
+        data: { name: user.name },
+        channels: ['email', 'inApp'],
+      });
+    }
+    return updated;
+  }
+
+  async findByIdentifier(identifier: string) {
+    const phone = normalizeUgPhone(identifier);
+    if (phone) return this.prisma.user.findUnique({ where: { phone } });
+    if (identifier.includes('@'))
+      return this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() } });
+    return null;
+  }
+
+  async login(identifier: string, password: string, deviceId: string): Promise<LoginOutcome> {
+    const user = await this.findByIdentifier(identifier);
+    const generic = new UnauthorizedException('Wrong phone/email or password');
+    if (!user) {
+      await hash('timing-equaliser'); // keep response time similar for unknown accounts
+      throw generic;
+    }
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      const mins = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
+      throw new ForbiddenException(
+        `Too many failed attempts. Try again in ${mins} minute(s) or reset your password.`,
+      );
+    }
+    const ok = await verify(user.passwordHash, password).catch(() => false);
+    if (!ok) {
+      const failed = user.failedLoginCount + 1;
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginCount: failed >= MAX_FAILED_LOGINS ? 0 : failed,
+          lockedUntil: failed >= MAX_FAILED_LOGINS ? new Date(Date.now() + LOCK_MINUTES * 60000) : undefined,
+        },
+      });
+      throw generic;
+    }
+    if (user.status !== 'ACTIVE') throw new ForbiddenException('This account is suspended. Contact support.');
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginCount: 0, lockedUntil: null },
+    });
+
+    if (!user.isPhoneVerified) {
+      await this.sendOtp(user.phone, 'VERIFY_PHONE');
+      return { kind: 'verify_phone', phone: user.phone };
+    }
+    if (env.NEW_DEVICE_OTP && !(await this.isKnownDevice(user.id, deviceId))) {
+      await this.sendOtp(user.phone, 'NEW_DEVICE');
+      return { kind: 'verify_device', phone: user.phone };
+    }
+    await this.touchLogin(user.id, deviceId);
+    return { kind: 'ok', user };
+  }
+
+  async verifyDevice(phone: string, code: string, deviceId: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user || user.status !== 'ACTIVE') throw new UnauthorizedException('Account not found');
+    await this.otp.verify(phone, 'NEW_DEVICE', code);
+    await this.touchLogin(user.id, deviceId);
+    return user;
+  }
+
+  /** Always succeeds from the caller's point of view (no account enumeration). */
+  async forgotPassword(identifier: string) {
+    const user = await this.findByIdentifier(identifier);
+    if (!user) return;
+    if (identifier.includes('@') && user.email) {
+      const code = await this.otp.create(user.phone, 'RESET_PASSWORD', {
+        longToken: true,
+        ttlMs: 60 * 60 * 1000,
+      });
+      await this.notify.send({
+        userId: user.id,
+        email: user.email,
+        template: 'password_reset',
+        data: { code, email: user.email },
+        channels: ['email'],
+      });
+    } else {
+      await this.sendOtp(user.phone, 'RESET_PASSWORD');
+    }
+  }
+
+  async resetPassword(identifier: string, code: string, password: string) {
+    const user = await this.findByIdentifier(identifier);
+    if (!user) throw new UnauthorizedException('The code is not valid');
+    await this.otp.verify(user.phone, 'RESET_PASSWORD', code);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash: await this.hashPassword(password),
+        failedLoginCount: 0,
+        lockedUntil: null,
+        isPhoneVerified: identifier.includes('@') ? user.isPhoneVerified : true,
+      },
+    });
+    await this.prisma.refreshToken.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  private async isKnownDevice(userId: string, deviceId: string) {
+    return Boolean(
+      await this.prisma.knownDevice.findUnique({
+        where: { userId_deviceHash: { userId, deviceHash: sha256(deviceId) } },
+      }),
+    );
+  }
+
+  private async rememberDevice(userId: string, deviceId: string) {
+    await this.prisma.knownDevice.upsert({
+      where: { userId_deviceHash: { userId, deviceHash: sha256(deviceId) } },
+      update: { lastSeenAt: new Date() },
+      create: { userId, deviceHash: sha256(deviceId) },
+    });
+  }
+
+  private async touchLogin(userId: string, deviceId: string) {
+    await this.rememberDevice(userId, deviceId);
+    await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
+  }
+
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        memberships: {
+          include: {
+            school: { select: { id: true, name: true, slug: true, status: true } },
+            institution: { select: { id: true, name: true, slug: true, status: true } },
+          },
+        },
+        providerProfile: { select: { id: true, type: true, displayName: true, balanceUGX: true } },
+        district: { select: { name: true, slug: true } },
+      },
+    });
+    if (!user) throw new UnauthorizedException();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { passwordHash, failedLoginCount, lockedUntil, ...safe } = user;
+    return safe;
+  }
+}

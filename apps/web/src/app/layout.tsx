@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
+import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -21,13 +22,22 @@ export const metadata: Metadata = {
   },
   description:
     'Find and compare verified schools, universities, colleges and learning materials across Uganda.',
+  applicationName: BRAND,
 };
 export const viewport: Viewport = { themeColor: '#16324f', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-UG" className={`${inter.variable} ${grotesk.variable}`}>
-      <body>{children}</body>
+      <body>
+        <a
+          href="#main"
+          className="sr-only z-50 rounded bg-white px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        >
+          Skip to content
+        </a>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

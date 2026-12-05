@@ -1,0 +1,69 @@
+'use client';
+
+import type { Role } from '@edu/shared';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api } from '@/lib/api';
+
+export interface Me {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  role: Role;
+  isPhoneVerified: boolean;
+  districtId: string | null;
+  memberships: {
+    id: string;
+    role: 'OWNER' | 'STAFF';
+    school: { id: string; name: string; slug: string; status: string } | null;
+    institution: { id: string; name: string; slug: string; status: string } | null;
+  }[];
+  providerProfile: { id: string; type: string; displayName: string; balanceUGX: number } | null;
+}
+
+interface AuthState {
+  user: Me | null;
+  loading: boolean;
+  reload: () => Promise<Me | null>;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthState>({
+  user: null,
+  loading: true,
+  reload: async () => null,
+  logout: async () => {},
+});
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<Me | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const reload = useCallback(async () => {
+    try {
+      const me = await api<Me>('/me');
+      setUser(me);
+      return me;
+    } catch {
+      setUser(null);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setUser(null);
+    window.location.href = '/';
+  }, []);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const value = useMemo(() => ({ user, loading, reload, logout }), [user, loading, reload, logout]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export const useAuth = () => useContext(AuthContext);

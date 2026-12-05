@@ -42,3 +42,26 @@ Newest first. Each entry: date · decision · why.
   updated by the services that change the underlying rows.
 - **Seed:** all names are fictional so demo fees/reviews can't be mistaken for real schools. Password for all demo
   logins: `Demo1234`.
+
+## 2026-12-05 · Phase 2 auth & notifications
+
+- **Tokens:** JWT access token (15 min, `access_token` cookie) + opaque refresh token (30 days, `refresh_token`
+  cookie, stored as SHA-256). Each refresh **rotates** the token; presenting an already-rotated token revokes the
+  whole login family (theft detection). Cookies are httpOnly, SameSite=Lax, path `/`. In production set
+  `COOKIE_DOMAIN=.yourdomain.ug` so the web app's middleware can read them, and `COOKIE_SECURE=true`.
+- **Passwords:** argon2id (`@node-rs/argon2`, prebuilt binaries, works on Windows and Alpine).
+- **OTP:** 6 digits, HMAC-hashed, 10 min, max 5 tries, max 3 sends per 15 min and 30 s between sends per phone,
+  plus per-IP throttling on the endpoints. Only the newest code is valid.
+- **New-device check:** a random `did` cookie identifies the device; logging in from an unknown device asks for an
+  SMS code when `NEW_DEVICE_OTP=true` (on in production, off in dev for convenience).
+- **Lockout:** 5 wrong passwords → locked for 15 minutes.
+- **Email templates** are TypeScript functions producing branded, inline-styled HTML (`notifications/templates.ts`).
+  Chosen over React Email/MJML: no extra build step, and the templates are short.
+- **Queue:** BullMQ `notifications` queue, 3 attempts with exponential backoff; EgoSMS "Failed" answers are not
+  retried (per Pahappa docs). Every send is logged in `NotificationLog`; OTP codes are redacted in logs.
+  `QUEUE_MODE=inline` runs jobs in-process (tests). The worker runs inside the API when `RUN_WORKER=true` (dev)
+  or as `node dist/worker.js` (production).
+- **EgoSMS endpoint** is the Comms API `https://comms.egosms.co/api/v1/json/` (the old egosms.co URL is retired).
+- **Dashboards are protected twice:** Next.js middleware (redirects by role, refreshes expired access tokens) and
+  the API guards (the real security boundary).
+- **E2E tests** use a separate `edu_test` database that is migrated and seeded before each run.

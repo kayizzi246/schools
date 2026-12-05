@@ -20,7 +20,7 @@ export function MaterialActions({
   priceUGX: number;
   inLibrary: boolean;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const path = usePathname();
   const [pending, setPending] = useState(false);
@@ -60,7 +60,7 @@ export function MaterialActions({
   return (
     <div className="space-y-2">
       <FormAlert>{error}</FormAlert>
-      <Button className="w-full" onClick={go} disabled={pending} data-testid="material-buy">
+      <Button className="w-full" onClick={go} disabled={pending || loading} data-testid="material-buy">
         {priceUGX === 0 ? (
           <Download className="size-4" aria-hidden />
         ) : (

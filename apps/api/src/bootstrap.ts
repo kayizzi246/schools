@@ -3,6 +3,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
+import { csrfGuard } from './common/csrf.middleware';
 import { AllExceptionsFilter } from './common/http-exception.filter';
 import { env } from './config/env';
 
@@ -11,6 +12,7 @@ export function configureApp(app: INestApplication) {
   app.useLogger(app.get(Logger));
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cookieParser());
+  app.use(csrfGuard);
   app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: true });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.enableShutdownHooks();

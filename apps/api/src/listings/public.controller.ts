@@ -1,4 +1,14 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
@@ -13,6 +23,8 @@ const trackSchema = z.object({
   targetId: z.string().min(1).max(40),
 });
 
+/** Same for every visitor: browsers keep 1 minute, Cloudflare 5 minutes (stale while it refreshes). */
+const SHARED = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
 @ApiTags('public')
 @Controller()
 export class PublicController {
@@ -22,17 +34,20 @@ export class PublicController {
   ) {}
 
   @Get('home')
+  @Header('Cache-Control', SHARED)
   home() {
     return this.pub.home();
   }
 
   @Get('plans')
+  @Header('Cache-Control', SHARED)
   @SkipThrottle()
   plans() {
     return this.pub.plans();
   }
 
   @Get('lists')
+  @Header('Cache-Control', SHARED)
   @SkipThrottle()
   lists() {
     return this.pub.lists();
@@ -68,6 +83,7 @@ export class PublicController {
   }
 
   @Get('sitemap-data')
+  @Header('Cache-Control', SHARED)
   sitemap() {
     return this.pub.sitemap();
   }

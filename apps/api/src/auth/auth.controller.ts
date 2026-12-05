@@ -24,14 +24,14 @@ import type { User } from '@edu/db';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { ZodPipe } from '../common/zod.pipe';
-import { env } from '../config/env';
+import { throttleFactor } from '../config/env';
 import type { AppRequest, RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { Auth, CurrentUser } from './decorators';
 import { TokenService } from './token.service';
 
-const T = env.NODE_ENV === 'test' ? 1000 : 1;
+const T = throttleFactor(1000);
 const strict = { default: { limit: 10 * T, ttl: 60_000 } };
 const otpLimit = { default: { limit: 5 * T, ttl: 60_000 } };
 

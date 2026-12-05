@@ -15,6 +15,7 @@ import {
 } from '@edu/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
 
 const sql = Prisma.sql;
@@ -67,6 +68,29 @@ export class SearchService {
 
   async search(p: SearchParams, meta: { userId?: string; sessionId?: string } = {}): Promise<SearchResponse> {
     const started = Date.now();
+    const key = p.lat === undefined && p.lng === undefined ? await cacheKey(p) : null;
+    const cached = await getCached<SearchResponse>(key);
+    const response = cached ?? (await this.compute(p));
+    if (!cached) await setCached(key, response);
+    if (p.preview) return response;
+
+    const log = await this.prisma.searchLog.create({
+      data: {
+        category: p.category,
+        query: p.q ?? null,
+        filters: this.activeFilters(p) as Prisma.InputJsonValue,
+        sort: p.sort,
+        page: p.page,
+        resultsCount: response.total,
+        userId: meta.userId,
+        sessionId: meta.sessionId,
+        tookMs: Date.now() - started,
+      },
+    });
+    return { ...response, searchId: log.id };
+  }
+
+  private async compute(p: SearchParams): Promise<SearchResponse> {
     const ctx = await this.context(p);
     const featuredPerPage = await this.settings.get('featuredPerPage', DEFAULT_SETTINGS.featuredPerPage);
 
@@ -93,20 +117,6 @@ export class SearchService {
     };
     if (total === 0) response.suggestions = await this.emptySuggestions(ctx, featuredPerPage);
 
-    const log = await this.prisma.searchLog.create({
-      data: {
-        category: p.category,
-        query: p.q ?? null,
-        filters: this.activeFilters(p) as Prisma.InputJsonValue,
-        sort: p.sort,
-        page: p.page,
-        resultsCount: total,
-        userId: meta.userId,
-        sessionId: meta.sessionId,
-        tookMs: Date.now() - started,
-      },
-    });
-    response.searchId = log.id;
     return response;
   }
 

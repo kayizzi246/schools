@@ -1,4 +1,5 @@
 import { Global, Injectable, Logger, Module } from '@nestjs/common';
+import { bumpSearchCache } from '../search/search-cache';
 import type { Prisma } from '@edu/db';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,6 +39,8 @@ export class AuditService {
 
   /** Ask the web app to refresh cached public pages (ISR tags). Fire-and-forget. */
   revalidate(tags: string[]) {
+    if (tags.some((t) => t === 'listings' || t.startsWith('material:') || t.startsWith('programme:')))
+      bumpSearchCache();
     if (!env.WEB_INTERNAL_URL || !env.REVALIDATE_SECRET || !tags.length) return;
     fetch(`${env.WEB_INTERNAL_URL.replace(/\/$/, '')}/api/revalidate`, {
       method: 'POST',

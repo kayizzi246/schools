@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   BadRequestException,
   Body,
@@ -228,6 +229,7 @@ export class ManageController {
 
   // Photos & documents
   @Post('uploads')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   async upload(
     @CurrentUser() user: RequestUser,
     @Param('kind') raw: string,

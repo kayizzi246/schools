@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import { MapPin, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -106,6 +107,7 @@ export function SearchBar({
     if (qq) p.set('q', qq);
     if (ww && !/^near me$/i.test(ww)) p.set('where', ww.toLowerCase());
     setItems([]);
+    track('search', { search_term: qq || undefined, category, where: ww || undefined });
     if (/^near me$/i.test(ww) && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {

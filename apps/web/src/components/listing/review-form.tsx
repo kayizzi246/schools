@@ -18,7 +18,7 @@ export function ReviewForm({
   targetType: 'SCHOOL' | 'INSTITUTION' | 'MATERIAL';
   targetId: string;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
@@ -32,6 +32,7 @@ export function ReviewForm({
         <FormAlert tone="success">{done}</FormAlert>
       </div>
     );
+  if (loading) return null;
   if (!user)
     return (
       <Link

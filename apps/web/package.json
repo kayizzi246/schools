@@ -9,7 +9,8 @@
     "lint": "eslint src e2e --no-error-on-unmatched-pattern",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "make-icons": "node scripts/make-icons.cjs"
   },
   "dependencies": {
     "@edu/shared": "workspace:*",

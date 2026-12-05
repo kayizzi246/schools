@@ -53,6 +53,14 @@ const schema = z.object({
   PESAPAL_CONSUMER_SECRET: z.string().optional(),
   PESAPAL_IPN_ID: z.string().optional(),
   SENTRY_DSN: z.string().optional(),
+  SENTRY_ENVIRONMENT: z.string().optional(),
+  CLAMAV_HOST: z.string().optional(),
+  CLAMAV_PORT: z.coerce.number().default(3310),
+  CLAMAV_MAX_MB: z.coerce.number().default(100),
+  CLAMAV_FAIL_OPEN: bool,
+  SEARCH_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
+  /** Multiplies every rate limit. 1 in production; raise it locally so repeated e2e runs from one IP are not blocked. */
+  THROTTLE_MULTIPLIER: z.coerce.number().int().min(1).max(10_000).default(1),
   LOG_LEVEL: z.string().default('info'),
 });
 
@@ -67,7 +75,15 @@ function load(): Env {
   if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_ACCESS_SECRET.startsWith('dev-')) {
     throw new Error('Set real JWT secrets in production');
   }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.THROTTLE_MULTIPLIER !== 1) {
+    throw new Error('THROTTLE_MULTIPLIER must be 1 in production');
+  }
   return parsed.data;
 }
 
 export const env: Env = load();
+
+/** Rate-limit multiplier: generous in unit/e2e tests, THROTTLE_MULTIPLIER otherwise (1 in production). */
+export function throttleFactor(testFactor: number) {
+  return env.NODE_ENV === 'test' ? testFactor : env.THROTTLE_MULTIPLIER;
+}

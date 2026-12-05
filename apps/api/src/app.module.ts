@@ -3,7 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
-import { env } from './config/env';
+import { env, throttleFactor } from './config/env';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -35,9 +35,7 @@ import { PaymentsModule } from './payments/payments.module';
         autoLogging: env.NODE_ENV !== 'test',
       },
     }),
-    ThrottlerModule.forRoot([
-      { name: 'default', ttl: 60_000, limit: env.NODE_ENV === 'test' ? 10_000 : 120 },
-    ]),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 * throttleFactor(84) }]),
     PrismaModule,
     NotificationsModule,
     AuthModule,

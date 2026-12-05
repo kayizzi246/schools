@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
+import { AppShellClient } from '@/components/app-shell-client';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
   description:
     'Find and compare verified schools, universities, colleges and learning materials across Uganda.',
   applicationName: BRAND,
+  appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
 };
 export const viewport: Viewport = { themeColor: '#16324f', width: 'device-width', initialScale: 1 };
 
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <AuthProvider>{children}</AuthProvider>
+        <AppShellClient />
       </body>
     </html>
   );

@@ -32,6 +32,7 @@ import { MediaQueue } from '../media/media.queue';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
+import { ScanService } from '../storage/scan.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
 
@@ -61,6 +62,7 @@ export class ManageService {
     private readonly own: OwnershipService,
     private readonly audit: AuditService,
     private readonly storage: StorageService,
+    private readonly scan: ScanService,
     private readonly stats: StatsService,
     private readonly notify: NotificationService,
     private readonly media: MediaQueue,
@@ -1162,6 +1164,10 @@ export class ManageService {
     if (!(rule.types as readonly string[]).includes(h.contentType) || h.size > rule.maxMB * 1024 * 1024) {
       await this.storage.remove(bucket, key);
       throw new BadRequestException('File type or size not allowed');
+    }
+    if (!(await this.scan.isClean(bucket, key, h.size))) {
+      await this.storage.remove(bucket, key);
+      throw new BadRequestException('This file was rejected by our virus check.');
     }
   }
 

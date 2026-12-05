@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import { ChevronDown, LocateFixed, SlidersHorizontal, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -302,7 +303,11 @@ export function Filters({ category, lists, total }: { category: Category; lists:
   useEffect(() => setDraft(new URLSearchParams(params.toString())), [params]);
 
   const activeCount = [...new Set([...params.keys()])].filter((k) => !NON_FILTER.has(k)).length;
-  const go = (p: Draft) => router.push(`${pathname}?${p.toString()}`, { scroll: false });
+  const go = (p: Draft) => {
+    const used = [...new Set([...p.keys()])].filter((k) => !NON_FILTER.has(k) && k !== 'preview');
+    if (used.length) track('filter_used', { category, filters: used.join(',') });
+    router.push(`${pathname}?${p.toString()}`, { scroll: false });
+  };
 
   // Live count for the phone sheet (preview requests are not logged).
   useEffect(() => {

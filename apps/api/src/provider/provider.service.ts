@@ -15,6 +15,7 @@ import type { RequestUser } from '../common/request-user';
 import { MediaQueue } from '../media/media.queue';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { ScanService } from '../storage/scan.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
 
@@ -29,6 +30,7 @@ export class ProviderService {
     private readonly own: OwnershipService,
     private readonly audit: AuditService,
     private readonly storage: StorageService,
+    private readonly scan: ScanService,
     private readonly settings: SettingsService,
     private readonly media: MediaQueue,
   ) {}
@@ -337,6 +339,10 @@ export class ProviderService {
     if (!(rule.types as readonly string[]).includes(h.contentType) || h.size > rule.maxMB * 1024 * 1024) {
       await this.storage.remove(bucket, key);
       throw new BadRequestException('File type or size not allowed');
+    }
+    if (!(await this.scan.isClean(bucket, key, h.size))) {
+      await this.storage.remove(bucket, key);
+      throw new BadRequestException('This file was rejected by our virus check.');
     }
     if (kind === 'cover') {
       if (m.coverKey) await this.storage.remove('public', m.coverKey);

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import {
   materialSchema,
@@ -60,6 +61,7 @@ export class ProviderController {
   }
 
   @Post('materials/:id/uploads')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   presign(
     @CurrentUser() user: RequestUser,
     @Param('id') id: string,

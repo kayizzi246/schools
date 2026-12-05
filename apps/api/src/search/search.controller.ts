@@ -7,10 +7,10 @@ import { z } from 'zod';
 import { randomToken } from '../common/crypto';
 import type { AppRequest } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
-import { env } from '../config/env';
+import { env, throttleFactor } from '../config/env';
 import { SearchService } from './search.service';
 
-const T = env.NODE_ENV === 'test' ? 100 : 1;
+const T = throttleFactor(100);
 
 @ApiTags('search')
 @Controller('search')

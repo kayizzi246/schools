@@ -97,4 +97,6 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - `pnpm docker:up` / `pnpm docker:down` — dev services: Postgres :5440, Redis :6379, S3 :9000, Mailpit :8025
 - `pnpm --filter @edu/api pesapal:register-ipn` — register the Pesapal IPN URL (sandbox/live), prints PESAPAL_IPN_ID
 - Payments in development: `PESAPAL_ENV=mock` → test checkout page at /payments/mock
+- `pnpm --filter @edu/web make-icons` — regenerate PWA icons (public/icons, src/app/icon.png)
+- Local e2e: set `THROTTLE_MULTIPLIER=50` in apps/api/.env (keep 1 in production); API on :4000 and web on :3001 must be running
 - Demo logins: phones +256700000001…10, password `Demo1234` (see seed output)

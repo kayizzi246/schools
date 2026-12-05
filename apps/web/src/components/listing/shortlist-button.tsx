@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import { Heart } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -22,7 +23,7 @@ export function ShortlistButton({
   size?: 'sm' | 'md';
   className?: string;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const path = usePathname();
   const [on, setOn] = useState(false);
@@ -44,6 +45,7 @@ export function ShortlistButton({
         json: { targetType, targetId },
       });
       setOn(r.shortlisted);
+      if (r.shortlisted) track('shortlist', { item_type: targetType, item_id: targetId });
       idsPromise = null;
     } finally {
       setBusy(false);
@@ -55,7 +57,7 @@ export function ShortlistButton({
       variant="outline"
       size={size}
       aria-pressed={on}
-      disabled={busy}
+      disabled={busy || loading}
       onClick={() => void toggle()}
       className={className}
     >

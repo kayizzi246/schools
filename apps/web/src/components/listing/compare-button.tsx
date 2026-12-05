@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import { Check, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ export function CompareButton({
         onClick={() => {
           const r = toggleCompare({ id, name, category });
           setMsg(r.ok ? null : (r.message ?? null));
+          if (r.ok && !active) track('compare', { category, item_id: id });
           if (!r.ok) setTimeout(() => setMsg(null), 4000);
         }}
       >

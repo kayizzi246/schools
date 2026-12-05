@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -33,6 +34,7 @@ export function PaymentReturn() {
   const [data, setData] = useState<PaymentStatus | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const tries = useRef(0);
+  const reported = useRef(false);
 
   useEffect(() => {
     if (!tracking && !ref) return;
@@ -47,6 +49,18 @@ export function PaymentReturn() {
         setData(r);
         setError(null);
         if (r.status === 'PENDING' && ++tries.current < 40) timer = setTimeout(check, 3000);
+        if (r.status === 'COMPLETED' && !reported.current) {
+          reported.current = true;
+          track('purchase', {
+            transaction_id: r.merchantRef,
+            value: r.totalUGX,
+            currency: 'UGX',
+            items:
+              r.type === 'MATERIALS'
+                ? r.items.map((i) => ({ item_id: i.id, item_name: i.title, price: i.priceUGX }))
+                : [{ item_id: `plan-${r.plan}`, item_name: `${r.plan} plan`, price: r.totalUGX }],
+          });
+        }
       } catch (e) {
         setError(e instanceof ApiError ? e : new ApiError(0, 'Could not check the payment'));
       }

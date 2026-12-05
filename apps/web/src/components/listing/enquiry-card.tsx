@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -28,7 +29,7 @@ export interface EnquiryTarget {
 type Step = 'form' | 'otp' | 'done';
 
 export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget; compact?: boolean }) {
-  const { user, reload } = useAuth();
+  const { user, loading, reload } = useAuth();
   const path = usePathname();
   const [step, setStep] = useState<Step>('form');
   const [form, setForm] = useState({
@@ -62,11 +63,15 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
       name: form.name || undefined,
     };
     const r = await run(() => api<{ id: string }>('/enquiries', { method: 'POST', json: body }));
-    if (r) setStep('done');
+    if (r) {
+      setStep('done');
+      track('enquiry_sent', { item_type: target.kind, item_id: target.id, programme_id: target.programmeId });
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return; // do not treat a signed-in user as a guest before /me answers
     const errs: Record<string, string> = {};
     if (form.message.trim().length < 5) errs.message = 'Write a short message (at least 5 characters)';
     if (!user) {
@@ -229,7 +234,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
                 <FieldError>{errors.password}</FieldError>
               </div>
             )}
-            <Button type="submit" className="w-full" disabled={pending}>
+            <Button type="submit" className="w-full" disabled={pending || loading}>
               {pending ? 'Sending…' : 'Send enquiry'}
             </Button>
             {reply && <p className="text-center text-sm text-muted">Usually replies {reply}</p>}

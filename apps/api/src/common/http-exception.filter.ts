@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { reportError } from './error-reporter';
 
 /** One error shape for every response: { statusCode, message, errors?, path }. Never leaks stack traces. */
 @Catch()
@@ -19,6 +20,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       body = typeof r === 'string' ? { message: r } : (r as Record<string, unknown>);
     } else {
       this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+      const user = (req as Request & { user?: { id?: string } }).user;
+      reportError(exception, { route: req.route?.path ?? req.path, method: req.method, userId: user?.id });
     }
     res.status(status).json({ statusCode: status, ...body, path: req.url });
   }

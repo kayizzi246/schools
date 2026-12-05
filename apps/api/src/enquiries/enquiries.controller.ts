@@ -8,10 +8,10 @@ import { Auth, CurrentUser } from '../auth/decorators';
 import { OwnershipService } from '../auth/ownership.service';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
-import { env } from '../config/env';
+import { throttleFactor } from '../config/env';
 import { EnquiriesService } from './enquiries.service';
 
-const T = env.NODE_ENV === 'test' ? 100 : 1;
+const T = throttleFactor(100);
 const replySchema = z.object({ body: z.string().trim().min(1).max(3000) });
 const statusSchema = z.object({ status: z.enum(ENQUIRY_STATUSES) });
 

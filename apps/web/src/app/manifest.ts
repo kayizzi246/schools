@@ -4,7 +4,7 @@ const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Education Listing';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BRAND} — Schools, universities & study materials`,
+    name: `${BRAND}: Schools, universities & study materials`,
     short_name: BRAND.length > 12 ? 'EduListing' : BRAND,
     description:
       'Find and compare verified schools, universities, colleges and learning materials across Uganda.',

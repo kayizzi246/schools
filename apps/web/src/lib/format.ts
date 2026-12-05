@@ -1,8 +1,11 @@
 import { label, TIMEZONE } from '@edu/shared';
 
 export const ugx = (n: number | null | undefined) =>
-  n === null || n === undefined ? '—' : `UGX ${Math.round(n).toLocaleString('en-US')}`;
+  n === null || n === undefined ? EMPTY : `UGX ${Math.round(n).toLocaleString('en-US')}`;
 export { label };
+
+/** Shown where a value is missing (no dashes in the UI). */
+export const EMPTY = 'Not given';
 export const labels = (vals: readonly string[] | null | undefined) => (vals ?? []).map(label).join(' · ');
 
 export function duration(months: number) {
@@ -28,7 +31,7 @@ export function date(
   d: string | Date | null | undefined,
   opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
 ) {
-  if (!d) return '—';
+  if (!d) return EMPTY;
   return new Intl.DateTimeFormat('en-UG', { timeZone: TIMEZONE, ...opts }).format(new Date(d));
 }
 

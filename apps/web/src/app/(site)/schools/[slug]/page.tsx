@@ -17,7 +17,7 @@ import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardBody } from '@/components/ui/card';
 import { Stars } from '@/components/ui/stars';
-import { date, label, labels, responseTime, ugx } from '@/lib/format';
+import { EMPTY, date, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { serverApi } from '@/lib/server-api';
 
@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!s) return { title: 'School not found' };
   const desc = `${s.name}, ${s.district.name}: ${labels(s.levels)} · ${label(s.boardingType)} · fees from ${ugx(s.minFeeUGX)} per term. ${s.reviewCount} reviews.`;
   return {
-    title: `${s.name} — fees, admissions & reviews`,
+    title: `${s.name}: fees, admissions & reviews`,
     description: desc,
     alternates: { canonical: `/schools/${slug}` },
     openGraph: { title: s.name, description: desc, images: s.photos[0] ? [s.photos[0].url] : [] },
@@ -142,7 +142,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <TrackView targetType="SCHOOL" targetId={s.id} />
       {!s.verified && (
         <div className="mb-4 rounded-[9px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
-          Preview — this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
+          Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
       <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
@@ -197,12 +197,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               <p className="mt-2 whitespace-pre-line">{s.description ?? 'No description yet.'}</p>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                 {[
-                  ['Fees from', s.minFeeUGX ? `${ugx(s.minFeeUGX)} / term` : '—'],
-                  ['Founded', s.foundedYear ?? '—'],
-                  ['Students', s.studentsCount?.toLocaleString() ?? '—'],
-                  ['Religion', s.religion ? label(s.religion) : '—'],
-                  ['Registration no.', s.registrationNo ?? '—'],
-                  ['Replies', reply ?? '—'],
+                  ['Fees from', s.minFeeUGX ? `${ugx(s.minFeeUGX)} / term` : EMPTY],
+                  ['Founded', s.foundedYear ?? EMPTY],
+                  ['Students', s.studentsCount?.toLocaleString() ?? EMPTY],
+                  ['Religion', s.religion ? label(s.religion) : EMPTY],
+                  ['Registration no.', s.registrationNo ?? EMPTY],
+                  ['Replies', reply ?? EMPTY],
                 ].map(([k, v]) => (
                   <div key={k as string} className="rounded-[9px] bg-page p-3">
                     <dt className="text-muted">{k}</dt>
@@ -339,8 +339,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             <CardBody className="space-y-2 text-sm">
               <h2 className="text-base font-bold">Quick facts</h2>
               <p className="flex items-center gap-2">
-                <Users className="size-4 text-muted" aria-hidden /> {s.studentsCount?.toLocaleString() ?? '—'}{' '}
-                students
+                <Users className="size-4 text-muted" aria-hidden />{' '}
+                {s.studentsCount?.toLocaleString() ?? EMPTY} students
               </p>
               {s.website && (
                 <p>

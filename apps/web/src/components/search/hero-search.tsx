@@ -29,7 +29,7 @@ export function HeroSearch({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
             id={`tab-${t.id}`}
             onClick={() => setTab(t.id)}
             className={cn(
-              'min-h-11 rounded-[9px] px-4 text-[15px] font-semibold transition-colors',
+              'min-h-11 rounded-[9px] px-4 text-[14px] font-semibold transition-colors',
               light
                 ? tab === t.id
                   ? 'bg-navy text-white'

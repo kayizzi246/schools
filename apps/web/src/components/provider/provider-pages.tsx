@@ -23,7 +23,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { date, ugx } from '@/lib/format';
+import { EMPTY, date, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { STATUS_LABEL, type MyMaterial, type ProviderOverview, type ProviderProfile } from './types';
 
@@ -47,7 +47,7 @@ function NeedsProfile({
       <>
         <PageHeader
           title="Sell learning materials"
-          intro="Upload notes, past papers, revision guides and more. Free or paid — you earn on every sale."
+          intro="Upload notes, past papers, revision guides and more. Free or paid, you earn on every sale."
         />
         <ProviderProfileForm onSaved={retry} />
       </>
@@ -83,7 +83,7 @@ export function ProviderOverviewPage() {
             hint={`${ugx(kpis.netThisMonthUGX)} earned`}
           />
           <Kpi label="Live materials" value={kpis.published} href="/dashboard/provider/materials" />
-          <Kpi label="Average rating" value={kpis.rating ? kpis.rating.toFixed(1) : '—'} />
+          <Kpi label="Average rating" value={kpis.rating ? kpis.rating.toFixed(1) : EMPTY} />
         </KpiGrid>
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
           <Panel title="Earnings, last 8 weeks">
@@ -280,7 +280,7 @@ export function ProviderEarningsPage() {
                         <Badge status={p.status}>{label(p.status)}</Badge>
                         {p.reason && <p className="mt-1 text-xs text-muted">{p.reason}</p>}
                       </Td>
-                      <Td className="font-mono text-xs">{p.reference ?? '—'}</Td>
+                      <Td className="font-mono text-xs">{p.reference ?? EMPTY}</Td>
                     </tr>
                   ))}
                 </tbody>

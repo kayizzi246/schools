@@ -23,7 +23,7 @@ import type { InstitutionData, SchoolData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { dateTime, label, labels, ugx } from '@/lib/format';
+import { EMPTY, dateTime, label, labels, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
 type Kind = 'school' | 'institution' | 'material' | 'review' | 'change';
@@ -248,7 +248,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
 }
 
 const show = (v: unknown): React.ReactNode => {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return EMPTY;
   if (Array.isArray(v))
     return v.length && typeof v[0] !== 'object' ? labels(v as string[]) : `${v.length} items`;
   if (typeof v === 'object') return JSON.stringify(v);
@@ -294,7 +294,7 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
       <Panel title="Documents">
         {s.documents.length === 0 ? (
           <p className="text-sm text-bad">
-            No registration documents uploaded — ask for them before approving.
+            No registration documents uploaded. Ask for them before approving.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -327,7 +327,7 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
           <ul className="space-y-1 text-sm">
             {s.programmes.map((pr) => (
               <li key={pr.id}>
-                {pr.name} — {label(pr.awardLevel)}, {ugx(pr.tuitionPerSemesterUGX)}/semester
+                {pr.name}: {label(pr.awardLevel)}, {ugx(pr.tuitionPerSemesterUGX)}/semester
               </li>
             ))}
           </ul>
@@ -368,7 +368,7 @@ function FeesTable({
             <Td>{r.classLabel}</Td>
             <Td>{label(r.boardingType)}</Td>
             <Td>{ugx(Number(r.tuitionUGX))}</Td>
-            <Td>{r.requirementsUGX ? ugx(Number(r.requirementsUGX)) : '—'}</Td>
+            <Td>{r.requirementsUGX ? ugx(Number(r.requirementsUGX)) : EMPTY}</Td>
           </tr>
         ))}
       </tbody>

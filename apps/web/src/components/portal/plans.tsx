@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiError, api } from '@/lib/api';
-import { date, label, ugx } from '@/lib/format';
+import { EMPTY, date, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import type { Kind, Overview } from './types';
 
@@ -149,7 +149,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
                 <tr key={o.id}>
                   <Td>{date(o.paidAt ?? o.createdAt)}</Td>
                   <Td className="font-mono text-xs">{o.merchantRef}</Td>
-                  <Td>{o.plan ?? '—'}</Td>
+                  <Td>{o.plan ?? EMPTY}</Td>
                   <Td>{ugx(o.totalUGX)}</Td>
                   <Td>
                     <Badge status={o.status}>{label(o.status)}</Badge>

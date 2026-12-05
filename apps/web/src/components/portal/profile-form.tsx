@@ -138,7 +138,7 @@ export function ProfileForm({
       setDone(
         mode === 'create'
           ? 'Created. Add photos and fees, then submit for review.'
-          : 'Saved — changes are live.',
+          : 'Saved. Changes are live.',
       );
       onSaved();
     }

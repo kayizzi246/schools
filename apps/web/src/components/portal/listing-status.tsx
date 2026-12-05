@@ -36,7 +36,7 @@ export function ListingStatus({
         <div className={`${box} border-line bg-white`}>
           <FileEdit className="mt-0.5 size-5 text-navy" aria-hidden />
           <div className="flex-1">
-            <p className="font-semibold">Draft — not visible to parents yet</p>
+            <p className="font-semibold">Draft: not visible to parents yet</p>
             <p className="text-sm text-muted">
               Complete your profile, add photos{kind === 'school' ? ' and fees' : ' and programmes'}, then
               submit for verification.
@@ -64,7 +64,7 @@ export function ListingStatus({
             <p className="text-sm">{reason}</p>
           </div>
           <Button onClick={() => void submit()} disabled={pending}>
-            {pending ? 'Submitting…' : 'I fixed it — submit again'}
+            {pending ? 'Submitting…' : 'I fixed it, submit again'}
           </Button>
         </div>
       )}

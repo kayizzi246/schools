@@ -13,7 +13,7 @@ import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardBody } from '@/components/ui/card';
 import { Stars } from '@/components/ui/stars';
-import { duration, label, labels, ugx } from '@/lib/format';
+import { EMPTY, duration, label, labels, ugx } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
 
 export const revalidate = 300;
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!i) return { title: 'Not found' };
   const desc = `${i.name} (${label(i.type)}) in ${i.district.name}: ${i.programmes.length} programmes, tuition per semester, intakes and reviews.`;
   return {
-    title: `${i.name} — programmes, fees & intakes`,
+    title: `${i.name}: programmes, fees & intakes`,
     description: desc,
     alternates: { canonical: `/institutions/${slug}` },
     robots: i.verified ? undefined : { index: false },
@@ -166,9 +166,9 @@ export default async function InstitutionPage({ params }: Props) {
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                 {[
                   ['Type', label(i.type)],
-                  ['Accreditation', i.accreditationNo ?? '—'],
-                  ['Founded', i.foundedYear ?? '—'],
-                  ['Students', i.studentsCount?.toLocaleString() ?? '—'],
+                  ['Accreditation', i.accreditationNo ?? EMPTY],
+                  ['Founded', i.foundedYear ?? EMPTY],
+                  ['Students', i.studentsCount?.toLocaleString() ?? EMPTY],
                   ['Hostels', i.hostels ? 'Yes' : 'No'],
                 ].map(([k, v]) => (
                   <div key={k as string} className="rounded-[9px] bg-page p-3">
@@ -185,7 +185,7 @@ export default async function InstitutionPage({ params }: Props) {
               <ul className="mt-3 space-y-2">
                 {i.campuses.map((c) => (
                   <li key={c.id} className="flex items-center gap-2">
-                    <Building className="size-4 text-muted" aria-hidden /> {c.name} — {c.district}
+                    <Building className="size-4 text-muted" aria-hidden /> {c.name}, {c.district}
                     {c.isMain && <Badge tone="blue">Main</Badge>}
                   </li>
                 ))}

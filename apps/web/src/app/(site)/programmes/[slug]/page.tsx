@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await serverApi<Programme>(`/programmes/${slug}`, { revalidate: 300 });
   if (!p) return { title: 'Not found' };
   return {
-    title: `${p.name} — ${p.institution.name}`,
+    title: `${p.name} at ${p.institution.name}`,
     description: `${p.name} at ${p.institution.name}: ${duration(p.durationMonths)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`,
     alternates: { canonical: `/programmes/${slug}` },
   };

@@ -104,7 +104,7 @@ export class PaymentsService {
         subscriptionId: sub.id,
       },
     });
-    return this.checkout(user, order, `${plan.name} plan — ${listing.name}`);
+    return this.checkout(user, order, `${plan.name} plan for ${listing.name}`);
   }
 
   private async checkout(user: RequestUser, order: Order, description: string) {
@@ -330,7 +330,7 @@ export class PaymentsService {
     const kind = order.subscription?.school ? 'school' : 'institution';
     const items =
       order.type === 'MATERIALS'
-        ? order.items.map((i) => `${i.material.title} — ${formatUGX(i.priceUGX)}`).join('<br>')
+        ? order.items.map((i) => `${i.material.title}: ${formatUGX(i.priceUGX)}`).join('<br>')
         : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} until ${order.subscription?.endsAt?.toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala', day: 'numeric', month: 'long', year: 'numeric' })}`;
     await this.notify.send({
       userId: order.userId,
@@ -363,7 +363,7 @@ export class PaymentsService {
         after: { merchantRef: payment.merchantRef },
       });
       this.logger.warn(
-        `Payment ${payment.merchantRef} was REVERSED by Pesapal — check the reconciliation report`,
+        `Payment ${payment.merchantRef} was REVERSED by Pesapal. Check the reconciliation report`,
       );
     }
   }

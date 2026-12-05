@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   return {
     title: `${label(r.level)} schools in ${r.d.name}`,
-    description: `Verified ${label(r.level).toLowerCase()} schools in ${r.d.name}, Uganda — compare fees, boarding, reviews and admissions.`,
+    description: `Verified ${label(r.level).toLowerCase()} schools in ${r.d.name}, Uganda. Compare fees, boarding, reviews and admissions.`,
     alternates: { canonical: `/schools/${slug}/${level}` },
   };
 }

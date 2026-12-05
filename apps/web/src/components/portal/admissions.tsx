@@ -49,7 +49,7 @@ export function SchoolAdmissions() {
     setErrs({});
     const ok = await run(() => api('/manage/school/admissions', { method: 'PUT', json: check.data }));
     if (ok) {
-      setDone('Admissions saved — live now.');
+      setDone('Admissions saved and live now.');
       await reload();
     }
   };

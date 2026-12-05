@@ -120,7 +120,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
             <h2 className="text-lg font-bold">Enquiry sent</h2>
             <p className="text-muted">
               {target.name} will reply by SMS and in your dashboard
-              {reply ? ` — they usually reply ${reply}` : ''}.
+              {reply ? `. They usually reply ${reply}` : ''}.
             </p>
             <Link
               href="/dashboard/enquiries"

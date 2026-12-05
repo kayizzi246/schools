@@ -163,7 +163,7 @@ export function ProgrammeImport() {
                 {pending ? 'Importing…' : `Import ${dry.valid} programmes`}
               </Button>
               <p className="self-center text-sm text-muted">
-                Rows with problems are skipped — fix them and import the file again.
+                Rows with problems are skipped. Fix them and import the file again.
               </p>
             </div>
           </Panel>

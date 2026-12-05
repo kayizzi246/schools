@@ -32,7 +32,7 @@ export function SortAndView({ category }: { category: Category }) {
         id="sort"
         value={(params.get('sort') as Sort) ?? 'relevance'}
         onChange={(e) => update('sort', e.target.value === 'relevance' ? null : e.target.value)}
-        className="min-h-11 rounded-[9px] border border-line bg-white px-3 text-[15px] font-medium"
+        className="min-h-11 rounded-[9px] border border-line bg-white px-3 text-[14px] font-medium"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>

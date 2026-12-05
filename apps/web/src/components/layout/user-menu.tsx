@@ -81,7 +81,7 @@ function Dropdown({
         aria-controls={id}
         onClick={() => (open ? onClose() : onOpen())}
         className={cn(
-          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 text-[15px] font-semibold text-ink hover:text-navy',
+          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 text-[14px] font-semibold text-ink hover:text-navy',
           open && 'text-navy',
         )}
       >
@@ -97,7 +97,7 @@ function Dropdown({
                   <Link
                     href={i.href}
                     onClick={onClose}
-                    className="flex min-h-10 items-center justify-between gap-3 rounded-[9px] px-3 text-[15px] text-ink hover:bg-page hover:text-navy"
+                    className="flex min-h-10 items-center justify-between gap-3 rounded-[9px] px-3 text-[14px] text-ink hover:bg-page hover:text-navy"
                   >
                     {i.label}
                     {i.hint && <span className="text-xs text-muted">{i.hint}</span>}
@@ -158,7 +158,7 @@ export function HeaderActions() {
       <button
         type="button"
         onClick={() => void logout()}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-2 text-[15px] font-medium text-ink hover:text-navy"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-2 text-[14px] font-medium text-ink hover:text-navy"
       >
         <LogOut className="size-4" aria-hidden /> Log out
       </button>
@@ -167,7 +167,7 @@ export function HeaderActions() {
     <>
       <Link
         href="/login"
-        className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[15px] font-medium text-ink hover:text-navy"
+        className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[14px] font-medium text-ink hover:text-navy"
       >
         Log in
       </Link>
@@ -196,7 +196,7 @@ export function HeaderActions() {
             <Link
               key={n.href}
               href={n.href}
-              className="inline-flex min-h-11 items-center rounded-[9px] px-2.5 text-[15px] font-semibold text-ink hover:text-navy"
+              className="inline-flex min-h-11 items-center rounded-[9px] px-2.5 text-[14px] font-semibold text-ink hover:text-navy"
             >
               {n.label}
               {n.tag && <Tag>{n.tag}</Tag>}
@@ -231,7 +231,7 @@ export function HeaderActions() {
                       <li key={i.href}>
                         <Link
                           href={i.href}
-                          className="flex min-h-11 items-center rounded-[9px] px-4 text-[15px] text-ink hover:bg-page"
+                          className="flex min-h-11 items-center rounded-[9px] px-4 text-[14px] text-ink hover:bg-page"
                         >
                           {i.label}
                         </Link>

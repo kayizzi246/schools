@@ -65,7 +65,7 @@ export function HeroBoard({ schools, material }: { schools: BoardSchool[]; mater
               <p className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-ok">
                 <BadgeCheck className="size-3.5" /> Verified
               </p>
-              <p className="font-display text-[13px] leading-tight font-bold text-ink">{s!.name}</p>
+              <p className="font-display text-[12px] leading-tight font-bold text-ink">{s!.name}</p>
               <p className="text-[11px] text-muted">
                 {s!.district} · {labels(s!.levels.slice(0, 2))}
               </p>
@@ -106,7 +106,7 @@ export function HeroBoard({ schools, material }: { schools: BoardSchool[]; mater
           Do you have places in P.1 next term?
         </p>
         <p className="mt-1.5 ml-6 rounded-[9px] bg-navy px-2.5 py-1.5 text-[11px] text-white">
-          Yes — interviews are on Saturday at 9am.
+          Yes, interviews are on Saturday at 9am.
         </p>
       </div>
       {material && (

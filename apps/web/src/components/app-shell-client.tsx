@@ -79,7 +79,7 @@ export function AppShellClient() {
         >
           <Download className="size-6 shrink-0 text-orange" aria-hidden />
           <p className="flex-1 text-sm">
-            Add the app to your home screen — quick to open, works with a weak signal.
+            Add the app to your home screen. Quick to open, works with a weak signal.
           </p>
           <button
             type="button"

@@ -536,7 +536,7 @@ export class ManageService {
         ? { plan: subscription.plan.name, code: subscription.plan.code, endsAt: subscription.endsAt }
         : null,
       topProgrammes: top.map((t) => ({
-        name: names.find((n) => n.id === t.programmeId)?.name ?? '—',
+        name: names.find((n) => n.id === t.programmeId)?.name ?? 'Not given',
         enquiries: t._count._all,
       })),
     };

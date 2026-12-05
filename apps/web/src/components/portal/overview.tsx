@@ -18,7 +18,7 @@ import {
 } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { dateTime, label, responseTime } from '@/lib/format';
+import { EMPTY, dateTime, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { ProfileForm } from './profile-form';
@@ -68,7 +68,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             label="Rating"
             value={
               <span className="inline-flex items-center gap-1">
-                {kpis.reviewCount ? kpis.rating.toFixed(1) : '—'}{' '}
+                {kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}{' '}
                 <Star className="size-5 fill-orange text-orange" aria-hidden />
               </span>
             }
@@ -108,7 +108,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                           {e.name}
                         </Link>
                       </Td>
-                      <Td>{e.about ?? '—'}</Td>
+                      <Td>{e.about ?? EMPTY}</Td>
                       <Td className="whitespace-nowrap">{dateTime(e.createdAt)}</Td>
                       <Td>
                         <Badge status={e.status}>{label(e.status)}</Badge>

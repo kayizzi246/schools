@@ -31,13 +31,13 @@ export default async function HomePage() {
       <section className="overflow-hidden bg-white">
         <div className="container-page grid items-center gap-12 pt-10 pb-14 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
           <div>
-            <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-tight text-navy md:text-[48px] xl:text-[52px]">
+            <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-tight text-navy md:text-[42px] xl:text-[46px]">
               Find the right school.
               <br />
               Shape their future.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
-              Compare verified schools, universities, colleges and study materials across Uganda — fees,
+              Compare verified schools, universities, colleges and study materials across Uganda, with fees,
               reviews and admissions in one place.
             </p>
             <HeroSearch tone="light" />

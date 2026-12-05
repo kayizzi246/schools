@@ -69,7 +69,7 @@ export function NewMaterialPage() {
       {back}
       <PageHeader
         title="Upload a material"
-        intro="Step 1: describe it. Step 2: upload the file. Step 3: send it for review — we check every material before learners see it."
+        intro="Step 1: describe it. Step 2: upload the file. Step 3: send it for review. We check every material before learners see it."
       />
       <MaterialForm
         initial={blank}
@@ -130,7 +130,7 @@ export function EditMaterialPage({ id }: { id: string }) {
       <div className="space-y-5">
         {m.status === 'REJECTED' && m.rejectionReason && (
           <p className="rounded-[9px] bg-bad-bg p-3 text-sm text-bad">
-            <strong>Not approved:</strong> {m.rejectionReason} — fix it below and send it again.
+            <strong>Not approved:</strong> {m.rejectionReason}. Fix it below and send it again.
           </p>
         )}
         {m.status === 'PUBLISHED' && (
@@ -352,7 +352,7 @@ function MaterialForm({
           onChange={set('title')}
           error={e.title}
           className="md:col-span-2"
-          placeholder="e.g. S.4 Biology revision notes — all topics"
+          placeholder="e.g. S.4 Biology revision notes, all topics"
         />
         <SelectField
           label="Type"
@@ -409,7 +409,7 @@ function MaterialForm({
           error={e.priceUGX}
           hint={
             price === 0
-              ? 'Free — learners download it after signing in.'
+              ? 'Free: learners download it after signing in.'
               : 'Minimum UGX 500. You receive the price less commission and the payment fee.'
           }
         />

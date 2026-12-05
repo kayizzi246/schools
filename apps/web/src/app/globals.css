@@ -29,6 +29,26 @@
 
   --radius-card: 14px;
   --radius-btn: 9px;
+
+  /* Compact type scale (one step smaller than Tailwind defaults). Spacing is unchanged, so touch targets stay 44px. */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem; /* 13px */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem; /* 15px */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem; /* 17px */
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.1875rem; /* 19px */
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.375rem; /* 22px */
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.625rem; /* 26px */
+  --text-3xl--line-height: 2.125rem;
+  --text-4xl: 2rem; /* 32px */
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 2.5rem; /* 40px */
+  --text-5xl--line-height: 1.1;
 }
 
 @layer base {
@@ -36,7 +56,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-page text-ink font-sans antialiased;
+    @apply bg-page text-ink font-sans text-base antialiased;
   }
   h1,
   h2,

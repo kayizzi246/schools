@@ -5,7 +5,7 @@ import { CompareButton } from '@/components/listing/compare-button';
 import { Empty, Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { label, labels, ugx } from '@/lib/format';
+import { EMPTY, label, labels, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
 interface Item {
@@ -106,7 +106,7 @@ export default function Shortlist() {
                             href: `/schools/${i.school.slug}`,
                             name: i.school.name,
                             details: `${i.school.district.name} · ${labels(i.school.levels)} · ${label(i.school.boardingType)}`,
-                            price: i.school.minFeeUGX ? `from ${ugx(i.school.minFeeUGX)} / term` : '—',
+                            price: i.school.minFeeUGX ? `from ${ugx(i.school.minFeeUGX)} / term` : EMPTY,
                           }
                         : i.programme
                           ? {
@@ -120,7 +120,7 @@ export default function Shortlist() {
                                 href: `/institutions/${i.institution.slug}`,
                                 name: i.institution.name,
                                 details: `${label(i.institution.type)} · ${i.institution.district.name}`,
-                                price: '—',
+                                price: EMPTY,
                               }
                             : i.material
                               ? {

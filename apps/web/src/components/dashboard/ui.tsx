@@ -46,7 +46,7 @@ export function Kpi({
   const body = (
     <>
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold md:text-[28px]">{value}</p>
+      <p className="mt-1 font-display text-2xl font-bold md:text-[24px]">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
     </>
   );

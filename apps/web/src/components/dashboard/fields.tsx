@@ -136,7 +136,7 @@ export function CheckGroup({
         )}
       >
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[15px]">
+          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
             <input
               type="checkbox"
               className="size-4 accent-navy"
@@ -175,7 +175,7 @@ export function RadioGroup({
       <legend className="mb-1 text-sm font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-x-5">
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[15px]">
+          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
             <input
               type="radio"
               name={name}
@@ -202,7 +202,7 @@ export function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-[15px]">
+    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
       <input
         type="checkbox"
         className="size-4 accent-navy"

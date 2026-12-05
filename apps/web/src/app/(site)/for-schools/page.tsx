@@ -60,7 +60,7 @@ export default async function ForSchools() {
             Reach parents and students looking for you
           </h1>
           <p className="text-lg text-white/80">
-            List your school, university or college for free. Parents compare fees, facilities and reviews —
+            List your school, university or college for free. Parents compare fees, facilities and reviews,
             then send enquiries straight to your inbox.
           </p>
           <div className="flex flex-wrap gap-3">

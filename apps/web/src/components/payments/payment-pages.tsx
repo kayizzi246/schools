@@ -92,7 +92,7 @@ export function PaymentReturn() {
       : `${data.plan} plan`;
   if (data.status === 'COMPLETED')
     return (
-      <Box tone="ok" title="Payment received — thank you!">
+      <Box tone="ok" title="Payment received. Thank you!">
         <p>
           {what} · <strong>{ugx(data.totalUGX)}</strong>
           {data.method ? ` · ${data.method}` : ''}
@@ -130,7 +130,7 @@ export function PaymentReturn() {
         <p className="text-sm text-muted">
           If you paid with Mobile Money, approve the prompt on your phone (enter your PIN). This page updates
           by itself.
-          {tries.current >= 40 && ' Still nothing? It can take a few minutes — check “Purchases” later.'}
+          {tries.current >= 40 && ' Still nothing? It can take a few minutes, so check “Purchases” later.'}
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           {data.retryUrl && (
@@ -221,7 +221,7 @@ export function MockCheckout() {
   return (
     <Card className="mx-auto max-w-md space-y-4 p-6">
       <p className="rounded-[9px] bg-warn-bg px-3 py-2 text-sm font-semibold text-warn">
-        Test checkout — no real money. Shown only while PESAPAL_ENV=mock.
+        Test checkout: no real money. Shown only while PESAPAL_ENV=mock.
       </p>
       <h1 className="text-2xl font-bold">Pay {ugx(amount)}</h1>
       <p className="text-sm text-muted">Reference {ref}</p>

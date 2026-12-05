@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
 import { Empty, Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
-import { dateTime, label } from '@/lib/format';
+import { EMPTY, dateTime, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
 export default function MyEnquiries() {
@@ -51,7 +51,7 @@ export default function MyEnquiries() {
                       </Badge>
                     )}
                   </Td>
-                  <Td>{e.programme?.name ?? e.classLabel ?? '—'}</Td>
+                  <Td>{e.programme?.name ?? e.classLabel ?? EMPTY}</Td>
                   <Td>{dateTime(e.lastMessageAt)}</Td>
                   <Td>
                     <Badge status={e.status}>{label(e.status)}</Badge>

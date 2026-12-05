@@ -61,7 +61,7 @@ function FilterFields({
         if (f.kind === 'bool') {
           return (
             <div key={f.key} className="py-3">
-              <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]">
+              <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]">
                 <input
                   type="checkbox"
                   className="size-4 accent-navy"
@@ -99,7 +99,7 @@ function FilterFields({
                 {[{ value: '', label: 'Any' }, ...f.options].map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"
+                    className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]"
                   >
                     <input
                       type="radio"
@@ -164,7 +164,7 @@ function Section({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between py-1 text-left text-[15px] font-semibold"
+        className="flex w-full items-center justify-between py-1 text-left text-[14px] font-semibold"
       >
         {title}
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
@@ -212,7 +212,7 @@ function MultiField({
           <label
             key={o.value}
             htmlFor={`${id}-${o.value}`}
-            className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"
+            className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]"
           >
             <input
               id={`${id}-${o.value}`}

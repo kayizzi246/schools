@@ -106,7 +106,7 @@ export const TEMPLATES = {
     }),
     inApp: (d) => ({
       title: `Update ${s(d.result)}`,
-      body: `${s(d.section)} — ${s(d.name)}${d.reason ? `: ${s(d.reason)}` : ''}`,
+      body: `${s(d.section)}: ${s(d.name)}${d.reason ? `: ${s(d.reason)}` : ''}`,
       link: '/dashboard',
     }),
   },
@@ -142,13 +142,13 @@ export const TEMPLATES = {
   receipt: {
     email: (d) => ({
       subject: `Receipt ${s(d.ref)}`,
-      heading: 'Payment received — thank you',
+      heading: 'Payment received. Thank you',
       body: `Reference: <strong>${s(d.ref)}</strong><br>${s(d.items)}<br>Total paid: <strong>${formatUGX(Number(d.total ?? 0))}</strong><br>Method: ${s(d.method)}`,
       cta: { label: s(d.ctaLabel) || 'Open dashboard', href: `${web()}${s(d.link) || '/dashboard'}` },
     }),
     inApp: (d) => ({
       title: 'Payment received',
-      body: `${formatUGX(Number(d.total ?? 0))} — ${s(d.ref)}`,
+      body: `${formatUGX(Number(d.total ?? 0))}, ref ${s(d.ref)}`,
       link: s(d.link) || '/dashboard',
     }),
   },
@@ -160,7 +160,7 @@ export const TEMPLATES = {
     }),
     inApp: (d) => ({
       title: 'Payout sent',
-      body: `${formatUGX(Number(d.amount ?? 0))} — ref ${s(d.reference)}`,
+      body: `${formatUGX(Number(d.amount ?? 0))}, ref ${s(d.reference)}`,
       link: '/dashboard/provider/earnings',
     }),
   },

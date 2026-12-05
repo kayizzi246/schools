@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
-import { label, labels, responseTime, ugx } from '@/lib/format';
+import { EMPTY, label, labels, responseTime, ugx } from '@/lib/format';
 
 type Value = string | number | boolean | string[] | null;
 interface Column {
@@ -27,14 +27,14 @@ const HREF: Record<CompareCategory, string> = {
 };
 
 function show(key: string, v: Value): string {
-  if (v === null || v === undefined || (Array.isArray(v) && v.length === 0)) return '—';
+  if (v === null || v === undefined || (Array.isArray(v) && v.length === 0)) return EMPTY;
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return labels(v);
   if (typeof v === 'number') {
     if (/fees|tuition|price/i.test(key)) return v === 0 && /price/i.test(key) ? 'Free' : ugx(v);
     if (/rating/i.test(key)) return `${v.toFixed(1)} ★`;
-    if (/replies/i.test(key)) return responseTime(v) ?? '—';
-    if (!Number.isFinite(v)) return '—';
+    if (/replies/i.test(key)) return responseTime(v) ?? EMPTY;
+    if (!Number.isFinite(v)) return EMPTY;
     return v.toLocaleString();
   }
   return /^[A-Z_]+$/.test(v) ? label(v) : v;

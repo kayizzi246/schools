@@ -13,7 +13,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
         ? 'Study materials'
         : 'Schools';
   const where = p.where ? ` in ${p.where.replace(/\b\w/g, (c) => c.toUpperCase())}` : ' in Uganda';
-  return { title: `${p.q ? `${p.q} — ` : ''}${what}${where}`, robots: { index: false, follow: true } };
+  return { title: `${p.q ? `${p.q}: ` : ''}${what}${where}`, robots: { index: false, follow: true } };
 }
 
 export default async function SearchPage({ searchParams }: Props) {

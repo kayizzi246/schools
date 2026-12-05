@@ -18,7 +18,7 @@ import {
 } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { dateTime, label } from '@/lib/format';
+import { EMPTY, dateTime, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { base, type Kind } from './types';
 
@@ -39,7 +39,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
     <>
       <PageHeader
         title="Enquiries"
-        intro="Reply quickly — parents see your usual reply time, and it helps your ranking."
+        intro="Reply quickly: parents see your usual reply time, and it helps your ranking."
       />
       <Tabs
         active={status || 'ALL'}
@@ -99,7 +99,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
                     </Link>
                     {e.unreadForTarget && <span className="sr-only"> (unread)</span>}
                   </Td>
-                  <Td>{e.programme?.name ?? e.classLabel ?? '—'}</Td>
+                  <Td>{e.programme?.name ?? e.classLabel ?? EMPTY}</Td>
                   <Td className="max-w-xs">
                     <span className="line-clamp-2">{e.message}</span>
                   </Td>

@@ -260,7 +260,7 @@ export class AdminService {
       });
       if (!s) throw new NotFoundException('Not found');
       if (s._count.materials)
-        throw new BadRequestException(`Used by ${s._count.materials} materials — it cannot be removed`);
+        throw new BadRequestException(`Used by ${s._count.materials} materials, so it cannot be removed`);
       await this.prisma.subject.delete({ where: { slug } });
       await this.audit.log({
         actorId: admin.id,
@@ -276,7 +276,7 @@ export class AdminService {
       });
       if (!f) throw new NotFoundException('Not found');
       if (f._count.schools)
-        throw new BadRequestException(`Used by ${f._count.schools} schools — it cannot be removed`);
+        throw new BadRequestException(`Used by ${f._count.schools} schools, so it cannot be removed`);
       await this.prisma.facility.delete({ where: { slug } });
       await this.audit.log({
         actorId: admin.id,

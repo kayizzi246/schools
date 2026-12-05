@@ -134,7 +134,7 @@ function NavList({
             onClick={onNavigate}
             aria-current={active === i.href ? 'page' : undefined}
             className={cn(
-              'flex min-h-11 items-center gap-3 rounded-[9px] px-3 text-[15px] font-medium text-[#dbe4ee] hover:bg-white/10 hover:text-white',
+              'flex min-h-11 items-center gap-3 rounded-[9px] px-3 text-[14px] font-medium text-[#dbe4ee] hover:bg-white/10 hover:text-white',
               active === i.href && 'bg-navy-deep text-white',
             )}
           >
@@ -236,7 +236,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <li key={s.href}>
                 <Link
                   href={s.href}
-                  className="flex min-h-11 items-center rounded-[9px] px-3 text-[15px] text-[#dbe4ee] hover:bg-white/10 hover:text-white"
+                  className="flex min-h-11 items-center rounded-[9px] px-3 text-[14px] text-[#dbe4ee] hover:bg-white/10 hover:text-white"
                 >
                   {s.label}
                 </Link>
@@ -246,7 +246,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <li>
                 <Link
                   href="/dashboard/enquiries"
-                  className="flex min-h-11 items-center rounded-[9px] px-3 text-[15px] text-[#dbe4ee] hover:bg-white/10 hover:text-white"
+                  className="flex min-h-11 items-center rounded-[9px] px-3 text-[14px] text-[#dbe4ee] hover:bg-white/10 hover:text-white"
                 >
                   My account
                 </Link>

@@ -199,7 +199,7 @@ export function SearchBar({
           aria-expanded={focus === 'q' && items.length > 0}
           aria-controls={listId}
           aria-activedescendant={active >= 0 && focus === 'q' ? `${listId}-${active}` : undefined}
-          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
+          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
         />
       </label>
       <label className="relative block">
@@ -213,7 +213,7 @@ export function SearchBar({
             name="where"
             value={where}
             onChange={(e) => setWhere(e.target.value)}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
           >
             <option value="">Any level</option>
             {MATERIAL_LEVELS.map((l) => (
@@ -235,7 +235,7 @@ export function SearchBar({
             role="combobox"
             aria-expanded={focus === 'where' && items.length > 0}
             aria-controls={listId}
-            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px] text-ink placeholder:text-muted"
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted"
           />
         )}
         <datalist id={`${listId}-near`}>
@@ -263,7 +263,7 @@ export function SearchBar({
                 pick(s);
               }}
               className={cn(
-                'flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[15px]',
+                'flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[14px]',
                 i === active ? 'bg-page' : 'hover:bg-page',
               )}
             >

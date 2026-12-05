@@ -17,7 +17,7 @@ import {
 } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { dateTime, label } from '@/lib/format';
+import { EMPTY, dateTime, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
 interface Overview {
@@ -100,7 +100,7 @@ export default function LearnerHome() {
                           </Badge>
                         )}
                       </Td>
-                      <Td>{e.about ?? '—'}</Td>
+                      <Td>{e.about ?? EMPTY}</Td>
                       <Td>{dateTime(e.lastMessageAt)}</Td>
                       <Td>
                         <Badge status={e.status}>{label(e.status)}</Badge>

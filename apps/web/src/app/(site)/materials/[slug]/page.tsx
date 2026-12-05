@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = await serverApi<Material>(`/materials/${slug}`, { revalidate: 300 });
   if (!m) return { title: 'Not found' };
   return {
-    title: `${m.title} — ${m.priceUGX ? ugx(m.priceUGX) : 'Free'}`,
+    title: `${m.title} (${m.priceUGX ? ugx(m.priceUGX) : 'Free'})`,
     description: `${label(m.type)} for ${label(m.level)} ${m.subject.name}${m.classLabel ? ` (${m.classLabel})` : ''} by ${m.provider.displayName}.`,
     alternates: { canonical: `/materials/${slug}` },
   };
@@ -91,7 +91,7 @@ export default async function MaterialPage({ params }: Props) {
       </nav>
       {m.status !== 'PUBLISHED' && (
         <p className="mb-4 rounded-[9px] bg-warn-bg p-3 text-warn">
-          Preview — this material is {label(m.status)} and not visible to the public.
+          Preview: this material is {label(m.status)} and not visible to the public.
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">

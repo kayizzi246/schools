@@ -172,7 +172,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
             <ImagePlus className="size-8 text-muted" aria-hidden />
             <p className="font-semibold">Drag photos here</p>
             <p className="text-sm text-muted">
-              JPG, PNG or WebP up to {rule.maxMB} MB. Classrooms, labs, dormitories, sports — real photos work
+              JPG, PNG or WebP up to {rule.maxMB} MB. Classrooms, labs, dormitories, sports. Real photos work
               best.
             </p>
             <input

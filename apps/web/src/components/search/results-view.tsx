@@ -64,7 +64,7 @@ export function SearchResultsView({
                 href={`/search?${qs({ q: params.q, where: c === 'materials' ? undefined : params.where }, { category: c })}`}
                 aria-current={c === category ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] px-4 text-[15px] font-semibold',
+                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] px-4 text-[14px] font-semibold',
                   c === category
                     ? 'bg-navy text-white'
                     : 'border border-line bg-white text-ink hover:bg-page',

@@ -12,7 +12,7 @@ export function Logo({ className, dark = false }: { className?: string; dark?: b
       )}
     >
       EDUCATION<span className={dark ? 'text-orange-text' : 'text-orange'}>LISTING</span>
-      <span className="sr-only"> — home</span>
+      <span className="sr-only">, home</span>
     </Link>
   );
 }

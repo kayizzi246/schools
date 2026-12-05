@@ -35,7 +35,7 @@ export default async function MaterialsLanding({ params }: Props) {
   return (
     <SeoLanding
       title={`${label(r.level)} ${r.subject.name}: notes & past papers`}
-      intro={`${data.total} ${label(r.level)} ${r.subject.name} materials — past papers with answers, notes, revision guides and video lessons from verified teachers and publishers.`}
+      intro={`${data.total} ${label(r.level)} ${r.subject.name} materials: past papers with answers, notes, revision guides and video lessons from verified teachers and publishers.`}
       data={data}
       params={p}
     />

@@ -21,7 +21,7 @@ const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Education Listing';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: `${BRAND} — Schools, universities & study materials in Uganda`,
+    default: `${BRAND}: Schools, universities & study materials in Uganda`,
     template: `%s | ${BRAND}`,
   },
   description:

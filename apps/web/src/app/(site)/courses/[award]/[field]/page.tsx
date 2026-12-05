@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   return {
     title: `${plural(r.a)} in ${r.f.name} in Uganda`,
-    description: `Compare ${plural(r.a).toLowerCase()} in ${r.f.name} at verified universities and colleges in Uganda — tuition per semester, intakes and entry requirements.`,
+    description: `Compare ${plural(r.a).toLowerCase()} in ${r.f.name} at verified universities and colleges in Uganda: tuition per semester, intakes and entry requirements.`,
     alternates: { canonical: `/courses/${award}/${field}` },
   };
 }

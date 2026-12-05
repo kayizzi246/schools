@@ -25,7 +25,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { API_URL, ApiError, api } from '@/lib/api';
-import { date, dateTime, label, ugx } from '@/lib/format';
+import { EMPTY, date, dateTime, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
 // ───────────────────────── overview ─────────────────────────
@@ -491,7 +491,7 @@ export function AdminFeatured() {
     <>
       <PageHeader
         title="Featured listings"
-        intro={`Featured listings appear at the top of searches they match — at most ${data.featuredPerPage} per results page, always labelled “Featured”. Paying Featured-plan listings are added automatically; use this page for manual placements.`}
+        intro={`Featured listings appear at the top of searches they match, at most ${data.featuredPerPage} per results page, always labelled “Featured”. Paying Featured-plan listings are added automatically; use this page for manual placements.`}
       />
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <Panel title={`Featured now (${data.items.length})`}>
@@ -1212,12 +1212,12 @@ interface SearchData {
 export function AdminSearch() {
   const [days, setDays] = useState('30');
   const { data, error, loading, reload } = useApi<SearchData>(`/admin/search-analytics?days=${days}`);
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : EMPTY);
   return (
     <>
       <PageHeader
         title="Search analytics"
-        intro="What people look for — and what they cannot find. Zero-result searches show where to recruit listings."
+        intro="What people look for, and what they cannot find. Zero-result searches show where to recruit listings."
         actions={
           <SelectField
             label="Period"

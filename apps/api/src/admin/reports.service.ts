@@ -200,7 +200,7 @@ export class ReportsService {
               sum('grossUGX') !== p.order.totalUGX
             )
               problems.push('earnings ≠ total');
-            if (p.status === 'REVERSED') problems.push('reversed — follow up');
+            if (p.status === 'REVERSED') problems.push('reversed, follow up');
             if (p.status === 'INVALID') problems.push('invalid / amount mismatch');
             return [
               kampala(p.createdAt),
@@ -301,7 +301,7 @@ export class ReportsService {
           ? formatUGX(v)
           : String(v);
     const header = () => {
-      page.drawText(clean(`${t.title} — ${kampala(from)} to ${kampala(to)}`), {
+      page.drawText(clean(`${t.title}: ${kampala(from)} to ${kampala(to)}`), {
         x: margin,
         y,
         size: 14,

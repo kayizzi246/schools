@@ -131,7 +131,7 @@ export class LibraryService {
       ignoreEncryption: true,
     });
     const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const text = `Licensed to ${u.name} · ${maskPhone(u.phone)} — do not share`.replace(/[^ -~·—]/g, '');
+    const text = `Licensed to ${u.name} · ${maskPhone(u.phone)}. Do not share`.replace(/[^ -~·—]/g, '');
     const safe = text.replace(/·/g, '-').replace(/—/g, '-');
     for (const page of pdf.getPages()) {
       const { width, height } = page.getSize();

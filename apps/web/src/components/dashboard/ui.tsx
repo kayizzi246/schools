@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { ApiError } from '@/lib/api';
@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-2xl font-extrabold text-navy">{title}</h1>
         {intro && <p className="mt-1 max-w-2xl text-muted">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -28,8 +28,23 @@ export function PageHeader({
   );
 }
 
+/**
+ * Stat tiles in pastel colours, in turn blue, pink, orange, green (as the approved dashboard design). Each text
+ * colour has at least 4.5:1 contrast on its tile.
+ */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">{children}</div>;
+  return (
+    <div
+      className={cn(
+        'grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4',
+        '[&>*:nth-child(4n+2)]:bg-[#fde2e5] [&>*:nth-child(4n+2)]:[--kpi:#a3261b]',
+        '[&>*:nth-child(4n+3)]:bg-[#fdebd6] [&>*:nth-child(4n+3)]:[--kpi:#8a4b00]',
+        '[&>*:nth-child(4n+4)]:bg-[#dcf3e4] [&>*:nth-child(4n+4)]:[--kpi:#1d6b37]',
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function Kpi({
@@ -43,22 +58,29 @@ export function Kpi({
   hint?: string;
   href?: string;
 }) {
+  const cls =
+    "group relative isolate block overflow-hidden rounded-[18px] bg-[#e0e7fe] p-4 [--kpi:#2a3f9e] shadow-[inset_0_1px_0_rgba(255,255,255,.7)] transition-shadow before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
   const body = (
     <>
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold md:text-[24px]">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+      <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>
+      <p className="mt-2 font-display text-[26px] leading-none font-extrabold tracking-tight text-ink md:text-[30px]">
+        {value}
+      </p>
+      {hint && <p className="mt-0.5 text-xs text-[var(--kpi)]">{hint}</p>}
+      {href && (
+        <ChevronRight
+          className="absolute top-4 right-3 size-5 text-[var(--kpi)] transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      )}
     </>
   );
   return href ? (
-    <Link
-      href={href}
-      className="rounded-[14px] border border-line bg-card p-4 hover:border-navy focus-visible:border-navy"
-    >
+    <Link href={href} className={cn(cls, 'hover:shadow-[0_10px_24px_-14px_rgba(9,30,108,.45)]')}>
       {body}
     </Link>
   ) : (
-    <Card className="p-4">{body}</Card>
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -76,10 +98,16 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <Card className={cn('p-4 md:p-5', className)} id={id}>
+    <Card
+      className={cn(
+        'rounded-[18px] p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_12px_32px_-20px_rgba(9,30,108,.25)] md:p-6',
+        className,
+      )}
+      id={id}
+    >
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-lg font-bold">{title}</h2>}
+          {title && <h2 className="text-lg font-bold text-navy">{title}</h2>}
           {actions}
         </div>
       )}
@@ -91,7 +119,7 @@ export function Panel({
 /** Tables scroll horizontally inside their own box on phones (never the page). */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
-    <div tabIndex={0} className="overflow-x-auto rounded-[9px] border border-line">
+    <div tabIndex={0} className="overflow-x-auto rounded-[14px] border border-line">
       <table className="w-full bg-white text-left text-sm" style={{ minWidth }}>
         {children}
       </table>
@@ -102,7 +130,7 @@ export const Th = ({ children, className }: { children?: React.ReactNode; classN
   <th
     scope="col"
     className={cn(
-      'border-b border-line bg-page px-3 py-2.5 font-semibold whitespace-nowrap text-muted',
+      'border-b border-line bg-[#f4f6fa] px-4 py-3 font-semibold whitespace-nowrap text-muted',
       className,
     )}
   >
@@ -118,7 +146,7 @@ export const Td = ({
   className?: string;
   colSpan?: number;
 }) => (
-  <td colSpan={colSpan} className={cn('border-b border-line px-3 py-2.5 align-top', className)}>
+  <td colSpan={colSpan} className={cn('border-b border-line px-4 py-3 align-top', className)}>
     {children}
   </td>
 );

@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Search } from 'lucide-react';
-import { useAuth } from '@/components/auth-provider';
 import {
   Kpi,
   KpiGrid,
@@ -33,12 +32,11 @@ interface Overview {
 }
 
 export default function LearnerHome() {
-  const { user } = useAuth();
   const { data, error, loading, reload } = useApi<Overview>('/me/overview');
   return (
     <>
       <PageHeader
-        title={`Hello${user ? `, ${user.name.split(' ')[0]}` : ''}`}
+        title="Overview"
         intro="Your shortlist, enquiries and learning materials in one place."
         actions={
           <Link href="/search" className={buttonVariants()}>

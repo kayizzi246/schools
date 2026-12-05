@@ -67,7 +67,7 @@ export function ProviderOverviewPage() {
   return (
     <>
       <PageHeader
-        title={`Hello, ${data.profile.displayName}`}
+        title="Overview"
         actions={
           <Link href="/dashboard/provider/materials/new" className={buttonVariants()}>
             <Plus className="size-4" aria-hidden /> Upload material

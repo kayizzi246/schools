@@ -109,6 +109,18 @@ export class AdminController {
     return this.admin.updateUser(user, id, b);
   }
 
+  /** Link an owner account to a listing without one (e.g. bulk-imported). */
+  @Post('listings/:kind/:id/owner')
+  @Auth('SUPER_ADMIN')
+  assignOwner(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') kind: string,
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ phone: z.string().trim().min(9).max(20) }))) b: { phone: string },
+  ) {
+    return this.admin.assignOwner(user, z.enum(['school', 'institution']).parse(kind), id, b.phone);
+  }
+
   @Get('lists')
   @Auth('SUPER_ADMIN')
   lists() {

@@ -20,7 +20,9 @@
     "db:seed": "pnpm --filter @edu/db seed",
     "prepare": "husky || true",
     "db:new-migration": "pnpm --filter @edu/db migrate:new",
-    "db:reset": "pnpm --filter @edu/db migrate:reset && pnpm db:seed"
+    "db:reset": "pnpm --filter @edu/db migrate:reset && pnpm db:seed",
+    "db:import": "pnpm --filter @edu/db import",
+    "db:import-template": "pnpm --filter @edu/db import:template"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

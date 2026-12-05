@@ -22,7 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
     priority,
   });
-  const out: MetadataRoute.Sitemap = [page('/', undefined, 1), page('/for-schools', undefined, 0.6)];
+  const out: MetadataRoute.Sitemap = [
+    page('/', undefined, 1),
+    page('/for-schools', undefined, 0.6),
+    page('/terms', undefined, 0.2),
+    page('/privacy', undefined, 0.2),
+    page('/refunds', undefined, 0.2),
+  ];
   if (!d) return out;
   out.push(
     ...d.districts.map((x) => page(`/schools/${x}`, undefined, 0.8)),

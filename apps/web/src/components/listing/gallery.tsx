@@ -16,7 +16,10 @@ export function Gallery({
   }
   const [first, ...rest] = photos;
   return (
-    <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-[14px] md:grid md:h-80 md:grid-cols-4 md:grid-rows-2 md:overflow-hidden">
+    <div
+      tabIndex={0}
+      className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-[14px] md:grid md:h-80 md:grid-cols-4 md:grid-rows-2 md:overflow-hidden"
+    >
       <figure className="h-56 w-[85%] shrink-0 snap-start overflow-hidden rounded-[14px] md:col-span-2 md:row-span-2 md:h-auto md:w-auto">
         <ImageOrPlaceholder src={first!.url} alt={first!.caption ?? `${name} photo 1`} />
       </figure>

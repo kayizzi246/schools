@@ -171,13 +171,14 @@ function NotificationsBell() {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        aria-label={`Notifications${data?.unread ? ` (${data.unread} unread)` : ''}`}
         className="relative inline-flex size-11 items-center justify-center rounded-[9px] hover:bg-page"
       >
         <Bell className="size-5" aria-hidden />
+        <span className="sr-only">Notifications</span>
         {data?.unread ? (
           <span className="absolute top-1.5 right-1.5 min-w-4 rounded-full bg-orange px-1 text-[10px] font-bold text-navy">
             {data.unread}
+            <span className="sr-only"> unread</span>
           </span>
         ) : null}
       </button>

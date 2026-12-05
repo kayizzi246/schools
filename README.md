@@ -47,3 +47,6 @@ Dev tools: emails → Mailpit http://localhost:8025 · SMS → printed in the AP
 
 `docs/CONCEPT.md`, `docs/SEARCH_SPEC.md`, `docs/PROTOTYPE_SCREENS.md` (+ `docs/prototype/index.html`),
 `docs/OPEN_QUESTIONS.md`, `docs/DECISIONS.md`, `docs/BUILD_PROMPTS.md`.
+
+Handover: `docs/FINAL_REPORT.md` (status, QA results, known limits, Phase 2), `docs/DEPLOY.md` (production),
+`docs/ADMIN_GUIDE.md`, `docs/SCHOOL_GUIDE.md`, `docs/IMPORT_GUIDE.md` (+ `docs/templates/import-template.xlsx`).

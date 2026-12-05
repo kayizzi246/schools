@@ -17,6 +17,7 @@ import {
   Td,
   Th,
 } from '@/components/dashboard/ui';
+import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import type { InstitutionData, SchoolData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
@@ -73,6 +74,7 @@ export function AdminQueue() {
         }
       />
       <div
+        tabIndex={0}
         className="mb-4 flex gap-1 overflow-x-auto border-b border-line"
         role="tablist"
         aria-label="Queue type"
@@ -221,7 +223,10 @@ export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
           {data.kind === 'review' && <ReviewView r={data.item} />}
           {data.kind === 'change' && <ChangeView c={data.item} />}
         </div>
-        <DecisionForm kind={kind} id={id} />
+        <div className="space-y-5">
+          <DecisionForm kind={kind} id={id} />
+          {(kind === 'school' || kind === 'institution') && <OwnerForm kind={kind} id={id} />}
+        </div>
       </div>
     </>
   );
@@ -437,7 +442,7 @@ function MaterialView({ m }: { m: MaterialItem }) {
 function ReviewView({ r }: { r: ReviewItem }) {
   return (
     <Panel title="Review">
-      <p className="text-lg" aria-label={`${r.rating} out of 5 stars`}>
+      <p role="img" className="text-lg" aria-label={`${r.rating} out of 5 stars`}>
         {'★'.repeat(r.rating)}
         <span className="text-line">{'★'.repeat(5 - r.rating)}</span>
       </p>
@@ -600,5 +605,48 @@ function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
         </p>
       </form>
     </Panel>
+  );
+}
+
+/** Super admin: link the owner's account to a listing that has none (bulk-imported listings). */
+function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string }) {
+  const { user } = useAuth();
+  const [phone, setPhone] = useState('');
+  const [done, setDone] = useState<string | null>(null);
+  const { pending, error, run } = useSubmit();
+  if (user?.role !== 'SUPER_ADMIN') return null;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = await run(() =>
+      api<{ owner: { name: string } }>(`/admin/listings/${kind}/${id}/owner`, {
+        method: 'POST',
+        json: { phone },
+      }),
+    );
+    if (r) setDone(`${r.owner.name} now manages this ${kind}.`);
+  };
+  return (
+    <section className="rounded-[14px] border border-line bg-white p-5" aria-labelledby="owner-title">
+      <h2 id="owner-title" className="font-semibold">
+        Owner account
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        For imported listings: the owner registers as a {kind} account first, then enter their phone here.
+      </p>
+      <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
+        <FormAlert>{error}</FormAlert>
+        {done && <FormAlert tone="success">{done}</FormAlert>}
+        <TextField
+          label="Owner's phone"
+          value={phone}
+          onChange={setPhone}
+          type="tel"
+          placeholder="07XX XXX XXX"
+        />
+        <Button type="submit" variant="outline" className="w-full" disabled={pending || !phone.trim()}>
+          {pending ? 'Linking…' : 'Link owner'}
+        </Button>
+      </form>
+    </section>
   );
 }

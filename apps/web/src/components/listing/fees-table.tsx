@@ -36,7 +36,7 @@ export function FeesTable({ fees, year }: { fees: Fee[]; year: number | null }) 
           </div>
         )}
       </div>
-      <div className="overflow-x-auto rounded-[14px] border border-line">
+      <div tabIndex={0} className="overflow-x-auto rounded-[14px] border border-line">
         <table className="w-full min-w-[480px] bg-white text-left">
           <thead>
             <tr className="border-b border-line text-sm text-muted">

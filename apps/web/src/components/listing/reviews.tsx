@@ -55,7 +55,7 @@ export function Reviews({
               <span className="font-semibold">{r.author}</span>
               <span className="text-sm text-muted">{date(r.createdAt)}</span>
             </div>
-            <span className="mt-1 flex gap-0.5" aria-label={`${r.rating} out of 5`}>
+            <span role="img" className="mt-1 flex gap-0.5" aria-label={`${r.rating} out of 5`}>
               {Array.from({ length: 5 }, (_, i) => (
                 <Star
                   key={i}

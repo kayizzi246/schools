@@ -62,7 +62,7 @@ export function SortAndView({ category }: { category: Category }) {
               ) : (
                 <List className="size-4" aria-hidden />
               )}
-              <span className="hidden sm:inline">{d === 'map' ? 'Map' : 'List'}</span>
+              <span className="sr-only sm:not-sr-only">{d === 'map' ? 'Map' : 'List'}</span>
             </button>
           ))}
         </div>

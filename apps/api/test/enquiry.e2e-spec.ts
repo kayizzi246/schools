@@ -56,4 +56,35 @@ describe('Enquiries (e2e)', () => {
     await parent.post('/enquiries').send({ schoolId: pending.id, message: 'Hello there' }).expect(404);
     await parent.post('/enquiries').send({ message: 'no target' }).expect(400);
   });
+
+  it('F2: a student enquires about a programme and the institution inbox shows it', async () => {
+    const programme = await prisma.programme.findFirstOrThrow({
+      where: { status: 'PUBLISHED', institution: { status: 'VERIFIED' } },
+      include: { institution: true },
+    });
+    const student = await loginAs(app, sms, '+256700000002');
+    const res = await student
+      .post('/enquiries')
+      .send({
+        institutionId: programme.institutionId,
+        programmeId: programme.id,
+        message: 'When is the next intake?',
+      })
+      .expect(201);
+    const saved = await prisma.enquiry.findUniqueOrThrow({ where: { id: res.body.id } });
+    expect(saved.programmeId).toBe(programme.id);
+    expect(saved.institutionId).toBe(programme.institutionId);
+    // A programme from another institution is refused.
+    const other = await prisma.programme.findFirstOrThrow({
+      where: { institutionId: { not: programme.institutionId } },
+    });
+    await student
+      .post('/enquiries')
+      .send({
+        institutionId: programme.institutionId,
+        programmeId: other.id,
+        message: 'Mismatched programme',
+      })
+      .expect((r) => expect([400, 404]).toContain(r.status));
+  });
 });

@@ -91,7 +91,7 @@ export function Panel({
 /** Tables scroll horizontally inside their own box on phones (never the page). */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
-    <div className="overflow-x-auto rounded-[9px] border border-line">
+    <div tabIndex={0} className="overflow-x-auto rounded-[9px] border border-line">
       <table className="w-full bg-white text-left text-sm" style={{ minWidth }}>
         {children}
       </table>

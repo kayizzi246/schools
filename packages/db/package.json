@@ -17,7 +17,9 @@
     "typecheck": "tsc --noEmit",
     "test": "echo no tests",
     "migrate:new": "node scripts/new-migration.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "import": "tsx scripts/import.ts",
+    "import:template": "tsx scripts/import.ts --template"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -29,10 +31,11 @@
   "devDependencies": {
     "@edu/shared": "workspace:*",
     "@node-rs/argon2": "^2.0.2",
+    "@types/node": "^22.10.2",
     "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
     "tsx": "^4.19.2",
-    "typescript": "~5.7.2",
-    "@types/node": "^22.10.2"
+    "typescript": "~5.7.2"
   },
   "files": [
     "dist",

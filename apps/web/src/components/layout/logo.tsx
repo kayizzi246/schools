@@ -10,9 +10,9 @@ export function Logo({ className, dark = false }: { className?: string; dark?: b
         dark ? 'text-navy' : 'text-white',
         className,
       )}
-      aria-label="Education Listing — home"
     >
       EDUCATION<span className={dark ? 'text-orange-text' : 'text-orange'}>LISTING</span>
+      <span className="sr-only"> — home</span>
     </Link>
   );
 }

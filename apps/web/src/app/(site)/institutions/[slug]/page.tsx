@@ -121,7 +121,7 @@ export default async function InstitutionPage({ params }: Props) {
           <Card id="programmes" className="scroll-mt-32">
             <CardBody>
               <h2 className="text-xl font-bold">Programmes ({i.programmes.length})</h2>
-              <div className="mt-3 overflow-x-auto rounded-[14px] border border-line">
+              <div tabIndex={0} className="mt-3 overflow-x-auto rounded-[14px] border border-line">
                 <table className="w-full min-w-[640px] bg-white text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-muted">

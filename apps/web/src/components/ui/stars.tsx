@@ -17,6 +17,7 @@ export function Stars({
     return <span className={cn('text-sm text-muted', className)}>No reviews yet</span>;
   return (
     <span
+      role="img"
       className={cn('inline-flex items-center gap-1', className)}
       aria-label={`Rated ${rounded} out of 5${count !== undefined ? ` from ${count} reviews` : ''}`}
     >

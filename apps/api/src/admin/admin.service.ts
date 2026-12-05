@@ -1,6 +1,12 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma, type PayoutStatus, type PlanCode, type Role, type UserStatus } from '@edu/db';
-import { ROLES, slugify } from '@edu/shared';
+import { ROLES, normalizeUgPhone, slugify } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
@@ -142,6 +148,53 @@ export class AdminService {
       after: input,
     });
     return u;
+  }
+
+  // ───────────────────────── listing owners ─────────────────────────
+
+  /**
+   * Link an owner account to a listing that has none (bulk-imported listings). The person registers first as a
+   * school/institution account; one account manages at most one listing of each kind (same rule as self sign-up).
+   */
+  async assignOwner(admin: RequestUser, kind: 'school' | 'institution', id: string, rawPhone: string) {
+    const phone = normalizeUgPhone(rawPhone);
+    if (!phone) throw new BadRequestException('Enter a valid Ugandan phone number');
+    const where = kind === 'school' ? { schoolId: id } : { institutionId: id };
+    const listing =
+      kind === 'school'
+        ? await this.prisma.school.findUnique({ where: { id }, select: { id: true, name: true } })
+        : await this.prisma.institution.findUnique({ where: { id }, select: { id: true, name: true } });
+    if (!listing) throw new NotFoundException('Listing not found');
+    const user = await this.prisma.user.findUnique({
+      where: { phone },
+      select: { id: true, name: true, role: true },
+    });
+    if (!user)
+      throw new NotFoundException(`No account with ${phone}. Ask the owner to register as a ${kind} first.`);
+    const need = kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN';
+    if (user.role !== need)
+      throw new BadRequestException(`${user.name} is not registered as a ${kind} account`);
+    const [owner, other] = await Promise.all([
+      this.prisma.membership.findFirst({ where: { ...where, role: 'OWNER' }, select: { id: true } }),
+      this.prisma.membership.findFirst({
+        where: {
+          userId: user.id,
+          ...(kind === 'school' ? { schoolId: { not: null } } : { institutionId: { not: null } }),
+        },
+        select: { id: true },
+      }),
+    ]);
+    if (owner) throw new ConflictException('This listing already has an owner');
+    if (other) throw new ConflictException(`${user.name} already manages another ${kind}`);
+    await this.prisma.membership.create({ data: { userId: user.id, role: 'OWNER', ...where } });
+    await this.audit.log({
+      actorId: admin.id,
+      entity: kind === 'school' ? 'School' : 'Institution',
+      entityId: id,
+      action: 'assign_owner',
+      after: { userId: user.id, phone },
+    });
+    return { ok: true, owner: { id: user.id, name: user.name } };
   }
 
   // ───────────────────────── lists ─────────────────────────

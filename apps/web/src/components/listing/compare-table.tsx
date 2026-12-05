@@ -91,7 +91,11 @@ export function CompareTable() {
           Clear all
         </button>
       </div>
-      <div className="overflow-x-auto rounded-[14px] border border-line bg-white" data-testid="compare-table">
+      <div
+        tabIndex={0}
+        className="overflow-x-auto rounded-[14px] border border-line bg-white"
+        data-testid="compare-table"
+      >
         <table className="w-full min-w-[640px] table-fixed text-left text-sm">
           <thead>
             <tr>

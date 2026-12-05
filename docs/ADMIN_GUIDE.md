@@ -1,0 +1,123 @@
+# Admin guide
+
+This guide is for the people who run the platform: **moderators** check listings, materials and reviews, and
+**super admins** also manage plans, money, users and settings. Log in at `/login`. Your menu is under
+**Dashboard → Admin**.
+
+![Admin overview](img/admin-overview.png)
+
+The **Overview** shows what needs you today: items waiting in the queue, payout requests, and new sign-ups.
+
+---
+
+## 1. Verify listings, materials and reviews (Verification queue)
+
+Nothing goes public until someone approves it here. That covers new schools, institutions, materials and reviews,
+and **edits** to fees, programmes or documents.
+
+![Verification queue](img/admin-queue.png)
+
+1. Open **Verification queue**. Items are listed oldest first. Use the tabs to filter: Schools, Institutions,
+   Materials, Reviews, Edits.
+2. Click **Review** to open an item.
+
+![Queue item](img/admin-queue-detail.png)
+
+3. Check it:
+   - **School / institution:** the name and district match the registration document, the phone number works
+     (call it if unsure), the location pin is in the right place, and the photos are real and not stock images.
+   - **Material:** the preview opens, the title and level are correct, the price is sensible, and it is not
+     copied from someone else.
+   - **Review:** it is about the school, and has no insults, phone numbers or advertising.
+   - **Edit:** the left column shows the live version and the right column the new one. The live version stays
+     public until you approve the edit.
+4. Choose a decision on the right:
+   - **Approve:** goes live straight away. The owner gets an SMS or email and an in-app note.
+   - **Ask for changes:** write what is missing. The owner fixes it and resubmits.
+   - **Reject:** a reason is required, and the owner sees it.
+5. Every decision is saved in the **Audit log** with your name and the time.
+
+**Target:** clear the queue within 2 working days. That is the time the "For schools" page promises.
+
+### Imported listings and owners
+
+Listings loaded in bulk (see [IMPORT_GUIDE.md](IMPORT_GUIDE.md)) arrive in the queue as **Pending** with no owner.
+
+1. Verify them as above.
+2. When the school or institution wants to manage its page, the owner registers at `/register` and chooses
+   **"I represent a school"** (or an institution).
+3. A **super admin** opens the listing in the queue. In the **Owner account** box, enter the owner's phone number
+   and click **Link owner**. One account can manage one school and/or one institution.
+
+## 2. Plans and commission (super admin)
+
+![Plans and commission](img/admin-plans.png)
+
+- **Plans:** Free, Standard (UGX 150,000 per term) and Featured (UGX 400,000 per term) are the defaults. Change
+  the price, length or included features and click Save. New prices apply to new payments only.
+- **Commission on paid materials:** 20% by default. Provider earnings = price − commission − Pesapal fee. The
+  setting next to it says who bears the Pesapal fee.
+- **Minimum payout:** UGX 50,000 by default.
+
+## 3. Featured listings
+
+![Featured](img/admin-featured.png)
+
+A listing is featured when it pays for the Featured plan, or when you feature it by hand here (for example for a
+partner, with an end date).
+
+- Featured cards are always labelled "Featured".
+- At most 3 appear per results page.
+- They only appear when they match the parent's filters.
+
+## 4. Payouts to providers (super admin)
+
+![Payouts](img/admin-payouts.png)
+
+1. A provider asks for a payout from their Earnings page. It appears here as **Requested**.
+2. Check that the amount is at or below their balance, and that the Mobile Money or bank details look right.
+   Then click **Approve**, or **Reject** with a reason.
+3. Send the money by MTN MoMo, Airtel Money or bank transfer. In the MVP this is done by hand, outside the
+   platform.
+4. Click **Mark paid** and enter the transaction reference. The provider is notified, and their balance and the
+   reports update.
+
+## 5. Reports
+
+![Reports](img/admin-reports.png)
+
+Download as CSV (for Excel) or PDF:
+
+- **Listings:** listings by status and district.
+- **Enquiries:** enquiries and response times.
+- **Sales and earnings:** sales by provider.
+- **Subscriptions:** active plans and renewals.
+- **Payouts:** payouts by status.
+- **Reconciliation:** each payment against its order and earnings. Check this weekly: the **Check** column
+  flags anything that needs a look (amount differs, paid but not delivered, reversed).
+
+**Search analytics** shows what people search for and which searches find nothing. That list is a good guide to
+which schools to recruit next.
+
+## 6. Users (super admin)
+
+![Users](img/admin-users.png)
+
+Search by name, phone or email.
+
+- **Change role:** for example, make a trusted staff member a Moderator.
+- **Suspend:** stops spam or abuse. The user is logged out everywhere at once.
+- You cannot change your own account here.
+
+## 7. Categories and lists (super admin)
+
+Add or rename districts, subjects and facilities. These lists feed the filters and the forms. Avoid deleting
+entries that listings already use; rename them instead.
+
+## 8. Good habits
+
+- Never approve your own school's listing or your own material.
+- When rejecting, write the reason as you would say it to the head teacher: short, clear and polite.
+- Suspicious payment (paid but nothing delivered)? Check Reports → Reconciliation first, then the Pesapal
+  dashboard, before refunding anyone.
+- Questions about deployment, backups or keys are covered in [DEPLOY.md](DEPLOY.md).

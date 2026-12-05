@@ -56,7 +56,9 @@ export default async function ForSchools() {
     <div>
       <section className="bg-navy py-14 text-white">
         <div className="container-page max-w-3xl space-y-4">
-          <h1 className="text-3xl font-bold md:text-4xl">Reach parents and students looking for you</h1>
+          <h1 className="text-3xl font-bold text-white md:text-4xl">
+            Reach parents and students looking for you
+          </h1>
           <p className="text-lg text-white/80">
             List your school, university or college for free. Parents compare fees, facilities and reviews —
             then send enquiries straight to your inbox.
@@ -96,10 +98,12 @@ export default async function ForSchools() {
             'Our team verifies your listing (usually within 2 working days).',
             'Parents find you, compare and send enquiries. Reply from your dashboard or by phone.',
           ].map((t, i) => (
-            <Card key={t} className="p-5">
-              <p className="font-display text-3xl font-bold text-orange-text">{i + 1}</p>
-              <p className="mt-2">{t}</p>
-            </Card>
+            <li key={t}>
+              <Card className="h-full p-5">
+                <p className="font-display text-3xl font-bold text-orange-text">{i + 1}</p>
+                <p className="mt-2">{t}</p>
+              </Card>
+            </li>
           ))}
         </ol>
         <h2 className="mt-12 text-2xl font-bold">Plans</h2>

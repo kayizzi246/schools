@@ -36,6 +36,7 @@ const COLS = [
       ['Contact us', 'mailto:support@example.ug'],
       ['Privacy', '/privacy'],
       ['Terms', '/terms'],
+      ['Refunds', '/refunds'],
     ],
   },
 ] as const;

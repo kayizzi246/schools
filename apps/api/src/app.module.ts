@@ -7,6 +7,13 @@ import { env } from './config/env';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SettingsModule } from './settings/settings.module';
+import { StorageModule } from './storage/storage.module';
+import { StatsModule } from './stats/stats.module';
+import { SearchModule } from './search/search.module';
+import { ListingsModule } from './listings/listings.module';
+import { EnquiriesModule } from './enquiries/enquiries.module';
+import { EngagementModule } from './engagement/engagement.module';
 
 @Module({
   imports: [
@@ -27,6 +34,13 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     NotificationsModule,
     AuthModule,
+    SettingsModule,
+    StorageModule,
+    StatsModule,
+    SearchModule,
+    ListingsModule,
+    EnquiriesModule,
+    EngagementModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

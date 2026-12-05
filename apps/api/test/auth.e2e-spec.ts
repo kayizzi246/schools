@@ -76,6 +76,7 @@ describe('Auth flow (e2e)', () => {
   });
 
   it('new device needs an SMS code; email login works', async () => {
+    await prisma.otpCode.deleteMany({ where: { phone: '+256700000001' } });
     const agent = request.agent(app.getHttpServer());
     const res = await agent
       .post('/auth/login')

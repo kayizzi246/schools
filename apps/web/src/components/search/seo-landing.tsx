@@ -1,0 +1,66 @@
+import Link from 'next/link';
+import type { SearchResponse } from '@edu/shared';
+import { JsonLd } from '@/components/listing/json-ld';
+import { buttonVariants } from '@/components/ui/button';
+import { ResultCard } from './result-card';
+import { qs } from './results-view';
+
+/** Server-rendered landing page for SEO (district, level, course field, subject). */
+export function SeoLanding({
+  title,
+  intro,
+  data,
+  params,
+  links,
+}: {
+  title: string;
+  intro: string;
+  data: SearchResponse;
+  params: Record<string, string>;
+  links?: { href: string; label: string }[];
+}) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
+  return (
+    <div className="container-page py-8">
+      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
+        <Link href="/" className="hover:underline">
+          Home
+        </Link>{' '}
+        / <span>{title}</span>
+      </nav>
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <p className="mt-2 max-w-3xl text-muted">{intro}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href={`/search?${qs(params)}`} className={buttonVariants({ variant: 'navy' })}>
+          Refine with filters ({data.total})
+        </Link>
+        {links?.map((l) => (
+          <Link key={l.href} href={l.href} className={buttonVariants({ variant: 'outline' })}>
+            {l.label}
+          </Link>
+        ))}
+      </div>
+      <ul className="mt-6 space-y-3">
+        {data.results.map((r) => (
+          <li key={r.id}>
+            <ResultCard result={r} />
+          </li>
+        ))}
+      </ul>
+      {data.total === 0 && <p className="mt-6 text-muted">No verified listings here yet.</p>}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: title,
+          itemListElement: data.results.slice(0, 20).map((r, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `${site}/${r.kind === 'school' ? 'schools' : r.kind === 'programme' ? 'programmes' : r.kind === 'material' ? 'materials' : 'institutions'}/${r.slug}`,
+            name: r.name,
+          })),
+        }}
+      />
+    </div>
+  );
+}

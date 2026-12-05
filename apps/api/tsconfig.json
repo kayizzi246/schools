@@ -7,7 +7,6 @@
     "experimentalDecorators": true,
     "strictPropertyInitialization": false,
     "declaration": false,
-    "incremental": true,
     "baseUrl": "."
   },
   "include": ["src"]

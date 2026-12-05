@@ -1,0 +1,701 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@edu/db';
+import {
+  DEFAULT_SETTINGS,
+  FILTER_KEYS,
+  INSTITUTION_TYPES,
+  MATERIAL_LEVELS,
+  MATERIAL_TYPES,
+  PAGE_SIZE,
+  SCHOOL_LEVELS,
+  type SearchParams,
+  type SearchResponse,
+  type SearchResult,
+  type Suggestion,
+} from '@edu/shared';
+import { PrismaService } from '../prisma/prisma.service';
+import { SettingsService } from '../settings/settings.service';
+import { publicUrl } from '../storage/storage.util';
+
+const sql = Prisma.sql;
+const join = Prisma.join;
+const empty = Prisma.empty;
+
+/** Words in a query that act as soft filters ("primary boarding" → level + boarding). */
+const SCHOOL_KEYWORDS: Record<string, Prisma.Sql> = {
+  nursery: sql`'KINDERGARTEN' = ANY(s.levels)`,
+  kindergarten: sql`'KINDERGARTEN' = ANY(s.levels)`,
+  daycare: sql`'KINDERGARTEN' = ANY(s.levels)`,
+  primary: sql`'PRIMARY' = ANY(s.levels)`,
+  secondary: sql`s.levels && ARRAY['O_LEVEL','A_LEVEL']::"SchoolLevel"[]`,
+  'o-level': sql`'O_LEVEL' = ANY(s.levels)`,
+  olevel: sql`'O_LEVEL' = ANY(s.levels)`,
+  'a-level': sql`'A_LEVEL' = ANY(s.levels)`,
+  alevel: sql`'A_LEVEL' = ANY(s.levels)`,
+  boarding: sql`s."boardingType" IN ('BOARDING','BOTH')`,
+  day: sql`s."boardingType" IN ('DAY','BOTH')`,
+  girls: sql`s.gender = 'GIRLS'`,
+  boys: sql`s.gender = 'BOYS'`,
+  mixed: sql`s.gender = 'MIXED'`,
+  international: sql`s.curricula && ARRAY['CAMBRIDGE','IB']::"Curriculum"[]`,
+  cambridge: sql`'CAMBRIDGE' = ANY(s.curricula)`,
+  school: sql`TRUE`,
+  schools: sql`TRUE`,
+};
+
+interface Ctx {
+  p: SearchParams;
+  /** Point used for distance (GPS or district centre); null when unknown. */
+  point: { lat: number; lng: number } | null;
+  radiusKm: number | null;
+  /** District ids from ?where= when it names a district. */
+  whereDistrictIds: string[] | null;
+  /** Free-text place from ?where= when it is not a district (matched against address). */
+  wherePlace: string | null;
+}
+
+type Row = Record<string, unknown> & { id: string; score?: number };
+
+@Injectable()
+export class SearchService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
+
+  // ───────────── public entry points ─────────────
+
+  async search(p: SearchParams, meta: { userId?: string; sessionId?: string } = {}): Promise<SearchResponse> {
+    const started = Date.now();
+    const ctx = await this.context(p);
+    const featuredPerPage = await this.settings.get('featuredPerPage', DEFAULT_SETTINGS.featuredPerPage);
+
+    const { total, results } = await this.runCategory(ctx, featuredPerPage);
+    if (p.preview)
+      return {
+        category: p.category,
+        total,
+        page: p.page,
+        pageSize: PAGE_SIZE,
+        counts: { [p.category]: total },
+        results: [],
+      };
+    const counts = await this.categoryCounts(ctx);
+    counts[p.category] = total;
+
+    const response: SearchResponse = {
+      category: p.category,
+      total,
+      page: p.page,
+      pageSize: PAGE_SIZE,
+      counts,
+      results,
+    };
+    if (total === 0) response.suggestions = await this.emptySuggestions(ctx, featuredPerPage);
+
+    const log = await this.prisma.searchLog.create({
+      data: {
+        category: p.category,
+        query: p.q ?? null,
+        filters: this.activeFilters(p) as Prisma.InputJsonValue,
+        sort: p.sort,
+        page: p.page,
+        resultsCount: total,
+        userId: meta.userId,
+        sessionId: meta.sessionId,
+        tookMs: Date.now() - started,
+      },
+    });
+    response.searchId = log.id;
+    return response;
+  }
+
+  async logClick(searchId: string, clickedId: string) {
+    await this.prisma.searchLog.updateMany({ where: { id: searchId, clickedId: null }, data: { clickedId } });
+  }
+
+  /** Autocomplete: grouped, typo-tolerant (trigram), max 8. */
+  async suggest(q: string): Promise<Suggestion[]> {
+    const term = q.trim().slice(0, 60);
+    if (term.length < 2) return [];
+    const like = `%${term}%`;
+    const rows = await this.prisma.$queryRaw<
+      { type: Suggestion['type']; label: string; value: string; href: string | null; sim: number }[]
+    >(sql`
+      (SELECT 'district' AS type, d.name AS label, d.slug AS value, NULL AS href, GREATEST(similarity(d.name, ${term}), word_similarity(${term}, d.name)) AS sim
+         FROM "District" d WHERE d.name % ${term} OR d.name ILIKE ${like} OR word_similarity(${term}, d.name) > 0.5 ORDER BY sim DESC LIMIT 3)
+      UNION ALL
+      (SELECT 'school', s.name, s.slug, '/schools/' || s.slug, GREATEST(similarity(s.name, ${term}), word_similarity(${term}, s.name))
+         FROM "School" s WHERE s.status = 'VERIFIED' AND (s.name % ${term} OR s.name ILIKE ${like} OR word_similarity(${term}, s.name) > 0.5) ORDER BY 5 DESC LIMIT 3)
+      UNION ALL
+      (SELECT 'institution', i.name, i.slug, '/institutions/' || i.slug, GREATEST(similarity(i.name, ${term}), word_similarity(${term}, i.name), similarity(coalesce(i."shortName", ''), ${term}))
+         FROM "Institution" i WHERE i.status = 'VERIFIED' AND (i.name % ${term} OR i.name ILIKE ${like} OR i."shortName" ILIKE ${like} OR word_similarity(${term}, i.name) > 0.5) ORDER BY 5 DESC LIMIT 2)
+      UNION ALL
+      (SELECT DISTINCT ON (p.name) 'programme', p.name, p.name, NULL, GREATEST(similarity(p.name, ${term}), word_similarity(${term}, p.name))
+         FROM "Programme" p JOIN "Institution" i ON i.id = p."institutionId"
+        WHERE p.status = 'PUBLISHED' AND i.status = 'VERIFIED' AND (p.name % ${term} OR p.name ILIKE ${like} OR word_similarity(${term}, p.name) > 0.5) ORDER BY p.name, 5 DESC LIMIT 3)
+      UNION ALL
+      (SELECT 'subject', sb.name, sb.slug, NULL, GREATEST(similarity(sb.name, ${term}), word_similarity(${term}, sb.name))
+         FROM "Subject" sb WHERE sb.name % ${term} OR sb.name ILIKE ${like} OR word_similarity(${term}, sb.name) > 0.5 ORDER BY 5 DESC LIMIT 2)
+    `);
+    return rows
+      .sort((a, b) => b.sim - a.sim)
+      .slice(0, 8)
+      .map(({ type, label, value, href }) => ({ type, label, value, href: href ?? undefined }));
+  }
+
+  // ───────────── context ─────────────
+
+  private async context(p: SearchParams): Promise<Ctx> {
+    let point = p.lat !== undefined && p.lng !== undefined ? { lat: p.lat, lng: p.lng } : null;
+    let whereDistrictIds: string[] | null = null;
+    let wherePlace: string | null = null;
+    if (p.where && !['near me', 'anywhere', 'uganda'].includes(p.where)) {
+      const d = await this.prisma.$queryRaw<{ id: string; lat: number | null; lng: number | null }[]>(sql`
+        SELECT id, lat, lng FROM "District"
+         WHERE slug = ${p.where.replace(/\s+/g, '-')} OR lower(name) = ${p.where} OR similarity(name, ${p.where}) > 0.45
+         ORDER BY (slug = ${p.where.replace(/\s+/g, '-')}) DESC, similarity(name, ${p.where}) DESC LIMIT 1`);
+      if (d[0]) {
+        whereDistrictIds = [d[0].id];
+        if (!point && d[0].lat !== null && d[0].lng !== null) point = { lat: d[0].lat, lng: d[0].lng };
+      } else wherePlace = p.where;
+    }
+    return { p, point, radiusKm: p.radiusKm ?? null, whereDistrictIds, wherePlace };
+  }
+
+  private activeFilters(p: SearchParams) {
+    const out: Record<string, unknown> = {};
+    for (const k of FILTER_KEYS) if (p[k] !== undefined) out[k] = p[k];
+    if (p.lat !== undefined) out.nearMe = true; // never store coordinates
+    return out;
+  }
+
+  private runCategory(ctx: Ctx, featuredPerPage: number) {
+    switch (ctx.p.category) {
+      case 'institutions':
+        return ctx.p.view === 'institutions'
+          ? this.institutions(ctx, featuredPerPage)
+          : this.programmes(ctx, featuredPerPage);
+      case 'materials':
+        return this.materials(ctx);
+      default:
+        return this.schools(ctx, featuredPerPage);
+    }
+  }
+
+  // ───────────── shared scoring pieces ─────────────
+
+  private textQuery(q: string) {
+    return sql`(websearch_to_tsquery('simple', ${q}) || websearch_to_tsquery('english', ${q}))`;
+  }
+
+  private ratingScore(alias: string) {
+    const a = Prisma.raw(alias);
+    // Bayesian average with m = 5 and prior 3.8, normalised to 0–1
+    return sql`((${a}."reviewCount" * ${a}."avgRating" + 5 * 3.8) / (${a}."reviewCount" + 5) / 5.0)`;
+  }
+
+  private pointSql(pt: { lat: number; lng: number }) {
+    return sql`ST_SetSRID(ST_MakePoint(${pt.lng}, ${pt.lat}), 4326)::geography`;
+  }
+
+  private distanceExpr(loc: Prisma.Sql, ctx: Ctx) {
+    return ctx.point ? sql`(ST_Distance(${loc}, ${this.pointSql(ctx.point)}) / 1000.0)` : sql`NULL::float`;
+  }
+
+  private orderBy(
+    ctx: Ctx,
+    map: {
+      price: Prisma.Sql;
+      rating: Prisma.Sql;
+      newest: Prisma.Sql;
+      popular: Prisma.Sql;
+      distance?: Prisma.Sql;
+    },
+  ) {
+    switch (ctx.p.sort) {
+      case 'price_asc':
+        return sql`${map.price} ASC NULLS LAST, id ASC`;
+      case 'price_desc':
+        return sql`${map.price} DESC NULLS LAST, id ASC`;
+      case 'rating':
+        return sql`${map.rating} DESC, id ASC`;
+      case 'newest':
+        return sql`${map.newest} DESC NULLS LAST, id ASC`;
+      case 'popular':
+        return sql`${map.popular} DESC, id ASC`;
+      case 'distance':
+        return map.distance && ctx.point
+          ? sql`${map.distance} ASC NULLS LAST, id ASC`
+          : sql`score DESC, id ASC`;
+      default:
+        return sql`score DESC, id ASC`;
+    }
+  }
+
+  private async paged(
+    ctx: Ctx,
+    featuredPerPage: number,
+    build: (opts: { featuredOnly: boolean; excludeIds: string[] }) => {
+      count: Prisma.Sql;
+      rows: Prisma.Sql;
+      order: Prisma.Sql;
+    },
+  ) {
+    // Featured: ≤ N, matching all filters, page 1 only, daily rotation; never repeated in the organic list.
+    // Featured are pinned only for "Best match"; an explicit sort (price, distance…) is always respected.
+    let featured: Row[] = [];
+    if (featuredPerPage > 0 && ctx.p.sort === 'relevance') {
+      const f = build({ featuredOnly: true, excludeIds: [] });
+      featured = await this.prisma.$queryRaw<Row[]>(
+        sql`SELECT * FROM (${f.rows}) x ORDER BY md5(x.id || current_date::text) LIMIT ${featuredPerPage}`,
+      );
+    }
+    const excludeIds = featured.map((r) => r.id);
+    const o = build({ featuredOnly: false, excludeIds });
+    const [countRow, rows] = await Promise.all([
+      this.prisma.$queryRaw<{ n: number }[]>(sql`SELECT count(*)::int AS n FROM (${o.count}) c`),
+      this.prisma.$queryRaw<Row[]>(
+        sql`SELECT * FROM (${o.rows}) x ORDER BY ${o.order} LIMIT ${PAGE_SIZE} OFFSET ${(ctx.p.page - 1) * PAGE_SIZE}`,
+      ),
+    ]);
+    const total = (countRow[0]?.n ?? 0) + featured.length;
+    const page: Row[] =
+      ctx.p.page === 1 ? [...featured.map((r) => ({ ...r, featured: true })), ...rows] : rows;
+    return { total, rows: page };
+  }
+
+  // ───────────── schools ─────────────
+
+  schoolWhere(ctx: Ctx, opts: { skip?: string } = {}) {
+    const p = ctx.p;
+    const w: Prisma.Sql[] = [sql`s.status = 'VERIFIED'`];
+    const skip = (k: string) => opts.skip === k;
+    if (p.q) {
+      const tokens = p.q
+        .toLowerCase()
+        .split(/[\s,]+/)
+        .filter(Boolean);
+      const kw = tokens.filter((t) => SCHOOL_KEYWORDS[t]);
+      const rest = tokens.filter((t) => !SCHOOL_KEYWORDS[t]);
+      const kwSql = kw.length
+        ? join(
+            kw.map((t) => SCHOOL_KEYWORDS[t]!),
+            ' AND ',
+          )
+        : null;
+      const restQ = rest.join(' ');
+      const textMatch = restQ
+        ? sql`(s."searchVector" @@ ${this.textQuery(restQ)} OR s.name % ${restQ} OR s.name ILIKE ${`%${restQ}%`} OR s.address ILIKE ${`%${restQ}%`})`
+        : null;
+      const full = sql`(s."searchVector" @@ ${this.textQuery(p.q)} OR s.name % ${p.q} OR s.name ILIKE ${`%${p.q}%`})`;
+      if (kwSql && textMatch) w.push(sql`((${kwSql} AND ${textMatch}) OR ${full})`);
+      else if (kwSql) w.push(sql`(${kwSql} OR ${full})`);
+      else if (textMatch) w.push(textMatch);
+    }
+    if (ctx.whereDistrictIds && !skip('where'))
+      w.push(sql`s."districtId" IN (${join(ctx.whereDistrictIds)})`);
+    if (ctx.wherePlace && !skip('where')) w.push(sql`s.address ILIKE ${`%${ctx.wherePlace}%`}`);
+    if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
+    if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
+      w.push(sql`ST_DWithin(s.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);
+    const levels = p.level?.filter((l) => (SCHOOL_LEVELS as readonly string[]).includes(l));
+    if (levels?.length && !skip('level')) w.push(sql`s.levels && ${levels}::"SchoolLevel"[]`);
+    if (p.boarding && !skip('boarding'))
+      w.push(
+        p.boarding === 'BOTH'
+          ? sql`s."boardingType" = 'BOTH'`
+          : sql`s."boardingType" IN (${p.boarding}::"BoardingType", 'BOTH')`,
+      );
+    if (p.gender && !skip('gender')) w.push(sql`s.gender = ${p.gender}::"Gender"`);
+    if (p.curriculum?.length && !skip('curriculum'))
+      w.push(sql`s.curricula && ${p.curriculum}::"Curriculum"[]`);
+    if (p.religion?.length && !skip('religion'))
+      w.push(sql`s.religion IN (${join(p.religion.map((r) => sql`${r}::"Religion"`))})`);
+    if (p.ratingMin && !skip('ratingMin')) w.push(sql`s."avgRating" >= ${p.ratingMin}`);
+    if (p.facilities?.length && !skip('facilities'))
+      w.push(
+        sql`(SELECT count(*) FROM "_FacilityToSchool" fs JOIN "Facility" f ON f.id = fs."A" WHERE fs."B" = s.id AND f.slug IN (${join(p.facilities)})) = ${p.facilities.length}`,
+      );
+    if ((p.feesMin !== undefined || p.feesMax !== undefined) && !skip('feesMin') && !skip('feesMax'))
+      w.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
+    return w;
+  }
+
+  /** Fee rows that count for "fees from": the chosen boarding type and fee range. */
+  private feeCond(ctx: Ctx) {
+    const p = ctx.p;
+    const c: Prisma.Sql[] = [sql`f."schoolId" = s.id`];
+    if (p.boarding === 'DAY' || p.boarding === 'BOARDING')
+      c.push(sql`f."boardingType" = ${p.boarding}::"BoardingType"`);
+    if (p.feesMin !== undefined) c.push(sql`f."tuitionUGX" >= ${p.feesMin}`);
+    if (p.feesMax !== undefined) c.push(sql`f."tuitionUGX" <= ${p.feesMax}`);
+    return join(c, ' AND ');
+  }
+
+  private async schools(ctx: Ctx, featuredPerPage: number) {
+    const p = ctx.p;
+    const dist = this.distanceExpr(sql`s.location`, ctx);
+    const textScore = p.q
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(s."searchVector", ${this.textQuery(p.q)}) * 4), similarity(s.name, ${p.q}), CASE WHEN s.name ILIKE ${`%${p.q}%`} THEN 0.8 ELSE 0.5 END)`
+      : sql`0`;
+    const radius = ctx.radiusKm ?? 25;
+    const distScore = ctx.point ? sql`GREATEST(0, 1 - LEAST(${dist}, ${radius}) / ${radius})` : sql`0`;
+    const score = sql`(40 * ${textScore} + 15 * ${distScore} + 15 * s."profileScore" / 100.0 + 15 * ${this.ratingScore('s')}
+      + 5 * CASE WHEN s."responseTimeMins" IS NULL THEN 0.5 ELSE GREATEST(0, LEAST(1, 1 - (s."responseTimeMins" - 120) / 4200.0)) END
+      + 10 * LEAST(1, ln(1 + s."popularity30d") / ln(501)))`;
+    const feesFrom =
+      p.feesMin !== undefined || p.feesMax !== undefined || p.boarding === 'DAY' || p.boarding === 'BOARDING'
+        ? sql`(SELECT min(f."tuitionUGX") FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`
+        : sql`s."minFeeUGX"`;
+
+    const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
+      const w = this.schoolWhere(ctx);
+      if (featuredOnly)
+        w.push(sql`s."isFeatured" AND (s."featuredUntil" IS NULL OR s."featuredUntil" > now())`);
+      if (excludeIds.length) w.push(sql`s.id NOT IN (${join(excludeIds)})`);
+      const from = sql`FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(w, ' AND ')}`;
+      return {
+        count: sql`SELECT s.id ${from}`,
+        rows: sql`SELECT s.id, s.slug, s.name, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
+            s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district,
+            ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
+            (SELECT ph.key FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            ${from}`,
+        order: this.orderBy(ctx, {
+          price: sql`"feesFrom"`,
+          rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
+          newest: sql`"verifiedAt"`,
+          popular: sql`"popularity30d"`,
+          distance: sql`"distanceKm"`,
+        }),
+      };
+    });
+    const results: SearchResult[] = rows.map((r) => ({
+      kind: 'school',
+      id: r.id,
+      slug: r.slug as string,
+      name: r.name as string,
+      featured: Boolean(r.featured),
+      rating: Number(r.rating ?? 0),
+      reviewCount: Number(r.reviewCount ?? 0),
+      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      lat: r.lat as number | null,
+      lng: r.lng as number | null,
+      district: r.district as string,
+      levels: r.levels as string[],
+      boardingType: r.boardingType as string,
+      gender: r.gender as string,
+      curricula: r.curricula as string[],
+      feesFrom: r.feesFrom === null ? null : Number(r.feesFrom),
+      verified: true,
+    }));
+    return { total, results };
+  }
+
+  // ───────────── programmes / institutions ─────────────
+
+  programmeWhere(ctx: Ctx, opts: { skip?: string; institutionLevel?: boolean } = {}) {
+    const p = ctx.p;
+    const skip = (k: string) => opts.skip === k;
+    const w: Prisma.Sql[] = [sql`i.status = 'VERIFIED'`, sql`pr.status = 'PUBLISHED'`];
+    if (p.q && !opts.institutionLevel)
+      w.push(
+        sql`(pr."searchVector" @@ ${this.textQuery(p.q)} OR pr.name % ${p.q} OR pr.name ILIKE ${`%${p.q}%`} OR i."searchVector" @@ ${this.textQuery(p.q)} OR i.name % ${p.q} OR i."shortName" ILIKE ${p.q})`,
+      );
+    if (ctx.whereDistrictIds && !skip('where'))
+      w.push(
+        sql`(i."districtId" IN (${join(ctx.whereDistrictIds)}) OR EXISTS (SELECT 1 FROM "Campus" c WHERE c."institutionId" = i.id AND c."districtId" IN (${join(ctx.whereDistrictIds)})))`,
+      );
+    if (ctx.wherePlace && !skip('where')) w.push(sql`i.address ILIKE ${`%${ctx.wherePlace}%`}`);
+    if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
+    if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
+      w.push(sql`ST_DWithin(i.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);
+    const types = p.type?.filter((t) => (INSTITUTION_TYPES as readonly string[]).includes(t));
+    if (types?.length && !skip('type'))
+      w.push(sql`i.type IN (${join(types.map((t) => sql`${t}::"InstitutionType"`))})`);
+    if (p.award?.length && !skip('award'))
+      w.push(sql`pr."awardLevel" IN (${join(p.award.map((a) => sql`${a}::"AwardLevel"`))})`);
+    if (p.faculty?.length && !skip('faculty'))
+      w.push(
+        sql`EXISTS (SELECT 1 FROM "Faculty" fa WHERE fa.id = pr."facultyId" AND fa.field IN (${join(p.faculty)}))`,
+      );
+    if (p.mode?.length && !skip('mode')) w.push(sql`pr."studyModes" && ${p.mode}::"StudyMode"[]`);
+    if (p.intake?.length && !skip('intake')) w.push(sql`pr.intakes && ${p.intake}::"Intake"[]`);
+    if (p.tuitionMin !== undefined && !skip('tuitionMin'))
+      w.push(sql`pr."tuitionPerSemesterUGX" >= ${p.tuitionMin}`);
+    if (p.tuitionMax !== undefined && !skip('tuitionMax'))
+      w.push(sql`pr."tuitionPerSemesterUGX" <= ${p.tuitionMax}`);
+    if (p.durationMax !== undefined && !skip('durationMax'))
+      w.push(sql`pr."durationMonths" <= ${p.durationMax}`);
+    if (p.accredited && !skip('accredited')) w.push(sql`i."isAccredited"`);
+    if (p.hostels && !skip('hostels')) w.push(sql`i.hostels`);
+    if (p.ratingMin && !skip('ratingMin')) w.push(sql`i."avgRating" >= ${p.ratingMin}`);
+    return w;
+  }
+
+  private async programmes(ctx: Ctx, featuredPerPage: number) {
+    const p = ctx.p;
+    const dist = this.distanceExpr(sql`i.location`, ctx);
+    const textScore = p.q
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(pr."searchVector", ${this.textQuery(p.q)}) * 4), similarity(pr.name, ${p.q}), LEAST(0.7, ts_rank_cd(i."searchVector", ${this.textQuery(p.q)}) * 3))`
+      : sql`0`;
+    const radius = ctx.radiusKm ?? 25;
+    const score = sql`(40 * ${textScore} + 15 * ${ctx.point ? sql`GREATEST(0, 1 - LEAST(${dist}, ${radius}) / ${radius})` : sql`0`}
+      + 15 * i."profileScore" / 100.0 + 15 * ${this.ratingScore('i')}
+      + 5 * CASE WHEN i."responseTimeMins" IS NULL THEN 0.5 ELSE GREATEST(0, LEAST(1, 1 - (i."responseTimeMins" - 120) / 4200.0)) END
+      + 10 * LEAST(1, ln(1 + pr."popularity30d" + i."popularity30d" / 10.0) / ln(501)))`;
+
+    const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
+      const w = this.programmeWhere(ctx);
+      if (featuredOnly)
+        w.push(sql`i."isFeatured" AND (i."featuredUntil" IS NULL OR i."featuredUntil" > now())`);
+      if (excludeIds.length) w.push(sql`pr.id NOT IN (${join(excludeIds)})`);
+      // Featured: at most one programme per institution so one institution can't take all slots.
+      const from = sql`FROM "Programme" pr JOIN "Institution" i ON i.id = pr."institutionId" JOIN "District" d ON d.id = i."districtId" WHERE ${join(w, ' AND ')}`;
+      const select = sql`SELECT ${featuredOnly ? sql`DISTINCT ON (i.id)` : empty} pr.id, pr.slug, pr.name, pr."awardLevel"::text AS "awardLevel", pr."durationMonths",
+          pr."studyModes"::text[] AS "studyModes", pr.intakes::text[] AS intakes, pr."tuitionPerSemesterUGX", pr."createdAt", pr."popularity30d",
+          i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
+          ${dist} AS "distanceKm", ${score} AS score,
+          (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
+      return {
+        count: sql`SELECT pr.id ${from}`,
+        rows: featuredOnly ? sql`${select} ${from} ORDER BY i.id, score DESC` : sql`${select} ${from}`,
+        order: this.orderBy(ctx, {
+          price: sql`"tuitionPerSemesterUGX"`,
+          rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
+          newest: sql`"createdAt"`,
+          popular: sql`"popularity30d"`,
+          distance: sql`"distanceKm"`,
+        }),
+      };
+    });
+    const results: SearchResult[] = rows.map((r) => ({
+      kind: 'programme',
+      id: r.id,
+      slug: r.slug as string,
+      name: r.name as string,
+      featured: Boolean(r.featured),
+      rating: Number(r.rating ?? 0),
+      reviewCount: Number(r.reviewCount ?? 0),
+      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      lat: r.lat as number | null,
+      lng: r.lng as number | null,
+      institutionName: r.institutionName as string,
+      institutionSlug: r.institutionSlug as string,
+      awardLevel: r.awardLevel as string,
+      durationMonths: Number(r.durationMonths),
+      studyModes: r.studyModes as string[],
+      intakes: r.intakes as string[],
+      tuitionPerSemester: Number(r.tuitionPerSemesterUGX),
+      district: r.district as string,
+    }));
+    return { total, results };
+  }
+
+  private async institutions(ctx: Ctx, featuredPerPage: number) {
+    const p = ctx.p;
+    const dist = this.distanceExpr(sql`i.location`, ctx);
+    const textScore = p.q
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(i."searchVector", ${this.textQuery(p.q)}) * 4), similarity(i.name, ${p.q}))`
+      : sql`0`;
+    const score = sql`(40 * ${textScore} + 15 * i."profileScore" / 100.0 + 15 * ${this.ratingScore('i')} + 10 * LEAST(1, ln(1 + i."popularity30d") / ln(501)))`;
+
+    const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
+      // Institution matches when it has at least one programme matching the programme-level filters.
+      const pw = this.programmeWhere(ctx, { institutionLevel: true });
+      const w: Prisma.Sql[] = [
+        sql`i.status = 'VERIFIED'`,
+        sql`EXISTS (SELECT 1 FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')})`,
+      ];
+      if (p.q)
+        w.push(
+          sql`(i."searchVector" @@ ${this.textQuery(p.q)} OR i.name % ${p.q} OR i."shortName" ILIKE ${p.q} OR EXISTS (SELECT 1 FROM "Programme" pq WHERE pq."institutionId" = i.id AND pq.status = 'PUBLISHED' AND pq."searchVector" @@ ${this.textQuery(p.q)}))`,
+        );
+      if (featuredOnly)
+        w.push(sql`i."isFeatured" AND (i."featuredUntil" IS NULL OR i."featuredUntil" > now())`);
+      if (excludeIds.length) w.push(sql`i.id NOT IN (${join(excludeIds)})`);
+      const from = sql`FROM "Institution" i JOIN "District" d ON d.id = i."districtId" WHERE ${join(w, ' AND ')}`;
+      return {
+        count: sql`SELECT i.id ${from}`,
+        rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng,
+            d.name AS district, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
+            (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
+            (SELECT min(x."tuitionPerSemesterUGX") FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "tuitionFrom",
+            (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            ${from}`,
+        order: this.orderBy(ctx, {
+          price: sql`"tuitionFrom"`,
+          rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
+          newest: sql`"verifiedAt"`,
+          popular: sql`"popularity30d"`,
+          distance: sql`"distanceKm"`,
+        }),
+      };
+    });
+    const results: SearchResult[] = rows.map((r) => ({
+      kind: 'institution',
+      id: r.id,
+      slug: r.slug as string,
+      name: r.name as string,
+      featured: Boolean(r.featured),
+      rating: Number(r.rating ?? 0),
+      reviewCount: Number(r.reviewCount ?? 0),
+      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      lat: r.lat as number | null,
+      lng: r.lng as number | null,
+      type: r.type as string,
+      district: r.district as string,
+      programmeCount: Number(r.programmeCount),
+      hostels: Boolean(r.hostels),
+      accredited: Boolean(r.isAccredited),
+      tuitionFrom: r.tuitionFrom === null ? null : Number(r.tuitionFrom),
+    }));
+    return { total, results };
+  }
+
+  // ───────────── materials ─────────────
+
+  materialWhere(ctx: Ctx, opts: { skip?: string } = {}) {
+    const p = ctx.p;
+    const skip = (k: string) => opts.skip === k;
+    const w: Prisma.Sql[] = [sql`m.status = 'PUBLISHED'`];
+    if (p.q)
+      w.push(
+        sql`(m."searchVector" @@ ${this.textQuery(p.q)} OR m.title % ${p.q} OR m.title ILIKE ${`%${p.q}%`} OR sb.name ILIKE ${p.q} OR m."classLabel" ILIKE ${p.q})`,
+      );
+    const levels = p.level?.filter((l) => (MATERIAL_LEVELS as readonly string[]).includes(l));
+    if (levels?.length && !skip('level'))
+      w.push(sql`m.level IN (${join(levels.map((l) => sql`${l}::"MaterialLevel"`))})`);
+    // "where" on the materials tab is the level dropdown (see SEARCH_SPEC §1)
+    if (p.where && !levels?.length && !skip('where')) {
+      const lvl = MATERIAL_LEVELS.find(
+        (l) => l.toLowerCase().replace('_', '-') === p.where || l.toLowerCase() === p.where,
+      );
+      if (lvl) w.push(sql`m.level = ${lvl}::"MaterialLevel"`);
+    }
+    if (p.class?.length && !skip('class')) w.push(sql`m."classLabel" IN (${join(p.class)})`);
+    if (p.subject?.length && !skip('subject')) w.push(sql`sb.slug IN (${join(p.subject)})`);
+    const types = p.type?.filter((t) => (MATERIAL_TYPES as readonly string[]).includes(t));
+    if (types?.length && !skip('type'))
+      w.push(sql`m.type IN (${join(types.map((t) => sql`${t}::"MaterialType"`))})`);
+    if (p.curriculum?.length && !skip('curriculum'))
+      w.push(sql`m.curriculum IN (${join(p.curriculum.map((c) => sql`${c}::"Curriculum"`))})`);
+    if (p.price === 'FREE' && !skip('price')) w.push(sql`m."priceUGX" = 0`);
+    if (p.price === 'PAID' && !skip('price')) w.push(sql`m."priceUGX" > 0`);
+    if (p.priceMin !== undefined && !skip('priceMin')) w.push(sql`m."priceUGX" >= ${p.priceMin}`);
+    if (p.priceMax !== undefined && !skip('priceMax')) w.push(sql`m."priceUGX" <= ${p.priceMax}`);
+    if (p.providerType?.length && !skip('providerType'))
+      w.push(sql`pv.type IN (${join(p.providerType.map((t) => sql`${t}::"ProviderType"`))})`);
+    if (p.ratingMin && !skip('ratingMin')) w.push(sql`m."avgRating" >= ${p.ratingMin}`);
+    if (p.yearMin !== undefined && !skip('yearMin')) w.push(sql`m.year >= ${p.yearMin}`);
+    if (p.yearMax !== undefined && !skip('yearMax')) w.push(sql`m.year <= ${p.yearMax}`);
+    return w;
+  }
+
+  private async materials(ctx: Ctx) {
+    const p = ctx.p;
+    const textScore = p.q
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(m."searchVector", ${this.textQuery(p.q)}) * 4), similarity(m.title, ${p.q}))`
+      : sql`0`;
+    const score = sql`(40 * ${textScore} + 15 * ${this.ratingScore('m')} + 15 * LEAST(1, ln(1 + m."salesCount" + m."downloadCount" / 5.0) / ln(201)) + 10 * LEAST(1, ln(1 + m."popularity30d") / ln(301)))`;
+    const { total, rows } = await this.paged(ctx, 0, ({ excludeIds }) => {
+      const w = this.materialWhere(ctx);
+      if (excludeIds.length) w.push(sql`m.id NOT IN (${join(excludeIds)})`);
+      const from = sql`FROM "Material" m JOIN "Subject" sb ON sb.id = m."subjectId" JOIN "ProviderProfile" pv ON pv.id = m."providerId" WHERE ${join(w, ' AND ')}`;
+      return {
+        count: sql`SELECT m.id ${from}`,
+        rows: sql`SELECT m.id, m.slug, m.title AS name, m.type::text AS type, m.level::text AS level, m."classLabel", sb.name AS subject, m."priceUGX",
+            pv."displayName" AS "providerName", m.pages, m."videoDurationSec", m."avgRating" AS rating, m."reviewCount", m."coverKey" AS "imageKey",
+            m."publishedAt", m."salesCount", m."downloadCount", m."popularity30d", ${score} AS score ${from}`,
+        order: this.orderBy(ctx, {
+          price: sql`"priceUGX"`,
+          rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
+          newest: sql`"publishedAt"`,
+          popular: sql`("salesCount" + "downloadCount" / 5 + "popularity30d")`,
+        }),
+      };
+    });
+    const results: SearchResult[] = rows.map((r) => ({
+      kind: 'material',
+      id: r.id,
+      slug: r.slug as string,
+      name: r.name as string,
+      featured: false,
+      rating: Number(r.rating ?? 0),
+      reviewCount: Number(r.reviewCount ?? 0),
+      distanceKm: null,
+      imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      lat: null,
+      lng: null,
+      type: r.type as string,
+      level: r.level as string,
+      classLabel: (r.classLabel as string | null) ?? null,
+      subject: r.subject as string,
+      priceUGX: Number(r.priceUGX),
+      providerName: r.providerName as string,
+      pages: (r.pages as number | null) ?? null,
+      videoDurationSec: (r.videoDurationSec as number | null) ?? null,
+    }));
+    return { total, results };
+  }
+
+  // ───────────── counts & empty state ─────────────
+
+  /** Tab counts: same query and place, without category-specific filters. */
+  private async categoryCounts(ctx: Ctx): Promise<Record<string, number>> {
+    const base: Ctx = {
+      ...ctx,
+      radiusKm: null,
+      p: {
+        ...ctx.p,
+        ...Object.fromEntries(FILTER_KEYS.filter((k) => k !== 'where').map((k) => [k, undefined])),
+      } as SearchParams,
+    };
+    const [s, pr, m] = await Promise.all([
+      this.prisma.$queryRaw<{ n: number }[]>(
+        sql`SELECT count(*)::int n FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(this.schoolWhere(base), ' AND ')}`,
+      ),
+      this.prisma.$queryRaw<{ n: number }[]>(
+        sql`SELECT count(*)::int n FROM "Programme" pr JOIN "Institution" i ON i.id = pr."institutionId" JOIN "District" d ON d.id = i."districtId" WHERE ${join(this.programmeWhere(base), ' AND ')}`,
+      ),
+      this.prisma.$queryRaw<{ n: number }[]>(
+        sql`SELECT count(*)::int n FROM "Material" m JOIN "Subject" sb ON sb.id = m."subjectId" JOIN "ProviderProfile" pv ON pv.id = m."providerId" WHERE ${join(this.materialWhere({ ...base, p: { ...base.p, where: undefined } }), ' AND ')}`,
+      ),
+    ]);
+    return { schools: s[0]?.n ?? 0, institutions: pr[0]?.n ?? 0, materials: m[0]?.n ?? 0 };
+  }
+
+  private async emptySuggestions(ctx: Ctx, _featuredPerPage: number): Promise<SearchResponse['suggestions']> {
+    const out: NonNullable<SearchResponse['suggestions']> = {};
+    if (ctx.p.q) {
+      const r = await this.prisma.$queryRaw<{ word: string }[]>(sql`
+        SELECT word FROM (
+          SELECT name AS word, similarity(name, ${ctx.p.q}) s FROM "School" WHERE status = 'VERIFIED'
+          UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "Programme" WHERE status = 'PUBLISHED'
+          UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "District"
+          UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "Subject"
+        ) x WHERE s > 0.25 ORDER BY s DESC LIMIT 1`);
+      if (r[0]) out.didYouMean = r[0].word;
+    }
+    // Which single filter, if removed, gives the most results?
+    const active = FILTER_KEYS.filter((k) => ctx.p[k] !== undefined);
+    let best: { key: string; count: number } | undefined;
+    for (const key of active) {
+      const table =
+        ctx.p.category === 'materials'
+          ? sql`"Material" m JOIN "Subject" sb ON sb.id = m."subjectId" JOIN "ProviderProfile" pv ON pv.id = m."providerId" WHERE ${join(this.materialWhere(ctx, { skip: key }), ' AND ')}`
+          : ctx.p.category === 'institutions'
+            ? sql`"Programme" pr JOIN "Institution" i ON i.id = pr."institutionId" JOIN "District" d ON d.id = i."districtId" WHERE ${join(this.programmeWhere(ctx, { skip: key }), ' AND ')}`
+            : sql`"School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(this.schoolWhere(ctx, { skip: key }), ' AND ')}`;
+      const n =
+        (await this.prisma.$queryRaw<{ n: number }[]>(sql`SELECT count(*)::int n FROM ${table}`))[0]?.n ?? 0;
+      if (n > 0 && (!best || n > best.count)) best = { key, count: n };
+    }
+    if (best) out.relaxFilter = best;
+    return out;
+  }
+}

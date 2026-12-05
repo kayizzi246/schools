@@ -1,0 +1,159 @@
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { TargetType } from '@edu/db';
+import type { ReviewInput } from '@edu/shared';
+import type { RequestUser } from '../common/request-user';
+import { PrismaService } from '../prisma/prisma.service';
+import { StatsService } from '../stats/stats.service';
+import { publicUrl } from '../storage/storage.util';
+
+const FK: Record<TargetType, 'schoolId' | 'institutionId' | 'programmeId' | 'materialId'> = {
+  SCHOOL: 'schoolId',
+  INSTITUTION: 'institutionId',
+  PROGRAMME: 'programmeId',
+  MATERIAL: 'materialId',
+};
+
+@Injectable()
+export class EngagementService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly stats: StatsService,
+  ) {}
+
+  private async assertPublic(type: TargetType, id: string) {
+    const ok =
+      type === 'SCHOOL'
+        ? await this.prisma.school.count({ where: { id, status: 'VERIFIED' } })
+        : type === 'INSTITUTION'
+          ? await this.prisma.institution.count({ where: { id, status: 'VERIFIED' } })
+          : type === 'PROGRAMME'
+            ? await this.prisma.programme.count({
+                where: { id, status: 'PUBLISHED', institution: { status: 'VERIFIED' } },
+              })
+            : await this.prisma.material.count({ where: { id, status: 'PUBLISHED' } });
+    if (!ok) throw new NotFoundException('Not found');
+  }
+
+  /** Toggle an item in the shortlist. Returns the new state. */
+  async toggleShortlist(user: RequestUser, targetType: TargetType, targetId: string) {
+    const existing = await this.prisma.shortlistItem.findUnique({
+      where: { userId_targetType_targetId: { userId: user.id, targetType, targetId } },
+    });
+    if (existing) {
+      await this.prisma.shortlistItem.delete({ where: { id: existing.id } });
+      return { shortlisted: false };
+    }
+    await this.assertPublic(targetType, targetId);
+    await this.prisma.shortlistItem.create({
+      data: { userId: user.id, targetType, targetId, [FK[targetType]]: targetId },
+    });
+    await this.stats.bump(targetType, targetId, 'shortlists');
+    return { shortlisted: true };
+  }
+
+  async shortlist(user: RequestUser) {
+    const items = await this.prisma.shortlistItem.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        school: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            minFeeUGX: true,
+            avgRating: true,
+            reviewCount: true,
+            levels: true,
+            boardingType: true,
+            district: { select: { name: true } },
+            photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+          },
+        },
+        institution: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            type: true,
+            avgRating: true,
+            reviewCount: true,
+            district: { select: { name: true } },
+          },
+        },
+        programme: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            awardLevel: true,
+            tuitionPerSemesterUGX: true,
+            institution: { select: { name: true } },
+          },
+        },
+        material: {
+          select: { id: true, slug: true, title: true, priceUGX: true, type: true, avgRating: true },
+        },
+      },
+    });
+    return items.map((i) => ({
+      id: i.id,
+      targetType: i.targetType,
+      targetId: i.targetId,
+      createdAt: i.createdAt,
+      school: i.school && {
+        ...i.school,
+        imageUrl: i.school.photos[0] ? publicUrl(i.school.photos[0].key) : null,
+        photos: undefined,
+      },
+      institution: i.institution,
+      programme: i.programme,
+      material: i.material,
+    }));
+  }
+
+  async shortlistIds(user: RequestUser) {
+    const items = await this.prisma.shortlistItem.findMany({
+      where: { userId: user.id },
+      select: { targetId: true },
+    });
+    return items.map((i) => i.targetId);
+  }
+
+  async createReview(user: RequestUser, input: ReviewInput) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    if (!u.isPhoneVerified) throw new ForbiddenException('Confirm your phone number before writing a review');
+    await this.assertPublic(input.targetType, input.targetId);
+    if (input.targetType === 'MATERIAL') {
+      const owned = await this.prisma.libraryItem.findUnique({
+        where: { userId_materialId: { userId: user.id, materialId: input.targetId } },
+      });
+      if (!owned) throw new ForbiddenException('Get this material first, then review it');
+    }
+    const exists = await this.prisma.review.findUnique({
+      where: {
+        userId_targetType_targetId: {
+          userId: user.id,
+          targetType: input.targetType,
+          targetId: input.targetId,
+        },
+      },
+    });
+    if (exists) throw new ConflictException('You have already reviewed this');
+    const r = await this.prisma.review.create({
+      data: {
+        userId: user.id,
+        targetType: input.targetType,
+        targetId: input.targetId,
+        [FK[input.targetType]]: input.targetId,
+        rating: input.rating,
+        comment: input.comment,
+      },
+    });
+    return { id: r.id, status: r.status, message: 'Thank you! Your review will appear after a quick check.' };
+  }
+
+  async myReviews(user: RequestUser) {
+    return this.prisma.review.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+  }
+}

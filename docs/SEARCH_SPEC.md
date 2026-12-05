@@ -104,7 +104,9 @@ Plan level **does not** change this score. **[CONFIRM]**
 
 ### Featured placement
 
-- Up to **3** featured items per page (setting `featuredPerPage`), shown first, with a visible **Featured** badge.
+- Up to **3** featured items per page (setting `featuredPerPage`), shown first, with a visible **Featured** badge —
+  only with the default "Best match" sort. When the user picks another sort (price, rating, nearest…), results follow
+  that order exactly and nothing is pinned.
 - They must match **all** filters and the text query (text match > 0 when `q` is given).
 - A featured item is not repeated lower on the same page.
 - Featured items rotate fairly (random seed per day) when more than 3 qualify.

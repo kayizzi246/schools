@@ -65,3 +65,28 @@ Newest first. Each entry: date · decision · why.
 - **Dashboards are protected twice:** Next.js middleware (redirects by role, refreshes expired access tokens) and
   the API guards (the real security boundary).
 - **E2E tests** use a separate `edu_test` database that is migrated and seeded before each run.
+
+## 2026-12-05 · Phase 3 public site & search
+
+- **Search runs as raw SQL** (`Prisma.sql`) in `search.service.ts`: one CTE filters by status + every chosen filter,
+  computes the score from SEARCH_SPEC §5 and returns `count(*) OVER ()` so one round trip gives the page and the total.
+  Category counts for the tabs come from three cheap `count` queries with the same filters.
+- **Featured** items are chosen with `md5(id || current_date)` (fair daily rotation), only on page 1 and only for
+  the default "Best match" sort, and are removed from the organic list so they never repeat (spec §5 updated).
+- **`preview=1`** returns only the count (for "Show N results" in the phone filter sheet) and is not logged.
+- **SearchLog** stores an anonymous random `sid` cookie, never the IP. Clicks are recorded with `POST /search/click`.
+- **Measured on seed data** (local, warm, median of 5): keyword+district 37 ms, fees+boarding+price sort 14 ms,
+  nearest within 10 km 14 ms, programmes "nursing" 15 ms, materials 12 ms, suggest 6–36 ms. Plans use the GIN
+  (tsvector/trigram) and GiST (location) indexes once tables pass a few thousand rows; at seed size Postgres
+  sequential-scans, which is faster. Re-check with `EXPLAIN ANALYZE` after loading real data.
+- **Rendering:** profile and landing pages are server components with ISR (`revalidate = 300`, tags per listing for
+  on-demand revalidation when an admin approves a change). The material page is dynamic because "in my library"
+  depends on the visitor. Search results are `no-store` (they depend on the query and log each search).
+- **SEO landing pages** reuse the search API: `/schools/[district]`, `/schools/[district]/[level]`,
+  `/courses/[award]/[field]`, `/materials/[level]/[subject]` (the last shares a folder with `/materials/[slug]`).
+  `sitemap.xml` is built from `GET /sitemap-data` and only contains verified/published items.
+- **Compare** lives in `localStorage` (no login needed), max 3, same category; the compare page reads `GET /compare`.
+- **Enquiry without an account:** the enquiry card creates a free LEARNER account, confirms the phone by SMS, then
+  sends — one flow, no page change.
+- **Tests:** Playwright covers AT-01…AT-11 on desktop and a phone viewport; the API e2e covers AT-10's SearchLog row,
+  AT-12 (hidden statuses), featured rules and the enquiry flow incl. ownership checks.

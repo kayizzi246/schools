@@ -1,0 +1,35 @@
+import 'server-only';
+import { cookies } from 'next/headers';
+import type { SearchResponse } from '@edu/shared';
+import type { Lists } from '@/components/search/filters';
+import { serverApi } from './server-api';
+
+const INTERNAL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+
+/** Server-side search (not cached: every search is logged). Forwards cookies so logged-in searches are attributed. */
+export async function runSearch(params: Record<string, string | undefined>): Promise<SearchResponse> {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v && k !== 'display') q.set(k, v);
+  const jar = await cookies();
+  const res = await fetch(`${INTERNAL}/search?${q}`, {
+    cache: 'no-store',
+    headers: { cookie: jar.toString() },
+  });
+  if (!res.ok) throw new Error(`Search failed: ${res.status}`);
+  return (await res.json()) as SearchResponse;
+}
+
+export async function getLists(): Promise<
+  Lists & {
+    facilities: { slug: string; name: string }[];
+    districts: { id: string; slug: string; name: string; region: string }[];
+  }
+> {
+  return (await serverApi('/lists', { revalidate: 3600, tags: ['lists'] }))!;
+}
+
+export function flatten(
+  sp: Record<string, string | string[] | undefined>,
+): Record<string, string | undefined> {
+  return Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, Array.isArray(v) ? v.join(',') : v]));
+}

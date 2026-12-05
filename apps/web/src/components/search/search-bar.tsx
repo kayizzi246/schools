@@ -1,0 +1,265 @@
+'use client';
+
+import { MapPin, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useRef, useState } from 'react';
+import { MATERIAL_LEVELS, type Category, type Suggestion } from '@edu/shared';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { label } from '@/lib/format';
+import { cn } from '@/lib/utils';
+
+export const TAB_COPY: Record<
+  Category,
+  { what: string; where: string; chips: { label: string; params: Record<string, string> }[] }
+> = {
+  schools: {
+    what: 'School name or level, e.g. Primary boarding',
+    where: 'District, town or "Near me"',
+    chips: [
+      { label: 'Nursery', params: { level: 'KINDERGARTEN' } },
+      { label: 'Primary', params: { level: 'PRIMARY' } },
+      { label: 'O-Level', params: { level: 'O_LEVEL' } },
+      { label: 'A-Level', params: { level: 'A_LEVEL' } },
+      { label: 'Boarding', params: { boarding: 'BOARDING' } },
+      { label: 'International', params: { curriculum: 'CAMBRIDGE,IB' } },
+    ],
+  },
+  institutions: {
+    what: 'Course, programme or institution, e.g. Nursing',
+    where: 'District or "Anywhere"',
+    chips: [
+      { label: 'Degrees', params: { award: 'DEGREE' } },
+      { label: 'Diplomas', params: { award: 'DIPLOMA' } },
+      { label: 'Certificates', params: { award: 'CERTIFICATE' } },
+      { label: 'Evening', params: { mode: 'EVENING' } },
+      { label: 'Online', params: { mode: 'ONLINE' } },
+      { label: 'January intake', params: { intake: 'JAN' } },
+    ],
+  },
+  materials: {
+    what: 'Subject, topic or title, e.g. S4 Chemistry',
+    where: 'Level',
+    chips: [
+      { label: 'Past papers', params: { type: 'PAST_PAPER' } },
+      { label: 'Free', params: { price: 'FREE' } },
+      { label: 'PLE', params: { level: 'PRIMARY', type: 'PAST_PAPER' } },
+      { label: 'UCE', params: { level: 'O_LEVEL', type: 'PAST_PAPER' } },
+      { label: 'UACE', params: { level: 'A_LEVEL', type: 'PAST_PAPER' } },
+      { label: 'Video lessons', params: { type: 'VIDEO' } },
+    ],
+  },
+};
+
+/** "What" + "Where" boxes with typo-tolerant autocomplete (after 2 letters). */
+export function SearchBar({
+  category,
+  initialQ = '',
+  initialWhere = '',
+  variant = 'hero',
+  extraParams,
+}: {
+  category: Category;
+  initialQ?: string;
+  initialWhere?: string;
+  variant?: 'hero' | 'compact';
+  extraParams?: Record<string, string>;
+}) {
+  const router = useRouter();
+  const [q, setQ] = useState(initialQ);
+  const [where, setWhere] = useState(initialWhere);
+  const [focus, setFocus] = useState<'q' | 'where' | null>(null);
+  const [items, setItems] = useState<Suggestion[]>([]);
+  const [active, setActive] = useState(-1);
+  const listId = useId();
+  const box = useRef<HTMLFormElement>(null);
+  const copy = TAB_COPY[category];
+
+  useEffect(() => setQ(initialQ), [initialQ]);
+  useEffect(() => setWhere(initialWhere), [initialWhere]);
+
+  const term = focus === 'where' ? where : q;
+  useEffect(() => {
+    if (!focus || term.trim().length < 2 || (focus === 'where' && category === 'materials')) {
+      setItems([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      void api<Suggestion[]>(`/search/suggest?q=${encodeURIComponent(term)}`)
+        .then((s) => {
+          const list =
+            focus === 'where'
+              ? s.filter((x) => x.type === 'district')
+              : s.filter((x) => x.type !== 'district' || category !== 'materials');
+          setItems(list);
+          setActive(-1);
+        })
+        .catch(() => setItems([]));
+    }, 180);
+    return () => clearTimeout(t);
+  }, [term, focus, category]);
+
+  function submit(overrides: { q?: string; where?: string } = {}) {
+    const p = new URLSearchParams({ category, ...(extraParams ?? {}) });
+    const qq = (overrides.q ?? q).trim();
+    const ww = (overrides.where ?? where).trim();
+    if (qq) p.set('q', qq);
+    if (ww && !/^near me$/i.test(ww)) p.set('where', ww.toLowerCase());
+    setItems([]);
+    if (/^near me$/i.test(ww) && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          p.set('lat', pos.coords.latitude.toFixed(4));
+          p.set('lng', pos.coords.longitude.toFixed(4));
+          p.set('radiusKm', '10');
+          p.set('sort', 'distance');
+          router.push(`/search?${p}`);
+        },
+        () => router.push(`/search?${p}`),
+      );
+      return;
+    }
+    router.push(`/search?${p}`);
+  }
+
+  function pick(s: Suggestion) {
+    if (s.href) {
+      router.push(s.href);
+      return;
+    }
+    if (s.type === 'district') {
+      setWhere(s.label);
+      setItems([]);
+      if (focus === 'q') submit({ q: '', where: s.label });
+      return;
+    }
+    setQ(s.label);
+    submit({ q: s.label });
+  }
+
+  function onKey(e: React.KeyboardEvent) {
+    if (!items.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((a) => (a + 1) % items.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((a) => (a - 1 + items.length) % items.length);
+    } else if (e.key === 'Enter' && active >= 0) {
+      e.preventDefault();
+      pick(items[active]!);
+    } else if (e.key === 'Escape') setItems([]);
+  }
+
+  const hero = variant === 'hero';
+  return (
+    <form
+      ref={box}
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      onBlur={(e) => {
+        if (!box.current?.contains(e.relatedTarget as Node)) setTimeout(() => setFocus(null), 120);
+      }}
+      className={cn(
+        'relative grid gap-2 sm:grid-cols-[1fr_1fr_auto]',
+        hero ? 'rounded-[14px] bg-white p-2 shadow-lg' : '',
+      )}
+    >
+      <label className="relative block">
+        <span className="sr-only">What</span>
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"
+          aria-hidden
+        />
+        <input
+          name="q"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setFocus('q')}
+          onKeyDown={onKey}
+          placeholder={copy.what}
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={focus === 'q' && items.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={active >= 0 && focus === 'q' ? `${listId}-${active}` : undefined}
+          className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+        />
+      </label>
+      <label className="relative block">
+        <span className="sr-only">{category === 'materials' ? 'Level' : 'Where'}</span>
+        <MapPin
+          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"
+          aria-hidden
+        />
+        {category === 'materials' ? (
+          <select
+            name="where"
+            value={where}
+            onChange={(e) => setWhere(e.target.value)}
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+          >
+            <option value="">Any level</option>
+            {MATERIAL_LEVELS.map((l) => (
+              <option key={l} value={l.toLowerCase()}>
+                {label(l)}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            name="where"
+            value={where}
+            onChange={(e) => setWhere(e.target.value)}
+            onFocus={() => setFocus('where')}
+            onKeyDown={onKey}
+            placeholder={copy.where}
+            autoComplete="off"
+            list={`${listId}-near`}
+            role="combobox"
+            aria-expanded={focus === 'where' && items.length > 0}
+            aria-controls={listId}
+            className="min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[15px]"
+          />
+        )}
+        <datalist id={`${listId}-near`}>
+          <option value="Near me" />
+        </datalist>
+      </label>
+      <Button type="submit" size="lg" className="min-h-12">
+        Search
+      </Button>
+      {focus && items.length > 0 && (
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-[14px] border border-line bg-white py-1 shadow-xl sm:right-auto sm:w-[calc(66%)]"
+        >
+          {items.map((s, i) => (
+            <li
+              key={`${s.type}-${s.value}`}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              tabIndex={-1}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(s);
+              }}
+              className={cn(
+                'flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[15px]',
+                i === active ? 'bg-page' : 'hover:bg-page',
+              )}
+            >
+              <span className="truncate text-ink">{s.label}</span>
+              <span className="shrink-0 text-xs text-muted capitalize">{s.type}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
+}

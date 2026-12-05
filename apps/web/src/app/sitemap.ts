@@ -1,0 +1,38 @@
+import type { MetadataRoute } from 'next';
+import { serverApi } from '@/lib/server-api';
+
+export const revalidate = 3600;
+
+interface SitemapData {
+  schools: { slug: string; updatedAt: string }[];
+  institutions: { slug: string; updatedAt: string }[];
+  programmes: { slug: string; updatedAt: string }[];
+  materials: { slug: string; updatedAt: string }[];
+  districts: string[];
+  districtLevels: string[];
+  courseFields: string[];
+  materialSubjects: string[];
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
+  const d = await serverApi<SitemapData>('/sitemap-data', { revalidate: 3600 }).catch(() => null);
+  const page = (path: string, lastModified?: string, priority = 0.5): MetadataRoute.Sitemap[number] => ({
+    url: `${site}${path}`,
+    lastModified,
+    priority,
+  });
+  const out: MetadataRoute.Sitemap = [page('/', undefined, 1), page('/for-schools', undefined, 0.6)];
+  if (!d) return out;
+  out.push(
+    ...d.districts.map((x) => page(`/schools/${x}`, undefined, 0.8)),
+    ...d.districtLevels.map((x) => page(`/schools/${x}`, undefined, 0.8)),
+    ...d.courseFields.map((x) => page(`/courses/${x}`, undefined, 0.8)),
+    ...d.materialSubjects.map((x) => page(`/materials/${x}`, undefined, 0.7)),
+    ...d.schools.map((x) => page(`/schools/${x.slug}`, x.updatedAt, 0.7)),
+    ...d.institutions.map((x) => page(`/institutions/${x.slug}`, x.updatedAt, 0.7)),
+    ...d.programmes.map((x) => page(`/programmes/${x.slug}`, x.updatedAt, 0.6)),
+    ...d.materials.map((x) => page(`/materials/${x.slug}`, x.updatedAt, 0.5)),
+  );
+  return out;
+}

@@ -119,6 +119,8 @@ export const searchParamsSchema = z.object({
   providerType: list(PROVIDER_TYPES),
   yearMin: num(1990, 2100),
   yearMax: num(1990, 2100),
+  // preview=1: count-only request from the filter sheet; not logged, no suggestions
+  preview: bool,
 });
 
 export type SearchParams = z.output<typeof searchParamsSchema>;

@@ -1,0 +1,92 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { createTestApp } from './helpers';
+
+type Result = { id: string; name: string; featured: boolean; feesFrom: number; district: string };
+
+describe('Search (e2e) — SEARCH_SPEC §9', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  const get = (qs: string) => request(app.getHttpServer()).get(`/search?${qs}`).expect(200);
+
+  beforeAll(async () => {
+    ({ app } = await createTestApp());
+    prisma = app.get(PrismaService);
+  });
+  afterAll(() => app.close());
+
+  it('AT-12 PENDING and REJECTED schools never appear in results, suggestions, map or sitemap', async () => {
+    const hidden = await prisma.school.findMany({
+      where: { status: { in: ['PENDING', 'REJECTED'] } },
+      select: { id: true, name: true, slug: true },
+    });
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const s of hidden) {
+      const byName = await get(`category=schools&q=${encodeURIComponent(s.name)}`);
+      expect((byName.body.results as Result[]).map((r) => r.id)).not.toContain(s.id);
+      const map = await get(`category=schools&display=map&q=${encodeURIComponent(s.name)}`);
+      expect((map.body.results as Result[]).map((r) => r.id)).not.toContain(s.id);
+      const sug = await request(app.getHttpServer())
+        .get(`/search/suggest?q=${encodeURIComponent(s.name)}`)
+        .expect(200);
+      expect(JSON.stringify(sug.body)).not.toContain(s.slug);
+      await request(app.getHttpServer()).get(`/schools/${s.slug}`).expect(404);
+    }
+    const sitemap = await request(app.getHttpServer()).get('/sitemap-data').expect(200);
+    const slugs = (sitemap.body.schools as { slug: string }[]).map((x) => x.slug);
+    for (const s of hidden) expect(slugs).not.toContain(s.slug);
+  });
+
+  it('AT-10 zero results are logged with resultsCount = 0 and suggestions are returned', async () => {
+    const res = await get('category=schools&q=zzqxw');
+    expect(res.body.total).toBe(0);
+    expect(res.body.suggestions).toBeDefined();
+    const log = await prisma.searchLog.findUnique({ where: { id: res.body.searchId } });
+    expect(log?.query).toBe('zzqxw');
+    expect(log?.resultsCount).toBe(0);
+  });
+
+  it('preview requests are counted but not logged', async () => {
+    const before = await prisma.searchLog.count();
+    const res = await get('category=schools&boarding=BOARDING&preview=1');
+    expect(res.body.total).toBeGreaterThan(0);
+    expect(res.body.results).toEqual([]);
+    expect(await prisma.searchLog.count()).toBe(before);
+  });
+
+  it('AT-08 featured: ≤ 3, page 1 only, best match only, always matching the filters', async () => {
+    const p1 = await get('category=schools');
+    const featured = (p1.body.results as Result[]).filter((r) => r.featured);
+    expect(featured.length).toBeGreaterThan(0);
+    expect(featured.length).toBeLessThanOrEqual(3);
+    const ids = (p1.body.results as Result[]).map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length); // not repeated lower on the page
+    const p2 = await get('category=schools&page=2');
+    expect((p2.body.results as Result[]).some((r) => r.featured)).toBe(false);
+    const priced = await get('category=schools&sort=price_asc');
+    expect((priced.body.results as Result[]).some((r) => r.featured)).toBe(false);
+    for (const d of ['mbarara', 'jinja', 'mukono']) {
+      const r = await get(`category=schools&district=${d}`);
+      for (const x of r.body.results as Result[]) expect(x.district.toLowerCase()).toBe(d);
+    }
+  });
+
+  it('AT-03 fees + boarding filter', async () => {
+    const res = await get('category=schools&feesMax=1000000&boarding=BOARDING');
+    expect(res.body.total).toBeGreaterThan(0);
+    for (const r of res.body.results as Result[]) expect(r.feesFrom).toBeLessThanOrEqual(1_000_000);
+  });
+
+  it('invalid parameters are dropped, never a 500', async () => {
+    await get('category=nope&page=-4&feesMax=abc&sort=bad&radiusKm=9999&level=XYZ');
+    await get('q=' + 'a'.repeat(500));
+  });
+
+  it('suggest needs 2 characters and is typo tolerant', async () => {
+    const one = await request(app.getHttpServer()).get('/search/suggest?q=k').expect(200);
+    expect(JSON.stringify(one.body)).toBe('[]');
+    const typo = await request(app.getHttpServer()).get('/search/suggest?q=kampla').expect(200);
+    expect(JSON.stringify(typo.body)).toContain('Kampala');
+  });
+});

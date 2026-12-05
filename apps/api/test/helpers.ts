@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { NotificationService } from '../src/notifications/notification.service';
+import { PrismaService } from '../src/prisma/prisma.service';
 import type { SmsProvider } from '../src/notifications/providers';
 
 export class FakeSms implements SmsProvider {
@@ -33,6 +34,8 @@ export const randomPhone = () => `+25670${String(Math.floor(Math.random() * 1e7)
 
 /** Log in a seeded demo user (password Demo1234) and return a supertest agent with cookies. */
 export async function loginAs(app: INestApplication, sms: FakeSms, phone: string) {
+  // Demo users are logged in on a "new device" by many suites; clear their earlier codes so the per-phone send limit (tested in auth.e2e) does not trip.
+  await app.get(PrismaService).otpCode.deleteMany({ where: { phone } });
   const agent = request.agent(app.getHttpServer());
   const res = await agent.post('/auth/login').send({ identifier: phone, password: 'Demo1234' }).expect(200);
   if (res.body.next === 'verify_device') {

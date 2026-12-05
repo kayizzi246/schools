@@ -1,0 +1,47 @@
+'use client';
+
+import { Check, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
+
+export function CompareButton({
+  id,
+  name,
+  category,
+  size = 'sm',
+}: {
+  id: string;
+  name: string;
+  category: CompareCategory;
+  size?: 'sm' | 'md';
+}) {
+  const items = useCompare();
+  const active = items.some((i) => i.id === id);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <span className="relative inline-flex">
+      <Button
+        variant="outline"
+        size={size}
+        aria-pressed={active}
+        onClick={() => {
+          const r = toggleCompare({ id, name, category });
+          setMsg(r.ok ? null : (r.message ?? null));
+          if (!r.ok) setTimeout(() => setMsg(null), 4000);
+        }}
+      >
+        {active ? <Check className="size-4 text-ok" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+        {active ? 'Comparing' : 'Compare'}
+      </Button>
+      {msg && (
+        <span
+          role="alert"
+          className="absolute top-full left-0 z-20 mt-1 w-64 rounded-[9px] bg-ink px-3 py-2 text-xs text-white shadow-lg"
+        >
+          {msg}
+        </span>
+      )}
+    </span>
+  );
+}

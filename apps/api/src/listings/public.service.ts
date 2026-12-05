@@ -1,0 +1,662 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, type TargetType } from '@edu/db';
+import { FACULTIES } from '@edu/shared';
+import type { RequestUser } from '../common/request-user';
+import { PrismaService } from '../prisma/prisma.service';
+import { publicUrl } from '../storage/storage.util';
+
+const ADMIN = new Set(['MODERATOR', 'SUPER_ADMIN']);
+
+/** Public read models for profile pages. Only VERIFIED/PUBLISHED content unless the viewer manages it. */
+@Injectable()
+export class PublicService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private photos(
+    list: { key: string; variants: Prisma.JsonValue; caption: string | null; isCover: boolean }[],
+  ) {
+    return list.map((p) => {
+      const v = (p.variants ?? {}) as Record<string, string>;
+      return {
+        url: publicUrl(v.lg ?? p.key),
+        thumb: publicUrl(v.sm ?? v.md ?? p.key),
+        caption: p.caption,
+        isCover: p.isCover,
+      };
+    });
+  }
+
+  private async canPreview(user: RequestUser | undefined, kind: 'school' | 'institution', id: string) {
+    if (!user) return false;
+    if (ADMIN.has(user.role)) return true;
+    const m = await this.prisma.membership.findFirst({
+      where: { userId: user.id, ...(kind === 'school' ? { schoolId: id } : { institutionId: id }) },
+    });
+    return Boolean(m);
+  }
+
+  async reviews(targetType: TargetType, targetId: string) {
+    const [items, breakdown] = await Promise.all([
+      this.prisma.review.findMany({
+        where: { targetType, targetId, status: 'PUBLISHED' },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: { id: true, rating: true, comment: true, createdAt: true, user: { select: { name: true } } },
+      }),
+      this.prisma.review.groupBy({
+        by: ['rating'],
+        where: { targetType, targetId, status: 'PUBLISHED' },
+        _count: true,
+      }),
+    ]);
+    const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const b of breakdown) counts[b.rating] = b._count;
+    return {
+      items: items.map((r) => ({
+        id: r.id,
+        rating: r.rating,
+        comment: r.comment,
+        createdAt: r.createdAt,
+        author:
+          r.user.name.split(' ')[0] + (r.user.name.split(' ')[1] ? ` ${r.user.name.split(' ')[1]![0]}.` : ''),
+      })),
+      breakdown: counts,
+    };
+  }
+
+  async school(slug: string, user?: RequestUser) {
+    const s = await this.prisma.school.findUnique({
+      where: { slug },
+      include: {
+        district: { select: { name: true, slug: true } },
+        facilities: { select: { slug: true, name: true } },
+        photos: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+        fees: { orderBy: [{ year: 'desc' }, { sortOrder: 'asc' }] },
+        admissions: { orderBy: { classLabel: 'asc' } },
+      },
+    });
+    if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
+      throw new NotFoundException('School not found');
+    const latestYear = s.fees[0]?.year;
+    const similar = await this.prisma.school.findMany({
+      where: {
+        status: 'VERIFIED',
+        id: { not: s.id },
+        districtId: s.districtId,
+        levels: { hasSome: s.levels },
+      },
+      orderBy: [{ avgRating: 'desc' }, { reviewCount: 'desc' }],
+      take: 3,
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        avgRating: true,
+        reviewCount: true,
+        minFeeUGX: true,
+        levels: true,
+        boardingType: true,
+        district: { select: { name: true } },
+        photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+      },
+    });
+    return {
+      id: s.id,
+      slug: s.slug,
+      name: s.name,
+      status: s.status,
+      levels: s.levels,
+      boardingType: s.boardingType,
+      gender: s.gender,
+      curricula: s.curricula,
+      religion: s.religion,
+      foundedYear: s.foundedYear,
+      description: s.description,
+      address: s.address,
+      district: s.district,
+      lat: s.lat,
+      lng: s.lng,
+      phone: s.phone,
+      email: s.email,
+      website: s.website,
+      studentsCount: s.studentsCount,
+      registrationNo: s.registrationNo,
+      verified: s.status === 'VERIFIED',
+      verifiedAt: s.verifiedAt,
+      isFeatured: s.isFeatured && (!s.featuredUntil || s.featuredUntil > new Date()),
+      avgRating: s.avgRating,
+      reviewCount: s.reviewCount,
+      responseTimeMins: s.responseTimeMins,
+      minFeeUGX: s.minFeeUGX,
+      facilities: s.facilities,
+      photos: this.photos(s.photos),
+      feesYear: latestYear ?? null,
+      fees: s.fees
+        .filter((f) => f.year === latestYear)
+        .map((f) => ({
+          classLabel: f.classLabel,
+          boardingType: f.boardingType,
+          tuitionUGX: f.tuitionUGX,
+          requirementsUGX: f.requirementsUGX,
+        })),
+      admissions: s.admissions.map((a) => ({
+        classLabel: a.classLabel,
+        requirements: a.requirements,
+        interviewDate: a.interviewDate,
+        reportingDate: a.reportingDate,
+        placesLeft: a.placesLeft,
+        year: a.year,
+      })),
+      reviews: await this.reviews('SCHOOL', s.id),
+      similar: similar.map((x) => ({
+        id: x.id,
+        slug: x.slug,
+        name: x.name,
+        rating: x.avgRating,
+        reviewCount: x.reviewCount,
+        feesFrom: x.minFeeUGX,
+        levels: x.levels,
+        boardingType: x.boardingType,
+        district: x.district.name,
+        imageUrl: x.photos[0] ? publicUrl(x.photos[0].key) : null,
+      })),
+    };
+  }
+
+  async institution(slug: string, user?: RequestUser) {
+    const i = await this.prisma.institution.findUnique({
+      where: { slug },
+      include: {
+        district: { select: { name: true, slug: true } },
+        photos: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+        campuses: { include: { district: { select: { name: true } } } },
+        faculties: { orderBy: { name: 'asc' } },
+        programmes: {
+          where: { status: 'PUBLISHED' },
+          orderBy: [{ awardLevel: 'asc' }, { name: 'asc' }],
+          include: { faculty: { select: { name: true } } },
+        },
+      },
+    });
+    if (!i || (i.status !== 'VERIFIED' && !(await this.canPreview(user, 'institution', i.id))))
+      throw new NotFoundException('Institution not found');
+    return {
+      id: i.id,
+      slug: i.slug,
+      name: i.name,
+      shortName: i.shortName,
+      type: i.type,
+      status: i.status,
+      verified: i.status === 'VERIFIED',
+      accreditationNo: i.accreditationNo,
+      isAccredited: i.isAccredited,
+      hostels: i.hostels,
+      description: i.description,
+      address: i.address,
+      district: i.district,
+      lat: i.lat,
+      lng: i.lng,
+      phone: i.phone,
+      email: i.email,
+      website: i.website,
+      foundedYear: i.foundedYear,
+      studentsCount: i.studentsCount,
+      isFeatured: i.isFeatured && (!i.featuredUntil || i.featuredUntil > new Date()),
+      avgRating: i.avgRating,
+      reviewCount: i.reviewCount,
+      responseTimeMins: i.responseTimeMins,
+      photos: this.photos(i.photos),
+      campuses: i.campuses.map((c) => ({
+        id: c.id,
+        name: c.name,
+        district: c.district.name,
+        address: c.address,
+        lat: c.lat,
+        lng: c.lng,
+        isMain: c.isMain,
+      })),
+      faculties: i.faculties.map((f) => ({ id: f.id, name: f.name, field: f.field })),
+      programmes: i.programmes.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        awardLevel: p.awardLevel,
+        durationMonths: p.durationMonths,
+        studyModes: p.studyModes,
+        intakes: p.intakes,
+        tuitionPerSemesterUGX: p.tuitionPerSemesterUGX,
+        faculty: p.faculty?.name ?? null,
+      })),
+      reviews: await this.reviews('INSTITUTION', i.id),
+    };
+  }
+
+  async programme(slug: string) {
+    const p = await this.prisma.programme.findUnique({
+      where: { slug },
+      include: {
+        faculty: true,
+        institution: {
+          include: {
+            district: { select: { name: true, slug: true } },
+            campuses: { include: { district: { select: { name: true } } } },
+          },
+        },
+      },
+    });
+    if (!p || p.status !== 'PUBLISHED' || p.institution.status !== 'VERIFIED')
+      throw new NotFoundException('Programme not found');
+    const related = await this.prisma.programme.findMany({
+      where: {
+        status: 'PUBLISHED',
+        id: { not: p.id },
+        institution: { status: 'VERIFIED' },
+        OR: [
+          { faculty: { field: p.faculty?.field ?? '__none__' } },
+          {
+            awardLevel: p.awardLevel,
+            name: { contains: p.name.split(' ').slice(-1)[0] ?? '', mode: 'insensitive' },
+          },
+        ],
+      },
+      take: 4,
+      orderBy: { popularity30d: 'desc' },
+      select: {
+        slug: true,
+        name: true,
+        awardLevel: true,
+        tuitionPerSemesterUGX: true,
+        durationMonths: true,
+        institution: { select: { name: true } },
+      },
+    });
+    const i = p.institution;
+    return {
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      code: p.code,
+      awardLevel: p.awardLevel,
+      durationMonths: p.durationMonths,
+      studyModes: p.studyModes,
+      intakes: p.intakes,
+      tuitionPerSemesterUGX: p.tuitionPerSemesterUGX,
+      entryRequirements: p.entryRequirements,
+      description: p.description,
+      careers: p.careers,
+      faculty: p.faculty
+        ? {
+            name: p.faculty.name,
+            field: p.faculty.field,
+            fieldName: FACULTIES.find((f) => f.slug === p.faculty!.field)?.name ?? p.faculty.field,
+          }
+        : null,
+      institution: {
+        id: i.id,
+        slug: i.slug,
+        name: i.name,
+        type: i.type,
+        district: i.district,
+        isAccredited: i.isAccredited,
+        hostels: i.hostels,
+        avgRating: i.avgRating,
+        reviewCount: i.reviewCount,
+        phone: i.phone,
+        responseTimeMins: i.responseTimeMins,
+        lat: i.lat,
+        lng: i.lng,
+        campuses: i.campuses.map((c) => ({ name: c.name, district: c.district.name })),
+      },
+      related: related.map((r) => ({
+        slug: r.slug,
+        name: r.name,
+        awardLevel: r.awardLevel,
+        tuitionPerSemesterUGX: r.tuitionPerSemesterUGX,
+        durationMonths: r.durationMonths,
+        institutionName: r.institution.name,
+      })),
+    };
+  }
+
+  async material(slug: string, user?: RequestUser) {
+    const m = await this.prisma.material.findUnique({
+      where: { slug },
+      include: {
+        subject: true,
+        provider: { select: { id: true, displayName: true, type: true, bio: true, userId: true } },
+      },
+    });
+    const owner = user && m && (m.provider.userId === user.id || ADMIN.has(user.role));
+    if (!m || (m.status !== 'PUBLISHED' && !owner)) throw new NotFoundException('Material not found');
+    const [providerStats, more, owned] = await Promise.all([
+      this.prisma.material.aggregate({
+        where: { providerId: m.providerId, status: 'PUBLISHED' },
+        _count: true,
+        _avg: { avgRating: true },
+      }),
+      this.prisma.material.findMany({
+        where: { providerId: m.providerId, status: 'PUBLISHED', id: { not: m.id } },
+        take: 4,
+        orderBy: { salesCount: 'desc' },
+        select: { slug: true, title: true, priceUGX: true, type: true, avgRating: true, coverKey: true },
+      }),
+      user
+        ? this.prisma.libraryItem.findUnique({
+            where: { userId_materialId: { userId: user.id, materialId: m.id } },
+          })
+        : null,
+    ]);
+    return {
+      id: m.id,
+      slug: m.slug,
+      title: m.title,
+      type: m.type,
+      level: m.level,
+      classLabel: m.classLabel,
+      subject: { name: m.subject.name, slug: m.subject.slug },
+      curriculum: m.curriculum,
+      year: m.year,
+      description: m.description,
+      priceUGX: m.priceUGX,
+      pages: m.pages,
+      videoDurationSec: m.videoDurationSec,
+      status: m.status,
+      coverUrl: m.coverKey ? publicUrl(m.coverKey) : null,
+      previewUrl: m.previewKey ? publicUrl(m.previewKey) : null,
+      hasFile: Boolean(m.fileKey),
+      avgRating: m.avgRating,
+      reviewCount: m.reviewCount,
+      salesCount: m.salesCount,
+      downloadCount: m.downloadCount,
+      publishedAt: m.publishedAt,
+      inLibrary: Boolean(owned),
+      provider: {
+        id: m.provider.id,
+        displayName: m.provider.displayName,
+        type: m.provider.type,
+        bio: m.provider.bio,
+        materials: providerStats._count,
+        avgRating: providerStats._avg.avgRating ?? 0,
+      },
+      more: more.map((x) => ({
+        slug: x.slug,
+        title: x.title,
+        priceUGX: x.priceUGX,
+        type: x.type,
+        avgRating: x.avgRating,
+        coverUrl: x.coverKey ? publicUrl(x.coverKey) : null,
+      })),
+      reviews: await this.reviews('MATERIAL', m.id),
+    };
+  }
+
+  /** Compare up to 3 items of one category (ids must all be that category). */
+  async compare(category: 'schools' | 'programmes' | 'institutions' | 'materials', ids: string[]) {
+    const where = { id: { in: ids.slice(0, 3) } };
+    if (category === 'schools') {
+      const rows = await this.prisma.school.findMany({
+        where: { ...where, status: 'VERIFIED' },
+        include: {
+          district: true,
+          facilities: true,
+          fees: { orderBy: { tuitionUGX: 'asc' } },
+          photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+        },
+      });
+      return rows.map((s) => ({
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        imageUrl: s.photos[0] ? publicUrl(s.photos[0].key) : null,
+        rows: {
+          'Fees from (per term)': s.minFeeUGX,
+          'Highest fees (per term)': s.fees.at(-1)?.tuitionUGX ?? null,
+          Levels: s.levels,
+          'Day / boarding': s.boardingType,
+          Gender: s.gender,
+          Curriculum: s.curricula,
+          Religion: s.religion,
+          Facilities: s.facilities.map((f) => f.name),
+          Rating: s.avgRating,
+          Reviews: s.reviewCount,
+          'Usually replies in': s.responseTimeMins,
+          District: s.district.name,
+          Students: s.studentsCount,
+          Founded: s.foundedYear,
+        },
+      }));
+    }
+    if (category === 'programmes') {
+      const rows = await this.prisma.programme.findMany({
+        where: { ...where, status: 'PUBLISHED' },
+        include: { institution: { include: { district: true } } },
+      });
+      return rows.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        imageUrl: null,
+        rows: {
+          Institution: p.institution.name,
+          Award: p.awardLevel,
+          'Tuition (per semester)': p.tuitionPerSemesterUGX,
+          'Duration (months)': p.durationMonths,
+          'Study modes': p.studyModes,
+          Intakes: p.intakes,
+          'Entry requirements': p.entryRequirements,
+          Accredited: p.institution.isAccredited,
+          Hostels: p.institution.hostels,
+          Rating: p.institution.avgRating,
+          District: p.institution.district.name,
+        },
+      }));
+    }
+    if (category === 'institutions') {
+      const rows = await this.prisma.institution.findMany({
+        where: { ...where, status: 'VERIFIED' },
+        include: { district: true, programmes: { where: { status: 'PUBLISHED' } } },
+      });
+      return rows.map((i) => ({
+        id: i.id,
+        slug: i.slug,
+        name: i.name,
+        imageUrl: null,
+        rows: {
+          Type: i.type,
+          Programmes: i.programmes.length,
+          'Tuition from (per semester)': Math.min(...i.programmes.map((p) => p.tuitionPerSemesterUGX)),
+          Accredited: i.isAccredited,
+          Hostels: i.hostels,
+          Rating: i.avgRating,
+          Reviews: i.reviewCount,
+          District: i.district.name,
+          Founded: i.foundedYear,
+        },
+      }));
+    }
+    const rows = await this.prisma.material.findMany({
+      where: { ...where, status: 'PUBLISHED' },
+      include: { subject: true, provider: true },
+    });
+    return rows.map((m) => ({
+      id: m.id,
+      slug: m.slug,
+      name: m.title,
+      imageUrl: m.coverKey ? publicUrl(m.coverKey) : null,
+      rows: {
+        Price: m.priceUGX,
+        Type: m.type,
+        Level: m.level,
+        Class: m.classLabel,
+        Subject: m.subject.name,
+        Pages: m.pages,
+        Provider: m.provider.displayName,
+        Rating: m.avgRating,
+        Sales: m.salesCount,
+      },
+    }));
+  }
+
+  async plans() {
+    const plans = await this.prisma.plan.findMany({ where: { active: true }, orderBy: { priceUGX: 'asc' } });
+    return plans.map((p) => ({
+      code: p.code,
+      name: p.name,
+      priceUGX: p.priceUGX,
+      periodDays: p.periodDays,
+      features: Array.isArray(p.features) ? p.features.map(String) : [],
+    }));
+  }
+
+  async lists() {
+    const [districts, facilities, subjects] = await Promise.all([
+      this.prisma.district.findMany({
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, slug: true, region: { select: { name: true } } },
+      }),
+      this.prisma.facility.findMany({ orderBy: { name: 'asc' }, select: { slug: true, name: true } }),
+      this.prisma.subject.findMany({ orderBy: { name: 'asc' }, select: { slug: true, name: true } }),
+    ]);
+    return {
+      districts: districts.map((d) => ({ id: d.id, name: d.name, slug: d.slug, region: d.region.name })),
+      facilities,
+      subjects,
+      faculties: FACULTIES,
+    };
+  }
+
+  async home() {
+    const [popularSchools, popularProgrammes, popularMaterials, counts] = await Promise.all([
+      this.prisma.school.findMany({
+        where: { status: 'VERIFIED', district: { slug: { in: ['kampala', 'wakiso'] } } },
+        orderBy: [{ popularity30d: 'desc' }],
+        take: 8,
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          avgRating: true,
+          reviewCount: true,
+          minFeeUGX: true,
+          levels: true,
+          boardingType: true,
+          isFeatured: true,
+          featuredUntil: true,
+          district: { select: { name: true } },
+          photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+        },
+      }),
+      this.prisma.programme.findMany({
+        where: { status: 'PUBLISHED', institution: { status: 'VERIFIED' } },
+        orderBy: { popularity30d: 'desc' },
+        take: 4,
+        select: {
+          slug: true,
+          name: true,
+          awardLevel: true,
+          tuitionPerSemesterUGX: true,
+          durationMonths: true,
+          institution: { select: { name: true } },
+        },
+      }),
+      this.prisma.material.findMany({
+        where: { status: 'PUBLISHED' },
+        orderBy: { popularity30d: 'desc' },
+        take: 4,
+        select: {
+          slug: true,
+          title: true,
+          priceUGX: true,
+          type: true,
+          avgRating: true,
+          coverKey: true,
+          subject: { select: { name: true } },
+        },
+      }),
+      Promise.all([
+        this.prisma.school.count({ where: { status: 'VERIFIED' } }),
+        this.prisma.institution.count({ where: { status: 'VERIFIED' } }),
+        this.prisma.programme.count({ where: { status: 'PUBLISHED', institution: { status: 'VERIFIED' } } }),
+        this.prisma.material.count({ where: { status: 'PUBLISHED' } }),
+      ]),
+    ]);
+    return {
+      counts: { schools: counts[0], institutions: counts[1], programmes: counts[2], materials: counts[3] },
+      popularSchools: popularSchools.map((s) => ({
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        rating: s.avgRating,
+        reviewCount: s.reviewCount,
+        feesFrom: s.minFeeUGX,
+        levels: s.levels,
+        boardingType: s.boardingType,
+        district: s.district.name,
+        featured: s.isFeatured && (!s.featuredUntil || s.featuredUntil > new Date()),
+        imageUrl: s.photos[0] ? publicUrl(s.photos[0].key) : null,
+      })),
+      popularProgrammes: popularProgrammes.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        awardLevel: p.awardLevel,
+        tuitionPerSemesterUGX: p.tuitionPerSemesterUGX,
+        durationMonths: p.durationMonths,
+        institutionName: p.institution.name,
+      })),
+      popularMaterials: popularMaterials.map((m) => ({
+        slug: m.slug,
+        title: m.title,
+        priceUGX: m.priceUGX,
+        type: m.type,
+        avgRating: m.avgRating,
+        subject: m.subject.name,
+        coverUrl: m.coverKey ? publicUrl(m.coverKey) : null,
+      })),
+    };
+  }
+
+  /** Everything the sitemap needs (public pages only). */
+  async sitemap() {
+    const [schools, institutions, programmes, materials, districts] = await Promise.all([
+      this.prisma.school.findMany({
+        where: { status: 'VERIFIED' },
+        select: { slug: true, updatedAt: true, levels: true, district: { select: { slug: true } } },
+      }),
+      this.prisma.institution.findMany({
+        where: { status: 'VERIFIED' },
+        select: { slug: true, updatedAt: true },
+      }),
+      this.prisma.programme.findMany({
+        where: { status: 'PUBLISHED', institution: { status: 'VERIFIED' } },
+        select: { slug: true, updatedAt: true, awardLevel: true, faculty: { select: { field: true } } },
+      }),
+      this.prisma.material.findMany({
+        where: { status: 'PUBLISHED' },
+        select: { slug: true, updatedAt: true, level: true, subject: { select: { slug: true } } },
+      }),
+      this.prisma.district.findMany({
+        where: { schools: { some: { status: 'VERIFIED' } } },
+        select: { slug: true },
+      }),
+    ]);
+    const districtLevels = new Set(
+      schools.flatMap((s) => s.levels.map((l) => `${s.district.slug}/${l.toLowerCase().replace('_', '-')}`)),
+    );
+    const courseFields = new Set(
+      programmes.filter((p) => p.faculty).map((p) => `${p.awardLevel.toLowerCase()}/${p.faculty!.field}`),
+    );
+    const materialSubjects = new Set(
+      materials.map((m) => `${m.level.toLowerCase().replace('_', '-')}/${m.subject.slug}`),
+    );
+    return {
+      schools: schools.map((s) => ({ slug: s.slug, updatedAt: s.updatedAt })),
+      institutions,
+      programmes: programmes.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt })),
+      materials: materials.map((m) => ({ slug: m.slug, updatedAt: m.updatedAt })),
+      districts: districts.map((d) => d.slug),
+      districtLevels: [...districtLevels],
+      courseFields: [...courseFields],
+      materialSubjects: [...materialSubjects],
+    };
+  }
+}

@@ -1,0 +1,46 @@
+import { label, TIMEZONE } from '@edu/shared';
+
+export const ugx = (n: number | null | undefined) =>
+  n === null || n === undefined ? '—' : `UGX ${Math.round(n).toLocaleString('en-US')}`;
+export { label };
+export const labels = (vals: readonly string[] | null | undefined) => (vals ?? []).map(label).join(' · ');
+
+export function duration(months: number) {
+  if (months % 12 === 0) return `${months / 12} year${months === 12 ? '' : 's'}`;
+  return `${months} months`;
+}
+
+export function minutes(sec: number | null | undefined) {
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600);
+  const m = Math.round((sec % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+export function responseTime(mins: number | null | undefined) {
+  if (mins === null || mins === undefined) return null;
+  if (mins < 60) return 'within an hour';
+  if (mins < 60 * 24) return `within ${Math.round(mins / 60)} hours`;
+  return `within ${Math.round(mins / 1440)} days`;
+}
+
+export function date(
+  d: string | Date | null | undefined,
+  opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+) {
+  if (!d) return '—';
+  return new Intl.DateTimeFormat('en-UG', { timeZone: TIMEZONE, ...opts }).format(new Date(d));
+}
+
+export function dateTime(d: string | Date | null | undefined) {
+  return date(d, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+export function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+}

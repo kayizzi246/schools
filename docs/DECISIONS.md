@@ -319,3 +319,14 @@ Newest first. Each entry: date · decision · why.
   `files.161.97.109.77.sslip.io` to the gateway's port 3000 (the site) although the domain was set to 8333, so all
   pictures 404'd. nginx now picks the upstream from the host on every port: `api.*` → api, `files.*` → storage,
   else → web. The `api.` and `files.` prefixes must be kept on the real domain.
+
+## Web UI libraries (2026-12-07)
+
+- Added to `apps/web`: `motion` + `gsap`/`@gsap/react` (animation), `lenis` (smooth scroll), Radix primitives
+  (`@radix-ui/react-*`, for shadcn/ui components), `react-hook-form` + `@hookform/resolvers` (zod forms), `sonner`
+  (toasts), `recharts` (+ its `react-is` peer; dashboards), `embla-carousel-react`, `next-themes`,
+  `@tanstack/react-query` (client-side fetching), `zustand` (client state, e.g. compare tray).
+- zod range raised to `^3.25.0` (required by `@hookform/resolvers` 7).
+- React Bits is not an npm package: copy components in with `npx shadcn add https://reactbits.dev/r/<name>` when needed.
+- Animations must respect `prefers-reduced-motion`; dark mode is not in the approved design yet, so `next-themes`
+  stays unused until it is designed.

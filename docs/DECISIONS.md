@@ -286,3 +286,10 @@ Newest first. Each entry: date · decision · why.
   are not reliable on Coolify's predefined network.
 - Until a domain is bought: `*.161.97.109.77.sslip.io` names.
 - The GHCR Deploy workflow is now manual only; `docker-compose.prod.yml` + docs/DEPLOY.md remain the GHCR variant.
+- **Update, same day:** Postgres and Redis moved into the Coolify stack (Coolify magic variables
+  `SERVICE_PASSWORD_POSTGRES` / `SERVICE_PASSWORD_REDIS` generate the passwords), so a deploy needs no separate
+  database resources or network settings ("Connect to Predefined Network" stays off). The release job
+  `scripts/release.cjs` runs migrations (retrying while Postgres starts), storage setup and the first super admin
+  (`ADMIN_*` variables, `create-admin.cjs --only-if-no-admin`). Postgres healthchecks now use TCP
+  (`pg_isready -h 127.0.0.1`): the socket check passed during the image's first-time init, before Postgres accepted
+  network connections, so migrate failed with P1001 on a fresh volume.

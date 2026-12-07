@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, GraduationCap, School, Sparkles, Wrench } from 'lucide-react';
 import { Bento } from '@/components/home/bento';
+import BlurText from '@/components/react-bits/BlurText';
 import { BenefitsAccordion } from '@/components/home/benefits';
 import { Bubble, Swirl } from '@/components/home/decor';
 import { Hero } from '@/components/home/hero';
@@ -104,12 +105,13 @@ export default async function HomePage() {
         <Swirl className="bottom-10 -left-16 w-56 text-navy/70" />
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
           <Reveal>
-            <h2
+            <BlurText
+              as="h2"
               id="why-title"
+              text="Why parents and students use us"
+              delay={90}
               className="text-[30px] leading-tight font-extrabold tracking-tight text-navy md:text-[42px]"
-            >
-              Why parents and students use us
-            </h2>
+            />
             <BenefitsAccordion />
           </Reveal>
           {data && (
@@ -148,12 +150,13 @@ export default async function HomePage() {
               <p className="inline-flex items-center gap-2 rounded-full bg-page px-3 py-1 text-xs font-semibold text-navy">
                 <span className="size-2 rounded-full bg-orange" aria-hidden /> Reviews
               </p>
-              <h2
+              <BlurText
+                as="h2"
                 id="reviews-title"
-                className="mx-auto mt-3 max-w-xl text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[38px]"
-              >
-                What parents and students are saying
-              </h2>
+                text="What parents and students are saying"
+                delay={90}
+                className="justify-center mx-auto mt-3 max-w-xl text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[38px]"
+              />
             </Reveal>
             <Testimonials items={testimonials} />
           </div>
@@ -164,12 +167,13 @@ export default async function HomePage() {
         <Swirl className="-top-6 -right-12 w-72 text-navy/70" />
         <div className="container-page grid items-center gap-10 pt-14 lg:grid-cols-2 lg:pt-16">
           <Reveal className="pb-4 lg:pb-16">
-            <h2
+            <BlurText
+              as="h2"
               id="cta-title"
+              text="Ready to find the right school?"
+              delay={90}
               className="text-[30px] leading-tight font-extrabold tracking-tight text-navy md:text-[40px]"
-            >
-              Ready to find the right school?
-            </h2>
+            />
             <p className="mt-3 max-w-md text-muted">
               Search verified schools, universities, colleges and study materials across Uganda. Save a
               shortlist, compare and enquire in minutes.

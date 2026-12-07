@@ -343,3 +343,13 @@ Newest first. Each entry: date · decision · why.
 - Scroll-in animation (`components/home/reveal.tsx`) never hides content in the server HTML: only blocks
   below the fold at hydration are hidden and animated; nothing moves with "reduce motion". Floating cards use
   `motion` with `reducedMotion="user"`. Carousel: embla. Accordion: Radix.
+
+## React Bits effects (2026-12-07)
+
+- Copied (MIT) into `apps/web/src/components/react-bits/`: CountUp, BlurText, SpotlightCard, ShinyText (TS + Tailwind
+  versions from reactbits.dev/r/<Name>-TS-TW.json). Local edits are marked `local:` — strict index types,
+  CountUp renders the final number in the server HTML, BlurText can render as an `h2` with an id, SpotlightCard
+  merges classes with `cn`. All four respect "reduce motion".
+- Used on: home hero (shine on "shape their future", counting numbers), section headings (blur-in), bento
+  cards (spotlight on hover, counting numbers), school profile "Details" card (spotlight).
+- To add more: download the registry JSON, read it, copy into that folder, fix strict-mode errors.

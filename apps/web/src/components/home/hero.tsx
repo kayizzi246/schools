@@ -1,12 +1,12 @@
 import { BadgeCheck, Star } from 'lucide-react';
+import CountUp from '@/components/react-bits/CountUp';
+import ShinyText from '@/components/react-bits/ShinyText';
 import { HeroSearch } from '@/components/search/hero-search';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ugx } from '@/lib/format';
 import { Bubble, Swirl } from './decor';
 import { Float } from './reveal';
 import type { HomeData } from './types';
-
-const n = (v: number) => v.toLocaleString('en-UG');
 
 /** Home hero: headline + search on the left, a stack of floating listing cards on the right. */
 export function Hero({ data }: { data: HomeData | null }) {
@@ -31,7 +31,15 @@ export function Hero({ data }: { data: HomeData | null }) {
           <h1 className="mt-4 text-[40px] leading-[1.04] font-semibold tracking-tight text-navy md:text-[52px] xl:text-[58px]">
             Find the right school,
             <br />
-            <span className="font-extrabold">shape their future</span>
+            <ShinyText
+              text="shape their future"
+              className="font-extrabold"
+              color="#091e6c"
+              shineColor="#f39c32"
+              speed={2.4}
+              delay={2.5}
+              shineWidth={30}
+            />
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">
             Verified schools, universities, colleges and study materials across Uganda. Fees, reviews and
@@ -54,12 +62,12 @@ export function Hero({ data }: { data: HomeData | null }) {
               )}
               <p className="text-muted">
                 <span className="font-display text-xl font-extrabold text-navy">
-                  {n(data.counts.schools)}
+                  <CountUp to={data.counts.schools} separator="," duration={1.6} />
                 </span>{' '}
                 verified schools
                 <span className="mx-2 text-line">|</span>
                 <span className="font-display text-xl font-extrabold text-navy">
-                  {n(data.counts.programmes)}
+                  <CountUp to={data.counts.programmes} separator="," duration={1.8} />
                 </span>{' '}
                 programmes
               </p>
@@ -84,7 +92,7 @@ export function Hero({ data }: { data: HomeData | null }) {
             </div>
             <div className="absolute right-6 bottom-[72px] text-right text-white">
               <p className="font-display text-[40px] leading-none font-extrabold">
-                {n(data?.counts.schools ?? 0)}
+                <CountUp to={data?.counts.schools ?? 0} separator="," duration={2} mode="roll" />
               </p>
               <p className="mt-1 text-sm text-white/70">schools checked by our team</p>
             </div>

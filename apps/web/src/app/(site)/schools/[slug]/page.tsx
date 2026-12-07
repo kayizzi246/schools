@@ -31,6 +31,7 @@ import { SectionNav } from '@/components/listing/section-nav';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { Showcase } from '@/components/listing/showcase';
+import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { buttonVariants } from '@/components/ui/button';
 import { SeoLanding } from '@/components/search/seo-landing';
@@ -420,9 +421,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </div>
 
           <aside aria-label="Details and contact" className="space-y-4 lg:row-span-2">
-            <section
+            <SpotlightCard
+              theme="light"
+              spotlightColor="#f39c32"
+              role="region"
               aria-labelledby="details-title"
-              className="rounded-[20px] border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,.04)]"
+              className="rounded-[20px] p-5"
             >
               <h2 id="details-title" className="text-sm font-semibold text-ink">
                 Details
@@ -450,7 +454,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   </Fragment>
                 ))}
               </dl>
-            </section>
+            </SpotlightCard>
             <div id="enquiry" className="scroll-mt-28 space-y-4 lg:sticky lg:top-24">
               <EnquiryCard
                 target={{

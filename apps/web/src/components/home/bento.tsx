@@ -8,6 +8,9 @@ import {
   School,
   Store,
 } from 'lucide-react';
+import BlurText from '@/components/react-bits/BlurText';
+import CountUp from '@/components/react-bits/CountUp';
+import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import { initials } from '@/lib/format';
 import { Bubble, Swirl } from './decor';
 import { FeeBudget } from './fee-budget';
@@ -15,7 +18,6 @@ import { PhoneFrame, SearchScreen } from './phone';
 import { Reveal } from './reveal';
 import type { HomeData } from './types';
 
-const n = (v: number) => v.toLocaleString('en-UG');
 const card = 'rounded-[22px] bg-white p-5 shadow-[0_20px_50px_-35px_rgba(9,30,108,.45)]';
 
 /** "Everything in one place" grid of feature cards (bento layout), filled with live counts. */
@@ -30,14 +32,13 @@ export function Bento({ data }: { data: HomeData }) {
   return (
     <section aria-labelledby="bento-title" className="bg-white py-16 md:py-20">
       <div className="container-page">
-        <Reveal>
-          <h2
-            id="bento-title"
-            className="mx-auto max-w-2xl text-center text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[38px]"
-          >
-            Everything for the right choice, in one place
-          </h2>
-        </Reveal>
+        <BlurText
+          as="h2"
+          id="bento-title"
+          text="Everything for the right choice, in one place"
+          delay={90}
+          className="mx-auto max-w-2xl justify-center text-center text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[38px]"
+        />
 
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.15fr]">
           <Reveal className="lg:row-span-1">
@@ -54,9 +55,11 @@ export function Bento({ data }: { data: HomeData }) {
               </span>
               <span className="mt-4 text-xs text-muted">Universities &amp; colleges</span>
               <span className="font-display text-[26px] font-extrabold text-navy">
-                {n(counts.programmes)}
+                <CountUp to={counts.programmes} separator="," duration={1.6} />
               </span>
-              <span className="text-sm text-ink">programmes at {n(counts.institutions)} institutions</span>
+              <span className="text-sm text-ink">
+                programmes at <CountUp to={counts.institutions} separator="," duration={1.2} /> institutions
+              </span>
               <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-orange-text">
                 Tuition, intakes &amp; entry needs
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -65,7 +68,7 @@ export function Bento({ data }: { data: HomeData }) {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <div className={`flex h-full flex-col ${card}`}>
+            <SpotlightCard theme="light" spotlightColor="#f39c32" className={`flex h-full flex-col ${card}`}>
               <h3 className="text-[15px] font-bold text-ink">Real reviews from parents</h3>
               <div className="mt-4 flex -space-x-2" aria-hidden>
                 {(voices.length ? voices.map((v) => v.author) : ['A', 'B', 'C']).map((name, i) => (
@@ -85,7 +88,7 @@ export function Bento({ data }: { data: HomeData }) {
               <p className="mt-auto pt-4 text-sm text-muted">
                 Every review is read by our team before it goes live. One review per person.
               </p>
-            </div>
+            </SpotlightCard>
           </Reveal>
 
           <Reveal delay={0.15} className="md:row-span-1">
@@ -97,7 +100,9 @@ export function Bento({ data }: { data: HomeData }) {
                 <BookOpen className="size-5" aria-hidden />
               </span>
               <span className="mt-auto text-white/75">Study materials</span>
-              <span className="font-display text-[28px] font-extrabold">{n(counts.materials)}</span>
+              <span className="font-display text-[28px] font-extrabold">
+                <CountUp to={counts.materials} separator="," duration={1.6} />
+              </span>
               <span className="text-sm text-white/75">
                 Past papers, notes and videos. Pay with Mobile Money.
               </span>
@@ -135,7 +140,12 @@ export function Bento({ data }: { data: HomeData }) {
 
           <div className="grid gap-4 md:col-span-2">
             <Reveal delay={0.05}>
-              <div className="relative overflow-hidden rounded-[22px] bg-navy p-6 text-white">
+              <SpotlightCard
+                spotlightColor="#f39c32"
+                intensity={0.35}
+                className="rounded-[22px] p-6 text-white"
+                style={{ '--spotlight-card-surface': '#091e6c' } as React.CSSProperties}
+              >
                 <Swirl className="-top-6 -right-10 w-64 text-white/40" />
                 <span className="grid size-10 place-items-center rounded-[10px] bg-white/10">
                   <Store className="size-5" aria-hidden />
@@ -152,11 +162,11 @@ export function Bento({ data }: { data: HomeData }) {
                 >
                   Get listed <ArrowRight className="size-4" aria-hidden />
                 </Link>
-              </div>
+              </SpotlightCard>
             </Reveal>
             {rated.length > 0 && (
               <Reveal delay={0.1}>
-                <div className={card}>
+                <SpotlightCard theme="light" spotlightColor="#091e6c" className={card}>
                   <h3 className="text-[15px] font-bold text-ink">Top rated around Kampala</h3>
                   <ul className="mt-4 space-y-3">
                     {rated.map((s, i) => (
@@ -183,7 +193,7 @@ export function Bento({ data }: { data: HomeData }) {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </SpotlightCard>
               </Reveal>
             )}
           </div>

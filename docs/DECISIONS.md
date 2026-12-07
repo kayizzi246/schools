@@ -275,3 +275,14 @@ Newest first. Each entry: date · decision · why.
 - The temporary Google sign-in cookie path now follows the path of `API_PUBLIC_URL` (`/backend/auth` on Vercel,
   `/auth` elsewhere).
 - Contabo + Coolify (`docs/DEPLOY.md`) stays the production plan. Steps: `docs/DEPLOY_VERCEL.md`.
+
+## Coolify builds from GitHub (2026-12-07)
+
+- Client prefers "push to GitHub → Coolify deploys" with databases as Coolify resources. New
+  `docker-compose.coolify.yml`: Coolify (GitHub App, Docker Compose build pack) builds the api and web images on
+  the VPS; PostgreSQL (image `postgis/postgis:16-3.4`) and Redis are Coolify database resources (UI backups),
+  reached through "Connect to Predefined Network". No ClamAV (shared server).
+- web ↔ api server-side calls use the public URLs (`API_INTERNAL_URL`, `WEB_INTERNAL_URL`), because service names
+  are not reliable on Coolify's predefined network.
+- Until a domain is bought: `*.161.97.109.77.sslip.io` names.
+- The GHCR Deploy workflow is now manual only; `docker-compose.prod.yml` + docs/DEPLOY.md remain the GHCR variant.

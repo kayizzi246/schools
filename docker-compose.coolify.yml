@@ -1,0 +1,154 @@
+# Coolify stack that BUILDS FROM GITHUB (no GHCR): Coolify resource "Git Repository (with GitHub App)", build pack
+# "Docker Compose", compose file /docker-compose.coolify.yml. Every push to main rebuilds and redeploys.
+#
+# PostgreSQL (PostGIS) and Redis are separate Coolify database resources, not part of this file:
+#   DATABASE_URL / REDIS_URL = the "Postgres URL (internal)" / "Redis URL (internal)" Coolify shows for them,
+#   and "Connect to Predefined Network" must be ON for this resource so the containers can reach them.
+# Order on every deploy: migrate (prisma migrate deploy, exits) → api, worker → web.
+# Steps: docs/DEPLOY_COOLIFY_GIT.md. The GHCR variant is docker-compose.prod.yml (docs/DEPLOY.md).
+
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: '4000'
+  WEB_ORIGIN: ${WEB_ORIGIN:?}
+  WEB_INTERNAL_URL: ${WEB_INTERNAL_URL:-http://web:3000}
+  API_PUBLIC_URL: ${API_PUBLIC_URL:?}
+  DATABASE_URL: ${DATABASE_URL:?}
+  REDIS_URL: ${REDIS_URL:?}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+  COOKIE_DOMAIN: ${COOKIE_DOMAIN:?}
+  COOKIE_SECURE: 'true'
+  S3_ENDPOINT: ${S3_ENDPOINT:?}
+  S3_PUBLIC_URL: ${S3_PUBLIC_URL:?}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:-edu-public}
+  S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:-edu-private}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+  SMS_PROVIDER: ${SMS_PROVIDER:-console}
+  EGOSMS_USERNAME: ${EGOSMS_USERNAME:-}
+  EGOSMS_PASSWORD: ${EGOSMS_PASSWORD:-}
+  EGOSMS_SENDER_ID: ${EGOSMS_SENDER_ID:-}
+  NEW_DEVICE_OTP: ${NEW_DEVICE_OTP:-false}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  EMAIL_FROM: ${EMAIL_FROM:-Education Listing <no-reply@example.ug>}
+  PESAPAL_ENV: ${PESAPAL_ENV:-sandbox}
+  PESAPAL_CONSUMER_KEY: ${PESAPAL_CONSUMER_KEY:-}
+  PESAPAL_CONSUMER_SECRET: ${PESAPAL_CONSUMER_SECRET:-}
+  PESAPAL_IPN_ID: ${PESAPAL_IPN_ID:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+  # No ClamAV here (shared server, ~1.5 GB RAM). Set CLAMAV_HOST to a clamd host to scan uploads.
+  CLAMAV_HOST: ${CLAMAV_HOST:-}
+  CLAMAV_PORT: '3310'
+  CLAMAV_FAIL_OPEN: ${CLAMAV_FAIL_OPEN:-false}
+  QUEUE_MODE: redis
+  RUN_WORKER: 'false'
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  THROTTLE_MULTIPLIER: '1'
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '20m', max-file: '5' }
+
+services:
+  # S3-compatible file storage (SeaweedFS). Domain in Coolify: https://files.<your domain> → port 8333.
+  files:
+    image: chrislusf/seaweedfs:4.56
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        cat > /tmp/s3.json <<JSON
+        {"identities":[
+          {"name":"app","credentials":[{"accessKey":"$${S3_ACCESS_KEY}","secretKey":"$${S3_SECRET_KEY}"}],"actions":["Admin","Read","Write","List","Tagging"]},
+          {"name":"anonymous","actions":["Read:$${S3_BUCKET_PUBLIC}"]}]}
+        JSON
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json -master.volumeSizeLimitMB=1024 -volume.max=0
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:-edu-public}
+    volumes: [filesdata:/data]
+    expose: ['8333']
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1']
+      interval: 15s
+      retries: 10
+      start_period: 20s
+    logging: *logging
+
+  # One-off release job: apply database migrations, then exit. api and worker wait for it to succeed.
+  # (Same build as api; Docker reuses the cached layers, so it is built only once.)
+  migrate:
+    build: *api-build
+    command: ['node', 'scripts/migrate.cjs']
+    restart: 'no'
+    environment: *api-env
+    logging: *logging
+
+  api:
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-env
+    expose: ['4000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      files: { condition: service_started }
+    logging: *logging
+
+  worker:
+    build: *api-build
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *api-env
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/worker-health.cjs']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    logging: *logging
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      # NEXT_PUBLIC_* are compiled into the browser code: changing one needs a redeploy (Coolify rebuilds).
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?}
+        NEXT_PUBLIC_BRAND_NAME: ${NEXT_PUBLIC_BRAND_NAME:-Education Listing}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SOCIAL_FACEBOOK: ${NEXT_PUBLIC_SOCIAL_FACEBOOK:-}
+        NEXT_PUBLIC_SOCIAL_X: ${NEXT_PUBLIC_SOCIAL_X:-}
+        NEXT_PUBLIC_SOCIAL_LINKEDIN: ${NEXT_PUBLIC_SOCIAL_LINKEDIN:-}
+        NEXT_PUBLIC_SOCIAL_YOUTUBE: ${NEXT_PUBLIC_SOCIAL_YOUTUBE:-}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+    expose: ['3000']
+    depends_on:
+      api: { condition: service_healthy }
+    logging: *logging
+
+volumes:
+  filesdata:

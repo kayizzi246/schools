@@ -11,11 +11,16 @@ export function CompareButton({
   name,
   category,
   size = 'sm',
+  label = 'Compare',
+  className,
 }: {
   id: string;
   name: string;
   category: CompareCategory;
   size?: 'sm' | 'md';
+  /** Button text when not yet added, e.g. 'Compare side by side'. */
+  label?: string;
+  className?: string;
 }) {
   const items = useCompare();
   const active = items.some((i) => i.id === id);
@@ -26,6 +31,7 @@ export function CompareButton({
         variant="outline"
         size={size}
         aria-pressed={active}
+        className={className}
         onClick={() => {
           const r = toggleCompare({ id, name, category });
           setMsg(r.ok ? null : (r.message ?? null));
@@ -34,7 +40,7 @@ export function CompareButton({
         }}
       >
         {active ? <Check className="size-4 text-ok" aria-hidden /> : <Plus className="size-4" aria-hidden />}
-        {active ? 'Comparing' : 'Compare'}
+        {active ? 'Comparing' : label}
       </Button>
       {msg && (
         <span

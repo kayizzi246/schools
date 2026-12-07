@@ -87,14 +87,39 @@ fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /
 
 ## 4. Backups
 
-The database is the `postgres` service of this stack (volume `pgdata`). Add a Coolify **Scheduled Task** on the
-`postgres` service, daily:
+Automatic and free: the `backup` service of this stack (`infra/backup/`) writes to the `backups` volume.
 
-```bash
-pg_dump -U edu -d edu -Fc > /var/lib/postgresql/data/backup-$(date +%F).dmp && find /var/lib/postgresql/data -name 'backup-*.dmp' -mtime +7 -delete
+| What                       | When                                              | Kept    | Where on the server       |
+| -------------------------- | ------------------------------------------------- | ------- | ------------------------- |
+| Database (`pg_dump -Fc`)   | at every start/deploy and nightly 02:00 Kampala   | 14 days | `backups` volume `/db`    |
+| Uploaded files (SeaweedFS) | weekly (Sunday night), and at start if none exist | 4 weeks | `backups` volume `/files` |
+
+The service is "unhealthy" in Coolify when the last database backup is older than 26 hours; its logs show each
+backup. Change retention with `BACKUP_DB_DAYS` / `BACKUP_FILES_DAYS`.
+
+**Off-server copy (weekly):** backups on the server do not survive losing the server. On your PC, from the
+repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\scripts\download-backups.ps1
 ```
 
-and copy the dumps off the server (docs/DEPLOY.md section 6).
+It copies the newest database dump and files archive to `Documents\edu-backups\<date>` (asks for the root
+password). Keep a few weeks of these, ideally also on an external disk or Google Drive.
+
+**Check a backup (monthly):** `infra/scripts/restore-test.sh <file.dmp>` (needs Docker; Git Bash on Windows) loads it
+into a throwaway database and prints row counts.
+
+**Restore on the server** (SSH as root; stops nothing else, replaces all data):
+
+```bash
+B=$(docker ps --format '{{.Names}}' | grep '^backup-' | head -1)
+docker exec $B ls -1t /backups/db | head        # pick a file
+docker stop $(docker ps --format '{{.Names}}' | grep -E '^(api|worker|web)-')   # pause the app
+docker exec $B pg_restore -h postgres -U edu -d edu --clean --if-exists --no-owner /backups/db/<file>.dmp
+```
+
+then **Restart** the resource in Coolify.
 
 ## 5. When you buy the domain
 

@@ -293,3 +293,8 @@ Newest first. Each entry: date · decision · why.
   (`ADMIN_*` variables, `create-admin.cjs --only-if-no-admin`). Postgres healthchecks now use TCP
   (`pg_isready -h 127.0.0.1`): the socket check passed during the image's first-time init, before Postgres accepted
   network connections, so migrate failed with P1001 on a fresh volume.
+- **Backups without extra cost** (client: pay only for server and domain): a `backup` service in the Coolify
+  stack (`infra/backup/`, postgres:16-alpine + a shell loop) dumps the database at start and nightly 02:00 Kampala
+  (14 days) and archives the SeaweedFS data weekly (4 weeks) into the `backups` volume; unhealthy when the last
+  dump is older than 26 h. Off-server copy: `infra/scripts/download-backups.ps1` (scp to the client's PC). An
+  S3/B2 upload can be added later if the client accepts a (free-tier) storage account.

@@ -199,7 +199,26 @@ services:
       api: { condition: service_healthy }
     logging: *logging
 
+  # Backups on the server (free): database at start + nightly 02:00 Kampala (14 days), uploaded files weekly
+  # (4 weeks), in the "backups" volume. Copy off the server with infra/scripts/download-backups.ps1.
+  backup:
+    build:
+      context: .
+      dockerfile: infra/backup/Dockerfile
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      BACKUP_DB_DAYS: ${BACKUP_DB_DAYS:-14}
+      BACKUP_FILES_DAYS: ${BACKUP_FILES_DAYS:-28}
+    volumes:
+      - backups:/backups
+      - filesdata:/files:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    logging: *logging
+
 volumes:
   pgdata:
   redisdata:
   filesdata:
+  backups:

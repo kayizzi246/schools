@@ -264,3 +264,14 @@ Newest first. Each entry: date · decision · why.
   (paid) results never get a rank number**; they show "Featured" instead, so payment never looks like a ranking.
   The home table comes from `GET /search/top` (sort by rating, verified only, no Featured, not written to
   SearchLog so it does not skew search analytics).
+
+## Vercel deployment as one project (2026-12-07)
+
+- Client wants to try Vercel before the VPS. `vercel.json` uses **Vercel Services**: one project and one domain,
+  `/backend/*` → NestJS (prefix stripped by a `request.path` transform), everything else → Next.js. Same domain
+  means login cookies work on `*.vercel.app` (two separate projects could not share cookies: `vercel.app` is a
+  public suffix).
+- No Redis there: `QUEUE_MODE=inline`, `SEARCH_CACHE_SECONDS=0`. Scheduled jobs do not run on Vercel.
+- The temporary Google sign-in cookie path now follows the path of `API_PUBLIC_URL` (`/backend/auth` on Vercel,
+  `/auth` elsewhere).
+- Contabo + Coolify (`docs/DEPLOY.md`) stays the production plan. Steps: `docs/DEPLOY_VERCEL.md`.

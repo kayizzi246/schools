@@ -272,7 +272,8 @@ export class AuthController {
       secure: env.COOKIE_SECURE,
       sameSite: 'lax' as const,
       domain: env.COOKIE_DOMAIN,
-      path: '/auth',
+      // Keep any public path prefix (e.g. /backend on Vercel, where the API sits under the web domain).
+      path: `${new URL(env.API_PUBLIC_URL).pathname.replace(/\/$/, '')}/auth`,
     };
   }
 

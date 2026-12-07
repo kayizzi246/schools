@@ -1,7 +1,8 @@
 // Create an admin login, or promote an existing account to admin.
 //
 //   node scripts/create-admin.cjs --phone 0772123456 --name "Jane Admin" [--role SUPER_ADMIN|MODERATOR] [--email a@b.ug]
-//   --only-if-no-admin: do nothing when a SUPER_ADMIN already exists (used on every deploy by release.cjs)
+//   --only-if-no-admin: do nothing when a SUPER_ADMIN already exists
+//   --only-if-missing:  do nothing when this phone already has an account (used on every deploy by release.cjs)
 //
 // The password is read from ADMIN_PASSWORD, or asked for (hidden) when the variable is not set.
 // An existing account with that phone keeps its data: it gets the new role, is marked active and phone-verified,
@@ -64,6 +65,10 @@ async function main() {
     // Used by scripts/release.cjs on every deploy: create the first admin once, never touch it afterwards.
     if (a['only-if-no-admin'] && (await prisma.user.count({ where: { role: 'SUPER_ADMIN' } })) > 0) {
       console.log('  A super admin already exists: nothing to do.');
+      return;
+    }
+    if (a['only-if-missing'] && (await prisma.user.findUnique({ where: { phone } }))) {
+      console.log(`  ${phone} already has an account: nothing to do.`);
       return;
     }
     const existing = await prisma.user.findUnique({ where: { phone } });

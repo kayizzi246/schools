@@ -28,6 +28,12 @@ COPY packages/shared packages/shared
 COPY packages/db packages/db
 COPY apps/api apps/api
 RUN pnpm --filter @edu/shared build && pnpm --filter @edu/db build && pnpm --filter @edu/api build
+# Demo seed as plain JS for the release job (SEED_DEMO=true). Run from apps/api, where @prisma/client is reached
+# through @edu/db (it re-exports it) and @edu/shared, argon2 and dotenv are production dependencies.
+RUN cd apps/api && npx tsc ../../packages/db/prisma/seed.ts --outDir dist-seed --module commonjs --target es2022 \
+    --esModuleInterop --skipLibCheck --noCheck \
+  && sed -i 's#require("@prisma/client")#require("@edu/db")#' dist-seed/seed.js \
+  && ! grep -q '@prisma/client' dist-seed/seed.js
 
 # 3) Production dependencies only (prisma CLI is a runtime dependency of @edu/db for migrations).
 FROM manifests AS prod-deps
@@ -43,6 +49,7 @@ COPY --from=prod-deps --chown=node:node /repo ./
 COPY --from=build --chown=node:node /repo/packages/shared/dist packages/shared/dist
 COPY --from=build --chown=node:node /repo/packages/db/dist packages/db/dist
 COPY --from=build --chown=node:node /repo/apps/api/dist apps/api/dist
+COPY --from=build --chown=node:node /repo/apps/api/dist-seed apps/api/dist-seed
 COPY --chown=node:node apps/api/scripts apps/api/scripts
 WORKDIR /repo/apps/api
 USER node

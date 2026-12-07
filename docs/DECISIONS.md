@@ -305,3 +305,13 @@ Newest first. Each entry: date · decision · why.
   passes `Host` exactly (`$http_host`, S3 presigned signatures cover it) and `X-Forwarded-*` unchanged (API
   `trust proxy 1` still sees the visitor's IP). Verified locally: site, /health, admin login, presigned upload and
   public read through the gateway.
+
+## Demo data and pictures on the server (2026-12-07)
+
+- `SEED_DEMO=true` makes the release job load the demo seed once (compiled to `apps/api/dist-seed/seed.js` in the
+  api image; `@prisma/client` reached through `@edu/db`). The seed wipes all users, so the client's own admin is
+  re-created right after (`create-admin --only-if-missing`, replacing `--only-if-no-admin` in the release job).
+- The demo SUPER_ADMIN and MODERATOR get random passwords on the server: `Demo1234` is published in the docs.
+- Demo pictures are drawn with sharp from SVG (`scripts/demo-images.cjs`): original, no licences, no text (the
+  runtime image has no fonts). Uganda's flag on campus scenes. Only run right after a demo seed, so real listings
+  never get demo pictures.

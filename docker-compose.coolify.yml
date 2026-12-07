@@ -153,6 +153,7 @@ services:
       ADMIN_PHONE: ${ADMIN_PHONE:-}
       ADMIN_NAME: ${ADMIN_NAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-false}
     depends_on:
       postgres: { condition: service_healthy }
       storage: { condition: service_healthy }

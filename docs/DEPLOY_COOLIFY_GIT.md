@@ -131,3 +131,19 @@ then **Restart** the resource in Coolify.
 3. Redeploy (the web is rebuilt with the new address). Data stays.
 
 SMS (EgoSMS), payments (Pesapal), email (Brevo) and Google sign-in: docs/DEPLOY.md section 4.
+
+## 6. Demo data (optional, for showing the site)
+
+Add `SEED_DEMO=true` to the environment variables and redeploy. The release job then, **once** (it checks for the
+demo admin `+256700000010`):
+
+1. loads the demo seed: 30 schools, 8 institutions, 40 programmes, 60 materials, reviews, enquiries and demo
+   logins (password `Demo1234`). **It deletes all existing users and listings first.**
+2. locks the demo **super admin** and **moderator** with random passwords (the published demo password must not
+   give admin powers on a public site). Learner, school, institution and provider demo logins keep `Demo1234`.
+3. draws original pictures (`apps/api/scripts/demo-images.cjs`, no downloads): 3 photos per school and
+   institution, a cover per material.
+4. re-creates your admin from `ADMIN_PHONE` / `ADMIN_PASSWORD` (keep these set when you turn on `SEED_DEMO`).
+
+Later deploys skip it while the demo data exists. Before the real launch: remove `SEED_DEMO`, and wipe the demo
+data (ask for a clean-up step) before importing real schools (`pnpm db:import`, docs/IMPORT_GUIDE.md).

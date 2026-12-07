@@ -80,8 +80,8 @@ function Dropdown({
         aria-controls={id}
         onClick={() => (open ? onClose() : onOpen())}
         className={cn(
-          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-2.5 xl:text-[14px] text-white/90 hover:text-white',
-          open && 'text-white',
+          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-3 xl:text-[15px] text-ink/85 hover:text-navy',
+          open && 'text-navy',
         )}
       >
         {entry.label}
@@ -118,17 +118,8 @@ function Dropdown({
   );
 }
 
-function Tag({ children, dark = false }: { children: string; dark?: boolean }) {
-  return (
-    <sup
-      className={cn(
-        'ml-1 text-[10px] font-extrabold tracking-wide',
-        dark ? 'text-orange' : 'text-orange-text',
-      )}
-    >
-      {children}
-    </sup>
-  );
+function Tag({ children }: { children: string }) {
+  return <sup className="ml-1 text-[10px] font-extrabold tracking-wide text-orange-text">{children}</sup>;
 }
 
 export function HeaderActions() {
@@ -155,27 +146,23 @@ export function HeaderActions() {
     };
   }, []);
 
-  /** Account buttons: pills on the dark header (dark=true), full-width buttons in the white phone menu. */
-  const account = (dark: boolean) =>
+  /** Account buttons: pills in the header (inline=true), full-width buttons in the phone menu. */
+  const account = (inline: boolean) =>
     user ? (
       <>
         <Link
           href={homeFor(user.role)}
           className={cn(
             'inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-bold whitespace-nowrap',
-            dark ? 'bg-orange text-navy hover:bg-orange-hover' : 'bg-navy text-white hover:bg-navy-deep',
+            inline ? 'bg-orange text-navy hover:bg-orange-hover' : 'bg-navy text-white hover:bg-navy-deep',
           )}
         >
           <LayoutDashboard className="size-4" aria-hidden /> Dashboard
         </Link>
-        {dark && <span className="h-6 w-px bg-white/30" aria-hidden />}
         <button
           type="button"
           onClick={() => void logout()}
-          className={cn(
-            'inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold whitespace-nowrap',
-            dark ? 'text-white hover:underline' : 'text-ink hover:text-navy',
-          )}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold whitespace-nowrap text-ink hover:text-navy"
         >
           <LogOut className="size-4" aria-hidden /> Log out
         </button>
@@ -185,36 +172,34 @@ export function HeaderActions() {
         <Link
           href="/register?type=SCHOOL_ADMIN"
           className={cn(
-            'inline-flex min-h-11 items-center rounded-full border px-5 text-[14px] font-bold whitespace-nowrap',
-            dark
-              ? 'hidden border-white/80 text-white hover:bg-white/10 xl:inline-flex'
-              : 'border-line text-ink hover:bg-page',
+            'inline-flex min-h-11 items-center rounded-full border border-line px-5 text-[14px] font-bold whitespace-nowrap text-ink hover:bg-page',
+            inline && 'hidden', // the nav's 'For schools' covers it on desktop
           )}
         >
           List your school
         </Link>
         <Link
-          href="/register"
-          className="inline-flex min-h-11 items-center rounded-full bg-orange px-5 text-[14px] font-bold whitespace-nowrap text-navy shadow-[0_8px_20px_-10px_#f39c32] hover:bg-orange-hover"
-        >
-          Sign up
-        </Link>
-        {dark && <span className="h-6 w-px bg-white/30" aria-hidden />}
-        <Link
           href="/login"
-          className={cn(
-            'inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-bold whitespace-nowrap',
-            dark ? 'text-white hover:underline' : 'text-navy hover:underline',
-          )}
+          className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-bold whitespace-nowrap text-navy hover:underline"
         >
           Log in
+        </Link>
+        <Link
+          href="/register"
+          className="inline-flex min-h-11 items-center rounded-full bg-orange px-6 text-[14px] font-bold whitespace-nowrap text-navy ring-1 ring-orange-hover/60 hover:bg-orange-hover"
+        >
+          Sign up
         </Link>
       </>
     );
 
   return (
     <>
-      <nav ref={navRef} aria-label="Main" className="hidden flex-1 items-center gap-1 font-display lg:flex">
+      <nav
+        ref={navRef}
+        aria-label="Main"
+        className="hidden flex-1 items-center justify-center gap-0.5 font-display lg:flex"
+      >
         {NAV.map((n) =>
           'items' in n ? (
             <Dropdown
@@ -228,10 +213,10 @@ export function HeaderActions() {
             <Link
               key={n.href}
               href={n.href}
-              className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-2.5 xl:text-[14px] text-white/90 hover:text-white"
+              className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap text-ink/85 hover:text-navy xl:px-3 xl:text-[15px]"
             >
               {n.label}
-              {n.tag && <Tag dark>{n.tag}</Tag>}
+              {n.tag && <Tag>{n.tag}</Tag>}
             </Link>
           ),
         )}
@@ -246,7 +231,7 @@ export function HeaderActions() {
       </div>
       <button
         type="button"
-        className="ml-auto inline-flex size-11 items-center justify-center rounded-[9px] text-white hover:bg-white/10 lg:hidden"
+        className="ml-auto inline-flex size-11 items-center justify-center rounded-full text-navy hover:bg-page lg:hidden"
         aria-label={mobile ? 'Close menu' : 'Open menu'}
         aria-expanded={mobile}
         onClick={() => setMobile(!mobile)}
@@ -254,7 +239,7 @@ export function HeaderActions() {
         {mobile ? <X /> : <Menu />}
       </button>
       {mobile && (
-        <div className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white px-4 py-4 lg:hidden">
+        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-40 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] bg-white px-4 py-4 shadow-[0_24px_60px_-20px_rgba(9,30,108,.45)] ring-1 ring-navy/[0.06] lg:hidden">
           <nav aria-label="Mobile" className="flex flex-col font-display">
             {NAV.map((n) =>
               'items' in n ? (

@@ -16,9 +16,14 @@ export function Hero({ data }: { data: HomeData | null }) {
   const faces = schools.filter((s) => s.imageUrl).slice(0, 3);
 
   return (
-    <section className="relative isolate overflow-hidden bg-cream">
+    <section className="relative isolate -mt-[76px] overflow-hidden bg-cream">
+      {/* Starts behind the floating header (76px = header top gap + pill height). */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_70%_at_75%_0%,rgba(243,156,50,.38),transparent_70%),radial-gradient(45%_60%_at_10%_0%,rgba(255,190,140,.45),transparent_70%)]"
+      />
       <Bubble className="top-[58%] -left-8 size-16 md:size-20" />
-      <div className="container-page grid items-center gap-12 pt-12 pb-14 md:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pb-20">
+      <div className="container-page grid items-center gap-12 pt-[124px] pb-14 md:pt-[140px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pb-20">
         <div>
           <p className="font-display text-xs font-bold tracking-[0.18em] text-navy uppercase">
             Schools · Universities · Study materials

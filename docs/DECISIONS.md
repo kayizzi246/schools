@@ -298,3 +298,10 @@ Newest first. Each entry: date · decision · why.
   (14 days) and archives the SeaweedFS data weekly (4 weeks) into the `backups` volume; unhealthy when the last
   dump is older than 26 h. Off-server copy: `infra/scripts/download-backups.ps1` (scp to the client's PC). An
   S3/B2 upload can be added later if the client accepts a (free-tier) storage account.
+- **Gateway for Coolify domains:** in the client's Coolify (v4.7.10) every domain added to the compose resource
+  landed on the service `files` (ports 3000/4000 then hit SeaweedFS → 502). Instead of depending on that UI, the
+  service named `files` is now an nginx gateway (`infra/gateway`) that routes by the domain's internal port
+  (3000 → web, 4000 → api, 8333 → storage); SeaweedFS is renamed `storage` (same `filesdata` volume). The gateway
+  passes `Host` exactly (`$http_host`, S3 presigned signatures cover it) and `X-Forwarded-*` unchanged (API
+  `trust proxy 1` still sees the visitor's IP). Verified locally: site, /health, admin login, presigned upload and
+  public read through the gateway.

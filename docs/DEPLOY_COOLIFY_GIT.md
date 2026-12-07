@@ -4,7 +4,8 @@ Push to `main` → Coolify pulls the code, builds the images on the VPS and rede
 Coolify resource: `docker-compose.coolify.yml`.
 
 ```
-GitHub push (main) ──► Coolify ── build ──► postgres, redis, files ──► migrate (release job) ──► api, worker ──► web
+GitHub push (main) ──► Coolify ── build ──► postgres, redis, storage ──► migrate (release job) ──► api, worker ──► web
+                                            files (nginx gateway: every domain lands here, routed by port)
 ```
 
 The release job (`apps/api/scripts/release.cjs`) runs on every deploy:
@@ -19,11 +20,11 @@ Coolify generates them; nothing to set by hand.
 Until there is a domain, use the free `sslip.io` names (they resolve to the IP inside them; Coolify gets real
 HTTPS certificates for them):
 
-| Service | Address now                            | Later                         |
-| ------- | -------------------------------------- | ----------------------------- |
-| web     | `https://161.97.109.77.sslip.io`       | `https://yourdomain.ug`       |
-| api     | `https://api.161.97.109.77.sslip.io`   | `https://api.yourdomain.ug`   |
-| files   | `https://files.161.97.109.77.sslip.io` | `https://files.yourdomain.ug` |
+| Domain → internal port (all on service `files`) | Address now                            | Later                         |
+| ----------------------------------------------- | -------------------------------------- | ----------------------------- |
+| site → **3000** (web)                           | `https://161.97.109.77.sslip.io`       | `https://yourdomain.ug`       |
+| api → **4000** (api)                            | `https://api.161.97.109.77.sslip.io`   | `https://api.yourdomain.ug`   |
+| files → **8333** (storage)                      | `https://files.161.97.109.77.sslip.io` | `https://files.yourdomain.ug` |
 
 ## 1. Create the resource
 
@@ -33,8 +34,10 @@ access to the repository).
 - Repository `schools`, branch `main`, **Build Pack: Docker Compose**, Docker Compose Location
   `/docker-compose.coolify.yml`, base directory `/`.
 - **Connect to Predefined Network: OFF** (services find each other by name inside the stack).
-- **Domains:** `web` → `https://161.97.109.77.sslip.io` · `api` → `https://api.161.97.109.77.sslip.io` ·
-  `files` → `https://files.161.97.109.77.sslip.io`. All others empty.
+- **Domains:** this Coolify version attaches every domain of the resource to the service `files`, which is an nginx
+  gateway (`infra/gateway`) that routes by the **internal port** of each domain. Add all three on the `files`
+  service: `https://161.97.109.77.sslip.io` port **3000**, `https://api.161.97.109.77.sslip.io` port **4000**,
+  `https://files.161.97.109.77.sslip.io` port **8333**.
 
 ## 2. Environment variables
 

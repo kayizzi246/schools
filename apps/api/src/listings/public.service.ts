@@ -5,6 +5,12 @@ import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUrl } from '../storage/storage.util';
 
+/** Public reviewer name: first name + last-name initial ("Grace N."). */
+export function shortName(full: string): string {
+  const [first = '', second] = full.trim().split(/\s+/);
+  return second ? `${first} ${second[0]}.` : first;
+}
+
 const ADMIN = new Set(['MODERATOR', 'SUPER_ADMIN']);
 
 /** Public read models for profile pages. Only VERIFIED/PUBLISHED content unless the viewer manages it. */
@@ -57,8 +63,7 @@ export class PublicService {
         rating: r.rating,
         comment: r.comment,
         createdAt: r.createdAt,
-        author:
-          r.user.name.split(' ')[0] + (r.user.name.split(' ')[1] ? ` ${r.user.name.split(' ')[1]![0]}.` : ''),
+        author: shortName(r.user.name),
       })),
       breakdown: counts,
     };
@@ -526,7 +531,7 @@ export class PublicService {
   }
 
   async home() {
-    const [popularSchools, popularProgrammes, popularMaterials, counts] = await Promise.all([
+    const [popularSchools, popularProgrammes, popularMaterials, counts, reviews] = await Promise.all([
       this.prisma.school.findMany({
         where: { status: 'VERIFIED', district: { slug: { in: ['kampala', 'wakiso'] } } },
         orderBy: [{ popularity30d: 'desc' }],
@@ -579,9 +584,53 @@ export class PublicService {
         this.prisma.programme.count({ where: { status: 'PUBLISHED', institution: { status: 'VERIFIED' } } }),
         this.prisma.material.count({ where: { status: 'PUBLISHED' } }),
       ]),
+      // Home testimonials: recent published 4–5 star reviews with a real comment, on live items only.
+      this.prisma.review.findMany({
+        where: {
+          status: 'PUBLISHED',
+          rating: { gte: 4 },
+          comment: { not: null },
+          OR: [
+            { school: { status: 'VERIFIED' } },
+            { institution: { status: 'VERIFIED' } },
+            { material: { status: 'PUBLISHED' } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 24,
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          createdAt: true,
+          user: { select: { name: true } },
+          school: { select: { name: true, slug: true } },
+          institution: { select: { name: true, slug: true } },
+          material: { select: { title: true, slug: true } },
+        },
+      }),
     ]);
+    const testimonials = reviews
+      .filter((r) => (r.comment?.trim().length ?? 0) >= 40)
+      .slice(0, 9)
+      .map((r) => {
+        const about = r.school
+          ? { name: r.school.name, href: `/schools/${r.school.slug}` }
+          : r.institution
+            ? { name: r.institution.name, href: `/institutions/${r.institution.slug}` }
+            : { name: r.material!.title, href: `/materials/${r.material!.slug}` };
+        return {
+          id: r.id,
+          rating: r.rating,
+          comment: r.comment!.trim(),
+          date: r.createdAt.toISOString(),
+          author: shortName(r.user.name),
+          about,
+        };
+      });
     return {
       counts: { schools: counts[0], institutions: counts[1], programmes: counts[2], materials: counts[3] },
+      testimonials,
       popularSchools: popularSchools.map((s) => ({
         id: s.id,
         slug: s.slug,

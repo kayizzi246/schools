@@ -12,6 +12,7 @@
   --color-page: #f4f6f9;
   --color-card: #ffffff;
   --color-line: #e3e8ee;
+  --color-cream: #fbf5ea; /* home page band background */
   --color-ink: #1c2733;
   --color-muted: #5b6774;
 
@@ -68,6 +69,17 @@
     outline: 3px solid var(--color-orange);
     outline-offset: 2px;
   }
+}
+
+/* Home page scroll-in (components/home/reveal.tsx): only blocks below the fold at load get data-reveal. */
+.reveal {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal[data-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 @utility container-page {

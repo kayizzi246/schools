@@ -3,21 +3,27 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Category } from '@edu/shared';
+import { cn } from '@/lib/utils';
 import { CategoryPicker } from './category-picker';
 import { SearchBar, TAB_COPY } from './search-bar';
 
 /** Home hero search: category dropdown, "What", "Where" and Search in one glowing bar, quick chips below. */
-export function HeroSearch() {
+export function HeroSearch({ tone = 'dark', className }: { tone?: 'dark' | 'light'; className?: string }) {
   const [cat, setCat] = useState<Category>('schools');
   return (
-    <div className="mx-auto mt-10 max-w-5xl text-left">
+    <div className={cn('mx-auto mt-10 max-w-5xl text-left', className)}>
       <SearchBar category={cat} glow leading={<CategoryPicker value={cat} onChange={setCat} />} />
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
+      <div className={cn('mt-5 flex flex-wrap gap-2', tone === 'dark' && 'justify-center')}>
         {TAB_COPY[cat].chips.map((c) => (
           <Link
             key={c.label}
             href={`/search?${new URLSearchParams({ category: cat, ...c.params })}`}
-            className="inline-flex min-h-9 items-center rounded-full border border-white/20 px-3 text-sm text-white/90 hover:border-white/40 hover:bg-white/10"
+            className={cn(
+              'inline-flex min-h-9 items-center rounded-full border px-3 text-sm',
+              tone === 'dark'
+                ? 'border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10'
+                : 'border-navy/15 bg-white/70 font-medium text-navy hover:border-navy/40 hover:bg-white',
+            )}
           >
             {c.label}
           </Link>

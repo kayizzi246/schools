@@ -77,6 +77,34 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     expect(await prisma.searchLog.count()).toBe(before);
   });
 
+  it('home testimonials: published 4–5 star reviews on live items only, author shortened', async () => {
+    const res = await request(app.getHttpServer()).get('/home').expect(200);
+    type T = { id: string; rating: number; comment: string; author: string; about: { href: string } };
+    const rows = res.body.testimonials as T[];
+    expect(rows.length).toBeLessThanOrEqual(9);
+    if (rows.length === 0) return;
+    const reviews = await prisma.review.findMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+      select: {
+        status: true,
+        rating: true,
+        user: { select: { name: true } },
+        school: { select: { status: true } },
+        institution: { select: { status: true } },
+        material: { select: { status: true } },
+      },
+    });
+    expect(reviews).toHaveLength(rows.length);
+    for (const r of reviews) {
+      expect(r.status).toBe('PUBLISHED');
+      expect(r.rating).toBeGreaterThanOrEqual(4);
+      const live = r.school?.status ?? r.institution?.status ?? r.material?.status;
+      expect(['VERIFIED', 'PUBLISHED']).toContain(live);
+    }
+    // Never a full surname on the home page.
+    for (const t of rows) expect(t.author).toMatch(/^\S+( \S\.)?$/);
+  });
+
   it('AT-08 featured: ≤ 3, page 1 only, best match only, always matching the filters', async () => {
     const p1 = await get('category=schools');
     const featured = (p1.body.results as Result[]).filter((r) => r.featured);

@@ -330,3 +330,16 @@ Newest first. Each entry: date · decision · why.
 - React Bits is not an npm package: copy components in with `npx shadcn add https://reactbits.dev/r/<name>` when needed.
 - Animations must respect `prefers-reduced-motion`; dark mode is not in the approved design yet, so `next-themes`
   stays unused until it is designed.
+
+## Home page redesign (2026-12-07)
+
+- Layout follows a reference the client supplied: cream hero with a floating card stack, quick-link strip, bento
+  feature grid, "Why" accordion with phone mockups, reviews carousel, closing call to action. Kept in our
+  brand colours (navy / orange; new token `cream` #fbf5ea for the light bands) rather than the reference palette.
+- Every number and name on the page comes from live data (`GET /home`): no invented figures, partner logos or
+  testimonials. The logo row became links by level; testimonials are `testimonials` from `/home`: published
+  4–5 star reviews with a comment of 40+ characters, on VERIFIED/PUBLISHED items, author shown as "First L.".
+- The search bar stays in the hero (moved above the cards on phones). "Top rated" and "Popular" sections kept.
+- Scroll-in animation (`components/home/reveal.tsx`) never hides content in the server HTML: only blocks
+  below the fold at hydration are hidden and animated; nothing moves with "reduce motion". Floating cards use
+  `motion` with `reducedMotion="user"`. Carousel: embla. Accordion: Radix.

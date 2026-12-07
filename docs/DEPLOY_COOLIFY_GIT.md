@@ -35,7 +35,8 @@ access to the repository).
   `/docker-compose.coolify.yml`, base directory `/`.
 - **Connect to Predefined Network: OFF** (services find each other by name inside the stack).
 - **Domains:** this Coolify version attaches every domain of the resource to the service `files`, which is an nginx
-  gateway (`infra/gateway`) that routes by the **internal port** of each domain. Add all three on the `files`
+  gateway (`infra/gateway`) that routes by **host name** (`api.*` → api, `files.*` → storage, else → web; the
+  ports do not matter). Keep the `api.` and `files.` prefixes on your own domain later. Add all three on the `files`
   service: `https://161.97.109.77.sslip.io` port **3000**, `https://api.161.97.109.77.sslip.io` port **4000**,
   `https://files.161.97.109.77.sslip.io` port **8333**.
 

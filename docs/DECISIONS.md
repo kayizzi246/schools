@@ -315,3 +315,7 @@ Newest first. Each entry: date · decision · why.
 - Demo pictures are drawn with sharp from SVG (`scripts/demo-images.cjs`): original, no licences, no text (the
   runtime image has no fonts). Uganda's flag on campus scenes. Only run right after a demo seed, so real listings
   never get demo pictures.
+- **Gateway routes by host name, not port (2026-12-07):** on the live server Coolify's proxy sent
+  `files.161.97.109.77.sslip.io` to the gateway's port 3000 (the site) although the domain was set to 8333, so all
+  pictures 404'd. nginx now picks the upstream from the host on every port: `api.*` → api, `files.*` → storage,
+  else → web. The `api.` and `files.` prefixes must be kept on the real domain.

@@ -44,7 +44,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               aria-controls="tr-panel"
               onClick={() => setActive(t.key)}
               className={cn(
-                'relative isolate inline-flex h-9 shrink-0 items-center rounded-full px-4 font-display text-[13px] font-bold transition-colors duration-200 active:scale-[.97]',
+                'relative isolate inline-flex h-11 shrink-0 items-center rounded-full px-5 font-display text-[16px] font-bold transition-colors duration-200 active:scale-[.97]',
                 t.key === tab.key ? 'text-white' : 'text-muted hover:text-navy',
               )}
             >
@@ -64,11 +64,11 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div className="mt-6 text-center">
           <h2
             id="top-ranked"
-            className="text-[22px] leading-tight font-extrabold tracking-tight text-ink sm:text-[26px] lg:text-[30px] lg:whitespace-nowrap"
+            className="text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-[31px] lg:text-[36px] lg:whitespace-nowrap"
           >
             Best-rated {tab.title} of {year}
           </h2>
-          <p className="mt-3 text-muted">
+          <p className="mt-3 text-[16px] text-muted md:text-[17px]">
             Ranked by parent and student reviews. Every listing is checked by our team before it goes live.
           </p>
         </div>

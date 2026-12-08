@@ -43,11 +43,11 @@ function SchoolTile({ s, phoneHidden }: { s: PopularSchool; phoneHidden?: boolea
             <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-display text-[12.5px] leading-tight font-bold text-white sm:line-clamp-none sm:truncate sm:text-[13px]">
+            <span className="line-clamp-2 font-display text-[13.5px] leading-tight font-bold text-white sm:line-clamp-none sm:truncate sm:text-[15.5px]">
               {s.name}
             </span>
             {s.reviewCount > 0 ? (
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[11px] font-bold text-white">
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[12px] font-bold text-white">
                 <Star className="size-2.5 fill-orange text-orange sm:hidden" aria-hidden />
                 {s.rating.toFixed(1)}
                 <span className="max-sm:hidden">
@@ -56,17 +56,17 @@ function SchoolTile({ s, phoneHidden }: { s: PopularSchool; phoneHidden?: boolea
                 <span className="sr-only">out of 5, {s.reviewCount} reviews</span>
               </span>
             ) : (
-              <span className="mt-1 inline-flex rounded-full border border-orange/40 px-2 py-px text-[11px] text-white/80">
+              <span className="mt-1 inline-flex rounded-full border border-orange/40 px-2 py-px text-[12px] text-white/80">
                 New
               </span>
             )}
           </span>
         </span>
         <span className="mt-auto flex items-stretch overflow-hidden rounded-[8px] border border-orange/60 text-center sm:mt-0 sm:w-[92px] sm:shrink-0 sm:flex-col">
-          <span className="flex flex-1 items-center justify-center truncate px-1.5 py-1 text-[11px] font-bold text-white sm:py-0.5">
+          <span className="flex flex-1 items-center justify-center truncate px-1.5 py-1 text-[12.5px] font-bold text-white sm:py-0.5">
             {s.feesFrom ? shortUgx(s.feesFrom) : 'On request'}
           </span>
-          <span className="flex items-center justify-center bg-gradient-to-r from-orange to-[#ffb45c] px-1.5 py-1 text-[9.5px] font-extrabold tracking-wide text-navy uppercase sm:py-0.5 sm:text-[10px]">
+          <span className="flex items-center justify-center bg-gradient-to-r from-orange to-[#ffb45c] px-1.5 py-1 text-[10px] font-extrabold tracking-wide text-navy uppercase sm:py-0.5 sm:text-[11px]">
             {s.feesFrom ? 'Per term' : 'View'}
           </span>
         </span>
@@ -102,7 +102,7 @@ export function Hero({ data }: { data: HomeData | null }) {
       />
       <div className="container-page pt-8 pb-10 md:pt-12 md:pb-12">
         <div className="mx-auto max-w-5xl text-center">
-          <h1 className="text-[28px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[35px] lg:whitespace-nowrap xl:text-[41px]">
+          <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[36px] lg:whitespace-nowrap xl:text-[40px]">
             Search the best schools in Uganda,{' '}
             <ShinyText
               text={String(year)}
@@ -113,7 +113,7 @@ export function Hero({ data }: { data: HomeData | null }) {
               shineWidth={30}
             />
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] text-white/80 md:text-[16px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-white/80 md:text-[17.5px]">
             Verified schools, universities, colleges and study materials, with fees, reviews and admissions in
             one place. Every listing is checked by our team before it goes live.
           </p>
@@ -127,19 +127,19 @@ export function Hero({ data }: { data: HomeData | null }) {
             className="mt-8 rounded-[18px] border border-orange/60 bg-[#111111] p-2.5 sm:p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1 pb-3">
-              <p className="order-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold sm:order-none">
+              <p className="order-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3.5 py-2 text-[13.5px] font-bold sm:order-none">
                 <BadgeCheck className="size-3.5 text-orange" aria-hidden />
                 <span className="text-orange">Verified</span> listings only
               </p>
               <h2
                 id="most-viewed"
-                className="order-1 w-full font-display text-[15px] font-extrabold text-white sm:order-none sm:w-auto md:text-[16px]"
+                className="order-1 w-full font-display text-[16px] font-extrabold text-white sm:order-none sm:w-auto md:text-[17.5px]"
               >
                 Most viewed schools around Kampala <Eye className="inline size-4 text-orange" aria-hidden />
               </h2>
               <Link
                 href="/search?category=schools&district=kampala&district=wakiso"
-                className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
+                className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
               >
                 See all <ArrowRight className="size-3.5" aria-hidden />
               </Link>

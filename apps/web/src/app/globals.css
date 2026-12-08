@@ -178,6 +178,13 @@
   html {
     zoom: 0.9;
   }
+  /* Under zoom, 100dvh is drawn 90% tall: full-screen boxes (auth showcase, page shells) still fill the screen. */
+  .h-dvh {
+    height: calc(100dvh / 0.9);
+  }
+  .min-h-dvh {
+    min-height: calc(100dvh / 0.9);
+  }
   /* Maps stay at full scale: at 0.9 the 256px tiles land on fractional pixels and show hairline gaps. */
   .leaflet-container {
     zoom: calc(1 / 0.9);

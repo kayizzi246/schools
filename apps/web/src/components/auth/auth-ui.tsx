@@ -27,7 +27,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[14px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-white/25 hover:bg-white/5 active:scale-[.98]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[14px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink/25 hover:bg-page active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({

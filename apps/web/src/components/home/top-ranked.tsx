@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, School, type LucideIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { SearchResult } from '@edu/shared';
 import { RankedHeader, ResultCard } from '@/components/search/result-card';
@@ -20,6 +20,12 @@ export interface RankedTab {
  * Home page "compare the best" table. Ranked only by reviews (sort=rating): paid Featured listings are not part
  * of this ranking.
  */
+const ICON: Record<RankedTab['key'], LucideIcon> = {
+  schools: School,
+  institutions: GraduationCap,
+  materials: BookOpen,
+};
+
 export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const shown = tabs.filter((t) => t.results.length > 0);
   const [active, setActive] = useState(shown[0]?.key);
@@ -29,37 +35,54 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   return (
     <section className="bg-page pt-6 pb-4 md:pt-8" aria-labelledby="top-ranked">
       <div className="container-page">
-        <div
-          role="tablist"
-          aria-label="Ranking category"
-          className="mx-auto flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-1"
-        >
-          {shown.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              id={`tr-tab-${t.key}`}
-              aria-selected={t.key === tab.key}
-              aria-controls="tr-panel"
-              onClick={() => setActive(t.key)}
-              className={cn(
-                'relative isolate inline-flex h-11 shrink-0 items-center rounded-full px-5 font-display text-[16px] font-bold transition-colors duration-200 active:scale-[.97]',
-                t.key === tab.key ? 'text-white' : 'text-muted hover:text-navy',
-              )}
-            >
-              {/* One dark pill that slides to the tab picked. */}
-              {t.key === tab.key && (
-                <motion.span
-                  layoutId="ranked-tab"
-                  aria-hidden
-                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-navy"
-                />
-              )}
-              {t.label}
-            </button>
-          ))}
+        {/* A light runs round the border (a conic gradient spins behind a 1.5px gap; still with reduced motion).
+            All three tabs share one row, also on a 360px phone. */}
+        <div className="relative isolate mx-auto w-full overflow-hidden rounded-full sm:w-fit sm:max-w-full bg-navy/15 p-[1.5px]">
+          <span
+            aria-hidden
+            className="absolute top-1/2 left-1/2 -z-10 -mt-[350px] -ml-[350px] size-[700px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_50%,#091e6c_72%,#f39c32_86%,transparent_100%)] [animation-duration:5s] motion-reduce:animate-none"
+          />
+          <div
+            role="tablist"
+            aria-label="Ranking category"
+            className="grid grid-cols-3 gap-0.5 rounded-full bg-white p-1 sm:flex"
+          >
+            {shown.map((t) => {
+              const on = t.key === tab.key;
+              const Icon = ICON[t.key];
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  id={`tr-tab-${t.key}`}
+                  aria-selected={on}
+                  aria-controls="tr-panel"
+                  onClick={() => setActive(t.key)}
+                  className={cn(
+                    'relative isolate inline-flex h-10 min-w-0 items-center sm:shrink-0 justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold whitespace-nowrap transition-colors duration-200 active:scale-[.97] sm:h-11 sm:gap-2 sm:px-4 sm:text-[15px]',
+                    on ? 'text-white' : 'text-muted hover:text-navy',
+                  )}
+                >
+                  {/* One dark pill that slides to the tab picked. */}
+                  {on && (
+                    <motion.span
+                      layoutId="ranked-tab"
+                      aria-hidden
+                      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#091e6c,#1a3a9e)]"
+                    />
+                  )}
+                  <Icon
+                    className={cn('size-4 shrink-0 max-[380px]:hidden', on ? 'text-orange' : '')}
+                    aria-hidden
+                  />
+                  <span className="truncate sm:hidden">{t.label.split(' & ')[0]}</span>
+                  <span className="truncate max-sm:hidden">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="mt-6 text-center">
           <h2

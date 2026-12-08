@@ -28,9 +28,9 @@ function Stars({ value }: { value: number }) {
 }
 
 /** One compact tile of the "most viewed" grid: logo, name, rating pill and a fee pill. */
-function SchoolTile({ s }: { s: PopularSchool }) {
+function SchoolTile({ s, phoneHidden }: { s: PopularSchool; phoneHidden?: boolean }) {
   return (
-    <li>
+    <li className={phoneHidden ? 'max-sm:hidden' : undefined}>
       <Link
         href={`/schools/${s.slug}`}
         className="group flex h-full items-center gap-3 rounded-[12px] border border-white/[.07] bg-[#161616] p-2.5 transition-colors hover:border-orange/50"
@@ -134,8 +134,9 @@ export function Hero({ data }: { data: HomeData | null }) {
               </Link>
             </div>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {schools.map((s) => (
-                <SchoolTile key={s.slug} s={s} />
+              {/* A phone shows the top 3; See all has the rest. */}
+              {schools.map((s, i) => (
+                <SchoolTile key={s.slug} s={s} phoneHidden={i >= 3} />
               ))}
             </ul>
           </section>

@@ -27,37 +27,47 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-/** One compact tile of the "most viewed" grid: logo, name, rating pill and a fee pill. */
+/**
+ * One tile of the "most viewed" grid. Phones (2 per row): photo + name on top, rating, then a full-width fee bar.
+ * From sm up: one row with the fee box on the right.
+ */
 function SchoolTile({ s, phoneHidden }: { s: PopularSchool; phoneHidden?: boolean }) {
   return (
-    <li className={phoneHidden ? 'max-sm:hidden' : undefined}>
+    <li className={cn('min-w-0', phoneHidden && 'max-sm:hidden')}>
       <Link
         href={`/schools/${s.slug}`}
-        className="group flex h-full items-center gap-3 rounded-[12px] border border-white/[.07] bg-[#161616] p-2.5 transition-colors hover:border-orange/50"
+        className="group flex h-full flex-col gap-2 rounded-[12px] border border-white/[.07] bg-[#161616] p-2 transition-colors hover:border-orange/50 sm:flex-row sm:items-center sm:gap-3 sm:p-2.5"
       >
-        <span className="size-11 shrink-0 overflow-hidden rounded-[9px] bg-white">
-          <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-[13px] font-bold text-white">{s.name}</span>
-          {s.reviewCount > 0 ? (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[11px] font-bold text-white">
-              {s.rating.toFixed(1)}
-              <Stars value={s.rating} />
-              <span className="sr-only">out of 5, {s.reviewCount} reviews</span>
+        <span className="flex min-w-0 items-start gap-2 sm:flex-1 sm:items-center sm:gap-3">
+          <span className="size-9 shrink-0 overflow-hidden rounded-[8px] bg-white sm:size-11 sm:rounded-[9px]">
+            <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 font-display text-[12.5px] leading-tight font-bold text-white sm:line-clamp-none sm:truncate sm:text-[13px]">
+              {s.name}
             </span>
-          ) : (
-            <span className="mt-1 inline-flex rounded-full border border-orange/40 px-2 py-px text-[11px] text-white/80">
-              New, no reviews yet
-            </span>
-          )}
+            {s.reviewCount > 0 ? (
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[11px] font-bold text-white">
+                <Star className="size-2.5 fill-orange text-orange sm:hidden" aria-hidden />
+                {s.rating.toFixed(1)}
+                <span className="max-sm:hidden">
+                  <Stars value={s.rating} />
+                </span>
+                <span className="sr-only">out of 5, {s.reviewCount} reviews</span>
+              </span>
+            ) : (
+              <span className="mt-1 inline-flex rounded-full border border-orange/40 px-2 py-px text-[11px] text-white/80">
+                New
+              </span>
+            )}
+          </span>
         </span>
-        <span className="flex w-[92px] shrink-0 flex-col overflow-hidden rounded-[8px] border border-orange/60 text-center">
-          <span className="truncate px-1.5 py-0.5 text-[11px] font-bold text-white">
+        <span className="mt-auto flex items-stretch overflow-hidden rounded-[8px] border border-orange/60 text-center sm:mt-0 sm:w-[92px] sm:shrink-0 sm:flex-col">
+          <span className="flex flex-1 items-center justify-center truncate px-1.5 py-1 text-[11px] font-bold text-white sm:py-0.5">
             {s.feesFrom ? shortUgx(s.feesFrom) : 'On request'}
           </span>
-          <span className="bg-gradient-to-r from-orange to-[#ffb45c] px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide text-navy uppercase">
-            {s.feesFrom ? 'From / term' : 'View'}
+          <span className="flex items-center justify-center bg-gradient-to-r from-orange to-[#ffb45c] px-1.5 py-1 text-[9.5px] font-extrabold tracking-wide text-navy uppercase sm:py-0.5 sm:text-[10px]">
+            {s.feesFrom ? 'Per term' : 'View'}
           </span>
         </span>
       </Link>
@@ -115,28 +125,28 @@ export function Hero({ data }: { data: HomeData | null }) {
             aria-labelledby="most-viewed"
             className="mt-8 rounded-[18px] border border-orange/60 bg-[#111111] p-2.5 sm:p-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1 pb-3">
+              <p className="order-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold sm:order-none">
                 <BadgeCheck className="size-3.5 text-orange" aria-hidden />
                 <span className="text-orange">Verified</span> listings only
               </p>
               <h2
                 id="most-viewed"
-                className="font-display text-[15px] font-extrabold text-white md:text-[16px]"
+                className="order-1 w-full font-display text-[15px] font-extrabold text-white sm:order-none sm:w-auto md:text-[16px]"
               >
                 Most viewed schools around Kampala <Eye className="inline size-4 text-orange" aria-hidden />
               </h2>
               <Link
                 href="/search?category=schools&district=kampala&district=wakiso"
-                className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+                className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
               >
                 See all <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {/* A phone shows the top 3; See all has the rest. */}
+            <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {/* A phone shows the top 4 (two rows of two); See all has the rest. */}
               {schools.map((s, i) => (
-                <SchoolTile key={s.slug} s={s} phoneHidden={i >= 3} />
+                <SchoolTile key={s.slug} s={s} phoneHidden={i >= 4} />
               ))}
             </ul>
           </section>

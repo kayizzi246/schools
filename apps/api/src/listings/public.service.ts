@@ -535,7 +535,7 @@ export class PublicService {
       this.prisma.school.findMany({
         where: { status: 'VERIFIED', district: { slug: { in: ['kampala', 'wakiso'] } } },
         orderBy: [{ popularity30d: 'desc' }],
-        take: 8,
+        take: 24, // the home hero carousel: 3 pages of 8 on laptops, 6 of 4 on phones
         select: {
           id: true,
           slug: true,

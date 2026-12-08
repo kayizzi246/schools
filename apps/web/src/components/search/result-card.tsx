@@ -19,7 +19,7 @@ import { ResultLink } from './result-link';
  * Featured (paid) results never get a rank number: they show "Featured" instead, so payment never looks like a
  * ranking. The top three ranked results get gold, silver and bronze styling.
  */
-export const RANK_COLS = 'md:grid-cols-[48px_minmax(0,2.4fr)_minmax(0,1.4fr)_minmax(128px,1fr)_220px]';
+export const RANK_COLS = 'md:grid-cols-[48px_minmax(0,2.4fr)_minmax(0,1.4fr)_minmax(128px,1fr)_244px]';
 
 const MEDAL = [
   {
@@ -141,19 +141,32 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </div>
 
       {/* Actions */}
-      <div className="col-span-2 flex items-center gap-1.5 md:col-span-1 md:flex-col md:items-stretch">
-        <ResultLink
-          id={result.id}
-          href={d.href}
-          className="inline-flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-[9px] bg-orange px-3 text-sm font-semibold text-navy hover:bg-orange-hover md:flex-none"
-        >
-          View <span className="sr-only">{result.name}</span>
-          <ChevronRight className="size-4" aria-hidden />
-        </ResultLink>
-        <div className="flex shrink-0 gap-1.5 max-md:[&_button]:px-2.5 max-md:[&_button]:text-[13px] md:[&>*]:flex-1 md:[&_button]:w-full">
-          <ShortlistButton targetType={d.shortlist} targetId={result.id} />
-          <CompareButton id={result.id} name={result.name} category={d.compare} />
+      <div className="col-span-2 flex items-center gap-2 md:col-span-1">
+        {/* Two-part tile: gradient "View" on top, "Compare" bar below, inside a gradient border. */}
+        <div className="min-w-0 flex-1 rounded-[12px] bg-[linear-gradient(135deg,#f7b55e,#f39c32_45%,#e0751c)] p-[1.5px] shadow-[0_4px_14px_-6px_rgb(243_156_50/.6)]">
+          <ResultLink
+            id={result.id}
+            href={d.href}
+            className="flex min-h-8 items-center justify-center gap-0.5 rounded-t-[10.5px] px-2 text-[14px] font-extrabold text-navy transition-[filter] hover:brightness-105"
+          >
+            View <span className="sr-only">{result.name}</span>
+            <ChevronRight className="size-4" aria-hidden />
+          </ResultLink>
+          <div className="[&>span]:flex [&>span]:w-full">
+            <CompareButton
+              id={result.id}
+              name={result.name}
+              category={d.compare}
+              className="min-h-7 w-full gap-1 rounded-t-none rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#fff6ea] [&_svg]:size-3.5"
+            />
+          </div>
         </div>
+        {/* Rounded outline pill */}
+        <ShortlistButton
+          targetType={d.shortlist}
+          targetId={result.id}
+          className="min-h-11 shrink-0 gap-1.5 rounded-full border-[1.5px] border-navy/25 bg-white px-3.5 text-[13px] font-bold text-navy hover:border-navy/60 hover:bg-page"
+        />
       </div>
     </article>
   );

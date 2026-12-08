@@ -10,11 +10,7 @@ export function CompareBar() {
   if (!items.length) return null;
   const href = `/compare?category=${items[0]!.category}&ids=${items.map((i) => i.id).join(',')}`;
   return (
-    <div
-      className="fixed inset-x-0 bottom-0 z-40 bg-navy text-white shadow-[0_-4px_16px_rgba(0,0,0,.2)]"
-      role="region"
-      aria-label="Compare"
-    >
+    <div className="fixed inset-x-0 bottom-0 z-40 bg-navy text-white" role="region" aria-label="Compare">
       <div className="container-page flex flex-wrap items-center gap-3 py-3">
         <span className="font-semibold">{items.length} of 3 selected</span>
         <ul className="hidden flex-1 flex-wrap gap-2 md:flex">

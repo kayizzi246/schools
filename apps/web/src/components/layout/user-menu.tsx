@@ -15,7 +15,7 @@ import { NAV, isMenu } from './nav-data';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const signUp =
-  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-navy shadow-[0_6px_20px_-6px_rgba(243,156,50,.7)] transition-[filter] hover:brightness-105';
+  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-navy transition-[filter] hover:brightness-105';
 
 /** Log in + Sign up (or Dashboard + Log out) for the dark header bar. */
 export function AccountActions() {
@@ -111,7 +111,7 @@ export function MenuDrawer() {
                   animate={reduce ? { opacity: 1 } : { x: 0 }}
                   exit={reduce ? { opacity: 0 } : { x: '100%' }}
                   transition={{ duration: 0.32, ease: EASE }}
-                  className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink shadow-[-30px_0_80px_-30px_rgba(2,6,23,.6)]"
+                  className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink"
                 >
                   <div className="flex h-16 shrink-0 items-center justify-between bg-[#040b2e] px-5">
                     <Logo />

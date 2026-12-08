@@ -13,7 +13,7 @@ export function FeeBudget() {
   const id = useId();
   const [max, setMax] = useState(1_500_000);
   return (
-    <div className="flex h-full flex-col rounded-[22px] bg-white p-5 shadow-[0_20px_50px_-35px_rgba(9,30,108,.45)]">
+    <div className="flex h-full flex-col rounded-[22px] bg-white p-5">
       <h3 className="text-[15px] font-bold text-ink">
         <label htmlFor={id}>School fees budget</label>
       </h3>

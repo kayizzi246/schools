@@ -138,10 +138,7 @@ export function AdvancedSearch({
   };
 
   return (
-    <section
-      aria-label="Advanced search"
-      className="rounded-[22px] border border-line bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,.04),0_18px_40px_-28px_rgba(9,30,108,.4)] md:p-4"
-    >
+    <section aria-label="Advanced search" className="rounded-[22px] border border-line bg-white p-3 md:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Categories" className="-mx-1 flex gap-1 overflow-x-auto px-1">
           {CATEGORIES.map((c) => (

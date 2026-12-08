@@ -129,7 +129,7 @@ export function CategoryPicker({ value, onChange }: { value: Category; onChange:
           aria-label="What are you looking for?"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className="absolute top-[calc(100%+10px)] left-0 z-40 w-[min(340px,calc(100vw-2.5rem))] rounded-[18px] border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(5,10,36,.55)] outline-none"
+          className="absolute top-[calc(100%+10px)] left-0 z-40 w-[min(340px,calc(100vw-2.5rem))] rounded-[18px] border border-line bg-white p-2 outline-none"
         >
           <li
             role="presentation"

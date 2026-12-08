@@ -75,7 +75,7 @@ export function AppShellClient() {
         <div
           role="dialog"
           aria-label="Install the app"
-          className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-[14px] bg-navy p-3 text-white shadow-xl"
+          className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-[14px] bg-navy p-3 text-white"
         >
           <Download className="size-6 shrink-0 text-orange" aria-hidden />
           <p className="flex-1 text-sm">

@@ -24,7 +24,7 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 z-20 -mx-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur md:mx-0 md:rounded-full md:border md:border-line md:bg-white/90 md:p-1.5 md:shadow-[0_8px_24px_-16px_rgba(9,30,108,.35)]"
+      className="sticky top-[93px] z-20 -mx-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur md:mx-0 md:rounded-full md:border md:border-line md:bg-white/90 md:p-1.5"
     >
       <ul className="flex gap-1">
         {sections.map((s) => (

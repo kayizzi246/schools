@@ -116,7 +116,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-32 rounded-[22px] border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_16px_40px_-28px_rgba(9,30,108,.35)] md:p-7"
+      className="scroll-mt-40 rounded-[22px] border border-line bg-white p-5 md:p-7"
     >
       <div className="mb-4 flex items-center gap-3">
         <span className={cn('inline-flex size-10 items-center justify-center rounded-[12px]', tone)}>
@@ -205,8 +205,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const subtitle = s.website
     ? s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
     : (s.address ?? s.district.name);
-  const action =
-    'rounded-[12px] border-line bg-white px-4 shadow-[0_1px_2px_rgba(16,24,40,.06)] hover:bg-page';
+  const action = 'rounded-[12px] border-line bg-white px-4 hover:bg-page';
 
   return (
     <div className="pb-14">
@@ -235,7 +234,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         {/* Title row: logo + name on the left, actions on the right */}
         <header className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="size-14 shrink-0 overflow-hidden rounded-[14px] border border-line bg-white shadow-sm md:size-16">
+            <div className="size-14 shrink-0 overflow-hidden rounded-[14px] border border-line bg-white md:size-16">
               {s.photos[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
                 <img src={s.photos[0].thumb} alt="" className="h-full w-full object-cover" />
@@ -426,7 +425,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               spotlightColor="#f39c32"
               role="region"
               aria-labelledby="details-title"
-              className="rounded-[20px] p-5"
+              className="rounded-[20px] border border-line p-5"
             >
               <h2 id="details-title" className="text-sm font-semibold text-ink">
                 Details
@@ -455,7 +454,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 ))}
               </dl>
             </SpotlightCard>
-            <div id="enquiry" className="scroll-mt-28 space-y-4 lg:sticky lg:top-24">
+            <div id="enquiry" className="scroll-mt-28 space-y-4 lg:sticky lg:top-[108px]">
               <EnquiryCard
                 target={{
                   kind: 'school',

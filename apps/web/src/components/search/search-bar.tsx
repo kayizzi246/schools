@@ -195,11 +195,11 @@ export function SearchBar({
       className={cn(
         'relative grid gap-2',
         glow
-          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 shadow-[0_0_0_1px_rgba(79,124,255,.25),0_0_48px_-6px_rgba(59,108,255,.65)] md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
+          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
           : stacked
             ? 'sm:grid-cols-[1fr_auto]'
             : 'sm:grid-cols-[1fr_1fr_auto]',
-        hero ? 'rounded-[14px] bg-white p-2 shadow-lg' : '',
+        hero ? 'rounded-[14px] bg-white p-2' : '',
       )}
     >
       <input type="hidden" name="category" value={category} />
@@ -264,7 +264,7 @@ export function SearchBar({
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-[14px] border border-line bg-white py-1 shadow-xl sm:right-auto sm:w-[calc(66%)]"
+          className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-[14px] border border-line bg-white py-1 sm:right-auto sm:w-[calc(66%)]"
         >
           {items.map((s, i) => (
             <li

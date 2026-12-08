@@ -45,7 +45,7 @@ export function CompareButton({
       {msg && (
         <span
           role="alert"
-          className="absolute top-full left-0 z-20 mt-1 w-64 rounded-[9px] bg-ink px-3 py-2 text-xs text-white shadow-lg"
+          className="absolute top-full left-0 z-20 mt-1 w-64 rounded-[9px] bg-ink px-3 py-2 text-xs text-white"
         >
           {msg}
         </span>

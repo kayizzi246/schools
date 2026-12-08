@@ -44,7 +44,7 @@ export function LegalPage({
         </ol>
       </nav>
       {sections.map((s, i) => (
-        <section key={s.title} id={`s${i + 1}`} className="mt-8 scroll-mt-20">
+        <section key={s.title} id={`s${i + 1}`} className="mt-8 scroll-mt-28">
           <h2 className="text-xl font-bold">
             {i + 1}. {s.title}
           </h2>

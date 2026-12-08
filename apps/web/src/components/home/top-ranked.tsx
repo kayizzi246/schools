@@ -44,7 +44,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               className={cn(
                 'min-h-12 shrink-0 rounded-full px-6 font-display text-[15px] font-bold transition-colors',
                 t.key === tab.key
-                  ? 'bg-navy text-white shadow-[0_8px_20px_-10px_rgba(9,30,108,.6)]'
+                  ? 'bg-navy text-white'
                   : 'border border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
               )}
             >

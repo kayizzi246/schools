@@ -23,7 +23,7 @@ export function SchoolMiniCard({
 }) {
   return (
     <Link href={`/schools/${s.slug}`} className="group block">
-      <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-md">
+      <Card className="h-full overflow-hidden">
         <div className="h-36">
           <ImageOrPlaceholder src={s.imageUrl} alt={s.name} />
         </div>
@@ -57,7 +57,7 @@ export function ProgrammeMiniCard({
 }) {
   return (
     <Link href={`/programmes/${p.slug}`} className="group block">
-      <Card className="h-full p-4 transition-shadow group-hover:shadow-md">
+      <Card className="h-full p-4">
         <Badge tone="blue">{label(p.awardLevel)}</Badge>
         <h3 className="mt-2 leading-snug font-bold group-hover:underline">{p.name}</h3>
         <p className="text-sm text-muted">{p.institutionName}</p>
@@ -85,7 +85,7 @@ export function MaterialMiniCard({
 }) {
   return (
     <Link href={`/materials/${m.slug}`} className="group block">
-      <Card className="h-full p-4 transition-shadow group-hover:shadow-md">
+      <Card className="h-full p-4">
         <Badge tone="purple">{label(m.type)}</Badge>
         <h3 className="mt-2 leading-snug font-bold group-hover:underline">{m.title}</h3>
         {m.subject && <p className="text-sm text-muted">{m.subject}</p>}

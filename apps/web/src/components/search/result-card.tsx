@@ -24,15 +24,15 @@ export const RANK_COLS = 'md:grid-cols-[48px_minmax(0,2.4fr)_minmax(0,1.4fr)_min
 const MEDAL = [
   {
     row: 'border-[#e9c46a] bg-[linear-gradient(90deg,#fff8e6_0%,#ffffff_45%)]',
-    badge: 'bg-[linear-gradient(135deg,#ffe08a,#e0a82e)] text-[#4a3000] shadow-[0_4px_12px_-4px_#e0a82e]',
+    badge: 'bg-[linear-gradient(135deg,#ffe08a,#e0a82e)] text-[#4a3000]',
   },
   {
     row: 'border-[#c4ccd8] bg-[linear-gradient(90deg,#f3f5f9_0%,#ffffff_45%)]',
-    badge: 'bg-[linear-gradient(135deg,#eef1f6,#aab4c3)] text-[#28323f] shadow-[0_4px_12px_-4px_#aab4c3]',
+    badge: 'bg-[linear-gradient(135deg,#eef1f6,#aab4c3)] text-[#28323f]',
   },
   {
     row: 'border-[#dfb08a] bg-[linear-gradient(90deg,#fdf1e7_0%,#ffffff_45%)]',
-    badge: 'bg-[linear-gradient(135deg,#f6c9a2,#c27a45)] text-[#3d1f08] shadow-[0_4px_12px_-4px_#c27a45]',
+    badge: 'bg-[linear-gradient(135deg,#f6c9a2,#c27a45)] text-[#3d1f08]',
   },
 ];
 
@@ -55,7 +55,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
   return (
     <article
       className={cn(
-        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-[16px] border p-3 transition-shadow hover:shadow-[0_10px_30px_-18px_rgba(9,30,108,.45)] md:items-center md:gap-x-4 md:px-4',
+        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-[16px] border p-3 md:items-center md:gap-x-4 md:px-4',
         RANK_COLS,
         medal?.row ??
           (result.featured

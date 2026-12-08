@@ -198,7 +198,7 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
         ) : null}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-[14px] border border-line bg-white shadow-xl">
+        <div className="absolute right-0 z-40 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-[14px] border border-line bg-white">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
             <p className="font-semibold">Notifications</p>
             <Link href="/dashboard/notifications" className="text-sm font-semibold text-navy underline">

@@ -118,7 +118,7 @@ export default async function InstitutionPage({ params }: Props) {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
-          <Card id="programmes" className="scroll-mt-32">
+          <Card id="programmes" className="scroll-mt-40">
             <CardBody>
               <h2 className="text-xl font-bold">Programmes ({i.programmes.length})</h2>
               <div tabIndex={0} className="mt-3 overflow-x-auto rounded-[14px] border border-line">
@@ -159,7 +159,7 @@ export default async function InstitutionPage({ params }: Props) {
               </div>
             </CardBody>
           </Card>
-          <Card id="about" className="scroll-mt-32">
+          <Card id="about" className="scroll-mt-40">
             <CardBody>
               <h2 className="text-xl font-bold">About</h2>
               <p className="mt-2 whitespace-pre-line">{i.description}</p>
@@ -179,7 +179,7 @@ export default async function InstitutionPage({ params }: Props) {
               </dl>
             </CardBody>
           </Card>
-          <Card id="campuses" className="scroll-mt-32">
+          <Card id="campuses" className="scroll-mt-40">
             <CardBody>
               <h2 className="text-xl font-bold">Campuses</h2>
               <ul className="mt-3 space-y-2">
@@ -202,7 +202,7 @@ export default async function InstitutionPage({ params }: Props) {
               )}
             </CardBody>
           </Card>
-          <Card id="reviews" className="scroll-mt-32">
+          <Card id="reviews" className="scroll-mt-40">
             <CardBody>
               <h2 className="mb-4 text-xl font-bold">Reviews</h2>
               <Reviews

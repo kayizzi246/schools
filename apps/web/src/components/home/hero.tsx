@@ -115,7 +115,7 @@ export function Hero({ data }: { data: HomeData | null }) {
         {schools.length > 0 && (
           <section
             aria-labelledby="most-viewed"
-            className="mt-10 rounded-[18px] border border-orange/60 bg-[linear-gradient(180deg,rgba(243,156,50,.10),rgba(9,30,108,.25))] p-3 shadow-[0_0_0_1px_rgba(243,156,50,.15),0_30px_60px_-30px_rgba(243,156,50,.35)] sm:p-4"
+            className="mt-10 rounded-[18px] border border-orange/60 bg-[linear-gradient(180deg,rgba(243,156,50,.10),rgba(9,30,108,.25))] p-3 sm:p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3">
               <p className="inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold">

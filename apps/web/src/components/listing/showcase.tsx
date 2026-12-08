@@ -38,7 +38,7 @@ export function Showcase({
   return (
     <section
       aria-label={`${name}: photos and map`}
-      className="overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)]"
+      className="overflow-hidden rounded-[20px] border border-line bg-white"
     >
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-5">
         <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-cream font-display text-xs font-extrabold text-navy">
@@ -68,7 +68,7 @@ export function Showcase({
                 onClick={() => setView(key)}
                 className={cn(
                   'inline-flex min-h-9 items-center gap-1.5 rounded-[9px] px-3 text-sm font-semibold',
-                  view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink',
+                  view === key ? 'bg-white text-ink' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon className="size-4" aria-hidden />
@@ -81,12 +81,12 @@ export function Showcase({
 
       <div className="bg-page p-3 md:p-6">
         {view === 'map' && hasMap ? (
-          <div className="overflow-hidden rounded-[14px] shadow-sm">
+          <div className="overflow-hidden rounded-[14px]">
             <LocationMap id={id} name={name} lat={lat} lng={lng} kind={kind} />
           </div>
         ) : (
           <>
-            <figure className="relative aspect-[16/9] overflow-hidden rounded-[14px] bg-white shadow-[0_18px_40px_-28px_rgba(9,30,108,.6)]">
+            <figure className="relative aspect-[16/9] overflow-hidden rounded-[14px] bg-white">
               <ImageOrPlaceholder
                 src={photo?.url}
                 alt={photo?.caption ?? (photos.length ? `${name} photo ${active + 1}` : name)}

@@ -59,7 +59,7 @@ export function Kpi({
   href?: string;
 }) {
   const cls =
-    "group relative isolate block overflow-hidden rounded-[18px] bg-[#e0e7fe] p-4 [--kpi:#2a3f9e] shadow-[inset_0_1px_0_rgba(255,255,255,.7)] transition-shadow before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
+    "group relative isolate block overflow-hidden rounded-[18px] bg-[#e0e7fe] p-4 [--kpi:#2a3f9e] before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
   const body = (
     <>
       <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>
@@ -76,7 +76,7 @@ export function Kpi({
     </>
   );
   return href ? (
-    <Link href={href} className={cn(cls, 'hover:shadow-[0_10px_24px_-14px_rgba(9,30,108,.45)]')}>
+    <Link href={href} className={cls}>
       {body}
     </Link>
   ) : (
@@ -98,13 +98,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <Card
-      className={cn(
-        'rounded-[18px] p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_12px_32px_-20px_rgba(9,30,108,.25)] md:p-6',
-        className,
-      )}
-      id={id}
-    >
+    <Card className={cn('rounded-[18px] p-4 md:p-6', className)} id={id}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-lg font-bold text-navy">{title}</h2>}

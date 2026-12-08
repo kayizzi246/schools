@@ -167,7 +167,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         <Dialog.Overlay className="cmdk-overlay fixed inset-0 z-50 bg-navy-deep/40 backdrop-blur-sm" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="cmdk-panel fixed top-[12vh] left-1/2 z-50 w-[calc(100%-24px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white shadow-[0_40px_100px_-30px_rgba(6,20,80,.6)] ring-1 ring-navy/10"
+          className="cmdk-panel fixed top-[12vh] left-1/2 z-50 w-[calc(100%-24px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white ring-1 ring-navy/10"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <div className="flex items-center gap-3 border-b border-line px-4">

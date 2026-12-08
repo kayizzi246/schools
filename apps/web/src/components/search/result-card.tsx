@@ -55,7 +55,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
   return (
     <article
       className={cn(
-        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-[14px] border p-2.5 md:items-center md:gap-x-4 md:px-3.5 md:py-2',
+        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-[14px] border p-3 md:items-center md:gap-x-4 md:px-4 md:py-3.5',
         RANK_COLS,
         medal?.row ??
           (result.featured
@@ -143,11 +143,11 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       {/* Actions */}
       <div className="col-span-2 flex items-center gap-2 md:col-span-1">
         {/* Two-part tile: gradient "View" on top, "Compare" bar below, inside a gradient border. */}
-        <div className="min-w-0 flex-1 rounded-[12px] bg-[linear-gradient(135deg,#f7b55e,#f39c32_45%,#e0751c)] p-[1.5px] shadow-[0_4px_14px_-6px_rgb(243_156_50/.6)]">
+        <div className="min-w-0 flex-1 rounded-[12px] bg-[linear-gradient(135deg,#f7b55e,#f39c32_45%,#e0751c)] p-[1.5px]">
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-8 items-center justify-center gap-0.5 rounded-t-[10.5px] px-2 text-[14px] font-extrabold text-navy transition-[filter] hover:brightness-105"
+            className="flex min-h-9 items-center justify-center gap-0.5 rounded-t-[10.5px] px-2 text-[14px] font-extrabold text-navy transition-[filter] hover:brightness-105"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />
@@ -157,7 +157,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
               id={result.id}
               name={result.name}
               category={d.compare}
-              className="min-h-7 w-full gap-1 rounded-t-none rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#fff6ea] [&_svg]:size-3.5"
+              className="min-h-8 w-full gap-1 rounded-t-none rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#fff6ea] [&_svg]:size-3.5"
             />
           </div>
         </div>

@@ -195,7 +195,7 @@ export function SearchBar({
       className={cn(
         'relative grid gap-2',
         glow
-          ? 'rounded-[26px] border border-white/15 bg-[#0b1433]/90 p-2 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
+          ? 'rounded-[26px] border border-white/15 bg-[#171717] p-2 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
           : stacked
             ? 'sm:grid-cols-[1fr_auto]'
             : 'sm:grid-cols-[1fr_1fr_auto]',

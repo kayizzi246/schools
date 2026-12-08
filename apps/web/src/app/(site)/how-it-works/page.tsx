@@ -156,7 +156,7 @@ const btn = 'inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-disp
 export default function HowItWorksPage() {
   return (
     <>
-      <section className="bg-[#040b2e] text-white">
+      <section className="bg-[#0a0a0a] text-white">
         <div className="container-page py-14 text-center md:py-20">
           <h1 className="text-[32px] leading-tight font-extrabold tracking-tight text-white md:text-[44px]">
             How it works

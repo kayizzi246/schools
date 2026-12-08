@@ -74,6 +74,10 @@ async function main() {
       }
     }
   }
+  // Demo data loaded earlier with drawn school pictures: swap them for the real photos (once; then a no-op).
+  if (await demoSeeded()) {
+    if (run(script('demo-images.cjs'), ['--real-photos'], s3Env) !== 0) console.warn('WARNING: the demo photo swap failed.');
+  }
 
   if (process.env.ADMIN_PHONE) {
     const args = ['--phone', process.env.ADMIN_PHONE, '--name', process.env.ADMIN_NAME || 'Admin', '--only-if-missing'];

@@ -27,49 +27,37 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-/** One tile of the "most viewed" grid: logo, name, rating pill and a fee pill. */
+/** One compact tile of the "most viewed" grid: logo, name, rating pill and a fee pill. */
 function SchoolTile({ s }: { s: PopularSchool }) {
   return (
     <li>
       <Link
         href={`/schools/${s.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-white/10 bg-white/[.04] transition-colors hover:border-orange/60 hover:bg-white/[.08]"
+        className="group flex h-full items-center gap-3 rounded-[12px] border border-white/[.07] bg-[#161616] p-2.5 transition-colors hover:border-orange/50"
       >
-        <span className="relative block aspect-[16/10] overflow-hidden bg-white/10">
-          <ImageOrPlaceholder
-            src={s.imageUrl}
-            alt=""
-            className="text-2xl transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
-          />
-          {s.reviewCount > 0 && (
-            <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-[#040b2e]/75 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+        <span className="size-11 shrink-0 overflow-hidden rounded-[9px] bg-white">
+          <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display text-[14px] font-bold text-white">{s.name}</span>
+          {s.reviewCount > 0 ? (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[11px] font-bold text-white">
               {s.rating.toFixed(1)}
               <Stars value={s.rating} />
               <span className="sr-only">out of 5, {s.reviewCount} reviews</span>
             </span>
+          ) : (
+            <span className="mt-1 inline-flex rounded-full border border-orange/40 px-2 py-px text-[11px] text-white/80">
+              New, no reviews yet
+            </span>
           )}
         </span>
-        <span className="flex flex-1 items-center gap-3 p-3">
-          <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-display text-[14px] leading-snug font-bold text-white">
-              {s.name}
-            </span>
-            <span className="mt-0.5 block truncate text-[12px] text-white/60">{s.district}</span>
+        <span className="flex w-[92px] shrink-0 flex-col overflow-hidden rounded-[8px] border border-orange/60 text-center">
+          <span className="truncate px-1.5 py-0.5 text-[11px] font-bold text-white">
+            {s.feesFrom ? shortUgx(s.feesFrom) : 'On request'}
           </span>
-          <span className="flex shrink-0 flex-col overflow-hidden rounded-[8px] border border-orange/70 text-center">
-            <span className="px-2 py-0.5 text-[11px] font-bold text-white">
-              {s.feesFrom ? (
-                <>
-                  <span className="font-medium text-white/70">from </span>
-                  {shortUgx(s.feesFrom)}
-                </>
-              ) : (
-                'Fees on request'
-              )}
-            </span>
-            <span className="bg-orange px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-navy uppercase">
-              View
-            </span>
+          <span className="bg-gradient-to-r from-orange to-[#ffb45c] px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide text-navy uppercase">
+            {s.feesFrom ? 'From / term' : 'View'}
           </span>
         </span>
       </Link>
@@ -86,14 +74,14 @@ export function Hero({ data }: { data: HomeData | null }) {
   const schools = data?.popularSchools ?? [];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#040b2e] text-white">
+    <section className="relative isolate overflow-hidden bg-[#0a0a0a] text-white">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_50%_at_0%_30%,rgba(29,63,184,.55),transparent_70%),radial-gradient(35%_45%_at_100%_20%,rgba(243,156,50,.22),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(35%_45%_at_100%_10%,rgba(243,156,50,.12),transparent_70%)]"
       />
-      <div className="container-page pt-12 pb-14 md:pt-16 md:pb-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[44px]">
+      <div className="container-page pt-8 pb-10 md:pt-12 md:pb-12">
+        <div className="mx-auto max-w-5xl text-center">
+          <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[38px] lg:whitespace-nowrap xl:text-[44px]">
             Compare the best schools in Uganda,{' '}
             <ShinyText
               text={String(year)}
@@ -110,12 +98,12 @@ export function Hero({ data }: { data: HomeData | null }) {
           </p>
         </div>
 
-        <HeroSearch tone="dark" className="mt-8" />
+        <HeroSearch tone="dark" className="mt-6" />
 
         {schools.length > 0 && (
           <section
             aria-labelledby="most-viewed"
-            className="mt-10 rounded-[18px] border border-orange/60 bg-[linear-gradient(180deg,rgba(243,156,50,.10),rgba(9,30,108,.25))] p-3 sm:p-4"
+            className="mt-8 rounded-[18px] border border-orange/60 bg-[#111111] p-2.5 sm:p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3">
               <p className="inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold">
@@ -135,7 +123,7 @@ export function Hero({ data }: { data: HomeData | null }) {
                 See all <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {schools.map((s) => (
                 <SchoolTile key={s.slug} s={s} />
               ))}

@@ -186,7 +186,7 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#040b2e]/95 text-white backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a0a0a]/95 text-white backdrop-blur-xl">
         <div className="container-page flex h-14 items-center gap-3 lg:gap-4">
           <Logo className="shrink-0 text-base md:text-lg" />
           <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />

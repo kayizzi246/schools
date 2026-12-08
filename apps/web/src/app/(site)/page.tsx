@@ -5,7 +5,7 @@ import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import type { SearchResult } from '@edu/shared';
 import { serverApi } from '@/lib/server-api';
 
-const TOP = 3;
+const TOP = 8;
 
 /** Top-rated lists for the home comparison table: ranked by reviews only, Featured never included. */
 async function topRanked(): Promise<RankedTab[]> {

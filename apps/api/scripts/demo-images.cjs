@@ -1,6 +1,6 @@
 // Demo images for the demo data (run by release.cjs after the demo seed, or by hand in the api container):
 //   node scripts/demo-images.cjs                 add pictures to demo items that have none
-//   node scripts/demo-images.cjs --real-photos   also swap drawn school pictures (demo/schools/...) for the photos
+//   node scripts/demo-images.cjs --real-photos   only swap drawn demo school pictures for the photos (release.cjs runs it)
 // Schools use real photos from scripts/demo-photos (Unsplash License, see demo-photos/CREDITS.md); generic
 // classrooms and pupils only, never a photo of a named real school.
 // Everything else is drawn with sharp (SVG → WebP, no downloads, no licences, no text so no fonts needed):
@@ -299,12 +299,20 @@ async function main() {
   let photos = 0;
   let covers = 0;
   try {
-    if (REPLACE && PHOTOS.length) {
-      const gone = await prisma.photo.deleteMany({ where: { schoolId: { not: null }, key: { startsWith: 'demo/schools/' } } });
-      console.log(`Removed ${gone.count} drawn school pictures.`);
+    // --real-photos: swap ONLY drawn demo school pictures (keys demo/schools/<slug>/<n>; real ones end in /p<n>).
+    // Schools with their own uploads are never touched and nothing else is added, so it is safe on every release.
+    let only = null;
+    if (REPLACE) {
+      if (!PHOTOS.length) return console.log('No photos in scripts/demo-photos: nothing to swap.');
+      const drawn = { schoolId: { not: null }, key: { startsWith: 'demo/schools/' }, NOT: { key: { contains: '/p' } } };
+      const rows = await prisma.photo.findMany({ where: drawn, select: { schoolId: true } });
+      only = [...new Set(rows.map((r) => r.schoolId))];
+      if (!only.length) return console.log('Demo school photos: already real, nothing to swap.');
+      const gone = await prisma.photo.deleteMany({ where: drawn });
+      console.log(`Removed ${gone.count} drawn pictures from ${only.length} demo schools.`);
     }
     const schools = await prisma.school.findMany({
-      where: { photos: { none: {} } },
+      where: only ? { id: { in: only }, photos: { none: {} } } : { photos: { none: {} } },
       select: { id: true, slug: true },
       orderBy: { slug: 'asc' },
     });
@@ -331,6 +339,10 @@ async function main() {
         await prisma.photo.create({ data: { schoolId: s.id, caption, sortOrder: i, isCover: i === 0, ...img } });
         photos++;
       }
+    }
+    if (REPLACE) {
+      console.log(`Demo images: ${photos} real school photos.`);
+      return;
     }
     const insts = await prisma.institution.findMany({ where: { photos: { none: {} } }, select: { id: true, slug: true } });
     for (const s of insts) {

@@ -76,11 +76,13 @@ export function Kpi({
     </>
   );
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} data-kpi>
       {body}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className={cls} data-kpi>
+      {body}
+    </div>
   );
 }
 

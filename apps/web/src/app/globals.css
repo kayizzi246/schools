@@ -220,8 +220,8 @@
    inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
 .dash-dark {
   color-scheme: dark;
-  --dash-panel: #0b1233;
-  --color-card: #121b42;
+  --dash-panel: #0a0a0a;
+  --color-card: #141414;
   --color-ink: #e8ebf7;
   --color-muted: #9ea8c6;
   --color-line: rgb(255 255 255 / 0.1);
@@ -240,14 +240,20 @@
   --color-bad: #ff9a90;
   color: var(--color-ink);
 }
+/* True black: the shell (navy in light mode) and its phone drawer, then near-black panels and cards. */
+.dash-dark,
+.dash-dark .bg-\[\#040d36\] {
+  background-color: #000;
+  background-image: none;
+}
 .dash-dark .bg-white {
   background-color: var(--dash-panel);
 }
 .dash-dark main .bg-white {
-  background-color: #121b42;
+  background-color: #141414;
 }
 .dash-dark .bg-white\/95 {
-  background-color: rgb(11 18 51 / 0.95);
+  background-color: rgb(10 10 10 / 0.95);
 }
 .dash-dark .text-navy,
 .dash-dark .text-\[\#2f4ac0\],
@@ -260,7 +266,9 @@
 .dash-dark .hover\:bg-line:hover {
   background-color: rgb(255 255 255 / 0.12);
 }
-.dash-dark .bg-\[\#f4f6fa\],
+.dash-dark .bg-\[\#f4f6fa\] {
+  background-color: rgb(255 255 255 / 0.05);
+}
 .dash-dark .bg-\[\#eef2ff\],
 .dash-dark .bg-\[\#e0e7fe\] {
   background-color: rgb(120 150 255 / 0.12);
@@ -278,7 +286,27 @@
 .dash-dark main input:not([type='checkbox']):not([type='radio']),
 .dash-dark main select,
 .dash-dark main textarea {
-  background-color: #0b1233;
+  background-color: #0a0a0a;
+}
+/* Dashboard number cards (Kpi): soft tints on black, light labels, a faint circle. */
+.dash-dark [data-kpi] {
+  background-color: rgb(120 150 255 / 0.12);
+  --kpi: #a9c4ff;
+}
+.dash-dark [data-kpi]:nth-child(4n + 2) {
+  background-color: rgb(255 110 120 / 0.12);
+  --kpi: #ff9a90;
+}
+.dash-dark [data-kpi]:nth-child(4n + 3) {
+  background-color: rgb(243 156 50 / 0.13);
+  --kpi: #ffc678;
+}
+.dash-dark [data-kpi]:nth-child(4n + 4) {
+  background-color: rgb(80 200 120 / 0.12);
+  --kpi: #7fe0a0;
+}
+.dash-dark [data-kpi]::before {
+  background-color: rgb(255 255 255 / 0.05);
 }
 .dash-dark .field-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");

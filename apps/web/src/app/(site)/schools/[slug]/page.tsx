@@ -123,7 +123,7 @@ function Section({
         <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
           <Icon className="size-4" aria-hidden />
         </span>
-        <h2 id={`${id}-title`} className="text-[24px] font-extrabold tracking-tight text-ink">
+        <h2 id={`${id}-title`} className="text-[22px] font-extrabold tracking-tight text-ink">
           {title}
         </h2>
       </div>
@@ -221,7 +221,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     'h-11 rounded-full border-line bg-white px-4 transition-transform duration-200 hover:bg-page active:scale-[.97]';
 
   return (
-    <div className="bg-[#eef1f5] pb-14">
+    <div className="text-compact bg-[#eef1f5] pb-14 text-base">
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <div className="container-page pt-6">
@@ -262,17 +262,17 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 )}
               </div>
               {s.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[13px] font-bold text-ok">
+                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[12px] font-bold text-ok">
                   <BadgeCheck className="size-3.5" aria-hidden /> Verified listing
                 </span>
               )}
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-[28px] leading-tight font-black tracking-tight text-ink md:text-[37px]">
+              <h1 className="text-[26px] leading-tight font-black tracking-tight text-ink md:text-[34px]">
                 {s.name}
               </h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-4 text-orange" aria-hidden /> {s.address ?? s.district.name}
                 </span>
@@ -286,8 +286,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               <dl className="mt-4 flex flex-wrap gap-y-3">
                 {facts.map(([k, v]) => (
                   <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
-                    <dt className="text-[14px] text-muted">{k}</dt>
-                    <dd className="mt-0.5 text-[16px] font-bold text-ink">{v}</dd>
+                    <dt className="text-[13px] text-muted">{k}</dt>
+                    <dd className="mt-0.5 text-[15px] font-bold text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -297,7 +297,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           {/* Rating: the big number, stars, and how the reviews spread */}
           <div className="flex items-center gap-6 rounded-[22px] border border-line bg-white p-4">
             <div className="text-center">
-              <p className="font-display text-[49px] leading-none font-extrabold text-ink tabular-nums">
+              <p className="font-display text-[46px] leading-none font-extrabold text-ink tabular-nums">
                 {s.reviewCount ? s.avgRating.toFixed(1) : '–'}
               </p>
               <p
@@ -318,7 +318,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </p>
               <a
                 href="#reviews"
-                className="mt-1 block text-[13.5px] font-semibold text-orange-text hover:underline"
+                className="mt-1 block text-[12.5px] font-semibold text-orange-text hover:underline"
               >
                 {s.reviewCount ? `${s.reviewCount} total reviews` : 'No reviews yet'}
               </a>
@@ -327,7 +327,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               {[5, 4, 3, 2, 1].map((n) => {
                 const c = s.reviews.breakdown?.[n] ?? 0;
                 return (
-                  <li key={n} className="flex items-center gap-2 text-[13.5px]">
+                  <li key={n} className="flex items-center gap-2 text-[12.5px]">
                     <span className="inline-flex w-7 items-center gap-0.5 font-semibold text-ink">
                       {n} <Star className="size-3 fill-ink text-ink" aria-hidden />
                     </span>
@@ -357,23 +357,23 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             >
               <Wallet className="size-4" />
             </span>
-            <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-muted">
+            <p className="flex flex-wrap items-center gap-x-2 text-[12px] font-semibold text-muted">
               Fees from
-              <span className="rounded-full bg-orange/15 px-2 py-px text-[11px] font-bold text-orange-text uppercase">
+              <span className="rounded-full bg-orange/15 px-2 py-px text-[10px] font-bold text-orange-text uppercase">
                 per term{s.feesYear ? ` · ${s.feesYear}` : ''}
               </span>
             </p>
-            <p className="font-display text-[22px] leading-tight font-extrabold text-ink tabular-nums">
+            <p className="font-display text-[20px] leading-tight font-extrabold text-ink tabular-nums">
               {s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask the school'}
             </p>
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
-              <p className="font-display text-[17px] font-bold text-ink">{s.name}</p>
+              <p className="font-display text-[16px] font-bold text-ink">{s.name}</p>
               <Stars value={s.avgRating} count={s.reviewCount} />
             </div>
-            <p className="mt-2 flex items-start gap-2 text-[15px] text-ink/80">
+            <p className="mt-2 flex items-start gap-2 text-[14px] text-ink/80">
               <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
               {intakeLine}
             </p>
@@ -415,7 +415,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <SectionNav sections={sections} variant="pills" className="mt-4" />
 
         <div className="mt-5 border-b border-line pb-3">
-          <h2 className="text-[22px] font-extrabold text-ink">{s.name} details</h2>
+          <h2 className="text-[20px] font-extrabold text-ink">{s.name} details</h2>
         </div>
 
         {/* ── Side list · content · enquiry ── */}
@@ -442,7 +442,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 kind="school"
               />
               <section aria-labelledby="overview-title" className="border-b border-line pb-8">
-                <h2 id="overview-title" className="mb-5 text-[24px] font-extrabold tracking-tight text-ink">
+                <h2 id="overview-title" className="mb-5 text-[22px] font-extrabold tracking-tight text-ink">
                   School overview
                 </h2>
                 <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -457,12 +457,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                     ] as [string, string[]][]
                   ).map(([k, vs]) => (
                     <div key={k}>
-                      <dt className="text-[14px] font-medium text-muted">{k}:</dt>
+                      <dt className="text-[13px] font-medium text-muted">{k}:</dt>
                       <dd className="mt-2 flex flex-wrap gap-2">
                         {vs.map((v) => (
                           <span
                             key={v}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-semibold text-ink"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
                           >
                             <span aria-hidden className="size-1.5 rounded-full bg-orange" />
                             {v}
@@ -485,7 +485,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   {s.facilities.map((f) => (
                     <li
                       key={f.slug}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-semibold text-ink"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
                     >
                       <Check className="size-3.5 text-ok" aria-hidden />
                       {f.name}
@@ -619,7 +619,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
         {s.similar.length > 0 && (
           <section className="mt-12">
-            <h2 className="mb-4 text-[22px] font-extrabold text-ink">Similar schools in {s.district.name}</h2>
+            <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar schools in {s.district.name}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {s.similar.map((x) => (
                 <SchoolMiniCard key={x.slug} s={x} />

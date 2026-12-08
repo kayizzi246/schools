@@ -20,12 +20,12 @@ export function SummaryCard({ title, text, tag = 'Summary' }: { title: string; t
         aria-hidden
         className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-orange/15 blur-3xl"
       />
-      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-orange/15 px-3 py-1 text-[13px] font-bold text-orange-text">
+      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-orange/15 px-3 py-1 text-[12px] font-bold text-orange-text">
         <Sparkles className="size-3.5" aria-hidden /> {tag}
       </p>
       <h2
         id="summary-title"
-        className="relative mt-3 text-[24px] font-extrabold tracking-tight text-ink md:text-[28px]"
+        className="relative mt-3 text-[22px] font-extrabold tracking-tight text-ink md:text-[26px]"
       >
         {title}
       </h2>
@@ -42,7 +42,7 @@ export function SummaryCard({ title, text, tag = 'Summary' }: { title: string; t
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-orange/60 bg-white px-4 text-[15px] font-semibold text-ink transition-[background-color,transform] duration-200 hover:bg-orange/10 active:scale-[.97]"
+          className="relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-orange/60 bg-white px-4 text-[14px] font-semibold text-ink transition-[background-color,transform] duration-200 hover:bg-orange/10 active:scale-[.97]"
         >
           {open ? 'Show less' : 'Show more'}
           <ChevronDown

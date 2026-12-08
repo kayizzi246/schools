@@ -65,7 +65,7 @@ const COLS: Group[][] = [
     {
       title: 'Help',
       links: [
-        ['How it works', '/#how-it-works'],
+        ['How it works', '/how-it-works'],
         ['Create an account', '/register'],
         ['Log in', '/login'],
         ['Contact us', `mailto:${SUPPORT_EMAIL}`],

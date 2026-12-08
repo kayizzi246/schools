@@ -1,11 +1,5 @@
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import BlurText from '@/components/react-bits/BlurText';
-import { Swirl } from '@/components/home/decor';
 import { Hero } from '@/components/home/hero';
 import { ListBanner } from '@/components/home/list-banner';
-import { PhoneFrame, SearchScreen } from '@/components/home/phone';
-import { Reveal } from '@/components/home/reveal';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import type { SearchResult } from '@edu/shared';
@@ -64,46 +58,6 @@ export default async function HomePage() {
       <Hero data={data} />
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
-
-      <section aria-labelledby="cta-title" className="relative isolate overflow-hidden bg-cream">
-        <Swirl className="-top-6 -right-12 w-72 text-navy/70" />
-        <div className="container-page grid items-center gap-10 pt-14 lg:grid-cols-2 lg:pt-16">
-          <Reveal className="pb-4 lg:pb-16">
-            <BlurText
-              as="h2"
-              id="cta-title"
-              text="Ready to find the right school?"
-              delay={90}
-              className="text-[30px] leading-tight font-extrabold tracking-tight text-navy md:text-[40px]"
-            />
-            <p className="mt-3 max-w-md text-muted">
-              Search verified schools, universities, colleges and study materials across Uganda. Save a
-              shortlist, compare and enquire in minutes.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href="/search?category=schools"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 font-display text-[14px] font-bold text-white hover:bg-navy-deep"
-              >
-                Start searching <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link
-                href="/for-schools"
-                className="inline-flex min-h-12 items-center rounded-full bg-orange px-6 font-display text-[14px] font-bold text-navy hover:bg-orange-hover"
-              >
-                List your school, free
-              </Link>
-            </div>
-          </Reveal>
-          {data && (
-            <div className="relative mx-auto h-[300px] w-full max-w-[420px] overflow-hidden">
-              <PhoneFrame className="absolute top-0 left-1/2 w-[230px] -translate-x-1/2">
-                <SearchScreen schools={data.popularSchools} />
-              </PhoneFrame>
-            </div>
-          )}
-        </div>
-      </section>
 
       <ListBanner cover={data?.popularSchools.find((s) => s.imageUrl)} />
     </>

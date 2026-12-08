@@ -1,4 +1,30 @@
-import type { PopularMaterial, PopularProgramme, PopularSchool } from './popular';
+export type PopularSchool = {
+  slug: string;
+  name: string;
+  rating: number;
+  reviewCount: number;
+  feesFrom: number | null;
+  levels: string[];
+  district: string;
+  imageUrl: string | null;
+};
+export type PopularProgramme = {
+  slug: string;
+  name: string;
+  awardLevel: string;
+  tuitionPerSemesterUGX: number;
+  durationMonths: number;
+  institutionName: string;
+};
+export type PopularMaterial = {
+  slug: string;
+  title: string;
+  priceUGX: number;
+  type: string;
+  avgRating: number;
+  subject?: string;
+  coverUrl: string | null;
+};
 
 export type Testimonial = {
   id: string;

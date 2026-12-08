@@ -25,10 +25,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
-    <section
-      className="bg-[linear-gradient(180deg,#040b2e_0%,#061450_100%)] pt-4 pb-16 md:pt-6"
-      aria-labelledby="top-ranked"
-    >
+    <section className="bg-page pt-12 pb-4 md:pt-16" aria-labelledby="top-ranked">
       <div className="container-page">
         <div
           role="tablist"
@@ -46,7 +43,9 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               onClick={() => setActive(t.key)}
               className={cn(
                 'min-h-12 shrink-0 rounded-full px-6 font-display text-[15px] font-bold transition-colors',
-                t.key === tab.key ? 'bg-white text-navy' : 'bg-white/[.08] text-white hover:bg-white/15',
+                t.key === tab.key
+                  ? 'bg-navy text-white shadow-[0_8px_20px_-10px_rgba(9,30,108,.6)]'
+                  : 'border border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
               )}
             >
               {t.label}
@@ -56,14 +55,14 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div className="mx-auto mt-10 max-w-3xl text-center">
           <h2
             id="top-ranked"
-            className="text-[28px] leading-tight font-extrabold tracking-tight text-white md:text-[38px]"
+            className="text-[28px] leading-tight font-extrabold tracking-tight text-navy md:text-[38px]"
           >
             Best-rated {tab.title} of {year}
           </h2>
-          <p className="mt-3 text-white/75">
+          <p className="mt-3 text-muted">
             Ranked by parent and student reviews. Every listing is checked by our team before it goes live.
           </p>
-          <ul className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold [&>li]:border [&>li]:border-white/15 [&>li]:bg-white/[.06] [&>li]:text-white [&_svg]:text-orange">
+          <ul className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold [&>li]:border [&>li]:border-line [&>li]:bg-white [&>li]:text-ink [&_svg]:text-orange-text">
             <li className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5">
               <BadgeCheck className="size-3.5" aria-hidden /> Verified listings only
             </li>

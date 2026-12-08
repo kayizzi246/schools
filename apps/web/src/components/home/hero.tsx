@@ -4,8 +4,7 @@ import ShinyText from '@/components/react-bits/ShinyText';
 import { HeroSearch } from '@/components/search/hero-search';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { cn } from '@/lib/utils';
-import type { PopularSchool } from './popular';
-import type { HomeData } from './types';
+import type { HomeData, PopularSchool } from './types';
 
 /** "UGX 450K" / "UGX 1.2M": short fee label for the small pills. */
 function shortUgx(n: number) {

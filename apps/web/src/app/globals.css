@@ -71,17 +71,6 @@
   }
 }
 
-/* Home page scroll-in (components/home/reveal.tsx): only blocks below the fold at load get data-reveal. */
-.reveal {
-  transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reveal[data-reveal='pending'] {
-  opacity: 0;
-  transform: translateY(24px);
-}
-
 @utility container-page {
   @apply mx-auto w-full max-w-[1200px] px-4 md:px-6;
 }

@@ -64,9 +64,9 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div className="mt-6 text-center">
           <h2
             id="top-ranked"
-            className="text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-[31px] lg:text-[36px] lg:whitespace-nowrap"
+            className="text-[26px] leading-tight font-black tracking-tight text-ink [-webkit-text-stroke:0.6px_currentColor] sm:text-[31px] lg:text-[36px] lg:whitespace-nowrap"
           >
-            Best-rated {tab.title} of {year}
+            Best rated {tab.title} of {year}
           </h2>
           <p className="mt-3 text-[16px] text-muted md:text-[17px]">
             Ranked by parent and student reviews. Every listing is checked by our team before it goes live.

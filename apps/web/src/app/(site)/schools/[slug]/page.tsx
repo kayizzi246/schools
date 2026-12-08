@@ -269,7 +269,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[37px]">
+              <h1 className="text-[28px] leading-tight font-black tracking-tight text-ink [-webkit-text-stroke:0.6px_currentColor] md:text-[37px]">
                 {s.name}
               </h1>
               <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">

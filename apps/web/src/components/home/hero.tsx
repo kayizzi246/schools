@@ -1,16 +1,5 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BadgeCheck,
-  BookOpen,
-  Building2,
-  Eye,
-  GraduationCap,
-  School,
-  ShieldCheck,
-  Star,
-} from 'lucide-react';
-import CountUp from '@/components/react-bits/CountUp';
+import { ArrowRight, BadgeCheck, Eye, Star } from 'lucide-react';
 import ShinyText from '@/components/react-bits/ShinyText';
 import { HeroSearch } from '@/components/search/hero-search';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
@@ -92,14 +81,6 @@ export function Hero({ data }: { data: HomeData | null }) {
   const year = new Date().getFullYear();
   const schools = data?.popularSchools ?? [];
   const cover = schools.find((s) => s.imageUrl);
-  const stats = data
-    ? [
-        { Icon: School, n: data.counts.schools, label: 'Verified schools' },
-        { Icon: Building2, n: data.counts.institutions, label: 'Universities & colleges' },
-        { Icon: GraduationCap, n: data.counts.programmes, label: 'Programmes' },
-        { Icon: BookOpen, n: data.counts.materials, label: 'Study materials' },
-      ]
-    : [];
 
   return (
     <section className="relative isolate -mt-[76px] overflow-hidden bg-[#040b2e] text-white">
@@ -126,27 +107,6 @@ export function Hero({ data }: { data: HomeData | null }) {
             one place. Every listing is checked by our team before it goes live.
           </p>
         </div>
-
-        {stats.length > 0 && (
-          <ul className="mt-7 flex flex-wrap justify-center gap-2.5">
-            {stats.map(({ Icon, n, label }) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3.5 py-2 text-[13px] text-white/80"
-              >
-                <Icon className="size-4 text-orange" aria-hidden />
-                <span className="font-display font-extrabold text-white">
-                  <CountUp to={n} separator="," duration={1.6} />
-                </span>
-                {label}
-              </li>
-            ))}
-            <li className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3.5 py-2 text-[13px] text-white/80">
-              <ShieldCheck className="size-4 text-orange" aria-hidden />
-              Reviews checked before publishing
-            </li>
-          </ul>
-        )}
 
         <HeroSearch tone="dark" className="mt-8" />
 

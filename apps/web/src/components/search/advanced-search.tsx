@@ -182,7 +182,7 @@ export function AdvancedSearch({
         />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 sm:grid-cols-3 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
+      <div className="mt-3 hidden grid-cols-2 gap-2 border-t border-line pt-3 sm:grid-cols-3 md:grid lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
         {quick.map((f) => {
           const v = values[f.key] ?? '';
           const known = !v || f.options.some((x) => x.value === v);

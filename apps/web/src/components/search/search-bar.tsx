@@ -172,8 +172,8 @@ export function SearchBar({
 
   const hero = variant === 'hero' && !glow;
   const field = glow
-    ? 'min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
-    : 'min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
+    ? 'min-h-11 md:min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
+    : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
   const icon = cn(
     'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
     glow ? 'left-4 text-white/70' : 'left-3 text-muted',
@@ -193,9 +193,9 @@ export function SearchBar({
         if (!box.current?.contains(e.relatedTarget as Node)) setTimeout(() => setFocus(null), 120);
       }}
       className={cn(
-        'relative grid gap-2',
+        'relative grid grid-cols-[minmax(0,1fr)_auto] gap-2',
         glow
-          ? 'rounded-[26px] border border-white/15 bg-[#171717] p-2 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full'
+          ? 'rounded-[24px] border border-white/15 bg-[#171717] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
           : stacked
             ? 'sm:grid-cols-[1fr_auto]'
             : 'sm:grid-cols-[1fr_1fr_auto]',
@@ -206,8 +206,10 @@ export function SearchBar({
       {Object.entries(extraParams ?? {}).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      {leading}
-      <label className={cn('relative block', stacked && !glow && 'sm:col-span-2')}>
+      {leading && <div className="col-span-2 min-w-0 md:col-span-1">{leading}</div>}
+      <label
+        className={cn('relative col-span-2 block', glow ? 'md:col-span-1' : stacked ? '' : 'sm:col-span-1')}
+      >
         <span className="sr-only">What</span>
         <Search className={icon} aria-hidden />
         <input
@@ -257,8 +259,18 @@ export function SearchBar({
           <option value="Near me" />
         </datalist>
       </label>
-      <Button type="submit" size="lg" className={cn('min-h-12', glow && 'rounded-full px-7')}>
-        Search
+      <Button
+        type="submit"
+        size="lg"
+        className={cn(
+          'min-h-11',
+          glow
+            ? 'w-11 rounded-full px-0 md:min-h-12 md:w-auto md:px-7'
+            : 'w-11 px-0 sm:min-h-12 sm:w-auto sm:px-6',
+        )}
+      >
+        <Search className={cn('size-5', glow ? 'md:hidden' : 'sm:hidden')} aria-hidden />
+        <span className={glow ? 'max-md:sr-only' : 'max-sm:sr-only'}>Search</span>
       </Button>
       {focus && items.length > 0 && (
         <ul

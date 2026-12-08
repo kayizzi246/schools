@@ -73,7 +73,14 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
       select: { status: true },
     });
     expect(live.every((s) => s.status === 'VERIFIED')).toBe(true);
-    await request(app.getHttpServer()).get('/search/top?category=schools&limit=50').expect(400);
+    // More than one page (PAGE_SIZE 20): still verified-only, never Featured, best first, no duplicates.
+    const many = (await request(app.getHttpServer()).get('/search/top?category=schools&limit=40').expect(200))
+      .body.results as (Result & { rating: number })[];
+    expect(many.length).toBeLessThanOrEqual(40);
+    expect(new Set(many.map((r) => r.id)).size).toBe(many.length);
+    expect(many.some((r) => r.featured)).toBe(false);
+    expect(many.map((r) => r.rating)).toEqual([...many.map((r) => r.rating)].sort((a, b) => b - a));
+    await request(app.getHttpServer()).get('/search/top?category=schools&limit=51').expect(400);
     expect(await prisma.searchLog.count()).toBe(before);
   });
 

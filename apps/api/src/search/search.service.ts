@@ -93,16 +93,23 @@ export class SearchService {
 
   /** Highest-rated results (institutions, not programmes), for the home page. Not logged; never Featured. */
   async topRated(category: 'schools' | 'institutions' | 'materials', limit: number) {
-    const p = searchParamsSchema.parse({
-      category,
-      sort: 'rating',
-      ...(category === 'institutions' ? { view: 'institutions' } : {}),
-    });
-    const key = await cacheKey(p);
-    const cached = await getCached<SearchResponse>(key);
-    const response = cached ?? (await this.compute(p));
-    if (!cached) await setCached(key, response);
-    return { category, results: response.results.slice(0, limit) };
+    // limit can exceed one page (PAGE_SIZE): read pages in order until we have enough. Each page is cached.
+    const results: SearchResponse['results'] = [];
+    for (let page = 1; results.length < limit; page++) {
+      const p = searchParamsSchema.parse({
+        category,
+        sort: 'rating',
+        page,
+        ...(category === 'institutions' ? { view: 'institutions' } : {}),
+      });
+      const key = await cacheKey(p);
+      const cached = await getCached<SearchResponse>(key);
+      const response = cached ?? (await this.compute(p));
+      if (!cached) await setCached(key, response);
+      results.push(...response.results);
+      if (response.results.length < PAGE_SIZE) break; // last page
+    }
+    return { category, results: results.slice(0, limit) };
   }
 
   private async compute(p: SearchParams): Promise<SearchResponse> {

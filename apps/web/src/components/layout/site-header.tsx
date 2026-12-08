@@ -82,34 +82,41 @@ function Segments() {
   const w = useWhere();
   const reduce = useReducedMotion();
   return (
+    // A light runs round the rounded border: a conic gradient spins behind a 1px gap (stops with reduced motion).
     <nav
       aria-label="Category"
-      className="hidden items-center gap-0.5 rounded-full border border-orange/50 bg-white/[.04] p-1 font-display lg:flex"
+      className="relative isolate hidden overflow-hidden rounded-full bg-orange/30 p-[1.5px] font-display lg:flex"
     >
-      {SEGMENTS.map((s) => {
-        const on = s.on(w);
-        return (
-          <Link
-            key={s.label}
-            href={s.href}
-            aria-current={on ? 'page' : undefined}
-            className={cn(
-              'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold transition-colors',
-              on ? 'text-navy' : 'text-white hover:text-orange',
-            )}
-          >
-            {on && (
-              <motion.span
-                layoutId="segment"
-                aria-hidden
-                transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-orange to-[#ffb45c]"
-              />
-            )}
-            {s.label}
-          </Link>
-        );
-      })}
+      <span
+        aria-hidden
+        className="absolute top-1/2 left-1/2 -z-10 -mt-[160px] -ml-[160px] size-[320px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_45%,#f39c32_70%,#ffe0b5_85%,transparent_100%)] [animation-duration:4s] motion-reduce:animate-none"
+      />
+      <div className="flex items-center gap-0.5 rounded-full bg-[#0d0d0d] p-1">
+        {SEGMENTS.map((s) => {
+          const on = s.on(w);
+          return (
+            <Link
+              key={s.label}
+              href={s.href}
+              aria-current={on ? 'page' : undefined}
+              className={cn(
+                'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold transition-colors',
+                on ? 'text-navy' : 'text-white hover:text-orange',
+              )}
+            >
+              {on && (
+                <motion.span
+                  layoutId="segment"
+                  aria-hidden
+                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
+                  className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-orange to-[#ffb45c]"
+                />
+              )}
+              {s.label}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

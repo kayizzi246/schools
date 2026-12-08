@@ -68,7 +68,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       {/* Rank or Featured */}
       <div className="row-span-1 flex items-start justify-center md:items-center">
         {result.featured ? (
-          <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-warn-bg px-1 py-0.5 text-[10px] font-bold tracking-wide text-warn uppercase">
+          <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-warn-bg px-1 py-0.5 text-[9px] md:text-[10px] font-bold tracking-wide text-warn uppercase">
             <Sparkles className="size-3" aria-hidden />
             Featured
           </span>
@@ -115,11 +115,14 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </div>
 
       {/* Key facts */}
-      <ul className="col-span-2 flex flex-wrap gap-1 md:col-span-1" aria-label={`${d.kindLabel} details`}>
+      <ul
+        className="col-span-2 flex gap-1 overflow-hidden max-md:[&>li:nth-child(n+4)]:hidden md:col-span-1 md:flex-wrap"
+        aria-label={`${d.kindLabel} details`}
+      >
         {d.chips.filter(Boolean).map((c) => (
           <li
             key={c as string}
-            className="rounded-full border border-line bg-[#f6f8fb] px-2 py-0.5 text-[11.5px] leading-4 font-medium text-ink"
+            className="rounded-full border border-line bg-[#f6f8fb] shrink-0 px-2 py-0.5 text-[11.5px] leading-4 font-medium whitespace-nowrap text-ink"
           >
             {c}
           </li>
@@ -138,16 +141,16 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </div>
 
       {/* Actions */}
-      <div className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-1 md:flex-col md:items-stretch">
+      <div className="col-span-2 flex items-center gap-1.5 md:col-span-1 md:flex-col md:items-stretch">
         <ResultLink
           id={result.id}
           href={d.href}
-          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-[9px] bg-orange px-4 text-sm font-semibold text-navy hover:bg-orange-hover md:flex-none"
+          className="inline-flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-[9px] bg-orange px-3 text-sm font-semibold text-navy hover:bg-orange-hover md:flex-none"
         >
           View <span className="sr-only">{result.name}</span>
           <ChevronRight className="size-4" aria-hidden />
         </ResultLink>
-        <div className="flex gap-1.5 md:[&>*]:flex-1 md:[&_button]:w-full">
+        <div className="flex shrink-0 gap-1.5 max-md:[&_button]:px-2.5 max-md:[&_button]:text-[13px] md:[&>*]:flex-1 md:[&_button]:w-full">
           <ShortlistButton targetType={d.shortlist} targetId={result.id} />
           <CompareButton id={result.id} name={result.name} category={d.compare} />
         </div>

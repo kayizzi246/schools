@@ -21,11 +21,13 @@ import {
   Map,
   Menu,
   MessageSquare,
+  Moon,
   Receipt,
   ScrollText,
   Search,
   Settings,
   Star,
+  Sun,
   Upload,
   Users,
   Wallet,
@@ -161,7 +163,7 @@ function NavList({
                 navLink,
                 on
                   ? joined
-                    ? "rounded-l-[16px] bg-white font-semibold text-navy before:pointer-events-none before:absolute before:-top-4 before:right-0 before:size-4 before:rounded-br-[16px] before:shadow-[4px_4px_0_4px_#fff] before:content-[''] after:pointer-events-none after:absolute after:right-0 after:-bottom-4 after:size-4 after:rounded-tr-[16px] after:shadow-[4px_-4px_0_4px_#fff] after:content-['']"
+                    ? "rounded-l-[16px] bg-white font-semibold text-navy before:pointer-events-none before:absolute before:-top-4 before:right-0 before:size-4 before:rounded-br-[16px] before:shadow-[4px_4px_0_4px_var(--dash-panel,#fff)] before:content-[''] after:pointer-events-none after:absolute after:right-0 after:-bottom-4 after:size-4 after:rounded-tr-[16px] after:shadow-[4px_-4px_0_4px_var(--dash-panel,#fff)] after:content-['']"
                     : 'mr-3 rounded-[12px] bg-white font-semibold text-navy'
                   : 'mr-3 rounded-[12px] text-[#c9d2ea] hover:bg-white/10 hover:text-white',
               )}
@@ -248,7 +250,23 @@ function initials(name: string) {
     .join('');
 }
 
+/** Light or dark dashboard. Starts from the device setting; the choice is remembered on this device. */
+function useDashTheme() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem('dash-theme');
+    setDark(saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }, []);
+  const toggle = () =>
+    setDark((d) => {
+      localStorage.setItem('dash-theme', d ? 'light' : 'dark');
+      return !d;
+    });
+  return { dark, toggle };
+}
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { dark, toggle } = useDashTheme();
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -326,7 +344,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const firstName = user?.name.split(' ')[0];
 
   return (
-    <div className="min-h-dvh bg-[#040d36] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(35,64,200,.35)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div
+      className={cn(
+        'min-h-dvh bg-[#040d36] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(35,64,200,.35)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        dark && 'dash-dark',
+      )}
+    >
       <aside className="hidden py-6 pl-4 lg:block">
         <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto pb-2 [scrollbar-width:none]">
           <Logo className="mb-7 block px-1" />
@@ -378,6 +401,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               View site
             </Link>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-pressed={dark}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Light mode' : 'Dark mode'}
+              className="inline-flex size-11 items-center justify-center rounded-[12px] text-navy hover:bg-page"
+            >
+              {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+            </button>
             {user && <NotificationsBell notes={notes} />}
             <button
               type="button"

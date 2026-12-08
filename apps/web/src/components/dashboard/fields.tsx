@@ -32,9 +32,13 @@ export function TextField({
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined;
   const common = { id, 'aria-invalid': Boolean(error) || undefined, 'aria-describedby': describedBy };
+  const length = String(value ?? '').length;
+  const max = rest.maxLength;
   return (
     <div className={className}>
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} required={rest.required}>
+        {label}
+      </Label>
       {multiline ? (
         <Textarea
           {...common}
@@ -54,10 +58,18 @@ export function TextField({
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
-          {hint}
-        </p>
+      {(hint || max) && (
+        <div className="mt-1.5 flex items-start justify-between gap-3 text-xs text-muted">
+          {hint ? <p id={`${id}-hint`}>{hint}</p> : <span />}
+          {max && (
+            <span
+              className={cn('shrink-0 tabular-nums', length >= max && 'font-semibold text-bad')}
+              aria-hidden
+            >
+              {length}/{max}
+            </span>
+          )}
+        </div>
       )}
       <span id={`${id}-err`}>
         <FieldError>{error}</FieldError>
@@ -124,10 +136,10 @@ export function CheckGroup({
   const id = useId();
   return (
     <fieldset aria-describedby={error ? `${id}-err` : undefined}>
-      <legend className="mb-1 text-sm font-semibold">{legend}</legend>
+      <legend className="mb-1.5 text-sm font-semibold">{legend}</legend>
       <div
         className={cn(
-          'grid gap-x-4',
+          'grid gap-2',
           columns === 2
             ? 'sm:grid-cols-2'
             : columns === 3
@@ -136,10 +148,15 @@ export function CheckGroup({
         )}
       >
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
+          <label
+            key={o.value}
+            className={
+              'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line px-3 text-[14px] transition-colors hover:border-ink/25 has-checked:border-[var(--field-accent)] has-checked:bg-[var(--field-pick)] has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-orange'
+            }
+          >
             <input
               type="checkbox"
-              className="size-4 accent-navy"
+              className="size-4 shrink-0 accent-[var(--field-accent)]"
               checked={value.includes(o.value)}
               onChange={(e) =>
                 onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))
@@ -172,14 +189,19 @@ export function RadioGroup({
   const name = useId();
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-x-5">
+      <legend className="mb-1.5 text-sm font-semibold">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
+          <label
+            key={o.value}
+            className={
+              'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line px-3 text-[14px] transition-colors hover:border-ink/25 has-checked:border-[var(--field-accent)] has-checked:bg-[var(--field-pick)] has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-orange'
+            }
+          >
             <input
               type="radio"
               name={name}
-              className="size-4 accent-navy"
+              className="size-4 shrink-0 accent-[var(--field-accent)]"
               checked={value === o.value}
               onChange={() => onChange(o.value)}
             />
@@ -202,12 +224,17 @@ export function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px]">
       <input
         type="checkbox"
-        className="size-4 accent-navy"
+        role="switch"
+        className="peer sr-only"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
+      />
+      <span
+        aria-hidden
+        className="relative h-6 w-11 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-[var(--field-accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-orange after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
       />
       {label}
     </label>

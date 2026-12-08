@@ -215,3 +215,95 @@
     font-size: 16px;
   }
 }
+
+/* Dashboard dark mode (toggle in the dashboard header; the shell adds .dash-dark). Colour tokens are swapped
+   inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
+.dash-dark {
+  color-scheme: dark;
+  --dash-panel: #0b1233;
+  --color-card: #121b42;
+  --color-ink: #e8ebf7;
+  --color-muted: #9ea8c6;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-page: rgb(255 255 255 / 0.05);
+  --color-neutral-bg: rgb(255 255 255 / 0.07);
+  --color-orange-text: #ffb45c;
+  --color-ok-bg: rgb(80 200 120 / 0.14);
+  --color-ok: #7fe0a0;
+  --color-warn-bg: rgb(243 156 50 / 0.15);
+  --color-warn: #ffc678;
+  --color-violet-bg: rgb(150 120 255 / 0.16);
+  --color-violet: #c4b5ff;
+  --color-info-bg: rgb(90 140 255 / 0.15);
+  --color-info: #a9c4ff;
+  --color-bad-bg: rgb(255 110 100 / 0.14);
+  --color-bad: #ff9a90;
+  color: var(--color-ink);
+}
+.dash-dark .bg-white {
+  background-color: var(--dash-panel);
+}
+.dash-dark main .bg-white {
+  background-color: #121b42;
+}
+.dash-dark .bg-white\/95 {
+  background-color: rgb(11 18 51 / 0.95);
+}
+.dash-dark .text-navy,
+.dash-dark .text-\[\#2f4ac0\],
+.dash-dark .text-\[\#3b5bdb\] {
+  color: #b4c3ff;
+}
+.dash-dark .bg-navy {
+  background-color: #2f4ac0;
+}
+.dash-dark .hover\:bg-line:hover {
+  background-color: rgb(255 255 255 / 0.12);
+}
+.dash-dark .bg-\[\#f4f6fa\],
+.dash-dark .bg-\[\#eef2ff\],
+.dash-dark .bg-\[\#e0e7fe\] {
+  background-color: rgb(120 150 255 / 0.12);
+}
+.dash-dark .bg-\[\#fdebd6\] {
+  background-color: rgb(243 156 50 / 0.15);
+}
+.dash-dark .bg-\[\#fde2e5\] {
+  background-color: rgb(255 110 120 / 0.14);
+}
+.dash-dark .bg-\[\#dcf3e4\] {
+  background-color: rgb(80 200 120 / 0.14);
+}
+/* Fields sit a shade darker than the card they are on, so they read as boxes to type in. */
+.dash-dark main input:not([type='checkbox']):not([type='radio']),
+.dash-dark main select,
+.dash-dark main textarea {
+  background-color: #0b1233;
+}
+.dash-dark .field-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.dash-dark input::placeholder,
+.dash-dark textarea::placeholder {
+  color: #7f89a8;
+}
+
+/* Form fields (components/ui/input.tsx): accent and focus-glow colours, swapped in dashboard dark mode. */
+:root {
+  --field-accent: #091e6c;
+  --field-ring: rgb(9 30 108 / 0.12);
+  --field-pick: rgb(9 30 108 / 0.05);
+}
+.dash-dark {
+  --field-accent: #8ea2ff;
+  --field-ring: rgb(142 162 255 / 0.25);
+  --field-pick: rgb(142 162 255 / 0.1);
+}
+/* Dropdowns: our own arrow, so every browser shows the same one. */
+.field-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6774' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px;
+}

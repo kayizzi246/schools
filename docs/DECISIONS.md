@@ -376,3 +376,15 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   (`--font-display` points at Inter, so existing `font-display` classes keep working). Inter's variable font
   covers 400–900, so `font-black` is a real 900 (the text-stroke workaround for Manrope's 800 limit is gone).
   One font file fewer to download.
+- **Dashboard dark mode** (2026-12-08). A Moon/Sun button in the dashboard header toggles `.dash-dark` on the
+  dashboard shell. The choice is saved in localStorage `dash-theme`; with nothing saved it follows the device
+  setting. The public site stays light. Inside `.dash-dark`, the colour tokens (ink, muted, line, card, badge
+  colours) are swapped, and the few hard-coded light colours get dark twins in globals.css, so pages need no
+  `dark:` classes. Form fields take their accent and focus glow from `--field-accent` / `--field-ring` /
+  `--field-pick`. Shared form parts (ui/input.tsx, dashboard/fields.tsx) have:
+  - focus rings
+  - a required star
+  - a character counter
+  - card-style checkboxes and radios
+  - a real switch
+  - one dropdown arrow on every browser

@@ -52,7 +52,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Design system (from the approved prototype)
 
-- Fonts: **Inter** (body), **Manrope** (headings, navigation, hero text, titles, logo; weights 500–800) via next/font
+- Font: **Inter** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via next/font/google
 - Colours:
   - navy `#091e6c` (header, sidebars, primary dark buttons), navy-deep `#061450` (active nav)
   - orange `#f39c32` (primary call-to-action buttons — text on orange is navy `#091e6c`, never white)

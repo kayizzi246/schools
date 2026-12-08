@@ -372,3 +372,7 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   credits in CREDITS.md). Generic classrooms and pupils only, never a named real school, so made-up demo listings
   never borrow a real school's identity. `node scripts/demo-images.cjs --real-photos` swaps drawn school
   pictures for them on an existing server. Institutions and material covers are still drawn.
+- **One font: Inter** (2026-12-08). Manrope was dropped: headings, navigation and titles now use Inter too
+  (`--font-display` points at Inter, so existing `font-display` classes keep working). Inter's variable font
+  covers 400–900, so `font-black` is a real 900 (the text-stroke workaround for Manrope's 800 limit is gone).
+  One font file fewer to download.

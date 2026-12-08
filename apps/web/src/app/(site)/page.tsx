@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import BlurText from '@/components/react-bits/BlurText';
 import { Swirl } from '@/components/home/decor';
 import { Hero } from '@/components/home/hero';
+import { ListBanner } from '@/components/home/list-banner';
 import { PhoneFrame, SearchScreen } from '@/components/home/phone';
 import { Reveal } from '@/components/home/reveal';
 import type { HomeData } from '@/components/home/types';
@@ -103,6 +104,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <ListBanner cover={data?.popularSchools.find((s) => s.imageUrl)} />
     </>
   );
 }

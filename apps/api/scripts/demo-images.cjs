@@ -1,10 +1,16 @@
 // Demo images for the demo data (run by release.cjs after the demo seed, or by hand in the api container):
-//   node scripts/demo-images.cjs
-// Draws original pictures with sharp (SVG → WebP, no downloads, no licences, no text so no fonts needed):
+//   node scripts/demo-images.cjs                 add pictures to demo items that have none
+//   node scripts/demo-images.cjs --real-photos   also swap drawn school pictures (demo/schools/...) for the photos
+// Schools use real photos from scripts/demo-photos (Unsplash License, see demo-photos/CREDITS.md); generic
+// classrooms and pupils only, never a photo of a named real school.
+// Everything else is drawn with sharp (SVG → WebP, no downloads, no licences, no text so no fonts needed):
 //   schools: campus, classroom, sports field · institutions: campus, library, lecture hall · materials: a cover
 // Uploads them to the public bucket and links them (Photo rows with sm/md/lg variants, Material.coverKey).
 // Idempotent: listings that already have photos and materials that already have a cover are skipped.
 const sharp = require('sharp');
+// Low memory: one image at a time, no cache (the server and dev machines are small).
+sharp.cache(false);
+sharp.concurrency(1);
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { createPrismaClient } = require('@edu/db');
 
@@ -18,6 +24,14 @@ const s3 = new S3Client({
   responseChecksumValidation: 'WHEN_REQUIRED',
 });
 const BUCKET = env.S3_BUCKET_PUBLIC || 'edu-public';
+const PHOTO_DIR = require('node:path').join(__dirname, 'demo-photos');
+const PHOTOS = require('node:fs').existsSync(PHOTO_DIR)
+  ? require('node:fs')
+      .readdirSync(PHOTO_DIR)
+      .filter((f) => f.endsWith('.jpg'))
+      .sort()
+  : [];
+const REPLACE = process.argv.includes('--real-photos');
 
 // ---------- deterministic randomness per item ----------
 function rng(seedText) {
@@ -253,6 +267,18 @@ async function uploadPhoto(base, svgBody, w = 1200, h = 800) {
   const png = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${svgBody}</svg>`))
     .png()
     .toBuffer();
+  return uploadImage(base, png, w, h);
+}
+
+/** A photo from scripts/demo-photos, cropped to 3:2 (1200 x 800). */
+async function uploadFile(base, file) {
+  const buf = await sharp(require('node:path').join(PHOTO_DIR, file))
+    .resize(1200, 800, { fit: 'cover' })
+    .toBuffer();
+  return uploadImage(base, buf, 1200, 800);
+}
+
+async function uploadImage(base, png, w, h) {
   const key = `${base}.webp`;
   await put(key, await sharp(png).webp({ quality: 80 }).toBuffer());
   const variants = {};
@@ -273,9 +299,28 @@ async function main() {
   let photos = 0;
   let covers = 0;
   try {
-    const schools = await prisma.school.findMany({ where: { photos: { none: {} } }, select: { id: true, slug: true } });
-    for (const s of schools) {
+    if (REPLACE && PHOTOS.length) {
+      const gone = await prisma.photo.deleteMany({ where: { schoolId: { not: null }, key: { startsWith: 'demo/schools/' } } });
+      console.log(`Removed ${gone.count} drawn school pictures.`);
+    }
+    const schools = await prisma.school.findMany({
+      where: { photos: { none: {} } },
+      select: { id: true, slug: true },
+      orderBy: { slug: 'asc' },
+    });
+    for (const [n, s] of schools.entries()) {
       const R = rng(s.slug);
+      if (PHOTOS.length) {
+        // Three different photos per school; neighbouring schools start on different photos.
+        const captions = ['Our school', 'Learning', 'School life'];
+        for (let i = 0; i < 3; i++) {
+          const file = PHOTOS[(n + i * 3) % PHOTOS.length];
+          const img = await uploadFile(`demo/schools/${s.slug}/p${i + 1}`, file);
+          await prisma.photo.create({ data: { schoolId: s.id, caption: captions[i], sortOrder: i, isCover: i === 0, ...img } });
+          photos++;
+        }
+        continue;
+      }
       const scenes = [
         ['Our campus', campus],
         ['A classroom', classroom],

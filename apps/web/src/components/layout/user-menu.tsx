@@ -2,280 +2,254 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, ArrowUpRight, ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
+import { Logo } from './logo';
+import { NAV, isMenu } from './nav-data';
 
-type Item = { label: string; href: string; hint?: string };
-type Entry = { label: string; href: string; tag?: string } | { label: string; items: Item[]; all: Item };
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-const q = (p: Record<string, string>) => `/search?${new URLSearchParams(p)}`;
+const signUp =
+  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-navy shadow-[0_6px_20px_-6px_rgba(243,156,50,.7)] transition-[filter] hover:brightness-105';
 
-const NAV: Entry[] = [
-  {
-    label: 'Schools',
-    items: [
-      { label: 'Nursery & kindergarten', href: q({ category: 'schools', level: 'KINDERGARTEN' }) },
-      { label: 'Primary schools', href: q({ category: 'schools', level: 'PRIMARY' }) },
-      { label: 'O-Level (S1–S4)', href: q({ category: 'schools', level: 'O_LEVEL' }) },
-      { label: 'A-Level (S5–S6)', href: q({ category: 'schools', level: 'A_LEVEL' }) },
-      { label: 'Boarding schools', href: q({ category: 'schools', boarding: 'BOARDING' }) },
-      { label: 'International curriculum', href: q({ category: 'schools', curriculum: 'CAMBRIDGE,IB' }) },
-      { label: 'Schools in Kampala', href: '/schools/kampala' },
-      { label: 'Schools in Wakiso', href: '/schools/wakiso' },
-    ],
-    all: { label: 'Browse all schools', href: q({ category: 'schools' }) },
-  },
-  {
-    label: 'Universities & Colleges',
-    items: [
-      { label: 'Degrees', href: q({ category: 'institutions', award: 'DEGREE' }) },
-      { label: 'Diplomas', href: q({ category: 'institutions', award: 'DIPLOMA' }) },
-      { label: 'Certificates', href: q({ category: 'institutions', award: 'CERTIFICATE' }) },
-      { label: 'Evening & weekend study', href: q({ category: 'institutions', mode: 'EVENING,WEEKEND' }) },
-      { label: 'Online courses', href: q({ category: 'institutions', mode: 'ONLINE' }) },
-      { label: 'January intake', href: q({ category: 'institutions', intake: 'JAN' }) },
-    ],
-    all: { label: 'Browse all programmes', href: q({ category: 'institutions' }) },
-  },
-  {
-    label: 'E-Learning',
-    items: [
-      {
-        label: 'Past papers',
-        hint: 'PLE · UCE · UACE',
-        href: q({ category: 'materials', type: 'PAST_PAPER' }),
-      },
-      { label: 'Notes', href: q({ category: 'materials', type: 'NOTES' }) },
-      { label: 'Revision guides', href: q({ category: 'materials', type: 'REVISION_GUIDE' }) },
-      { label: 'Video lessons', href: q({ category: 'materials', type: 'VIDEO' }) },
-      { label: 'Free materials', href: q({ category: 'materials', price: 'FREE' }) },
-    ],
-    all: { label: 'Browse the library', href: q({ category: 'materials' }) },
-  },
-  { label: 'Compare', href: '/compare' },
-  { label: 'For schools', href: '/for-schools', tag: 'FREE' },
-];
-
-/** Desktop dropdown: opens on click or hover, closes on Escape, outside click or navigation. */
-function Dropdown({
-  entry,
-  open,
-  onOpen,
-  onClose,
-}: {
-  entry: Extract<Entry, { items: Item[] }>;
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-}) {
-  const id = `menu-${entry.label.replace(/\W+/g, '-').toLowerCase()}`;
+/** Log in + Sign up (or Dashboard + Log out) for the dark header bar. */
+export function AccountActions() {
+  const { user, loading, logout } = useAuth();
   return (
-    <div className="relative" onMouseEnter={onOpen} onMouseLeave={onClose}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => (open ? onClose() : onOpen())}
-        className={cn(
-          'inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap xl:px-3 xl:text-[15px] text-ink/85 hover:text-navy',
-          open && 'text-navy',
-        )}
-      >
-        {entry.label}
-        <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
-      </button>
-      {open && (
-        <div id={id} className="absolute top-full left-0 z-40 pt-2">
-          <div className="w-72 rounded-[14px] border border-line bg-white p-2 shadow-[0_18px_40px_-12px_rgba(9,30,108,0.25)]">
-            <ul>
-              {entry.items.map((i) => (
-                <li key={i.href}>
-                  <Link
-                    href={i.href}
-                    onClick={onClose}
-                    className="flex min-h-10 items-center justify-between gap-3 rounded-[9px] px-3 text-[14px] text-ink hover:bg-page hover:text-navy"
-                  >
-                    {i.label}
-                    {i.hint && <span className="text-xs text-muted">{i.hint}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={entry.all.href}
-              onClick={onClose}
-              className="mt-1 flex min-h-10 items-center gap-1.5 rounded-[9px] border-t border-line px-3 pt-1 text-sm font-semibold text-navy hover:underline"
-            >
-              {entry.all.label} <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
+    <div className={cn('hidden items-center gap-1.5 font-display sm:flex', loading && 'invisible')}>
+      {user ? (
+        <>
+          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 px-4 text-[14px]')}>
+            <LayoutDashboard className="size-4" aria-hidden /> Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-white/85 hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="size-4" aria-hidden /> Log out
+          </button>
+        </>
+      ) : (
+        <>
+          <Link
+            href="/login"
+            className="inline-flex min-h-10 items-center rounded-full px-3 text-[14px] font-bold text-white hover:bg-white/10"
+          >
+            Log in
+          </Link>
+          <Link href="/register" className={cn(signUp, 'min-h-10 px-5 text-[14px]')}>
+            Sign up
+          </Link>
+        </>
       )}
     </div>
   );
 }
 
-function Tag({ children }: { children: string }) {
-  return <sup className="ml-1 text-[10px] font-extrabold tracking-wide text-orange-text">{children}</sup>;
-}
-
-export function HeaderActions() {
-  const { user, loading, logout } = useAuth();
+/** Menu button (all screen sizes) that opens a drawer from the right with every section and link. */
+export function MenuDrawer() {
+  const { user, logout } = useAuth();
   const path = usePathname();
-  const [mobile, setMobile] = useState(false);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const navRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
+  useEffect(() => setOpen(false), [path]);
   useEffect(() => {
-    setMobile(false);
-    setOpenMenu(null);
-  }, [path]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (setOpenMenu(null), setMobile(false));
-    const onClick = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenu(null);
-    };
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClick);
+    document.documentElement.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onClick);
+      document.documentElement.style.overflow = '';
     };
-  }, []);
-
-  /** Account buttons: pills in the header (inline=true), full-width buttons in the phone menu. */
-  const account = (inline: boolean) =>
-    user ? (
-      <>
-        <Link
-          href={homeFor(user.role)}
-          className={cn(
-            'inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-bold whitespace-nowrap',
-            inline ? 'bg-orange text-navy hover:bg-orange-hover' : 'bg-navy text-white hover:bg-navy-deep',
-          )}
-        >
-          <LayoutDashboard className="size-4" aria-hidden /> Dashboard
-        </Link>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold whitespace-nowrap text-ink hover:text-navy"
-        >
-          <LogOut className="size-4" aria-hidden /> Log out
-        </button>
-      </>
-    ) : (
-      <>
-        <Link
-          href="/register?type=SCHOOL_ADMIN"
-          className={cn(
-            'inline-flex min-h-11 items-center rounded-full border border-line px-5 text-[14px] font-bold whitespace-nowrap text-ink hover:bg-page',
-            inline && 'hidden', // the nav's 'For schools' covers it on desktop
-          )}
-        >
-          List your school
-        </Link>
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-bold whitespace-nowrap text-navy hover:underline"
-        >
-          Log in
-        </Link>
-        <Link
-          href="/register"
-          className="inline-flex min-h-11 items-center rounded-full bg-orange px-6 text-[14px] font-bold whitespace-nowrap text-navy ring-1 ring-orange-hover/60 hover:bg-orange-hover"
-        >
-          Sign up
-        </Link>
-      </>
-    );
+  }, [open]);
 
   return (
     <>
-      <nav
-        ref={navRef}
-        aria-label="Main"
-        className="hidden flex-1 items-center justify-center gap-0.5 font-display lg:flex"
-      >
-        {NAV.map((n) =>
-          'items' in n ? (
-            <Dropdown
-              key={n.label}
-              entry={n}
-              open={openMenu === n.label}
-              onOpen={() => setOpenMenu(n.label)}
-              onClose={() => setOpenMenu((m) => (m === n.label ? null : m))}
-            />
-          ) : (
-            <Link
-              key={n.href}
-              href={n.href}
-              className="inline-flex min-h-11 items-center rounded-[9px] px-2 text-[13px] font-semibold whitespace-nowrap text-ink/85 hover:text-navy xl:px-3 xl:text-[15px]"
-            >
-              {n.label}
-              {n.tag && <Tag>{n.tag}</Tag>}
-            </Link>
-          ),
-        )}
-      </nav>
-      <div
-        className={cn(
-          'ml-auto hidden shrink-0 items-center gap-2 font-display xl:gap-3 lg:flex',
-          loading && 'invisible',
-        )}
-      >
-        {account(true)}
-      </div>
       <button
         type="button"
-        className="ml-auto inline-flex size-11 items-center justify-center rounded-full text-navy hover:bg-page lg:hidden"
-        aria-label={mobile ? 'Close menu' : 'Open menu'}
-        aria-expanded={mobile}
-        onClick={() => setMobile(!mobile)}
+        aria-label="Open menu"
+        aria-expanded={open}
+        aria-controls="menu-drawer"
+        onClick={() => setOpen(true)}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10"
       >
-        {mobile ? <X /> : <Menu />}
+        <Menu className="size-6" aria-hidden />
       </button>
-      {mobile && (
-        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-40 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[22px] bg-white px-4 py-4 shadow-[0_24px_60px_-20px_rgba(9,30,108,.45)] ring-1 ring-navy/[0.06] lg:hidden">
-          <nav aria-label="Mobile" className="flex flex-col font-display">
-            {NAV.map((n) =>
-              'items' in n ? (
-                <details key={n.label} className="group border-b border-line">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-2 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                    {n.label}
-                    <ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden />
-                  </summary>
-                  <ul className="pb-2">
-                    {[...n.items, n.all].map((i) => (
-                      <li key={i.href}>
-                        <Link
-                          href={i.href}
-                          className="flex min-h-11 items-center rounded-[9px] px-4 text-[14px] text-ink hover:bg-page"
-                        >
-                          {i.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="flex min-h-12 items-center border-b border-line px-2 text-lg font-semibold text-ink"
+
+      {/* Portal: the header has backdrop-filter and transform, which would trap a fixed drawer inside it. */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <>
+                <motion.div
+                  key="scrim"
+                  aria-hidden
+                  onClick={() => setOpen(false)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-40 bg-[#020617]/60 backdrop-blur-sm"
+                />
+                <motion.div
+                  key="drawer"
+                  id="menu-drawer"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Menu"
+                  initial={reduce ? { opacity: 0 } : { x: '100%' }}
+                  animate={reduce ? { opacity: 1 } : { x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { x: '100%' }}
+                  transition={{ duration: 0.32, ease: EASE }}
+                  className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink shadow-[-30px_0_80px_-30px_rgba(2,6,23,.6)]"
                 >
-                  {n.label}
-                  {n.tag && <Tag>{n.tag}</Tag>}
-                </Link>
-              ),
+                  <div className="flex h-16 shrink-0 items-center justify-between bg-[#040b2e] px-5">
+                    <Logo />
+                    <button
+                      type="button"
+                      autoFocus
+                      aria-label="Close menu"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+                    >
+                      <X className="size-6" aria-hidden />
+                    </button>
+                  </div>
+
+                  <nav aria-label="Menu" className="flex-1 overflow-y-auto p-3 font-display">
+                    {NAV.map((n, i) => (
+                      <motion.div
+                        key={n.label}
+                        initial={reduce ? false : { opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: reduce ? 0 : 0.05 * i + 0.1, duration: 0.3, ease: EASE }}
+                      >
+                        {isMenu(n) ? (
+                          <details className="group rounded-[16px] open:bg-page" open={i === 0}>
+                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between rounded-[16px] px-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+                              {n.label}
+                              <span className="grid size-8 place-items-center rounded-full bg-page group-open:bg-white">
+                                <ChevronDown
+                                  className="size-4 transition-transform group-open:rotate-180"
+                                  aria-hidden
+                                />
+                              </span>
+                            </summary>
+                            <ul className="grid gap-0.5 px-1.5 pb-2">
+                              {n.items.map(({ label, desc, href, Icon }) => (
+                                <li key={href}>
+                                  <Link
+                                    href={href}
+                                    className="group/i flex items-center gap-3 rounded-[12px] p-2 hover:bg-white"
+                                  >
+                                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-navy ring-1 ring-navy/5 group-hover/i:bg-navy group-hover/i:text-orange">
+                                      <Icon className="size-4" aria-hidden />
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className="block text-[14px] font-semibold">{label}</span>
+                                      <span className="block truncate text-[12px] font-normal text-muted">
+                                        {desc}
+                                      </span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                              <li>
+                                <Link
+                                  href={n.all.href}
+                                  className="flex min-h-11 items-center gap-1.5 px-2 text-[14px] font-bold text-navy"
+                                >
+                                  {n.all.label} <ArrowRight className="size-4" aria-hidden />
+                                </Link>
+                              </li>
+                              <li>
+                                <Link
+                                  href={n.promo.href}
+                                  className="mt-1 flex items-center justify-between gap-3 rounded-[12px] bg-navy p-3 text-white"
+                                >
+                                  <span className="min-w-0">
+                                    <span className="block text-[11px] font-bold tracking-wider text-orange uppercase">
+                                      {n.promo.eyebrow}
+                                    </span>
+                                    <span className="block text-[13px] leading-snug font-semibold">
+                                      {n.promo.title}
+                                    </span>
+                                  </span>
+                                  <ArrowUpRight className="size-5 shrink-0 text-orange" aria-hidden />
+                                </Link>
+                              </li>
+                            </ul>
+                          </details>
+                        ) : (
+                          <Link
+                            href={n.href}
+                            className="flex min-h-14 items-center rounded-[16px] px-3 text-[17px] font-bold hover:bg-page"
+                          >
+                            {n.label}
+                            {n.tag && (
+                              <span className="ml-2 rounded-full bg-orange/15 px-1.5 py-px text-[10px] font-extrabold text-orange-text">
+                                {n.tag}
+                              </span>
+                            )}
+                          </Link>
+                        )}
+                      </motion.div>
+                    ))}
+                  </nav>
+
+                  <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-4 font-display">
+                    {user ? (
+                      <>
+                        <Link
+                          href={homeFor(user.role)}
+                          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                        >
+                          <LayoutDashboard className="size-4" aria-hidden /> Dashboard
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => void logout()}
+                          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-line text-[15px] font-bold"
+                        >
+                          <LogOut className="size-4" aria-hidden /> Log out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href="/login"
+                          className="inline-flex min-h-12 items-center justify-center rounded-full border border-line text-[15px] font-bold text-navy"
+                        >
+                          Log in
+                        </Link>
+                        <Link href="/register" className={cn(signUp, 'min-h-12 text-[15px]')}>
+                          Sign up
+                        </Link>
+                        <Link
+                          href="/register?type=SCHOOL_ADMIN"
+                          className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                        >
+                          List your school, free <ArrowRight className="size-4" aria-hidden />
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+              </>
             )}
-          </nav>
-          <div className="mt-6 flex flex-col gap-2 font-display [&>*]:justify-center">{account(false)}</div>
-        </div>
-      )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </>
   );
 }

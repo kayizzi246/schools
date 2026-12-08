@@ -360,3 +360,15 @@ The home page top is a dark navy band (`#040b2e` → navy) in our brand colours 
 centred "Compare the best schools" headline, live counts as chips, search, a "List your school for free" banner,
 and a grid of the 8 most viewed verified schools (Kampala/Wakiso, `popularity30d`). The ranked table follows on
 the same dark band with pill tabs. All figures are live data; nothing is placeholder content.
+
+## 2026-12-08 — Dark two-row header; real demo school photos
+
+- Header: dark bar (`#040b2e`) in two rows. Row 1: logo, search (Ctrl/⌘ K command palette using
+  `/search/suggest`), category switch (Schools / Universities / E-Learning), Log in / Sign up, and a menu drawer
+  with every section. Row 2: page tabs with an animated orange underline on the current page. Hides on scroll
+  down and comes back on scroll up; a thin orange line shows page progress. The drawer renders in a portal
+  because the header's backdrop-filter/transform would trap a fixed element.
+- Demo school photos: `apps/api/scripts/demo-photos` holds 9 Unsplash-License photos (mostly taken in Uganda;
+  credits in CREDITS.md). Generic classrooms and pupils only, never a named real school, so made-up demo listings
+  never borrow a real school's identity. `node scripts/demo-images.cjs --real-photos` swaps drawn school
+  pictures for them on an existing server. Institutions and material covers are still drawn.

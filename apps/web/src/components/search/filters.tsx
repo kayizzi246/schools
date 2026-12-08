@@ -272,7 +272,6 @@ function RangeField({
         onBlur={commit}
         className="min-h-10"
       />
-      <span aria-hidden>–</span>
       <Input
         id={`${id}-max`}
         aria-label={`${def.label} maximum`}

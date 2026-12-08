@@ -353,3 +353,10 @@ Newest first. Each entry: date · decision · why.
 - Used on: home hero (shine on "shape their future", counting numbers), section headings (blur-in), bento
   cards (spotlight on hover, counting numbers), school profile "Details" card (spotlight).
 - To add more: download the registry JSON, read it, copy into that folder, fix strict-mode errors.
+
+## 2026-12-08 — Dark home hero (comparison-site style)
+
+The home page top is a dark navy band (`#040b2e` → navy) in our brand colours (orange accents, no new palette):
+centred "Compare the best schools" headline, live counts as chips, search, a "List your school for free" banner,
+and a grid of the 8 most viewed verified schools (Kampala/Wakiso, `popularity30d`). The ranked table follows on
+the same dark band with pill tabs. All figures are live data; nothing is placeholder content.

@@ -78,6 +78,8 @@ export default async function HomePage() {
     <>
       <Hero data={data} />
 
+      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
+
       <nav aria-label="Browse by level" className="border-b border-line bg-white">
         <ul className="container-page flex gap-2 overflow-x-auto py-6 md:justify-between md:gap-4">
           {QUICK.map((q) => (
@@ -95,8 +97,6 @@ export default async function HomePage() {
       </nav>
 
       {data && <Bento data={data} />}
-
-      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 
       <section
         aria-labelledby="why-title"

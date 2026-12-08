@@ -1,151 +1,217 @@
-import { BadgeCheck, Star } from 'lucide-react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  BadgeCheck,
+  BookOpen,
+  Building2,
+  Eye,
+  GraduationCap,
+  School,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
 import CountUp from '@/components/react-bits/CountUp';
 import ShinyText from '@/components/react-bits/ShinyText';
 import { HeroSearch } from '@/components/search/hero-search';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
-import { ugx } from '@/lib/format';
-import { Bubble, Swirl } from './decor';
-import { Float } from './reveal';
+import { cn } from '@/lib/utils';
+import type { PopularSchool } from './popular';
 import type { HomeData } from './types';
 
-/** Home hero: headline + search on the left, a stack of floating listing cards on the right. */
+/** "UGX 450K" / "UGX 1.2M": short fee label for the small pills. */
+function shortUgx(n: number) {
+  if (n >= 1_000_000) return `UGX ${(n / 1_000_000).toFixed(n % 1_000_000 ? 1 : 0)}M`;
+  if (n >= 1_000) return `UGX ${Math.round(n / 1_000)}K`;
+  return `UGX ${n}`;
+}
+
+function Stars({ value }: { value: number }) {
+  const full = Math.round(value);
+  return (
+    <span className="flex" aria-hidden>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          className={cn('size-2.5', i <= full ? 'fill-orange text-orange' : 'fill-white/20 text-white/20')}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** One tile of the "most viewed" grid: logo, name, rating pill and a fee pill. */
+function SchoolTile({ s }: { s: PopularSchool }) {
+  return (
+    <li>
+      <Link
+        href={`/schools/${s.slug}`}
+        className="group flex min-h-[64px] items-center gap-3 rounded-[12px] border border-white/10 bg-white/[.04] p-2.5 transition-colors hover:border-orange/60 hover:bg-white/[.08]"
+      >
+        <span className="size-11 shrink-0 overflow-hidden rounded-[10px] bg-white">
+          <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 font-display text-[13.5px] leading-snug font-bold text-white">
+            {s.name}
+          </span>
+          {s.reviewCount > 0 ? (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-white/20 px-1.5 py-0.5 text-[11px] font-bold text-white">
+              {s.rating.toFixed(1)}
+              <Stars value={s.rating} />
+              <span className="sr-only">out of 5, {s.reviewCount} reviews</span>
+            </span>
+          ) : (
+            <span className="mt-1 block truncate text-[11px] text-white/60">{s.district}</span>
+          )}
+        </span>
+        <span className="flex shrink-0 flex-col overflow-hidden rounded-[8px] border border-orange/70 text-center">
+          <span className="px-2 py-0.5 text-[11px] font-bold text-white">
+            {s.feesFrom ? (
+              <>
+                <span className="font-medium text-white/70">from </span>
+                {shortUgx(s.feesFrom)}
+              </>
+            ) : (
+              'Fees on request'
+            )}
+          </span>
+          <span className="bg-orange px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-navy uppercase">
+            View
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Home hero on a dark navy band: centred headline, live counts as chips, search, a "list your school" banner
+ * and a grid of the most viewed schools.
+ */
 export function Hero({ data }: { data: HomeData | null }) {
+  const year = new Date().getFullYear();
   const schools = data?.popularSchools ?? [];
-  const first = schools[0];
-  const rated = [...schools].filter((s) => s.reviewCount > 0).sort((a, b) => b.rating - a.rating)[0];
-  const faces = schools.filter((s) => s.imageUrl).slice(0, 3);
+  const cover = schools.find((s) => s.imageUrl);
+  const stats = data
+    ? [
+        { Icon: School, n: data.counts.schools, label: 'Verified schools' },
+        { Icon: Building2, n: data.counts.institutions, label: 'Universities & colleges' },
+        { Icon: GraduationCap, n: data.counts.programmes, label: 'Programmes' },
+        { Icon: BookOpen, n: data.counts.materials, label: 'Study materials' },
+      ]
+    : [];
 
   return (
-    <section className="relative isolate -mt-[76px] overflow-hidden bg-cream">
+    <section className="relative isolate -mt-[76px] overflow-hidden bg-[#040b2e] text-white">
       {/* Starts behind the floating header (76px = header top gap + pill height). */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_70%_at_75%_0%,rgba(243,156,50,.38),transparent_70%),radial-gradient(45%_60%_at_10%_0%,rgba(255,190,140,.45),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_50%_at_0%_30%,rgba(29,63,184,.55),transparent_70%),radial-gradient(35%_45%_at_100%_20%,rgba(243,156,50,.22),transparent_70%)]"
       />
-      <Bubble className="top-[58%] -left-8 size-16 md:size-20" />
-      <div className="container-page grid items-center gap-12 pt-[124px] pb-14 md:pt-[140px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pb-20">
-        <div>
-          <p className="font-display text-xs font-bold tracking-[0.18em] text-navy uppercase">
-            Schools · Universities · Study materials
-          </p>
-          <h1 className="mt-4 text-[40px] leading-[1.04] font-semibold tracking-tight text-navy md:text-[52px] xl:text-[58px]">
-            Find the right school,
-            <br />
+      <div className="container-page pt-[112px] pb-14 md:pt-[128px] md:pb-20">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[44px]">
+            Compare the best schools in Uganda,{' '}
             <ShinyText
-              text="shape their future"
-              className="font-extrabold"
-              color="#091e6c"
-              shineColor="#f39c32"
+              text={String(year)}
+              color="#f39c32"
+              shineColor="#ffffff"
               speed={2.4}
               delay={2.5}
               shineWidth={30}
             />
           </h1>
-          <p className="mt-5 max-w-lg text-lg text-muted">
-            Verified schools, universities, colleges and study materials across Uganda. Fees, reviews and
-            admissions in one place.
+          <p className="mx-auto mt-4 max-w-2xl text-[16px] text-white/80 md:text-[17px]">
+            Verified schools, universities, colleges and study materials, with fees, reviews and admissions in
+            one place. Every listing is checked by our team before it goes live.
           </p>
-
-          {data && (
-            <div className="mt-7 flex items-center gap-3">
-              {faces.length > 0 && (
-                <span className="flex -space-x-3" aria-hidden>
-                  {faces.map((s) => (
-                    <span
-                      key={s.slug}
-                      className="size-10 overflow-hidden rounded-full bg-white ring-2 ring-cream"
-                    >
-                      <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-xs" />
-                    </span>
-                  ))}
-                </span>
-              )}
-              <p className="text-muted">
-                <span className="font-display text-xl font-extrabold text-navy">
-                  <CountUp to={data.counts.schools} separator="," duration={1.6} />
-                </span>{' '}
-                verified schools
-                <span className="mx-2 text-line">|</span>
-                <span className="font-display text-xl font-extrabold text-navy">
-                  <CountUp to={data.counts.programmes} separator="," duration={1.8} />
-                </span>{' '}
-                programmes
-              </p>
-            </div>
-          )}
         </div>
 
-        {/* Decorative card stack (the same facts are in the text and listings below). */}
-        <div
-          aria-hidden
-          className="relative order-2 mx-auto h-[340px] lg:order-none w-full max-w-[460px] sm:h-[380px]"
-        >
-          <Swirl className="top-[34%] -left-6 z-20 w-[105%] text-navy" />
-          <div className="absolute top-0 right-6 bottom-6 left-14 overflow-hidden rounded-[26px] bg-navy shadow-[0_40px_70px_-35px_rgba(9,30,108,.7)] sm:left-20">
-            <div className="flex items-center gap-2.5 p-6">
-              <span className="grid size-9 place-items-center rounded-[10px] bg-orange text-navy">
-                <BadgeCheck className="size-5" />
-              </span>
-              <p className="font-display text-sm font-extrabold tracking-wide text-white">
-                EDUCATION <span className="text-orange">LISTING</span>
+        {stats.length > 0 && (
+          <ul className="mt-7 flex flex-wrap justify-center gap-2.5">
+            {stats.map(({ Icon, n, label }) => (
+              <li
+                key={label}
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3.5 py-2 text-[13px] text-white/80"
+              >
+                <Icon className="size-4 text-orange" aria-hidden />
+                <span className="font-display font-extrabold text-white">
+                  <CountUp to={n} separator="," duration={1.6} />
+                </span>
+                {label}
+              </li>
+            ))}
+            <li className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3.5 py-2 text-[13px] text-white/80">
+              <ShieldCheck className="size-4 text-orange" aria-hidden />
+              Reviews checked before publishing
+            </li>
+          </ul>
+        )}
+
+        <HeroSearch tone="dark" className="mt-8" />
+
+        <div className="relative mt-10 flex min-h-[150px] flex-col overflow-hidden rounded-[18px] border border-white/10 bg-[linear-gradient(90deg,#0b1f73_0%,#091e6c_45%,#061450_100%)] sm:flex-row sm:items-center">
+          {cover && (
+            <div className="relative h-36 shrink-0 sm:absolute sm:inset-y-0 sm:left-0 sm:h-auto sm:w-[38%]">
+              <ImageOrPlaceholder src={cover.imageUrl} alt="" />
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,#091e6c_100%)] sm:bg-[linear-gradient(90deg,transparent_30%,#091e6c_100%)]"
+              />
+            </div>
+          )}
+          <div
+            className={cn(
+              'relative flex flex-1 flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between md:px-10',
+              cover && 'sm:ml-[34%]',
+            )}
+          >
+            <div>
+              <p className="text-sm font-semibold text-white/70">For schools, universities and colleges</p>
+              <p className="mt-1 font-display text-[22px] leading-tight font-extrabold md:text-[28px]">
+                List your school <span className="text-orange">for free</span>
+                <br className="hidden md:block" /> and reach parents across Uganda
               </p>
             </div>
-            <div className="absolute right-6 bottom-[72px] text-right text-white">
-              <p className="font-display text-[40px] leading-none font-extrabold">
-                <CountUp to={data?.counts.schools ?? 0} separator="," duration={2} mode="roll" />
-              </p>
-              <p className="mt-1 text-sm text-white/70">schools checked by our team</p>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 flex h-14 items-center justify-end bg-orange px-6 font-display text-[13px] font-bold text-navy">
-              Nursery to university
-            </div>
+            <Link
+              href="/for-schools"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-6 font-display text-[14px] font-bold text-navy hover:bg-cream md:self-auto"
+            >
+              List your school <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
-
-          {first && (
-            <Float className="absolute top-[72px] -right-2 z-30 w-[220px]" duration={6}>
-              <div className="flex items-center gap-3 rounded-[14px] bg-white p-3 shadow-[0_20px_40px_-20px_rgba(9,30,108,.45)]">
-                <span className="size-11 shrink-0 overflow-hidden rounded-[10px]">
-                  <ImageOrPlaceholder src={first.imageUrl} alt="" className="text-sm" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-semibold text-ink">{first.name}</span>
-                  <span className="block text-xs text-muted">{first.district}</span>
-                  {first.feesFrom ? (
-                    <span className="block text-xs font-semibold text-orange-text">
-                      From {ugx(first.feesFrom)}
-                    </span>
-                  ) : null}
-                </span>
-              </div>
-            </Float>
-          )}
-
-          {rated && (
-            <Float className="absolute bottom-0 left-0 z-30 w-[210px]" distance={10} duration={7}>
-              <div className="rounded-[14px] bg-white p-4 shadow-[0_24px_44px_-20px_rgba(9,30,108,.5)]">
-                <span className="grid size-8 place-items-center rounded-lg bg-warn-bg text-orange-text">
-                  <Star className="size-4 fill-current" />
-                </span>
-                <p className="mt-2 text-xs font-semibold text-ink">Top rated near Kampala</p>
-                <p className="truncate text-[11px] text-muted">{rated.name}</p>
-                <p className="mt-1 font-display text-2xl font-extrabold text-navy">
-                  {rated.rating.toFixed(1)}
-                  <span className="text-sm font-semibold text-muted"> / 5</span>
-                </p>
-                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
-                  <span
-                    className="block h-full rounded-full bg-orange"
-                    style={{ width: `${(rated.rating / 5) * 100}%` }}
-                  />
-                </span>
-                <p className="mt-1.5 text-[11px] text-muted">{rated.reviewCount} checked reviews</p>
-              </div>
-            </Float>
-          )}
-          <Bubble className="right-0 bottom-2 z-30 size-20" />
         </div>
 
-        <HeroSearch tone="light" className="order-1 mt-0 w-full max-w-none lg:order-none lg:col-span-2" />
+        {schools.length > 0 && (
+          <section
+            aria-labelledby="most-viewed"
+            className="mt-8 rounded-[18px] border border-orange/60 bg-[linear-gradient(180deg,rgba(243,156,50,.10),rgba(9,30,108,.25))] p-3 shadow-[0_0_0_1px_rgba(243,156,50,.15),0_30px_60px_-30px_rgba(243,156,50,.35)] sm:p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-bold">
+                <BadgeCheck className="size-3.5 text-orange" aria-hidden />
+                <span className="text-orange">Verified</span> listings only
+              </p>
+              <h2
+                id="most-viewed"
+                className="font-display text-[16px] font-extrabold text-white md:text-[17px]"
+              >
+                Most viewed schools around Kampala <Eye className="inline size-4 text-orange" aria-hidden />
+              </h2>
+              <Link
+                href="/search?category=schools&district=kampala&district=wakiso"
+                className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+              >
+                See all <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {schools.map((s) => (
+                <SchoolTile key={s.slug} s={s} />
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </section>
   );

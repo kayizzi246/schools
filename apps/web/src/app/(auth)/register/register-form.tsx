@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { registerSchema, safeNextPath, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading, GoogleButton, OrDivider } from '@/components/auth/auth-ui';
+import { PasswordInput } from '@/components/auth/password-input';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -46,10 +47,29 @@ export function RegisterForm({ google }: { google: boolean }) {
   return (
     <div>
       <AuthHeading
-        title="Create your account"
+        title="Create Account"
         text="Free for parents and students. Schools, colleges and teachers can list here too."
       />
-      <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
+      <p className="mt-4 text-center text-[13px] leading-relaxed text-muted">
+        By signing up you agree to our{' '}
+        <Link href="/terms" className="font-semibold text-navy hover:underline">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link href="/privacy" className="font-semibold text-navy hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
+
+      {google && (
+        <div className="mt-7">
+          <GoogleButton next={next} label="Sign up with Google" />
+          <OrDivider label="or sign up with your phone" />
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className={google ? 'space-y-4' : 'mt-7 space-y-4'} noValidate>
         <FormAlert>{error}</FormAlert>
         <RoleChooser value={role} onChange={setRole} />
         <div>
@@ -85,9 +105,8 @@ export function RegisterForm({ google }: { google: boolean }) {
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={form.password}
@@ -114,16 +133,10 @@ export function RegisterForm({ google }: { google: boolean }) {
           <FieldError>{errors.email}</FieldError>
         </div>
         <Button type="submit" variant="navy" className="w-full" disabled={pending}>
-          {pending ? 'Creating account…' : 'Create account'}
+          {pending ? 'Creating account…' : 'Sign Up'}
         </Button>
+        <p className="text-center text-[12.5px] text-muted">One account per person.</p>
       </form>
-
-      {google && (
-        <>
-          <OrDivider />
-          <GoogleButton next={next} label="Sign up with Google" />
-        </>
-      )}
 
       <p className="mt-8 text-center text-sm text-muted">
         Already have an account?{' '}

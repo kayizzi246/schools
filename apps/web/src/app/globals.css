@@ -98,6 +98,80 @@
   @apply mx-auto w-full max-w-[1500px] px-4 md:px-6;
 }
 
+/* Pop-ups (the reviews list): rise in from just below, never from nothing. */
+@keyframes review-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none !important;
+  }
+}
+
+/* Login and sign-up: the same parts, dark. The colour tokens are swapped inside the scope (navy becomes the
+   orange accent, so links and the main button glow orange); a few rules below fill the gaps utilities leave. */
+.auth-dark {
+  color-scheme: dark;
+  --color-ink: #f3f1f8;
+  --color-muted: #a49fb3;
+  --color-line: rgb(255 255 255 / 0.12);
+  --color-page: rgb(255 255 255 / 0.05);
+  --color-navy: #f39c32;
+  --color-navy-deep: #ffb054;
+  --color-orange-text: #f39c32;
+  --color-info-bg: rgb(243 156 50 / 0.14);
+  --color-bad: #ff8f85;
+  --color-bad-bg: rgb(255 120 110 / 0.12);
+  --color-ok: #6fdc95;
+  --color-ok-bg: rgb(80 200 120 / 0.12);
+  --color-warn: #ffc06e;
+  --color-warn-bg: rgb(243 156 50 / 0.12);
+  color: var(--color-ink);
+}
+.auth-dark main input:not([type='checkbox']):not([type='radio']),
+.auth-dark main select,
+.auth-dark main textarea {
+  min-height: 48px;
+  border-radius: 12px;
+  background-color: #16131d;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.auth-dark main input:not([type='checkbox']):not([type='radio']):focus,
+.auth-dark main select:focus,
+.auth-dark main textarea:focus {
+  border-color: rgb(243 156 50 / 0.7);
+  box-shadow: 0 0 0 3px rgb(243 156 50 / 0.15);
+  outline: none;
+}
+.auth-dark main input[type='checkbox'] {
+  accent-color: #f39c32;
+}
+.auth-dark main .bg-white {
+  background-color: #16131d;
+}
+/* The main button: orange pill, dark text (white on orange is hard to read). */
+.auth-dark main .bg-navy.text-white {
+  min-height: 48px;
+  border-radius: 9999px;
+  color: #1a1206;
+  font-weight: 700;
+  transition:
+    background-color 150ms ease,
+    transform 160ms ease-out;
+}
+.auth-dark main .bg-navy.text-white:active {
+  transform: scale(0.97);
+}
+
 /* Laptops and desktops: the whole page drawn 10% smaller (text, spacing, images), like a browser zoom-out, so
    more fits on screen. Phones and tablets keep full size: smaller fields would make iOS zoom in on typing. */
 @media (min-width: 1024px) {

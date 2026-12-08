@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react';
 import { Stars } from '@/components/ui/stars';
-import { date } from '@/lib/format';
 import { ReviewForm } from './review-form';
+import { ReviewsModal } from './reviews-modal';
 
 export interface ReviewsData {
   items: { id: string; rating: number; comment: string | null; createdAt: string; author: string }[];
@@ -14,12 +14,14 @@ export function Reviews({
   count,
   targetType,
   targetId,
+  name,
 }: {
   data: ReviewsData;
   avg: number;
   count: number;
   targetType: 'SCHOOL' | 'INSTITUTION' | 'MATERIAL';
   targetId: string;
+  name?: string;
 }) {
   const max = Math.max(1, ...Object.values(data.breakdown));
   return (
@@ -43,31 +45,19 @@ export function Reviews({
             </li>
           ))}
         </ul>
+      </div>
+      {/* The reviews themselves open in a pop-up; the page keeps only the summary. */}
+      <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-5">
+        {data.items.length ? (
+          <>
+            <p className="text-[15px] font-semibold text-ink">See what parents and students say.</p>
+            <ReviewsModal items={data.items} count={count || data.items.length} name={name} />
+          </>
+        ) : (
+          <p className="text-muted">No reviews yet. Be the first to share your experience.</p>
+        )}
         <ReviewForm targetType={targetType} targetId={targetId} />
       </div>
-      <ul className="space-y-4">
-        {data.items.length === 0 && (
-          <li className="text-muted">No reviews yet. Be the first to share your experience.</li>
-        )}
-        {data.items.map((r) => (
-          <li key={r.id} className="border-b border-line pb-4 last:border-0">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{r.author}</span>
-              <span className="text-sm text-muted">{date(r.createdAt)}</span>
-            </div>
-            <span role="img" className="mt-1 flex gap-0.5" aria-label={`${r.rating} out of 5`}>
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star
-                  key={i}
-                  className={i < r.rating ? 'size-4 fill-orange text-orange' : 'size-4 text-line'}
-                  aria-hidden
-                />
-              ))}
-            </span>
-            {r.comment && <p className="mt-2">{r.comment}</p>}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

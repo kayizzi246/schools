@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import { CLASS_LABELS, SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
 import { EnquiryCard } from '@/components/listing/enquiry-card';
+import { FeesCard } from '@/components/listing/fees-card';
 import { FeesTable } from '@/components/listing/fees-table';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
@@ -29,6 +29,7 @@ import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { StickyStrip } from '@/components/listing/sticky-strip';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { Showcase } from '@/components/listing/showcase';
@@ -113,7 +114,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 border-b border-line pb-8">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-[calc(120px+var(--strip-h,0px))] border-b border-line pb-8"
+    >
       <div className="mb-4 flex items-center gap-2.5">
         <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
           <Icon className="size-4" aria-hidden />
@@ -209,17 +214,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const breakdownMax = Math.max(1, ...Object.values(s.reviews.breakdown ?? {}));
   const reply = responseTime(s.responseTimeMins);
 
-  const details: [string, string | string[]][] = [
-    ['Levels', s.levels.map(label)],
-    ['Curriculum', s.curricula.length ? s.curricula.map(label) : EMPTY],
-    ['Day or boarding', [label(s.boardingType)]],
-    ['Boys or girls', label(s.gender)],
-    ['Fees from', s.minFeeUGX !== null ? `${ugx(s.minFeeUGX)} / term` : EMPTY],
-    ['District', s.district.name],
-    ['Founded', s.foundedYear ? String(s.foundedYear) : EMPTY],
-    ['Students', s.studentsCount?.toLocaleString() ?? EMPTY],
-    ['Usually replies', reply ?? EMPTY],
-  ];
   const subtitle = s.website
     ? s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
     : (s.address ?? s.district.name);
@@ -352,7 +346,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </header>
 
         {/* ── Highlight strip: fees from, next intake, and the actions ── */}
-        <section
+        <StickyStrip
           aria-label="Fees and admissions"
           className="mt-6 grid gap-4 rounded-[22px] border border-line bg-white p-4 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-5 xl:grid-cols-[250px_minmax(0,1fr)_auto]"
         >
@@ -413,7 +407,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </a>
             )}
           </div>
-        </section>
+        </StickyStrip>
 
         {/* ── Pill tabs with counts ── */}
         <SectionNav sections={sections} variant="pills" className="mt-6" />
@@ -427,7 +421,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
           <div className="min-w-0 space-y-8">
-            <div id="about" className="scroll-mt-28 space-y-8">
+            <div id="about" className="scroll-mt-[calc(120px+var(--strip-h,0px))] space-y-8">
               <SummaryCard
                 tag="School summary"
                 title={`${s.name} at a glance`}
@@ -549,6 +543,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 count={s.reviewCount}
                 targetType="SCHOOL"
                 targetId={s.id}
+                name={s.name}
               />
             </Section>
 
@@ -573,38 +568,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </div>
 
           <aside aria-label="Details and contact" className="space-y-4">
-            <section
-              aria-labelledby="details-title"
-              className="rounded-[22px] border border-line bg-white p-5"
+            <FeesCard fees={s.fees} year={s.feesYear} minFee={s.minFeeUGX} />
+            <div
+              id="enquiry"
+              className="scroll-mt-[calc(120px+var(--strip-h,0px))] space-y-4 lg:sticky lg:top-[calc(117px+var(--strip-h,0px))]"
             >
-              <h2 id="details-title" className="font-display text-base font-bold text-ink">
-                Details
-              </h2>
-              <dl className="mt-4 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3.5 text-sm">
-                {details.map(([k, v]) => (
-                  <Fragment key={k}>
-                    <dt className="text-muted">{k}</dt>
-                    <dd className="min-w-0">
-                      {Array.isArray(v) ? (
-                        <ul className="flex flex-wrap gap-1.5">
-                          {v.map((t) => (
-                            <li
-                              key={t}
-                              className="rounded-[10px] border border-line bg-white px-2.5 py-1 font-medium text-ink"
-                            >
-                              {t}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <span className="font-medium text-ink">{v}</span>
-                      )}
-                    </dd>
-                  </Fragment>
-                ))}
-              </dl>
-            </section>
-            <div id="enquiry" className="scroll-mt-28 space-y-4 lg:sticky lg:top-[108px]">
               <EnquiryCard
                 target={{
                   kind: 'school',

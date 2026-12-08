@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Mail, Smartphone } from 'lucide-react';
 import { maskPhone, safeNextPath, type Role } from '@edu/shared';
 import { AltButton, AuthHeading, GoogleButton, OrDivider } from '@/components/auth/auth-ui';
+import { PasswordInput } from '@/components/auth/password-input';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
@@ -104,10 +105,9 @@ export function LoginForm({ google }: { google: boolean }) {
   const passwordField = (
     <div>
       <Label htmlFor="password">Password</Label>
-      <Input
+      <PasswordInput
         id="password"
         name="password"
-        type="password"
         autoComplete="current-password"
         placeholder="At least 8 characters"
         value={password}
@@ -127,13 +127,16 @@ export function LoginForm({ google }: { google: boolean }) {
 
   return (
     <div>
-      <AuthHeading
-        title="Welcome back"
-        wave
-        text="Log in to see your shortlist, enquiries and study materials."
-      />
+      <AuthHeading title="Welcome back" text="Log in to see your shortlist, enquiries and study materials." />
 
-      <div className="mt-7 space-y-4">
+      {google && (
+        <div className="mt-7">
+          <GoogleButton next={next} />
+          <OrDivider label={mode === 'email' ? 'or log in with email' : 'or log in with your phone'} />
+        </div>
+      )}
+
+      <div className={google ? 'space-y-4' : 'mt-7 space-y-4'}>
         <FormAlert>{error ?? urlError}</FormAlert>
         <FormAlert tone="success">{info}</FormAlert>
 
@@ -220,9 +223,7 @@ export function LoginForm({ google }: { google: boolean }) {
         )}
       </div>
 
-      <OrDivider />
-      <div className="space-y-3">
-        {google && <GoogleButton next={next} />}
+      <div className="mt-3">
         {mode === 'email' ? (
           <AltButton onClick={() => switchTo('phone')}>
             <Smartphone className="size-5 text-navy" aria-hidden />

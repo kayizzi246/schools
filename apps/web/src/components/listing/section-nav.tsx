@@ -21,7 +21,7 @@ function useActive(sections: NavSection[]) {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (vis) setActive(vis.target.id);
       },
-      { rootMargin: '-120px 0px -60% 0px' },
+      { rootMargin: '-280px 0px -55% 0px' },
     );
     sections.forEach((s) => {
       const el = document.getElementById(s.id);
@@ -91,7 +91,7 @@ export function SectionNav({
 
   if (variant === 'side')
     return (
-      <nav aria-label="On this page" className={cn('sticky top-[117px]', className)}>
+      <nav aria-label="On this page" className={cn('sticky top-[calc(117px+var(--strip-h,0px))]', className)}>
         <ul className="space-y-0.5 border-l border-line">
           {sections.map((s) => {
             const on = active === s.id;

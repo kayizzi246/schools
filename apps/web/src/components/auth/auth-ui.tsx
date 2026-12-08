@@ -1,45 +1,9 @@
-import Image from 'next/image';
 import { API_URL } from '@/lib/api';
-import { cn } from '@/lib/utils';
-import heroImage from '../../../public/images/hero.png';
-
-/** The picture side of the login and sign-up pages: a full-height panel on desktop, a short banner on phones. */
-export function AuthArt({ compact = false, className }: { compact?: boolean; className?: string }) {
-  return (
-    <div
-      className={cn(
-        'relative overflow-hidden rounded-[24px] bg-[radial-gradient(120%_90%_at_80%_0%,#2340c8_0%,#091e6c_55%,#061450_100%)]',
-        className,
-      )}
-    >
-      {!compact && (
-        <div className="relative z-10 max-w-md p-10 xl:p-12">
-          <p className="font-display text-[26px] leading-tight font-extrabold text-white xl:text-[30px]">
-            Every school, fee and study guide, checked before it goes live.
-          </p>
-          <p className="mt-3 text-[#c9d4f5]">
-            Compare schools, universities and colleges across Uganda and talk to them directly.
-          </p>
-        </div>
-      )}
-      <Image
-        src={heroImage}
-        alt=""
-        priority
-        sizes={compact ? '100vw' : '50vw'}
-        className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-auto w-[92%] max-w-[640px]',
-          compact && 'top-3 bottom-auto w-[86%]',
-        )}
-      />
-    </div>
-  );
-}
 
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
-    <div>
-      <h1 className="text-[24px] leading-tight font-bold text-ink md:text-[28px]">
+    <div className="text-center">
+      <h1 className="text-[28px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[32px]">
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -47,7 +11,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
           </span>
         )}
       </h1>
-      <p className="mt-3 leading-relaxed text-muted">{text}</p>
+      <p className="mx-auto mt-3 max-w-[360px] leading-relaxed text-muted">{text}</p>
     </div>
   );
 }
@@ -63,7 +27,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-[9px] bg-[#eef2f8] px-4 text-[13px] font-medium text-ink transition-colors hover:bg-[#e3e9f3]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[14px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-white/25 hover:bg-white/5 active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({

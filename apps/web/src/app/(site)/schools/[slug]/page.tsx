@@ -117,9 +117,9 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-[calc(120px+var(--strip-h,0px))] border-b border-line pb-8"
+      className="scroll-mt-[calc(112px+var(--strip-h,0px))] border-b border-line pb-6"
     >
-      <div className="mb-4 flex items-center gap-2.5">
+      <div className="mb-3 flex items-center gap-2.5">
         <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
           <Icon className="size-4" aria-hidden />
         </span>
@@ -295,7 +295,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </div>
 
           {/* Rating: the big number, stars, and how the reviews spread */}
-          <div className="flex items-center gap-6 rounded-[22px] border border-line bg-white p-5">
+          <div className="flex items-center gap-6 rounded-[22px] border border-line bg-white p-4">
             <div className="text-center">
               <p className="font-display text-[49px] leading-none font-extrabold text-ink tabular-nums">
                 {s.reviewCount ? s.avgRating.toFixed(1) : '–'}
@@ -348,30 +348,32 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         {/* ── Highlight strip: fees from, next intake, and the actions ── */}
         <StickyStrip
           aria-label="Fees and admissions"
-          className="mt-6 grid gap-4 rounded-[22px] border border-line bg-white p-4 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-5 xl:grid-cols-[250px_minmax(0,1fr)_auto]"
+          className="mt-4 grid gap-3 rounded-[22px] border border-line bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]"
         >
-          <div className="relative overflow-hidden rounded-[18px] border border-orange/60 bg-[linear-gradient(135deg,#fff3e0_0%,#ffffff_70%)] px-4 py-5 text-center">
+          <div className="relative overflow-hidden rounded-[18px] border border-orange/60 bg-[linear-gradient(135deg,#fff3e0_0%,#ffffff_70%)] py-2 pr-3 pl-11 text-left">
             <span
               aria-hidden
-              className="absolute top-0 left-0 grid size-8 place-items-center rounded-br-[12px] bg-orange text-navy"
+              className="absolute top-0 left-0 grid size-7 place-items-center rounded-br-[10px] bg-orange text-navy"
             >
               <Wallet className="size-4" />
             </span>
-            <p className="text-[13.5px] font-semibold text-muted">Fees from</p>
-            <p className="mt-0.5 font-display text-[26px] font-extrabold text-ink tabular-nums">
-              {s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask the school'}
+            <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-muted">
+              Fees from
+              <span className="rounded-full bg-orange/15 px-2 py-px text-[11px] font-bold text-orange-text uppercase">
+                per term{s.feesYear ? ` · ${s.feesYear}` : ''}
+              </span>
             </p>
-            <p className="mt-2 inline-flex rounded-full bg-orange/15 px-3 py-1 text-[12.5px] font-bold text-orange-text uppercase">
-              per term{s.feesYear ? ` · ${s.feesYear}` : ''}
+            <p className="font-display text-[22px] leading-tight font-extrabold text-ink tabular-nums">
+              {s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask the school'}
             </p>
           </div>
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3 border-b border-line pb-3">
+            <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
               <p className="font-display text-[17px] font-bold text-ink">{s.name}</p>
               <Stars value={s.avgRating} count={s.reviewCount} />
             </div>
-            <p className="mt-3 flex items-start gap-2 text-[15px] text-ink/80">
+            <p className="mt-2 flex items-start gap-2 text-[15px] text-ink/80">
               <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
               {intakeLine}
             </p>
@@ -410,9 +412,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </StickyStrip>
 
         {/* ── Pill tabs with counts ── */}
-        <SectionNav sections={sections} variant="pills" className="mt-6" />
+        <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-        <div className="mt-7 border-b border-line pb-4">
+        <div className="mt-5 border-b border-line pb-3">
           <h2 className="text-[22px] font-extrabold text-ink">{s.name} details</h2>
         </div>
 
@@ -420,8 +422,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
           <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
-          <div className="min-w-0 space-y-8">
-            <div id="about" className="scroll-mt-[calc(120px+var(--strip-h,0px))] space-y-8">
+          <div className="min-w-0 space-y-6">
+            <div id="about" className="scroll-mt-[calc(112px+var(--strip-h,0px))] space-y-6">
               <SummaryCard
                 tag="School summary"
                 title={`${s.name} at a glance`}
@@ -571,7 +573,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             <FeesCard fees={s.fees} year={s.feesYear} minFee={s.minFeeUGX} />
             <div
               id="enquiry"
-              className="scroll-mt-[calc(120px+var(--strip-h,0px))] space-y-4 lg:sticky lg:top-[calc(117px+var(--strip-h,0px))]"
+              className="scroll-mt-[calc(112px+var(--strip-h,0px))] space-y-4 lg:sticky lg:top-[calc(109px+var(--strip-h,0px))]"
             >
               <EnquiryCard
                 target={{
@@ -583,7 +585,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   classOptions,
                 }}
               />
-              <div className="rounded-[22px] border border-line bg-white p-5">
+              <div className="rounded-[22px] border border-line bg-white p-4">
                 <h2 className="font-display text-base font-bold text-ink">Good to know</h2>
                 <ul className="mt-3 space-y-2.5 text-sm">
                   {s.verified && (

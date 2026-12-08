@@ -91,7 +91,7 @@ export function SectionNav({
 
   if (variant === 'side')
     return (
-      <nav aria-label="On this page" className={cn('sticky top-[calc(117px+var(--strip-h,0px))]', className)}>
+      <nav aria-label="On this page" className={cn('sticky top-[calc(109px+var(--strip-h,0px))]', className)}>
         <ul className="space-y-0.5 border-l border-line">
           {sections.map((s) => {
             const on = active === s.id;

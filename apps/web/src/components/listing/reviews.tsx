@@ -47,7 +47,7 @@ export function Reviews({
         </ul>
       </div>
       {/* The reviews themselves open in a pop-up; the page keeps only the summary. */}
-      <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-5">
+      <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-4">
         {data.items.length ? (
           <>
             <p className="text-[16px] font-semibold text-ink">See what parents and students say.</p>

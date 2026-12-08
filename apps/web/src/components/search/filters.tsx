@@ -354,7 +354,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
       {/* Desktop panel */}
       <aside
         aria-label="Filters"
-        className="hidden rounded-[14px] border border-line bg-white px-4 py-2 lg:block"
+        className="hidden rounded-[14px] border border-line bg-white px-4 py-2 lg:sticky lg:top-[108px] lg:block lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
       >
         <div className="flex items-center justify-between py-2">
           <h2 className="text-base font-bold">Filters</h2>

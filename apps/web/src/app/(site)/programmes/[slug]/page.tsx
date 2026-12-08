@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CalendarDays, Clock, GraduationCap, Wallet } from 'lucide-react';
+import { CalendarDays, Clock, GraduationCap, MapPin, Wallet } from 'lucide-react';
 import { CompareButton } from '@/components/listing/compare-button';
 import { EnquiryCard } from '@/components/listing/enquiry-card';
 import { JsonLd } from '@/components/listing/json-ld';
@@ -80,135 +80,154 @@ export default async function ProgrammePage({ params }: Props) {
     { icon: Wallet, k: 'Tuition', v: `${ugx(p.tuitionPerSemesterUGX)} / semester` },
     { icon: CalendarDays, k: 'Intakes', v: labels(p.intakes) },
   ];
+  const action =
+    'h-11 rounded-full border-line bg-white px-4 transition-transform duration-200 hover:bg-page active:scale-[.97]';
   return (
-    <div className="container-page py-6">
-      <TrackView targetType="PROGRAMME" targetId={p.id} />
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
-        <Link href="/search?category=institutions" className="hover:underline">
-          Courses
-        </Link>{' '}
-        /{' '}
-        <Link href={`/institutions/${p.institution.slug}`} className="hover:underline">
-          {p.institution.name}
-        </Link>{' '}
-        / <span>{p.name}</span>
-      </nav>
-      <header className="space-y-2">
-        <Badge tone="blue">{label(p.awardLevel)}</Badge>
-        <h1 className="text-2xl font-bold md:text-3xl">{p.name}</h1>
-        <p className="flex flex-wrap items-center gap-x-3 text-muted">
-          <Link
-            href={`/institutions/${p.institution.slug}`}
-            className="font-semibold text-navy hover:underline"
-          >
+    // Same look as the school profile: one step smaller type on a soft grey page.
+    <div className="text-compact -mb-16 bg-[#eef1f5] pb-14 text-base">
+      <div className="container-page pt-6">
+        <TrackView targetType="PROGRAMME" targetId={p.id} />
+        <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
+          <Link href="/search?category=institutions" className="hover:text-navy hover:underline">
+            Courses
+          </Link>{' '}
+          /{' '}
+          <Link href={`/institutions/${p.institution.slug}`} className="hover:text-navy hover:underline">
             {p.institution.name}
-          </Link>
-          <span>{p.institution.district.name}</span>
-          <Stars value={p.institution.avgRating} count={p.institution.reviewCount} />
-          {p.institution.isAccredited && <Badge tone="green">Accredited</Badge>}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <ShortlistButton targetType="PROGRAMME" targetId={p.id} />
-          <CompareButton id={p.id} name={p.name} category="programmes" />
-        </div>
-      </header>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="min-w-0 space-y-6">
-          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {facts.map((f) => (
-              <Card key={f.k} className="p-4">
-                <f.icon className="size-5 text-orange-text" aria-hidden />
-                <dt className="mt-2 text-sm text-muted">{f.k}</dt>
-                <dd className="font-bold">{f.v}</dd>
-              </Card>
-            ))}
-          </dl>
-          <Card>
-            <CardBody>
-              <h2 className="text-xl font-bold">Entry requirements</h2>
-              <p className="mt-2">{p.entryRequirements ?? 'Contact the institution.'}</p>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <h2 className="text-xl font-bold">About this programme</h2>
-              <p className="mt-2">{p.description}</p>
-              <p className="mt-3 text-sm">
-                <strong>Study modes:</strong> {labels(p.studyModes)}
-              </p>
-              {p.faculty && (
-                <p className="text-sm">
-                  <strong>Faculty:</strong> {p.faculty.name}
+          </Link>{' '}
+          / <span className="text-ink">{p.name}</span>
+        </nav>
+        <header className="mt-5 space-y-2.5">
+          <Badge tone="blue">{label(p.awardLevel)}</Badge>
+          <h1 className="text-[26px] leading-tight font-black tracking-tight text-ink md:text-[34px]">
+            {p.name}
+          </h1>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
+            <Link
+              href={`/institutions/${p.institution.slug}`}
+              className="font-semibold text-navy hover:underline"
+            >
+              {p.institution.name}
+            </Link>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="size-4 text-orange" aria-hidden /> {p.institution.district.name}
+            </span>
+            <Stars value={p.institution.avgRating} count={p.institution.reviewCount} />
+            {p.institution.isAccredited && <Badge tone="green">Accredited</Badge>}
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <ShortlistButton targetType="PROGRAMME" targetId={p.id} className={action} />
+            <CompareButton id={p.id} name={p.name} category="programmes" className={action} />
+          </div>
+        </header>
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-4">
+            {/* Key facts in one strip, like the school's fee strip */}
+            <dl className="grid grid-cols-2 overflow-hidden rounded-[14px] border border-line bg-white md:grid-cols-4">
+              {facts.map((f) => (
+                <div
+                  key={f.k}
+                  className="flex items-start gap-2.5 border-line p-3 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b md:border-l md:first:border-l-0 md:px-4"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-[#fdebd6]">
+                    <f.icon className="size-4 text-orange-text" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <dt className="text-[13px] text-muted">{f.k}</dt>
+                    <dd className="mt-0.5 text-[15px] leading-snug font-bold text-ink">{f.v}</dd>
+                  </span>
+                </div>
+              ))}
+            </dl>
+            <Card>
+              <CardBody>
+                <h2 className="text-[20px] font-extrabold tracking-tight text-ink">Entry requirements</h2>
+                <p className="mt-2">{p.entryRequirements ?? 'Contact the institution.'}</p>
+              </CardBody>
+            </Card>
+            <Card>
+              <CardBody>
+                <h2 className="text-[20px] font-extrabold tracking-tight text-ink">About this programme</h2>
+                <p className="mt-2">{p.description}</p>
+                <p className="mt-3 text-sm">
+                  <strong>Study modes:</strong> {labels(p.studyModes)}
                 </p>
-              )}
-              {p.careers && (
-                <>
-                  <h3 className="mt-4 font-bold">Careers</h3>
-                  <p className="mt-1">{p.careers}</p>
-                </>
-              )}
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <h2 className="text-xl font-bold">Where you will study</h2>
-              <ul className="mt-2 list-disc pl-5">
-                {p.institution.campuses.map((c) => (
-                  <li key={c.name}>
-                    {c.name}, {c.district}
-                  </li>
-                ))}
-                {p.institution.hostels && <li>Hostels available</li>}
-              </ul>
-            </CardBody>
-          </Card>
-          {p.related.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-xl font-bold">Similar programmes</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {p.related.map((r) => (
-                  <ProgrammeMiniCard key={r.slug} p={r} />
-                ))}
-              </div>
-            </section>
-          )}
+                {p.faculty && (
+                  <p className="text-sm">
+                    <strong>Faculty:</strong> {p.faculty.name}
+                  </p>
+                )}
+                {p.careers && (
+                  <>
+                    <h3 className="mt-4 font-bold">Careers</h3>
+                    <p className="mt-1">{p.careers}</p>
+                  </>
+                )}
+              </CardBody>
+            </Card>
+            <Card>
+              <CardBody>
+                <h2 className="text-[20px] font-extrabold tracking-tight text-ink">Where you will study</h2>
+                <ul className="mt-2 list-disc pl-5">
+                  {p.institution.campuses.map((c) => (
+                    <li key={c.name}>
+                      {c.name}, {c.district}
+                    </li>
+                  ))}
+                  {p.institution.hostels && <li>Hostels available</li>}
+                </ul>
+              </CardBody>
+            </Card>
+            {p.related.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-[20px] font-extrabold tracking-tight text-ink">
+                  Similar programmes
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {p.related.map((r) => (
+                    <ProgrammeMiniCard key={r.slug} p={r} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+          <aside className="lg:sticky lg:top-[109px] lg:self-start">
+            <EnquiryCard
+              target={{
+                kind: 'institution',
+                id: p.institution.id,
+                name: p.institution.name,
+                phone: p.institution.phone,
+                responseTimeMins: p.institution.responseTimeMins,
+                classOptions: [],
+                programmeId: p.id,
+              }}
+            />
+          </aside>
         </div>
-        <aside>
-          <EnquiryCard
-            target={{
-              kind: 'institution',
-              id: p.institution.id,
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'Course',
+            name: p.name,
+            courseCode: p.code ?? undefined,
+            description: p.description ?? undefined,
+            url: `${site}/programmes/${p.slug}`,
+            provider: {
+              '@type': 'EducationalOrganization',
               name: p.institution.name,
-              phone: p.institution.phone,
-              responseTimeMins: p.institution.responseTimeMins,
-              classOptions: [],
-              programmeId: p.id,
-            }}
-          />
-        </aside>
+              sameAs: `${site}/institutions/${p.institution.slug}`,
+            },
+            timeRequired: `P${p.durationMonths}M`,
+            offers: {
+              '@type': 'Offer',
+              price: p.tuitionPerSemesterUGX,
+              priceCurrency: 'UGX',
+              category: 'Tuition per semester',
+            },
+          }}
+        />
       </div>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'Course',
-          name: p.name,
-          courseCode: p.code ?? undefined,
-          description: p.description ?? undefined,
-          url: `${site}/programmes/${p.slug}`,
-          provider: {
-            '@type': 'EducationalOrganization',
-            name: p.institution.name,
-            sameAs: `${site}/institutions/${p.institution.slug}`,
-          },
-          timeRequired: `P${p.durationMonths}M`,
-          offers: {
-            '@type': 'Offer',
-            price: p.tuitionPerSemesterUGX,
-            priceCurrency: 'UGX',
-            category: 'Tuition per semester',
-          },
-        }}
-      />
     </div>
   );
 }

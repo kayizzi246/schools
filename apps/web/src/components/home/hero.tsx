@@ -74,10 +74,20 @@ export function Hero({ data }: { data: HomeData | null }) {
   const schools = data?.popularSchools ?? [];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0a0a0a] text-white">
+    <section className="relative isolate overflow-hidden bg-[#0b0910] text-white">
+      {/* Soft purple light coming in from both edges, strongest low on the
+          left and high on the right; the middle stays near-black so the
+          words read cleanly. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(35%_45%_at_100%_10%,rgba(243,156,50,.12),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background: [
+            'radial-gradient(38% 70% at 0% 75%, rgba(124, 58, 237, 0.42), transparent 70%)',
+            'radial-gradient(30% 55% at 100% 15%, rgba(168, 85, 247, 0.28), transparent 70%)',
+            'radial-gradient(40% 40% at 50% 0%, rgba(147, 51, 234, 0.10), transparent 75%)',
+          ].join(', '),
+        }}
       />
       <div className="container-page pt-8 pb-10 md:pt-12 md:pb-12">
         <div className="mx-auto max-w-5xl text-center">

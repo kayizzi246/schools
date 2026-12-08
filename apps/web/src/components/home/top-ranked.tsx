@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { SearchResult } from '@edu/shared';
 import { RankedHeader, ResultCard } from '@/components/search/result-card';
 import { cn } from '@/lib/utils';
@@ -22,15 +23,16 @@ export interface RankedTab {
 export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const shown = tabs.filter((t) => t.results.length > 0);
   const [active, setActive] = useState(shown[0]?.key);
+  const reduce = useReducedMotion();
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
-    <section className="bg-page pt-12 pb-4 md:pt-16" aria-labelledby="top-ranked">
+    <section className="bg-page pt-6 pb-4 md:pt-8" aria-labelledby="top-ranked">
       <div className="container-page">
         <div
           role="tablist"
           aria-label="Ranking category"
-          className="mx-auto flex w-fit max-w-full gap-2 overflow-x-auto p-1"
+          className="mx-auto flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full border border-line bg-white p-1"
         >
           {shown.map((t) => (
             <button
@@ -42,17 +44,24 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               aria-controls="tr-panel"
               onClick={() => setActive(t.key)}
               className={cn(
-                'min-h-12 shrink-0 rounded-full px-6 font-display text-[14px] font-bold transition-colors',
-                t.key === tab.key
-                  ? 'bg-navy text-white'
-                  : 'border border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
+                'relative isolate inline-flex h-9 shrink-0 items-center rounded-full px-4 font-display text-[13px] font-bold transition-colors duration-200 active:scale-[.97]',
+                t.key === tab.key ? 'text-white' : 'text-muted hover:text-navy',
               )}
             >
+              {/* One dark pill that slides to the tab picked. */}
+              {t.key === tab.key && (
+                <motion.span
+                  layoutId="ranked-tab"
+                  aria-hidden
+                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
+                  className="absolute inset-0 -z-10 rounded-full bg-navy"
+                />
+              )}
               {t.label}
             </button>
           ))}
         </div>
-        <div className="mt-8 text-center">
+        <div className="mt-6 text-center">
           <h2
             id="top-ranked"
             className="text-[22px] leading-tight font-extrabold tracking-tight text-ink sm:text-[26px] lg:text-[30px] lg:whitespace-nowrap"

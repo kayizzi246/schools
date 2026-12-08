@@ -60,7 +60,7 @@ export function SearchResultsView({
         </div>
       </div>
 
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[280px_1fr]">
+      <div className="container-page grid gap-6 py-6 lg:grid-cols-[320px_1fr]">
         <Filters category={category} lists={lists} total={data.total} />
         <div className="min-w-0 space-y-4">
           <ActiveChips lists={lists} />

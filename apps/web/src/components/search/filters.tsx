@@ -1,7 +1,7 @@
 'use client';
 
 import { track } from '@/lib/analytics';
-import { ChevronDown, LocateFixed, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, LocateFixed, Search, SlidersHorizontal, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Category } from '@edu/shared';
@@ -19,12 +19,23 @@ export interface Lists {
 type Draft = URLSearchParams;
 const NON_FILTER = new Set(['category', 'q', 'sort', 'page', 'view', 'display', 'lat', 'lng', 'where']);
 
+/** Drop every filter but keep the search itself (category, words, place, sort). */
+function clearAll(p: Draft) {
+  const next = new URLSearchParams();
+  for (const k of ['category', 'q', 'where', 'sort']) if (p.get(k)) next.set(k, p.get(k)!);
+  return next;
+}
+
 function getAll(p: Draft, key: string) {
   return p
     .getAll(key)
     .flatMap((v) => v.split(','))
     .filter(Boolean);
 }
+
+/** A pill that wraps a real checkbox or radio (visually hidden), so keyboard, screen readers and tests still see it. */
+const pill =
+  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[13.5px] font-medium text-ink transition-colors select-none hover:border-navy/40 has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-orange has-focus-visible:ring-offset-1';
 
 /** One set of filter controls, editing a URLSearchParams draft. */
 function FilterFields({
@@ -59,29 +70,46 @@ function FilterFields({
       {FILTERS[category].map((f) => {
         const id = `${idPrefix}-${f.kind === 'range' ? f.keys[0] : f.key}`;
         if (f.kind === 'bool') {
+          const on = draft.get(f.key) === 'true';
           return (
             <div key={f.key} className="py-3">
-              <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]">
+              <label
+                className={cn(
+                  'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2 text-[14px] font-medium transition-colors hover:bg-page',
+                  on && 'text-navy',
+                )}
+              >
+                {f.label}
                 <input
                   type="checkbox"
-                  className="size-4 accent-navy"
-                  checked={draft.get(f.key) === 'true'}
+                  role="switch"
+                  className="peer sr-only"
+                  checked={on}
                   onChange={(e) => set((p) => (e.target.checked ? p.set(f.key, 'true') : p.delete(f.key)))}
                 />
-                {f.label}
+                <span
+                  aria-hidden
+                  className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-navy peer-focus-visible:ring-2 peer-focus-visible:ring-orange after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+                />
               </label>
             </div>
           );
         }
+        const keys = f.kind === 'range' ? f.keys : [f.key];
+        const count =
+          f.kind === 'multi' ? getAll(draft, f.key).length : keys.filter((k) => draft.get(k)).length;
         return (
           <Section
             key={id}
             title={f.label}
-            defaultOpen={!('collapsed' in f && f.collapsed) || ('key' in f && draft.has(f.key))}
+            count={count}
+            onClear={() => set((p) => keys.forEach((k) => p.delete(k)))}
+            defaultOpen={!('collapsed' in f && f.collapsed) || count > 0}
           >
             {f.kind === 'multi' && (
               <MultiField
                 id={id}
+                label={f.label}
                 options={resolve(f)}
                 selected={getAll(draft, f.key)}
                 onToggle={(v, on) =>
@@ -95,16 +123,13 @@ function FilterFields({
               />
             )}
             {f.kind === 'single' && (
-              <div className="space-y-1" role="radiogroup" aria-label={f.label}>
+              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={f.label}>
                 {[{ value: '', label: 'Any' }, ...f.options].map((opt) => (
-                  <label
-                    key={opt.value}
-                    className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]"
-                  >
+                  <label key={opt.value} className={pill}>
                     <input
                       type="radio"
                       name={id}
-                      className="size-4 accent-navy"
+                      className="sr-only"
                       checked={(draft.get(f.key) ?? '') === opt.value}
                       onChange={() => set((p) => (opt.value ? p.set(f.key, opt.value) : p.delete(f.key)))}
                     />
@@ -117,9 +142,11 @@ function FilterFields({
             {f.kind === 'radius' && (
               <div>
                 {!hasPlace && (
-                  <p className="mb-2 text-sm text-muted">Enter a place or use your location first.</p>
+                  <p className="mb-2 rounded-[10px] bg-page px-3 py-2 text-[13px] text-muted">
+                    Enter a place or use <span className="font-semibold text-ink">Near me</span> first.
+                  </p>
                 )}
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-5 gap-1.5">
                   {RADII.map((r) => {
                     const on = draft.get('radiusKm') === String(r);
                     return (
@@ -130,8 +157,8 @@ function FilterFields({
                         aria-pressed={on}
                         onClick={() => set((p) => (on ? p.delete('radiusKm') : p.set('radiusKm', String(r))))}
                         className={cn(
-                          'min-h-9 rounded-full border px-3 text-sm font-medium disabled:opacity-40',
-                          on ? 'border-navy bg-navy text-white' : 'border-line bg-white',
+                          'min-h-9 rounded-[10px] border text-[13px] font-semibold transition-colors disabled:opacity-40',
+                          on ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/40',
                         )}
                       >
                         {r} km
@@ -150,25 +177,53 @@ function FilterFields({
 
 function Section({
   title,
+  count,
+  onClear,
   defaultOpen,
   children,
 }: {
   title: string;
+  count: number;
+  onClear: () => void;
   defaultOpen: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="py-3">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between py-1 text-left text-[14px] font-semibold"
-      >
-        {title}
-        <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className="flex min-h-9 flex-1 items-center gap-2 text-left text-[14px] font-bold text-ink"
+        >
+          {title}
+          {count > 0 && (
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1.5 text-[11px] font-bold text-white">
+              {count}
+            </span>
+          )}
+        </button>
+        {count > 0 && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="min-h-9 px-1 text-[12.5px] font-semibold text-orange-text hover:underline"
+          >
+            Clear
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-hidden
+          tabIndex={-1}
+          className="grid size-7 place-items-center rounded-full text-muted hover:bg-page"
+        >
+          <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
+        </button>
+      </div>
       {open && <div className="mt-2">{children}</div>}
     </div>
   );
@@ -176,11 +231,13 @@ function Section({
 
 function MultiField({
   id,
+  label,
   options,
   selected,
   onToggle,
 }: {
   id: string;
+  label: string;
   options: Opt[];
   selected: string[];
   onToggle: (value: string, on: boolean) => void;
@@ -196,34 +253,68 @@ function MultiField({
       ...list.filter((o) => !selected.includes(o.value)),
     ];
   }, [options, selected, term]);
-  return (
-    <div>
-      {long && (
-        <Input
-          aria-label="Filter options"
-          placeholder="Type to filter…"
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          className="mb-2 min-h-9"
-        />
-      )}
-      <div className={cn('space-y-1', long && 'max-h-56 overflow-y-auto pr-1')}>
-        {shown.map((o) => (
-          <label
-            key={o.value}
-            htmlFor={`${id}-${o.value}`}
-            className="flex min-h-9 cursor-pointer items-center gap-2 text-[14px]"
-          >
+
+  // Short lists (levels, types…): pills that wrap.
+  if (!long) {
+    return (
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+        {options.map((o) => (
+          <label key={o.value} htmlFor={`${id}-${o.value}`} className={pill}>
             <input
               id={`${id}-${o.value}`}
               type="checkbox"
-              className="size-4 accent-navy"
+              className="peer sr-only"
               checked={selected.includes(o.value)}
               onChange={(e) => onToggle(o.value, e.target.checked)}
             />
+            <Check className="hidden size-3.5 peer-checked:block" aria-hidden />
             {o.label}
           </label>
         ))}
+      </div>
+    );
+  }
+
+  // Long lists (districts, subjects): search box and a scrolling checklist.
+  return (
+    <div>
+      <div className="relative mb-2">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+          aria-hidden
+        />
+        <Input
+          aria-label={`Search ${label.toLowerCase()}`}
+          placeholder={`Search ${label.toLowerCase()}…`}
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          className="min-h-10 rounded-full pl-9"
+        />
+      </div>
+      <div className="max-h-64 space-y-0.5 overflow-y-auto pr-1">
+        {shown.length === 0 && <p className="px-2 py-3 text-[13px] text-muted">No match for “{term}”.</p>}
+        {shown.map((o) => {
+          const on = selected.includes(o.value);
+          return (
+            <label
+              key={o.value}
+              htmlFor={`${id}-${o.value}`}
+              className={cn(
+                'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-[14px] transition-colors hover:bg-page',
+                on && 'bg-navy/[.06] font-semibold text-navy',
+              )}
+            >
+              <input
+                id={`${id}-${o.value}`}
+                type="checkbox"
+                className="size-4 accent-navy"
+                checked={on}
+                onChange={(e) => onToggle(o.value, e.target.checked)}
+              />
+              {o.label}
+            </label>
+          );
+        })}
       </div>
     </div>
   );
@@ -256,32 +347,38 @@ function RangeField({
     });
   return (
     <form
-      className="flex items-center gap-2"
+      className="grid grid-cols-2 gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         commit();
       }}
     >
-      <Input
-        id={`${id}-min`}
-        aria-label={`${def.label} minimum`}
-        inputMode="numeric"
-        placeholder={def.placeholder[0]}
-        value={min}
-        onChange={(e) => setMin(e.target.value)}
-        onBlur={commit}
-        className="min-h-10"
-      />
-      <Input
-        id={`${id}-max`}
-        aria-label={`${def.label} maximum`}
-        inputMode="numeric"
-        placeholder={def.placeholder[1]}
-        value={max}
-        onChange={(e) => setMax(e.target.value)}
-        onBlur={commit}
-        className="min-h-10"
-      />
+      <label htmlFor={`${id}-min`} className="text-[12px] font-semibold text-muted">
+        Min
+        <Input
+          id={`${id}-min`}
+          aria-label={`${def.label} minimum`}
+          inputMode="numeric"
+          placeholder={def.placeholder[0]}
+          value={min}
+          onChange={(e) => setMin(e.target.value)}
+          onBlur={commit}
+          className="mt-1 min-h-10"
+        />
+      </label>
+      <label htmlFor={`${id}-max`} className="text-[12px] font-semibold text-muted">
+        Max
+        <Input
+          id={`${id}-max`}
+          aria-label={`${def.label} maximum`}
+          inputMode="numeric"
+          placeholder={def.placeholder[1]}
+          value={max}
+          onChange={(e) => setMax(e.target.value)}
+          onBlur={commit}
+          className="mt-1 min-h-10"
+        />
+      </label>
       <button type="submit" className="sr-only">
         Apply
       </button>
@@ -353,23 +450,50 @@ export function Filters({ category, lists, total }: { category: Category; lists:
       {/* Desktop panel */}
       <aside
         aria-label="Filters"
-        className="hidden rounded-[14px] border border-line bg-white px-4 py-2 lg:sticky lg:top-[108px] lg:block lg:max-h-[calc(100dvh-124px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+        className="hidden rounded-[16px] border border-line bg-white lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:flex-col lg:self-start"
       >
-        <div className="flex items-center justify-between py-2">
-          <h2 className="text-base font-bold">Filters</h2>
+        <div className="border-b border-line p-4">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-[10px] bg-navy text-orange">
+              <SlidersHorizontal className="size-4" aria-hidden />
+            </span>
+            <h2 className="flex-1 text-[16px] font-extrabold text-ink">
+              Filters
+              {activeCount > 0 && (
+                <span className="ml-2 rounded-full bg-orange/15 px-2 py-0.5 align-middle text-[12px] font-bold text-orange-text">
+                  {activeCount} on
+                </span>
+              )}
+            </h2>
+            {activeCount > 0 && (
+              <button
+                type="button"
+                onClick={() => go(clearAll(params))}
+                className="min-h-9 px-1 text-[13px] font-semibold text-navy hover:underline"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
           {category !== 'materials' && (
-            <Button variant="link" size="sm" onClick={() => void nearMe()}>
+            <button
+              type="button"
+              onClick={() => void nearMe()}
+              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-line text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/40 hover:bg-page"
+            >
               <LocateFixed className="size-4" aria-hidden /> Near me
-            </Button>
+            </button>
           )}
         </div>
-        <FilterFields
-          category={category}
-          draft={new URLSearchParams(params.toString())}
-          onChange={go}
-          lists={lists}
-          idPrefix="d"
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
+          <FilterFields
+            category={category}
+            draft={new URLSearchParams(params.toString())}
+            onChange={go}
+            lists={lists}
+            idPrefix="d"
+          />
+        </div>
       </aside>
 
       {/* Phone trigger */}
@@ -413,15 +537,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
               />
             </div>
             <div className="flex gap-2 border-t border-line p-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const p = new URLSearchParams();
-                  for (const k of ['category', 'q', 'where', 'sort'])
-                    if (draft.get(k)) p.set(k, draft.get(k)!);
-                  setDraft(p);
-                }}
-              >
+              <Button variant="outline" onClick={() => setDraft(clearAll(draft))}>
                 Clear
               </Button>
               <Button

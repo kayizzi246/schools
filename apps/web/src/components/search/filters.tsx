@@ -35,7 +35,7 @@ function getAll(p: Draft, key: string) {
 
 /** A pill that wraps a real checkbox or radio (visually hidden), so keyboard, screen readers and tests still see it. */
 const pill =
-  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[13.5px] font-medium text-ink transition-colors select-none hover:border-navy/40 has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-orange has-focus-visible:ring-offset-1';
+  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-[13px] lg:min-h-9 lg:px-3 lg:text-[13.5px] font-medium text-ink transition-colors select-none hover:border-navy/40 has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-orange has-focus-visible:ring-offset-1';
 
 /** One set of filter controls, editing a URLSearchParams draft. */
 function FilterFields({
@@ -72,7 +72,7 @@ function FilterFields({
         if (f.kind === 'bool') {
           const on = draft.get(f.key) === 'true';
           return (
-            <div key={f.key} className="py-3">
+            <div key={f.key} className="py-2 lg:py-3">
               <label
                 className={cn(
                   'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2 text-[14px] font-medium transition-colors hover:bg-page',
@@ -190,7 +190,7 @@ function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="py-3">
+    <div className="py-2 lg:py-3">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -224,7 +224,7 @@ function Section({
           <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
         </button>
       </div>
-      {open && <div className="mt-2">{children}</div>}
+      {open && <div className="mt-1.5 lg:mt-2">{children}</div>}
     </div>
   );
 }
@@ -291,7 +291,7 @@ function MultiField({
           className="min-h-10 rounded-full pl-9"
         />
       </div>
-      <div className="max-h-64 space-y-0.5 overflow-y-auto pr-1">
+      <div className="max-h-44 space-y-0.5 overflow-y-auto pr-1 lg:max-h-64">
         {shown.length === 0 && <p className="px-2 py-3 text-[13px] text-muted">No match for “{term}”.</p>}
         {shown.map((o) => {
           const on = selected.includes(o.value);
@@ -514,10 +514,10 @@ export function Filters({ category, lists, total }: { category: Category; lists:
           <div
             ref={sheetRef}
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-[18px] bg-white outline-none"
+            className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[18px] bg-white outline-none"
           >
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <h2 className="text-lg font-bold">Filters</h2>
+            <div className="flex items-center justify-between border-b border-line py-1 pr-1 pl-4">
+              <h2 className="text-[16px] font-bold">Filters</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -536,7 +536,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
                 idPrefix="m"
               />
             </div>
-            <div className="flex gap-2 border-t border-line p-4">
+            <div className="flex gap-2 border-t border-line px-4 py-2.5">
               <Button variant="outline" onClick={() => setDraft(clearAll(draft))}>
                 Clear
               </Button>

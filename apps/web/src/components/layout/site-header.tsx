@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { AnnouncementBar } from './announcement-bar';
 import { CommandSearch } from './command-search';
@@ -94,7 +94,7 @@ function Segments() {
             href={s.href}
             aria-current={on ? 'page' : undefined}
             className={cn(
-              'relative isolate inline-flex h-8 items-center rounded-full px-3.5 text-[14px] font-bold transition-colors',
+              'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold transition-colors',
               on ? 'text-navy' : 'text-white hover:text-orange',
             )}
           >
@@ -127,7 +127,7 @@ function Tabs() {
               href={t.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex h-11 items-center justify-center px-3.5 text-[14px] whitespace-nowrap transition-colors',
+                'relative flex h-9 items-center justify-center px-3 text-[13px] whitespace-nowrap transition-colors',
                 on ? 'font-bold text-white' : 'font-medium text-white/65 hover:text-white',
               )}
             >
@@ -157,27 +157,18 @@ function Tabs() {
  * Announcement strip (scrolls away, can be closed) + a dark two-row header:
  *   row 1: logo · search (Ctrl/⌘ K) · category switch · Log in / Sign up · menu drawer
  *   row 2: page tabs with an orange underline on the current page (scrolls sideways on phones)
- * Scrolling down hides the header, scrolling up brings it back; a thin orange line shows page progress.
+ * Always pinned to the top while scrolling; a thin orange line along its bottom shows page progress.
  */
 export function SiteHeader() {
-  const ref = useRef<HTMLElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
-  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    let last = window.scrollY;
     let frame = 0;
     const update = () => {
       frame = 0;
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-      const el = ref.current;
-      const busy = !!el && el.contains(document.activeElement) && document.activeElement !== document.body;
-      if (busy || y < 200) setHidden(false);
-      else if (y > last + 6) setHidden(true);
-      else if (y < last - 6) setHidden(false);
-      last = y;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -195,17 +186,11 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <header
-        ref={ref}
-        className={cn(
-          'sticky top-0 z-30 border-b border-white/10 bg-[#040b2e]/95 text-white backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none',
-          hidden && '-translate-y-full',
-        )}
-      >
-        <div className="container-page flex h-16 items-center gap-3 lg:gap-4">
-          <Logo className="shrink-0" />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#040b2e]/95 text-white backdrop-blur-xl">
+        <div className="container-page flex h-14 items-center gap-3 lg:gap-4">
+          <Logo className="shrink-0 text-base md:text-lg" />
           <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />
-          <div className="hidden w-[260px] md:block xl:w-[300px]">
+          <div className="hidden w-[230px] md:block xl:w-[270px]">
             <CommandSearch />
           </div>
           <div className="flex flex-1 justify-center">
@@ -220,7 +205,7 @@ export function SiteHeader() {
           <MenuDrawer />
         </div>
         <nav aria-label="Main" className="container-page overflow-x-auto [scrollbar-width:none]">
-          <Suspense fallback={<div className="h-11" />}>
+          <Suspense fallback={<div className="h-9" />}>
             <Tabs />
           </Suspense>
         </nav>

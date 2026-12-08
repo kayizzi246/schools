@@ -74,3 +74,13 @@
 @utility container-page {
   @apply mx-auto w-full max-w-[1200px] px-4 md:px-6;
 }
+
+/* Phones: iOS zooms into any form field with text under 16px. Keep fields at 16px on small screens (unlayered,
+   so it beats text-sm etc.) instead of blocking zoom, which would hurt people who need to pinch-zoom. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

@@ -24,13 +24,13 @@ export function AccountActions() {
     <div className={cn('hidden items-center gap-1.5 font-display sm:flex', loading && 'invisible')}>
       {user ? (
         <>
-          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 px-4 text-[14px]')}>
+          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-9 px-4 text-[13px]')}>
             <LayoutDashboard className="size-4" aria-hidden /> Dashboard
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-white/85 hover:bg-white/10 hover:text-white"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white/85 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="size-4" aria-hidden /> Log out
           </button>
@@ -39,11 +39,11 @@ export function AccountActions() {
         <>
           <Link
             href="/login"
-            className="inline-flex min-h-10 items-center rounded-full px-3 text-[14px] font-bold text-white hover:bg-white/10"
+            className="inline-flex min-h-9 items-center rounded-full px-3 text-[13px] font-bold text-white hover:bg-white/10"
           >
             Log in
           </Link>
-          <Link href="/register" className={cn(signUp, 'min-h-10 px-5 text-[14px]')}>
+          <Link href="/register" className={cn(signUp, 'min-h-9 px-5 text-[13px]')}>
             Sign up
           </Link>
         </>
@@ -81,9 +81,9 @@ export function MenuDrawer() {
         aria-expanded={open}
         aria-controls="menu-drawer"
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10"
       >
-        <Menu className="size-6" aria-hidden />
+        <Menu className="size-5" aria-hidden />
       </button>
 
       {/* Portal: the header has backdrop-filter and transform, which would trap a fixed drawer inside it. */}

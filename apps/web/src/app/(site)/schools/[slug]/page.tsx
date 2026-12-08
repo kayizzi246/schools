@@ -247,7 +247,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="text-[26px] leading-tight font-bold tracking-tight text-ink md:text-[34px]">
+              <h1 className="text-[24px] leading-tight font-bold tracking-tight text-ink md:text-[32px]">
                 {s.name}
               </h1>
               <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
@@ -495,7 +495,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
         {s.similar.length > 0 && (
           <section className="mt-12">
-            <h2 className="mb-4 text-[22px] font-extrabold text-navy">
+            <h2 className="mb-4 text-[20px] font-extrabold text-navy">
               Similar schools in {s.district.name}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

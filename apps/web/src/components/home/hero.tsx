@@ -39,7 +39,7 @@ function SchoolTile({ s }: { s: PopularSchool }) {
           <ImageOrPlaceholder src={s.imageUrl} alt="" className="text-sm" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-[14px] font-bold text-white">{s.name}</span>
+          <span className="block truncate font-display text-[13px] font-bold text-white">{s.name}</span>
           {s.reviewCount > 0 ? (
             <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-orange/40 px-1.5 py-px text-[11px] font-bold text-white">
               {s.rating.toFixed(1)}
@@ -81,8 +81,8 @@ export function Hero({ data }: { data: HomeData | null }) {
       />
       <div className="container-page pt-8 pb-10 md:pt-12 md:pb-12">
         <div className="mx-auto max-w-5xl text-center">
-          <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[38px] lg:whitespace-nowrap xl:text-[44px]">
-            Compare the best schools in Uganda,{' '}
+          <h1 className="text-[28px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[35px] lg:whitespace-nowrap xl:text-[41px]">
+            Search the best schools in Uganda,{' '}
             <ShinyText
               text={String(year)}
               color="#f39c32"
@@ -92,7 +92,7 @@ export function Hero({ data }: { data: HomeData | null }) {
               shineWidth={30}
             />
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[16px] text-white/80 md:text-[17px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] text-white/80 md:text-[16px]">
             Verified schools, universities, colleges and study materials, with fees, reviews and admissions in
             one place. Every listing is checked by our team before it goes live.
           </p>
@@ -112,13 +112,13 @@ export function Hero({ data }: { data: HomeData | null }) {
               </p>
               <h2
                 id="most-viewed"
-                className="font-display text-[16px] font-extrabold text-white md:text-[17px]"
+                className="font-display text-[15px] font-extrabold text-white md:text-[16px]"
               >
                 Most viewed schools around Kampala <Eye className="inline size-4 text-orange" aria-hidden />
               </h2>
               <Link
                 href="/search?category=schools&district=kampala&district=wakiso"
-                className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[12px] font-semibold text-white/80 hover:bg-white/10 hover:text-white"
               >
                 See all <ArrowRight className="size-3.5" aria-hidden />
               </Link>

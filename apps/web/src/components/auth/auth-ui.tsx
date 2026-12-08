@@ -14,7 +14,7 @@ export function AuthArt({ compact = false, className }: { compact?: boolean; cla
     >
       {!compact && (
         <div className="relative z-10 max-w-md p-10 xl:p-12">
-          <p className="font-display text-[28px] leading-tight font-extrabold text-white xl:text-[32px]">
+          <p className="font-display text-[26px] leading-tight font-extrabold text-white xl:text-[30px]">
             Every school, fee and study guide, checked before it goes live.
           </p>
           <p className="mt-3 text-[#c9d4f5]">
@@ -39,7 +39,7 @@ export function AuthArt({ compact = false, className }: { compact?: boolean; cla
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
     <div>
-      <h1 className="text-[26px] leading-tight font-bold text-ink md:text-[30px]">
+      <h1 className="text-[24px] leading-tight font-bold text-ink md:text-[28px]">
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -63,7 +63,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-[9px] bg-[#eef2f8] px-4 text-[14px] font-medium text-ink transition-colors hover:bg-[#e3e9f3]';
+  'inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-[9px] bg-[#eef2f8] px-4 text-[13px] font-medium text-ink transition-colors hover:bg-[#e3e9f3]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({

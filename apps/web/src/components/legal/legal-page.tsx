@@ -31,7 +31,7 @@ export function LegalPage({
         Draft for review by a Ugandan lawyer before launch. It describes how the platform actually works
         today.
       </p>
-      <div className="mt-6 space-y-3 text-[14px] leading-relaxed">{intro}</div>
+      <div className="mt-6 space-y-3 text-[13px] leading-relaxed">{intro}</div>
       <nav aria-label="On this page" className="mt-6 rounded-[14px] border border-line bg-white p-4">
         <ol className="list-decimal space-y-1 pl-5 text-sm">
           {sections.map((s, i) => (
@@ -48,7 +48,7 @@ export function LegalPage({
           <h2 className="text-xl font-bold">
             {i + 1}. {s.title}
           </h2>
-          <div className="mt-2 space-y-3 text-[14px] leading-relaxed [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+          <div className="mt-2 space-y-3 text-[13px] leading-relaxed [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
             {s.body}
           </div>
         </section>

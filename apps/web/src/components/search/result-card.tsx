@@ -130,7 +130,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       <div className="col-span-2 flex items-baseline gap-2 md:col-span-1 md:block">
         <p className="text-xs text-muted">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
-          <strong className="font-display text-[16px] font-extrabold whitespace-nowrap text-ink">
+          <strong className="font-display text-[15px] font-extrabold whitespace-nowrap text-ink">
             {d.price}
           </strong>
           {d.priceUnit && <span className="ml-1 text-xs text-muted md:ml-0 md:block">{d.priceUnit}</span>}

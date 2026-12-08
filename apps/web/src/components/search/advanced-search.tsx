@@ -147,7 +147,7 @@ export function AdvancedSearch({
               href={tabHref(c)}
               aria-current={c === category ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors',
+                'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors',
                 c === category ? 'bg-navy text-white' : 'bg-[#f1f4f9] text-ink hover:bg-[#e6ebf3]',
               )}
               data-testid={`tab-${c}`}

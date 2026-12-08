@@ -153,7 +153,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         ) : (
           <button
             type="button"
-            className="group inline-flex h-9 w-full items-center gap-2 rounded-full border border-white/15 bg-white/[.06] pr-1.5 pl-3.5 text-[13px] text-white/60 transition-colors hover:border-white/30 hover:bg-white/10"
+            className="group inline-flex h-9 w-full items-center gap-2 rounded-full border border-white/15 bg-white/[.06] pr-1.5 pl-3.5 text-[12px] text-white/60 transition-colors hover:border-white/30 hover:bg-white/10"
           >
             <Search className="size-4 text-white/70" aria-hidden />
             <span className="flex-1 truncate text-left">Search</span>
@@ -183,7 +183,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               aria-expanded
               aria-controls={listId}
               aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
-              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
             />
             <Dialog.Close className="rounded-md border border-line px-1.5 py-0.5 text-[11px] font-semibold text-muted hover:bg-page">
               Esc
@@ -221,7 +221,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
                   <r.Icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold">{r.label}</span>
+                  <span className="block truncate text-[13px] font-semibold">{r.label}</span>
                   {r.hint && <span className="block truncate text-xs text-muted">{r.hint}</span>}
                 </span>
                 {i === active ? (

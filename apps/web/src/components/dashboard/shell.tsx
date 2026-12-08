@@ -126,7 +126,7 @@ type Notes = {
 };
 
 const navLink =
-  'relative flex min-h-11 items-center gap-3 px-4 text-[14px] font-medium transition-colors focus-visible:outline-offset-[-3px]';
+  'relative flex min-h-11 items-center gap-3 px-4 text-[13px] font-medium transition-colors focus-visible:outline-offset-[-3px]';
 
 /**
  * Sidebar links. The active one is a white tab that joins the white content panel, with curved inner corners
@@ -275,7 +275,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {initials(user.name)}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-display text-[16px] font-bold text-white">{user.name}</p>
+            <p className="truncate font-display text-[15px] font-bold text-white">{user.name}</p>
             <p className="truncate text-xs text-[#aab6d8]">{user.phone}</p>
           </div>
         </div>
@@ -309,7 +309,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#2340c8_0%,#4b2fa3_100%)] p-4">
-        <p className="font-display text-[15px] font-bold text-white">Need help?</p>
+        <p className="font-display text-[14px] font-bold text-white">Need help?</p>
         <p className="mt-1 text-xs leading-relaxed text-[#e3e8ff]">
           Questions about your listing, payments or account? Email our team.
         </p>
@@ -348,7 +348,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Menu aria-hidden />
           </button>
           <div className="min-w-0">
-            <p className="truncate font-display text-[17px] font-semibold text-ink md:text-[22px]">
+            <p className="truncate font-display text-[16px] font-semibold text-ink md:text-[20px]">
               {hello}
               {firstName && (
                 <>

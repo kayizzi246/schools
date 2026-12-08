@@ -33,7 +33,7 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
               href={`#${s.id}`}
               aria-current={active === s.id ? 'location' : undefined}
               className={cn(
-                'inline-flex min-h-10 items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
+                'inline-flex min-h-10 items-center rounded-full px-4 text-[13px] font-semibold whitespace-nowrap transition-colors',
                 active === s.id ? 'bg-navy text-white' : 'text-muted hover:bg-page hover:text-ink',
               )}
             >

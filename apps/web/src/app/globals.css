@@ -4,6 +4,17 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), sans-serif;
 
+  /* Type scale ~7% smaller than Tailwind's default (only font sizes; spacing and 44px touch targets unchanged). */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.1875rem; /* 19px */
+  --text-2xl: 1.375rem; /* 22px */
+  --text-3xl: 1.75rem; /* 28px */
+  --text-4xl: 2.0625rem; /* 33px */
+  --text-5xl: 2.75rem; /* 44px */
+
   --color-navy: #091e6c;
   --color-navy-deep: #061450;
   --color-orange: #f39c32;

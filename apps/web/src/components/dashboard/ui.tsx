@@ -63,7 +63,7 @@ export function Kpi({
   const body = (
     <>
       <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>
-      <p className="mt-2 font-display text-[26px] leading-none font-extrabold tracking-tight text-ink md:text-[30px]">
+      <p className="mt-2 font-display text-[24px] leading-none font-extrabold tracking-tight text-ink md:text-[28px]">
         {value}
       </p>
       {hint && <p className="mt-0.5 text-xs text-[var(--kpi)]">{hint}</p>}

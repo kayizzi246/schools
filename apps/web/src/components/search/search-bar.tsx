@@ -172,8 +172,8 @@ export function SearchBar({
 
   const hero = variant === 'hero' && !glow;
   const field = glow
-    ? 'min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
-    : 'min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
+    ? 'min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[13px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
+    : 'min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[13px] text-ink placeholder:text-muted';
   const icon = cn(
     'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
     glow ? 'left-4 text-white/70' : 'left-3 text-muted',
@@ -278,7 +278,7 @@ export function SearchBar({
                 pick(s);
               }}
               className={cn(
-                'flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[14px]',
+                'flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[13px]',
                 i === active ? 'bg-page' : 'hover:bg-page',
               )}
             >

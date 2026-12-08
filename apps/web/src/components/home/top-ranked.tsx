@@ -42,7 +42,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               aria-controls="tr-panel"
               onClick={() => setActive(t.key)}
               className={cn(
-                'min-h-12 shrink-0 rounded-full px-6 font-display text-[15px] font-bold transition-colors',
+                'min-h-12 shrink-0 rounded-full px-6 font-display text-[14px] font-bold transition-colors',
                 t.key === tab.key
                   ? 'bg-navy text-white'
                   : 'border border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
@@ -55,7 +55,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div className="mt-8 text-center">
           <h2
             id="top-ranked"
-            className="text-[24px] leading-tight font-extrabold tracking-tight text-ink sm:text-[28px] lg:text-[32px] lg:whitespace-nowrap"
+            className="text-[22px] leading-tight font-extrabold tracking-tight text-ink sm:text-[26px] lg:text-[30px] lg:whitespace-nowrap"
           >
             Best-rated {tab.title} of {year}
           </h2>

@@ -118,8 +118,8 @@ function Steps({ steps, numbered = true }: { steps: Step[]; numbered?: boolean }
               </span>
             )}
           </div>
-          <h3 className="mt-4 text-[17px] font-bold text-ink">{title}</h3>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{body}</p>
+          <h3 className="mt-4 text-[16px] font-bold text-ink">{title}</h3>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{body}</p>
         </li>
       ))}
     </ol>
@@ -142,7 +142,7 @@ function Section({
       <p className="font-display text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
       <h2
         id={id}
-        className="mt-2 text-[26px] leading-tight font-extrabold tracking-tight text-navy md:text-[32px]"
+        className="mt-2 text-[24px] leading-tight font-extrabold tracking-tight text-navy md:text-[30px]"
       >
         {title}
       </h2>
@@ -151,21 +151,21 @@ function Section({
   );
 }
 
-const btn = 'inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-display text-[14px] font-bold';
+const btn = 'inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-display text-[13px] font-bold';
 
 export default function HowItWorksPage() {
   return (
     <>
       <section className="bg-[#0a0a0a] text-white">
         <div className="container-page py-14 text-center md:py-20">
-          <h1 className="text-[32px] leading-tight font-extrabold tracking-tight text-white md:text-[44px]">
+          <h1 className="text-[30px] leading-tight font-extrabold tracking-tight text-white md:text-[41px]">
             How it works
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[16px] text-white/80 md:text-[17px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] text-white/80 md:text-[16px]">
             One place to find and compare verified schools, universities and colleges in Uganda, and to buy or
             download study materials.
           </p>
-          <nav aria-label="On this page" className="mt-7 flex flex-wrap justify-center gap-2 text-[14px]">
+          <nav aria-label="On this page" className="mt-7 flex flex-wrap justify-center gap-2 text-[13px]">
             {[
               ['#parents', 'Parents & students', Search],
               ['#schools', 'Schools & institutions', Building2],

@@ -23,7 +23,7 @@ export function ReviewsModal({
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-navy px-5 text-[14px] font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[.97]"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-navy px-5 text-[15px] font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[.97]"
       >
         <MessageSquareText className="size-4" aria-hidden />
         Read all {count} {count === 1 ? 'review' : 'reviews'}
@@ -40,9 +40,9 @@ export function ReviewsModal({
       >
         <div className="flex max-h-[85dvh] flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <h2 id="reviews-modal-title" className="text-[18px] font-extrabold">
+            <h2 id="reviews-modal-title" className="text-[19px] font-extrabold">
               {name ? `Reviews of ${name}` : 'Reviews'}
-              <span className="ml-2 text-[14px] font-semibold text-muted">{count}</span>
+              <span className="ml-2 text-[15px] font-semibold text-muted">{count}</span>
             </h2>
             <button
               type="button"

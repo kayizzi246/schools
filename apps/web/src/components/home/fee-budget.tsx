@@ -14,11 +14,11 @@ export function FeeBudget() {
   const [max, setMax] = useState(1_500_000);
   return (
     <div className="flex h-full flex-col rounded-[22px] bg-white p-5">
-      <h3 className="text-[14px] font-bold text-ink">
+      <h3 className="text-[15px] font-bold text-ink">
         <label htmlFor={id}>School fees budget</label>
       </h3>
       <p className="mt-1 text-xs font-semibold text-orange-text">Per term, day or boarding</p>
-      <p className="mt-4 text-center font-display text-[24px] font-extrabold text-navy">{ugx(max)}</p>
+      <p className="mt-4 text-center font-display text-[26px] font-extrabold text-navy">{ugx(max)}</p>
       <input
         id={id}
         type="range"
@@ -34,7 +34,7 @@ export function FeeBudget() {
       <span className="flex-1" />
       <Link
         href={`/search?category=schools&feesMax=${max}&sort=price_asc`}
-        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-4 font-display text-[12px] font-bold text-white hover:bg-navy-deep"
+        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-4 font-display text-[13px] font-bold text-white hover:bg-navy-deep"
       >
         See schools in my budget
       </Link>

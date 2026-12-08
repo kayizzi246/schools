@@ -50,7 +50,7 @@ export function RegisterForm({ google }: { google: boolean }) {
         title="Create Account"
         text="Free for parents and students. Schools, colleges and teachers can list here too."
       />
-      <p className="mt-4 text-center text-[13px] leading-relaxed text-muted">
+      <p className="mt-4 text-center text-[14px] leading-relaxed text-muted">
         By signing up you agree to our{' '}
         <Link href="/terms" className="font-semibold text-navy hover:underline">
           Terms
@@ -135,7 +135,7 @@ export function RegisterForm({ google }: { google: boolean }) {
         <Button type="submit" variant="navy" className="w-full" disabled={pending}>
           {pending ? 'Creating account…' : 'Sign Up'}
         </Button>
-        <p className="text-center text-[12.5px] text-muted">One account per person.</p>
+        <p className="text-center text-[13.5px] text-muted">One account per person.</p>
       </form>
 
       <p className="mt-8 text-center text-sm text-muted">

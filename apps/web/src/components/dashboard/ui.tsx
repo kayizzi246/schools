@@ -63,7 +63,7 @@ export function Kpi({
   const body = (
     <>
       <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>
-      <p className="mt-2 font-display text-[24px] leading-none font-extrabold tracking-tight text-ink md:text-[28px]">
+      <p className="mt-2 font-display text-[26px] leading-none font-extrabold tracking-tight text-ink md:text-[30px]">
         {value}
       </p>
       {hint && <p className="mt-0.5 text-xs text-[var(--kpi)]">{hint}</p>}
@@ -231,7 +231,7 @@ export function BarChart({
           );
         })}
       </svg>
-      <div className="mt-1 flex text-[10px] text-muted" aria-hidden>
+      <div className="mt-1 flex text-[11px] text-muted" aria-hidden>
         {data.map((d, i) => (
           <span key={d.label} className="flex-1 truncate text-center">
             {data.length > 10 && i % Math.ceil(data.length / 8) !== 0 ? '' : d.label}

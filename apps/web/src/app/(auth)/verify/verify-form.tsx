@@ -34,7 +34,7 @@ export function VerifyForm() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[24px] leading-tight font-bold md:text-[28px]">
+      <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">
         {purpose === 'NEW_DEVICE' ? 'Confirm it’s you' : 'Confirm your phone'}
       </h1>
       <p className="mt-1 text-sm text-muted">

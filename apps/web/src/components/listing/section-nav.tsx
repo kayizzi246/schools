@@ -64,7 +64,7 @@ export function SectionNav({
                   href={`#${s.id}`}
                   aria-current={on ? 'location' : undefined}
                   className={cn(
-                    'inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[14px] font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[.97]',
+                    'inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[15px] font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[.97]',
                     on
                       ? 'border-navy bg-navy text-white'
                       : 'border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
@@ -74,7 +74,7 @@ export function SectionNav({
                   {s.count !== undefined && (
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-[11.5px] font-bold tabular-nums',
+                        'rounded-full px-2 py-0.5 text-[12.5px] font-bold tabular-nums',
                         on ? 'bg-orange text-navy' : 'bg-orange/15 text-orange-text',
                       )}
                     >
@@ -101,7 +101,7 @@ export function SectionNav({
                   href={`#${s.id}`}
                   aria-current={on ? 'location' : undefined}
                   className={cn(
-                    '-ml-px flex min-h-10 items-center border-l-2 pl-4 text-[14px] transition-colors duration-200',
+                    '-ml-px flex min-h-10 items-center border-l-2 pl-4 text-[15px] transition-colors duration-200',
                     on
                       ? 'border-orange font-bold text-ink'
                       : 'border-transparent font-medium text-muted hover:border-navy/30 hover:text-ink',
@@ -128,7 +128,7 @@ export function SectionNav({
               href={`#${s.id}`}
               aria-current={active === s.id ? 'location' : undefined}
               className={cn(
-                'inline-flex min-h-10 items-center px-4 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                'inline-flex min-h-10 items-center px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
                 active === s.id ? 'bg-navy text-white' : 'text-muted hover:bg-page hover:text-ink',
               )}
             >

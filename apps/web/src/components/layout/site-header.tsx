@@ -94,7 +94,7 @@ function Segments() {
             href={s.href}
             aria-current={on ? 'page' : undefined}
             className={cn(
-              'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[12px] font-bold transition-colors',
+              'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold transition-colors',
               on ? 'text-navy' : 'text-white hover:text-orange',
             )}
           >
@@ -127,13 +127,13 @@ function Tabs() {
               href={t.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex h-9 items-center justify-center px-3 text-[12px] whitespace-nowrap transition-colors',
+                'relative flex h-9 items-center justify-center px-3 text-[13px] whitespace-nowrap transition-colors',
                 on ? 'font-bold text-white' : 'font-medium text-white/65 hover:text-white',
               )}
             >
               {t.label}
               {t.tag && (
-                <span className="ml-1.5 rounded-full bg-orange/20 px-1.5 py-px text-[9px] font-extrabold tracking-wide text-orange">
+                <span className="ml-1.5 rounded-full bg-orange/20 px-1.5 py-px text-[10px] font-extrabold tracking-wide text-orange">
                   {t.tag}
                 </span>
               )}

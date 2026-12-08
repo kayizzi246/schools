@@ -3,7 +3,7 @@ import { API_URL } from '@/lib/api';
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
     <div className="text-center">
-      <h1 className="text-[28px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[32px]">
+      <h1 className="text-[30px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[35px]">
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -27,7 +27,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[14px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink/25 hover:bg-page active:scale-[.98]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink/25 hover:bg-page active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({

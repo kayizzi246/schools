@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[24px] leading-tight font-bold md:text-[28px]">Reset your password</h1>
+      <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">Reset your password</h1>
       <p className="mt-1 text-sm text-muted">
         Enter your phone number to get an SMS code, or your email to get a link.
       </p>

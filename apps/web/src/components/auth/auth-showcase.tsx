@@ -38,7 +38,7 @@ const SLIDES = [
 function RatingChip({ rating, reviews, className }: { rating: string; reviews: number; className?: string }) {
   return (
     <div className={cn('flex flex-col items-start gap-1', className)}>
-      <span className="rounded-full border border-white/25 px-2.5 py-0.5 font-display text-[17px] font-bold text-white/85">
+      <span className="rounded-full border border-line bg-white px-2.5 py-0.5 font-display text-[18px] font-bold text-ink">
         {rating}
       </span>
       <span className="flex gap-0.5 text-orange">
@@ -46,7 +46,7 @@ function RatingChip({ rating, reviews, className }: { rating: string; reviews: n
           <Star key={i} className="size-3.5 fill-current" aria-hidden />
         ))}
       </span>
-      <span className="text-[13px] text-white/45">{reviews} reviews</span>
+      <span className="text-[14px] text-muted">{reviews} reviews</span>
     </div>
   );
 }
@@ -70,22 +70,22 @@ export function AuthShowcase({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'relative isolate flex flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(160deg,#1a1230_0%,#0f0b1c_55%,#0b0814_100%)]',
+        'relative isolate flex flex-col overflow-hidden rounded-[24px] border border-line bg-white',
         className,
       )}
     >
       {/* Light from the edges */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-96 rounded-full bg-[#7c3aed]/35 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-96 rounded-full bg-navy/[.07] blur-3xl"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-20 -right-16 -z-10 size-72 rounded-full bg-orange/20 blur-3xl"
+        className="pointer-events-none absolute -top-20 -right-16 -z-10 size-72 rounded-full bg-orange/15 blur-3xl"
       />
 
-      {/* The darker strip on the left, with rating chips */}
-      <div aria-hidden className="absolute inset-y-0 left-0 w-[30%] border-r border-white/5 bg-black/25">
+      {/* The tinted strip on the left, with rating chips */}
+      <div aria-hidden className="absolute inset-y-0 left-0 w-[30%] border-r border-line bg-page">
         <RatingChip
           rating="4.7"
           reviews={83}
@@ -101,33 +101,33 @@ export function AuthShowcase({ className }: { className?: string }) {
           reviews={474}
           className="absolute top-[57%] left-[4%] -rotate-3 opacity-40"
         />
-        <span className="absolute inset-x-0 bottom-0 h-[24%] rounded-t-[40px] bg-gradient-to-t from-[#7c3aed]/70 to-[#7c3aed]/20" />
+        <span className="absolute inset-x-0 bottom-0 h-[24%] rounded-t-[40px] bg-gradient-to-t from-navy/20 to-navy/5" />
       </div>
 
       <div className="relative ml-[30%] flex flex-1 flex-col px-8 pt-10 pb-8 xl:px-12">
-        <Logo />
+        <Logo dark />
 
         {/* Floating cards from the site */}
         <div aria-hidden className="relative mt-12 h-[260px]">
-          <div className="absolute top-0 -right-16 left-0 -rotate-[2deg] rounded-[18px] border border-white/15 bg-white/[.06] p-5 backdrop-blur-sm">
-            <p className="font-display text-[18px] font-semibold text-white/85">Compare fees</p>
+          <div className="absolute top-0 -right-16 left-0 -rotate-[2deg] rounded-[18px] border border-line bg-white p-5">
+            <p className="font-display text-[19px] font-semibold text-ink">Compare fees</p>
             <span className="mt-3 block h-2 w-24 rounded-full bg-gradient-to-r from-orange to-[#ffbf6b]" />
           </div>
-          <div className="absolute top-[118px] right-0 left-[-12px] flex items-center justify-between -rotate-[2deg] rounded-[18px] border border-white/10 bg-white/[.04] p-5">
+          <div className="absolute top-[118px] right-0 left-[-12px] flex items-center justify-between -rotate-[2deg] rounded-[18px] border border-line bg-page p-5">
             <div>
-              <p className="font-display text-[17px] font-semibold text-white/75">Send an enquiry</p>
-              <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-0.5 text-[14px] text-white/70">
+              <p className="font-display text-[18px] font-semibold text-ink/80">Send an enquiry</p>
+              <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-0.5 text-[15px] text-muted">
                 <MessageSquareText className="size-3.5 text-orange" /> Replies in a day
               </span>
             </div>
-            <span className="grid size-7 place-items-center rounded-full bg-[#7c3aed]/60 text-white">
+            <span className="grid size-7 place-items-center rounded-full bg-navy text-white">
               <Check className="size-4" />
             </span>
           </div>
-          <div className="absolute top-[222px] right-[-40px] left-[-24px] -rotate-[2deg] text-white/35">
-            <p className="font-display text-[22px] font-semibold">Verified schools</p>
-            <p className="mt-1 text-[15px]">
-              <span className="text-orange/70">Checked by our team</span> before they go live
+          <div className="absolute top-[222px] right-[-40px] left-[-24px] -rotate-[2deg] text-ink/35">
+            <p className="font-display text-[24px] font-semibold">Verified schools</p>
+            <p className="mt-1 text-[16px]">
+              <span className="text-orange-text/70">Checked by our team</span> before they go live
             </p>
           </div>
         </div>
@@ -142,13 +142,13 @@ export function AuthShowcase({ className }: { className?: string }) {
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             >
-              <p className="inline-flex items-center gap-1.5 text-[14px] font-semibold tracking-wide text-orange uppercase">
+              <p className="inline-flex items-center gap-1.5 text-[15px] font-semibold tracking-wide text-orange-text uppercase">
                 <BadgeCheck className="size-4" aria-hidden /> {slide.tag}
               </p>
-              <h2 className="mt-3 font-display text-[34px] leading-[1.15] font-extrabold text-white xl:text-[40px]">
+              <h2 className="mt-3 font-display text-[37px] leading-[1.15] font-extrabold text-navy xl:text-[43px]">
                 {slide.title}
               </h2>
-              <p className="mt-4 max-w-md text-[16px] leading-relaxed text-white/75">{slide.text}</p>
+              <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted">{slide.text}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -163,7 +163,7 @@ export function AuthShowcase({ className }: { className?: string }) {
               aria-current={n === i}
               className={cn(
                 'h-2 rounded-full transition-[width,background-color] duration-300',
-                n === i ? 'w-6 bg-white' : 'w-2 bg-white/35 hover:bg-white/60',
+                n === i ? 'w-6 bg-navy' : 'w-2 bg-navy/25 hover:bg-navy/50',
               )}
             />
           ))}

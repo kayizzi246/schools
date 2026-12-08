@@ -25,14 +25,14 @@ export function ListBanner({ cover }: { cover?: { imageUrl: string | null } }) {
         >
           <div>
             <p className="text-sm font-semibold text-white/70">For schools, universities and colleges</p>
-            <p className="mt-1 font-display text-[20px] leading-tight font-extrabold md:text-[26px]">
+            <p className="mt-1 font-display text-[22px] leading-tight font-extrabold md:text-[28px]">
               List your school <span className="text-orange">for free</span>
               <br className="hidden md:block" /> and reach parents across Uganda
             </p>
           </div>
           <Link
             href="/for-schools"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-6 font-display text-[13px] font-bold text-navy hover:bg-cream md:self-auto"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-6 font-display text-[14px] font-bold text-navy hover:bg-cream md:self-auto"
           >
             List your school <ArrowRight className="size-4" aria-hidden />
           </Link>

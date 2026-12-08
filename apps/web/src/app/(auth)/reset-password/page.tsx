@@ -26,7 +26,7 @@ function ResetForm() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[24px] leading-tight font-bold md:text-[28px]">Choose a new password</h1>
+      <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">Choose a new password</h1>
       {done ? (
         <div className="mt-6 space-y-4">
           <FormAlert tone="success">

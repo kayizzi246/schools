@@ -50,7 +50,7 @@ export function Reviews({
       <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-5">
         {data.items.length ? (
           <>
-            <p className="text-[15px] font-semibold text-ink">See what parents and students say.</p>
+            <p className="text-[16px] font-semibold text-ink">See what parents and students say.</p>
             <ReviewsModal items={data.items} count={count || data.items.length} name={name} />
           </>
         ) : (

@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </main>
         <nav
           aria-label="Help and legal"
-          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-muted"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-muted"
         >
           <a href={`mailto:${SUPPORT_EMAIL}`} className="transition-colors hover:text-ink">
             Support

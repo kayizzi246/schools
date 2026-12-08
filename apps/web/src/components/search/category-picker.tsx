@@ -107,7 +107,7 @@ export function CategoryPicker({ value, onChange }: { value: Category; onChange:
           }
         }}
         className={cn(
-          'flex min-h-12 w-full items-center gap-2.5 rounded-full border bg-white/[0.07] pr-4 pl-4 text-left text-[13px] font-semibold text-white transition-colors hover:bg-white/[0.12]',
+          'flex min-h-12 w-full items-center gap-2.5 rounded-full border bg-white/[0.07] pr-4 pl-4 text-left text-[14px] font-semibold text-white transition-colors hover:bg-white/[0.12]',
           open ? 'border-orange bg-white/[0.12]' : 'border-white/10',
         )}
       >
@@ -156,7 +156,7 @@ export function CategoryPicker({ value, onChange }: { value: Category; onChange:
                   <o.Icon className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[13px] font-semibold text-ink">{o.label}</span>
+                  <span className="block font-display text-[14px] font-semibold text-ink">{o.label}</span>
                   <span className="block text-xs text-muted">{o.hint}</span>
                 </span>
                 {selected && <Check className="size-5 shrink-0 text-navy" aria-hidden />}

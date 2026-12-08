@@ -153,11 +153,11 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         ) : (
           <button
             type="button"
-            className="group inline-flex h-9 w-full items-center gap-2 rounded-full border border-white/15 bg-white/[.06] pr-1.5 pl-3.5 text-[12px] text-white/60 transition-colors hover:border-white/30 hover:bg-white/10"
+            className="group inline-flex h-9 w-full items-center gap-2 rounded-full border border-white/15 bg-white/[.06] pr-1.5 pl-3.5 text-[13px] text-white/60 transition-colors hover:border-white/30 hover:bg-white/10"
           >
             <Search className="size-4 text-white/70" aria-hidden />
             <span className="flex-1 truncate text-left">Search</span>
-            <kbd className="ml-1 rounded-md border border-white/15 px-1.5 py-0.5 font-sans text-[11px] font-semibold text-white/60">
+            <kbd className="ml-1 rounded-md border border-white/15 px-1.5 py-0.5 font-sans text-[12px] font-semibold text-white/60">
               {mac ? '⌘' : 'Ctrl'} K
             </kbd>
           </button>
@@ -183,13 +183,13 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               aria-expanded
               aria-controls={listId}
               aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
-              className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
             />
-            <Dialog.Close className="rounded-md border border-line px-1.5 py-0.5 text-[11px] font-semibold text-muted hover:bg-page">
+            <Dialog.Close className="rounded-md border border-line px-1.5 py-0.5 text-[12px] font-semibold text-muted hover:bg-page">
               Esc
             </Dialog.Close>
           </div>
-          <p className="px-5 pt-3 pb-1 text-[11px] font-bold tracking-wider text-muted uppercase">
+          <p className="px-5 pt-3 pb-1 text-[12px] font-bold tracking-wider text-muted uppercase">
             {term ? 'Results' : 'Popular searches'}
           </p>
           <ul
@@ -221,7 +221,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
                   <r.Icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold">{r.label}</span>
+                  <span className="block truncate text-[14px] font-semibold">{r.label}</span>
                   {r.hint && <span className="block truncate text-xs text-muted">{r.hint}</span>}
                 </span>
                 {i === active ? (
@@ -232,7 +232,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <div className="hidden items-center gap-4 border-t border-line bg-page/60 px-5 py-2.5 text-[11px] text-muted sm:flex">
+          <div className="hidden items-center gap-4 border-t border-line bg-page/60 px-5 py-2.5 text-[12px] text-muted sm:flex">
             <span>
               <kbd className="font-semibold">↑ ↓</kbd> to move
             </span>

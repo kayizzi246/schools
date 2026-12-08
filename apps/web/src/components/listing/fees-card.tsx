@@ -50,7 +50,7 @@ export function FeesCard({
         <div className="relative flex items-center justify-between gap-2">
           <h2
             id="fees-card-title"
-            className="inline-flex items-center gap-2 text-[15px] font-bold text-white"
+            className="inline-flex items-center gap-2 text-[16px] font-bold text-white"
           >
             <span className="grid size-7 place-items-center rounded-[9px] bg-orange text-navy">
               <Wallet className="size-4" aria-hidden />
@@ -58,21 +58,21 @@ export function FeesCard({
             School fees
           </h2>
           {year && (
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-bold text-white/85">
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12.5px] font-bold text-white/85">
               {year}
             </span>
           )}
         </div>
-        <p className="relative mt-4 text-[12.5px] font-medium text-white/65">Fees from</p>
-        <p className="relative font-display text-[28px] leading-tight font-extrabold tabular-nums">
+        <p className="relative mt-4 text-[13.5px] font-medium text-white/65">Fees from</p>
+        <p className="relative font-display text-[30px] leading-tight font-extrabold tabular-nums">
           {minFee !== null ? ugx(minFee) : 'Ask the school'}
         </p>
-        <p className="relative text-[12.5px] text-white/65">per term</p>
+        <p className="relative text-[13.5px] text-white/65">per term</p>
       </div>
 
       <div className="p-5">
         {fees.length === 0 ? (
-          <p className="flex gap-2 text-[14px] text-muted">
+          <p className="flex gap-2 text-[15px] text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             This school has not published its fees yet. Send an enquiry to ask.
           </p>
@@ -91,7 +91,7 @@ export function FeesCard({
                     aria-pressed={type === t}
                     onClick={() => setType(t)}
                     className={cn(
-                      'relative isolate h-9 rounded-full font-display text-[13px] font-bold transition-colors duration-200',
+                      'relative isolate h-9 rounded-full font-display text-[14px] font-bold transition-colors duration-200',
                       type === t ? 'text-white' : 'text-muted hover:text-ink',
                     )}
                   >
@@ -111,7 +111,7 @@ export function FeesCard({
               </div>
             )}
 
-            <p className="mb-2 flex justify-between text-[12px] font-semibold tracking-wide text-muted uppercase">
+            <p className="mb-2 flex justify-between text-[13px] font-semibold tracking-wide text-muted uppercase">
               <span>Class</span>
               <span>Per term</span>
             </p>
@@ -119,9 +119,9 @@ export function FeesCard({
               {rows.map((r) => (
                 <li key={r.classLabel}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-[14px] font-semibold text-ink">{r.classLabel}</span>
+                    <span className="truncate text-[15px] font-semibold text-ink">{r.classLabel}</span>
                     <span
-                      className="shrink-0 text-[14px] font-bold text-ink tabular-nums"
+                      className="shrink-0 text-[15px] font-bold text-ink tabular-nums"
                       title={ugx(r.total)}
                     >
                       {short(r.total)}
@@ -134,7 +134,7 @@ export function FeesCard({
                     />
                   </span>
                   {r.requirementsUGX ? (
-                    <span className="mt-1 block text-[12px] text-muted tabular-nums">
+                    <span className="mt-1 block text-[13px] text-muted tabular-nums">
                       Tuition {short(r.tuitionUGX)} · Requirements {short(r.requirementsUGX)}
                     </span>
                   ) : null}
@@ -147,14 +147,14 @@ export function FeesCard({
         <div className="mt-5 grid gap-2">
           <a
             href="#enquiry"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-orange px-4 text-[14px] font-bold text-navy transition-[background-color,transform] duration-200 hover:bg-orange-hover active:scale-[.97]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-orange px-4 text-[15px] font-bold text-navy transition-[background-color,transform] duration-200 hover:bg-orange-hover active:scale-[.97]"
           >
             Ask about fees
           </a>
           {fees.length > 0 && (
             <a
               href="#fees"
-              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-semibold text-navy transition-colors hover:bg-page"
+              className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[14.5px] font-semibold text-navy transition-colors hover:bg-page"
             >
               See the full fee table
               <ArrowRight

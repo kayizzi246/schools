@@ -68,7 +68,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       {/* Rank or Featured */}
       <div className="row-span-1 flex items-start justify-center md:items-center">
         {result.featured ? (
-          <span className="inline-flex flex-col items-center gap-0.5 rounded-[10px] bg-warn-bg px-1.5 py-1 text-[10px] font-bold tracking-wide text-warn uppercase">
+          <span className="inline-flex flex-col items-center gap-0.5 rounded-[10px] bg-warn-bg px-1.5 py-1 text-[11px] font-bold tracking-wide text-warn uppercase">
             <Sparkles className="size-3.5" aria-hidden />
             Featured
           </span>
@@ -130,7 +130,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       <div className="col-span-2 flex items-baseline gap-2 md:col-span-1 md:block">
         <p className="text-xs text-muted">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
-          <strong className="font-display text-[15px] font-extrabold whitespace-nowrap text-ink">
+          <strong className="font-display text-[16px] font-extrabold whitespace-nowrap text-ink">
             {d.price}
           </strong>
           {d.priceUnit && <span className="ml-1 text-xs text-muted md:ml-0 md:block">{d.priceUnit}</span>}

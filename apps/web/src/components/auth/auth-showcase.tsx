@@ -70,7 +70,7 @@ export function AuthShowcase({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'relative isolate flex flex-col overflow-hidden rounded-[24px] border border-line bg-white',
+        'relative isolate flex flex-col overflow-hidden rounded-[24px] border border-line bg-[linear-gradient(165deg,#fff1dd_0%,#fdf7f0_40%,#e9edfa_100%)]',
         className,
       )}
     >
@@ -85,7 +85,7 @@ export function AuthShowcase({ className }: { className?: string }) {
       />
 
       {/* The tinted strip on the left, with rating chips */}
-      <div aria-hidden className="absolute inset-y-0 left-0 w-[30%] border-r border-line bg-page">
+      <div aria-hidden className="absolute inset-y-0 left-0 w-[30%] border-r border-white/70 bg-white/45">
         <RatingChip
           rating="4.7"
           reviews={83}

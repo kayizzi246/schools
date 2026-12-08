@@ -55,7 +55,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
   return (
     <article
       className={cn(
-        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-[16px] border p-3 md:items-center md:gap-x-4 md:px-4',
+        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-[14px] border p-2.5 md:items-center md:gap-x-4 md:px-3.5 md:py-2',
         RANK_COLS,
         medal?.row ??
           (result.featured
@@ -68,14 +68,14 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       {/* Rank or Featured */}
       <div className="row-span-1 flex items-start justify-center md:items-center">
         {result.featured ? (
-          <span className="inline-flex flex-col items-center gap-0.5 rounded-[10px] bg-warn-bg px-1.5 py-1 text-[11px] font-bold tracking-wide text-warn uppercase">
-            <Sparkles className="size-3.5" aria-hidden />
+          <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-warn-bg px-1 py-0.5 text-[10px] font-bold tracking-wide text-warn uppercase">
+            <Sparkles className="size-3" aria-hidden />
             Featured
           </span>
         ) : (
           <span
             className={cn(
-              'inline-flex size-9 items-center justify-center rounded-full font-display text-sm font-extrabold',
+              'inline-flex size-8 items-center justify-center rounded-full font-display text-[13px] font-extrabold',
               medal?.badge ?? 'bg-page text-navy',
             )}
             aria-label={`Rank ${rank}`}
@@ -90,14 +90,14 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
         <ResultLink
           id={result.id}
           href={d.href}
-          className="block size-14 shrink-0 overflow-hidden rounded-[12px] border border-line text-base md:size-16"
+          className="block size-12 shrink-0 overflow-hidden rounded-[10px] border border-line text-base"
           tabIndex={-1}
           aria-hidden
         >
           <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="leading-snug font-bold text-ink">
+          <h3 className="text-[15px] leading-snug font-bold text-ink">
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>
@@ -110,16 +110,16 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
             )}
             {d.subtitle}
           </p>
-          <Stars value={result.rating} count={result.reviewCount} className="mt-1 text-xs" />
+          <Stars value={result.rating} count={result.reviewCount} className="mt-0.5 text-xs" />
         </div>
       </div>
 
       {/* Key facts */}
-      <ul className="col-span-2 flex flex-wrap gap-1.5 md:col-span-1" aria-label={`${d.kindLabel} details`}>
+      <ul className="col-span-2 flex flex-wrap gap-1 md:col-span-1" aria-label={`${d.kindLabel} details`}>
         {d.chips.filter(Boolean).map((c) => (
           <li
             key={c as string}
-            className="rounded-full border border-line bg-[#f6f8fb] px-2.5 py-0.5 text-xs font-medium text-ink"
+            className="rounded-full border border-line bg-[#f6f8fb] px-2 py-0.5 text-[11.5px] leading-4 font-medium text-ink"
           >
             {c}
           </li>
@@ -130,7 +130,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       <div className="col-span-2 flex items-baseline gap-2 md:col-span-1 md:block">
         <p className="text-xs text-muted">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
-          <strong className="font-display text-[16px] font-extrabold whitespace-nowrap text-ink">
+          <strong className="font-display text-[15px] font-extrabold whitespace-nowrap text-ink">
             {d.price}
           </strong>
           {d.priceUnit && <span className="ml-1 text-xs text-muted md:ml-0 md:block">{d.priceUnit}</span>}
@@ -138,16 +138,16 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </div>
 
       {/* Actions */}
-      <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-1 md:flex-col md:items-stretch">
+      <div className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-1 md:flex-col md:items-stretch">
         <ResultLink
           id={result.id}
           href={d.href}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-[9px] bg-orange px-4 text-sm font-semibold text-navy hover:bg-orange-hover md:flex-none"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-[9px] bg-orange px-4 text-sm font-semibold text-navy hover:bg-orange-hover md:flex-none"
         >
           View <span className="sr-only">{result.name}</span>
           <ChevronRight className="size-4" aria-hidden />
         </ResultLink>
-        <div className="flex gap-2 md:[&>*]:flex-1 md:[&_button]:w-full">
+        <div className="flex gap-1.5 md:[&>*]:flex-1 md:[&_button]:w-full">
           <ShortlistButton targetType={d.shortlist} targetId={result.id} />
           <CompareButton id={result.id} name={result.name} category={d.compare} />
         </div>

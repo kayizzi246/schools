@@ -76,6 +76,18 @@
   h4 {
     @apply font-display text-ink;
   }
+  /* Type system: Manrope for headings, navigation and titles (Medium to ExtraBold); Inter for everything else:
+     body, forms, tables, buttons, labels (Regular to Semibold). */
+  h5,
+  h6,
+  nav {
+    @apply font-display;
+  }
+  nav input,
+  nav select,
+  nav textarea {
+    @apply font-sans;
+  }
   :focus-visible {
     outline: 3px solid var(--color-orange);
     outline-offset: 2px;
@@ -83,7 +95,7 @@
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-[1200px] px-4 md:px-6;
+  @apply mx-auto w-full max-w-[1500px] px-4 md:px-6;
 }
 
 /* Laptops and desktops: the whole page drawn 10% smaller (text, spacing, images), like a browser zoom-out, so

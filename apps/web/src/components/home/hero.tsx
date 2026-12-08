@@ -84,7 +84,8 @@ export function Hero({ data }: { data: HomeData | null }) {
   const schools = data?.popularSchools ?? [];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0b0910] text-white">
+    // Slides up under the see-through header (93px: 56 + 36 + the 1px edge), so the glow reaches the top.
+    <section className="relative isolate -mt-[93px] overflow-hidden bg-[#0b0910] pt-[93px] text-white">
       {/* Soft purple light coming in from both edges, strongest low on the
           left and high on the right; the middle stays near-black so the
           words read cleanly. */}

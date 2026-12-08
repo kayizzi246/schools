@@ -3,7 +3,15 @@
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-export function SectionNav({ sections }: { sections: { id: string; label: string }[] }) {
+export interface NavSection {
+  id: string;
+  label: string;
+  /** A small count shown beside the label in the pill tabs: reviews, fee rows, … */
+  count?: number | string;
+}
+
+/** Which section is on screen now. */
+function useActive(sections: NavSection[]) {
   const [active, setActive] = useState(sections[0]?.id);
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -21,6 +29,93 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
     });
     return () => obs.disconnect();
   }, [sections]);
+  return active;
+}
+
+/**
+ * On-page navigation, three ways:
+ * - bar: the sticky strip (default)
+ * - pills: big rounded tabs with a count badge, under the profile header
+ * - side: a sticky vertical list beside the content, an orange mark on the current one
+ */
+export function SectionNav({
+  sections,
+  variant = 'bar',
+  className,
+}: {
+  sections: NavSection[];
+  variant?: 'bar' | 'pills' | 'side';
+  className?: string;
+}) {
+  const active = useActive(sections);
+
+  if (variant === 'pills')
+    return (
+      <nav
+        aria-label="Sections"
+        className={cn('-mx-4 overflow-x-auto px-4 [scrollbar-width:none]', className)}
+      >
+        <ul className="flex gap-2.5">
+          {sections.map((s) => {
+            const on = active === s.id;
+            return (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  aria-current={on ? 'location' : undefined}
+                  className={cn(
+                    'inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[14px] font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[.97]',
+                    on
+                      ? 'border-navy bg-navy text-white'
+                      : 'border-line bg-white text-ink hover:border-navy/30 hover:text-navy',
+                  )}
+                >
+                  {s.label}
+                  {s.count !== undefined && (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[11.5px] font-bold tabular-nums',
+                        on ? 'bg-orange text-navy' : 'bg-orange/15 text-orange-text',
+                      )}
+                    >
+                      {s.count}
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+
+  if (variant === 'side')
+    return (
+      <nav aria-label="On this page" className={cn('sticky top-[117px]', className)}>
+        <ul className="space-y-0.5 border-l border-line">
+          {sections.map((s) => {
+            const on = active === s.id;
+            return (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  aria-current={on ? 'location' : undefined}
+                  className={cn(
+                    '-ml-px flex min-h-10 items-center border-l-2 pl-4 text-[14px] transition-colors duration-200',
+                    on
+                      ? 'border-orange font-bold text-ink'
+                      : 'border-transparent font-medium text-muted hover:border-navy/30 hover:text-ink',
+                  )}
+                >
+                  {s.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+
   return (
     <nav
       aria-label="On this page"

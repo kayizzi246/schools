@@ -27,7 +27,8 @@ import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
-import { SectionNav } from '@/components/listing/section-nav';
+import { SectionNav, type NavSection } from '@/components/listing/section-nav';
+import { SummaryCard } from '@/components/listing/summary-card';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { Showcase } from '@/components/listing/showcase';
@@ -112,16 +113,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-40 rounded-[22px] border border-line bg-white p-5 md:p-7"
-    >
-      <div className="mb-4 flex items-center gap-3">
-        <span className={cn('inline-flex size-10 items-center justify-center rounded-[12px]', tone)}>
-          <Icon className="size-5" aria-hidden />
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 border-b border-line pb-8">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
+          <Icon className="size-4" aria-hidden />
         </span>
-        <h2 id={`${id}-title`} className="text-xl font-bold text-navy">
+        <h2 id={`${id}-title`} className="text-[22px] font-extrabold tracking-tight text-ink">
           {title}
         </h2>
       </div>
@@ -180,14 +177,36 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   if (!s) notFound();
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
-  const sections = [
-    { id: 'about', label: 'About' },
-    { id: 'fees', label: 'Fees' },
-    { id: 'facilities', label: 'Facilities' },
-    { id: 'admissions', label: 'Admissions' },
-    { id: 'reviews', label: 'Reviews' },
+  const sections: NavSection[] = [
+    { id: 'about', label: 'Overview' },
+    { id: 'fees', label: 'Fees', count: s.fees.length },
+    { id: 'facilities', label: 'Facilities', count: s.facilities.length },
+    { id: 'admissions', label: 'Admissions', count: s.admissions.length },
+    { id: 'reviews', label: 'Reviews', count: s.reviewCount },
     { id: 'location', label: 'Location' },
   ];
+  const facts: [string, string][] = [
+    ['Levels', labels(s.levels)],
+    ['Day or boarding', label(s.boardingType)],
+    ['Curriculum', s.curricula.length ? labels(s.curricula) : EMPTY],
+    ['Founded', s.foundedYear ? String(s.foundedYear) : EMPTY],
+    ['Students', s.studentsCount?.toLocaleString() ?? EMPTY],
+  ];
+  const nextIntake = s.admissions[0];
+  const intakeLine = nextIntake
+    ? [
+        `${nextIntake.classLabel} ${nextIntake.year} intake`,
+        nextIntake.interviewDate ? `interviews ${date(nextIntake.interviewDate)}` : null,
+        nextIntake.placesLeft !== null
+          ? nextIntake.placesLeft > 0
+            ? `${nextIntake.placesLeft} places left`
+            : 'full'
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : 'Ask the school about admissions and places.';
+  const breakdownMax = Math.max(1, ...Object.values(s.reviews.breakdown ?? {}));
   const reply = responseTime(s.responseTimeMins);
 
   const details: [string, string | string[]][] = [
@@ -204,10 +223,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const subtitle = s.website
     ? s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
     : (s.address ?? s.district.name);
-  const action = 'rounded-[12px] border-line bg-white px-4 hover:bg-page';
+  const action =
+    'h-11 rounded-full border-line bg-white px-4 transition-transform duration-200 hover:bg-page active:scale-[.97]';
 
   return (
-    <div className="pb-14">
+    <div className="bg-[#eef1f5] pb-14">
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <div className="container-page pt-6">
@@ -230,48 +250,156 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </div>
         )}
 
-        {/* Title row: logo + name on the left, actions on the right */}
-        <header className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="size-14 shrink-0 overflow-hidden rounded-[14px] border border-line bg-white md:size-16">
-              {s.photos[0] ? (
-                // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
-                <img src={s.photos[0].thumb} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div
-                  aria-hidden
-                  className="flex h-full w-full items-center justify-center bg-cream font-display text-xl font-extrabold text-navy"
-                >
-                  {initials(s.name)}
-                </div>
+        {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
+        <header className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
+            <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-start">
+              <div className="size-24 overflow-hidden rounded-[20px] border border-line bg-white p-1.5 md:size-28">
+                {s.photos[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
+                  <img src={s.photos[0].thumb} alt="" className="h-full w-full rounded-[14px] object-cover" />
+                ) : (
+                  <div
+                    aria-hidden
+                    className="flex h-full w-full items-center justify-center rounded-[14px] bg-cream font-display text-2xl font-extrabold text-navy"
+                  >
+                    {initials(s.name)}
+                  </div>
+                )}
+              </div>
+              {s.verified && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[12px] font-bold text-ok">
+                  <BadgeCheck className="size-3.5" aria-hidden /> Verified listing
+                </span>
               )}
             </div>
+
             <div className="min-w-0">
-              <h1 className="text-[24px] leading-tight font-bold tracking-tight text-ink md:text-[32px]">
+              <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-ink md:text-[34px]">
                 {s.name}
               </h1>
-              <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                {s.verified && (
-                  <Badge tone="green">
-                    <BadgeCheck className="size-3.5" aria-hidden /> Verified
-                  </Badge>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-4 text-orange" aria-hidden /> {s.address ?? s.district.name}
+                </span>
+                {reply && (
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="size-4 text-orange" aria-hidden /> Replies {reply}
+                  </span>
                 )}
                 {s.isFeatured && <Badge tone="amber">Featured</Badge>}
-                <Stars value={s.avgRating} count={s.reviewCount} />
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-4" aria-hidden /> {s.district.name}
-                </span>
               </p>
+              <dl className="mt-4 flex flex-wrap gap-y-3">
+                {facts.map(([k, v]) => (
+                  <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
+                    <dt className="text-[13px] text-muted">{k}</dt>
+                    <dd className="mt-0.5 text-[15px] font-bold text-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+
+          {/* Rating: the big number, stars, and how the reviews spread */}
+          <div className="flex items-center gap-6 rounded-[22px] border border-line bg-white p-5">
+            <div className="text-center">
+              <p className="font-display text-[46px] leading-none font-extrabold text-ink tabular-nums">
+                {s.reviewCount ? s.avgRating.toFixed(1) : '–'}
+              </p>
+              <p
+                className="mt-1.5 flex justify-center gap-0.5"
+                role="img"
+                aria-label={`Rated ${s.avgRating.toFixed(1)} out of 5`}
+              >
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star
+                    key={n}
+                    className={cn(
+                      'size-4',
+                      n <= Math.round(s.avgRating) ? 'fill-orange text-orange' : 'fill-line text-line',
+                    )}
+                    aria-hidden
+                  />
+                ))}
+              </p>
+              <a
+                href="#reviews"
+                className="mt-1 block text-[12.5px] font-semibold text-orange-text hover:underline"
+              >
+                {s.reviewCount ? `${s.reviewCount} total reviews` : 'No reviews yet'}
+              </a>
+            </div>
+            <ul className="w-[200px] space-y-1.5 sm:w-[230px]" aria-label="Rating breakdown">
+              {[5, 4, 3, 2, 1].map((n) => {
+                const c = s.reviews.breakdown?.[n] ?? 0;
+                return (
+                  <li key={n} className="flex items-center gap-2 text-[12.5px]">
+                    <span className="inline-flex w-7 items-center gap-0.5 font-semibold text-ink">
+                      {n} <Star className="size-3 fill-ink text-ink" aria-hidden />
+                    </span>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-page">
+                      <span
+                        className="block h-full rounded-full bg-gradient-to-r from-orange to-[#ffbf6b]"
+                        style={{ width: `${(c / breakdownMax) * 100}%` }}
+                      />
+                    </span>
+                    <span className="w-7 text-right font-semibold text-ink tabular-nums">{c}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </header>
+
+        {/* ── Highlight strip: fees from, next intake, and the actions ── */}
+        <section
+          aria-label="Fees and admissions"
+          className="mt-6 grid gap-4 rounded-[22px] border border-line bg-white p-4 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-5 xl:grid-cols-[250px_minmax(0,1fr)_auto]"
+        >
+          <div className="relative overflow-hidden rounded-[18px] border border-orange/60 bg-[linear-gradient(135deg,#fff3e0_0%,#ffffff_70%)] px-4 py-5 text-center">
+            <span
+              aria-hidden
+              className="absolute top-0 left-0 grid size-8 place-items-center rounded-br-[12px] bg-orange text-navy"
+            >
+              <Wallet className="size-4" />
+            </span>
+            <p className="text-[12.5px] font-semibold text-muted">Fees from</p>
+            <p className="mt-0.5 font-display text-[24px] font-extrabold text-ink tabular-nums">
+              {s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask the school'}
+            </p>
+            <p className="mt-2 inline-flex rounded-full bg-orange/15 px-3 py-1 text-[11.5px] font-bold text-orange-text uppercase">
+              per term{s.feesYear ? ` · ${s.feesYear}` : ''}
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3 border-b border-line pb-3">
+              <p className="font-display text-[16px] font-bold text-ink">{s.name}</p>
+              <Stars value={s.avgRating} count={s.reviewCount} />
+            </div>
+            <p className="mt-3 flex items-start gap-2 text-[14px] text-ink/80">
+              <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
+              {intakeLine}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
+            <a
+              href="#enquiry"
+              className={cn(
+                buttonVariants({ variant: 'navy' }),
+                'h-11 rounded-full px-5 transition-transform duration-200 active:scale-[.97]',
+              )}
+            >
+              <Send className="size-4" aria-hidden /> Send enquiry
+            </a>
             <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={action} />
             <CompareButton
               id={s.id}
               name={s.name}
               category="schools"
               size="md"
-              label="Compare side by side"
+              label="Compare"
               className={action}
             />
             {s.website && (
@@ -281,47 +409,75 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 rel="noopener noreferrer nofollow"
                 className={cn(buttonVariants({ variant: 'outline' }), action)}
               >
-                <ExternalLink className="size-4" aria-hidden /> Visit website
+                <ExternalLink className="size-4" aria-hidden /> Website
               </a>
             )}
-            <a href="#enquiry" className={cn(buttonVariants({ variant: 'navy' }), 'rounded-[12px]')}>
-              <Send className="size-4" aria-hidden /> Send enquiry
-            </a>
           </div>
-        </header>
+        </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-          <div className="min-w-0 space-y-6">
-            <Showcase
-              id={s.id}
-              name={s.name}
-              subtitle={subtitle}
-              photos={s.photos}
-              lat={s.lat}
-              lng={s.lng}
-              kind="school"
-            />
+        {/* ── Pill tabs with counts ── */}
+        <SectionNav sections={sections} variant="pills" className="mt-6" />
 
-            <SectionNav sections={sections} />
+        <div className="mt-7 border-b border-line pb-4">
+          <h2 className="text-[20px] font-extrabold text-ink">{s.name} details</h2>
+        </div>
 
-            <Section id="about" icon={Info} title="About" tone="bg-info-bg text-info">
-              <p className="leading-relaxed whitespace-pre-line">{s.description ?? 'No description yet.'}</p>
-              <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-                {[
-                  ['Religion', s.religion ? label(s.religion) : EMPTY],
-                  ['Registration no.', s.registrationNo ?? EMPTY],
-                  ['Day or boarding', label(s.boardingType)],
-                  ['Boys or girls', label(s.gender)],
-                  ['Curriculum', s.curricula.length ? labels(s.curricula) : EMPTY],
-                  ['District', s.district.name],
-                ].map(([k, v]) => (
-                  <div key={k as string} className="rounded-[14px] border border-line bg-[#f9fafc] p-3">
-                    <dt className="text-xs text-muted">{k}</dt>
-                    <dd className="mt-0.5 font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Section>
+        {/* ── Side list · content · enquiry ── */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
+          <SectionNav sections={sections} variant="side" className="hidden xl:block" />
+
+          <div className="min-w-0 space-y-8">
+            <div id="about" className="scroll-mt-28 space-y-8">
+              <SummaryCard
+                tag="School summary"
+                title={`${s.name} at a glance`}
+                text={
+                  s.description ??
+                  `${s.name} is a ${labels(s.levels).toLowerCase()} school in ${s.district.name}.`
+                }
+              />
+              <Showcase
+                id={s.id}
+                name={s.name}
+                subtitle={subtitle}
+                photos={s.photos}
+                lat={s.lat}
+                lng={s.lng}
+                kind="school"
+              />
+              <section aria-labelledby="overview-title" className="border-b border-line pb-8">
+                <h2 id="overview-title" className="mb-5 text-[22px] font-extrabold tracking-tight text-ink">
+                  School overview
+                </h2>
+                <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {(
+                    [
+                      ['Levels', s.levels.map(label)],
+                      ['Curriculum', s.curricula.length ? s.curricula.map(label) : [EMPTY]],
+                      ['Day or boarding', [label(s.boardingType)]],
+                      ['Boys or girls', [label(s.gender)]],
+                      ['Religion', [s.religion ? label(s.religion) : EMPTY]],
+                      ['Registration no.', [s.registrationNo ?? EMPTY]],
+                    ] as [string, string[]][]
+                  ).map(([k, vs]) => (
+                    <div key={k}>
+                      <dt className="text-[13px] font-medium text-muted">{k}:</dt>
+                      <dd className="mt-2 flex flex-wrap gap-2">
+                        {vs.map((v) => (
+                          <span
+                            key={v}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
+                          >
+                            <span aria-hidden className="size-1.5 rounded-full bg-orange" />
+                            {v}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </div>
 
             <Section id="fees" icon={Wallet} title="Fees" tone="bg-warn-bg text-warn">
               <FeesTable fees={s.fees} year={s.feesYear} />
@@ -329,15 +485,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
             <Section id="facilities" icon={Building2} title="Facilities" tone="bg-ok-bg text-ok">
               {s.facilities.length ? (
-                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <ul className="flex flex-wrap gap-2">
                   {s.facilities.map((f) => (
                     <li
                       key={f.slug}
-                      className="flex items-center gap-2.5 rounded-[14px] border border-line bg-[#f9fafc] px-3 py-2.5 text-sm font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
                     >
-                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ok-bg text-ok">
-                        <Check className="size-4" aria-hidden />
-                      </span>
+                      <Check className="size-3.5 text-ok" aria-hidden />
                       {f.name}
                     </li>
                   ))}
@@ -406,7 +560,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                     <LocationMap id={s.id} name={s.name} lat={s.lat} lng={s.lng} kind="school" />
                   </div>
                   <a
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 font-semibold text-navy hover:bg-page"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-semibold text-navy hover:bg-page"
                     href={`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -418,12 +572,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             </Section>
           </div>
 
-          <aside aria-label="Details and contact" className="space-y-4 lg:row-span-2">
+          <aside aria-label="Details and contact" className="space-y-4">
             <section
               aria-labelledby="details-title"
-              className="rounded-[20px] border border-line bg-white p-5"
+              className="rounded-[22px] border border-line bg-white p-5"
             >
-              <h2 id="details-title" className="text-sm font-semibold text-ink">
+              <h2 id="details-title" className="font-display text-base font-bold text-ink">
                 Details
               </h2>
               <dl className="mt-4 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3.5 text-sm">
@@ -461,8 +615,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   classOptions,
                 }}
               />
-              <div className="rounded-[20px] border border-line bg-white p-5">
-                <h2 className="font-display text-base font-bold text-navy">Good to know</h2>
+              <div className="rounded-[22px] border border-line bg-white p-5">
+                <h2 className="font-display text-base font-bold text-ink">Good to know</h2>
                 <ul className="mt-3 space-y-2.5 text-sm">
                   {s.verified && (
                     <li className="flex gap-2">
@@ -495,9 +649,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
         {s.similar.length > 0 && (
           <section className="mt-12">
-            <h2 className="mb-4 text-[20px] font-extrabold text-navy">
-              Similar schools in {s.district.name}
-            </h2>
+            <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar schools in {s.district.name}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {s.similar.map((x) => (
                 <SchoolMiniCard key={x.slug} s={x} />

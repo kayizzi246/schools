@@ -161,6 +161,9 @@ function Tabs() {
  */
 export function SiteHeader() {
   const bar = useRef<HTMLSpanElement>(null);
+  const head = useRef<HTMLElement>(null);
+  // On the home page the header is see-through at the very top, so the hero's glow runs up behind it.
+  const home = usePathname() === '/';
 
   useEffect(() => {
     let frame = 0;
@@ -169,6 +172,7 @@ export function SiteHeader() {
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      head.current?.setAttribute('data-top', y < 8 ? 'yes' : 'no');
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -186,7 +190,15 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a0a0a]/95 text-white backdrop-blur-xl">
+      <header
+        ref={head}
+        data-top="yes"
+        className={cn(
+          'sticky top-0 z-30 border-b border-white/10 bg-[#0a0a0a]/95 text-white backdrop-blur-xl transition-[background-color,border-color] duration-300',
+          home &&
+            'data-[top=yes]:border-transparent data-[top=yes]:bg-transparent data-[top=yes]:backdrop-blur-none',
+        )}
+      >
         <div className="container-page flex h-14 items-center gap-3 lg:gap-4">
           <Logo className="shrink-0 text-base md:text-lg" />
           <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />

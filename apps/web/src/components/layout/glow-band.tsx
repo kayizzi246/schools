@@ -1,19 +1,22 @@
 import { cn } from '@/lib/utils';
 
 /**
- * White band with soft drifting light (home hero, search pages, bursaries): a green glow low on the left, an orange
- * one high on the right and a mint one in the middle, a faint dot grid that fades out towards the edges, and a fade
- * into the page grey at the bottom. The lights drift slowly; they stand still with reduced motion.
+ * Dark band on top of the search pages and bursaries, matching the home hero: warm near-black `#100e0f`, pulled up
+ * under the floating header, with soft green glows at the left and right that drift slowly (still with reduced
+ * motion) and a faint dot grid in the middle.
  */
 export function GlowBand({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('relative isolate overflow-hidden bg-white text-ink', className)}>
+    <div
+      className={cn(
+        'relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white',
+        className,
+      )}
+    >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <span className="glow-blob absolute -bottom-40 -left-32 size-[520px] rounded-full bg-[#4ade80]/30 blur-[90px]" />
-        <span className="glow-blob glow-blob-2 absolute -top-44 -right-24 size-[480px] rounded-full bg-[#f39c32]/25 blur-[90px]" />
-        <span className="glow-blob glow-blob-3 absolute top-1/3 left-1/2 size-[420px] -translate-x-1/2 rounded-full bg-[#bbf7d0]/45 blur-[100px]" />
-        <span className="absolute inset-0 bg-[radial-gradient(circle,rgb(20_83_45/.13)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_30%,transparent_80%)] bg-[length:22px_22px]" />
-        <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-page" />
+        <span className="glow-blob absolute top-[0%] -left-[140px] h-[560px] w-[480px] rounded-full bg-[#22a35a] opacity-60 blur-[110px]" />
+        <span className="glow-blob glow-blob-2 absolute top-[10%] -right-[140px] h-[560px] w-[480px] rounded-full bg-[#22a35a] opacity-55 blur-[110px]" />
+        <span className="absolute inset-0 bg-[radial-gradient(circle,rgb(255_255_255/.07)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_30%,transparent_80%)] bg-[length:22px_22px]" />
       </div>
       {children}
     </div>

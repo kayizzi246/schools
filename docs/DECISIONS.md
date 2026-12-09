@@ -542,3 +542,9 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   the left and right edges, content at most 1400px wide. The quick links became a "Browse the directory" panel in
   the same style as the best-rated panel (gradient edge; chip, title, arrows with dots; 8 cards a page with an icon
   box, name, group pill and an "Open / Browse" box; 2 across with no box on phones).
+  The "List your school for free" banner inside the hero was removed at the owner's request (the separate banner
+  lower on the page stays).
+  Later the same day: the best-rated schools panel was removed from the hero too. Both panels now use green only:
+  a green edge, a green-tinted fill and darker cards. The search/category pages and bursaries use the same dark band
+  (`GlowBand`, now `#100e0f` pulled up under the header, light text) with stronger green glows at both sides that
+  drift slowly (still with reduced motion); the home hero uses the same glows.

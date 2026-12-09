@@ -106,10 +106,10 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1de] px-3 py-1 text-xs font-semibold text-orange-text">
             <HandCoins className="size-3.5" aria-hidden /> Checked by our team
           </span>
-          <h1 className="mt-3 text-[28px] leading-tight font-black tracking-tight text-navy md:text-[36px]">
+          <h1 className="mt-3 text-[28px] leading-tight font-black tracking-tight text-white md:text-[36px]">
             Bursaries &amp; scholarships
           </h1>
-          <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-muted md:text-[15px]">
+          <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-white/85 md:text-[15px]">
             Help with school and university fees from verified schools, universities and colleges in Uganda.
           </p>
           <form

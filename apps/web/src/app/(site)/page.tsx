@@ -2,7 +2,7 @@ import { Hero } from '@/components/home/hero';
 import { ListBanner } from '@/components/home/list-banner';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
-import type { SchoolResult, SearchResult } from '@edu/shared';
+import type { SearchResult } from '@edu/shared';
 import { serverApi } from '@/lib/server-api';
 
 const TOP = 40;
@@ -55,14 +55,7 @@ export default async function HomePage() {
   ]);
   return (
     <>
-      <Hero
-        counts={data?.counts}
-        schools={(ranked[0]?.results ?? []).filter((r): r is SchoolResult => r.kind === 'school')}
-        cover={
-          (ranked[0]?.results ?? []).find((r) => r.imageUrl)?.imageUrl ??
-          data?.popularSchools.find((s) => s.imageUrl)?.imageUrl
-        }
-      />
+      <Hero counts={data?.counts} />
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 

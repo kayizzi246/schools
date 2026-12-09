@@ -24,7 +24,7 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
 };
 
 /**
- * White glow band on top of every search page: a switch between the three directories, the page title and one search
+ * Dark glow band on top of every search page: a switch between the three directories, the page title and one search
  * bar. A search here stays on this page (section pages keep their fixed filter, other filters are kept too).
  */
 export function SearchHero({
@@ -47,7 +47,7 @@ export function SearchHero({
       <div className="container-page py-7 text-center md:py-9">
         <nav
           aria-label="Directories"
-          className="mx-auto inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white/80 p-1 ring-1 ring-navy/10 backdrop-blur-sm"
+          className="mx-auto inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white/[.06] p-1 ring-1 ring-white/10"
         >
           {(Object.keys(CATEGORY_HEADING) as Category[]).map((c) => (
             <Link
@@ -56,7 +56,9 @@ export function SearchHero({
               aria-current={c === category ? 'page' : undefined}
               className={cn(
                 'inline-flex min-h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold transition-colors',
-                c === category ? 'bg-navy text-white' : 'text-ink/80 hover:bg-[#eef7f1] hover:text-navy',
+                c === category
+                  ? 'bg-[#2a7a4f] text-white'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white',
               )}
             >
               {CATEGORY_HEADING[c].tab}
@@ -64,12 +66,12 @@ export function SearchHero({
           ))}
         </nav>
         <h1
-          className="mt-4 text-[28px] leading-tight font-black tracking-tight text-navy md:text-[36px]"
+          className="mt-4 text-[28px] leading-tight font-black tracking-tight text-white md:text-[36px]"
           data-testid="search-heading"
         >
           {section?.title ?? head.title}
         </h1>
-        <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-muted md:text-[15px]">
+        <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-white/85 md:text-[15px]">
           {section ? `${section.sub}.` : head.sub}
         </p>
         <div className="mx-auto mt-5 max-w-3xl text-left">

@@ -334,9 +334,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#1f6b43_0%,#4b2fa3_100%)] p-4">
+      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(160deg,#1c4a30_0%,#123222_55%,#0e1f16_100%)] p-4 ring-1 ring-[#3f9d68]/60">
         <p className="font-display text-[15px] font-bold text-white">Need help?</p>
-        <p className="mt-1 text-xs leading-relaxed text-[#e3e8ff]">
+        <p className="mt-1 text-xs leading-relaxed text-white/85">
           Questions about your listing, payments or account? Email our team.
         </p>
         <a
@@ -354,7 +354,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-[#0c3520] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(74,222,128,.22)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'min-h-dvh bg-[#100e0f] bg-[radial-gradient(45%_38%_at_0%_0%,rgba(34,163,90,.5)_0%,transparent_70%),radial-gradient(40%_45%_at_0%_100%,rgba(34,163,90,.35)_0%,transparent_70%),radial-gradient(35%_40%_at_100%_100%,rgba(34,163,90,.25)_0%,transparent_70%)] bg-fixed lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
@@ -444,7 +444,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             />
-            <div className="on-green absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#0c3520] py-4 pl-3">
+            <div className="on-green absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#100e0f] bg-[radial-gradient(80%_40%_at_0%_0%,rgba(34,163,90,.4)_0%,transparent_70%)] py-4 pl-3">
               <div className="mb-5 flex items-center justify-between pr-3 pl-1">
                 <Logo />
                 <button

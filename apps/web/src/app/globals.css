@@ -294,9 +294,10 @@
   --color-bad: #ff9a90;
   color: var(--color-ink);
 }
-/* Deepest green: the shell (green in light mode) and its phone drawer, then dark green panels and cards. */
+/* Deepest green: the shell (near-black with green glow in light mode) and its phone drawer, then dark green panels
+   and cards. */
 .dash-dark,
-.dash-dark .bg-\[\#0c3520\] {
+.dash-dark .bg-\[\#100e0f\] {
   background-color: #04140b;
   background-image: none;
 }

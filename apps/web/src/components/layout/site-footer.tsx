@@ -141,16 +141,25 @@ function Links({ g }: { g: Group }) {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-green mt-16 bg-[#0f3f22] text-white/85">
+    <footer className="on-green relative isolate mt-16 overflow-hidden bg-[#100e0f] text-white/85">
+      {/* Green glow at the sides, like the dark bands at the top of the pages. */}
+      <span
+        aria-hidden
+        className="glow-blob pointer-events-none absolute top-[5%] -left-[160px] -z-10 h-[560px] w-[460px] rounded-full bg-[#22a35a] opacity-45 blur-[120px]"
+      />
+      <span
+        aria-hidden
+        className="glow-blob glow-blob-2 pointer-events-none absolute -right-[160px] bottom-[10%] -z-10 h-[560px] w-[460px] rounded-full bg-[#22a35a] opacity-40 blur-[120px]"
+      />
       <div className="container-page pt-10">
         {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="relative isolate overflow-hidden rounded-[20px] bg-[#134a2a] px-6 py-12 text-center md:py-14"
+          className="relative isolate overflow-hidden rounded-[20px] bg-[linear-gradient(160deg,#1c4a30_0%,#123222_45%,#0e1f16_100%)] px-6 py-12 ring-1 ring-[#3f9d68]/60 text-center md:py-14"
         >
           <span
             aria-hidden
-            className="absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-[radial-gradient(circle,rgba(37,64,200,.55),transparent_68%)]"
+            className="absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-[radial-gradient(circle,rgba(95,196,138,.45),transparent_68%)]"
           />
           <span
             aria-hidden

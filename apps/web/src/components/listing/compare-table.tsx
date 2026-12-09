@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BedDouble,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Building2,
   CalendarDays,
   Church,
@@ -113,7 +115,10 @@ export function CompareTable() {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">Tap “Highlight” to make a column stand out.</p>
+        <p className="text-sm text-muted">
+          <span className="sm:hidden">Swipe to see each one.</span>
+          <span className="max-sm:hidden">Tap “Highlight” to make a column stand out.</span>
+        </p>
         <button
           type="button"
           onClick={clearCompare}
@@ -122,12 +127,10 @@ export function CompareTable() {
           Clear all
         </button>
       </div>
+      <Carousel cols={cols} keys={keys} category={category!} />
+
       {/* The highlighted column rises above and below the card, so the scroller keeps room for it. */}
-      <div
-        tabIndex={0}
-        className="-mx-4 overflow-x-auto px-4 py-7 sm:mx-0 sm:px-0"
-        data-testid="compare-table"
-      >
+      <div tabIndex={0} className="overflow-x-auto py-7 max-sm:hidden" data-testid="compare-table">
         <div
           role="table"
           aria-label="Comparison"
@@ -233,6 +236,116 @@ export function CompareTable() {
           })}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Phones: one card per item in a swipe carousel (scroll snap), with arrows and dots. Each card lists every row
+ * of the comparison for that item, so nothing needs sideways scrolling inside a card.
+ */
+function Carousel({ cols, keys, category }: { cols: Column[]; keys: string[]; category: CompareCategory }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState(0);
+  const go = (i: number) => {
+    const t = track.current;
+    const el = t?.children[i] as HTMLElement | undefined;
+    if (!t || !el) return;
+    // Only sideways: scrollIntoView would also scroll the pop-up down to the card.
+    t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+  };
+  return (
+    <div className="sm:hidden" aria-roledescription="carousel" aria-label="Comparison">
+      {cols.length > 1 && (
+        <div className="mb-3 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            aria-label="Previous"
+            disabled={at <= 0}
+            onClick={() => go(at - 1)}
+            className="grid size-10 place-items-center rounded-full bg-white text-navy ring-1 ring-[#d9e2dc] disabled:opacity-40"
+          >
+            <ChevronLeft className="size-5" aria-hidden />
+          </button>
+          <span className="flex gap-1.5" aria-hidden>
+            {cols.map((c, i) => (
+              <span
+                key={c.id}
+                className={cn(
+                  'h-2 rounded-full transition-all',
+                  i === at ? 'w-5 bg-navy' : 'w-2 bg-[#c9d3cc]',
+                )}
+              />
+            ))}
+          </span>
+          <span className="sr-only" aria-live="polite">
+            {at + 1} of {cols.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Next"
+            disabled={at >= cols.length - 1}
+            onClick={() => go(at + 1)}
+            className="grid size-10 place-items-center rounded-full bg-white text-navy ring-1 ring-[#d9e2dc] disabled:opacity-40"
+          >
+            <ChevronRight className="size-5" aria-hidden />
+          </button>
+        </div>
+      )}
+      <ul
+        ref={track}
+        onScroll={(e) => {
+          const t = e.currentTarget;
+          const w = (t.firstElementChild as HTMLElement | null)?.offsetWidth ?? t.clientWidth;
+          setAt(Math.round(t.scrollLeft / (w + 12)));
+        }}
+        className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none]"
+      >
+        {cols.map((c, i) => (
+          <li
+            key={c.id}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${cols.length}: ${c.name}`}
+            className="w-[86%] shrink-0 snap-center rounded-[18px] bg-white p-4 ring-1 ring-[#e3e8ee]"
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[12px] bg-page">
+                <ImageOrPlaceholder src={c.imageUrl} alt="" />
+              </span>
+              <Link
+                href={`${HREF[category]}${c.slug}`}
+                className="min-w-0 flex-1 text-[16px] leading-snug font-[800] text-[#0f2418] hover:underline"
+              >
+                {c.name}
+              </Link>
+              <button
+                type="button"
+                aria-label={`Remove ${c.name}`}
+                className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-page hover:text-bad"
+                onClick={() => toggleCompare({ id: c.id, name: c.name, category })}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <dl className="mt-3 divide-y divide-[#eef1f4]">
+              {keys.map((k) => {
+                const Icon = iconFor(k);
+                return (
+                  <div key={k} className="flex items-start gap-2.5 py-2.5">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff1de] text-orange-text">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    <dt className="w-[42%] shrink-0 pt-0.5 text-[13px] font-semibold text-ink">{k}</dt>
+                    <dd className="min-w-0 flex-1 pt-0.5 text-right text-[13.5px] text-ink">
+                      {show(k, c.rows[k] ?? null)}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

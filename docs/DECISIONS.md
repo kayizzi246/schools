@@ -548,3 +548,17 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   a green edge, a green-tinted fill and darker cards. The search/category pages and bursaries use the same dark band
   (`GlowBand`, now `#100e0f` pulled up under the header, light text) with stronger green glows at both sides that
   drift slowly (still with reduced motion); the home hero uses the same glows.
+- **Search hints, weights, footer, admin, compare pop-up** (2026-12-09).
+  - Search boxes (home, search pages, header palette, bursaries) show a short hint that always fits ("School or
+    level", "District or town"), then type example searches one after another ("Try: Primary boarding", "In:
+    Kampala") while the box is empty; plain hint before JavaScript and with reduced motion (`useTypingHint` in
+    `lib/use-typing-hint.ts`). Inputs are 16px on phones so iPhones do not zoom in on focus.
+  - The theme maps `font-black` to 720, so true 900 is written `font-[900]`: page titles, the site name in the header
+    and footer. School names in results are 800 and a little larger. The home title has "Best Schools" in a green
+    gradient and an orange swoosh under the year.
+  - Footer and the dashboard shell (admin and every dashboard) use the near-black `#100e0f` with green glows; the
+    dashboard content area stays white; the "Need help?" card is green instead of green-to-purple. Dashboard dark mode
+    still swaps the shell to its deepest green.
+  - "Compare now" in the tray opens the comparison in a pop-up (`CompareModal`, a native `<dialog>`: bottom sheet on
+    phones, large window on bigger screens, "Open full page" link). On phones the comparison is a swipe carousel of
+    one card per item (scroll snap, arrows and dots above); from 640px it stays the side-by-side table.

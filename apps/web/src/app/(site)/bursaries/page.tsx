@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BURSARY_LEVELS, bursarySearchSchema, label, type BursaryLevel } from '@edu/shared';
 import { GlowBand } from '@/components/layout/glow-band';
+import { BursaryQuery } from '@/components/search/bursary-query';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { coverText } from '@/lib/bursary';
 import { date, labels } from '@/lib/format';
@@ -106,7 +107,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1de] px-3 py-1 text-xs font-semibold text-orange-text">
             <HandCoins className="size-3.5" aria-hidden /> Checked by our team
           </span>
-          <h1 className="mt-3 text-[28px] leading-tight font-black tracking-tight text-white md:text-[36px]">
+          <h1 className="mt-3 text-[28px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[36px]">
             Bursaries &amp; scholarships
           </h1>
           <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-white/85 md:text-[15px]">
@@ -121,12 +122,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             <label className="flex min-h-11 flex-1 items-center gap-2 px-3">
               <Search className="size-5 shrink-0 text-muted" aria-hidden />
               <span className="sr-only">Keyword</span>
-              <input
-                name="q"
-                defaultValue={p.q}
-                placeholder="School, university or keyword, e.g. orphans"
-                className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
-              />
+              <BursaryQuery defaultValue={p.q} />
             </label>
             <span aria-hidden className="hidden h-7 w-px bg-line sm:block" />
             <label className="flex min-h-11 items-center gap-2 px-3 sm:w-56">
@@ -135,7 +131,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               <select
                 name="district"
                 defaultValue={p.district ?? ''}
-                className="w-full bg-transparent text-[15px] outline-none"
+                className="w-full bg-transparent text-[16px] outline-none md:text-[15px]"
               >
                 <option value="">All districts</option>
                 {lists.districts.map((d) => (

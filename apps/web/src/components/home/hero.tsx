@@ -1,23 +1,12 @@
-import Link from 'next/link';
-import { BadgeCheck, BookText, GraduationCap, Library, ShieldCheck } from 'lucide-react';
 import { Directory } from './directory';
 import { HeroSearch } from '@/components/search/hero-search';
-import type { HomeData } from './types';
 
 /**
  * Home hero (owner's reference): warm near-black `#100e0f` with soft green glows at the sides. Centred title,
- * subtitle, a row of real counts, the search and the "Browse the directory" panel.
+ * subtitle, the search and the "Browse the directory" panel.
  */
-export function Hero({ counts }: { counts?: HomeData['counts'] }) {
+export function Hero() {
   const year = new Date().getFullYear();
-  const stats = counts
-    ? [
-        { n: counts.schools, label: 'Verified schools', Icon: ShieldCheck },
-        { n: counts.institutions, label: 'Universities & colleges', Icon: GraduationCap },
-        { n: counts.programmes, label: 'Courses', Icon: Library },
-        { n: counts.materials, label: 'Study materials', Icon: BookText },
-      ].filter((s) => s.n > 0)
-    : [];
 
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white">
@@ -30,38 +19,38 @@ export function Hero({ counts }: { counts?: HomeData['counts'] }) {
         aria-hidden
         className="glow-blob glow-blob-2 pointer-events-none absolute top-[20%] -right-[140px] -z-10 h-[640px] w-[500px] rounded-full bg-[#22a35a] opacity-55 blur-[120px]"
       />
-      <div className="container-page pt-9 xl:max-w-[1400px] pb-10 md:pt-12 md:pb-14">
+      <div className="container-page pt-9 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
         <div className="mx-auto max-w-5xl text-center">
-          <h1 className="text-[30px] leading-[1.15] font-extrabold tracking-[-0.02em] text-white sm:text-[40px] xl:text-[46px]">
-            Compare the Best Schools in Uganda <span className="whitespace-nowrap">for {year}</span>
+          <h1 className="text-[30px] leading-[1.15] font-[900] tracking-[-0.015em] text-white sm:text-[42px] xl:text-[50px]">
+            Compare the{' '}
+            <span className="bg-[linear-gradient(90deg,#5fc48a,#b9f2cf)] bg-clip-text text-transparent">
+              Best Schools
+            </span>{' '}
+            in Uganda{' '}
+            <span className="relative inline-block whitespace-nowrap">
+              for <span className="text-[#ffc46e]">{year}</span>
+              {/* Orange hand-drawn swoosh under the year. */}
+              <svg
+                aria-hidden
+                viewBox="0 0 120 12"
+                preserveAspectRatio="none"
+                className="absolute -bottom-2 left-[38%] h-[10px] w-[62%] text-orange"
+              >
+                <path
+                  d="M2 9 C 30 2, 70 2, 118 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-[15.5px] leading-[1.6] text-white/85 md:text-[17px]">
             Find and compare verified schools, universities and colleges, with real fees, reviews and results,
             all checked by our team.
           </p>
         </div>
-
-        {stats.length > 0 && (
-          <ul className="mt-5 flex flex-wrap justify-center gap-2.5">
-            {stats.map(({ n, label, Icon }) => (
-              <li
-                key={label}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#1b1a1a] px-3.5 text-[13px] text-white/85"
-              >
-                <Icon className="size-4 text-[#5fc48a]" aria-hidden />
-                <strong className="font-bold text-white tabular-nums">{n.toLocaleString()}</strong> {label}
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/how-it-works"
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#1b1a1a] px-3.5 text-[13px] text-white/85 hover:bg-[#262424] hover:text-white"
-              >
-                <BadgeCheck className="size-4 text-[#5fc48a]" aria-hidden /> How we check listings
-              </Link>
-            </li>
-          </ul>
-        )}
 
         <HeroSearch chips={false} className="mt-6 max-w-4xl" />
 

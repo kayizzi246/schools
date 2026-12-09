@@ -85,7 +85,7 @@ function Brand() {
       <span className="grid size-9 place-items-center rounded-[10px] bg-navy text-white">
         <GraduationCap className="size-5" aria-hidden />
       </span>
-      <span className="font-display text-[15px] leading-none font-extrabold tracking-wide text-navy sm:text-[17px]">
+      <span className="font-display text-[17px] leading-none font-[900] tracking-[0.03em] text-navy sm:text-[20px]">
         EDUCATION<span className="text-orange-text">LISTING</span>
       </span>
       <span className="sr-only">, home</span>

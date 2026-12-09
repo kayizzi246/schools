@@ -19,6 +19,7 @@ import type { Suggestion } from '@edu/shared';
 import { track } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useTypingHint } from '@/lib/use-typing-hint';
 import { QUICK_LINKS } from './nav-data';
 
 const TYPE_ICON: Record<Suggestion['type'], LucideIcon> = {
@@ -50,6 +51,15 @@ function hrefFor(s: Suggestion) {
   return searchHref(p);
 }
 
+/** Examples typed into the empty search box, one after another. */
+const TRY = [
+  'Primary boarding in Wakiso',
+  'Nursing diploma',
+  'S4 Chemistry past paper',
+  'Makerere',
+  'Free notes',
+];
+
 /**
  * Search box in the dark header that opens a command palette (also Ctrl/⌘ K and "/").
  * Live suggestions come from GET /search/suggest after 2 characters; Enter searches everything.
@@ -62,6 +72,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
   const [items, setItems] = useState<Suggestion[]>([]);
   const [active, setActive] = useState(0);
   const [mac, setMac] = useState(false);
+  const hint = useTypingHint('Search schools, courses, papers', 'Try: ', TRY, open && !q, -600);
 
   useEffect(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform));
@@ -178,7 +189,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={onKey}
-              placeholder="Search schools, universities, courses, past papers…"
+              placeholder={hint}
               aria-label="Search"
               role="combobox"
               aria-expanded

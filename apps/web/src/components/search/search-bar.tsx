@@ -10,14 +10,24 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { label } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useTypingHint } from '@/lib/use-typing-hint';
 
 export const TAB_COPY: Record<
   Category,
-  { what: string; where: string; chips: { label: string; params: Record<string, string> }[] }
+  {
+    what: string;
+    where: string;
+    /** Examples typed one after another into the empty boxes. */
+    tryWhat: string[];
+    tryWhere: string[];
+    chips: { label: string; params: Record<string, string> }[];
+  }
 > = {
   schools: {
-    what: 'School name or level, e.g. Primary boarding',
-    where: 'District, town or "Near me"',
+    what: 'School or level',
+    where: 'District or town',
+    tryWhat: ['Primary boarding', 'Nursery school', 'A-Level science', 'International school'],
+    tryWhere: ['Kampala', 'Wakiso', 'Near me', 'Mukono', 'Jinja'],
     chips: [
       { label: 'Nursery', params: { level: 'KINDERGARTEN' } },
       { label: 'Primary', params: { level: 'PRIMARY' } },
@@ -28,8 +38,10 @@ export const TAB_COPY: Record<
     ],
   },
   institutions: {
-    what: 'Course, programme or institution, e.g. Nursing',
-    where: 'District or "Anywhere"',
+    what: 'Course or institution',
+    where: 'District',
+    tryWhat: ['Nursing', 'Business diploma', 'Computer science', 'Teaching certificate'],
+    tryWhere: ['Kampala', 'Anywhere', 'Mbarara', 'Gulu'],
     chips: [
       { label: 'Degrees', params: { award: 'DEGREE' } },
       { label: 'Diplomas', params: { award: 'DIPLOMA' } },
@@ -40,8 +52,10 @@ export const TAB_COPY: Record<
     ],
   },
   materials: {
-    what: 'Subject, topic or title, e.g. S4 Chemistry',
+    what: 'Subject or title',
     where: 'Level',
+    tryWhat: ['S4 Chemistry', 'PLE Maths', 'UACE Economics', 'P7 English'],
+    tryWhere: [],
     chips: [
       { label: 'Past papers', params: { type: 'PAST_PAPER' } },
       { label: 'Free', params: { price: 'FREE' } },
@@ -88,6 +102,8 @@ export function SearchBar({
   const listId = useId();
   const box = useRef<HTMLFormElement>(null);
   const copy = TAB_COPY[category];
+  const whatHint = useTypingHint(copy.what, 'Try: ', copy.tryWhat, !q && focus !== 'q');
+  const whereHint = useTypingHint(copy.where, 'In: ', copy.tryWhere, !where && focus !== 'where', 1400);
 
   useEffect(() => setQ(initialQ), [initialQ]);
   useEffect(() => setWhere(initialWhere), [initialWhere]);
@@ -176,10 +192,10 @@ export function SearchBar({
 
   const hero = variant === 'hero' && !glow;
   const field = pill
-    ? 'min-h-11 sm:min-h-12 w-full rounded-full border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted sm:border-0 sm:focus:bg-page'
+    ? 'min-h-11 sm:min-h-12 w-full rounded-full border border-line bg-white pr-3 pl-10 text-[16px] md:text-[14px] text-ink placeholder:text-muted sm:border-0 sm:focus:bg-page'
     : glow
-      ? 'min-h-11 md:min-h-12 w-full rounded-full border border-transparent bg-[#f1f7f3] pr-4 pl-11 text-[14px] text-ink placeholder:text-muted focus:border-navy/25 focus:bg-white'
-      : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
+      ? 'min-h-11 md:min-h-12 w-full rounded-full border border-transparent bg-[#f1f7f3] pr-4 pl-11 text-[16px] md:text-[14px] text-ink placeholder:text-muted focus:border-navy/25 focus:bg-white'
+      : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[16px] md:text-[14px] text-ink placeholder:text-muted';
   const icon = cn(
     'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
     glow ? 'left-4 text-navy/70' : 'left-3 text-muted',
@@ -225,7 +241,7 @@ export function SearchBar({
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setFocus('q')}
           onKeyDown={onKey}
-          placeholder={copy.what}
+          placeholder={whatHint}
           autoComplete="off"
           role="combobox"
           aria-expanded={focus === 'q' && items.length > 0}
@@ -253,7 +269,7 @@ export function SearchBar({
             onChange={(e) => setWhere(e.target.value)}
             onFocus={() => setFocus('where')}
             onKeyDown={onKey}
-            placeholder={copy.where}
+            placeholder={whereHint}
             autoComplete="off"
             list={`${listId}-near`}
             role="combobox"

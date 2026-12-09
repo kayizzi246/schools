@@ -66,7 +66,7 @@ export function SearchHero({
           ))}
         </nav>
         <h1
-          className="mt-4 text-[28px] leading-tight font-black tracking-tight text-white md:text-[36px]"
+          className="mt-4 text-[28px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[36px]"
           data-testid="search-heading"
         >
           {section?.title ?? head.title}

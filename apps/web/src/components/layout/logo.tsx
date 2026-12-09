@@ -6,7 +6,7 @@ export function Logo({ className, dark = false }: { className?: string; dark?: b
     <Link
       href="/"
       className={cn(
-        'font-display text-lg font-bold tracking-wide md:text-xl',
+        'font-display text-lg font-[900] tracking-[0.03em] md:text-xl',
         dark ? 'text-navy' : 'text-white',
         className,
       )}

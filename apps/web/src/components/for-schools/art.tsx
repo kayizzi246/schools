@@ -199,7 +199,7 @@ export function PhoneListing({ className }: { className?: string }) {
 }
 
 /** Small bar chart card. */
-export function StatsCard({ className, dark }: { className?: string; dark?: boolean }) {
+export function StatsCard({ className, dark, tall }: { className?: string; dark?: boolean; tall?: boolean }) {
   return (
     <div
       aria-hidden
@@ -213,7 +213,7 @@ export function StatsCard({ className, dark }: { className?: string; dark?: bool
         <p className="text-[10px] font-[800]">Listing views</p>
         <Example className={dark ? 'bg-white/10 text-white/85' : undefined} />
       </div>
-      <div className="mt-2 flex h-20 items-end gap-1.5">
+      <div className={cn('mt-2 flex items-end gap-1.5', tall ? 'h-40' : 'h-20')}>
         {BARS.map((h, i) => (
           <span key={i} className="flex h-full flex-1 items-end gap-0.5">
             <span className="w-full rounded-t-[3px] bg-navy" style={{ height: `${h}%` }} />
@@ -243,6 +243,31 @@ const SIDE = [
   [Star, 'Reviews'],
   [Sparkles, 'Plans'],
 ] as const;
+
+/** Phone showing the statistics page. */
+export function PhoneStats({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'w-[220px] rounded-[30px] bg-white p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/10',
+        className,
+      )}
+    >
+      <div className="space-y-2.5 rounded-[24px] bg-[#f4f6f9] p-3">
+        <p className="text-[12px] font-[800] text-ink">Statistics</p>
+        <StatsCard />
+        <div className="rounded-[14px] bg-[#100e0f] p-3 text-white">
+          <p className="text-[10px] font-[800]">Tips to get more messages</p>
+          <p className="mt-1 text-[8.5px] text-white/85">Add fees, photos and your admissions dates.</p>
+          <span className="mt-2 inline-block rounded-[7px] bg-orange px-2 py-1 text-[8.5px] font-bold text-on-orange">
+            Edit listing
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Wide dashboard screen: menu, statistics and inbox. */
 export function DashboardMock() {

@@ -26,6 +26,7 @@ import {
   DashboardMock,
   PhoneInbox,
   PhoneListing,
+  PhoneStats,
   Sparkle,
   StatsCard,
   Swoosh,
@@ -85,26 +86,30 @@ const KINDS: { Icon: LucideIcon; label: string }[] = [
   { Icon: BookOpen, label: 'Teachers' },
 ];
 
-const TOOLS: { Icon: LucideIcon; title: string; body: string }[] = [
+const TOOLS: { Icon: LucideIcon; title: string; body: string; href: string }[] = [
   {
     Icon: BadgeCheck,
     title: 'Verified badge',
     body: 'Every live listing is checked by our team, so parents know it is real.',
+    href: '#how',
   },
   {
     Icon: GitCompare,
     title: 'Saved and compared',
     body: 'Parents shortlist you and compare fees and facilities side by side.',
+    href: '/how-it-works',
   },
   {
     Icon: Smartphone,
     title: 'SMS alerts',
     body: 'On paid plans, get an SMS the moment a parent sends a message.',
+    href: '#plans',
   },
   {
     Icon: Sparkles,
     title: 'Featured placement',
     body: 'Shown in searches that match your school, and always labelled “Featured”.',
+    href: '#featured',
   },
 ];
 
@@ -186,7 +191,7 @@ export default async function ForSchools() {
           </dl>
         </div>
 
-        <div className="relative isolate overflow-hidden rounded-[24px] bg-[#100e0f] px-4 py-10 sm:px-8">
+        <div className="relative isolate overflow-hidden rounded-[24px] bg-[#100e0f] py-10 lg:py-14">
           <span
             aria-hidden
             className="absolute inset-0 -z-10"
@@ -199,9 +204,10 @@ export default async function ForSchools() {
           <Sparkle className="absolute top-6 left-[12%] size-7 text-orange" />
           <Sparkle className="absolute right-[10%] bottom-8 size-9 text-orange" />
           <Sparkle className="absolute top-[40%] right-[6%] size-4 text-[#ffc46e] max-sm:hidden" />
-          <div className="flex items-center justify-center gap-4">
-            <PhoneListing className="max-md:hidden -rotate-3 scale-95 opacity-95" />
-            <PhoneInbox className="rotate-2" />
+          <div className="flex items-center justify-center gap-5 sm:-mx-28">
+            <PhoneListing className="shrink-0 scale-95 max-sm:hidden" />
+            <PhoneInbox className="shrink-0" />
+            <PhoneStats className="shrink-0 scale-95 max-sm:hidden" />
           </div>
         </div>
       </section>
@@ -260,13 +266,16 @@ export default async function ForSchools() {
           </p>
         </div>
         <ul className="container-page grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:mx-0 lg:max-w-[640px]">
-          {TOOLS.map(({ Icon, title, body }) => (
+          {TOOLS.map(({ Icon, title, body, href }) => (
             <li key={title}>
               <span className="grid size-10 place-items-center rounded-[10px] bg-[#100e0f] text-orange">
                 <Icon className="size-5" aria-hidden />
               </span>
               <h3 className="mt-3 text-[17px] font-[900] text-ink">{title}</h3>
               <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{body}</p>
+              <Link href={href} className={`${more} mt-1`}>
+                Learn more <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </li>
           ))}
         </ul>
@@ -337,7 +346,62 @@ export default async function ForSchools() {
             />
             <Sparkle className="absolute top-4 right-[8%] size-12 text-[#100e0f]/15" />
             <Sparkle className="absolute right-[18%] bottom-6 size-8 text-[#100e0f]/15" />
-            <PhoneListing className="relative lg:ml-[12%]" />
+            <PhoneInbox className="relative -mr-14 translate-y-6 scale-90 max-sm:hidden lg:ml-[8%]" />
+            <PhoneListing className="relative" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Featured: chart drawing on the left, words on the right ── */}
+      <section
+        id="featured"
+        className="container-page grid scroll-mt-24 items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+      >
+        <div aria-hidden className="relative mx-auto w-full max-w-[520px] pt-12 pl-6 sm:pl-14">
+          <StatsCard tall className="shadow-[0_30px_70px_-30px_rgba(16,14,15,.4)]" />
+          <div className="absolute top-0 left-[30%] flex gap-2">
+            {[
+              [BadgeCheck, 'Verified'],
+              [Sparkles, 'Featured'],
+            ].map(([Icon, label]) => {
+              const I = Icon as LucideIcon;
+              return (
+                <span
+                  key={label as string}
+                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[10px] font-bold text-ink shadow-[0_12px_30px_-14px_rgba(0,0,0,.45)]"
+                >
+                  <span className="grid size-8 place-items-center rounded-[9px] bg-[#100e0f] text-orange">
+                    <I className="size-4" />
+                  </span>
+                  {label as string}
+                </span>
+              );
+            })}
+          </div>
+          <div className="absolute bottom-10 left-0 w-[150px] rounded-[12px] bg-[#100e0f] p-3 text-white shadow-[0_16px_40px_-16px_rgba(0,0,0,.6)] sm:w-[170px]">
+            <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[9px] font-bold text-[#8a4b00]">
+              Featured
+            </span>
+            <p className="mt-2 text-[11px] font-[800]">Your School Name</p>
+            <p className="text-[9px] text-white/85">Shown when it matches the search</p>
+          </div>
+        </div>
+        <div>
+          <h2 className={h2}>
+            Be Seen <Swoosh>First</Swoosh> by the Right Parents
+          </h2>
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
+            With the Featured plan your school shows at the top of searches that match it: the right level,
+            district and fees. At most three per page, never in searches you don&apos;t match, and always
+            labelled &ldquo;Featured&rdquo; so parents can trust what they see.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="#plans" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
+              See plans
+            </Link>
+            <Link href="/how-it-works" className={more}>
+              Learn more <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
         </div>
       </section>
@@ -485,20 +549,34 @@ export default async function ForSchools() {
             Listing is free. Our team checks it, usually within 2 working days, and parents can start
             messaging you.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-2">
-            <Link
-              href="/register?type=SCHOOL_ADMIN"
-              className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
-            >
-              List my school
-            </Link>
-            <Link
-              href="/register?type=INSTITUTION_ADMIN"
-              className={`${btn} bg-white text-navy ring-1 ring-[#e3e8ee] hover:bg-white/70`}
-            >
-              List my institution
-            </Link>
-          </div>
+          <form
+            action="/register"
+            className="mx-auto mt-7 flex max-w-md flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-[#e3e8ee] sm:flex-row"
+          >
+            <input type="hidden" name="type" value="SCHOOL_ADMIN" />
+            <label htmlFor="cta-phone" className="sr-only">
+              Your phone number
+            </label>
+            <input
+              id="cta-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={16}
+              placeholder="Your phone number"
+              className="min-h-11 min-w-0 flex-1 rounded-[9px] px-3 text-[16px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-orange sm:text-[14px]"
+            />
+            <button type="submit" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
+              List for free
+            </button>
+          </form>
+          <Link
+            href="/register?type=INSTITUTION_ADMIN"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-navy hover:underline"
+          >
+            Listing a university or college? <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </section>
     </div>

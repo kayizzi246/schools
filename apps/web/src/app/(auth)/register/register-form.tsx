@@ -18,7 +18,13 @@ export function RegisterForm({ google }: { google: boolean }) {
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
   const [role, setRole] = useState<SelfRegisterRole>(initialRole(params.get('type')));
-  const [form, setForm] = useState({ name: '', phone: '', email: '', password: '' });
+  const [form, setForm] = useState({
+    name: '',
+    // Pre-filled from the "For schools" page's phone box; the API still validates it.
+    phone: (params.get('phone') ?? '').slice(0, 20),
+    email: '',
+    password: '',
+  });
   const [local, setLocal] = useState<Record<string, string>>({});
   const { pending, error, fieldErrors, run } = useSubmit();
   const errors = { ...fieldErrors, ...local };

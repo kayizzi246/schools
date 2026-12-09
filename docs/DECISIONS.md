@@ -603,3 +603,7 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
 - The screens are drawn in HTML/CSS (`components/for-schools/art.tsx`), not images, so they load instantly on
   phones. They carry an "Example" tag; the page shows no invented numbers, logos or testimonials (the
   reference's client logos and quote were replaced by the kinds of schools that can list, and the teachers section).
+- Second pass, closer to the reference: three phones in the hero panel, "Learn more" links on the tools, two
+  phones in the steps section, a "Be seen first" Featured section (reference's chart + text layout), and the
+  closing box takes a phone number (GET `/register?type=SCHOOL_ADMIN&phone=…`; the register form pre-fills it,
+  the API still validates).

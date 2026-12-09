@@ -575,3 +575,9 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
     pages' contents links, the bursary district picker and the map zoom buttons (40px). Links inside sentences stay
     inline (exempt).
   - Results grid has a shrinkable phone column, so result cards no longer push the page wider at 320px.
+- **Listing rows, dark** (2026-12-09). After an owner-supplied row design, every listing row (search results, home
+  top-rated, "similar" lists on profiles) is a dark card `#151413`: rank (gold, silver and bronze trophies for the
+  top three, with a matching edge and logo ring), a 56px logo box, name with "Verified · place", then columns split
+  by thin lines: rating pill + stars + reviews, up to 4 fact chips (+N), price with unit, and a two-part View /
+  Compare box (orange-to-green edge) plus Save. The full row shows from 1280px (about 122px tall, same for all);
+  below that the same card stacks. Column headers are dark to match. The home title stays on one line from 1024px.

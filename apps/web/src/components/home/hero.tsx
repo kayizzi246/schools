@@ -20,8 +20,8 @@ export function Hero() {
         className="glow-blob glow-blob-2 pointer-events-none absolute top-[20%] -right-[140px] -z-10 h-[640px] w-[500px] rounded-full bg-[#22a35a] opacity-55 blur-[120px]"
       />
       <div className="container-page pt-9 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
-        <div className="mx-auto max-w-5xl text-center">
-          <h1 className="text-[30px] leading-[1.15] font-[900] tracking-[-0.015em] text-white sm:text-[42px] xl:text-[50px]">
+        <div className="mx-auto text-center">
+          <h1 className="text-[30px] leading-[1.15] font-[900] tracking-[-0.015em] text-white sm:text-[42px] lg:text-[clamp(34px,3.4vw,52px)] lg:whitespace-nowrap">
             Compare the{' '}
             <span className="bg-[linear-gradient(90deg,#5fc48a,#b9f2cf)] bg-clip-text text-transparent">
               Best Schools

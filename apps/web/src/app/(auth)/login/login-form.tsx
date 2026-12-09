@@ -127,7 +127,10 @@ export function LoginForm({ google }: { google: boolean }) {
 
   return (
     <div>
-      <AuthHeading title="Welcome back" text="Log in to see your shortlist, enquiries and study materials." />
+      <AuthHeading
+        title="Welcome back"
+        text="Log in to see your saved schools, messages and study materials."
+      />
 
       {google && (
         <div className="mt-7">

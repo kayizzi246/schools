@@ -9,6 +9,6 @@ test('logged-in learner sends an enquiry from a school profile', async ({ page }
   await page.getByTestId('result-card').first().locator('h3 a').click();
   await expect(page.locator('h1')).toBeVisible();
   await page.getByLabel('Message').fill('Do you have places for next term?');
-  await page.getByRole('button', { name: 'Send enquiry' }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByTestId('enquiry-success')).toBeVisible();
 });

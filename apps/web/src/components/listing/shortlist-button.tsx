@@ -62,7 +62,7 @@ export function ShortlistButton({
       className={className}
     >
       <Heart className={cn('size-4', on && 'fill-bad text-bad')} aria-hidden />
-      {on ? 'Shortlisted' : 'Shortlist'}
+      {on ? 'Saved' : 'Save'}
     </Button>
   );
 }

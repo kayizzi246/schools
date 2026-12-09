@@ -130,7 +130,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
                   )}
                 >
                   <p className="whitespace-pre-line">{m.body}</p>
-                  <p className={cn('mt-1 text-xs', mine ? 'text-white/70' : 'text-muted')}>
+                  <p className={cn('mt-1 text-xs', mine ? 'text-white/85' : 'text-muted')}>
                     {m.author} · {dateTime(m.createdAt)}
                   </p>
                 </div>

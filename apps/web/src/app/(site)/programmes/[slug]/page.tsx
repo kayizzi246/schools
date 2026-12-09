@@ -173,7 +173,7 @@ export default async function ProgrammePage({ params }: Props) {
         </div>
         <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
           <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
-            <Send className="size-4" aria-hidden /> Send enquiry
+            <Send className="size-4" aria-hidden /> Ask a question
           </a>
           <ShortlistButton targetType="PROGRAMME" targetId={p.id} size="md" className={profileAction} />
           <CompareButton id={p.id} name={p.name} category="programmes" size="md" className={profileAction} />
@@ -274,7 +274,7 @@ export default async function ProgrammePage({ params }: Props) {
                 {
                   icon: MessageSquare,
                   tone: 'text-info',
-                  text: 'Enquiries are free. The institution replies to you directly.',
+                  text: 'Messages are free. The institution replies to you directly.',
                 },
               ]}
             />

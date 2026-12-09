@@ -428,7 +428,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
       </Panel>
       <Panel title={`7. Applications (${s.admissions.length} open)`}>
         {s.admissions.length === 0 ? (
-          <Empty>No admissions open. Parents can still send an enquiry.</Empty>
+          <Empty>No admissions open. Parents can still send a message.</Empty>
         ) : (
           <ul className="space-y-1 text-sm">
             {s.admissions.map((a, i) => (

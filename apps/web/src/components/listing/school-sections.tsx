@@ -505,7 +505,9 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
 /** Fees per class with Day and Boarding side by side (the template's fee table). */
 export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) {
   if (!fees.length)
-    return <p className="text-muted">This school has not published its fees yet. Send an enquiry to ask.</p>;
+    return (
+      <p className="text-muted">This school has not published its fees yet. Send them a message to ask.</p>
+    );
   const classes = [...new Set(fees.map((f) => f.classLabel))];
   const cols = (['DAY', 'BOARDING'] as const).filter((t) => fees.some((f) => f.boardingType === t));
   const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);

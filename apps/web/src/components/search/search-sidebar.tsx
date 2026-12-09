@@ -88,7 +88,7 @@ export function SearchSidebar({ category }: { category: Category }) {
   const cta = CTA[category];
   return (
     <aside aria-label="More from us" className="space-y-3 lg:sticky lg:top-[108px] lg:self-start">
-      <div className="relative overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#1b2233_0%,#0c0f17_70%)] p-5 text-white">
+      <div className="on-green relative overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#13891a_0%,#0b630e_70%)] p-5 text-white">
         <div
           aria-hidden
           className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-orange/15 blur-2xl"
@@ -100,10 +100,10 @@ export function SearchSidebar({ category }: { category: Category }) {
           <Users className="size-5 text-orange" aria-hidden />
         </span>
         <h2 className="mt-3 text-[18px] leading-snug font-extrabold text-white">{cta.title}</h2>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/75">{cta.text}</p>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/90">{cta.text}</p>
         <Link
           href={cta.href}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[14px] font-bold text-navy transition-colors hover:bg-orange-hover"
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
         >
           {cta.button} <ArrowRight className="size-4" aria-hidden />
         </Link>

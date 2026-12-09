@@ -51,6 +51,7 @@ import {
   asideSticky,
   profileAction,
   profilePrimary,
+  WhatsAppButton,
   stripClass,
 } from '@/components/listing/profile-parts';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
@@ -94,6 +95,7 @@ interface School {
   phone: string | null;
   email: string | null;
   website: string | null;
+  whatsapp: string | null;
   studentsCount: number | null;
   registrationNo: string | null;
   isFeatured: boolean;
@@ -302,8 +304,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
         <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
           <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
-            <Send className="size-4" aria-hidden /> Send enquiry
+            <Send className="size-4" aria-hidden /> Ask the school
           </a>
+          <WhatsAppButton number={s.whatsapp} name={s.name} />
           <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
           <CompareButton
             id={s.id}
@@ -485,7 +488,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 {
                   icon: MessageSquare,
                   tone: 'text-info',
-                  text: 'Enquiries are free. The school replies to you directly.',
+                  text: 'Messages are free. The school replies to you directly.',
                 },
                 ...(s.website
                   ? [

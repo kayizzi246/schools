@@ -38,7 +38,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
   return (
     <>
       <PageHeader
-        title="Enquiries"
+        title="Messages"
         intro="Reply quickly: parents see your usual reply time, and it helps your ranking."
       />
       <Tabs
@@ -63,7 +63,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
           }}
         >
           <label htmlFor="inbox-q" className="sr-only">
-            Search enquiries
+            Search messages
           </label>
           <Input
             id="inbox-q"
@@ -78,7 +78,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
         ) : error || !data ? (
           <LoadError error={error} retry={reload} />
         ) : data.items.length === 0 ? (
-          <Empty>No enquiries here.</Empty>
+          <Empty>No messages here.</Empty>
         ) : (
           <TableBox minWidth={640}>
             <thead>

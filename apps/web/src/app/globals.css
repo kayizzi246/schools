@@ -4,8 +4,10 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-navy: #0b4a2d;
-  --color-navy-deep: #083a23;
+  --color-navy: #0e7911;
+  --color-navy-deep: #0b630e;
+  /* Text on orange: a very dark twin of the brand green (#0e7911 itself is only 2.6:1 on orange). */
+  --color-on-orange: #094a0b;
   --color-orange: #f39c32;
   --color-orange-hover: #e58a1c;
   --color-orange-text: #b25a00;
@@ -131,7 +133,44 @@
     transform: none;
   }
 }
+/* Compare tab: a quick bump when an item is added (scale only, so it keeps its own position). */
+@keyframes compare-bump {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.18;
+  }
+  100% {
+    scale: 1;
+  }
+}
+/* White bands: the soft lights drift slowly (GlowBand). Uses `transform`, so Tailwind's `translate` utilities still apply. */
+@keyframes glow-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, -30px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-30px, 20px, 0) scale(0.96);
+  }
+}
+.glow-blob {
+  animation: glow-drift 18s ease-in-out infinite alternate;
+}
+.glow-blob-2 {
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+.glow-blob-3 {
+  animation-duration: 26s;
+}
 @media (prefers-reduced-motion: reduce) {
+  .glow-blob {
+    animation: none;
+  }
   dialog[open] {
     animation: none !important;
   }
@@ -162,7 +201,7 @@
 .auth-dark main textarea {
   min-height: 48px;
   border-radius: 12px;
-  background-color: #0f4a2e;
+  background-color: #0f7612;
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
@@ -178,7 +217,7 @@
   accent-color: #f39c32;
 }
 .auth-dark main .bg-white {
-  background-color: #0f4a2e;
+  background-color: #0f7612;
 }
 /* The main button: orange pill, dark text (white on orange is hard to read). */
 .auth-dark main .bg-navy.text-white {
@@ -235,8 +274,8 @@
    inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
 .dash-dark {
   color-scheme: dark;
-  --dash-panel: #072116;
-  --color-card: #0b2a1c;
+  --dash-panel: #072509;
+  --color-card: #0b300e;
   --color-ink: #e7f2ec;
   --color-muted: #9fb8aa;
   --color-line: rgb(255 255 255 / 0.1);
@@ -257,26 +296,26 @@
 }
 /* Deepest green: the shell (green in light mode) and its phone drawer, then dark green panels and cards. */
 .dash-dark,
-.dash-dark .bg-\[\#062a19\] {
-  background-color: #04170e;
+.dash-dark .bg-\[\#094f0b\] {
+  background-color: #041a06;
   background-image: none;
 }
 .dash-dark .bg-white {
   background-color: var(--dash-panel);
 }
 .dash-dark main .bg-white {
-  background-color: #0b2a1c;
+  background-color: #0b300e;
 }
 .dash-dark .bg-white\/95 {
-  background-color: rgb(7 33 22 / 0.95);
+  background-color: rgb(7 37 9 / 0.95);
 }
 .dash-dark .text-navy,
-.dash-dark .text-\[\#1f8a55\],
-.dash-dark .text-\[\#1f8a55\] {
+.dash-dark .text-\[\#1c9a23\],
+.dash-dark .text-\[\#1c9a23\] {
   color: #a7e3bf;
 }
 .dash-dark .bg-navy {
-  background-color: #1f8a55;
+  background-color: #1c9a23;
 }
 .dash-dark .hover\:bg-line:hover {
   background-color: rgb(255 255 255 / 0.12);
@@ -301,7 +340,7 @@
 .dash-dark main input:not([type='checkbox']):not([type='radio']),
 .dash-dark main select,
 .dash-dark main textarea {
-  background-color: #072116;
+  background-color: #072509;
 }
 /* Dashboard number cards (Kpi): soft tints on black, light labels, a faint circle. */
 .dash-dark [data-kpi] {
@@ -333,9 +372,9 @@
 
 /* Form fields (components/ui/input.tsx): accent and focus-glow colours, swapped in dashboard dark mode. */
 :root {
-  --field-accent: #0b4a2d;
-  --field-ring: rgb(11 74 45 / 0.12);
-  --field-pick: rgb(11 74 45 / 0.05);
+  --field-accent: #0e7911;
+  --field-ring: rgb(14 121 17 / 0.12);
+  --field-pick: rgb(14 121 17 / 0.05);
 }
 .dash-dark {
   --field-accent: #8ea2ff;
@@ -358,4 +397,14 @@
 .md\:border-line:not(input, select, textarea, button, a, label),
 .divide-line > :not(:last-child) {
   border-color: transparent;
+}
+
+/* Text in orange on the green surfaces (header, footer, green cards): a lighter orange, because brand orange on the
+   brighter green is under 3:1. Icons and badges follow the same rule. */
+.on-green .text-orange,
+.on-green .hover\:text-orange:hover {
+  color: #ffc46e;
+}
+.on-green .bg-orange\/20 {
+  background-color: rgb(255 196 110 / 0.22);
 }

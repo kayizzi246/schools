@@ -178,11 +178,11 @@ export function SearchBar({
   const field = pill
     ? 'min-h-11 sm:min-h-12 w-full rounded-full border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted sm:border-0 sm:focus:bg-page'
     : glow
-      ? 'min-h-11 md:min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
+      ? 'min-h-11 md:min-h-12 w-full rounded-full border border-transparent bg-[#f1f7f3] pr-4 pl-11 text-[14px] text-ink placeholder:text-muted focus:border-navy/25 focus:bg-white'
       : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
   const icon = cn(
     'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
-    glow ? 'left-4 text-white/70' : 'left-3 text-muted',
+    glow ? 'left-4 text-navy/70' : 'left-3 text-muted',
   );
   return (
     <form
@@ -201,9 +201,9 @@ export function SearchBar({
       className={cn(
         'relative grid grid-cols-[minmax(0,1fr)_auto] gap-2',
         pill
-          ? 'rounded-[22px] bg-white p-1.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
+          ? 'rounded-[22px] bg-white p-1.5 ring-1 ring-navy/10 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
           : glow
-            ? 'rounded-[24px] bg-[#0f4a2e] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
+            ? 'rounded-[24px] bg-white/90 p-1.5 ring-1 ring-navy/10 backdrop-blur-md md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
             : stacked
               ? 'sm:grid-cols-[1fr_auto]'
               : 'sm:grid-cols-[1fr_1fr_auto]',

@@ -59,7 +59,7 @@ export function Kpi({
   href?: string;
 }) {
   const cls =
-    "group relative isolate block overflow-hidden rounded-[18px] bg-[#d5efdf] p-4 [--kpi:#17784a] before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
+    "group relative isolate block overflow-hidden rounded-[18px] bg-[#d5efdf] p-4 [--kpi:#13891a] before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
   const body = (
     <>
       <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>

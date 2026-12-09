@@ -75,7 +75,7 @@ export function SectionNav({
                     <span
                       className={cn(
                         'rounded-full px-2 py-0.5 text-[12.5px] font-bold tabular-nums',
-                        on ? 'bg-orange text-navy' : 'bg-orange/15 text-orange-text',
+                        on ? 'bg-orange text-on-orange' : 'bg-orange/15 text-orange-text',
                       )}
                     >
                       {s.count}

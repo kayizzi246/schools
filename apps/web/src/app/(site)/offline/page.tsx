@@ -16,7 +16,7 @@ export default function OfflinePage() {
       </p>
       <Link
         href="/"
-        className="mt-6 inline-flex min-h-11 items-center rounded-[9px] bg-orange px-5 font-semibold text-navy"
+        className="mt-6 inline-flex min-h-11 items-center rounded-[9px] bg-orange px-5 font-semibold text-on-orange"
       >
         Try again
       </Link>

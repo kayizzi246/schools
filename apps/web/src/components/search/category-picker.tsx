@@ -17,7 +17,7 @@ export const CATEGORY_OPTIONS: {
     label: 'Schools',
     hint: 'Nursery, primary and secondary',
     Icon: School,
-    tone: 'bg-[#d5efdf] text-[#17784a]',
+    tone: 'bg-[#d5efdf] text-[#13891a]',
   },
   {
     id: 'institutions',
@@ -107,15 +107,15 @@ export function CategoryPicker({ value, onChange }: { value: Category; onChange:
           }
         }}
         className={cn(
-          'flex min-h-12 w-full items-center gap-2.5 rounded-full border bg-white/[0.07] pr-4 pl-4 text-left text-[14px] font-semibold text-white transition-colors hover:bg-white/[0.12]',
-          open ? 'border-orange bg-white/[0.12]' : 'border-white/10',
+          'flex min-h-12 w-full items-center gap-2.5 rounded-full border bg-[#f1f7f3] pr-4 pl-4 text-left text-[14px] font-semibold text-navy transition-colors hover:bg-[#e4f1e9]',
+          open ? 'border-orange bg-white' : 'border-transparent',
         )}
       >
-        <current.Icon className="size-5 shrink-0 text-white/80" aria-hidden />
+        <current.Icon className="size-5 shrink-0 text-navy/80" aria-hidden />
         <span className="sr-only">What are you looking for? </span>
         <span className="min-w-0 flex-1 truncate">{current.label}</span>
         <ChevronDown
-          className={cn('size-4 shrink-0 text-white/80 transition-transform', open && 'rotate-180')}
+          className={cn('size-4 shrink-0 text-navy/70 transition-transform', open && 'rotate-180')}
           aria-hidden
         />
       </button>

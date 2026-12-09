@@ -20,10 +20,10 @@ const SLIDES = [
   {
     tag: 'Talk to schools',
     title: 'Ask the school directly',
-    text: 'Send one enquiry and the school replies to you. Most reply within a day.',
+    text: 'Send one message and the school replies to you. Most reply within a day.',
   },
   {
-    tag: 'Shortlist',
+    tag: 'Save',
     title: 'Save your favourites',
     text: 'Keep a shortlist of the schools you like and come back to it from any phone or computer.',
   },
@@ -115,7 +115,7 @@ export function AuthShowcase({ className }: { className?: string }) {
           </div>
           <div className="absolute top-[118px] right-0 left-[-12px] flex items-center justify-between -rotate-[2deg] rounded-[18px] border border-line bg-page p-5">
             <div>
-              <p className="font-display text-[18px] font-semibold text-ink/80">Send an enquiry</p>
+              <p className="font-display text-[18px] font-semibold text-ink/80">Send a message</p>
               <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-0.5 text-[15px] text-muted">
                 <MessageSquareText className="size-3.5 text-orange" /> Replies in a day
               </span>

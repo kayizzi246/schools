@@ -10,7 +10,9 @@ export function FeesTable({ fees, year }: { fees: Fee[]; year: number | null }) 
   const types = (['BOARDING', 'DAY'] as const).filter((t) => fees.some((f) => f.boardingType === t));
   const [type, setType] = useState<string>(types[0] ?? 'DAY');
   if (!fees.length)
-    return <p className="text-muted">This school has not published its fees yet. Send an enquiry to ask.</p>;
+    return (
+      <p className="text-muted">This school has not published its fees yet. Send them a message to ask.</p>
+    );
   const rows = fees.filter((f) => f.boardingType === type);
   return (
     <div>

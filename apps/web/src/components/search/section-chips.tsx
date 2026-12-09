@@ -45,7 +45,7 @@ export function SectionChips({ chips }: { chips: Chip[] }) {
               {c.all && <LayoutGrid className="size-3.5" aria-hidden />}
               {c.label}
               {c.count !== null && !c.all && (
-                <span className={cn('text-[11.5px] font-bold', c.active ? 'text-white/75' : 'text-muted')}>
+                <span className={cn('text-[11.5px] font-bold', c.active ? 'text-white/90' : 'text-muted')}>
                   {c.count.toLocaleString()}
                 </span>
               )}

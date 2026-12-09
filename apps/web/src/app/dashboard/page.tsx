@@ -37,7 +37,7 @@ export default function LearnerHome() {
     <>
       <PageHeader
         title="Overview"
-        intro="Your shortlist, enquiries and learning materials in one place."
+        intro="Your saved schools, messages and learning materials in one place."
         actions={
           <Link href="/schools" className={buttonVariants()}>
             <Search className="size-4" aria-hidden /> Find schools & courses
@@ -51,13 +51,13 @@ export default function LearnerHome() {
       ) : (
         <div className="space-y-5">
           <KpiGrid>
-            <Kpi label="Shortlisted" value={data.kpis.shortlisted} href="/dashboard/shortlist" />
+            <Kpi label="Saved" value={data.kpis.shortlisted} href="/dashboard/shortlist" />
             <Kpi label="Open enquiries" value={data.kpis.openEnquiries} href="/dashboard/enquiries" />
             <Kpi label="New replies" value={data.kpis.newReplies} href="/dashboard/enquiries" />
             <Kpi label="My Library" value={data.kpis.library} href="/dashboard/library" />
           </KpiGrid>
           <Panel
-            title="Recent enquiries"
+            title="Recent messages"
             actions={
               <Link href="/dashboard/enquiries" className="text-sm font-semibold text-navy underline">
                 See all

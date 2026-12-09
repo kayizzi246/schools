@@ -1,4 +1,4 @@
-import { BadgeCheck, Star, Wallet, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, MessageCircle, Star, Wallet, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -180,7 +180,7 @@ export function PriceBox({ label, unit, value }: { label: string; unit?: string;
     <div className="relative overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#fff3e0_0%,#ffffff_70%)] py-2 pr-3 pl-11 text-left">
       <span
         aria-hidden
-        className="absolute top-0 left-0 grid size-7 place-items-center rounded-br-[8px] bg-orange text-navy"
+        className="absolute top-0 left-0 grid size-7 place-items-center rounded-br-[8px] bg-orange text-on-orange"
       >
         <Wallet className="size-4" />
       </span>
@@ -281,5 +281,25 @@ export function GoodToKnow({
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * "Chat on WhatsApp": opens WhatsApp with a ready greeting (most parents in Uganda contact schools this way).
+ * Shown only when the listing gives a WhatsApp number (stored as +256…).
+ */
+export function WhatsAppButton({ number, name }: { number: string | null | undefined; name: string }) {
+  if (!number) return null;
+  const digits = number.replace(/[^0-9]/g, '');
+  const text = `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`;
+  return (
+    <a
+      href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex h-11 items-center gap-1.5 rounded-[9px] bg-navy px-4 text-sm font-bold text-white transition-[background-color,transform] duration-200 hover:bg-navy-deep active:scale-[.97]"
+    >
+      <MessageCircle className="size-4" aria-hidden /> Chat on WhatsApp
+    </a>
   );
 }

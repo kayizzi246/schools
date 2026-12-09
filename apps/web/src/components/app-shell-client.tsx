@@ -84,7 +84,7 @@ export function AppShellClient() {
           <button
             type="button"
             onClick={() => void install()}
-            className="min-h-11 rounded-[9px] bg-orange px-3 font-semibold text-navy"
+            className="min-h-11 rounded-[9px] bg-orange px-3 font-semibold text-on-orange"
           >
             Install
           </button>

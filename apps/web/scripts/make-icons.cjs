@@ -8,7 +8,7 @@ const svg = (pad) => {
   const s = 512, inner = s * (1 - pad * 2), o = s * pad, k = inner / 512;
   const g = (x, y) => `${(o + x * k).toFixed(1)},${(o + y * k).toFixed(1)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">
-  <rect width="${s}" height="${s}" rx="${pad ? 0 : 96}" fill="#0b4a2d"/>
+  <rect width="${s}" height="${s}" rx="${pad ? 0 : 96}" fill="#0e7911"/>
   <polygon points="${g(256, 120)} ${g(456, 210)} ${g(256, 300)} ${g(56, 210)}" fill="#f39c32"/>
   <path d="M ${g(146, 255)} L ${g(146, 340)} Q ${g(256, 410)} ${g(366, 340)} L ${g(366, 255)} L ${g(256, 305)} Z" fill="#f39c32"/>
   <rect x="${o + 420 * k}" y="${o + 212 * k}" width="${14 * k}" height="${120 * k}" fill="#ffffff"/>

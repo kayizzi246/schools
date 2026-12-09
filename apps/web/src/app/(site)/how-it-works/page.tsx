@@ -47,7 +47,7 @@ const PARENTS: Step[] = [
     Icon: Heart,
     text: (
       <>
-        <b>Shortlist</b> the ones you like and come back to them from any phone or computer.
+        <b>Save</b> the ones you like and come back to them from any phone or computer.
       </>
     ),
   },
@@ -63,7 +63,7 @@ const PARENTS: Step[] = [
     Icon: MessageSquare,
     text: (
       <>
-        <b>Send a free enquiry</b>. The school sees your name, phone and message and replies to you.
+        <b>Send a free message</b>. The school sees your name, phone and message and replies to you.
       </>
     ),
   },
@@ -99,7 +99,7 @@ const SCHOOLS: Step[] = [
     Icon: Inbox,
     text: (
       <>
-        <b>Get enquiries</b> from parents and students and answer them from your inbox.
+        <b>Get messages</b> from parents and students and answer them from your inbox.
       </>
     ),
   },
@@ -241,7 +241,7 @@ export default function HowItWorksPage() {
           steps={PARENTS}
           cta={
             <>
-              <Link href="/schools" className={`${btn} bg-orange text-navy hover:bg-orange-hover`}>
+              <Link href="/schools" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
                 Start searching <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link href="/compare" className={`${btn} border border-line text-navy hover:bg-page`}>

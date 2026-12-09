@@ -52,7 +52,7 @@ export function FeesCard({
             id="fees-card-title"
             className="inline-flex items-center gap-2 text-[15px] font-bold text-white"
           >
-            <span className="grid size-7 place-items-center rounded-[9px] bg-orange text-navy">
+            <span className="grid size-7 place-items-center rounded-[9px] bg-orange text-on-orange">
               <Wallet className="size-4" aria-hidden />
             </span>
             School fees
@@ -63,18 +63,18 @@ export function FeesCard({
             </span>
           )}
         </div>
-        <p className="relative mt-4 text-[12.5px] font-medium text-white/65">Fees from</p>
+        <p className="relative mt-4 text-[12.5px] font-medium text-white/85">Fees from</p>
         <p className="relative font-display text-[28px] leading-tight font-extrabold tabular-nums">
           {minFee !== null ? ugx(minFee) : 'Ask the school'}
         </p>
-        <p className="relative text-[12.5px] text-white/65">per term</p>
+        <p className="relative text-[12.5px] text-white/85">per term</p>
       </div>
 
       <div className="p-5">
         {fees.length === 0 ? (
           <p className="flex gap-2 text-[14px] text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            This school has not published its fees yet. Send an enquiry to ask.
+            This school has not published its fees yet. Send them a message to ask.
           </p>
         ) : (
           <>
@@ -147,7 +147,7 @@ export function FeesCard({
         <div className="mt-5 grid gap-2">
           <a
             href="#enquiry"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-orange px-4 text-[14px] font-bold text-navy transition-[background-color,transform] duration-200 hover:bg-orange-hover active:scale-[.97]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-orange px-4 text-[14px] font-bold text-on-orange transition-[background-color,transform] duration-200 hover:bg-orange-hover active:scale-[.97]"
           >
             Ask about fees
           </a>

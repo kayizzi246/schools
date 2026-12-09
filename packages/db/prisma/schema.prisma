@@ -433,6 +433,7 @@ model School {
   phone              String?
   email              String?
   website            String?
+  whatsapp           String? // E.164 +256…, shown as a "Chat on WhatsApp" button
   studentsCount      Int?
   registrationNo     String?
   status             ListingStatus                         @default(DRAFT)
@@ -571,6 +572,7 @@ model Institution {
   phone             String?
   email             String?
   website           String?
+  whatsapp           String? // E.164 +256…, shown as a "Chat on WhatsApp" button
   foundedYear       Int?
   studentsCount     Int?
   status            ListingStatus                         @default(DRAFT)

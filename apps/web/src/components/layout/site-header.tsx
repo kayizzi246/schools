@@ -95,7 +95,7 @@ function Segments() {
         aria-hidden
         className="absolute top-1/2 left-1/2 -z-10 -mt-[160px] -ml-[160px] size-[320px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_45%,#f39c32_70%,#ffe0b5_85%,transparent_100%)] [animation-duration:4s] motion-reduce:animate-none"
       />
-      <div className="flex items-center gap-0.5 rounded-full bg-[#072e1b] p-1">
+      <div className="flex items-center gap-0.5 rounded-full bg-[#094f0b] p-1">
         {SEGMENTS.map((s) => {
           const on = s.on(w);
           return (
@@ -105,7 +105,7 @@ function Segments() {
               aria-current={on ? 'page' : undefined}
               className={cn(
                 'relative isolate inline-flex h-7 items-center rounded-full px-3 text-[13px] font-bold transition-colors',
-                on ? 'text-navy' : 'text-white hover:text-orange',
+                on ? 'text-on-orange' : 'text-white hover:bg-white/10',
               )}
             >
               {on && (
@@ -139,7 +139,7 @@ function Tabs() {
               aria-current={on ? 'page' : undefined}
               className={cn(
                 'relative flex h-9 items-center justify-center px-3 text-[13px] whitespace-nowrap transition-colors',
-                on ? 'font-bold text-white' : 'font-medium text-white/65 hover:text-white',
+                on ? 'font-bold text-white' : 'font-medium text-white/85 hover:text-white',
               )}
             >
               {t.label}
@@ -173,10 +173,6 @@ function Tabs() {
 export function SiteHeader() {
   const bar = useRef<HTMLSpanElement>(null);
   const head = useRef<HTMLElement>(null);
-  // On the home page and the search pages the header is see-through at the very top, so the dark band (and its
-  // glow) runs up behind it and header and band read as one surface.
-  const pathname = usePathname();
-  const home = pathname === '/' || pathname === '/bursaries' || categoryOfPath(pathname) !== null;
 
   useEffect(() => {
     let frame = 0;
@@ -203,14 +199,7 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <header
-        ref={head}
-        data-top="yes"
-        className={cn(
-          'sticky top-0 z-30 bg-[#0a3d24]/95 text-white backdrop-blur-xl transition-[background-color] duration-300',
-          home && 'data-[top=yes]:bg-transparent data-[top=yes]:backdrop-blur-none',
-        )}
-      >
+      <header ref={head} data-top="yes" className="on-green sticky top-0 z-30 bg-[#0e7911] text-white">
         <div className="container-page flex h-14 items-center gap-3 lg:gap-4">
           <Logo className="shrink-0 text-base md:text-lg" />
           <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />

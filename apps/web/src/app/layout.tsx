@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
 };
-export const viewport: Viewport = { themeColor: '#0b4a2d', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#0e7911', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -154,11 +154,11 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         ) : (
           <button
             type="button"
-            className="group inline-flex h-11 w-full items-center gap-2.5 rounded-full border border-white/15 bg-white/[.06] pr-2 pl-4 text-[14px] text-white/60 transition-colors hover:border-white/30 hover:bg-white/10"
+            className="group inline-flex h-11 w-full items-center gap-2.5 rounded-full border border-white/15 bg-white/[.06] pr-2 pl-4 text-[14px] text-white/85 transition-colors hover:border-white/30 hover:bg-white/10"
           >
-            <Search className="size-4 text-white/70" aria-hidden />
+            <Search className="size-4 text-white/85" aria-hidden />
             <span className="flex-1 truncate text-left">Search</span>
-            <kbd className="ml-1 rounded-md border border-white/15 px-1.5 py-0.5 font-sans text-[12px] font-semibold text-white/60">
+            <kbd className="ml-1 rounded-md border border-white/15 px-1.5 py-0.5 font-sans text-[12px] font-semibold text-white/85">
               {mac ? '⌘' : 'Ctrl'} K
             </kbd>
           </button>

@@ -71,18 +71,15 @@ export function Directory() {
     <nav aria-labelledby="directory" className="space-y-4">
       <h2
         id="directory"
-        className="text-center font-display text-[16px] font-extrabold text-white md:text-[17.5px]"
+        className="text-center font-display text-[16px] font-extrabold text-navy md:text-[17.5px]"
       >
         Browse the directory
       </h2>
       {GROUPS.map((g) => (
         <div key={g.title}>
           <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-            <h3 className="text-[12px] font-bold tracking-wide text-white/60 uppercase">{g.title}</h3>
-            <Link
-              href={g.all}
-              className="text-[12.5px] font-semibold text-white/70 hover:text-white hover:underline"
-            >
+            <h3 className="text-[12px] font-bold tracking-wide text-muted uppercase">{g.title}</h3>
+            <Link href={g.all} className="text-[12.5px] font-semibold text-navy hover:underline">
               See all
             </Link>
           </div>
@@ -91,9 +88,9 @@ export function Directory() {
               <li key={label} className="min-w-0">
                 <Link
                   href={href}
-                  className="flex h-full min-h-12 items-center gap-2 rounded-[10px] bg-white/[.06] px-2.5 py-1.5 text-[13px] leading-tight sm:gap-2.5 font-semibold text-white transition-colors hover:border-orange/60 hover:bg-white/[.12] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none sm:px-4 sm:text-[15px]"
+                  className="flex h-full min-h-12 items-center gap-2 rounded-[10px] bg-[#f1f7f3] px-2.5 py-1.5 text-[13px] leading-tight sm:gap-2.5 font-semibold text-ink transition-colors hover:bg-[#e2f0e7] hover:text-navy focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none sm:px-4 sm:text-[15px]"
                 >
-                  <Icon className="size-5 shrink-0 text-orange" aria-hidden />
+                  <Icon className="size-5 shrink-0 text-orange-text" aria-hidden />
                   <span className="min-w-0 sm:whitespace-nowrap">{label}</span>
                 </Link>
               </li>

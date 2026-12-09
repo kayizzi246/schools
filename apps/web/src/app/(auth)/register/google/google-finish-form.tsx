@@ -53,7 +53,7 @@ export function GoogleFinishForm() {
     <div>
       <AuthHeading
         title={who ? `Hi ${who.name.split(' ')[0]}, one more step` : 'One more step'}
-        text="Add your phone number. Schools reply to enquiries by SMS, so we confirm it with a code."
+        text="Add your phone number. Schools reply to your messages by SMS, so we confirm it with a code."
       />
       {who?.email && (
         <p className="mt-3 text-sm text-muted">

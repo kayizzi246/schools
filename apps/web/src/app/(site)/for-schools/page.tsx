@@ -25,7 +25,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'For schools, colleges and teachers',
   description:
-    'List your school or institution for free, receive enquiries from parents and students, and sell learning materials.',
+    'List your school or institution for free, get messages from parents and students, and sell learning materials.',
 };
 
 interface Plan {
@@ -40,7 +40,7 @@ const FALLBACK: Plan[] = [
     code: 'FREE',
     name: 'Free',
     priceUGX: 0,
-    features: ['Verified listing', 'Up to 5 photos', 'Enquiry inbox', 'Basic statistics'],
+    features: ['Verified listing', 'Up to 5 photos', 'Message inbox', 'Basic statistics'],
   },
   {
     code: 'STANDARD',
@@ -49,7 +49,7 @@ const FALLBACK: Plan[] = [
     features: [
       'Everything in Free',
       'Up to 30 photos + video',
-      'SMS alert for every enquiry',
+      'SMS alert for every message',
       'Full statistics',
     ],
   },
@@ -85,7 +85,7 @@ const ORBIT: { Icon: LucideIcon; label: string; pos: string }[] = [
 const BENEFITS: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: Inbox,
-    title: 'Enquiries in your inbox',
+    title: 'Parents’ messages in your inbox',
     body: 'Parents and students send their name, phone and question straight to you.',
   },
   {
@@ -96,7 +96,7 @@ const BENEFITS: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: BarChart3,
     title: 'See what works',
-    body: 'Views, shortlists and enquiries for your listing, from your dashboard.',
+    body: 'Views, saves and messages for your listing, from your dashboard.',
   },
   {
     Icon: Sparkles,
@@ -119,7 +119,7 @@ const STEPS: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: Inbox,
     title: 'Parents find you',
-    body: 'They compare and send enquiries. Reply from your dashboard or by phone.',
+    body: 'They compare and send you messages. Reply from your dashboard or by phone.',
   },
 ];
 
@@ -152,12 +152,12 @@ export default async function ForSchools() {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted md:text-[17px]">
             List your school, university or college for free. Parents compare fees, facilities and reviews,
-            then send enquiries straight to your inbox.
+            then message you straight in your inbox.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-2">
             <Link
               href="/register?type=SCHOOL_ADMIN"
-              className={`${btn} bg-orange text-navy hover:bg-orange-hover`}
+              className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
             >
               List my school <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -191,7 +191,7 @@ export default async function ForSchools() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <span className="grid size-24 shrink-0 place-items-center rounded-[22px] bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange max-sm:hidden">
+            <span className="grid size-24 shrink-0 place-items-center rounded-[22px] bg-[linear-gradient(135deg,#0e7911,#13891a)] text-orange max-sm:hidden">
               <School className="size-11" aria-hidden />
             </span>
             <ul className="grid flex-1 grid-cols-2 gap-2">
@@ -210,7 +210,7 @@ export default async function ForSchools() {
           <div aria-hidden className="relative mx-auto aspect-square w-full max-w-[340px]">
             <span className="absolute inset-[18%] rounded-full border border-dashed border-orange/40" />
             <span className="absolute inset-[4%] rounded-full border border-dashed border-line" />
-            <span className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange">
+            <span className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#0e7911,#13891a)] text-orange">
               <GraduationCap className="size-9" />
             </span>
             {ORBIT.map(({ Icon, label, pos }) => (
@@ -277,7 +277,7 @@ export default async function ForSchools() {
                   )}
                 >
                   {top && (
-                    <span className="absolute -top-3 left-6 rounded-full bg-orange px-2.5 py-0.5 text-[11px] font-bold text-navy uppercase">
+                    <span className="absolute -top-3 left-6 rounded-full bg-orange px-2.5 py-0.5 text-[11px] font-bold text-on-orange uppercase">
                       Recommended
                     </span>
                   )}
@@ -309,7 +309,7 @@ export default async function ForSchools() {
           <ol className="mx-auto mt-8 grid max-w-5xl gap-8 md:grid-cols-3">
             {STEPS.map(({ Icon, title, body }) => (
               <li key={title} className="flex flex-col items-center">
-                <span className="grid size-12 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange">
+                <span className="grid size-12 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#0e7911,#13891a)] text-orange">
                   <Icon className="size-6" aria-hidden />
                 </span>
                 <p className="mt-3 text-[15px] font-bold text-ink">{title}</p>

@@ -117,7 +117,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
         {step === 'done' ? (
           <div className="space-y-3 text-center" role="status" data-testid="enquiry-success">
             <CheckCircle2 className="mx-auto size-12 text-ok" aria-hidden />
-            <h2 className="text-lg font-bold">Enquiry sent</h2>
+            <h2 className="text-lg font-bold">Message sent</h2>
             <p className="text-muted">
               {target.name} will reply by SMS and in your dashboard
               {reply ? `. They usually reply ${reply}` : ''}.
@@ -147,13 +147,13 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
               className="text-center text-xl tracking-[0.4em]"
             />
             <Button type="submit" className="w-full" disabled={pending || code.length !== 6}>
-              {pending ? 'Sending…' : 'Confirm & send enquiry'}
+              {pending ? 'Sending…' : 'Confirm & send message'}
             </Button>
           </form>
         ) : (
           <form onSubmit={onSubmit} className="space-y-3" noValidate>
             <h2 className="text-lg font-bold">
-              {target.kind === 'school' ? 'Ask this school' : 'Enquire now'}
+              {target.kind === 'school' ? 'Ask this school' : 'Ask a question'}
             </h2>
             <FormAlert>{error}</FormAlert>
             {exists && (
@@ -235,7 +235,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
               </div>
             )}
             <Button type="submit" className="w-full" disabled={pending || loading}>
-              {pending ? 'Sending…' : 'Send enquiry'}
+              {pending ? 'Sending…' : 'Send message'}
             </Button>
             {reply && <p className="text-center text-sm text-muted">Usually replies {reply}</p>}
           </form>

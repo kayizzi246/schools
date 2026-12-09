@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BURSARY_LEVELS, bursarySearchSchema, label, type BursaryLevel } from '@edu/shared';
+import { GlowBand } from '@/components/layout/glow-band';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { coverText } from '@/lib/bursary';
 import { date, labels } from '@/lib/format';
@@ -99,32 +100,21 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      {/* Dark band like the search pages: title and one search form (keyword + district). */}
-      <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0a3d24] pt-[93px] text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background: [
-              'radial-gradient(38% 90% at 0% 85%, rgba(34, 197, 94, 0.45), transparent 70%)',
-              'radial-gradient(32% 80% at 100% 10%, rgba(134, 239, 172, 0.32), transparent 70%)',
-              'radial-gradient(30% 60% at 85% 100%, rgba(243, 156, 50, 0.14), transparent 70%)',
-            ].join(', '),
-          }}
-        />
+      {/* White glow band like the search pages: title and one search form (keyword + district). */}
+      <GlowBand>
         <div className="container-page py-8 text-center md:py-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-orange ring-1 ring-white/15">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1de] px-3 py-1 text-xs font-semibold text-orange-text">
             <HandCoins className="size-3.5" aria-hidden /> Checked by our team
           </span>
-          <h1 className="mt-3 text-[28px] leading-tight font-black tracking-tight text-white md:text-[36px]">
+          <h1 className="mt-3 text-[28px] leading-tight font-black tracking-tight text-navy md:text-[36px]">
             Bursaries &amp; scholarships
           </h1>
-          <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-white/80 md:text-[15px]">
+          <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-muted md:text-[15px]">
             Help with school and university fees from verified schools, universities and colleges in Uganda.
           </p>
           <form
             action="/bursaries"
-            className="mx-auto mt-5 flex max-w-3xl flex-col gap-2 rounded-[18px] bg-white p-2 text-left text-ink sm:flex-row sm:items-center sm:rounded-full"
+            className="mx-auto mt-5 flex max-w-3xl flex-col gap-2 rounded-[18px] bg-white p-2 text-left text-ink ring-1 ring-navy/10 sm:flex-row sm:items-center sm:rounded-full"
           >
             {p.level && <input type="hidden" name="level" value={p.level} />}
             {p.cover && <input type="hidden" name="cover" value={p.cover} />}
@@ -157,13 +147,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             </label>
             <button
               type="submit"
-              className="min-h-11 rounded-full bg-orange px-6 text-[15px] font-bold text-navy hover:bg-orange-hover"
+              className="min-h-11 rounded-full bg-orange px-6 text-[15px] font-bold text-on-orange hover:bg-orange-hover"
             >
               Search
             </button>
           </form>
         </div>
-      </div>
+      </GlowBand>
 
       <div className="container-page py-6">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
@@ -196,7 +186,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                     )}
                   >
                     {l ? label(l) : 'All levels'}
-                    {l && <span className={cn('text-xs', on ? 'text-white/70' : 'text-muted')}>{n}</span>}
+                    {l && <span className={cn('text-xs', on ? 'text-white/85' : 'text-muted')}>{n}</span>}
                   </Link>
                 </li>
               );
@@ -348,7 +338,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                             </Link>
                             <Link
                               href={href}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-navy hover:bg-orange-hover"
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-on-orange hover:bg-orange-hover"
                             >
                               View {b.provider?.kind === 'school' ? 'school' : 'institution'}
                               <ArrowRight className="size-4" aria-hidden />
@@ -389,7 +379,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
           {/* Help column */}
           <aside className="space-y-4">
-            <div className="rounded-[14px] bg-[#0a3d24] p-5 text-white">
+            <div className="on-green rounded-[14px] bg-[#0b630e] p-5 text-white">
               <p className="text-xs font-bold tracking-[0.12em] text-orange uppercase">Good to know</p>
               <ul className="mt-3 space-y-2.5 text-sm text-white/85">
                 <li>Every bursary here is checked by our team, and only verified schools can list one.</li>

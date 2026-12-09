@@ -534,7 +534,7 @@ export function Filters({
           aria-haspopup="dialog"
           data-testid="filters-button"
         >
-          <SlidersHorizontal className="size-4" aria-hidden /> {drawer ? 'Advanced filters' : 'Filters'}
+          <SlidersHorizontal className="size-4" aria-hidden /> {drawer ? 'More filters' : 'Filters'}
           {activeCount ? ` (${activeCount})` : ''}
         </Button>
         {category !== 'materials' && (
@@ -555,7 +555,7 @@ export function Filters({
           aria-modal="true"
           aria-label="Filters"
         >
-          <div className="absolute inset-0 bg-[#04170e]/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-[#041a06]/40" onClick={() => setOpen(false)} />
           <div
             ref={sheetRef}
             tabIndex={-1}

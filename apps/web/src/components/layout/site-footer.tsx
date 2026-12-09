@@ -118,7 +118,7 @@ const SOCIALS = [
     path: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z',
   },
 ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
-const link = 'inline-flex min-h-8 items-center text-[13px] text-white/60 transition-colors hover:text-white';
+const link = 'inline-flex min-h-8 items-center text-[13px] text-white/85 transition-colors hover:text-white';
 const heading = 'mb-2.5 font-display text-[12px] font-extrabold tracking-[0.12em] text-white uppercase';
 
 function Links({ g }: { g: Group }) {
@@ -141,12 +141,12 @@ function Links({ g }: { g: Group }) {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-16 bg-[#0a3d24] text-white/60">
+    <footer className="on-green mt-16 bg-[#0b630e] text-white/85">
       <div className="container-page pt-10">
         {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="relative isolate overflow-hidden rounded-[20px] bg-[#0d4529] px-6 py-12 text-center md:py-14"
+          className="relative isolate overflow-hidden rounded-[20px] bg-[#0d6e10] px-6 py-12 text-center md:py-14"
         >
           <span
             aria-hidden
@@ -166,7 +166,7 @@ export function SiteFooter() {
             Save schools, compare them and get replies from admissions
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[14px]">
-            Create a free account to keep a shortlist and follow your enquiries in one place.
+            Create a free account to save schools and follow your messages in one place.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
@@ -211,7 +211,7 @@ export function SiteFooter() {
                   </span>
                   <span className="mt-0.5 flex items-center justify-between text-[14px] font-bold text-white">
                     How it works
-                    <ArrowUpRight className="size-4 text-white/60 group-hover:text-white" aria-hidden />
+                    <ArrowUpRight className="size-4 text-white/85 group-hover:text-white" aria-hidden />
                   </span>
                 </Link>
               </div>
@@ -246,7 +246,7 @@ export function SiteFooter() {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-[linear-gradient(135deg,#125235,#0d4529)] p-4">
+          <div className="rounded-[14px] bg-[linear-gradient(135deg,#128016,#0d6e10)] p-4">
             <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>

@@ -455,7 +455,7 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   files) and the text colour is a softer near-black `#2f3a47` (11.6:1 on white, 10.7:1 on the page grey). One place
   to tune it; no component classes changed.
 - **Floating compare panel** (2026-12-09, revised). Folded by default into a small tab on the right edge (bottom
-  corner on phones) showing "n/3"; it pops open each time an item is added or the tab is tapped, and folds on Escape,
+  corner on phones) showing "n/3"; adding an item only bumps the tab (the owner did not want it to open), a tap on the tab opens it, and it folds on Escape,
   the close button or a click outside. Open, it is a small card at the right (full width at
   the bottom on phones). It shows numbered slots and only offers
   "Compare now" once 2 items are picked.
@@ -472,13 +472,34 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   dashed drop zones, which keep their line so they still read as controls. Kept on purpose: the focus ring on fields,
   the highlighted plan card on the pricing pages, and the compare panel outline (it floats over content).
 - **Compare page layout** (2026-12-09). Follows the approved reference: a "What matters" column of row labels with
-  small icons, one highlighted column (soft orange, rising above and below the white card) and plain columns with thin
+  small icons, one highlighted column (soft green, rising above and below the white card) and plain columns with thin
   row lines (drawn with an explicit colour, so the flat rule does not hide them). The first item is highlighted; the
   user can highlight another. Built as a CSS grid with table roles; the label column sticks while the grid scrolls
-  sideways on phones. The compare tray is hidden on this page and only pops open when an item is added.
+  sideways on phones. The compare tray is hidden on this page.
 - **Green and orange palette, no black** (2026-12-09). The owner chose forest green as the primary colour with orange
   kept as the second brand colour. The `navy` / `navy-deep` tokens now hold `#0b4a2d` / `#083a23` (names kept to avoid
   touching ~every file); the header, hero and search bands, footer and dark panels moved from black to deep greens
   (`#0a3d24` and lighter steps), the purple glows became green, the dashboard blues became greens, and dashboard dark
   mode uses very dark greens instead of true black. `#0b4a2d` was chosen over a lighter green so text on orange keeps
   4.5:1 (4.85:1) and white on green is 10:1. PWA icons regenerated. Status badge colours are unchanged.
+- **White glow bands** (2026-12-09). The home hero, the search-page bands and the bursaries band are white with soft,
+  slowly drifting light (`GlowBand`: green low left, orange high right, mint centre, a faint dot grid fading to the
+  edges, and a fade into the page grey); the lights stand still with reduced motion. Text on the bands is green/ink,
+  the search bar and directory panel are light (frosted white, pale-green fields). The header no longer turns
+  see-through over the bands: it is always solid green, since white header text cannot sit on a white band.
+  "2026" in the headline uses a darker orange `#c96a0a` (3.8:1, large text).
+- **The owner's green #0e7911** (2026-12-09). Replaces the darker #0b4a2d as `navy`; deeper steps of the same hue
+  for the footer and cards (#0b630e …). White on #0e7911 is 5.6:1, but the green on orange is only 2.6:1, so text on
+  solid orange uses a new token `on-orange` (#094a0b, 4.9:1). Brand orange text on the green is under 3:1, so green
+  surfaces carry an `on-green` class that turns orange text light orange (#ffc46e); faint white text there is 85%+.
+  The header is solid #0e7911; the white glow bands use a grass-green light.
+- **Easier for first-time visitors** (2026-12-09). Aim: more parents understand the site at a glance.
+  - Home: big start buttons under the search ("Or tap what you are looking for": Nursery, Primary, Secondary,
+    University or college, Past papers, Bursaries) replace the quick chips; the full directory panel stays on larger
+    screens and is hidden on phones.
+  - Plain words for parents and schools: "enquiry" → "message" ("Ask the school", "Send message", "My messages",
+    "Messages" inbox), "Shortlist" → "Save"/"Saved", "Advanced filters" → "More filters". URLs, API names and the
+    legal pages (privacy, terms) keep the old words.
+  - WhatsApp: optional `whatsapp` number on School and Institution (migration `20261209190000_listing_whatsapp`),
+    edited in the profile form; profiles show "Chat on WhatsApp" next to "Ask the school", opening `wa.me/<digits>`
+    with a ready greeting. Contact details change straight away like phone and website (no re-check).

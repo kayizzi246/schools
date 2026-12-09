@@ -51,7 +51,7 @@ export function StaffPage({ kind }: { kind: Kind }) {
     <>
       <PageHeader
         title="Staff"
-        intro="Staff can reply to enquiries and edit the profile. Only the owner can add or remove staff."
+        intro="Staff can reply to messages and edit the profile. Only the owner can add or remove staff."
       />
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <Panel title="Team">

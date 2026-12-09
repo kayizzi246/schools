@@ -21,9 +21,9 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
       <div className="space-y-5">
         <KpiGrid>
           <Kpi label="Profile views" value={kpis.views30d.toLocaleString()} />
-          <Kpi label="Enquiries" value={kpis.enquiries30d.toLocaleString()} />
-          <Kpi label="Views → enquiry" value={`${conversion}%`} />
-          <Kpi label="Shortlisted (all time)" value={kpis.shortlisted.toLocaleString()} />
+          <Kpi label="Messages" value={kpis.enquiries30d.toLocaleString()} />
+          <Kpi label="Views → message" value={`${conversion}%`} />
+          <Kpi label="Saved (all time)" value={kpis.shortlisted.toLocaleString()} />
         </KpiGrid>
         {data.fullAnalytics ? (
           <div className="grid gap-5 lg:grid-cols-2">
@@ -33,9 +33,9 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
                 data={data.series.map((d) => ({ label: short(d.date), value: d.views }))}
               />
             </Panel>
-            <Panel title="Enquiries per day">
+            <Panel title="Messages per day">
               <BarChart
-                label="Enquiries per day"
+                label="Messages per day"
                 data={data.series.map((d) => ({ label: short(d.date), value: d.enquiries }))}
               />
             </Panel>

@@ -97,7 +97,7 @@ export function SchoolFees() {
     <>
       <PageHeader
         title="Fees & classes"
-        intro="Fees per term in UGX. Parents filter by fees, so complete fees bring more enquiries."
+        intro="Fees per term in UGX. Parents filter by fees, so complete fees bring more messages."
       />
       <Panel
         title={

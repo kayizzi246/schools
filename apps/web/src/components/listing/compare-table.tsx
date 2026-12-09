@@ -139,7 +139,7 @@ export function CompareTable() {
         >
           <div
             aria-hidden
-            className="pointer-events-none -my-7 rounded-[24px] border border-[#f3c98b] bg-[#fff4e4]"
+            className="pointer-events-none -my-7 rounded-[24px] border border-[#b9dfc6] bg-[#e7f5ec]"
             style={{ gridColumn: hi + 2, gridRow: `1 / span ${keys.length + 1}` }}
           />
 
@@ -218,7 +218,7 @@ export function CompareTable() {
                     key={c.id}
                     role="cell"
                     className={cn(
-                      i === hi ? 'border-t border-[#f6d9ae]' : line,
+                      i === hi ? 'border-t border-[#c9e6d3]' : line,
                       'relative z-10 px-4 py-4 text-center text-[13.5px] leading-relaxed',
                       i === hi ? 'font-medium text-ink' : 'text-muted',
                       last && i === cols.length - 1 && i !== hi && 'rounded-br-[26px]',

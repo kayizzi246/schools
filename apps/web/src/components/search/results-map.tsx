@@ -49,7 +49,7 @@ export default function ResultsMap({
               : '';
         const icon = L.divIcon({
           className: '',
-          html: `<div style="background:${r.featured ? '#f39c32' : '#0b4a2d'};color:${r.featured ? '#0b4a2d' : '#fff'};border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font:700 12px Inter">${r.rating ? r.rating.toFixed(1) : '•'}</div>`,
+          html: `<div style="background:${r.featured ? '#f39c32' : '#0e7911'};color:${r.featured ? '#0e7911' : '#fff'};border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font:700 12px Inter">${r.rating ? r.rating.toFixed(1) : '•'}</div>`,
           iconSize: [28, 28],
         });
         const div = document.createElement('div');

@@ -47,15 +47,15 @@ type Item = { href: string; label: string; icon: typeof Bell; exact?: boolean; r
 
 const LEARNER: Item[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/enquiries', label: 'My enquiries', icon: MessageSquare },
-  { href: '/dashboard/shortlist', label: 'Shortlist', icon: Heart },
+  { href: '/dashboard/enquiries', label: 'My messages', icon: MessageSquare },
+  { href: '/dashboard/shortlist', label: 'Saved', icon: Heart },
   { href: '/dashboard/library', label: 'My Library', icon: BookOpen },
   { href: '/dashboard/orders', label: 'Purchases', icon: Receipt },
   { href: '/dashboard/settings', label: 'Account', icon: Settings },
 ];
 const listing = (base: '/dashboard/school' | '/dashboard/institution'): Item[] => [
   { href: base, label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: `${base}/enquiries`, label: 'Enquiries', icon: Inbox },
+  { href: `${base}/enquiries`, label: 'Messages', icon: Inbox },
   { href: `${base}/profile`, label: 'Profile', icon: Building2 },
   { href: `${base}/photos`, label: 'Photos & documents', icon: ImageIcon },
   ...(base === '/dashboard/school'
@@ -176,7 +176,7 @@ function NavList({
                   : 'mr-3 rounded-[12px] text-[#c3e3cf] hover:bg-white/10 hover:text-white',
               )}
             >
-              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#1f8a55]' : '')} aria-hidden />
+              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#1c9a23]' : '')} aria-hidden />
               {i.label}
             </Link>
           </li>
@@ -201,7 +201,7 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
         <Bell className="size-5" aria-hidden />
         <span className="sr-only">Notifications</span>
         {notes?.unread ? (
-          <span className="absolute top-1 right-0.5 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[11px] leading-[18px] font-bold text-navy ring-2 ring-white">
+          <span className="absolute top-1 right-0.5 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[11px] leading-[18px] font-bold text-on-orange ring-2 ring-white">
             {notes.unread}
             <span className="sr-only"> unread</span>
           </span>
@@ -295,7 +295,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {user && (
         <div className="mb-7 flex items-center gap-3 pr-3 pl-1">
           <span
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#17784a] font-display text-base font-bold text-white"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#13891a] font-display text-base font-bold text-white"
             aria-hidden
           >
             {initials(user.name)}
@@ -334,7 +334,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#17784a_0%,#4b2fa3_100%)] p-4">
+      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#13891a_0%,#4b2fa3_100%)] p-4">
         <p className="font-display text-[15px] font-bold text-white">Need help?</p>
         <p className="mt-1 text-xs leading-relaxed text-[#e3e8ff]">
           Questions about your listing, payments or account? Email our team.
@@ -354,11 +354,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-[#062a19] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(35,64,200,.35)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'min-h-dvh bg-[#094f0b] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(74,222,128,.22)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
-      <aside className="hidden py-6 pl-4 lg:block">
+      <aside className="on-green hidden py-6 pl-4 lg:block">
         <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto pb-2 [scrollbar-width:none]">
           <Logo className="mb-7 block px-1" />
           <nav aria-label="Dashboard" className="font-display">
@@ -396,7 +396,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="hidden text-sm text-muted hover:underline sm:inline"
               >
                 You have{' '}
-                <span className="font-semibold text-[#1f8a55]">
+                <span className="font-semibold text-[#1c9a23]">
                   {notes.unread} new notification{notes.unread === 1 ? '' : 's'}
                 </span>
               </Link>
@@ -440,11 +440,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-[#04170e]/50"
+              className="absolute inset-0 bg-[#041a06]/50"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             />
-            <div className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#062a19] py-4 pl-3">
+            <div className="on-green absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#094f0b] py-4 pl-3">
               <div className="mb-5 flex items-center justify-between pr-3 pl-1">
                 <Logo />
                 <button

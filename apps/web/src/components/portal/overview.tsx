@@ -63,7 +63,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             value={kpis.views30d.toLocaleString()}
             href={`${b}/analytics`}
           />
-          <Kpi label="Shortlisted by parents" value={kpis.shortlisted.toLocaleString()} />
+          <Kpi label="Saved by parents" value={kpis.shortlisted.toLocaleString()} />
           <Kpi
             label="Rating"
             value={
@@ -78,7 +78,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
         <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
           <Panel
-            title="Latest enquiries"
+            title="Latest messages"
             actions={
               <Link href={`${b}/enquiries`} className="text-sm font-semibold text-navy underline">
                 Open inbox
@@ -86,7 +86,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             }
           >
             {data.recentEnquiries.length === 0 ? (
-              <Empty>No enquiries yet. A complete profile with photos and fees gets more.</Empty>
+              <Empty>No messages yet. A complete profile with photos and fees gets more.</Empty>
             ) : (
               <TableBox minWidth={480}>
                 <thead>
@@ -153,7 +153,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {kind === 'institution' && data.topProgrammes.length > 0 && (
           <Panel title="Most-enquired programmes (90 days)">
             <BarChart
-              label="Enquiries per programme"
+              label="Messages per programme"
               data={data.topProgrammes.map((p) => ({
                 label: p.name.replace(/^(Bachelor|Diploma|Certificate|Master)( of| in)? /, ''),
                 value: p.enquiries,

@@ -11,7 +11,7 @@ export default function MyEnquiries() {
   const { data, error, loading, reload } = useApi<EnquirySummary[]>('/enquiries/mine');
   return (
     <>
-      <PageHeader title="My enquiries" intro="Replies also come to you by SMS." />
+      <PageHeader title="My messages" intro="Replies also come to you by SMS." />
       <Panel>
         {loading && !data ? (
           <Loading />

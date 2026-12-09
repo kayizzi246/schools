@@ -24,8 +24,8 @@ const MAX = 3;
 
 /**
  * Compare tray. Folded, it is a small tab on the right edge of the screen (bottom corner on phones) with the count.
- * It pops open by itself each time the user adds something to compare, and on a tap of the tab; Escape, the close
- * button or a click outside folds it again.
+ * Adding an item does not open it (the owner asked for that): the tab gives a short bump so the user sees the count
+ * change. A tap on the tab opens the panel; Escape, the close button or a click outside folds it again.
  */
 export function CompareBar() {
   const items = useCompare();
@@ -34,11 +34,12 @@ export function CompareBar() {
   const panel = useRef<HTMLElement>(null);
   const onComparePage = usePathname() === '/compare';
 
-  // Pop open only when the user adds an item (never on page load, when the saved list comes back).
+  // A short bump of the tab each time the user adds an item (never on page load).
+  const [bump, setBump] = useState(0);
   useEffect(() => {
-    const pop = () => setOpen(true);
-    window.addEventListener(COMPARE_ADDED, pop);
-    return () => window.removeEventListener(COMPARE_ADDED, pop);
+    const onAdd = () => setBump((n) => n + 1);
+    window.addEventListener(COMPARE_ADDED, onAdd);
+    return () => window.removeEventListener(COMPARE_ADDED, onAdd);
   }, []);
 
   useEffect(() => {
@@ -67,9 +68,13 @@ export function CompareBar() {
   if (!open)
     return (
       <button
+        key={bump}
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-3 bottom-3 z-40 inline-flex size-14 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-navy text-white transition-transform hover:-translate-x-0.5 sm:top-1/2 sm:right-0 sm:bottom-auto sm:h-auto sm:w-14 sm:-translate-y-1/2 sm:rounded-r-none sm:rounded-l-[14px] sm:py-3 sm:hover:-translate-x-0.5"
+        className={cn(
+          bump > 0 && 'animate-[compare-bump_.5s_ease-out] motion-reduce:animate-none',
+          'fixed right-3 bottom-3 z-40 inline-flex size-14 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-navy text-white transition-transform hover:-translate-x-0.5 sm:top-1/2 sm:right-0 sm:bottom-auto sm:h-auto sm:w-14 sm:-translate-y-1/2 sm:rounded-r-none sm:rounded-l-[14px] sm:py-3 sm:hover:-translate-x-0.5',
+        )}
         aria-label={`Open compare: ${count} of ${MAX} selected`}
         aria-expanded={false}
       >
@@ -88,12 +93,12 @@ export function CompareBar() {
     >
       {/* Head */}
       <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-navy">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-on-orange">
           <Scale className="size-[18px]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-tight font-bold">Compare</p>
-          <p className="truncate text-xs text-white/70">
+          <p className="truncate text-xs text-white/85">
             {items.length} of {MAX} {NOUN[category]}
           </p>
         </div>

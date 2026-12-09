@@ -83,6 +83,7 @@ const listingBase = {
   phone: optPhone,
   email: optEmail,
   website: optUrl,
+  whatsapp: optPhone,
   foundedYear: optInt(1850, 2100),
   studentsCount: optInt(0, 200_000),
 };

@@ -31,6 +31,7 @@ import {
   asideSticky,
   profileAction,
   profilePrimary,
+  WhatsAppButton,
   stripClass,
 } from '@/components/listing/profile-parts';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
@@ -69,6 +70,7 @@ interface Institution {
   phone: string | null;
   email: string | null;
   website: string | null;
+  whatsapp: string | null;
   foundedYear: number | null;
   studentsCount: number | null;
   isFeatured: boolean;
@@ -215,8 +217,9 @@ export default async function InstitutionPage({ params }: Props) {
 
         <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
           <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
-            <Send className="size-4" aria-hidden /> Send enquiry
+            <Send className="size-4" aria-hidden /> Ask a question
           </a>
+          <WhatsAppButton number={i.whatsapp} name={i.name} />
           <ShortlistButton targetType="INSTITUTION" targetId={i.id} size="md" className={profileAction} />
           <CompareButton
             id={i.id}
@@ -383,7 +386,7 @@ export default async function InstitutionPage({ params }: Props) {
                 name: i.name,
                 phone: i.phone,
                 responseTimeMins: i.responseTimeMins,
-                classOptions: ['General enquiry', ...i.programmes.map((p) => p.name)],
+                classOptions: ['General question', ...i.programmes.map((p) => p.name)],
               }}
             />
             <GoodToKnow
@@ -400,7 +403,7 @@ export default async function InstitutionPage({ params }: Props) {
                 {
                   icon: MessageSquare,
                   tone: 'text-info',
-                  text: 'Enquiries are free. The institution replies to you directly.',
+                  text: 'Messages are free. The institution replies to you directly.',
                 },
                 ...(i.website
                   ? [

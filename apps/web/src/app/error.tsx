@@ -23,7 +23,7 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={reset}
-          className="min-h-11 rounded-[9px] bg-orange px-5 font-semibold text-navy"
+          className="min-h-11 rounded-[9px] bg-orange px-5 font-semibold text-on-orange"
         >
           Try again
         </button>

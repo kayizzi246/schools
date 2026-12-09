@@ -46,6 +46,7 @@ type Form = Record<string, unknown> & {
   phone: string;
   email: string;
   website: string;
+  whatsapp: string;
   foundedYear: string | number | null;
   studentsCount: string | number | null;
 };
@@ -61,6 +62,7 @@ const EMPTY: Record<Kind, Form> = {
     phone: '',
     email: '',
     website: '',
+    whatsapp: '',
     foundedYear: '',
     studentsCount: '',
     levels: [],
@@ -85,6 +87,7 @@ const EMPTY: Record<Kind, Form> = {
     phone: '',
     email: '',
     website: '',
+    whatsapp: '',
     foundedYear: '',
     studentsCount: '',
     shortName: '',
@@ -358,6 +361,16 @@ export function ProfileForm({
             onChange={set('phone')}
             error={errors.phone}
             placeholder="07XX XXX XXX"
+          />
+          <TextField
+            label="WhatsApp number"
+            type="tel"
+            inputMode="tel"
+            value={f.whatsapp}
+            onChange={set('whatsapp')}
+            error={errors.whatsapp}
+            placeholder="07XX XXX XXX"
+            hint="Parents see a “Chat on WhatsApp” button. Leave empty if you don't use WhatsApp."
           />
           <TextField
             label="Email"

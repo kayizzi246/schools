@@ -5,7 +5,17 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  UserPlus,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -14,37 +24,33 @@ import { NAV, isMenu } from './nav-data';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const signUp =
-  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-navy transition-[filter] hover:brightness-105';
+const outline =
+  'inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-white px-3.5 text-[13px] font-semibold text-navy ring-1 ring-[#d9e2dc] transition-colors hover:bg-[#f1f7f3]';
 
-/** Log in + Sign up (or Dashboard + Log out) for the dark header bar. */
+const signUp =
+  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-on-orange transition-[filter] hover:brightness-105';
+
+/** Sign up + Log in (or Dashboard + Log out) for the white floating header bar. */
 export function AccountActions() {
   const { user, loading, logout } = useAuth();
   return (
     <div className={cn('hidden items-center gap-1.5 font-display sm:flex', loading && 'invisible')}>
       {user ? (
         <>
-          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-9 px-4 text-[13px]')}>
+          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}>
             <LayoutDashboard className="size-4" aria-hidden /> Dashboard
           </Link>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white/85 hover:bg-white/10 hover:text-white"
-          >
+          <button type="button" onClick={() => void logout()} className={outline}>
             <LogOut className="size-4" aria-hidden /> Log out
           </button>
         </>
       ) : (
         <>
-          <Link
-            href="/login"
-            className="inline-flex min-h-9 items-center rounded-full px-3 text-[13px] font-bold text-white hover:bg-white/10"
-          >
-            Log in
+          <Link href="/register" className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}>
+            <UserPlus className="size-4" aria-hidden /> Sign up free
           </Link>
-          <Link href="/register" className={cn(signUp, 'min-h-9 px-5 text-[13px]')}>
-            Sign up
+          <Link href="/login" className={outline}>
+            <UserRound className="size-4" aria-hidden /> Log in
           </Link>
         </>
       )}
@@ -81,7 +87,7 @@ export function MenuDrawer() {
         aria-expanded={open}
         aria-controls="menu-drawer"
         onClick={() => setOpen(true)}
-        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-navy ring-1 ring-[#d9e2dc] hover:bg-[#f1f7f3]"
       >
         <Menu className="size-5" aria-hidden />
       </button>

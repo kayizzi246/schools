@@ -517,3 +517,15 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   Ribbons, dot grids, a plus and a triangle decorate wide screens (1440px+). Below 1280px the cards sit in a grid;
   phones show two of them. The search bar sits right under the hero, followed by the directory (shown on phones too).
   The big start buttons were removed at the owner's request.
+- **Floating header and starfield hero** (2026-12-09). After an owner-supplied layout, in our green with our own
+  words. Header: one white bar with rounded corners that floats 8–12px below the top and stays pinned (`--header-h`
+  = 64px phones / 76px from 640px; sticky strips, section nav and anchor offsets use it). Logo with a green cap mark,
+  centre links (Home, Schools, Universities, E-Learning, Bursaries, For schools; Top rated and Compare from 1536px),
+  active link in a pale-green pill with an underline, then "Sign up free" (orange) + "Log in" (outline), Saved (heart),
+  search and menu. The old two-row green header (category segments + tabs + progress bar) is gone; the announcement
+  bar is hidden on the home page. Home hero: deep forest green with a soft glow and small stars (`.hero-stars`),
+  pulled up under the bar; a scrolling ticker of top-rated listings (pauses on hover/focus, still for reduced
+  motion); left: "Verified Schools & Colleges Directory." with orange accents, the search, 12 quick-link tiles,
+  "Schools by district" chips and "List your school free" / "Sign up free"; right: "Top on EducationListing" with the
+  real counts, fees of top-rated schools, one big picture card and three thumbnails (all from `/home` and
+  `/search/top`). The separate search + directory block under the hero was removed (the tiles replace it).

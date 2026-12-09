@@ -91,7 +91,10 @@ export function SectionNav({
 
   if (variant === 'side')
     return (
-      <nav aria-label="On this page" className={cn('sticky top-[calc(109px+var(--strip-h,0px))]', className)}>
+      <nav
+        aria-label="On this page"
+        className={cn('sticky top-[calc(var(--header-h)+16px+var(--strip-h,0px))]', className)}
+      >
         <ul className="space-y-0.5 border-l border-line">
           {sections.map((s) => {
             const on = active === s.id;
@@ -119,7 +122,7 @@ export function SectionNav({
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-[93px] z-20 -mx-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur md:mx-0 md:border md:border-line md:bg-white/90 md:p-1.5"
+      className="sticky top-[var(--header-h)] z-20 -mx-4 overflow-x-auto bg-page/90 px-4 py-2 backdrop-blur md:mx-0 md:border md:border-line md:bg-white/90 md:p-1.5"
     >
       <ul className="flex gap-1">
         {sections.map((s) => (

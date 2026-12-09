@@ -147,7 +147,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             aria-label="Search"
-            className="inline-flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10"
+            className="inline-flex size-10 items-center justify-center rounded-[10px] text-navy ring-1 ring-[#d9e2dc] hover:bg-[#f1f7f3]"
           >
             <Search className="size-5" aria-hidden />
           </button>

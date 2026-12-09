@@ -39,7 +39,7 @@ export default function LearnerHome() {
         title="Overview"
         intro="Your shortlist, enquiries and learning materials in one place."
         actions={
-          <Link href="/search" className={buttonVariants()}>
+          <Link href="/schools" className={buttonVariants()}>
             <Search className="size-4" aria-hidden /> Find schools & courses
           </Link>
         }
@@ -67,7 +67,7 @@ export default function LearnerHome() {
             {data.recentEnquiries.length === 0 ? (
               <Empty>
                 You haven’t asked any school yet.{' '}
-                <Link href="/search" className="font-semibold text-navy underline">
+                <Link href="/schools" className="font-semibold text-navy underline">
                   Search
                 </Link>{' '}
                 and press “Ask this school”.

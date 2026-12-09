@@ -201,7 +201,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
-        <Link href="/search?category=schools" className="hover:text-navy hover:underline">
+        <Link href="/schools" className="hover:text-navy hover:underline">
           Schools
         </Link>{' '}
         /{' '}

@@ -54,7 +54,7 @@ export default function Library() {
       ) : data.length === 0 ? (
         <Empty>
           Your library is empty.{' '}
-          <Link href="/search?category=materials" className="font-semibold text-navy underline">
+          <Link href="/materials" className="font-semibold text-navy underline">
             Browse notes and past papers
           </Link>
           .

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { categoryOfPath, searchHref } from '@/lib/search-url';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import { Suspense, useEffect, useRef } from 'react';
@@ -13,8 +14,8 @@ import { AccountActions, MenuDrawer } from './user-menu';
 type Where = { path: string; params: URLSearchParams };
 type NavLink = { label: string; href: string; on: (w: Where) => boolean; tag?: string };
 
-const q = (p: Record<string, string>) => `/search?${new URLSearchParams(p)}`;
-const cat = (w: Where) => (w.path === '/search' ? (w.params.get('category') ?? 'schools') : null);
+const q = (p: Record<string, string>) => searchHref(p);
+const cat = (w: Where) => categoryOfPath(w.path);
 
 /** The category switch in the top row (like a market switch). */
 const SEGMENTS: NavLink[] = [
@@ -26,7 +27,9 @@ const SEGMENTS: NavLink[] = [
   {
     label: 'Universities',
     href: q({ category: 'institutions' }),
-    on: (w) => cat(w) === 'institutions' || /^\/(institutions|programmes|courses)(\/|$)/.test(w.path),
+    on: (w) =>
+      cat(w) === 'institutions' ||
+      /^\/(institutions|universities|colleges|vocational|programmes|courses)(\/|$)/.test(w.path),
   },
   {
     label: 'E-Learning',
@@ -61,7 +64,7 @@ const TABS: NavLink[] = [
   {
     label: 'Past papers',
     href: q({ category: 'materials', type: 'PAST_PAPER' }),
-    on: (w) => cat(w) === 'materials' && w.params.get('type') === 'PAST_PAPER',
+    on: (w) => w.path === '/materials/past-papers',
   },
   {
     label: 'Free materials',

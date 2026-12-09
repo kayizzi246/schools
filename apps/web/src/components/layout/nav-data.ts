@@ -18,8 +18,9 @@ import {
   ScrollText,
   type LucideIcon,
 } from 'lucide-react';
+import { searchHref } from '@/lib/search-url';
 
-const q = (p: Record<string, string>) => `/search?${new URLSearchParams(p)}`;
+const q = (p: Record<string, string>) => searchHref(p);
 
 export type MenuItem = { label: string; desc: string; href: string; Icon: LucideIcon };
 export type Promo = { eyebrow: string; title: string; href: string; cta: string };

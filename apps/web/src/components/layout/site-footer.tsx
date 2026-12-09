@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { searchHref } from '@/lib/search-url';
 import { ArrowRight, ArrowUpRight, Mail, Sparkles } from 'lucide-react';
 import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
 import { Logo } from './logo';
 
 type Group = { title: string; links: readonly (readonly [string, string])[] };
-const q = (p: Record<string, string>) => `/search?${new URLSearchParams(p)}`;
+const q = (p: Record<string, string>) => searchHref(p);
 
 /** Main link columns; each column holds one or two groups, stacked. */
 const COLS: Group[][] = [

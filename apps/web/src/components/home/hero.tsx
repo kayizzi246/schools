@@ -151,7 +151,7 @@ export function Hero({ data }: { data: HomeData | null }) {
                       <Eye className="inline size-4 text-[#d8b4fe]" aria-hidden />
                     </h2>
                     <Link
-                      href="/search?category=schools&district=kampala&district=wakiso"
+                      href="/schools?district=kampala&district=wakiso"
                       className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 lg:ml-auto text-[13.5px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
                     >
                       See all <ArrowRight className="size-3.5" aria-hidden />

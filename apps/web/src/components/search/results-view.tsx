@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
 import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
+import { searchHref, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
 import { Filters, type Lists } from './filters';
@@ -22,25 +23,24 @@ const NOUN: Record<Category, [string, string]> = {
   materials: ['material', 'materials'],
 };
 
-export function qs(
-  params: Record<string, string | undefined>,
-  patch: Record<string, string | undefined> = {},
-) {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ ...params, ...patch })) if (v) p.set(k, v);
-  return p.toString();
-}
+/** Link to this search with some params changed (stays on the category page in `params.category`). */
+const link = (params: Record<string, string | undefined>, patch: Record<string, string | undefined> = {}) =>
+  searchHref({ ...params, ...patch });
 
 export function SearchResultsView({
   data,
   params,
   lists,
+  section = null,
 }: {
   data: SearchResponse;
   params: Record<string, string | undefined>;
   lists: Lists;
+  /** Set on a section page (e.g. /schools/primary): its filter is fixed and not shown as a choice. */
+  section?: Section | null;
 }) {
   const category = data.category as Category;
+  const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
   const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
   const display = params.display === 'map' ? 'map' : 'list';
   const noun = NOUN[category][data.total === 1 ? 0 : 1];
@@ -53,7 +53,8 @@ export function SearchResultsView({
         <div className="container-page">
           <AdvancedSearch
             category={category}
-            counts={data.counts}
+            section={section}
+            total={data.total}
             q={params.q ?? ''}
             where={params.where ?? ''}
           />
@@ -61,7 +62,7 @@ export function SearchResultsView({
       </div>
 
       <div className="container-page grid gap-6 py-6 lg:grid-cols-[320px_1fr]">
-        <Filters category={category} lists={lists} total={data.total} />
+        <Filters category={category} lists={lists} total={data.total} lock={lock} />
         <div className="min-w-0 space-y-4">
           <ActiveChips lists={lists} />
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -80,7 +81,7 @@ export function SearchResultsView({
               {(['programmes', 'institutions'] as const).map((v) => (
                 <Link
                   key={v}
-                  href={`/search?${qs(params, { view: v === 'programmes' ? undefined : v, page: undefined })}`}
+                  href={link(params, { view: v === 'programmes' ? undefined : v, page: undefined })}
                   aria-current={instView === v ? 'true' : undefined}
                   className={cn(
                     'inline-flex min-h-10 items-center px-4',
@@ -107,7 +108,7 @@ export function SearchResultsView({
                   </li>
                 ))}
               </ol>
-              <LoadMore page={data.page} totalPages={totalPages} />
+              <LoadMore category={category} lock={lock} page={data.page} totalPages={totalPages} />
               {totalPages > 1 && <Pagination params={params} page={data.page} totalPages={totalPages} />}
             </>
           )}
@@ -133,7 +134,7 @@ function Pagination({
     <nav aria-label="Pagination" className="hidden items-center justify-center gap-1 pt-4 md:flex">
       {page > 1 && (
         <Link
-          href={`/search?${qs(params, { page: String(page - 1) })}`}
+          href={link(params, { page: String(page - 1) })}
           className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-3 font-semibold"
           rel="prev"
         >
@@ -144,7 +145,7 @@ function Pagination({
         <span key={p} className="contents">
           {i > 0 && p - pages[i - 1]! > 1 && <span className="px-1 text-muted">…</span>}
           <Link
-            href={`/search?${qs(params, { page: p === 1 ? undefined : String(p) })}`}
+            href={link(params, { page: p === 1 ? undefined : String(p) })}
             aria-current={p === page ? 'page' : undefined}
             className={cn(
               'inline-flex size-11 items-center justify-center rounded-[9px] border font-semibold',
@@ -157,7 +158,7 @@ function Pagination({
       ))}
       {page < totalPages && (
         <Link
-          href={`/search?${qs(params, { page: String(page + 1) })}`}
+          href={link(params, { page: String(page + 1) })}
           className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-3 font-semibold"
           rel="next"
         >
@@ -183,7 +184,7 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
             Did you mean{' '}
             <Link
               className="font-semibold text-navy underline"
-              href={`/search?${qs(params, { q: s.didYouMean, page: undefined })}`}
+              href={link(params, { q: s.didYouMean, page: undefined })}
             >
               {s.didYouMean}
             </Link>
@@ -195,7 +196,13 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
             Remove the <strong>{label(relax.key)}</strong> filter to see{' '}
             <Link
               className="font-semibold text-navy underline"
-              href={`/search?${qs(params, { [relax.key]: undefined, ...(relax.key === 'feesMin' || relax.key === 'feesMax' ? { feesMin: undefined, feesMax: undefined } : {}), page: undefined })}`}
+              href={link(params, {
+                [relax.key]: undefined,
+                ...(relax.key === 'feesMin' || relax.key === 'feesMax'
+                  ? { feesMin: undefined, feesMax: undefined }
+                  : {}),
+                page: undefined,
+              })}
             >
               {relax.count} {relax.count === 1 ? 'result' : 'results'}
             </Link>
@@ -203,16 +210,16 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
         )}
         {otherCats.map(([c, n]) => (
           <li key={c}>
-            <Link
-              className="font-semibold text-navy underline"
-              href={`/search?${qs({ q: params.q }, { category: c })}`}
-            >
+            <Link className="font-semibold text-navy underline" href={link({ q: params.q }, { category: c })}>
               {n} matching {TAB_LABEL[c as Category].toLowerCase()}
             </Link>
           </li>
         ))}
         <li>
-          <Link className="font-semibold text-navy underline" href={`/search?category=${data.category}`}>
+          <Link
+            className="font-semibold text-navy underline"
+            href={searchHref({}, data.category as Category)}
+          >
             Browse all {TAB_LABEL[data.category as Category].toLowerCase()}
           </Link>
         </li>

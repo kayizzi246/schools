@@ -5,7 +5,7 @@ import { login } from './auth';
 test('logged-in learner sends an enquiry from a school profile', async ({ page }) => {
   await login(page, '+256700000001');
 
-  await page.goto('/search?category=schools&district=kampala');
+  await page.goto('/schools?district=kampala');
   await page.getByTestId('result-card').first().locator('h3 a').click();
   await expect(page.locator('h1')).toBeVisible();
   await page.getByLabel('Message').fill('Do you have places for next term?');

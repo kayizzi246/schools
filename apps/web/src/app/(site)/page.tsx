@@ -27,21 +27,21 @@ async function topRanked(): Promise<RankedTab[]> {
       label: 'Schools',
       title: 'schools',
       results: schools,
-      href: '/search?category=schools&sort=rating',
+      href: '/schools?sort=rating',
     },
     {
       key: 'institutions',
       label: 'Universities & Colleges',
       title: 'universities and colleges',
       results: institutions,
-      href: '/search?category=institutions&view=institutions&sort=rating',
+      href: '/institutions?view=institutions&sort=rating',
     },
     {
       key: 'materials',
       label: 'E-Learning',
       title: 'study materials',
       results: materials,
-      href: '/search?category=materials&sort=rating',
+      href: '/materials?sort=rating',
     },
   ];
 }

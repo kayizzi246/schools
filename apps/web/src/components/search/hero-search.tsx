@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { searchHref } from '@/lib/search-url';
 import { useState } from 'react';
 import type { Category } from '@edu/shared';
 import { cn } from '@/lib/utils';
@@ -17,7 +18,7 @@ export function HeroSearch({ tone = 'dark', className }: { tone?: 'dark' | 'ligh
         {TAB_COPY[cat].chips.map((c) => (
           <Link
             key={c.label}
-            href={`/search?${new URLSearchParams({ category: cat, ...c.params })}`}
+            href={searchHref({ ...c.params }, cat)}
             className={cn(
               'inline-flex min-h-9 items-center rounded-full border px-3 text-sm',
               tone === 'dark'

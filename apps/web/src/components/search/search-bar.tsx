@@ -1,6 +1,7 @@
 'use client';
 
 import { track } from '@/lib/analytics';
+import { searchHref } from '@/lib/search-url';
 import { MapPin, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -132,13 +133,13 @@ export function SearchBar({
           p.set('lng', pos.coords.longitude.toFixed(4));
           p.set('radiusKm', '10');
           p.set('sort', 'distance');
-          router.push(`/search?${p}`);
+          router.push(searchHref(p));
         },
-        () => router.push(`/search?${p}`),
+        () => router.push(searchHref(p)),
       );
       return;
     }
-    router.push(`/search?${p}`);
+    router.push(searchHref(p));
   }
 
   function pick(s: Suggestion) {
@@ -182,8 +183,8 @@ export function SearchBar({
     <form
       ref={box}
       role="search"
-      // Works before JavaScript loads (slow phones): a plain GET to /search with the same params.
-      action="/search"
+      // Works before JavaScript loads (slow phones): a plain GET to the category page with the same params.
+      action={searchHref({ ...extraParams }, category).split('?')[0]}
       method="get"
       onSubmit={(e) => {
         e.preventDefault();
@@ -202,7 +203,6 @@ export function SearchBar({
         hero ? 'rounded-[14px] bg-white p-2' : '',
       )}
     >
-      <input type="hidden" name="category" value={category} />
       {Object.entries(extraParams ?? {}).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}

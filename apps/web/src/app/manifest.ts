@@ -22,9 +22,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Find a school', url: '/search?category=schools' },
-      { name: 'Find a course', url: '/search?category=institutions' },
-      { name: 'Study materials', url: '/search?category=materials' },
+      { name: 'Find a school', url: '/schools' },
+      { name: 'Find a course', url: '/institutions' },
+      { name: 'Study materials', url: '/materials' },
     ],
   };
 }

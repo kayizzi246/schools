@@ -141,7 +141,7 @@ export default async function InstitutionPage({ params }: Props) {
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
-        <Link href="/search?category=institutions" className="hover:text-navy hover:underline">
+        <Link href="/institutions" className="hover:text-navy hover:underline">
           Universities & colleges
         </Link>{' '}
         / <span className="text-ink">{i.name}</span>

@@ -20,7 +20,7 @@ export default function MyEnquiries() {
         ) : data.length === 0 ? (
           <Empty>
             No enquiries yet.{' '}
-            <Link href="/search" className="font-semibold text-navy underline">
+            <Link href="/schools" className="font-semibold text-navy underline">
               Find a school
             </Link>
             .

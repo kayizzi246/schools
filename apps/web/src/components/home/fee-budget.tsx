@@ -33,7 +33,7 @@ export function FeeBudget() {
       <p className="mt-1 text-center text-xs text-muted">Slide to set the most you want to pay per term</p>
       <span className="flex-1" />
       <Link
-        href={`/search?category=schools&feesMax=${max}&sort=price_asc`}
+        href={`/schools?feesMax=${max}&sort=price_asc`}
         className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-4 font-display text-[13px] font-bold text-white hover:bg-navy-deep"
       >
         See schools in my budget

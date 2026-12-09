@@ -1,7 +1,7 @@
 # Search Specification
 
 > Status: **DRAFT v0.1** (2026-12-04). Items marked **[CONFIRM]** need client sign-off.
-> Applies to the home search, `/search`, SEO landing pages and `GET /search`.
+> Applies to the home search, the category search pages (`/schools`, `/institutions`, `/materials`), SEO landing pages and `GET /search`.
 
 ## 1. Entry points
 
@@ -16,15 +16,29 @@ Autocomplete (`GET /search/suggest?q=`) starts after **2 characters**, max 8 sug
 
 ## 2. URL format
 
-All state lives in the URL so a search can be shared or bookmarked:
+Each category has its own search page (search bar, advanced search, results); a search never leaves it.
+The category is the path: `/schools`, `/institutions` (universities, colleges, programmes) and `/materials`
+(e-learning). All other state lives in the URL so a search can be shared or bookmarked:
 
 ```
-/search?category=schools&q=boarding&where=wakiso&level=PRIMARY&feesMax=1500000&boarding=BOARDING&sort=fees_asc&page=2
+/schools?q=boarding&where=wakiso&level=PRIMARY&feesMax=1500000&boarding=BOARDING&sort=fees_asc&page=2
 ```
 
 - Multi-value filters repeat the key or use commas: `curriculum=UNEB,CAMBRIDGE`.
 - Unknown parameters are ignored. Invalid values are dropped (never a 500 error).
-- `category` defaults to `schools`.
+- The API (`GET /search`) still takes `category` (default `schools`); the web page adds it from the path.
+- Old `/search?category=x&…` links redirect (308) to the category page with the same parameters.
+- **Section pages** fix one filter of a category and have their own heading, search bar, advanced search and
+  results; searching there stays there. The fixed filter is not in the URL and not offered as a filter.
+
+  | Category     | Section pages (fixed filter)                                                                                                                                                                                     |
+  | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Schools      | `/schools/nursery` (level=KINDERGARTEN), `/schools/primary` (PRIMARY), `/schools/secondary` (O_LEVEL,A_LEVEL)                                                                                                    |
+  | Universities | `/universities` (type=UNIVERSITY), `/colleges` (COLLEGE), `/vocational` (TECHNICAL)                                                                                                                              |
+  | E-Learning   | `/materials/past-papers`, `/materials/notes`, `/materials/revision-guides`, `/materials/e-books`, `/materials/videos`, `/materials/short-courses` (type=PAST_PAPER, NOTES, REVISION_GUIDE, EBOOK, VIDEO, COURSE) |
+
+  Any link whose params hold exactly a section's filter goes to that section page (`searchHref` in
+  `apps/web/src/lib/search-url.ts`, where the list of sections lives).
 
 ## 3. Filters per category
 
@@ -142,17 +156,17 @@ Admin sees top searches, zero-result searches and filter usage.
 
 ## 9. Acceptance tests (Playwright)
 
-| #     | Given / When                                                               | Then                                                                                                               |
-| ----- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| AT-01 | Home, Schools tab, type "Primary" in What, "Wakiso" in Where, press Search | URL is `/search?category=schools&q=Primary&where=wakiso…`; only verified Wakiso schools offering Primary are shown |
-| AT-02 | Type "kampla" in the Where box                                             | Suggestions include "Kampala" (typo tolerant); no suggestions are requested before 2 characters                    |
-| AT-03 | Set fees max 1,000,000 and Boarding = Boarding                             | Every card shows "Fees from" ≤ UGX 1,000,000 for boarding; chips "Up to UGX 1,000,000" and "Boarding" appear       |
-| AT-04 | Remove one chip with ×, then "Clear all"                                   | Results and URL update each time; Clear all leaves only `category` and `q`                                         |
-| AT-05 | Copy the URL of a filtered search into a new tab                           | Same results, same filters, same sort                                                                              |
-| AT-06 | Sort "Lowest price"                                                        | Fees on cards are in ascending order across pages 1 and 2                                                          |
-| AT-07 | Allow location, sort "Nearest", radius 5 km                                | Every result shows a distance ≤ 5 km, ascending                                                                    |
-| AT-08 | Search where more than 3 featured schools exist                            | Max 3 cards with a "Featured" badge on the page, all matching filters; none appear for a filter they don't match   |
-| AT-09 | Add 3 schools to Compare, then try a 4th / a programme                     | 4th is blocked with a message; a different category is blocked with a message; Compare page shows 3 columns        |
-| AT-10 | Search "zzqxw"                                                             | Empty state with suggestions; SearchLog row has resultsCount = 0                                                   |
-| AT-11 | Phone viewport 360 px: open Filters                                        | Bottom sheet opens, "Show N results" applies filters, no horizontal page scroll                                    |
-| AT-12 | A listing in PENDING or REJECTED state matches the query                   | It never appears in results, suggestions, the map or SEO pages                                                     |
+| #     | Given / When                                                               | Then                                                                                                             |
+| ----- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| AT-01 | Home, Schools tab, type "Primary" in What, "Wakiso" in Where, press Search | URL is `/schools?q=Primary&where=wakiso…`; only verified Wakiso schools offering Primary are shown               |
+| AT-02 | Type "kampla" in the Where box                                             | Suggestions include "Kampala" (typo tolerant); no suggestions are requested before 2 characters                  |
+| AT-03 | Set fees max 1,000,000 and Boarding = Boarding                             | Every card shows "Fees from" ≤ UGX 1,000,000 for boarding; chips "Up to UGX 1,000,000" and "Boarding" appear     |
+| AT-04 | Remove one chip with ×, then "Clear all"                                   | Results and URL update each time; Clear all leaves only `q` (on the same category page)                          |
+| AT-05 | Copy the URL of a filtered search into a new tab                           | Same results, same filters, same sort                                                                            |
+| AT-06 | Sort "Lowest price"                                                        | Fees on cards are in ascending order across pages 1 and 2                                                        |
+| AT-07 | Allow location, sort "Nearest", radius 5 km                                | Every result shows a distance ≤ 5 km, ascending                                                                  |
+| AT-08 | Search where more than 3 featured schools exist                            | Max 3 cards with a "Featured" badge on the page, all matching filters; none appear for a filter they don't match |
+| AT-09 | Add 3 schools to Compare, then try a 4th / a programme                     | 4th is blocked with a message; a different category is blocked with a message; Compare page shows 3 columns      |
+| AT-10 | Search "zzqxw"                                                             | Empty state with suggestions; SearchLog row has resultsCount = 0                                                 |
+| AT-11 | Phone viewport 360 px: open Filters                                        | Bottom sheet opens, "Show N results" applies filters, no horizontal page scroll                                  |
+| AT-12 | A listing in PENDING or REJECTED state matches the query                   | It never appears in results, suggestions, the map or SEO pages                                                   |

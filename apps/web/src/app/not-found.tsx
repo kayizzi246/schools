@@ -12,7 +12,7 @@ export default function NotFound() {
       <p className="max-w-md text-muted">
         The listing may have been removed or is waiting for verification. Try searching instead.
       </p>
-      <Link href="/search" className={buttonVariants()}>
+      <Link href="/schools" className={buttonVariants()}>
         Search schools and courses
       </Link>
     </main>

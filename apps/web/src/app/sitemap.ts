@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { serverApi } from '@/lib/server-api';
+import { CATEGORY_PATH, SECTIONS } from '@/lib/search-url';
 
 export const revalidate = 3600;
 
@@ -24,6 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
   const out: MetadataRoute.Sitemap = [
     page('/', undefined, 1),
+    ...Object.values(CATEGORY_PATH).map((p) => page(p, undefined, 0.9)),
+    ...SECTIONS.map((x) => page(x.path, undefined, 0.85)),
     page('/for-schools', undefined, 0.6),
     page('/terms', undefined, 0.2),
     page('/privacy', undefined, 0.2),

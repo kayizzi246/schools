@@ -3,7 +3,7 @@ import type { SearchResponse } from '@edu/shared';
 import { JsonLd } from '@/components/listing/json-ld';
 import { buttonVariants } from '@/components/ui/button';
 import { ResultCard } from './result-card';
-import { qs } from './results-view';
+import { searchHref } from '@/lib/search-url';
 
 /** Server-rendered landing page for SEO (district, level, course field, subject). */
 export function SeoLanding({
@@ -31,7 +31,7 @@ export function SeoLanding({
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{intro}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={`/search?${qs(params)}`} className={buttonVariants({ variant: 'navy' })}>
+        <Link href={searchHref(params)} className={buttonVariants({ variant: 'navy' })}>
           Refine with filters ({data.total})
         </Link>
         {links?.map((l) => (

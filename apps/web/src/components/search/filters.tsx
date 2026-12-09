@@ -44,12 +44,15 @@ function FilterFields({
   onChange,
   lists,
   idPrefix,
+  hide = [],
 }: {
   category: Category;
   draft: Draft;
   onChange: (next: Draft) => void;
   lists: Lists;
   idPrefix: string;
+  /** Filters fixed by a section page, not shown. */
+  hide?: string[];
 }) {
   const set = (mut: (p: Draft) => void) => {
     const next = new URLSearchParams(draft);
@@ -67,110 +70,116 @@ function FilterFields({
 
   return (
     <div className="divide-y divide-line">
-      {FILTERS[category].map((f) => {
-        const id = `${idPrefix}-${f.kind === 'range' ? f.keys[0] : f.key}`;
-        if (f.kind === 'bool') {
-          const on = draft.get(f.key) === 'true';
+      {FILTERS[category]
+        .filter((f) => f.kind === 'range' || !hide.includes(f.key))
+        .map((f) => {
+          const id = `${idPrefix}-${f.kind === 'range' ? f.keys[0] : f.key}`;
+          if (f.kind === 'bool') {
+            const on = draft.get(f.key) === 'true';
+            return (
+              <div key={f.key} className="py-2 lg:py-3">
+                <label
+                  className={cn(
+                    'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2 text-[14px] font-medium transition-colors hover:bg-page',
+                    on && 'text-navy',
+                  )}
+                >
+                  {f.label}
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="peer sr-only"
+                    checked={on}
+                    onChange={(e) => set((p) => (e.target.checked ? p.set(f.key, 'true') : p.delete(f.key)))}
+                  />
+                  <span
+                    aria-hidden
+                    className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-navy peer-focus-visible:ring-2 peer-focus-visible:ring-orange after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+                  />
+                </label>
+              </div>
+            );
+          }
+          const keys = f.kind === 'range' ? f.keys : [f.key];
+          const count =
+            f.kind === 'multi' ? getAll(draft, f.key).length : keys.filter((k) => draft.get(k)).length;
           return (
-            <div key={f.key} className="py-2 lg:py-3">
-              <label
-                className={cn(
-                  'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2 text-[14px] font-medium transition-colors hover:bg-page',
-                  on && 'text-navy',
-                )}
-              >
-                {f.label}
-                <input
-                  type="checkbox"
-                  role="switch"
-                  className="peer sr-only"
-                  checked={on}
-                  onChange={(e) => set((p) => (e.target.checked ? p.set(f.key, 'true') : p.delete(f.key)))}
+            <Section
+              key={id}
+              title={f.label}
+              count={count}
+              onClear={() => set((p) => keys.forEach((k) => p.delete(k)))}
+              defaultOpen={!('collapsed' in f && f.collapsed) || count > 0}
+            >
+              {f.kind === 'multi' && (
+                <MultiField
+                  id={id}
+                  label={f.label}
+                  options={resolve(f)}
+                  selected={getAll(draft, f.key)}
+                  onToggle={(v, on) =>
+                    set((p) => {
+                      const cur = getAll(p, f.key).filter((x) => x !== v);
+                      if (on) cur.push(v);
+                      p.delete(f.key);
+                      if (cur.length) p.set(f.key, cur.join(','));
+                    })
+                  }
                 />
-                <span
-                  aria-hidden
-                  className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-navy peer-focus-visible:ring-2 peer-focus-visible:ring-orange after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
-                />
-              </label>
-            </div>
-          );
-        }
-        const keys = f.kind === 'range' ? f.keys : [f.key];
-        const count =
-          f.kind === 'multi' ? getAll(draft, f.key).length : keys.filter((k) => draft.get(k)).length;
-        return (
-          <Section
-            key={id}
-            title={f.label}
-            count={count}
-            onClear={() => set((p) => keys.forEach((k) => p.delete(k)))}
-            defaultOpen={!('collapsed' in f && f.collapsed) || count > 0}
-          >
-            {f.kind === 'multi' && (
-              <MultiField
-                id={id}
-                label={f.label}
-                options={resolve(f)}
-                selected={getAll(draft, f.key)}
-                onToggle={(v, on) =>
-                  set((p) => {
-                    const cur = getAll(p, f.key).filter((x) => x !== v);
-                    if (on) cur.push(v);
-                    p.delete(f.key);
-                    if (cur.length) p.set(f.key, cur.join(','));
-                  })
-                }
-              />
-            )}
-            {f.kind === 'single' && (
-              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={f.label}>
-                {[{ value: '', label: 'Any' }, ...f.options].map((opt) => (
-                  <label key={opt.value} className={pill}>
-                    <input
-                      type="radio"
-                      name={id}
-                      className="sr-only"
-                      checked={(draft.get(f.key) ?? '') === opt.value}
-                      onChange={() => set((p) => (opt.value ? p.set(f.key, opt.value) : p.delete(f.key)))}
-                    />
-                    {opt.label}
-                  </label>
-                ))}
-              </div>
-            )}
-            {f.kind === 'range' && <RangeField id={id} def={f} draft={draft} set={set} />}
-            {f.kind === 'radius' && (
-              <div>
-                {!hasPlace && (
-                  <p className="mb-2 rounded-[10px] bg-page px-3 py-2 text-[13px] text-muted">
-                    Enter a place or use <span className="font-semibold text-ink">Near me</span> first.
-                  </p>
-                )}
-                <div className="grid grid-cols-5 gap-1.5">
-                  {RADII.map((r) => {
-                    const on = draft.get('radiusKm') === String(r);
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        disabled={!hasPlace}
-                        aria-pressed={on}
-                        onClick={() => set((p) => (on ? p.delete('radiusKm') : p.set('radiusKm', String(r))))}
-                        className={cn(
-                          'min-h-9 rounded-[10px] border text-[13px] font-semibold transition-colors disabled:opacity-40',
-                          on ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-navy/40',
-                        )}
-                      >
-                        {r} km
-                      </button>
-                    );
-                  })}
+              )}
+              {f.kind === 'single' && (
+                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={f.label}>
+                  {[{ value: '', label: 'Any' }, ...f.options].map((opt) => (
+                    <label key={opt.value} className={pill}>
+                      <input
+                        type="radio"
+                        name={id}
+                        className="sr-only"
+                        checked={(draft.get(f.key) ?? '') === opt.value}
+                        onChange={() => set((p) => (opt.value ? p.set(f.key, opt.value) : p.delete(f.key)))}
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
                 </div>
-              </div>
-            )}
-          </Section>
-        );
-      })}
+              )}
+              {f.kind === 'range' && <RangeField id={id} def={f} draft={draft} set={set} />}
+              {f.kind === 'radius' && (
+                <div>
+                  {!hasPlace && (
+                    <p className="mb-2 rounded-[10px] bg-page px-3 py-2 text-[13px] text-muted">
+                      Enter a place or use <span className="font-semibold text-ink">Near me</span> first.
+                    </p>
+                  )}
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {RADII.map((r) => {
+                      const on = draft.get('radiusKm') === String(r);
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          disabled={!hasPlace}
+                          aria-pressed={on}
+                          onClick={() =>
+                            set((p) => (on ? p.delete('radiusKm') : p.set('radiusKm', String(r))))
+                          }
+                          className={cn(
+                            'min-h-9 rounded-[10px] border text-[13px] font-semibold transition-colors disabled:opacity-40',
+                            on
+                              ? 'border-navy bg-navy text-white'
+                              : 'border-line bg-white hover:border-navy/40',
+                          )}
+                        >
+                          {r} km
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </Section>
+          );
+        })}
     </div>
   );
 }
@@ -387,7 +396,19 @@ function RangeField({
 }
 
 /** Desktop: filters apply as soon as they change. Phone: bottom sheet with a live result count. */
-export function Filters({ category, lists, total }: { category: Category; lists: Lists; total: number }) {
+export function Filters({
+  category,
+  lists,
+  total,
+  lock = {},
+}: {
+  category: Category;
+  lists: Lists;
+  total: number;
+  /** Fixed filter of a section page (not in the URL, not shown as a choice). */
+  lock?: Record<string, string>;
+}) {
+  const hide = Object.keys(lock);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -410,6 +431,8 @@ export function Filters({ category, lists, total }: { category: Category; lists:
     if (!open) return;
     const t = setTimeout(() => {
       const q = new URLSearchParams(draft);
+      q.set('category', category);
+      for (const [k, v] of Object.entries(lock)) q.set(k, v);
       q.set('preview', '1');
       q.delete('page');
       void api<{ total: number }>(`/search?${q}`)
@@ -417,7 +440,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
         .catch(() => setPreviewCount(null));
     }, 250);
     return () => clearTimeout(t);
-  }, [draft, open]);
+  }, [draft, open, category, lock]);
 
   useEffect(() => {
     if (!open) return;
@@ -492,6 +515,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
             onChange={go}
             lists={lists}
             idPrefix="d"
+            hide={hide}
           />
         </div>
       </aside>
@@ -534,6 +558,7 @@ export function Filters({ category, lists, total }: { category: Category; lists:
                 onChange={setDraft}
                 lists={lists}
                 idPrefix="m"
+                hide={hide}
               />
             </div>
             <div className="flex gap-2 border-t border-line px-4 py-2.5">

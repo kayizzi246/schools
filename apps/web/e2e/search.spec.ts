@@ -24,7 +24,7 @@ test('AT-01 home search goes to a shareable URL with only matching verified scho
     .getByRole('search')
     .getByRole('button', { name: /^search$/i })
     .click();
-  await expect(page).toHaveURL(/\/search\?category=schools&q=Primary&where=wakiso/);
+  await expect(page).toHaveURL(/\/schools\?q=Primary&where=wakiso/);
   const list = await cards(page);
   const n = await list.count();
   expect(n).toBeGreaterThan(0);
@@ -38,7 +38,7 @@ test('AT-01 home search goes to a shareable URL with only matching verified scho
 test('AT-02 where box is typo tolerant and waits for 2 characters', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (r) => r.url().includes('/search/suggest') && requests.push(r.url()));
-  await page.goto('/search?category=schools');
+  await page.goto('/schools');
   const where = page.getByRole('combobox').nth(1);
   await where.click();
   await where.pressSequentially('k', { delay: 50 });
@@ -50,7 +50,7 @@ test('AT-02 where box is typo tolerant and waits for 2 characters', async ({ pag
 });
 
 test('AT-03 fees and boarding filters', async ({ page }) => {
-  await page.goto('/search?category=schools&feesMax=1000000&boarding=BOARDING');
+  await page.goto('/schools?feesMax=1000000&boarding=BOARDING');
   const list = await cards(page);
   const fees = await list.getByTestId('fees-from').allInnerTexts();
   expect(fees.length).toBeGreaterThan(0);
@@ -61,18 +61,18 @@ test('AT-03 fees and boarding filters', async ({ page }) => {
 });
 
 test('AT-04 remove a chip, then clear all', async ({ page }) => {
-  await page.goto('/search?category=schools&q=school&district=kampala&boarding=DAY&gender=MIXED');
+  await page.goto('/schools?q=school&district=kampala&boarding=DAY&gender=MIXED');
   await cards(page);
   await page.getByTestId('filter-chip').filter({ hasText: 'Day' }).first().click();
   await expect(page).not.toHaveURL(/boarding=DAY/);
   await expect(page).toHaveURL(/gender=MIXED/);
   await page.getByRole('button', { name: 'Clear all' }).click();
-  await expect(page).toHaveURL(/\/search\?category=schools&q=school$/);
+  await expect(page).toHaveURL(/\/schools\?q=school$/);
   await expect(page.getByTestId('filter-chip')).toHaveCount(0);
 });
 
 test('AT-05 the same URL gives the same results in a new tab', async ({ page, context }) => {
-  const url = '/search?category=schools&level=PRIMARY&curriculum=UNEB&sort=rating';
+  const url = '/schools?level=PRIMARY&curriculum=UNEB&sort=rating';
   await page.goto(url);
   const a = await (await cards(page)).locator('h3').allInnerTexts();
   const other = await context.newPage();
@@ -92,7 +92,7 @@ test('AT-06 lowest price is ascending across pages 1 and 2', async ({ request })
 });
 
 test('AT-06 lowest price on the page', async ({ page }) => {
-  await page.goto('/search?category=schools&sort=price_asc');
+  await page.goto('/schools?sort=price_asc');
   const fees = (await (await cards(page)).getByTestId('fees-from').allInnerTexts()).map(money);
   expect(fees).toEqual([...fees].sort((x, y) => x - y));
   expect(await page.getByTestId('result-card').and(page.locator('[data-featured]')).count()).toBe(0);
@@ -101,7 +101,7 @@ test('AT-06 lowest price on the page', async ({ page }) => {
 test.describe('AT-07 nearest', () => {
   test.use({ geolocation: { latitude: 0.3476, longitude: 32.5825 }, permissions: ['geolocation'] });
   test('results within 5 km, ascending', async ({ page }) => {
-    await page.goto('/search?category=schools&lat=0.3476&lng=32.5825&radiusKm=5&sort=distance');
+    await page.goto('/schools?lat=0.3476&lng=32.5825&radiusKm=5&sort=distance');
     const texts = await (await cards(page)).allInnerTexts();
     const km = texts.map((t) => Number(/([\d.]+) km/.exec(t)?.[1]));
     expect(km.length).toBeGreaterThan(0);
@@ -111,7 +111,7 @@ test.describe('AT-07 nearest', () => {
 });
 
 test('AT-08 featured: at most 3 and only when they match', async ({ page, request }) => {
-  await page.goto('/search?category=schools');
+  await page.goto('/schools');
   await cards(page);
   const featured = page.locator('[data-testid="result-card"][data-featured]');
   const n = await featured.count();
@@ -125,13 +125,13 @@ test('AT-08 featured: at most 3 and only when they match', async ({ page, reques
 });
 
 test('AT-09 compare: max 3, same category, 3 columns', async ({ page }) => {
-  await page.goto('/search?category=schools');
+  await page.goto('/schools');
   const list = await cards(page);
   for (let i = 0; i < 3; i++) await list.nth(i).getByRole('button', { name: 'Compare' }).click();
   await list.nth(3).getByRole('button', { name: 'Compare' }).click();
   await expect(page.getByRole('alert').filter({ hasText: /up to 3/i })).toBeVisible();
 
-  await page.goto('/search?category=institutions');
+  await page.goto('/institutions');
   await (await cards(page)).first().getByRole('button', { name: 'Compare' }).click();
   await expect(page.getByRole('alert').filter({ hasText: /same kind/i })).toBeVisible();
 
@@ -140,7 +140,7 @@ test('AT-09 compare: max 3, same category, 3 columns', async ({ page }) => {
 });
 
 test('AT-10 nonsense query shows the empty state with suggestions', async ({ page }) => {
-  await page.goto('/search?category=schools&q=zzqxw');
+  await page.goto('/schools?q=zzqxw');
   const empty = page.getByTestId('empty-state');
   await expect(empty).toBeVisible();
   await expect(empty).toContainText(/No results/i);
@@ -150,7 +150,7 @@ test('AT-10 nonsense query shows the empty state with suggestions', async ({ pag
 test('AT-11 phone: filters open as a bottom sheet with no horizontal scroll', async ({ page }) => {
   test.skip(!isPhone(page), 'phone layout only');
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('/search?category=schools');
+  await page.goto('/schools');
   await cards(page);
   await page.getByRole('button', { name: /^Filters/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });
@@ -166,4 +166,25 @@ test('AT-11 phone: filters open as a bottom sheet with no horizontal scroll', as
   await expect(sheet).toBeHidden();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('each category has its own search page; old /search links redirect', async ({ page }) => {
+  await page.goto('/search?category=institutions&q=nursing');
+  await expect(page).toHaveURL(/\/institutions\?q=nursing$/);
+  await expect(page.getByTestId('search-heading')).toHaveText(/university or college/i);
+  await page.goto('/materials');
+  await expect(page.getByTestId('search-heading')).toHaveText(/E-Learning/i);
+});
+
+test('section pages: searching on /schools/primary stays there', async ({ page }) => {
+  await page.goto('/schools/primary');
+  await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
+  await page.getByRole('combobox', { name: 'What', exact: true }).fill('school');
+  await page
+    .getByRole('search')
+    .getByRole('button', { name: /^search$/i })
+    .click();
+  await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
+  await page.getByTestId('section-nav').getByRole('link', { name: 'Secondary' }).click();
+  await expect(page).toHaveURL(/\/schools\/secondary\?q=school$/);
 });

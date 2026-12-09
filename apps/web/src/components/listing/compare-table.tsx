@@ -65,7 +65,7 @@ export function CompareTable() {
         <p className="mt-1 text-muted">
           Search and press “+ Compare” on up to 3 schools, programmes or materials.
         </p>
-        <Link href="/search" className={buttonVariants({ className: 'mt-4' })}>
+        <Link href="/schools" className={buttonVariants({ className: 'mt-4' })}>
           Start searching
         </Link>
       </Card>

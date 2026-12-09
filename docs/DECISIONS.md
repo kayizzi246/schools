@@ -388,3 +388,16 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   - card-style checkboxes and radios
   - a real switch
   - one dropdown arrow on every browser
+- **One search page per category** (2026-12-09). Schools, Universities and E-Learning each have their own page —
+  `/schools`, `/institutions`, `/materials` — with a heading, search bar, advanced search and results. Searching,
+  filters, sort and paging stay on that page; there are no category tabs inside the search box any more. The
+  category is the path, not `?category=`; `lib/search-url.ts` (`searchHref`) builds every search link. The
+  category pages share `components/search/category-search-page.tsx`. The API is unchanged (`GET /search?category=`).
+  `/search` stays only as a permanent redirect for old links, bookmarks and installed-app shortcuts; robots.txt
+  disallows it. The plain category pages are indexable; keyword/filter variants are `noindex`.
+- **Section pages** (2026-12-09). Each category is also split by level/type into its own pages, e.g.
+  `/schools/primary`, `/universities`, `/materials/past-papers` (full list in docs/SEARCH_SPEC.md §2 and
+  `SECTIONS` in `lib/search-url.ts`). A section page is the category page with one filter fixed on the server;
+  that filter is hidden from the filters panel and quick filters, and a row of section links ("All schools ·
+  Nursery · Primary · Secondary") sits above the search bar. Static folders win over `schools/[slug]` and
+  `materials/[slug]`, so a school or material can't use a slug like `primary` or `notes`.

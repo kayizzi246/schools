@@ -25,9 +25,9 @@ async function audit(page: Page, path: string) {
 
 const PUBLIC = [
   '/',
-  '/search?category=schools',
-  '/search?category=institutions',
-  '/search?category=materials',
+  '/schools',
+  '/institutions',
+  '/materials',
   '/for-schools',
   '/login',
   '/register',

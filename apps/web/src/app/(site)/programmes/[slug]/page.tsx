@@ -116,7 +116,7 @@ export default async function ProgrammePage({ params }: Props) {
     <ProfilePage>
       <TrackView targetType="PROGRAMME" targetId={p.id} />
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
-        <Link href="/search?category=institutions" className="hover:text-navy hover:underline">
+        <Link href="/institutions" className="hover:text-navy hover:underline">
           Courses
         </Link>{' '}
         /{' '}

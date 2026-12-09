@@ -6,7 +6,6 @@ import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
-  CATEGORIES,
   FACULTIES,
   GENDERS,
   MATERIAL_LEVELS,
@@ -17,6 +16,7 @@ import {
   type Category,
 } from '@edu/shared';
 import { ugx } from '@/lib/format';
+import { searchHref, sectionsOf, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { SearchBar } from './search-bar';
 
@@ -83,10 +83,22 @@ const QUICK: Record<Category, Quick[]> = {
   ],
 };
 
-const TAB_LABEL: Record<Category, string> = {
-  schools: 'Schools',
-  institutions: 'Universities & Colleges',
-  materials: 'E-Learning',
+const HEADING: Record<Category, { title: string; sub: string }> = {
+  schools: { title: 'Find a school', sub: 'Nursery, primary and secondary schools across Uganda' },
+  institutions: {
+    title: 'Find a university or college',
+    sub: 'Programmes and courses at universities, colleges and institutes',
+  },
+  materials: {
+    title: 'E-Learning materials',
+    sub: 'Notes, past papers, revision guides, e-books and video lessons',
+  },
+};
+
+const ALL_LABEL: Record<Category, string> = {
+  schools: 'All schools',
+  institutions: 'All institutions',
+  materials: 'All materials',
 };
 
 /** Value of a filter in the URL ("a,b" when several are chosen in the Filters panel). */
@@ -99,24 +111,30 @@ function current(params: URLSearchParams, key: string) {
 }
 
 /**
- * Advanced search for the results page: category, keyword and place, plus the most-used filters for that
- * category. A quick filter applies at once (keeping the keyword, place and other filters); a new keyword
+ * Advanced search for a category page or section page (e.g. /schools/primary): links to the category's
+ * sections, keyword and place, plus the most-used filters for that category (a section's fixed filter is
+ * left out). A quick filter applies at once (keeping the keyword, place and other filters); a new keyword
  * search keeps the quick filters.
  */
 export function AdvancedSearch({
   category,
-  counts,
+  section = null,
+  total,
   q,
   where,
 }: {
   category: Category;
-  counts: Partial<Record<Category, number>>;
+  section?: Section | null;
+  total: number;
   q: string;
   where: string;
 }) {
   const router = useRouter();
   const params = useSearchParams();
-  const quick = QUICK[category];
+  const quick = QUICK[category].filter((f) => f.key !== section?.key);
+  const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
+  const heading = section ?? HEADING[category];
+  const keep = { q, where: category === 'materials' ? '' : where };
   const values = Object.fromEntries(quick.map((f) => [f.key, current(params, f.key)]));
   const active = Object.values(values).filter(Boolean).length;
 
@@ -127,43 +145,43 @@ export function AdvancedSearch({
     if (value) p.set(key, value);
     if (key === 'feesMax') p.delete('feesMin');
     if (key === 'tuitionMax') p.delete('tuitionMin');
-    router.push(`/search?${p}`, { scroll: false });
+    for (const [k, v] of Object.entries(lock)) p.set(k, v);
+    router.push(searchHref(p, category), { scroll: false });
   }
-
-  const tabHref = (c: Category) => {
-    const p = new URLSearchParams({ category: c });
-    if (q) p.set('q', q);
-    if (where && c !== 'materials') p.set('where', where);
-    return `/search?${p}`;
-  };
 
   return (
     <section aria-label="Advanced search" className="rounded-[22px] border border-line bg-white p-3 md:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Categories" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-          {CATEGORIES.map((c) => (
+      <nav
+        aria-label={`${HEADING[category].title}: sections`}
+        className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 pb-1"
+        data-testid="section-nav"
+      >
+        {[null, ...sectionsOf(category)].map((s) => {
+          const on = (s?.path ?? null) === (section?.path ?? null);
+          return (
             <Link
-              key={c}
-              href={tabHref(c)}
-              aria-current={c === category ? 'page' : undefined}
+              key={s?.path ?? 'all'}
+              href={searchHref(s ? { ...keep, [s.key]: s.value } : keep, category)}
+              aria-current={on ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors',
-                c === category ? 'bg-navy text-white' : 'bg-[#f1f4f9] text-ink hover:bg-[#e6ebf3]',
+                'inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold transition-colors',
+                on ? 'bg-navy text-white' : 'bg-[#f1f4f9] text-ink hover:bg-[#e6ebf3]',
               )}
-              data-testid={`tab-${c}`}
             >
-              {TAB_LABEL[c]}
-              <span
-                className={cn(
-                  'rounded-full px-2 text-xs',
-                  c === category ? 'bg-white/20' : 'bg-white text-muted',
-                )}
-              >
-                {counts[c] ?? 0}
-              </span>
+              {s?.label ?? ALL_LABEL[category]}
             </Link>
-          ))}
-        </nav>
+          );
+        })}
+      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold text-navy md:text-2xl" data-testid="search-heading">
+            {heading.title}
+          </h1>
+          <p className="text-sm text-muted">
+            {heading.sub} · {total.toLocaleString()} found
+          </p>
+        </div>
         <p className="hidden items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase md:inline-flex">
           <SlidersHorizontal className="size-4" aria-hidden /> Advanced search
         </p>
@@ -171,14 +189,15 @@ export function AdvancedSearch({
 
       <div className="mt-3">
         <SearchBar
-          key={category}
+          key={section?.path ?? category}
           category={category}
           variant="compact"
           initialQ={q}
           initialWhere={where}
-          extraParams={
-            Object.fromEntries(Object.entries(values).filter(([, v]) => v)) as Record<string, string>
-          }
+          extraParams={{
+            ...(Object.fromEntries(Object.entries(values).filter(([, v]) => v)) as Record<string, string>),
+            ...lock,
+          }}
         />
       </div>
 
@@ -210,7 +229,7 @@ export function AdvancedSearch({
         })}
         {active > 0 && (
           <Link
-            href={`/search?${new URLSearchParams({ category, ...(q ? { q } : {}), ...(where ? { where } : {}) })}`}
+            href={searchHref({ q, where, ...lock }, category)}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] px-3 text-sm font-semibold text-navy hover:bg-page"
           >
             <RotateCcw className="size-4" aria-hidden /> Clear all

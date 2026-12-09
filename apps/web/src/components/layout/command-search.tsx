@@ -1,6 +1,7 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
+import { searchHref } from '@/lib/search-url';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import {
@@ -46,7 +47,7 @@ function hrefFor(s: Suggestion) {
   });
   if (s.type === 'district') p.set('where', s.label.toLowerCase());
   else p.set('q', s.label);
-  return `/search?${p}`;
+  return searchHref(p);
 }
 
 /**
@@ -104,7 +105,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
           key: 'all',
           label: `Search for “${term}”`,
           hint: 'All schools, courses and materials',
-          href: `/search?${new URLSearchParams({ category: 'schools', q: term })}`,
+          href: searchHref({ q: term }, 'schools'),
           Icon: Search,
         },
         ...items.map((s, i) => ({

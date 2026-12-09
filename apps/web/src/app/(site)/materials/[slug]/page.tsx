@@ -111,7 +111,7 @@ export default async function MaterialPage({ params }: Props) {
     <ProfilePage>
       <TrackView targetType="MATERIAL" targetId={m.id} />
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
-        <Link href="/search?category=materials" className="hover:text-navy hover:underline">
+        <Link href="/materials" className="hover:text-navy hover:underline">
           E-Learning
         </Link>{' '}
         /{' '}

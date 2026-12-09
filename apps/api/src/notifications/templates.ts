@@ -37,7 +37,7 @@ export const TEMPLATES = {
       body: 'Your account is ready. Search verified schools, universities and study materials across Uganda.',
       cta: { label: 'Start searching', href: `${web()}/search` },
     }),
-    inApp: () => ({ title: 'Welcome!', body: 'Your account is ready.', link: '/search' }),
+    inApp: () => ({ title: 'Welcome!', body: 'Your account is ready.', link: '/schools' }),
   },
   password_reset: {
     email: (d) => ({

@@ -32,7 +32,7 @@ export default function PurchasesPage() {
         {data.length === 0 ? (
           <Empty>
             No purchases yet.{' '}
-            <Link href="/search?category=materials" className="font-semibold text-navy underline">
+            <Link href="/materials" className="font-semibold text-navy underline">
               Browse learning materials
             </Link>
           </Empty>

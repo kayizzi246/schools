@@ -241,10 +241,7 @@ export default function HowItWorksPage() {
           steps={PARENTS}
           cta={
             <>
-              <Link
-                href="/search?category=schools"
-                className={`${btn} bg-orange text-navy hover:bg-orange-hover`}
-              >
+              <Link href="/schools" className={`${btn} bg-orange text-navy hover:bg-orange-hover`}>
                 Start searching <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link href="/compare" className={`${btn} border border-line text-navy hover:bg-page`}>
@@ -323,10 +320,7 @@ export default function HowItWorksPage() {
           <h2 className="mx-auto mt-3 max-w-md text-[26px] leading-tight font-extrabold tracking-tight text-ink md:text-[30px]">
             Your next school is just a search away!
           </h2>
-          <Link
-            href="/search?category=schools"
-            className={`${btn} mt-6 bg-navy text-white hover:bg-navy-deep`}
-          >
+          <Link href="/schools" className={`${btn} mt-6 bg-navy text-white hover:bg-navy-deep`}>
             Get started <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>

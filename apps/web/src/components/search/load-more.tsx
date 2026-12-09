@@ -2,13 +2,24 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { PAGE_SIZE, type SearchResponse, type SearchResult } from '@edu/shared';
+import { PAGE_SIZE, type Category, type SearchResponse, type SearchResult } from '@edu/shared';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { ResultCard, ranks } from './result-card';
 
 /** Phones: "Load more" appends the next page instead of numbered pagination. */
-export function LoadMore({ page, totalPages }: { page: number; totalPages: number }) {
+export function LoadMore({
+  category,
+  lock = {},
+  page,
+  totalPages,
+}: {
+  category: Category;
+  /** Fixed filter of a section page (not in the URL). */
+  lock?: Record<string, string>;
+  page: number;
+  totalPages: number;
+}) {
   const params = useSearchParams();
   const [extra, setExtra] = useState<{ r: SearchResult; rank: number | null }[]>([]);
   const [next, setNext] = useState(page + 1);
@@ -27,6 +38,8 @@ export function LoadMore({ page, totalPages }: { page: number; totalPages: numbe
           onClick={async () => {
             setBusy(true);
             const q = new URLSearchParams(params.toString());
+            q.set('category', category);
+            for (const [k, v] of Object.entries(lock)) q.set(k, v);
             q.set('page', String(next));
             try {
               const r = await api<SearchResponse>(`/search?${q}`);

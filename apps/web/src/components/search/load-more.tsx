@@ -5,18 +5,21 @@ import { useState } from 'react';
 import { PAGE_SIZE, type Category, type SearchResponse, type SearchResult } from '@edu/shared';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { ResultCard, ranks } from './result-card';
+import { ranks } from './result-card';
+import { ResultsTable, type TableKind } from './results-table';
 
 /** Phones: "Load more" appends the next page instead of numbered pagination. */
 export function LoadMore({
   category,
   lock = {},
+  kind,
   page,
   totalPages,
 }: {
   category: Category;
   /** Fixed filter of a section page (not in the URL). */
   lock?: Record<string, string>;
+  kind: TableKind;
   page: number;
   totalPages: number;
 }) {
@@ -27,9 +30,14 @@ export function LoadMore({
   if (next > totalPages && !extra.length) return null;
   return (
     <div className="space-y-3 md:hidden">
-      {extra.map(({ r, rank }) => (
-        <ResultCard key={r.id} result={r} rank={rank} />
-      ))}
+      {extra.length > 0 && (
+        <ResultsTable
+          kind={kind}
+          results={extra.map((x) => x.r)}
+          numbers={extra.map((x) => x.rank)}
+          head={false}
+        />
+      )}
       {next <= totalPages && (
         <Button
           variant="outline"

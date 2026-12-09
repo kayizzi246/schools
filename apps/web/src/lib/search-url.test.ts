@@ -36,7 +36,7 @@ describe('section pages', () => {
     );
   });
   it('other or several values stay on the category page', () => {
-    expect(searchHref({ level: 'O_LEVEL' })).toBe('/schools/o-level');
+    expect(searchHref({ level: 'O_LEVEL' })).toBe('/schools?level=O_LEVEL');
     expect(searchHref({ level: 'PRIMARY,O_LEVEL' })).toBe('/schools?level=PRIMARY%2CO_LEVEL');
     expect(searchHref({ category: 'materials', type: 'NOTES,VIDEO' })).toBe('/materials?type=NOTES%2CVIDEO');
   });

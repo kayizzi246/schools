@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { Category } from '@edu/shared';
 import { flatten, getLists, runSearch } from '@/lib/search-data';
-import { sectionOfPath, type Section } from '@/lib/search-url';
+import { CATEGORY_PATH, sectionOfPath, sectionsOf, type Section } from '@/lib/search-url';
 import { SearchResultsView } from './results-view';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -48,8 +48,48 @@ export async function CategorySearchPage({
     category,
     ...(section ? { [section.key]: section.value } : {}),
   };
-  const [data, lists] = await Promise.all([runSearch(params), getLists()]);
-  return <SearchResultsView data={data} params={params} lists={lists} section={section ?? null} />;
+  const [data, lists, sectionCounts] = await Promise.all([
+    runSearch(params),
+    getLists(),
+    countSections(category, params, section ?? null),
+  ]);
+  return (
+    <SearchResultsView
+      data={data}
+      params={params}
+      lists={lists}
+      section={section ?? null}
+      sectionCounts={sectionCounts}
+    />
+  );
+}
+
+/**
+ * Counts for the section chips ("All", "Primary 120", …): the current keyword, place and filters, with each
+ * section's filter in turn. Preview requests (not logged), one result each; a failed count just hides its number.
+ */
+async function countSections(
+  category: Category,
+  params: Record<string, string | undefined>,
+  section: Section | null,
+): Promise<Record<string, number>> {
+  const base: Record<string, string | undefined> = { ...params, page: undefined, sort: undefined };
+  if (section) base[section.key] = undefined;
+  const targets: [string, Record<string, string | undefined>][] = [
+    [CATEGORY_PATH[category], base],
+    ...sectionsOf(category).map((s): [string, Record<string, string | undefined>] => [
+      s.path,
+      { ...base, [s.key]: s.value },
+    ]),
+  ];
+  const out = await Promise.all(
+    targets.map(([path, p]) =>
+      runSearch({ ...p, preview: '1' })
+        .then((r): [string, number] => [path, r.total])
+        .catch(() => null),
+    ),
+  );
+  return Object.fromEntries(out.filter((x): x is [string, number] => x !== null));
 }
 
 /** A section page (e.g. /schools/primary): the category page with the section's filter fixed. */

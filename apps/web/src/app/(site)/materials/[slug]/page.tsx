@@ -24,6 +24,7 @@ import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { StickyStrip } from '@/components/listing/sticky-strip';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { MaterialActions } from '@/components/material/material-actions';
 import { Badge } from '@/components/ui/badge';
@@ -109,6 +110,9 @@ export default async function MaterialPage({ params }: Props) {
 
   return (
     <ProfilePage>
+      <RememberView
+        item={{ href: `/materials/${slug}`, name: m.title, kind: 'Material', imageUrl: m.coverUrl }}
+      />
       <TrackView targetType="MATERIAL" targetId={m.id} />
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
         <Link href="/materials" className="hover:text-navy hover:underline">

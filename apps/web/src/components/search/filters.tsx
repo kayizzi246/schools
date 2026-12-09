@@ -401,10 +401,13 @@ export function Filters({
   lists,
   total,
   lock = {},
+  drawer = false,
 }: {
   category: Category;
   lists: Lists;
   total: number;
+  /** No side panel: a "Filters" button opens the filters as a drawer on every screen size. */
+  drawer?: boolean;
   /** Fixed filter of a section page (not in the URL, not shown as a choice). */
   lock?: Record<string, string>;
 }) {
@@ -471,74 +474,96 @@ export function Filters({
   return (
     <>
       {/* Desktop panel */}
-      <aside
-        aria-label="Filters"
-        className="hidden rounded-[16px] border border-line bg-white lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:flex-col lg:self-start"
-      >
-        <div className="border-b border-line p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-[10px] bg-navy text-orange">
-              <SlidersHorizontal className="size-4" aria-hidden />
-            </span>
-            <h2 className="flex-1 text-[16px] font-extrabold text-ink">
-              Filters
+      {!drawer && (
+        <aside
+          aria-label="Filters"
+          className="hidden rounded-[16px] border border-line bg-white lg:sticky lg:top-[108px] lg:flex lg:max-h-[calc(100dvh-124px)] lg:flex-col lg:self-start"
+        >
+          <div className="border-b border-line p-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-9 place-items-center rounded-[10px] bg-navy text-orange">
+                <SlidersHorizontal className="size-4" aria-hidden />
+              </span>
+              <h2 className="flex-1 text-[16px] font-extrabold text-ink">
+                Filters
+                {activeCount > 0 && (
+                  <span className="ml-2 rounded-full bg-orange/15 px-2 py-0.5 align-middle text-[12px] font-bold text-orange-text">
+                    {activeCount} on
+                  </span>
+                )}
+              </h2>
               {activeCount > 0 && (
-                <span className="ml-2 rounded-full bg-orange/15 px-2 py-0.5 align-middle text-[12px] font-bold text-orange-text">
-                  {activeCount} on
-                </span>
+                <button
+                  type="button"
+                  onClick={() => go(clearAll(params))}
+                  className="min-h-9 px-1 text-[13px] font-semibold text-navy hover:underline"
+                >
+                  Clear all
+                </button>
               )}
-            </h2>
-            {activeCount > 0 && (
+            </div>
+            {category !== 'materials' && (
               <button
                 type="button"
-                onClick={() => go(clearAll(params))}
-                className="min-h-9 px-1 text-[13px] font-semibold text-navy hover:underline"
+                onClick={() => void nearMe()}
+                className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-line text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/40 hover:bg-page"
               >
-                Clear all
+                <LocateFixed className="size-4" aria-hidden /> Near me
               </button>
             )}
           </div>
-          {category !== 'materials' && (
-            <button
-              type="button"
-              onClick={() => void nearMe()}
-              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-line text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/40 hover:bg-page"
-            >
-              <LocateFixed className="size-4" aria-hidden /> Near me
-            </button>
-          )}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
-          <FilterFields
-            category={category}
-            draft={new URLSearchParams(params.toString())}
-            onChange={go}
-            lists={lists}
-            idPrefix="d"
-            hide={hide}
-          />
-        </div>
-      </aside>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
+            <FilterFields
+              category={category}
+              draft={new URLSearchParams(params.toString())}
+              onChange={go}
+              lists={lists}
+              idPrefix="d"
+              hide={hide}
+            />
+          </div>
+        </aside>
+      )}
 
-      {/* Phone trigger */}
-      <div className="flex gap-2 lg:hidden">
-        <Button variant="outline" onClick={() => setOpen(true)} className="flex-1" aria-haspopup="dialog">
-          <SlidersHorizontal className="size-4" aria-hidden /> Filters{activeCount ? ` (${activeCount})` : ''}
+      {/* Phone trigger (every size in drawer mode) */}
+      <div className={cn('flex gap-2', !drawer && 'lg:hidden')}>
+        <Button
+          variant={drawer ? 'navy' : 'outline'}
+          onClick={() => setOpen(true)}
+          className={cn('flex-1', drawer && 'rounded-full px-4')}
+          aria-haspopup="dialog"
+          data-testid="filters-button"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden /> {drawer ? 'Advanced filters' : 'Filters'}
+          {activeCount ? ` (${activeCount})` : ''}
         </Button>
         {category !== 'materials' && (
-          <Button variant="outline" onClick={() => void nearMe()}>
+          <Button
+            variant="outline"
+            onClick={() => void nearMe()}
+            className={cn(drawer && 'rounded-full px-4')}
+          >
             <LocateFixed className="size-4" aria-hidden /> Near me
           </Button>
         )}
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
+        <div
+          className={cn('fixed inset-0 z-50', !drawer && 'lg:hidden')}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filters"
+        >
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div
             ref={sheetRef}
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[18px] bg-white outline-none"
+            className={cn(
+              'absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[18px] bg-white outline-none',
+              drawer &&
+                'md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[420px] md:rounded-t-none md:rounded-l-[18px]',
+            )}
           >
             <div className="flex items-center justify-between border-b border-line py-1 pr-1 pl-4">
               <h2 className="text-[16px] font-bold">Filters</h2>

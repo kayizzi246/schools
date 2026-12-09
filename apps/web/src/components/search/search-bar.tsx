@@ -62,6 +62,7 @@ export function SearchBar({
   extraParams,
   stacked = false,
   glow = false,
+  pill = false,
   leading,
 }: {
   category: Category;
@@ -73,6 +74,8 @@ export function SearchBar({
   stacked?: boolean;
   /** Dark single-row bar with a soft blue glow (home hero). */
   glow?: boolean;
+  /** White rounded bar with an orange button, for the blue band on top of the search pages. */
+  pill?: boolean;
   /** Extra control before the "What" box, e.g. the category picker in the home hero. */
   leading?: ReactNode;
 }) {
@@ -172,9 +175,11 @@ export function SearchBar({
   }
 
   const hero = variant === 'hero' && !glow;
-  const field = glow
-    ? 'min-h-11 md:min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
-    : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
+  const field = pill
+    ? 'min-h-11 sm:min-h-12 w-full rounded-full border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted sm:border-0 sm:focus:bg-page'
+    : glow
+      ? 'min-h-11 md:min-h-12 w-full rounded-full border border-white/10 bg-white/[0.07] pr-4 pl-11 text-[14px] text-white placeholder:text-white/65 focus:bg-white/[0.12] [&_option]:text-ink'
+      : 'min-h-11 sm:min-h-12 w-full rounded-[9px] border border-line bg-white pr-3 pl-10 text-[14px] text-ink placeholder:text-muted';
   const icon = cn(
     'pointer-events-none absolute top-1/2 size-5 -translate-y-1/2',
     glow ? 'left-4 text-white/70' : 'left-3 text-muted',
@@ -195,12 +200,14 @@ export function SearchBar({
       }}
       className={cn(
         'relative grid grid-cols-[minmax(0,1fr)_auto] gap-2',
-        glow
-          ? 'rounded-[24px] border border-white/15 bg-[#171717] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
-          : stacked
-            ? 'sm:grid-cols-[1fr_auto]'
-            : 'sm:grid-cols-[1fr_1fr_auto]',
-        hero ? 'rounded-[14px] bg-white p-2' : '',
+        pill
+          ? 'rounded-[22px] bg-white p-1.5 shadow-[0_12px_30px_-12px_rgb(0_0_0/.45)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
+          : glow
+            ? 'rounded-[24px] border border-white/15 bg-[#171717] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
+            : stacked
+              ? 'sm:grid-cols-[1fr_auto]'
+              : 'sm:grid-cols-[1fr_1fr_auto]',
+        hero && !pill ? 'rounded-[14px] bg-white p-2' : '',
       )}
     >
       {Object.entries(extraParams ?? {}).map(([k, v]) => (
@@ -264,9 +271,11 @@ export function SearchBar({
         size="lg"
         className={cn(
           'min-h-11',
-          glow
-            ? 'w-11 rounded-full px-0 md:min-h-12 md:w-auto md:px-7'
-            : 'w-11 px-0 sm:min-h-12 sm:w-auto sm:px-6',
+          pill
+            ? 'w-11 rounded-full px-0 sm:min-h-12 sm:w-auto sm:px-7'
+            : glow
+              ? 'w-11 rounded-full px-0 md:min-h-12 md:w-auto md:px-7'
+              : 'w-11 px-0 sm:min-h-12 sm:w-auto sm:px-6',
         )}
       >
         <Search className={cn('size-5', glow ? 'md:hidden' : 'sm:hidden')} aria-hidden />

@@ -402,6 +402,13 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   Nursery · Primary · Secondary") sits above the search bar. Static folders win over `schools/[slug]` and
   `materials/[slug]`, so a school or material can't use a slug like `primary` or `notes`.
 - **Home directory** (2026-12-09). The home hero panel starts with "Browse the directory": icon tiles for each type
-  (nursery, primary, secondary, O-Level/UCE, A-Level/UACE, boarding, day, international; universities, colleges,
+  (nursery, primary, secondary, boarding, day, international; universities, colleges,
   vocational; past papers, notes, revision guides, e-books, videos, short courses, free). Each tile opens a page with
-  only that type (`components/home/directory.tsx`). O-Level and A-Level got their own section pages.
+  only that type (`components/home/directory.tsx`).
+- **Search page layout** (2026-12-09). Every category and section page now has: a blue band with a switch between
+  the three directories, the title and one search bar; breadcrumb and "Title (count)"; a bar with section chips and
+  their counts (preview searches, not logged; the API caches them), sort, list/map and an "Advanced filters" button
+  that opens the filters as a drawer (bottom sheet on phones); results as a table (S/N, name, facts, price,
+  View/Compare/Shortlist), each row a card on phones; a right column with a help card and "More ways we help";
+  and "Pick up where you left off" (profiles opened in this browser, localStorage `recently-viewed`, max 8).
+  Featured rows show "Featured" instead of an S/N.

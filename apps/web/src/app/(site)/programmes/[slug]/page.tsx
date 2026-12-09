@@ -36,6 +36,7 @@ import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { StickyStrip } from '@/components/listing/sticky-strip';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -114,6 +115,7 @@ export default async function ProgrammePage({ params }: Props) {
 
   return (
     <ProfilePage>
+      <RememberView item={{ href: `/programmes/${slug}`, name: p.name, kind: 'Programme', imageUrl: null }} />
       <TrackView targetType="PROGRAMME" targetId={p.id} />
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
         <Link href="/institutions" className="hover:text-navy hover:underline">

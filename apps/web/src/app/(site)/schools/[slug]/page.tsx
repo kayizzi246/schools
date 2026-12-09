@@ -42,6 +42,7 @@ import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { SummaryCard } from '@/components/listing/summary-card';
 import { StickyStrip } from '@/components/listing/sticky-strip';
+import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { Showcase } from '@/components/listing/showcase';
@@ -198,6 +199,14 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
   return (
     <ProfilePage>
+      <RememberView
+        item={{
+          href: `/schools/${s.slug}`,
+          name: s.name,
+          kind: 'School',
+          imageUrl: s.photos[0]?.thumb ?? null,
+        }}
+      />
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">

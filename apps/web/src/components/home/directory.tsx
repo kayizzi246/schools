@@ -2,8 +2,6 @@ import Link from 'next/link';
 import {
   Baby,
   BedDouble,
-  BookMarked,
-  BookOpen,
   BookText,
   Building2,
   FileText,
@@ -34,8 +32,6 @@ const GROUPS: Group[] = [
       { label: 'Nursery & kindergarten', href: '/schools/nursery', Icon: Baby },
       { label: 'Primary schools', href: '/schools/primary', Icon: School },
       { label: 'Secondary schools', href: '/schools/secondary', Icon: Building2 },
-      { label: 'O-Level (UCE)', href: '/schools/o-level', Icon: BookOpen },
-      { label: 'A-Level (UACE)', href: '/schools/a-level', Icon: BookMarked },
       { label: 'Boarding schools', href: searchHref({ boarding: 'BOARDING' }, 'schools'), Icon: BedDouble },
       { label: 'Day schools', href: searchHref({ boarding: 'DAY' }, 'schools'), Icon: Sun },
       {

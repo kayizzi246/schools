@@ -38,6 +38,7 @@ import { Showcase } from '@/components/listing/showcase';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { StickyStrip } from '@/components/listing/sticky-strip';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -138,6 +139,14 @@ export default async function InstitutionPage({ params }: Props) {
 
   return (
     <ProfilePage>
+      <RememberView
+        item={{
+          href: `/institutions/${slug}`,
+          name: i.name,
+          kind: 'University / college',
+          imageUrl: i.photos[0]?.thumb ?? null,
+        }}
+      />
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
       <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">

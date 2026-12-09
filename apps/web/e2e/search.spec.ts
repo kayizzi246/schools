@@ -152,7 +152,7 @@ test('AT-11 phone: filters open as a bottom sheet with no horizontal scroll', as
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/schools');
   await cards(page);
-  await page.getByRole('button', { name: /^Filters/ }).click();
+  await page.getByTestId('filters-button').click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });
   await expect(sheet).toBeVisible();
   await sheet
@@ -171,7 +171,7 @@ test('AT-11 phone: filters open as a bottom sheet with no horizontal scroll', as
 test('each category has its own search page; old /search links redirect', async ({ page }) => {
   await page.goto('/search?category=institutions&q=nursing');
   await expect(page).toHaveURL(/\/institutions\?q=nursing$/);
-  await expect(page.getByTestId('search-heading')).toHaveText(/university or college/i);
+  await expect(page.getByTestId('search-heading')).toHaveText(/Universities & colleges/i);
   await page.goto('/materials');
   await expect(page.getByTestId('search-heading')).toHaveText(/E-Learning/i);
 });
@@ -185,6 +185,9 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
     .getByRole('button', { name: /^search$/i })
     .click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
-  await page.getByTestId('section-nav').getByRole('link', { name: 'Secondary' }).click();
+  await page
+    .getByRole('list', { name: 'Sections' })
+    .getByRole('link', { name: /^Secondary/ })
+    .click();
   await expect(page).toHaveURL(/\/schools\/secondary\?q=school$/);
 });

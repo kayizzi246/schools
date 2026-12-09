@@ -1,5 +1,6 @@
 import { Directory } from '@/components/home/directory';
 import { Hero } from '@/components/home/hero';
+import { HeroSearch } from '@/components/search/hero-search';
 import { ListBanner } from '@/components/home/list-banner';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
@@ -61,9 +62,10 @@ export default async function HomePage() {
         top={(ranked[0]?.results ?? []).filter((r): r is SchoolResult => r.kind === 'school')}
       />
 
-      {/* The full directory (types of schools, institutions and materials); phones use the start buttons. */}
-      <section aria-labelledby="directory" className="container-page mt-10 max-sm:hidden">
-        <div className="rounded-[18px] bg-white p-4 md:p-5">
+      {/* Search, then the full directory (types of schools, institutions and materials) right after it. */}
+      <section aria-labelledby="directory" className="container-page mt-8">
+        <HeroSearch tone="light" chips={false} className="mt-0" />
+        <div className="mt-6 rounded-[18px] bg-white p-4 md:p-5">
           <Directory />
         </div>
       </section>

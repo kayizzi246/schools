@@ -509,3 +509,11 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   rings (`.hero-rings`), a proof pill with the real count of verified listings (from `/home`), a big two-line
   headline, the search, the start buttons, and an "app window" with the real counts and the top-rated schools (from
   `/search/top`, every row a link). The full directory moved under the hero (hidden on phones). Header unchanged.
+- **Home hero, second reference** (2026-12-09). Replaces the lime hero and its app window. After an owner-supplied
+  layout: off-white `#f8f8fc` with faint grain (`.hero-paper`), headline "Find the Right School For Your Child In
+  Uganda" with the key phrase in a pale-green pill, "Find a School" (green gradient) and "How It Works" (orange
+  outline), a note line, and floating cards with real data only: verified schools, universities & colleges, fees at
+  the top-rated schools (bars), top-rated this year (3 links), what is on the site (pie of counts), study materials.
+  Ribbons, dot grids, a plus and a triangle decorate wide screens (1440px+). Below 1280px the cards sit in a grid;
+  phones show two of them. The search bar sits right under the hero, followed by the directory (shown on phones too).
+  The big start buttons were removed at the owner's request.

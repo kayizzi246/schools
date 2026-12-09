@@ -7,6 +7,8 @@ export interface Photo {
   caption: string | null;
   isCover: boolean;
   sortOrder: number;
+  /** Schools: the facility the photo shows. */
+  facilitySlug?: string | null;
 }
 export interface Doc {
   id: string;
@@ -45,6 +47,24 @@ export interface Admission {
   reportingDate: string | null;
   placesLeft: number | string | null;
   year: number;
+}
+export interface Person {
+  name: string;
+  title: string;
+  caption: string | null;
+  photoKey: string | null;
+  photoUrl: string | null;
+}
+export interface Activity {
+  kind: 'ACTIVITY' | 'GAME';
+  name: string;
+  feeUGX: number | string | null;
+}
+export interface ExamResult {
+  exam: 'PLE' | 'UCE' | 'UACE';
+  year: number | string;
+  candidates: number | string | null;
+  firstGrades: number | string;
 }
 export interface Programme {
   id: string;
@@ -96,6 +116,10 @@ export interface SchoolData extends Base {
   fees: FeeRow[];
   pendingFees: { year: number; fees: FeeRow[] } | null;
   admissions: Admission[];
+  profileDoc: { name: string; url: string } | null;
+  personnel: Person[];
+  activities: Activity[];
+  results: ExamResult[];
 }
 export interface InstitutionData extends Base {
   kind: 'institution';

@@ -22,13 +22,16 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  Music,
   Receipt,
   ScrollText,
   Search,
   Settings,
   Star,
   Sun,
+  Trophy,
   Upload,
+  UserRound,
   Users,
   Wallet,
   X,
@@ -56,6 +59,9 @@ const listing = (base: '/dashboard/school' | '/dashboard/institution'): Item[] =
   { href: `${base}/photos`, label: 'Photos & documents', icon: ImageIcon },
   ...(base === '/dashboard/school'
     ? [
+        { href: `${base}/personnel`, label: 'Personnel', icon: UserRound },
+        { href: `${base}/results`, label: 'UNEB performance', icon: Trophy },
+        { href: `${base}/activities`, label: 'Co-curricular', icon: Music },
         { href: `${base}/fees`, label: 'Fees & classes', icon: Wallet },
         { href: `${base}/admissions`, label: 'Admissions', icon: ClipboardCheck },
       ]

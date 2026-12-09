@@ -31,6 +31,11 @@ export const RELIGIONS = [
   'NON_DENOMINATIONAL',
   'OTHER',
 ] as const;
+export const SCHOOL_OWNERSHIPS = ['PRIVATE', 'GOVERNMENT', 'GOVERNMENT_AIDED', 'COMMUNITY'] as const;
+/** UNEB exams by level: PLE ends primary, UCE ends O-Level, UACE ends A-Level. */
+export const EXAM_KINDS = ['PLE', 'UCE', 'UACE'] as const;
+export type ExamKind = (typeof EXAM_KINDS)[number];
+export const ACTIVITY_KINDS = ['ACTIVITY', 'GAME'] as const;
 export const INSTITUTION_TYPES = ['UNIVERSITY', 'COLLEGE', 'TECHNICAL'] as const;
 export const AWARD_LEVELS = ['CERTIFICATE', 'DIPLOMA', 'DEGREE', 'POSTGRAD'] as const;
 export const STUDY_MODES = ['DAY', 'EVENING', 'WEEKEND', 'ONLINE'] as const;
@@ -59,6 +64,10 @@ export const FACILITIES = [
   { slug: 'school-bus', name: 'School bus' },
   { slug: 'chapel-mosque', name: 'Chapel / mosque' },
   { slug: 'music-room', name: 'Music room' },
+  { slug: 'classrooms', name: 'Classrooms' },
+  { slug: 'dormitories', name: 'Dormitories' },
+  { slug: 'kitchen', name: 'Kitchen & dining' },
+  { slug: 'school-farm', name: 'School farm' },
 ] as const;
 
 export const FACULTIES = [
@@ -115,6 +124,15 @@ export const LABELS: Record<string, string> = {
   SDA: 'Seventh-day Adventist',
   PENTECOSTAL: 'Pentecostal',
   NON_DENOMINATIONAL: 'Non-denominational',
+  PRIVATE: 'Private',
+  GOVERNMENT: 'Government',
+  GOVERNMENT_AIDED: 'Government-aided',
+  COMMUNITY: 'Community',
+  PLE: 'PLE',
+  UCE: 'UCE (O-Level)',
+  UACE: 'UACE (A-Level)',
+  ACTIVITY: 'Activity',
+  GAME: 'Game',
   UNIVERSITY: 'University',
   COLLEGE: 'College',
   TECHNICAL: 'Technical institute',

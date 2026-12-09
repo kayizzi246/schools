@@ -14,18 +14,24 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
+  activitiesSchema,
   admissionsSchema,
   campusSchema,
   feesSchema,
   institutionProfileSchema,
+  personnelSchema,
   programmeSchema,
+  resultsSchema,
   schoolProfileSchema,
   staffInviteSchema,
   uploadRequestSchema,
+  type ActivitiesInput,
   type AdmissionsInput,
   type FeesInput,
   type InstitutionProfileInput,
+  type PersonnelInput,
   type ProgrammeInput,
+  type ResultsInput,
   type SchoolProfileInput,
 } from '@edu/shared';
 import { z } from 'zod';
@@ -44,7 +50,16 @@ const keySchema = z.object({
   key: z.string().min(5).max(300),
   caption: z.string().trim().max(120).nullable().optional(),
 });
-const captionSchema = z.object({ caption: z.string().trim().max(120).nullable() });
+const captionSchema = z.object({
+  /** Leave out to keep the caption. */
+  caption: z.string().trim().max(120).nullable().optional(),
+  /** Schools: the facility this photo shows (null = none; leave out to keep it). */
+  facilitySlug: z.string().max(60).nullable().optional(),
+});
+const profileDocSchema = z.object({
+  key: z.string().min(5).max(300),
+  name: z.string().trim().min(2).max(120).default('School profile'),
+});
 const orderSchema = z.object({ ids: z.array(z.string().min(1).max(40)).max(100) });
 const docSchema = z.object({
   key: z.string().min(5).max(300),
@@ -145,6 +160,61 @@ export class ManageController {
     const { kind, id } = await this.ctx(user, raw, qid);
     if (kind !== 'school') throw new BadRequestException('Admissions are for schools');
     return this.manage.putAdmissions(user, id, b);
+  }
+
+  private async school(user: RequestUser, raw: string, qid?: string) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    if (kind !== 'school') throw new BadRequestException('This section is for schools');
+    return id;
+  }
+
+  @Put('personnel')
+  async personnel(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(personnelSchema)) b: PersonnelInput,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.putPersonnel(user, await this.school(user, raw, qid), b);
+  }
+
+  @Put('activities')
+  async activities(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(activitiesSchema)) b: ActivitiesInput,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.putActivities(user, await this.school(user, raw, qid), b);
+  }
+
+  @Put('results')
+  async results(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(resultsSchema)) b: ResultsInput,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.putResults(user, await this.school(user, raw, qid), b);
+  }
+
+  @Put('profile-doc')
+  async profileDoc(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(profileDocSchema)) b: z.infer<typeof profileDocSchema>,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.setProfileDoc(user, await this.school(user, raw, qid), b.key, b.name);
+  }
+
+  @Delete('profile-doc')
+  async removeProfileDoc(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.removeProfileDoc(user, await this.school(user, raw, qid));
   }
 
   // Institutions
@@ -271,7 +341,7 @@ export class ManageController {
     @Query('id') qid?: string,
   ) {
     const { kind, id } = await this.ctx(user, raw, qid);
-    return this.manage.updatePhoto(user, kind, id, photoId, b.caption);
+    return this.manage.updatePhoto(user, kind, id, photoId, b.caption, b.facilitySlug);
   }
 
   @Post('photos/:photoId/cover')

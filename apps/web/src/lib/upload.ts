@@ -1,5 +1,6 @@
 'use client';
 
+import type { UploadKind } from '@edu/shared';
 import { api } from './api';
 
 export interface Presigned {
@@ -14,7 +15,7 @@ export interface Presigned {
  */
 export async function uploadFile(
   presignPath: string,
-  kind: 'photo' | 'document' | 'materialFile' | 'cover',
+  kind: UploadKind,
   file: File,
   onProgress?: (pct: number) => void,
 ): Promise<string> {

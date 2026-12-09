@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeUgPhone, maskPhone, splitEarning, searchParamsSchema, DISTRICTS } from './index';
+import {
+  normalizeUgPhone,
+  maskPhone,
+  splitEarning,
+  searchParamsSchema,
+  DISTRICTS,
+  personnelSchema,
+  activitiesSchema,
+  resultsSchema,
+} from './index';
 
 describe('normalizeUgPhone', () => {
   it.each([
@@ -142,5 +151,34 @@ describe('safeNextPath and homeFor', () => {
     expect(homeFor('LEARNER')).toBe('/dashboard');
     expect(homeFor('SCHOOL_STAFF')).toBe('/dashboard/school');
     expect(homeFor('SUPER_ADMIN')).toBe('/dashboard/admin');
+  });
+});
+
+describe('school page sections', () => {
+  it('personnel needs name and title', () => {
+    expect(
+      personnelSchema.safeParse({ items: [{ name: 'A. Okello', title: 'Head teacher', caption: '' }] })
+        .success,
+    ).toBe(true);
+    expect(
+      personnelSchema.safeParse({ items: [{ name: '', title: 'Head teacher', caption: '' }] }).success,
+    ).toBe(false);
+  });
+  it('activity fee 0 or empty means free', () => {
+    const r = activitiesSchema.parse({
+      items: [
+        { kind: 'ACTIVITY', name: 'Music', feeUGX: 0 },
+        { kind: 'ACTIVITY', name: 'Swimming', feeUGX: 50000 },
+        { kind: 'GAME', name: 'Football', feeUGX: '' },
+      ],
+    });
+    expect(r.items.map((i) => i.feeUGX)).toEqual([null, 50000, null]);
+  });
+  it('results: first grades not more than candidates, each exam/year once', () => {
+    const row = { exam: 'UCE', year: 2025, candidates: 100, firstGrades: 40 };
+    expect(resultsSchema.safeParse({ items: [row] }).success).toBe(true);
+    expect(resultsSchema.safeParse({ items: [{ ...row, firstGrades: 120 }] }).success).toBe(false);
+    expect(resultsSchema.safeParse({ items: [row, { ...row, firstGrades: 30 }] }).success).toBe(false);
+    expect(resultsSchema.safeParse({ items: [row, { ...row, year: 2024 }] }).success).toBe(true);
   });
 });

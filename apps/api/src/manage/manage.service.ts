@@ -15,11 +15,14 @@ import {
   profileStrength,
   programmeSchema,
   slugify,
+  type ActivitiesInput,
   type AdmissionsInput,
   type campusSchema,
   type FeesInput,
   type InstitutionProfileInput,
+  type PersonnelInput,
   type ProgrammeInput,
+  type ResultsInput,
   type SchoolProfileInput,
   type UploadKind,
 } from '@edu/shared';
@@ -45,6 +48,15 @@ export const PHOTO_LIMIT: Record<PlanCode, number> = { FREE: 3, STANDARD: 20, FE
 const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);
 const ENTITY = { school: 'School', institution: 'Institution' } as const;
 const TARGET = { school: 'SCHOOL', institution: 'INSTITUTION' } as const;
+/** Listing uploads: storage folder and bucket per kind (documents stay private, the rest is public). */
+type ListingUpload = 'photo' | 'document' | 'person' | 'brochure';
+const UPLOAD_DIR: Record<ListingUpload, string> = {
+  photo: 'photos',
+  document: 'documents',
+  person: 'people',
+  brochure: 'brochures',
+};
+const bucketOf = (u: ListingUpload) => (u === 'document' ? 'private' : 'public');
 
 interface ListingRow {
   id: string;
@@ -184,7 +196,11 @@ export class ManageService {
       gender: s.gender,
       curricula: s.curricula,
       religion: s.religion ?? null,
+      ownership: s.ownership ?? null,
       registrationNo: s.registrationNo,
+      subjectsOLevel: s.subjectsOLevel,
+      combinationsALevel: s.combinationsALevel,
+      vocationalSubjects: s.vocationalSubjects,
     };
   }
 
@@ -215,6 +231,7 @@ export class ManageService {
     caption: string | null;
     isCover: boolean;
     sortOrder: number;
+    facility?: { slug: string } | null;
   }) {
     const v = (p.variants ?? {}) as Record<string, string>;
     return {
@@ -224,6 +241,7 @@ export class ManageService {
       caption: p.caption,
       isCover: p.isCover,
       sortOrder: p.sortOrder,
+      facilitySlug: p.facility?.slug ?? null,
     };
   }
 
@@ -232,6 +250,7 @@ export class ManageService {
       this.prisma.photo.findMany({
         where: this.where(kind, id),
         orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }],
+        include: { facility: { select: { slug: true } } },
       }),
       this.prisma.listingDocument.findMany({ where: this.where(kind, id), orderBy: { createdAt: 'desc' } }),
       this.prisma.membership.findMany({
@@ -288,6 +307,9 @@ export class ManageService {
         facilities: { select: { slug: true } },
         fees: { orderBy: [{ year: 'desc' }, { sortOrder: 'asc' }] },
         admissions: { orderBy: [{ year: 'desc' }, { classLabel: 'asc' }] },
+        personnel: { orderBy: { sortOrder: 'asc' } },
+        activities: { orderBy: { sortOrder: 'asc' } },
+        results: { orderBy: [{ exam: 'asc' }, { year: 'desc' }] },
       },
     });
     if (!s) throw new NotFoundException('School not found');
@@ -323,9 +345,30 @@ export class ManageService {
         gender: s.gender,
         curricula: s.curricula,
         religion: s.religion,
+        ownership: s.ownership,
         registrationNo: s.registrationNo,
         facilities: s.facilities.map((f) => f.slug),
+        subjectsOLevel: s.subjectsOLevel,
+        combinationsALevel: s.combinationsALevel,
+        vocationalSubjects: s.vocationalSubjects,
       },
+      profileDoc: s.profileDocKey
+        ? { name: s.profileDocName ?? 'School profile', url: publicUrl(s.profileDocKey) }
+        : null,
+      personnel: s.personnel.map((p) => ({
+        name: p.name,
+        title: p.title,
+        caption: p.caption,
+        photoKey: p.photoKey,
+        photoUrl: p.photoKey ? publicUrl(p.photoKey) : null,
+      })),
+      activities: s.activities.map((a) => ({ kind: a.kind, name: a.name, feeUGX: a.feeUGX })),
+      results: s.results.map((r) => ({
+        exam: r.exam,
+        year: r.year,
+        candidates: r.candidates,
+        firstGrades: r.firstGrades,
+      })),
       feesYear,
       fees: s.fees
         .filter((f) => f.year === feesYear)
@@ -838,6 +881,140 @@ export class ManageService {
     return { ok: true };
   }
 
+  // ───────────────────────── school page sections (live straight away) ─────────────────────────
+
+  /** Replace the people shown on the school page. New photos must be this school's "person" uploads. */
+  async putPersonnel(user: RequestUser, id: string, input: PersonnelInput) {
+    const before = await this.prisma.schoolPersonnel.findMany({ where: { schoolId: id } });
+    const known = new Set(before.map((p) => p.photoKey).filter(Boolean));
+    for (const p of input.items)
+      if (p.photoKey && !known.has(p.photoKey)) await this.confirm('school', id, p.photoKey, 'person');
+    await this.prisma.$transaction(async (tx) => {
+      await tx.schoolPersonnel.deleteMany({ where: { schoolId: id } });
+      await tx.schoolPersonnel.createMany({
+        data: input.items.map((p, i) => ({
+          schoolId: id,
+          name: p.name,
+          title: p.title,
+          caption: p.caption,
+          photoKey: p.photoKey ?? null,
+          sortOrder: i,
+        })),
+      });
+      await this.audit.log(
+        {
+          actorId: user.id,
+          entity: 'School',
+          entityId: id,
+          action: 'update_personnel',
+          before,
+          after: input,
+        },
+        tx,
+      );
+    });
+    const kept = new Set(input.items.map((p) => p.photoKey).filter(Boolean));
+    await Promise.all(
+      [...known].filter((k) => !kept.has(k)).map((k) => this.storage.remove('public', k as string)),
+    );
+    this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  async putActivities(user: RequestUser, id: string, input: ActivitiesInput) {
+    const before = await this.prisma.schoolActivity.findMany({ where: { schoolId: id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.schoolActivity.deleteMany({ where: { schoolId: id } });
+      await tx.schoolActivity.createMany({
+        data: input.items.map((a, i) => ({
+          schoolId: id,
+          kind: a.kind,
+          name: a.name,
+          // Games have no fee; activities without a fee are free.
+          feeUGX: a.kind === 'GAME' ? null : a.feeUGX,
+          sortOrder: i,
+        })),
+      });
+      await this.audit.log(
+        {
+          actorId: user.id,
+          entity: 'School',
+          entityId: id,
+          action: 'update_activities',
+          before,
+          after: input,
+        },
+        tx,
+      );
+    });
+    this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  /** UNEB results go live straight away (decided 2026-12-09); every change is in the audit log. */
+  async putResults(user: RequestUser, id: string, input: ResultsInput) {
+    const before = await this.prisma.schoolResult.findMany({ where: { schoolId: id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.schoolResult.deleteMany({ where: { schoolId: id } });
+      await tx.schoolResult.createMany({
+        data: input.items.map((r) => ({
+          schoolId: id,
+          exam: r.exam,
+          year: r.year,
+          candidates: r.candidates,
+          firstGrades: r.firstGrades,
+        })),
+      });
+      await this.audit.log(
+        { actorId: user.id, entity: 'School', entityId: id, action: 'update_results', before, after: input },
+        tx,
+      );
+    });
+    this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  /** The public "School profile" PDF parents can download (replaces the previous one). */
+  async setProfileDoc(user: RequestUser, id: string, key: string, name: string) {
+    await this.confirm('school', id, key, 'brochure');
+    const before = await this.prisma.school.findUniqueOrThrow({
+      where: { id },
+      select: { profileDocKey: true, profileDocName: true },
+    });
+    await this.prisma.school.update({ where: { id }, data: { profileDocKey: key, profileDocName: name } });
+    if (before.profileDocKey && before.profileDocKey !== key)
+      await this.storage.remove('public', before.profileDocKey);
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'School',
+      entityId: id,
+      action: 'set_profile_doc',
+      before,
+      after: { key, name },
+    });
+    this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  async removeProfileDoc(user: RequestUser, id: string) {
+    const before = await this.prisma.school.findUniqueOrThrow({
+      where: { id },
+      select: { profileDocKey: true, profileDocName: true },
+    });
+    if (!before.profileDocKey) return { ok: true };
+    await this.prisma.school.update({ where: { id }, data: { profileDocKey: null, profileDocName: null } });
+    await this.storage.remove('public', before.profileDocKey);
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'School',
+      entityId: id,
+      action: 'remove_profile_doc',
+      before,
+    });
+    this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
   // ───────────────────────── programmes & campuses (institutions) ─────────────────────────
 
   static async facultyId(
@@ -1129,15 +1306,18 @@ export class ManageService {
     id: string,
     req: { kind: UploadKind; contentType: string; size: number; filename: string },
   ) {
-    if (req.kind !== 'photo' && req.kind !== 'document') throw new BadRequestException('Unsupported upload');
-    const rule = UPLOAD_KINDS[req.kind];
+    const upload = req.kind as ListingUpload;
+    if (!(upload in UPLOAD_DIR)) throw new BadRequestException('Unsupported upload');
+    if ((upload === 'person' || upload === 'brochure') && kind !== 'school')
+      throw new BadRequestException('Only schools have personnel and a school profile');
+    const rule = UPLOAD_KINDS[upload];
     if (!(rule.types as readonly string[]).includes(req.contentType))
       throw new BadRequestException(`Allowed file types: ${rule.types.join(', ')}`);
     if (req.size > rule.maxMB * 1024 * 1024)
       throw new BadRequestException(`Files must be under ${rule.maxMB} MB`);
-    if (req.kind === 'photo') await this.assertPhotoRoom(kind, id);
-    const bucket = req.kind === 'photo' ? 'public' : 'private';
-    const key = this.storage.newKey(`${kind}s/${id}/${req.kind}s`, req.filename);
+    if (upload === 'photo') await this.assertPhotoRoom(kind, id);
+    const bucket = bucketOf(upload);
+    const key = this.storage.newKey(`${kind}s/${id}/${UPLOAD_DIR[upload]}`, req.filename);
     return {
       key,
       url: await this.storage.presignPut(bucket, key, req.contentType),
@@ -1154,10 +1334,10 @@ export class ManageService {
   }
 
   /** After the browser uploaded to storage: check the object exists and follows the rules, then record it. */
-  private async confirm(kind: Kind, id: string, key: string, upload: 'photo' | 'document') {
-    if (!key.startsWith(`${kind}s/${id}/${upload}s/`) || key.includes('..'))
+  private async confirm(kind: Kind, id: string, key: string, upload: ListingUpload) {
+    if (!key.startsWith(`${kind}s/${id}/${UPLOAD_DIR[upload]}/`) || key.includes('..'))
       throw new BadRequestException('Unknown upload');
-    const bucket = upload === 'photo' ? 'public' : 'private';
+    const bucket = bucketOf(upload);
     const h = await this.storage.head(bucket, key);
     if (!h) throw new BadRequestException('Upload not found. Please try again.');
     const rule = UPLOAD_KINDS[upload];
@@ -1190,17 +1370,41 @@ export class ManageService {
     return { id: photo.id };
   }
 
-  async updatePhoto(user: RequestUser, kind: Kind, id: string, photoId: string, caption: string | null) {
+  /** Caption and, for schools, the facility the photo shows (undefined = leave as is, null = none). */
+  async updatePhoto(
+    user: RequestUser,
+    kind: Kind,
+    id: string,
+    photoId: string,
+    caption: string | null | undefined,
+    facilitySlug?: string | null,
+  ) {
     const p = await this.prisma.photo.findFirst({ where: { id: photoId, ...this.where(kind, id) } });
     if (!p) throw new NotFoundException('Photo not found');
-    await this.prisma.photo.update({ where: { id: photoId }, data: { caption } });
+    let facilityId: string | null | undefined;
+    if (facilitySlug !== undefined) {
+      if (kind !== 'school' && facilitySlug)
+        throw new BadRequestException('Only school photos show facilities');
+      facilityId = facilitySlug
+        ? (await this.prisma.facility.findUnique({ where: { slug: facilitySlug } }))?.id
+        : null;
+      if (facilityId === undefined) throw new BadRequestException('Unknown facility');
+    }
+    await this.prisma.photo.update({
+      where: { id: photoId },
+      data: {
+        ...(caption !== undefined ? { caption } : {}),
+        ...(facilityId !== undefined ? { facilityId } : {}),
+      },
+    });
     await this.audit.log({
       actorId: user.id,
       entity: ENTITY[kind],
       entityId: id,
       action: 'caption_photo',
-      after: { photoId, caption },
+      after: { photoId, caption, facilitySlug },
     });
+    this.revalidate(kind, await this.listing(kind, id));
     return { ok: true };
   }
 

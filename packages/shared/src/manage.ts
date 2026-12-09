@@ -9,8 +9,11 @@ import {
   MATERIAL_LEVELS,
   MATERIAL_TYPES,
   PROVIDER_TYPES,
+  ACTIVITY_KINDS,
+  EXAM_KINDS,
   RELIGIONS,
   SCHOOL_LEVELS,
+  SCHOOL_OWNERSHIPS,
   STUDY_MODES,
 } from './constants';
 import { phoneSchema } from './schemas';
@@ -60,6 +63,14 @@ const coord = (min: number, max: number) =>
     z.number().min(min).max(max).nullable(),
   );
 
+/** A list of short names (subjects, combinations): trimmed, blanks and repeats dropped. */
+const names = (max: number) =>
+  z
+    .array(z.string().trim().max(60))
+    .max(max)
+    .default([])
+    .transform((xs) => [...new Set(xs.filter(Boolean))]);
+
 const listingBase = {
   name: z.string().trim().min(3, 'Enter the full name').max(120),
   description: optText(4000),
@@ -82,7 +93,11 @@ export const schoolProfileSchema = z.object({
   curricula: z.array(z.enum(CURRICULA)).min(1, 'Pick at least one curriculum'),
   religion: z.enum(RELIGIONS).nullable().optional(),
   registrationNo: optText(60),
+  ownership: z.enum(SCHOOL_OWNERSHIPS).nullable().optional(),
   facilities: z.array(z.string().max(60)).max(40).default([]),
+  subjectsOLevel: names(40),
+  combinationsALevel: names(40),
+  vocationalSubjects: names(30),
 });
 export type SchoolProfileInput = z.infer<typeof schoolProfileSchema>;
 
@@ -126,6 +141,61 @@ export const admissionsSchema = z.object({
 });
 export type AdmissionsInput = z.infer<typeof admissionsSchema>;
 
+/** People on the school page (head teacher, bursar …). photoKey: an uploaded "person" photo. */
+export const personnelSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().min(2, 'Enter the name').max(80),
+        title: z.string().trim().min(2, 'Enter the role, e.g. Head teacher').max(80),
+        caption: optText(200),
+        photoKey: z.string().max(300).nullable().optional(),
+      }),
+    )
+    .max(30),
+});
+export type PersonnelInput = z.infer<typeof personnelSchema>;
+
+/** Co-curricular activities (fee per term; empty = free) and games. */
+export const activitiesSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        kind: z.enum(ACTIVITY_KINDS),
+        name: z.string().trim().min(2, 'Enter the name').max(60),
+        feeUGX: z.preprocess(
+          (v) => (v === '' || v === null || v === undefined || v === 0 || v === '0' ? null : v),
+          ugx(5_000_000).nullable(),
+        ),
+      }),
+    )
+    .max(60),
+});
+export type ActivitiesInput = z.infer<typeof activitiesSchema>;
+
+/** UNEB performance: first grades (Division 1 / principal passes) out of the candidates, per exam and year. */
+export const resultsSchema = z.object({
+  items: z
+    .array(
+      z
+        .object({
+          exam: z.enum(EXAM_KINDS),
+          year: z.coerce.number().int().min(2000).max(2100),
+          candidates: optInt(1, 20_000),
+          firstGrades: z.coerce.number().int('Whole number').min(0).max(20_000),
+        })
+        .refine((r) => r.candidates === null || r.firstGrades <= r.candidates, {
+          path: ['firstGrades'],
+          message: 'Cannot be more than the candidates',
+        }),
+    )
+    .max(40)
+    .refine((xs) => new Set(xs.map((r) => `${r.exam}-${r.year}`)).size === xs.length, {
+      message: 'Each exam and year only once',
+    }),
+});
+export type ResultsInput = z.infer<typeof resultsSchema>;
+
 export const programmeSchema = z.object({
   name: z.string().trim().min(3).max(160),
   code: optText(30),
@@ -158,10 +228,14 @@ export const UPLOAD_KINDS = {
   document: { types: ['application/pdf', 'image/jpeg', 'image/png'], maxMB: 10 },
   materialFile: { types: ['application/pdf', 'video/mp4'], maxMB: 500 },
   cover: { types: ['image/jpeg', 'image/png', 'image/webp'], maxMB: 4 },
+  /** Personnel photos on the school page. */
+  person: { types: ['image/jpeg', 'image/png', 'image/webp'], maxMB: 4 },
+  /** Public school profile / prospectus. */
+  brochure: { types: ['application/pdf'], maxMB: 10 },
 } as const;
 export type UploadKind = keyof typeof UPLOAD_KINDS;
 export const uploadRequestSchema = z.object({
-  kind: z.enum(['photo', 'document', 'materialFile', 'cover']),
+  kind: z.enum(['photo', 'document', 'materialFile', 'cover', 'person', 'brochure']),
   contentType: z.string().max(100),
   size: z.coerce.number().int().positive(),
   filename: z.string().max(200).default('file'),

@@ -2,31 +2,47 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
+  BookOpen,
   Building2,
-  Calendar,
-  Check,
   ClipboardCheck,
   Clock,
   ExternalLink,
   Globe,
+  Info,
   MapPin,
   MessageSquare,
+  Music,
   Navigation,
   Send,
   ShieldCheck,
   Star,
+  Trophy,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { CLASS_LABELS, SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
 import { EnquiryCard } from '@/components/listing/enquiry-card';
 import { FeesCard } from '@/components/listing/fees-card';
-import { FeesTable } from '@/components/listing/fees-table';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import {
+  ActivitiesBlock,
+  Applications,
+  DownloadLink,
+  FacilitiesGallery,
+  FeesPivot,
+  InfoTable,
+  PersonnelGrid,
+  ResultsBlock,
+  SubjectsBlock,
+  contactLink,
+  type Activity,
+  type ExamResult,
+  type Person,
+} from '@/components/listing/school-sections';
+import {
   GoodToKnow,
-  OverviewGrid,
   PriceBox,
   ProfileLogo,
   ProfilePage,
@@ -69,6 +85,7 @@ interface School {
   gender: string;
   curricula: string[];
   religion: string | null;
+  ownership: string | null;
   foundedYear: number | null;
   description: string | null;
   address: string | null;
@@ -86,7 +103,14 @@ interface School {
   responseTimeMins: number | null;
   minFeeUGX: number | null;
   facilities: { slug: string; name: string }[];
-  photos: { url: string; thumb: string; caption: string | null }[];
+  photos: { url: string; thumb: string; caption: string | null; facilitySlug: string | null }[];
+  subjectsOLevel: string[];
+  combinationsALevel: string[];
+  vocationalSubjects: string[];
+  profileDoc: { name: string; url: string } | null;
+  personnel: Person[];
+  activities: Activity[];
+  results: ExamResult[];
   feesYear: number | null;
   fees: { classLabel: string; boardingType: string; tuitionUGX: number; requirementsUGX: number | null }[];
   admissions: {
@@ -162,11 +186,20 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   if (!s) notFound();
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
+  const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
+  // Sections follow the school page template: information, facilities, personnel, academics and UNEB
+  // performance, co-curricular, fees, applications; then reviews and location. Empty optional ones are hidden.
   const sections: NavSection[] = [
-    { id: 'about', label: 'Overview' },
-    { id: 'fees', label: 'Fees', count: s.fees.length },
+    { id: 'about', label: 'School information' },
     { id: 'facilities', label: 'Facilities', count: s.facilities.length },
-    { id: 'admissions', label: 'Admissions', count: s.admissions.length },
+    ...(s.personnel.length ? [{ id: 'personnel', label: 'Personnel', count: s.personnel.length }] : []),
+    ...(hasSubjects ? [{ id: 'subjects', label: 'Subjects' }] : []),
+    ...(s.results.length ? [{ id: 'performance', label: 'UNEB performance' }] : []),
+    ...(s.activities.length
+      ? [{ id: 'activities', label: 'Co-curricular', count: s.activities.length }]
+      : []),
+    { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
+    { id: 'apply', label: 'Applications', count: s.admissions.length },
     { id: 'reviews', label: 'Reviews', count: s.reviewCount },
     { id: 'location', label: 'Location' },
   ];
@@ -226,7 +259,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       )}
 
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
-      <header className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo src={s.photos[0]?.thumb} fallback={initials(s.name)} verified={s.verified} />
 
@@ -315,98 +348,109 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
         <div className="min-w-0 space-y-6">
-          <div id="about" className={cn(anchorScroll, 'space-y-6')}>
-            <SummaryCard
-              tag="School summary"
-              title={`${s.name} at a glance`}
-              text={
-                s.description ??
-                `${s.name} is a ${labels(s.levels).toLowerCase()} school in ${s.district.name}.`
-              }
-            />
-            <Showcase
-              id={s.id}
-              name={s.name}
-              subtitle={subtitle}
-              photos={s.photos}
-              lat={s.lat}
-              lng={s.lng}
-              kind="school"
-            />
-            <OverviewGrid
-              title="School overview"
-              rows={[
-                ['Levels', s.levels.map(label)],
-                ['Curriculum', s.curricula.length ? s.curricula.map(label) : [EMPTY]],
-                ['Day or boarding', [label(s.boardingType)]],
-                ['Boys or girls', [label(s.gender)]],
-                ['Religion', [s.religion ? label(s.religion) : EMPTY]],
-                ['Registration no.', [s.registrationNo ?? EMPTY]],
-              ]}
-            />
-          </div>
-
-          <Section id="fees" icon={Wallet} title="Fees" tone="bg-warn-bg text-warn">
-            <FeesTable fees={s.fees} year={s.feesYear} />
+          <Section id="about" icon={Info} title="School information" tone="bg-info-bg text-info">
+            <div className="space-y-4">
+              <SummaryCard
+                tag="School description"
+                title={`${s.name} at a glance`}
+                text={
+                  s.description ??
+                  `${s.name} is a ${labels(s.levels).toLowerCase()} school in ${s.district.name}.`
+                }
+              />
+              <InfoTable
+                rows={[
+                  ['Address', s.address ?? s.district.name],
+                  ['Phone', s.phone ? contactLink('tel', s.phone) : null],
+                  ['Email', s.email ? contactLink('mailto', s.email) : null],
+                  ['Country', 'Uganda'],
+                  ['District', s.district.name],
+                  [
+                    'Website',
+                    s.website ? (
+                      <a
+                        href={s.website}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="text-navy hover:underline"
+                      >
+                        {s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                      </a>
+                    ) : null,
+                  ],
+                  ['Type', labels(s.levels)],
+                  ['Curriculum', s.curricula.length ? labels(s.curricula) : null],
+                  ['Ownership', s.ownership ? label(s.ownership) : null],
+                  ['Category', label(s.boardingType)],
+                  ['Gender', s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender)],
+                  ['Religious leaning', s.religion ? label(s.religion) : null],
+                  ['Founded', s.foundedYear ? String(s.foundedYear) : null],
+                  ['Students', s.studentsCount?.toLocaleString() ?? null],
+                  ['Registration no.', s.registrationNo],
+                  [
+                    'School profile',
+                    s.profileDoc ? <DownloadLink href={s.profileDoc.url} name={s.profileDoc.name} /> : null,
+                  ],
+                ]}
+              />
+              <Showcase
+                id={s.id}
+                name={s.name}
+                subtitle={subtitle}
+                photos={s.photos}
+                lat={s.lat}
+                lng={s.lng}
+                kind="school"
+              />
+            </div>
           </Section>
 
-          <Section id="facilities" icon={Building2} title="Facilities" tone="bg-ok-bg text-ok">
-            {s.facilities.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {s.facilities.map((f) => (
-                  <li
-                    key={f.slug}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
-                  >
-                    <Check className="size-3.5 text-ok" aria-hidden />
-                    {f.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted">Not listed yet.</p>
-            )}
+          <Section id="facilities" icon={Building2} title="School facilities" tone="bg-ok-bg text-ok">
+            <FacilitiesGallery facilities={s.facilities} photos={s.photos} />
           </Section>
 
-          <Section id="admissions" icon={ClipboardCheck} title="Admissions" tone="bg-violet-bg text-violet">
-            {s.admissions.length ? (
-              <div className="space-y-3">
-                {s.admissions.map((a) => (
-                  <div
-                    key={a.classLabel}
-                    className="rounded-[16px] border border-line border-l-4 border-l-orange bg-[#fffdf9] p-4"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-bold text-navy">
-                        {a.classLabel} · {a.year}
-                      </h3>
-                      {a.placesLeft !== null && (
-                        <Badge tone={a.placesLeft > 0 ? 'amber' : 'red'}>
-                          {a.placesLeft > 0 ? `${a.placesLeft} places left` : 'Full'}
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-2 flex flex-wrap gap-4 text-sm">
-                      {a.interviewDate && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="size-4 text-muted" aria-hidden /> Interviews:{' '}
-                          <strong>{date(a.interviewDate)}</strong>
-                        </span>
-                      )}
-                      {a.reportingDate && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="size-4 text-muted" aria-hidden /> Reporting:{' '}
-                          <strong>{date(a.reportingDate)}</strong>
-                        </span>
-                      )}
-                    </p>
-                    {a.requirements && <p className="mt-2 text-sm text-muted">{a.requirements}</p>}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted">Ask the school about admissions.</p>
-            )}
+          {s.personnel.length > 0 && (
+            <Section id="personnel" icon={Users} title="School personnel" tone="bg-violet-bg text-violet">
+              <PersonnelGrid people={s.personnel} />
+            </Section>
+          )}
+
+          {hasSubjects && (
+            <Section
+              id="subjects"
+              icon={BookOpen}
+              title="Subjects and combinations"
+              tone="bg-info-bg text-info"
+            >
+              <SubjectsBlock
+                rows={[
+                  { title: 'O-Level subjects', items: s.subjectsOLevel },
+                  { title: 'A-Level combinations', items: s.combinationsALevel },
+                  { title: 'Vocational subjects', items: s.vocationalSubjects },
+                ]}
+              />
+            </Section>
+          )}
+
+          {s.results.length > 0 && (
+            <Section id="performance" icon={Trophy} title="UNEB performance" tone="bg-warn-bg text-warn">
+              <ResultsBlock results={s.results} />
+              <p className="mt-2 text-xs text-muted">As given by the school.</p>
+            </Section>
+          )}
+
+          {s.activities.length > 0 && (
+            <Section id="activities" icon={Music} title="Co-curricular activities" tone="bg-ok-bg text-ok">
+              <ActivitiesBlock items={s.activities} />
+            </Section>
+          )}
+
+          <Section id="fees" icon={Wallet} title="School fees" tone="bg-warn-bg text-warn">
+            <FeesPivot fees={s.fees} year={s.feesYear} />
+          </Section>
+
+          <Section id="apply" icon={ClipboardCheck} title="Applications" tone="bg-violet-bg text-violet">
+            <Applications admissions={s.admissions} profileDoc={s.profileDoc} />
           </Section>
 
           <Section id="reviews" icon={Star} title="Reviews" tone="bg-warn-bg text-warn">

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { ApiError, api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { MB, uploadFile } from '@/lib/upload';
+import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { NeedsListing } from './pages';
 import { base, type Kind, type Photo } from './types';
@@ -31,6 +32,8 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const input = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const [doc, setDoc] = useState({ name: '', kind: 'REGISTRATION_CERTIFICATE' });
+  const brochureInput = useRef<HTMLInputElement>(null);
+  const lists = useApi<{ facilities: { slug: string; name: string }[] }>('/lists');
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind={kind} error={error} retry={reload} />;
@@ -227,6 +230,9 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
                   </div>
                   <div className="space-y-2 p-3">
                     <CaptionField kind={kind} photo={p} onError={setErr} />
+                    {kind === 'school' && (
+                      <FacilityField photo={p} facilities={lists.data?.facilities ?? []} onError={setErr} />
+                    )}
                     <div className="flex flex-wrap gap-1">
                       <Button
                         variant="outline"
@@ -282,6 +288,67 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
             </ol>
           )}
         </Panel>
+
+        {data.kind === 'school' && (
+          <Panel title="School profile for parents (PDF)">
+            <p className="mb-3 text-sm text-muted">
+              Your prospectus or school profile. Parents can download it from your school page.
+            </p>
+            {data.profileDoc && (
+              <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
+                <FileText className="size-5 text-muted" aria-hidden />
+                <a
+                  href={data.profileDoc.url}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-navy hover:underline"
+                >
+                  {data.profileDoc.name}
+                </a>
+                <span className="ml-auto">
+                  <ConfirmButton
+                    variant="danger"
+                    confirmLabel="Remove"
+                    onConfirm={() =>
+                      act(
+                        () => api('/manage/school/profile-doc', { method: 'DELETE' }),
+                        'School profile removed',
+                      )
+                    }
+                  >
+                    Remove
+                  </ConfirmButton>
+                </span>
+              </div>
+            )}
+            <input
+              ref={brochureInput}
+              type="file"
+              accept={UPLOAD_KINDS.brochure.types.join(',')}
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.type !== 'application/pdf' || file.size > UPLOAD_KINDS.brochure.maxMB * MB)
+                  return setErr(`School profile: a PDF under ${UPLOAD_KINDS.brochure.maxMB} MB`);
+                setBusy(`Uploading ${file.name}…`);
+                void act(async () => {
+                  const key = await uploadFile('/manage/school/uploads', 'brochure', file, (p) =>
+                    setBusy(`Uploading ${file.name}… ${p}%`),
+                  );
+                  await api('/manage/school/profile-doc', {
+                    method: 'PUT',
+                    json: { key, name: file.name.replace(/.pdf$/i, '') || 'School profile' },
+                  });
+                }, 'School profile uploaded. Parents can download it now.').finally(() => setBusy(null));
+              }}
+            />
+            <Button variant="navy" onClick={() => brochureInput.current?.click()} disabled={Boolean(busy)}>
+              <Upload className="size-4" aria-hidden /> {data.profileDoc ? 'Replace PDF' : 'Upload PDF'}
+            </Button>
+          </Panel>
+        )}
 
         <Panel title="Documents (private)">
           <p className="mb-3 text-sm text-muted">
@@ -390,6 +457,51 @@ function CaptionField({ kind, photo, onError }: { kind: Kind; photo: Photo; onEr
         className="min-h-9 text-sm"
       />
       {saved && <span className="absolute top-2 right-2 text-xs text-ok">Saved</span>}
+    </div>
+  );
+}
+
+/** Schools: which facility a photo shows, so it appears under "School facilities" on the school page. */
+function FacilityField({
+  photo,
+  facilities,
+  onError,
+}: {
+  photo: Photo;
+  facilities: { slug: string; name: string }[];
+  onError: (m: string) => void;
+}) {
+  const [value, setValue] = useState(photo.facilitySlug ?? '');
+  const change = async (v: string) => {
+    setValue(v);
+    try {
+      await api(`/manage/school/photos/${photo.id}`, {
+        method: 'PATCH',
+        json: { facilitySlug: v || null },
+      });
+    } catch (e) {
+      setValue(photo.facilitySlug ?? '');
+      onError(msg(e));
+    }
+  };
+  return (
+    <div>
+      <label htmlFor={`fac-${photo.id}`} className="sr-only">
+        Facility shown
+      </label>
+      <select
+        id={`fac-${photo.id}`}
+        value={value}
+        onChange={(e) => void change(e.target.value)}
+        className="min-h-9 w-full rounded-[9px] border border-line bg-white px-2 text-sm"
+      >
+        <option value="">Facility shown: none</option>
+        {facilities.map((f) => (
+          <option key={f.slug} value={f.slug}>
+            {f.name}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

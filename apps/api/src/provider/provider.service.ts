@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@edu/db';
-import { UPLOAD_KINDS, slugify, type MaterialInput } from '@edu/shared';
+import { UPLOAD_KINDS, slugify, type MaterialInput, type UploadKind } from '@edu/shared';
 import type { z } from 'zod';
 import type { providerProfileSchema } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
@@ -301,7 +301,7 @@ export class ProviderService {
     user: RequestUser,
     id: string,
     req: {
-      kind: 'photo' | 'document' | 'materialFile' | 'cover';
+      kind: UploadKind;
       contentType: string;
       size: number;
       filename: string;

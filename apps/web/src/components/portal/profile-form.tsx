@@ -10,6 +10,7 @@ import {
   INSTITUTION_TYPES,
   RELIGIONS,
   SCHOOL_LEVELS,
+  SCHOOL_OWNERSHIPS,
   institutionProfileSchema,
   label,
   schoolProfileSchema,
@@ -27,6 +28,13 @@ const Picker = dynamic(() => import('./location-picker'), {
   loading: () => <div className="h-64 animate-pulse rounded-[9px] bg-line" />,
 });
 const opts = (v: readonly string[]) => v.map((x) => ({ value: x, label: label(x) }));
+/** Subject lists are edited as comma-separated text and sent as arrays. */
+const LIST_FIELDS = ['subjectsOLevel', 'combinationsALevel', 'vocationalSubjects'] as const;
+const toList = (v: unknown) =>
+  String(v ?? '')
+    .split(/[,;\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
 
 type Form = Record<string, unknown> & {
   name: string;
@@ -60,8 +68,12 @@ const EMPTY: Record<Kind, Form> = {
     gender: 'MIXED',
     curricula: ['UNEB'],
     religion: '',
+    ownership: '',
     registrationNo: '',
     facilities: [],
+    subjectsOLevel: '',
+    combinationsALevel: '',
+    vocationalSubjects: '',
   },
   institution: {
     name: '',
@@ -101,6 +113,7 @@ export function ProfileForm({
   const [f, setF] = useState<Form>(() => {
     const start = { ...EMPTY[kind], ...(initial ?? {}) } as Form;
     for (const k of Object.keys(start)) if (start[k] === null && !['lat', 'lng'].includes(k)) start[k] = '';
+    for (const k of LIST_FIELDS) if (Array.isArray(start[k])) start[k] = (start[k] as string[]).join(', ');
     return start;
   });
   const [done, setDone] = useState<string | null>(null);
@@ -114,7 +127,13 @@ export function ProfileForm({
     ...f,
     foundedYear: typeof f.foundedYear === 'string' ? num(f.foundedYear) : f.foundedYear,
     studentsCount: typeof f.studentsCount === 'string' ? num(f.studentsCount) : f.studentsCount,
-    ...(kind === 'school' ? { religion: f.religion || null } : {}),
+    ...(kind === 'school'
+      ? {
+          religion: f.religion || null,
+          ownership: f.ownership || null,
+          ...Object.fromEntries(LIST_FIELDS.map((k) => [k, toList(f[k])])),
+        }
+      : {}),
   });
 
   const submit = async (e: React.FormEvent) => {
@@ -277,6 +296,14 @@ export function ProfileForm({
               options={opts(RELIGIONS)}
               placeholder="None / not applicable"
             />
+            <SelectField
+              label="Ownership"
+              value={f.ownership as string}
+              onChange={set('ownership')}
+              options={opts(SCHOOL_OWNERSHIPS)}
+              placeholder="Choose…"
+              error={errors.ownership}
+            />
           </div>
           <div className="mt-5">
             <CheckGroup
@@ -285,6 +312,37 @@ export function ProfileForm({
               options={(lists.data?.facilities ?? []).map((x) => ({ value: x.slug, label: x.name }))}
               value={f.facilities as string[]}
               onChange={set('facilities')}
+            />
+          </div>
+        </Panel>
+      )}
+
+      {kind === 'school' && (
+        <Panel title="Subjects and combinations">
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextField
+              label="O-Level subjects"
+              value={f.subjectsOLevel as string}
+              onChange={set('subjectsOLevel')}
+              error={errors.subjectsOLevel}
+              multiline
+              rows={3}
+              className="md:col-span-2"
+              hint="Separate with commas, e.g. Chemistry, Physics, Agriculture, Mathematics, Geography"
+            />
+            <TextField
+              label="A-Level combinations"
+              value={f.combinationsALevel as string}
+              onChange={set('combinationsALevel')}
+              error={errors.combinationsALevel}
+              hint="e.g. PEM, MEG, PCB, PCM"
+            />
+            <TextField
+              label="Vocational subjects"
+              value={f.vocationalSubjects as string}
+              onChange={set('vocationalSubjects')}
+              error={errors.vocationalSubjects}
+              hint="e.g. Carpentry, Cookery, Hair dressing, Plumbing"
             />
           </div>
         </Panel>

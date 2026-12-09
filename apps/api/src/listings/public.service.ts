@@ -75,9 +75,15 @@ export class PublicService {
       include: {
         district: { select: { name: true, slug: true } },
         facilities: { select: { slug: true, name: true } },
-        photos: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
+        photos: {
+          orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }],
+          include: { facility: { select: { slug: true } } },
+        },
         fees: { orderBy: [{ year: 'desc' }, { sortOrder: 'asc' }] },
         admissions: { orderBy: { classLabel: 'asc' } },
+        personnel: { orderBy: { sortOrder: 'asc' } },
+        activities: { orderBy: { sortOrder: 'asc' } },
+        results: { orderBy: [{ exam: 'asc' }, { year: 'desc' }] },
       },
     });
     if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
@@ -115,6 +121,7 @@ export class PublicService {
       gender: s.gender,
       curricula: s.curricula,
       religion: s.religion,
+      ownership: s.ownership,
       foundedYear: s.foundedYear,
       description: s.description,
       address: s.address,
@@ -134,7 +141,27 @@ export class PublicService {
       responseTimeMins: s.responseTimeMins,
       minFeeUGX: s.minFeeUGX,
       facilities: s.facilities,
-      photos: this.photos(s.photos),
+      photos: this.photos(s.photos).map((p, i) => ({
+        ...p,
+        facilitySlug: s.photos[i]!.facility?.slug ?? null,
+      })),
+      subjectsOLevel: s.subjectsOLevel,
+      combinationsALevel: s.combinationsALevel,
+      vocationalSubjects: s.vocationalSubjects,
+      profileDoc: s.profileDocKey
+        ? { name: s.profileDocName ?? 'School profile', url: publicUrl(s.profileDocKey) }
+        : null,
+      personnel: s.personnel.map((p) => ({
+        name: p.name,
+        title: p.title,
+        caption: p.caption,
+        photoUrl: p.photoKey ? publicUrl(p.photoKey) : null,
+      })),
+      activities: s.activities.map((a) => ({ kind: a.kind, name: a.name, feeUGX: a.feeUGX })),
+      // The two latest years per exam (UNEB performance).
+      results: s.results
+        .filter((r, _, all) => all.filter((x) => x.exam === r.exam && x.year > r.year).length < 2)
+        .map((r) => ({ exam: r.exam, year: r.year, candidates: r.candidates, firstGrades: r.firstGrades })),
       feesYear: latestYear ?? null,
       fees: s.fees
         .filter((f) => f.year === latestYear)

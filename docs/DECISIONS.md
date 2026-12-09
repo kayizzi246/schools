@@ -412,3 +412,16 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   View/Compare/Shortlist), each row a card on phones; a right column with a help card and "More ways we help";
   and "Pick up where you left off" (profiles opened in this browser, localStorage `recently-viewed`, max 8).
   Featured rows show "Featured" instead of an S/N.
+- **School page template** (2026-12-09). The school profile follows the client's "School page template":
+  1 School information (label/value table: address, phone, email, country, district, website, type, curriculum,
+  ownership, category, gender, religious leaning, downloadable school profile PDF), 2 Facilities (photos linked to
+  a facility, with captions; facilities without a photo shown as chips), 3 Personnel (photo + name + title +
+  caption), subjects (O-Level subjects, A-Level combinations, vocational), 4 UNEB performance (PLE/UCE/UACE first
+  grades, latest 2 years, % of candidates when given), 5 Co-curricular activities (fee per term or Free) and games,
+  6 School fees (class × Day/Boarding table), 7 Applications (open admissions + "Apply now" to the enquiry form).
+  Empty optional sections are hidden. New tables `SchoolPersonnel`, `SchoolActivity`, `SchoolResult`; `Photo.facilityId`;
+  School gains `ownership`, subject lists and `profileDocKey`. Personnel, activities, results, subjects and the profile
+  PDF go live straight away (audit log only, no review), like the other profile fields; fees and registration documents
+  still go through Pending review. New upload kinds: `person` (images, public bucket `people/`) and `brochure` (PDF, public
+  `brochures/`). The dashboard has new pages Personnel, UNEB performance and Co-curricular; the admin verification view
+  shows a school in the same 7 sections.

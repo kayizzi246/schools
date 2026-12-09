@@ -129,7 +129,7 @@ export default async function ProgrammePage({ params }: Props) {
       </nav>
 
       {/* ── Profile header: icon, name and key facts; the institution's rating on the right ── */}
-      <header className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo fallback={<GraduationCap className="size-10" />} />
           <ProfileTitle

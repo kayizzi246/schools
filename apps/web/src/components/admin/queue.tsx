@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { decisionSchema } from '@edu/shared';
+import { FACILITIES, decisionSchema } from '@edu/shared';
 import { RadioGroup, TextField } from '@/components/dashboard/fields';
 import {
   Empty,
@@ -19,6 +19,16 @@ import {
 } from '@/components/dashboard/ui';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
+import {
+  ActivitiesBlock,
+  DownloadLink,
+  FacilitiesGallery,
+  FeesPivot,
+  InfoTable,
+  PersonnelGrid,
+  ResultsBlock,
+  SubjectsBlock,
+} from '@/components/listing/school-sections';
 import type { InstitutionData, SchoolData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -256,8 +266,138 @@ const show = (v: unknown): React.ReactNode => {
   return String(v);
 };
 
+const num = (v: number | string | null | undefined) =>
+  v === null || v === undefined || v === '' ? null : Number(v);
+const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
+
+/** School review in the order of the school page template, so the moderator checks what parents will see. */
+function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: SchoolData }) {
+  const p = s.profile;
+  const facilitySlugs = list(p.facilities);
+  const subjects = [
+    { title: 'O-Level subjects', items: list(p.subjectsOLevel) },
+    { title: 'A-Level combinations', items: list(p.combinationsALevel) },
+    { title: 'Vocational subjects', items: list(p.vocationalSubjects) },
+  ];
+  const fees = s.fees.length ? s.fees : (s.pendingFees?.fees ?? []);
+  return (
+    <>
+      <Panel title="1. School information">
+        <div className="mb-4 max-w-sm">
+          <Meter value={d.strength.score} label="Profile strength" />
+          <p className="mt-1 text-xs text-muted">Profile strength {d.strength.score}%</p>
+        </div>
+        <InfoTable
+          rows={[
+            ['Name', text(p.name)],
+            ['Address', text(p.address)],
+            ['Phone', text(p.phone)],
+            ['Email', text(p.email)],
+            ['Country', 'Uganda'],
+            ['District', p.districtSlug ? label(String(p.districtSlug)) : null],
+            ['Website', text(p.website)],
+            ['Type', list(p.levels).length ? labels(list(p.levels)) : null],
+            ['Curriculum', list(p.curricula).length ? labels(list(p.curricula)) : null],
+            ['Ownership', p.ownership ? label(String(p.ownership)) : null],
+            ['Category', p.boardingType ? label(String(p.boardingType)) : null],
+            ['Gender', p.gender ? label(String(p.gender)) : null],
+            ['Religious leaning', p.religion ? label(String(p.religion)) : null],
+            ['Founded', show(p.foundedYear)],
+            ['Students', show(p.studentsCount)],
+            ['Registration no.', text(p.registrationNo)],
+            ['Map pin', p.lat && p.lng ? `${String(p.lat)}, ${String(p.lng)}` : null],
+            [
+              'School profile',
+              s.profileDoc ? <DownloadLink href={s.profileDoc.url} name={s.profileDoc.name} /> : null,
+            ],
+          ]}
+        />
+        {text(p.description) && (
+          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{text(p.description)}</p>
+        )}
+      </Panel>
+      <Panel title={`2. Facilities (${facilitySlugs.length}) and photos (${s.photos.length})`}>
+        <FacilitiesGallery
+          facilities={FACILITIES.filter((f) => facilitySlugs.includes(f.slug))}
+          photos={s.photos}
+        />
+      </Panel>
+      <Panel title={`3. Personnel (${s.personnel.length})`}>
+        {s.personnel.length ? <PersonnelGrid people={s.personnel} /> : <Empty>No personnel added.</Empty>}
+      </Panel>
+      <Panel title="4. Subjects and UNEB performance">
+        {subjects.some((r) => r.items.length) ? (
+          <SubjectsBlock rows={subjects} />
+        ) : (
+          <Empty>No subjects listed.</Empty>
+        )}
+        <div className="mt-4">
+          {s.results.length ? (
+            <ResultsBlock
+              results={s.results.map((r) => ({
+                exam: r.exam,
+                year: Number(r.year),
+                candidates: num(r.candidates),
+                firstGrades: Number(r.firstGrades),
+              }))}
+            />
+          ) : (
+            <Empty>No UNEB results entered.</Empty>
+          )}
+        </div>
+      </Panel>
+      <Panel title={`5. Co-curricular activities (${s.activities.length})`}>
+        {s.activities.length ? (
+          <ActivitiesBlock items={s.activities.map((a) => ({ ...a, feeUGX: num(a.feeUGX) }))} />
+        ) : (
+          <Empty>No activities added.</Empty>
+        )}
+      </Panel>
+      <Panel title={`6. School fees${s.feesYear ? ` (${s.feesYear})` : ''}`}>
+        {fees.length === 0 ? (
+          <Empty>No fees entered.</Empty>
+        ) : (
+          <FeesPivot
+            fees={fees.map((r) => ({
+              classLabel: r.classLabel,
+              boardingType: r.boardingType,
+              tuitionUGX: Number(r.tuitionUGX),
+              requirementsUGX: num(r.requirementsUGX),
+            }))}
+            year={s.feesYear ?? s.pendingFees?.year ?? null}
+          />
+        )}
+      </Panel>
+      <Panel title={`7. Applications (${s.admissions.length} open)`}>
+        {s.admissions.length === 0 ? (
+          <Empty>No admissions open. Parents can still send an enquiry.</Empty>
+        ) : (
+          <ul className="space-y-1 text-sm">
+            {s.admissions.map((a, i) => (
+              <li key={i}>
+                <strong>{a.classLabel}</strong> ({a.year})
+                {a.placesLeft !== null && a.placesLeft !== '' ? ` · ${String(a.placesLeft)} places` : ''}
+                {a.requirements ? ` · ${a.requirements}` : ''}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </>
+  );
+}
+
 function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution' }> }) {
   const s = d.item;
+  if (s.kind === 'school' && d.kind === 'school')
+    return (
+      <>
+        <SchoolReview d={d} s={s} />
+        <ListingDocs s={s} />
+        <ListingAccount s={s} />
+      </>
+    );
   const p = s.profile;
   return (
     <>
@@ -291,37 +431,7 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
           </div>
         )}
       </Panel>
-      <Panel title="Documents">
-        {s.documents.length === 0 ? (
-          <p className="text-sm text-bad">
-            No registration documents uploaded. Ask for them before approving.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {s.documents.map((doc) => (
-              <li key={doc.id}>
-                <a
-                  href={doc.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-navy underline"
-                >
-                  {label(doc.kind)}: {doc.name} <ExternalLink className="size-4" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-      {s.kind === 'school' && (
-        <Panel title={`Fees${s.feesYear ? ` (${s.feesYear})` : ''}`}>
-          {s.fees.length === 0 && !s.pendingFees ? (
-            <Empty>No fees entered.</Empty>
-          ) : (
-            <FeesTable rows={s.fees.length ? s.fees : (s.pendingFees?.fees ?? [])} />
-          )}
-        </Panel>
-      )}
+      <ListingDocs s={s} />
       {s.kind === 'institution' && (
         <Panel title={`Programmes (${s.programmes.length})`}>
           <ul className="space-y-1 text-sm">
@@ -333,12 +443,43 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
           </ul>
         </Panel>
       )}
-      <Panel title="Account">
-        <Facts
-          rows={s.staff.map((st) => [st.role === 'OWNER' ? 'Owner' : 'Staff', `${st.name} · ${st.phone}`])}
-        />
-      </Panel>
+      <ListingAccount s={s} />
     </>
+  );
+}
+
+function ListingDocs({ s }: { s: SchoolData | InstitutionData }) {
+  return (
+    <Panel title="Documents">
+      {s.documents.length === 0 ? (
+        <p className="text-sm text-bad">No registration documents uploaded. Ask for them before approving.</p>
+      ) : (
+        <ul className="space-y-2">
+          {s.documents.map((doc) => (
+            <li key={doc.id}>
+              <a
+                href={doc.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-navy underline"
+              >
+                {label(doc.kind)}: {doc.name} <ExternalLink className="size-4" aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function ListingAccount({ s }: { s: SchoolData | InstitutionData }) {
+  return (
+    <Panel title="Account">
+      <Facts
+        rows={s.staff.map((st) => [st.role === 'OWNER' ? 'Owner' : 'Staff', `${st.name} · ${st.phone}`])}
+      />
+    </Panel>
   );
 }
 

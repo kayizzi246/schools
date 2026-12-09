@@ -81,6 +81,25 @@ enum Religion {
   OTHER
 }
 
+enum SchoolOwnership {
+  PRIVATE
+  GOVERNMENT
+  GOVERNMENT_AIDED
+  COMMUNITY
+}
+
+/// UNEB exams: PLE (end of primary), UCE (O-Level), UACE (A-Level)
+enum ExamKind {
+  PLE
+  UCE
+  UACE
+}
+
+enum ActivityKind {
+  ACTIVITY
+  GAME
+}
+
 enum ListingStatus {
   DRAFT
   PENDING
@@ -260,55 +279,55 @@ enum DocumentKind {
 // ───────────────────────────── Users & auth ─────────────────────────────
 
 model User {
-  id                String      @id @default(cuid())
-  phone             String      @unique // E.164 +256…
-  email             String?     @unique
+  id               String     @id @default(cuid())
+  phone            String     @unique // E.164 +256…
+  email            String?    @unique
   /// Google account id ("sub") once the user has signed in with Google.
-  googleId          String?     @unique
-  passwordHash      String
-  role              Role        @default(LEARNER)
-  name              String
-  districtId        String?
-  isPhoneVerified   Boolean     @default(false)
-  isEmailVerified   Boolean     @default(false)
-  status            UserStatus  @default(ACTIVE)
-  failedLoginCount  Int         @default(0)
-  lockedUntil       DateTime?
-  lastLoginAt       DateTime?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  googleId         String?    @unique
+  passwordHash     String
+  role             Role       @default(LEARNER)
+  name             String
+  districtId       String?
+  isPhoneVerified  Boolean    @default(false)
+  isEmailVerified  Boolean    @default(false)
+  status           UserStatus @default(ACTIVE)
+  failedLoginCount Int        @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
-  district          District?   @relation(fields: [districtId], references: [id])
-  refreshTokens     RefreshToken[]
-  memberships       Membership[]
-  providerProfile   ProviderProfile?
-  enquiries         Enquiry[]   @relation("EnquirySender")
-  enquiryMessages   EnquiryMessage[]
-  shortlist         ShortlistItem[]
-  compareSets       CompareSet[]
-  reviews           Review[]    @relation("ReviewAuthor")
-  orders            Order[]
-  library           LibraryItem[]
-  notifications     Notification[]
-  savedSearches     SavedSearch[]
-  auditLogs         AuditLog[]
-  knownDevices      KnownDevice[]
+  district        District?        @relation(fields: [districtId], references: [id])
+  refreshTokens   RefreshToken[]
+  memberships     Membership[]
+  providerProfile ProviderProfile?
+  enquiries       Enquiry[]        @relation("EnquirySender")
+  enquiryMessages EnquiryMessage[]
+  shortlist       ShortlistItem[]
+  compareSets     CompareSet[]
+  reviews         Review[]         @relation("ReviewAuthor")
+  orders          Order[]
+  library         LibraryItem[]
+  notifications   Notification[]
+  savedSearches   SavedSearch[]
+  auditLogs       AuditLog[]
+  knownDevices    KnownDevice[]
 
   @@index([role])
   @@index([status])
 }
 
 model RefreshToken {
-  id          String    @id @default(cuid())
-  userId      String
-  tokenHash   String    @unique
-  familyId    String // all rotations of one login share a family; reuse revokes the family
-  expiresAt   DateTime
-  revokedAt   DateTime?
-  replacedBy  String?
-  userAgent   String?
-  createdAt   DateTime  @default(now())
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  familyId   String // all rotations of one login share a family; reuse revokes the family
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([familyId])
@@ -358,7 +377,7 @@ model District {
   institutions Institution[]
   campuses     Campus[]
   users        User[]
-  
+
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "District_name_trgm_idx")
 }
 
@@ -368,6 +387,7 @@ model Facility {
   name    String
   icon    String?
   schools School[]
+  photos  Photo[]
 }
 
 model Subject {
@@ -375,21 +395,29 @@ model Subject {
   slug      String     @unique
   name      String     @unique
   materials Material[]
-  
+
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Subject_name_trgm_idx")
 }
 
 // ───────────────────────────── Schools ─────────────────────────────
 
 model School {
-  id                 String          @id @default(cuid())
+  id                 String                                @id @default(cuid())
   name               String
-  slug               String          @unique
+  slug               String                                @unique
   levels             SchoolLevel[]
   boardingType       BoardingType
-  gender             Gender          @default(MIXED)
+  gender             Gender                                @default(MIXED)
   curricula          Curriculum[]
   religion           Religion?
+  ownership          SchoolOwnership?
+  /// O-Level subjects, A-Level combinations (e.g. PCM) and vocational subjects, as shown to parents
+  subjectsOLevel     String[]                              @default([])
+  combinationsALevel String[]                              @default([])
+  vocationalSubjects String[]                              @default([])
+  /// Public school profile / prospectus PDF (public bucket)
+  profileDocKey      String?
+  profileDocName     String?
   foundedYear        Int?
   description        String?
   address            String?
@@ -405,34 +433,37 @@ model School {
   website            String?
   studentsCount      Int?
   registrationNo     String?
-  status             ListingStatus   @default(DRAFT)
+  status             ListingStatus                         @default(DRAFT)
   rejectionReason    String?
   verifiedAt         DateTime?
-  hasPendingChanges  Boolean         @default(false)
-  isFeatured         Boolean         @default(false)
+  hasPendingChanges  Boolean                               @default(false)
+  isFeatured         Boolean                               @default(false)
   featuredUntil      DateTime?
-  planCode           PlanCode        @default(FREE)
-  profileScore       Int             @default(0)
-  avgRating          Float           @default(0)
-  reviewCount        Int             @default(0)
+  planCode           PlanCode                              @default(FREE)
+  profileScore       Int                                   @default(0)
+  avgRating          Float                                 @default(0)
+  reviewCount        Int                                   @default(0)
   responseTimeMins   Int?
   minFeeUGX          Int? // denormalised: lowest current tuition, for sorting
-  popularity30d      Int             @default(0)
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  popularity30d      Int                                   @default(0)
+  createdAt          DateTime                              @default(now())
+  updatedAt          DateTime                              @updatedAt
 
-  district           District        @relation(fields: [districtId], references: [id])
-  facilities         Facility[]
-  photos             Photo[]
-  documents          ListingDocument[]
-  fees               SchoolFee[]
-  admissions         SchoolAdmissionInfo[]
-  memberships        Membership[]
-  enquiries          Enquiry[]
-  reviews            Review[]
-  subscriptions      Subscription[]
-  shortlistedBy      ShortlistItem[]
-  providerProfiles   ProviderProfile[]
+  district         District              @relation(fields: [districtId], references: [id])
+  facilities       Facility[]
+  photos           Photo[]
+  documents        ListingDocument[]
+  fees             SchoolFee[]
+  admissions       SchoolAdmissionInfo[]
+  personnel        SchoolPersonnel[]
+  activities       SchoolActivity[]
+  results          SchoolResult[]
+  memberships      Membership[]
+  enquiries        Enquiry[]
+  reviews          Review[]
+  subscriptions    Subscription[]
+  shortlistedBy    ShortlistItem[]
+  providerProfiles ProviderProfile[]
 
   @@index([status])
   @@index([districtId])
@@ -461,6 +492,46 @@ model SchoolFee {
   @@index([tuitionUGX])
 }
 
+/// People shown on the school page (head teacher, director of studies …), not portal logins.
+model SchoolPersonnel {
+  id        String  @id @default(cuid())
+  schoolId  String
+  name      String
+  title     String
+  caption   String?
+  photoKey  String?
+  sortOrder Int     @default(0)
+  school    School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, sortOrder])
+}
+
+/// Co-curricular activities (with a fee per term, null = free) and games.
+model SchoolActivity {
+  id        String       @id @default(cuid())
+  schoolId  String
+  kind      ActivityKind
+  name      String
+  feeUGX    Int?
+  sortOrder Int          @default(0)
+  school    School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, sortOrder])
+}
+
+/// UNEB performance: candidates and first grades (Division 1 / Principal passes) per exam and year.
+model SchoolResult {
+  id          String   @id @default(cuid())
+  schoolId    String
+  exam        ExamKind
+  year        Int
+  candidates  Int?
+  firstGrades Int
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, exam, year])
+}
+
 model SchoolAdmissionInfo {
   id            String    @id @default(cuid())
   schoolId      String
@@ -478,14 +549,14 @@ model SchoolAdmissionInfo {
 // ───────────────────────────── Institutions & programmes ─────────────────────────────
 
 model Institution {
-  id                String          @id @default(cuid())
+  id                String                                @id @default(cuid())
   name              String
-  slug              String          @unique
+  slug              String                                @unique
   shortName         String?
   type              InstitutionType
   accreditationNo   String?
-  isAccredited      Boolean         @default(false)
-  hostels           Boolean         @default(false)
+  isAccredited      Boolean                               @default(false)
+  hostels           Boolean                               @default(false)
   description       String?
   address           String?
   districtId        String
@@ -498,33 +569,33 @@ model Institution {
   website           String?
   foundedYear       Int?
   studentsCount     Int?
-  status            ListingStatus   @default(DRAFT)
+  status            ListingStatus                         @default(DRAFT)
   rejectionReason   String?
   verifiedAt        DateTime?
-  hasPendingChanges Boolean         @default(false)
-  isFeatured        Boolean         @default(false)
+  hasPendingChanges Boolean                               @default(false)
+  isFeatured        Boolean                               @default(false)
   featuredUntil     DateTime?
-  planCode          PlanCode        @default(FREE)
-  profileScore      Int             @default(0)
-  avgRating         Float           @default(0)
-  reviewCount       Int             @default(0)
+  planCode          PlanCode                              @default(FREE)
+  profileScore      Int                                   @default(0)
+  avgRating         Float                                 @default(0)
+  reviewCount       Int                                   @default(0)
   responseTimeMins  Int?
-  popularity30d     Int             @default(0)
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  popularity30d     Int                                   @default(0)
+  createdAt         DateTime                              @default(now())
+  updatedAt         DateTime                              @updatedAt
 
-  district          District        @relation(fields: [districtId], references: [id])
-  campuses          Campus[]
-  faculties         Faculty[]
-  programmes        Programme[]
-  photos            Photo[]
-  documents         ListingDocument[]
-  memberships       Membership[]
-  enquiries         Enquiry[]
-  reviews           Review[]
-  subscriptions     Subscription[]
-  shortlistedBy     ShortlistItem[]
-  providerProfiles  ProviderProfile[]
+  district         District          @relation(fields: [districtId], references: [id])
+  campuses         Campus[]
+  faculties        Faculty[]
+  programmes       Programme[]
+  photos           Photo[]
+  documents        ListingDocument[]
+  memberships      Membership[]
+  enquiries        Enquiry[]
+  reviews          Review[]
+  subscriptions    Subscription[]
+  shortlistedBy    ShortlistItem[]
+  providerProfiles ProviderProfile[]
 
   @@index([status])
   @@index([type])
@@ -536,7 +607,7 @@ model Institution {
 }
 
 model Campus {
-  id            String      @id @default(cuid())
+  id            String                                @id @default(cuid())
   institutionId String
   name          String
   districtId    String
@@ -544,9 +615,9 @@ model Campus {
   lat           Float?
   lng           Float?
   location      Unsupported("geography(Point,4326)")?
-  isMain        Boolean     @default(false)
-  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  district      District    @relation(fields: [districtId], references: [id])
+  isMain        Boolean                               @default(false)
+  institution   Institution                           @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  district      District                              @relation(fields: [districtId], references: [id])
 
   @@index([institutionId])
   @@index([location], type: Gist, map: "Campus_location_gist")
@@ -565,11 +636,11 @@ model Faculty {
 }
 
 model Programme {
-  id                    String          @id @default(cuid())
+  id                    String                   @id @default(cuid())
   institutionId         String
   facultyId             String?
   name                  String
-  slug                  String          @unique
+  slug                  String                   @unique
   code                  String?
   awardLevel            AwardLevel
   durationMonths        Int
@@ -580,15 +651,15 @@ model Programme {
   description           String?
   careers               String?
   searchVector          Unsupported("tsvector")?
-  status                ProgrammeStatus @default(PUBLISHED)
-  popularity30d         Int             @default(0)
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
+  status                ProgrammeStatus          @default(PUBLISHED)
+  popularity30d         Int                      @default(0)
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
 
-  institution           Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  faculty               Faculty?        @relation(fields: [facultyId], references: [id], onDelete: SetNull)
-  enquiries             Enquiry[]
-  shortlistedBy         ShortlistItem[]
+  institution   Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  faculty       Faculty?        @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  enquiries     Enquiry[]
+  shortlistedBy ShortlistItem[]
 
   @@index([institutionId])
   @@index([status])
@@ -611,11 +682,14 @@ model Photo {
   width         Int?
   height        Int?
   caption       String?
+  /// School photos can show one facility (classrooms, dormitories …)
+  facilityId    String?
   sortOrder     Int          @default(0)
   isCover       Boolean      @default(false)
   createdAt     DateTime     @default(now())
   school        School?      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  facility      Facility?    @relation(fields: [facilityId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, sortOrder])
   @@index([institutionId, sortOrder])
@@ -636,8 +710,8 @@ model ListingDocument {
 // ───────────────────────────── Materials & providers ─────────────────────────────
 
 model ProviderProfile {
-  id                String          @id @default(cuid())
-  userId            String          @unique
+  id                String        @id @default(cuid())
+  userId            String        @unique
   type              ProviderType
   displayName       String
   bio               String?
@@ -646,29 +720,29 @@ model ProviderProfile {
   payoutMethod      PayoutMethod?
   payoutAccountName String?
   payoutNumber      String?
-  balanceUGX        Int             @default(0) // available = earnings − payouts requested/paid
-  createdAt         DateTime        @default(now())
-  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  school            School?         @relation(fields: [schoolId], references: [id])
-  institution       Institution?    @relation(fields: [institutionId], references: [id])
+  balanceUGX        Int           @default(0) // available = earnings − payouts requested/paid
+  createdAt         DateTime      @default(now())
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school            School?       @relation(fields: [schoolId], references: [id])
+  institution       Institution?  @relation(fields: [institutionId], references: [id])
   materials         Material[]
   earnings          Earning[]
   payouts           Payout[]
 }
 
 model Material {
-  id               String         @id @default(cuid())
+  id               String                   @id @default(cuid())
   providerId       String
   title            String
-  slug             String         @unique
+  slug             String                   @unique
   type             MaterialType
   level            MaterialLevel
   classLabel       String?
   subjectId        String
-  curriculum       Curriculum     @default(UNEB)
+  curriculum       Curriculum               @default(UNEB)
   year             Int?
   description      String?
-  priceUGX         Int            @default(0) // 0 = free
+  priceUGX         Int                      @default(0) // 0 = free
   fileKey          String?
   fileMime         String?
   fileSize         Int?
@@ -677,24 +751,24 @@ model Material {
   videoDurationSec Int?
   pages            Int?
   searchVector     Unsupported("tsvector")?
-  status           MaterialStatus @default(DRAFT)
+  status           MaterialStatus           @default(DRAFT)
   rejectionReason  String?
   publishedAt      DateTime?
-  avgRating        Float          @default(0)
-  reviewCount      Int            @default(0)
-  salesCount       Int            @default(0)
-  downloadCount    Int            @default(0)
-  popularity30d    Int            @default(0)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  avgRating        Float                    @default(0)
+  reviewCount      Int                      @default(0)
+  salesCount       Int                      @default(0)
+  downloadCount    Int                      @default(0)
+  popularity30d    Int                      @default(0)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
 
-  provider         ProviderProfile @relation(fields: [providerId], references: [id])
-  subject          Subject        @relation(fields: [subjectId], references: [id])
-  reviews          Review[]
-  orderItems       OrderItem[]
-  libraryItems     LibraryItem[]
-  earnings         Earning[]
-  shortlistedBy    ShortlistItem[]
+  provider      ProviderProfile @relation(fields: [providerId], references: [id])
+  subject       Subject         @relation(fields: [subjectId], references: [id])
+  reviews       Review[]
+  orderItems    OrderItem[]
+  libraryItems  LibraryItem[]
+  earnings      Earning[]
+  shortlistedBy ShortlistItem[]
 
   @@index([status])
   @@index([type])
@@ -729,28 +803,28 @@ model Membership {
 // ───────────────────────────── Enquiries ─────────────────────────────
 
 model Enquiry {
-  id               String        @id @default(cuid())
-  senderId         String
-  schoolId         String?
-  institutionId    String?
-  programmeId      String?
-  classLabel       String?
-  contactName      String
-  contactPhone     String
-  message          String
-  status           EnquiryStatus @default(NEW)
-  unreadForTarget  Boolean       @default(true)
-  unreadForSender  Boolean       @default(false)
-  firstResponseAt  DateTime?
-  lastMessageAt    DateTime      @default(now())
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  id              String        @id @default(cuid())
+  senderId        String
+  schoolId        String?
+  institutionId   String?
+  programmeId     String?
+  classLabel      String?
+  contactName     String
+  contactPhone    String
+  message         String
+  status          EnquiryStatus @default(NEW)
+  unreadForTarget Boolean       @default(true)
+  unreadForSender Boolean       @default(false)
+  firstResponseAt DateTime?
+  lastMessageAt   DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
-  sender           User          @relation("EnquirySender", fields: [senderId], references: [id])
-  school           School?       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  institution      Institution?  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  programme        Programme?    @relation(fields: [programmeId], references: [id], onDelete: SetNull)
-  messages         EnquiryMessage[]
+  sender      User             @relation("EnquirySender", fields: [senderId], references: [id])
+  school      School?          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  institution Institution?     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  programme   Programme?       @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  messages    EnquiryMessage[]
 
   @@index([schoolId, status, lastMessageAt])
   @@index([institutionId, status, lastMessageAt])
@@ -758,14 +832,14 @@ model Enquiry {
 }
 
 model EnquiryMessage {
-  id        String   @id @default(cuid())
-  enquiryId String
-  authorId  String
+  id         String   @id @default(cuid())
+  enquiryId  String
+  authorId   String
   fromTarget Boolean // true = school/institution staff wrote it
-  body      String
-  createdAt DateTime @default(now())
-  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  author    User     @relation(fields: [authorId], references: [id])
+  body       String
+  createdAt  DateTime @default(now())
+  enquiry    Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [authorId], references: [id])
 
   @@index([enquiryId, createdAt])
 }
@@ -843,22 +917,22 @@ model Plan {
 }
 
 model Subscription {
-  id               String             @id @default(cuid())
-  planId           String
-  schoolId         String?
-  institutionId    String?
-  startsAt         DateTime?
-  endsAt           DateTime?
-  status           SubscriptionStatus @default(PENDING_PAYMENT)
-  priceUGX         Int
-  reminder7SentAt  DateTime?
-  reminder3SentAt  DateTime?
-  createdById      String
-  createdAt        DateTime           @default(now())
-  plan             Plan               @relation(fields: [planId], references: [id])
-  school           School?            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  institution      Institution?       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  orders           Order[]
+  id              String             @id @default(cuid())
+  planId          String
+  schoolId        String?
+  institutionId   String?
+  startsAt        DateTime?
+  endsAt          DateTime?
+  status          SubscriptionStatus @default(PENDING_PAYMENT)
+  priceUGX        Int
+  reminder7SentAt DateTime?
+  reminder3SentAt DateTime?
+  createdById     String
+  createdAt       DateTime           @default(now())
+  plan            Plan               @relation(fields: [planId], references: [id])
+  school          School?            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  institution     Institution?       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  orders          Order[]
 
   @@index([status, endsAt])
   @@index([schoolId])
@@ -866,17 +940,17 @@ model Subscription {
 }
 
 model Order {
-  id             String       @id @default(cuid())
+  id             String        @id @default(cuid())
   userId         String
   type           OrderType
-  merchantRef    String       @unique
+  merchantRef    String        @unique
   totalUGX       Int
-  status         OrderStatus  @default(PENDING)
+  status         OrderStatus   @default(PENDING)
   subscriptionId String?
   paidAt         DateTime?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  user           User         @relation(fields: [userId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  user           User          @relation(fields: [userId], references: [id])
   subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
   items          OrderItem[]
   payments       Payment[]

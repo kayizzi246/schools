@@ -91,7 +91,7 @@ export function Directory() {
               <li key={label} className="min-w-0">
                 <Link
                   href={href}
-                  className="flex h-full min-h-12 items-center gap-2 rounded-[10px] border border-white/10 bg-white/[.06] px-2.5 py-1.5 text-[13px] leading-tight sm:gap-2.5 font-semibold text-white transition-colors hover:border-orange/60 hover:bg-white/[.12] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none sm:px-4 sm:text-[15px]"
+                  className="flex h-full min-h-12 items-center gap-2 rounded-[10px] bg-white/[.06] px-2.5 py-1.5 text-[13px] leading-tight sm:gap-2.5 font-semibold text-white transition-colors hover:border-orange/60 hover:bg-white/[.12] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none sm:px-4 sm:text-[15px]"
                 >
                   <Icon className="size-5 shrink-0 text-orange" aria-hidden />
                   <span className="min-w-0 sm:whitespace-nowrap">{label}</span>

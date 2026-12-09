@@ -140,7 +140,7 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
   return (
     <div className={cn(box, 'overflow-hidden')}>
       {/* Contact */}
-      <ul className="grid gap-px bg-line sm:grid-cols-2" aria-label="Contact">
+      <ul className="grid sm:grid-cols-2" aria-label="Contact">
         {contacts.map((c) => {
           const body = (
             <>

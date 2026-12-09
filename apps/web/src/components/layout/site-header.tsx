@@ -207,9 +207,8 @@ export function SiteHeader() {
         ref={head}
         data-top="yes"
         className={cn(
-          'sticky top-0 z-30 border-b border-white/10 bg-[#0a0a0a]/95 text-white backdrop-blur-xl transition-[background-color,border-color] duration-300',
-          home &&
-            'data-[top=yes]:border-transparent data-[top=yes]:bg-transparent data-[top=yes]:backdrop-blur-none',
+          'sticky top-0 z-30 bg-[#0a0a0a]/95 text-white backdrop-blur-xl transition-[background-color] duration-300',
+          home && 'data-[top=yes]:bg-transparent data-[top=yes]:backdrop-blur-none',
         )}
       >
         <div className="container-page flex h-14 items-center gap-3 lg:gap-4">

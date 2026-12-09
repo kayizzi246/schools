@@ -350,3 +350,12 @@
   background-position: right 0.75rem center;
   background-size: 16px;
 }
+
+/* Flat look (2026-12-09): no outline lines on cards, panels, chips or table rows anywhere. Form fields, buttons,
+   links styled as buttons, choice labels and dashed drop zones keep their line, so they still read as controls.
+   Unlayered on purpose, so it wins over the `border-line` / `divide-line` utilities. */
+.border-line:not(input, select, textarea, button, a, label, .border-dashed),
+.md\:border-line:not(input, select, textarea, button, a, label),
+.divide-line > :not(:last-child) {
+  border-color: transparent;
+}

@@ -157,10 +157,7 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 
 export function LoadError({ error, retry }: { error: ApiError | null; retry?: () => void }) {
   return (
-    <div
-      role="alert"
-      className="flex flex-wrap items-center gap-3 rounded-[14px] border border-bad/30 bg-bad-bg p-4 text-bad"
-    >
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[14px] bg-bad-bg p-4 text-bad">
       <AlertTriangle className="size-5" aria-hidden />
       <span>{error?.message ?? 'Could not load this page.'}</span>
       {retry && (

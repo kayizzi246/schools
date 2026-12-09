@@ -14,7 +14,7 @@ export function SummaryCard({ title, text, tag = 'Summary' }: { title: string; t
   return (
     <section
       aria-labelledby="summary-title"
-      className="relative overflow-hidden rounded-[22px] border border-orange/50 bg-[linear-gradient(135deg,#fff8ee_0%,#ffffff_45%,#fdf3ff_100%)] p-4 md:p-5"
+      className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fff8ee_0%,#ffffff_45%,#fdf3ff_100%)] p-4 md:p-5"
     >
       <span
         aria-hidden

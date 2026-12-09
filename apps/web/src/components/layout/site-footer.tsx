@@ -146,7 +146,7 @@ export function SiteFooter() {
         {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="relative isolate overflow-hidden rounded-[20px] border border-white/10 bg-[#111111] px-6 py-12 text-center md:py-14"
+          className="relative isolate overflow-hidden rounded-[20px] bg-[#111111] px-6 py-12 text-center md:py-14"
         >
           <span
             aria-hidden
@@ -204,7 +204,7 @@ export function SiteFooter() {
                 <h2 className={heading}>About {BRAND}</h2>
                 <Link
                   href="/how-it-works"
-                  className="group block rounded-[12px] border border-white/10 bg-white/[.04] p-3 hover:border-white/25"
+                  className="group block rounded-[12px] bg-white/[.04] p-3 hover:bg-white/[.08]"
                 >
                   <span className="block text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
                     Learn more about
@@ -220,7 +220,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-[14px] border border-white/10 bg-white/[.04] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
+        <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
           <p className="flex items-start gap-2 text-[13px] sm:items-center">
             <Sparkles className="mt-0.5 size-4 shrink-0 text-orange sm:mt-0" aria-hidden />
             <span>
@@ -237,7 +237,7 @@ export function SiteFooter() {
           </Link>
         </div>
 
-        <div className="grid gap-8 border-b border-white/10 py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
+        <div className="grid gap-8 py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
           <p className="font-display text-[15px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; providers</span>
           </p>
@@ -246,7 +246,7 @@ export function SiteFooter() {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] border border-white/10 bg-[linear-gradient(135deg,#1a1a1a,#111111)] p-4">
+          <div className="rounded-[14px] bg-[linear-gradient(135deg,#1a1a1a,#111111)] p-4">
             <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>

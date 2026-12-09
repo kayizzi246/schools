@@ -464,3 +464,8 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   district filters. A partial bursary must give a % or an amount; money in whole UGX.
 - **Tighter profile pages** (2026-12-09). Less vertical spacing on school/institution/programme/material pages, card
   radius 12px (was 22px) and one button style for the action strip; "Send enquiry" is the orange primary button.
+- **Flat look, site-wide** (2026-12-09). No box shadows and no outline or divider lines on cards, panels, chips,
+  table rows or dark sections; cards stand out by fill colour alone. One unlayered rule in `globals.css` makes every
+  `border-line` / `divide-line` transparent except on form fields, buttons, links styled as buttons, choice labels and
+  dashed drop zones, which keep their line so they still read as controls. Kept on purpose: the focus ring on fields,
+  the highlighted plan card on the pricing pages, and the compare panel outline (it floats over content).

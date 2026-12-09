@@ -25,15 +25,15 @@ const PLAIN_COLS = 'md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.4fr)_minmax(128px,1
 
 const MEDAL = [
   {
-    row: 'border-[#e9c46a] bg-[linear-gradient(90deg,#fff8e6_0%,#ffffff_45%)]',
+    row: 'bg-[linear-gradient(90deg,#fff8e6_0%,#ffffff_45%)]',
     badge: 'bg-[linear-gradient(135deg,#ffe08a,#e0a82e)] text-[#4a3000]',
   },
   {
-    row: 'border-[#c4ccd8] bg-[linear-gradient(90deg,#f3f5f9_0%,#ffffff_45%)]',
+    row: 'bg-[linear-gradient(90deg,#f3f5f9_0%,#ffffff_45%)]',
     badge: 'bg-[linear-gradient(135deg,#eef1f6,#aab4c3)] text-[#28323f]',
   },
   {
-    row: 'border-[#dfb08a] bg-[linear-gradient(90deg,#fdf1e7_0%,#ffffff_45%)]',
+    row: 'bg-[linear-gradient(90deg,#fdf1e7_0%,#ffffff_45%)]',
     badge: 'bg-[linear-gradient(135deg,#f6c9a2,#c27a45)] text-[#3d1f08]',
   },
 ];
@@ -84,13 +84,10 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid gap-x-3 gap-y-2 rounded-[14px] border p-3 md:items-center md:gap-x-4 md:px-4 md:py-3.5',
+        'grid gap-x-3 gap-y-2 rounded-[14px] p-3 md:items-center md:gap-x-4 md:px-4 md:py-3.5',
         showLead ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]',
         showLead ? RANK_COLS : PLAIN_COLS,
-        medal?.row ??
-          (result.featured
-            ? 'border-[#f3c98b] bg-[linear-gradient(90deg,#fff6ea_0%,#ffffff_40%)]'
-            : 'border-line bg-white'),
+        medal?.row ?? (result.featured ? 'bg-[linear-gradient(90deg,#fff6ea_0%,#ffffff_40%)]' : 'bg-white'),
       )}
       data-testid="result-card"
       data-featured={result.featured || undefined}

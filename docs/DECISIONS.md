@@ -594,3 +594,12 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
     link tap (capture-phase listener, since `<Link>` cancels the click) and finishes when the new URL renders; plus a
     `(site)/loading.tsx` skeleton where Next can show it.
   - Fees column in listing rows widened (150px) so seven- and eight-digit fees fit; Save is icon-only 1280–1535px.
+
+## For-schools page redesign (2026-12-09)
+
+- `/for-schools` follows the owner's SaaS-landing reference: split hero with a dark panel and phone screens, a
+  "who can list" strip, feature cards, an orange block of tools, a dashboard screen, steps beside a phone, plans,
+  a teachers section and a closing call. The reference's lime is our orange; sparkles and underline swooshes in orange.
+- The screens are drawn in HTML/CSS (`components/for-schools/art.tsx`), not images, so they load instantly on
+  phones. They carry an "Example" tag; the page shows no invented numbers, logos or testimonials (the
+  reference's client logos and quote were replaced by the kinds of schools that can list, and the teachers section).

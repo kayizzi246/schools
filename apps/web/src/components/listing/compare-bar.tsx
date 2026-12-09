@@ -34,7 +34,7 @@ export function CompareBar() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-2 text-sm font-semibold text-white shadow-[0_12px_32px_-8px_rgb(9_30_108/.55)] ring-1 ring-white/10 transition-transform hover:-translate-y-0.5 md:right-6 md:bottom-6"
+        className="fixed right-4 bottom-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-2 text-sm font-semibold text-white ring-1 ring-white/10 transition-transform hover:-translate-y-0.5 md:right-6 md:bottom-6"
         aria-label={`Open compare: ${items.length} of ${MAX} selected`}
       >
         <span className="grid size-8 place-items-center rounded-full bg-orange text-navy">
@@ -50,7 +50,7 @@ export function CompareBar() {
   return (
     <aside
       aria-label="Compare"
-      className="fixed inset-x-3 bottom-3 z-40 overflow-hidden rounded-[18px] border border-line bg-white shadow-[0_24px_60px_-16px_rgb(9_30_108/.45)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[320px]"
+      className="fixed inset-x-3 bottom-3 z-40 overflow-hidden rounded-[18px] border border-line bg-white sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[320px]"
     >
       {/* Head */}
       <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">

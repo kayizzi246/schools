@@ -163,7 +163,7 @@ export default async function MaterialPage({ params }: Props) {
       <StickyStrip aria-label="Price and actions" className={stripClass}>
         <PriceBox label="Price" unit={m.priceUGX ? 'one-time' : 'download'} value={price} />
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
+          <div className="flex flex-wrap items-center gap-3 pb-2">
             <p className="font-display text-[16px] font-bold text-ink">{m.title}</p>
             <Stars value={m.avgRating} count={m.reviewCount} />
           </div>
@@ -194,7 +194,7 @@ export default async function MaterialPage({ params }: Props) {
 
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-      <div className="mt-5 border-b border-line pb-3">
+      <div className="mt-5 pb-3">
         <h2 className="text-[20px] font-extrabold text-ink">{m.title} details</h2>
       </div>
 
@@ -223,7 +223,7 @@ export default async function MaterialPage({ params }: Props) {
           </div>
 
           <Section id="provider" icon={UserRound} title="About the provider" tone="bg-info-bg text-info">
-            <div className="rounded-[16px] border border-line bg-white p-4">
+            <div className="rounded-[16px] bg-white p-4">
               <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
                 {m.provider.displayName} <Badge tone="grey">{label(m.provider.type)}</Badge>
               </p>
@@ -253,7 +253,7 @@ export default async function MaterialPage({ params }: Props) {
 
         <aside aria-label="Buy or download" className="space-y-4">
           <div id="buy" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
-            <div className="space-y-3 rounded-[22px] border border-line bg-white p-5">
+            <div className="space-y-3 rounded-[22px] bg-white p-5">
               <p className="text-[13px] font-semibold text-muted">
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>

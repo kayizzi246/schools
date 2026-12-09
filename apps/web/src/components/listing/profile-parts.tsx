@@ -10,7 +10,7 @@ export const profileAction =
   'h-11 gap-1.5 rounded-[9px] border-line bg-white px-3.5 font-semibold text-navy transition-[background-color,border-color,transform] duration-200 hover:border-navy/35 hover:bg-page active:scale-[.97]';
 /** The main action on a profile ("Send enquiry"): orange with navy text, like every primary button. */
 export const profilePrimary =
-  'h-11 gap-1.5 rounded-[9px] px-5 font-bold shadow-[0_6px_16px_-8px_rgb(229_138_28/.9)] transition-[background-color,transform] duration-200 active:scale-[.97]';
+  'h-11 gap-1.5 rounded-[9px] px-5 font-bold transition-[background-color,transform] duration-200 active:scale-[.97]';
 
 /** Scroll offset for anchors: header plus the sticky strip. */
 export const anchorScroll = 'scroll-mt-[calc(112px+var(--strip-h,0px))]';
@@ -47,7 +47,7 @@ export function ProfileLogo({
     <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-start">
       <div
         className={cn(
-          'overflow-hidden rounded-[20px] border border-line bg-white p-1.5',
+          'overflow-hidden rounded-[20px] bg-white p-1.5',
           tall ? 'h-32 w-24 md:h-[150px] md:w-28' : 'size-24 md:size-28',
         )}
       >
@@ -124,7 +124,7 @@ export function RatingBox({
 }) {
   const max = Math.max(1, ...Object.values(breakdown ?? {}));
   return (
-    <div className="flex items-center gap-6 rounded-[12px] border border-line bg-white p-4">
+    <div className="flex items-center gap-6 rounded-[12px] bg-white p-4">
       <div className="text-center">
         <p className="font-display text-[46px] leading-none font-extrabold text-ink tabular-nums">
           {count ? avg.toFixed(1) : '–'}
@@ -199,7 +199,7 @@ export function PriceBox({ label, unit, value }: { label: string; unit?: string;
 
 /** Grid classes for the sticky strip: price box · summary · actions. */
 export const stripClass =
-  'mt-4 grid gap-3 rounded-[12px] border border-line bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]';
+  'mt-4 grid gap-3 rounded-[12px] bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]';
 
 /** A content section: coloured icon chip next to the title, a line under it. */
 export function Section({
@@ -216,11 +216,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className={cn(anchorScroll, 'border-b border-line pb-4')}
-    >
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'pb-4')}>
       <div className="mb-2.5 flex items-center gap-2.5">
         <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
           <Icon className="size-4" aria-hidden />
@@ -247,7 +243,7 @@ export function Pill({ children, icon }: { children: React.ReactNode; icon?: Rea
 /** "Label:" with a row of pills under it, two per row from sm up. */
 export function OverviewGrid({ title, rows }: { title: string; rows: [string, string[]][] }) {
   return (
-    <section aria-labelledby="overview-title" className="border-b border-line pb-8">
+    <section aria-labelledby="overview-title" className="pb-8">
       <h2 id="overview-title" className="mb-5 text-[22px] font-extrabold tracking-tight text-ink">
         {title}
       </h2>
@@ -274,7 +270,7 @@ export function GoodToKnow({
   items: { icon: LucideIcon; tone: string; text: React.ReactNode }[];
 }) {
   return (
-    <div className="rounded-[12px] border border-line bg-white p-4">
+    <div className="rounded-[12px] bg-white p-4">
       <h2 className="font-display text-base font-bold text-ink">Good to know</h2>
       <ul className="mt-3 space-y-2.5 text-sm">
         {items.map(({ icon: Icon, tone, text }, i) => (

@@ -50,7 +50,7 @@ export function Hero() {
         {/* Gradient border (orange into purple) around a deep plum panel. */}
         <section
           aria-labelledby="directory"
-          className="mt-8 rounded-[18px] bg-[linear-gradient(120deg,#f39c32,#c084fc_45%,#7c3aed)] p-px shadow-[0_10px_40px_-12px_rgb(124_58_237/.45)]"
+          className="mt-8 rounded-[18px] bg-[linear-gradient(120deg,#f39c32,#c084fc_45%,#7c3aed)] p-px"
         >
           <div className="rounded-[17px] bg-[linear-gradient(180deg,#2a1631_0%,#1d1023_55%,#170c1c_100%)] p-2.5 sm:p-3">
             <div className="p-1.5 sm:p-2">

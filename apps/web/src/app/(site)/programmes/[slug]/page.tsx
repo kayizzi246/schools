@@ -160,7 +160,7 @@ export default async function ProgrammePage({ params }: Props) {
       <StickyStrip aria-label="Tuition and intakes" className={stripClass}>
         <PriceBox label="Tuition" unit="per semester" value={ugx(p.tuitionPerSemesterUGX)} />
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
+          <div className="flex flex-wrap items-center gap-3 pb-2">
             <p className="font-display text-[16px] font-bold text-ink">{p.name}</p>
             <Stars value={inst.avgRating} count={inst.reviewCount} />
           </div>
@@ -182,7 +182,7 @@ export default async function ProgrammePage({ params }: Props) {
 
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-      <div className="mt-5 border-b border-line pb-3">
+      <div className="mt-5 pb-3">
         <h2 className="text-[20px] font-extrabold text-ink">{p.name} details</h2>
       </div>
 
@@ -216,7 +216,7 @@ export default async function ProgrammePage({ params }: Props) {
             title="Entry requirements"
             tone="bg-violet-bg text-violet"
           >
-            <div className="rounded-[16px] border border-line border-l-4 border-l-orange bg-white p-4">
+            <div className="rounded-[16px] border-l-4 border-l-orange bg-white p-4">
               <p className="leading-relaxed text-ink/90">
                 {p.entryRequirements ?? 'Contact the institution for the entry requirements.'}
               </p>

@@ -201,7 +201,7 @@ export default async function InstitutionPage({ params }: Props) {
         />
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
+          <div className="flex flex-wrap items-center gap-3 pb-2">
             <p className="font-display text-[16px] font-bold text-ink">{i.name}</p>
             <Stars value={i.avgRating} count={i.reviewCount} />
           </div>
@@ -241,7 +241,7 @@ export default async function InstitutionPage({ params }: Props) {
       {/* ── Pill tabs with counts ── */}
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-      <div className="mt-5 border-b border-line pb-3">
+      <div className="mt-5 pb-3">
         <h2 className="text-[20px] font-extrabold text-ink">{i.name} details</h2>
       </div>
 
@@ -280,7 +280,7 @@ export default async function InstitutionPage({ params }: Props) {
 
           <Section id="programmes" icon={GraduationCap} title="Programmes" tone="bg-warn-bg text-warn">
             {i.programmes.length ? (
-              <div tabIndex={0} className="overflow-x-auto rounded-[16px] border border-line bg-white">
+              <div tabIndex={0} className="overflow-x-auto rounded-[16px] bg-white">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead className="bg-[#f6f8fb]">
                     <tr className="border-b border-line text-[12.5px] text-muted">

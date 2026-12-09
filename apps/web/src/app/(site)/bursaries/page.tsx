@@ -214,7 +214,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 aria-current={p.cover === c ? 'true' : undefined}
                 className={cn(
                   'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold',
-                  p.cover === c ? 'bg-white text-navy shadow-sm' : 'text-muted hover:text-navy',
+                  p.cover === c ? 'bg-white text-navy' : 'text-muted hover:text-navy',
                 )}
               >
                 {text}

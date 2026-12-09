@@ -201,7 +201,7 @@ export function SearchBar({
       className={cn(
         'relative grid grid-cols-[minmax(0,1fr)_auto] gap-2',
         pill
-          ? 'rounded-[22px] bg-white p-1.5 shadow-[0_12px_30px_-12px_rgb(0_0_0/.45)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
+          ? 'rounded-[22px] bg-white p-1.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
           : glow
             ? 'rounded-[24px] border border-white/15 bg-[#171717] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
             : stacked

@@ -59,7 +59,7 @@ export type Admission = {
   year: number;
 };
 
-const box = 'rounded-[12px] border border-line bg-white';
+const box = 'rounded-[12px] bg-white';
 
 // ───────────────────────── 1. School information ─────────────────────────
 
@@ -182,13 +182,13 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
       </ul>
 
       {/* Key facts */}
-      <div className="border-t border-line bg-[#fafbfd] p-4">
+      <div className="bg-[#fafbfd] p-4">
         <h3 className="mb-3 text-[12px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
         <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {shown.map(([Icon, k, v]) => (
             <div
               key={k}
-              className="flex flex-col items-start gap-1.5 rounded-[12px] border border-line bg-white p-3 sm:flex-row sm:gap-2.5"
+              className="flex flex-col items-start gap-1.5 rounded-[12px] bg-white p-3 sm:flex-row sm:gap-2.5"
             >
               <Icon className="mt-0.5 size-[18px] shrink-0 text-navy/70" aria-hidden />
               <div className="min-w-0">
@@ -202,7 +202,7 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
 
       {/* School profile PDF */}
       {info.profileDoc && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-line bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 bg-white px-4 py-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-bad-bg text-bad">
             <FileText className="size-5" aria-hidden />
           </span>
@@ -383,7 +383,7 @@ export function ResultsBlock({ results }: { results: ExamResult[] }) {
         const rows = results.filter((r) => r.exam === exam).sort((a, b) => b.year - a.year);
         return (
           <div key={exam} className={cn(box, 'overflow-hidden')}>
-            <p className="flex items-center gap-2 border-b border-line bg-[#f7f9fc] px-4 py-2.5 text-[14px] font-bold text-navy">
+            <p className="flex items-center gap-2 bg-[#f7f9fc] px-4 py-2.5 text-[14px] font-bold text-navy">
               <Trophy className="size-4 text-orange" aria-hidden /> {EXAM_NAME[exam]}
             </p>
             <table className="w-full text-left text-[14px]">
@@ -584,7 +584,7 @@ export function Applications({
         admissions.map((a) => (
           <div
             key={`${a.classLabel}-${a.year}`}
-            className="rounded-[16px] border border-line border-l-4 border-l-orange bg-[#fffdf9] p-4"
+            className="rounded-[16px] border-l-4 border-l-orange bg-[#fffdf9] p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-bold text-navy">

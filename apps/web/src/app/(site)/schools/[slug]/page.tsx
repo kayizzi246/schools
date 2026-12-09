@@ -290,7 +290,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         />
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line pb-2">
+          <div className="flex flex-wrap items-center gap-3 pb-2">
             <p className="font-display text-[16px] font-bold text-ink">{s.name}</p>
             <Stars value={s.avgRating} count={s.reviewCount} />
           </div>
@@ -329,7 +329,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       {/* ── Pill tabs with counts ── */}
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-      <div className="mt-5 border-b border-line pb-3">
+      <div className="mt-5 pb-3">
         <h2 className="text-[20px] font-extrabold text-ink">{s.name} details</h2>
       </div>
 

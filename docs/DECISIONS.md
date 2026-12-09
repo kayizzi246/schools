@@ -529,3 +529,6 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   "Schools by district" chips and "List your school free" / "Sign up free"; right: "Top on EducationListing" with the
   real counts, fees of top-rated schools, one big picture card and three thumbnails (all from `/home` and
   `/search/top`). The separate search + directory block under the hero was removed (the tiles replace it).
+- **Home hero trimmed** (2026-12-09). At the owner's request the listings ticker and the "Top on EducationListing"
+  panel were removed; the hero is now one centred column (title, search, 12 tiles in two rows, district chips, two
+  buttons) with less padding, about 640px tall on desktop.

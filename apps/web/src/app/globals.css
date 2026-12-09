@@ -435,31 +435,6 @@
     100% 100%;
 }
 
-/* Scrolling strip of listings under the header. */
-.ticker {
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.ticker-track {
-  animation: ticker 60s linear infinite;
-}
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track {
-  animation-play-state: paused;
-}
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-  }
-  .ticker {
-    overflow-x: auto;
-  }
-}
-
 /* Height of the floating header (top gap + bar), used by sticky parts below it. */
 :root {
   --header-h: 64px;

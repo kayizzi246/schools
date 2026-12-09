@@ -55,7 +55,7 @@ export default async function HomePage() {
   ]);
   return (
     <>
-      <Hero counts={data?.counts} lists={ranked.map((t) => t.results)} />
+      <Hero />
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 

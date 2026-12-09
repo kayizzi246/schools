@@ -33,7 +33,7 @@ The category is the path: `/schools`, `/institutions` (universities, colleges, p
 
   | Category     | Section pages (fixed filter)                                                                                                                                                                                     |
   | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Schools      | `/schools/nursery` (level=KINDERGARTEN), `/schools/primary` (PRIMARY), `/schools/secondary` (O_LEVEL,A_LEVEL)                                                                                                    |
+  | Schools      | `/schools/nursery` (level=KINDERGARTEN), `/schools/primary` (PRIMARY), `/schools/secondary` (O_LEVEL,A_LEVEL), `/schools/o-level` (O_LEVEL), `/schools/a-level` (A_LEVEL)                                        |
   | Universities | `/universities` (type=UNIVERSITY), `/colleges` (COLLEGE), `/vocational` (TECHNICAL)                                                                                                                              |
   | E-Learning   | `/materials/past-papers`, `/materials/notes`, `/materials/revision-guides`, `/materials/e-books`, `/materials/videos`, `/materials/short-courses` (type=PAST_PAPER, NOTES, REVISION_GUIDE, EBOOK, VIDEO, COURSE) |
 

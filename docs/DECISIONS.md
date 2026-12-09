@@ -401,3 +401,7 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   that filter is hidden from the filters panel and quick filters, and a row of section links ("All schools ·
   Nursery · Primary · Secondary") sits above the search bar. Static folders win over `schools/[slug]` and
   `materials/[slug]`, so a school or material can't use a slug like `primary` or `notes`.
+- **Home directory** (2026-12-09). The home hero panel starts with "Browse the directory": icon tiles for each type
+  (nursery, primary, secondary, O-Level/UCE, A-Level/UACE, boarding, day, international; universities, colleges,
+  vocational; past papers, notes, revision guides, e-books, videos, short courses, free). Each tile opens a page with
+  only that type (`components/home/directory.tsx`). O-Level and A-Level got their own section pages.

@@ -4,6 +4,7 @@ import ShinyText from '@/components/react-bits/ShinyText';
 import { HeroSearch } from '@/components/search/hero-search';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { cn } from '@/lib/utils';
+import { Directory } from './directory';
 import { TileCarousel } from './tile-carousel';
 import type { HomeData, PopularSchool } from './types';
 
@@ -83,8 +84,8 @@ function SchoolTile({ s }: { s: PopularSchool }) {
 }
 
 /**
- * Home hero on a dark navy band: centred headline, live counts as chips, search, a "list your school" banner
- * and a grid of the most viewed schools.
+ * Home hero on a dark band: centred headline, search, then one panel with the directory (types of schools,
+ * institutions and materials) and the most viewed schools.
  */
 export function Hero({ data }: { data: HomeData | null }) {
   const year = new Date().getFullYear();
@@ -128,47 +129,52 @@ export function Hero({ data }: { data: HomeData | null }) {
 
         <HeroSearch tone="dark" className="mt-6" />
 
-        {schools.length > 0 && (
-          // Gradient border (orange into purple) around a deep plum panel.
-          <section
-            aria-labelledby="most-viewed"
-            className="mt-8 rounded-[18px] bg-[linear-gradient(120deg,#f39c32,#c084fc_45%,#7c3aed)] p-px shadow-[0_10px_40px_-12px_rgb(124_58_237/.45)]"
-          >
-            <div className="rounded-[17px] bg-[linear-gradient(180deg,#2a1631_0%,#1d1023_55%,#170c1c_100%)] p-2.5 sm:p-3">
-              <TileCarousel
-                label="Most viewed schools"
-                head={
-                  <>
-                    <p className="order-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.07] px-3.5 py-2 text-[13.5px] font-bold sm:order-none">
-                      <BadgeCheck className="size-3.5 text-orange" aria-hidden />
-                      <span className="text-orange">Verified</span> listings only
-                    </p>
-                    <h2
-                      id="most-viewed"
-                      className="order-1 w-full font-display text-[16px] font-extrabold text-white sm:order-none sm:w-auto md:text-[17.5px] lg:absolute lg:left-1/2 lg:-translate-x-1/2"
-                    >
-                      Most viewed schools around Kampala{' '}
-                      <Eye className="inline size-4 text-[#d8b4fe]" aria-hidden />
-                    </h2>
-                    <Link
-                      href="/schools?district=kampala&district=wakiso"
-                      className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 lg:ml-auto text-[13.5px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
-                    >
-                      See all <ArrowRight className="size-3.5" aria-hidden />
-                    </Link>
-                  </>
-                }
-                pages={chunk(schools, 4).map((page) => (
-                  <ul key={page[0]!.slug} className="grid grid-cols-2 gap-2">
-                    {page.map((s) => (
-                      <SchoolTile key={s.slug} s={s} />
-                    ))}
-                  </ul>
-                ))}
-              />
+        {/* Gradient border (orange into purple) around a deep plum panel. */}
+        <section
+          aria-labelledby="directory"
+          className="mt-8 rounded-[18px] bg-[linear-gradient(120deg,#f39c32,#c084fc_45%,#7c3aed)] p-px shadow-[0_10px_40px_-12px_rgb(124_58_237/.45)]"
+        >
+          <div className="rounded-[17px] bg-[linear-gradient(180deg,#2a1631_0%,#1d1023_55%,#170c1c_100%)] p-2.5 sm:p-3">
+            <div className="p-1.5 sm:p-2">
+              <Directory />
             </div>
-          </section>
-        )}
+            {schools.length > 0 && (
+              <div className="mt-4 border-t border-white/10 pt-3">
+                <TileCarousel
+                  label="Most viewed schools"
+                  head={
+                    <>
+                      <p className="order-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.07] px-3.5 py-2 text-[13.5px] font-bold sm:order-none">
+                        <BadgeCheck className="size-3.5 text-orange" aria-hidden />
+                        <span className="text-orange">Verified</span> listings only
+                      </p>
+                      <h2
+                        id="most-viewed"
+                        className="order-1 w-full font-display text-[16px] font-extrabold text-white sm:order-none sm:w-auto md:text-[17.5px] lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+                      >
+                        Most viewed schools around Kampala{' '}
+                        <Eye className="inline size-4 text-[#d8b4fe]" aria-hidden />
+                      </h2>
+                      <Link
+                        href="/schools?district=kampala&district=wakiso"
+                        className="order-3 inline-flex min-h-9 items-center gap-1 rounded-full px-3 lg:ml-auto text-[13.5px] font-semibold text-white/80 hover:bg-white/10 hover:text-white sm:order-none"
+                      >
+                        See all <ArrowRight className="size-3.5" aria-hidden />
+                      </Link>
+                    </>
+                  }
+                  pages={chunk(schools, 4).map((page) => (
+                    <ul key={page[0]!.slug} className="grid grid-cols-2 gap-2">
+                      {page.map((s) => (
+                        <SchoolTile key={s.slug} s={s} />
+                      ))}
+                    </ul>
+                  ))}
+                />
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </section>
   );

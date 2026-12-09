@@ -20,6 +20,8 @@ import { ResultLink } from './result-link';
  * ranking. The top three ranked results get gold, silver and bronze styling.
  */
 export const RANK_COLS = 'md:grid-cols-[48px_minmax(0,2.4fr)_minmax(0,1.4fr)_minmax(128px,1fr)_244px]';
+/** The same row without the number column (similar items on profile pages). */
+const PLAIN_COLS = 'md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.4fr)_minmax(128px,1fr)_244px]';
 
 const MEDAL = [
   {
@@ -36,7 +38,17 @@ const MEDAL = [
   },
 ];
 
-interface RowData {
+/** What a row needs from a listing (a search result has all of it). */
+export interface RowItem {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  rating: number;
+  reviewCount: number;
+  featured?: boolean;
+}
+
+export interface RowData {
   href: string;
   kindLabel: string;
   subtitle: React.ReactNode;
@@ -50,13 +62,29 @@ interface RowData {
   compare: Parameters<typeof CompareButton>[0]['category'];
 }
 
-function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d: RowData }) {
-  const medal = rank !== null && rank <= 3 ? MEDAL[rank - 1] : undefined;
+/**
+ * One listing row: number (or Featured), logo, name and rating, chips, price, View / Compare / Shortlist.
+ * `numbered={false}` drops the number column (used for "similar" lists on profile pages).
+ */
+export function ListingRow({
+  item: result,
+  rank,
+  d,
+  numbered = true,
+}: {
+  item: RowItem;
+  rank: number | null;
+  d: RowData;
+  numbered?: boolean;
+}) {
+  const medal = numbered && rank !== null && rank <= 3 ? MEDAL[rank - 1] : undefined;
+  const showLead = numbered || !!result.featured;
   return (
     <article
       className={cn(
-        'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-[14px] border p-3 md:items-center md:gap-x-4 md:px-4 md:py-3.5',
-        RANK_COLS,
+        'grid gap-x-3 gap-y-2 rounded-[14px] border p-3 md:items-center md:gap-x-4 md:px-4 md:py-3.5',
+        showLead ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]',
+        showLead ? RANK_COLS : PLAIN_COLS,
         medal?.row ??
           (result.featured
             ? 'border-[#f3c98b] bg-[linear-gradient(90deg,#fff6ea_0%,#ffffff_40%)]'
@@ -66,7 +94,9 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       data-featured={result.featured || undefined}
     >
       {/* Rank or Featured */}
-      <div className="row-span-1 flex items-start justify-center md:items-center">
+      <div
+        className={cn('row-span-1 flex items-start justify-center md:items-center', !showLead && 'hidden')}
+      >
         {result.featured ? (
           <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-warn-bg px-1 py-0.5 text-[9px] md:text-[10px] font-bold tracking-wide text-warn uppercase">
             <Sparkles className="size-3" aria-hidden />
@@ -116,7 +146,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
 
       {/* Key facts */}
       <ul
-        className="col-span-2 flex gap-1 overflow-hidden max-md:[&>li:nth-child(n+4)]:hidden md:col-span-1 md:flex-wrap"
+        className="col-span-full flex gap-1 overflow-hidden max-md:[&>li:nth-child(n+4)]:hidden md:col-span-1 md:flex-wrap"
         aria-label={`${d.kindLabel} details`}
       >
         {d.chips.filter(Boolean).map((c) => (
@@ -130,7 +160,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </ul>
 
       {/* Price */}
-      <div className="col-span-2 flex items-baseline gap-2 md:col-span-1 md:block">
+      <div className="col-span-full flex items-baseline gap-2 md:col-span-1 md:block">
         <p className="text-xs text-muted">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
           <strong className="font-display text-[15px] font-extrabold whitespace-nowrap text-ink">
@@ -141,7 +171,7 @@ function Row({ result, rank, d }: { result: SearchResult; rank: number | null; d
       </div>
 
       {/* Actions */}
-      <div className="col-span-2 flex items-center gap-2 md:col-span-1">
+      <div className="col-span-full flex items-center gap-2 md:col-span-1">
         {/* Two-part tile: gradient "View" on top, "Compare" bar below, inside a gradient border. */}
         <div className="min-w-0 flex-1 rounded-[12px] bg-[linear-gradient(135deg,#f7b55e,#f39c32_45%,#e0751c)] p-[1.5px]">
           <ResultLink
@@ -275,7 +305,7 @@ export function ResultCard({ result, rank = null }: { result: SearchResult; rank
         : result.kind === 'institution'
           ? institution(result)
           : material(result);
-  return <Row result={result} rank={result.featured ? null : rank} d={d} />;
+  return <ListingRow item={result} rank={result.featured ? null : rank} d={d} />;
 }
 
 /** Column titles above the ranked list (desktop only; each row also reads well on its own). */

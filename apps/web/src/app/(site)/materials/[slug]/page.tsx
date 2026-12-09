@@ -66,14 +66,7 @@ interface Material {
     materials: number;
     avgRating: number;
   };
-  more: {
-    slug: string;
-    title: string;
-    priceUGX: number;
-    type: string;
-    avgRating: number;
-    coverUrl: string | null;
-  }[];
+  more: React.ComponentProps<typeof MaterialMiniCard>['m'][];
   reviews: ReviewsData;
 }
 type Props = { params: Promise<{ slug: string }> };
@@ -288,7 +281,7 @@ export default async function MaterialPage({ params }: Props) {
       {m.more.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-[20px] font-extrabold text-ink">More from {m.provider.displayName}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
             {m.more.map((x) => (
               <MaterialMiniCard key={x.slug} m={x} />
             ))}

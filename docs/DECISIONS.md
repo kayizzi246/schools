@@ -425,3 +425,9 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   still go through Pending review. New upload kinds: `person` (images, public bucket `people/`) and `brochure` (PDF, public
   `brochures/`). The dashboard has new pages Personnel, UNEB performance and Co-curricular; the admin verification view
   shows a school in the same 7 sections.
+- **One listing card everywhere** (2026-12-09). Search results (all categories and sections, also "Load more" on
+  phones) and the "Similar …" lists on profile pages use the same row card as the home "Best rated" list
+  (`ListingRow` in `components/search/result-card.tsx`): number (gold/silver/bronze for 1–3, "Featured" for paid
+  results, no number in similar lists), logo, name, verified, place and rating, chips, price, and View / Compare /
+  Shortlist. It replaces the results table. Related programmes and materials now include their `id` so they can be
+  compared and shortlisted. The search page band is near-black with a purple glow, like the home hero.

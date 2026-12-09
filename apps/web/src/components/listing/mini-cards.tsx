@@ -1,14 +1,17 @@
-import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
-import { Stars } from '@/components/ui/stars';
-import { duration, label, labels, ugx } from '@/lib/format';
+import { BadgeCheck, MapPin } from 'lucide-react';
+import { ListingRow } from '@/components/search/result-card';
+import { duration, label, ugx } from '@/lib/format';
+
+/**
+ * "Similar …" lists on profile pages: the same row card as the search results (logo, name, rating, chips, price,
+ * View / Compare / Shortlist), without a rank number.
+ */
 
 export function SchoolMiniCard({
   s,
 }: {
   s: {
+    id: string;
     slug: string;
     name: string;
     rating: number;
@@ -22,24 +25,28 @@ export function SchoolMiniCard({
   };
 }) {
   return (
-    <Link href={`/schools/${s.slug}`} className="group block">
-      <Card className="h-full overflow-hidden">
-        <div className="h-36">
-          <ImageOrPlaceholder src={s.imageUrl} alt={s.name} />
-        </div>
-        <div className="space-y-1 p-4">
-          {s.featured && <Badge tone="amber">Featured</Badge>}
-          <h3 className="leading-snug font-bold group-hover:underline">{s.name}</h3>
-          <p className="text-sm text-muted">
-            {s.district} · {labels(s.levels)}
-          </p>
-          <p className="text-sm">
-            From <strong className="text-orange-text">{ugx(s.feesFrom)}</strong> / term
-          </p>
-          <Stars value={s.rating} count={s.reviewCount} />
-        </div>
-      </Card>
-    </Link>
+    <ListingRow
+      item={s}
+      rank={null}
+      numbered={false}
+      d={{
+        href: `/schools/${s.slug}`,
+        kindLabel: 'School',
+        verified: true,
+        subtitle: (
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="size-3.5" aria-hidden />
+            {s.district}
+          </span>
+        ),
+        chips: [...s.levels.map((l) => label(l)), s.boardingType && label(s.boardingType)],
+        priceLabel: 'Fees from',
+        price: ugx(s.feesFrom),
+        priceUnit: s.feesFrom === null ? undefined : '/ term',
+        shortlist: 'SCHOOL',
+        compare: 'schools',
+      }}
+    />
   );
 }
 
@@ -47,26 +54,39 @@ export function ProgrammeMiniCard({
   p,
 }: {
   p: {
+    id: string;
     slug: string;
     name: string;
     awardLevel: string;
     tuitionPerSemesterUGX: number;
     durationMonths: number;
+    studyModes: string[];
     institutionName: string;
+    district: string;
   };
 }) {
   return (
-    <Link href={`/programmes/${p.slug}`} className="group block">
-      <Card className="h-full p-4">
-        <Badge tone="blue">{label(p.awardLevel)}</Badge>
-        <h3 className="mt-2 leading-snug font-bold group-hover:underline">{p.name}</h3>
-        <p className="text-sm text-muted">{p.institutionName}</p>
-        <p className="mt-1 text-sm">
-          <strong className="text-orange-text">{ugx(p.tuitionPerSemesterUGX)}</strong> / semester ·{' '}
-          {duration(p.durationMonths)}
-        </p>
-      </Card>
-    </Link>
+    <ListingRow
+      item={{ id: p.id, name: p.name, imageUrl: null, rating: 0, reviewCount: 0 }}
+      rank={null}
+      numbered={false}
+      d={{
+        href: `/programmes/${p.slug}`,
+        kindLabel: 'Programme',
+        subtitle: (
+          <span className="inline-flex items-center gap-1">
+            <BadgeCheck className="size-3.5 text-ok" aria-hidden />
+            {p.institutionName} · {p.district}
+          </span>
+        ),
+        chips: [label(p.awardLevel), duration(p.durationMonths), ...p.studyModes.map((m) => label(m))],
+        priceLabel: 'Tuition',
+        price: ugx(p.tuitionPerSemesterUGX),
+        priceUnit: '/ semester',
+        shortlist: 'PROGRAMME',
+        compare: 'programmes',
+      }}
+    />
   );
 }
 
@@ -74,29 +94,39 @@ export function MaterialMiniCard({
   m,
 }: {
   m: {
+    id: string;
     slug: string;
     title: string;
     priceUGX: number;
     type: string;
+    level: string;
+    classLabel: string | null;
     avgRating: number;
-    subject?: string;
+    reviewCount: number;
     coverUrl: string | null;
   };
 }) {
   return (
-    <Link href={`/materials/${m.slug}`} className="group block">
-      <Card className="h-full p-4">
-        <Badge tone="purple">{label(m.type)}</Badge>
-        <h3 className="mt-2 leading-snug font-bold group-hover:underline">{m.title}</h3>
-        {m.subject && <p className="text-sm text-muted">{m.subject}</p>}
-        <p className="mt-1 text-sm font-bold">
-          {m.priceUGX === 0 ? (
-            <span className="text-ok">Free</span>
-          ) : (
-            <span className="text-orange-text">{ugx(m.priceUGX)}</span>
-          )}
-        </p>
-      </Card>
-    </Link>
+    <ListingRow
+      item={{
+        id: m.id,
+        name: m.title,
+        imageUrl: m.coverUrl,
+        rating: m.avgRating,
+        reviewCount: m.reviewCount,
+      }}
+      rank={null}
+      numbered={false}
+      d={{
+        href: `/materials/${m.slug}`,
+        kindLabel: 'Material',
+        subtitle: <span>{label(m.type)}</span>,
+        chips: [label(m.type), label(m.level), m.classLabel],
+        priceLabel: 'Price',
+        price: m.priceUGX === 0 ? <span className="text-ok">Free</span> : ugx(m.priceUGX),
+        shortlist: 'MATERIAL',
+        compare: 'materials',
+      }}
+    />
   );
 }

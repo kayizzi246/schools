@@ -294,12 +294,14 @@ export class PublicService {
       take: 4,
       orderBy: { popularity30d: 'desc' },
       select: {
+        id: true,
         slug: true,
         name: true,
         awardLevel: true,
         tuitionPerSemesterUGX: true,
         durationMonths: true,
-        institution: { select: { name: true } },
+        studyModes: true,
+        institution: { select: { name: true, district: { select: { name: true } } } },
       },
     });
     const i = p.institution;
@@ -340,7 +342,10 @@ export class PublicService {
         campuses: i.campuses.map((c) => ({ name: c.name, district: c.district.name })),
       },
       related: related.map((r) => ({
+        id: r.id,
         slug: r.slug,
+        studyModes: r.studyModes,
+        district: r.institution.district.name,
         name: r.name,
         awardLevel: r.awardLevel,
         tuitionPerSemesterUGX: r.tuitionPerSemesterUGX,
@@ -370,7 +375,18 @@ export class PublicService {
         where: { providerId: m.providerId, status: 'PUBLISHED', id: { not: m.id } },
         take: 4,
         orderBy: { salesCount: 'desc' },
-        select: { slug: true, title: true, priceUGX: true, type: true, avgRating: true, coverKey: true },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          priceUGX: true,
+          type: true,
+          level: true,
+          classLabel: true,
+          avgRating: true,
+          reviewCount: true,
+          coverKey: true,
+        },
       }),
       user
         ? this.prisma.libraryItem.findUnique({
@@ -411,7 +427,11 @@ export class PublicService {
         avgRating: providerStats._avg.avgRating ?? 0,
       },
       more: more.map((x) => ({
+        id: x.id,
         slug: x.slug,
+        level: x.level,
+        classLabel: x.classLabel,
+        reviewCount: x.reviewCount,
         title: x.title,
         priceUGX: x.priceUGX,
         type: x.type,

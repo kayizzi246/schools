@@ -122,16 +122,7 @@ interface School {
     year: number;
   }[];
   reviews: ReviewsData;
-  similar: {
-    slug: string;
-    name: string;
-    rating: number;
-    reviewCount: number;
-    feesFrom: number | null;
-    levels: string[];
-    district: string;
-    imageUrl: string | null;
-  }[];
+  similar: React.ComponentProps<typeof SchoolMiniCard>['s'][];
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -540,7 +531,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       {s.similar.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar schools in {s.district.name}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
             {s.similar.map((x) => (
               <SchoolMiniCard key={x.slug} s={x} />
             ))}

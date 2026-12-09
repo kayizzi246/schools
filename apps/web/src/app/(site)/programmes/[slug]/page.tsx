@@ -75,14 +75,7 @@ interface Programme {
     responseTimeMins: number | null;
     campuses: { name: string; district: string }[];
   };
-  related: {
-    slug: string;
-    name: string;
-    awardLevel: string;
-    tuitionPerSemesterUGX: number;
-    durationMonths: number;
-    institutionName: string;
-  }[];
+  related: React.ComponentProps<typeof ProgrammeMiniCard>['p'][];
 }
 type Props = { params: Promise<{ slug: string }> };
 
@@ -297,7 +290,7 @@ export default async function ProgrammePage({ params }: Props) {
       {p.related.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar programmes</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
             {p.related.map((r) => (
               <ProgrammeMiniCard key={r.slug} p={r} />
             ))}

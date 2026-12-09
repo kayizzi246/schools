@@ -232,10 +232,12 @@ export const UPLOAD_KINDS = {
   person: { types: ['image/jpeg', 'image/png', 'image/webp'], maxMB: 4 },
   /** Public school profile / prospectus. */
   brochure: { types: ['application/pdf'], maxMB: 10 },
+  /** School / institution logo (no SVG: it could carry scripts). */
+  logo: { types: ['image/png', 'image/jpeg', 'image/webp'], maxMB: 2 },
 } as const;
 export type UploadKind = keyof typeof UPLOAD_KINDS;
 export const uploadRequestSchema = z.object({
-  kind: z.enum(['photo', 'document', 'materialFile', 'cover', 'person', 'brochure']),
+  kind: z.enum(['photo', 'document', 'materialFile', 'cover', 'person', 'brochure', 'logo']),
   contentType: z.string().max(100),
   size: z.coerce.number().int().positive(),
   filename: z.string().max(200).default('file'),

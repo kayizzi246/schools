@@ -66,7 +66,7 @@ export function SearchResultsView({
   const display = params.display === 'map' ? 'map' : 'list';
   const noun = NOUN[category][data.total === 1 ? 0 : 1];
   const instView =
-    category === 'institutions' ? (params.view === 'institutions' ? 'institutions' : 'programmes') : null;
+    category === 'institutions' ? (params.view === 'programmes' ? 'programmes' : 'institutions') : null;
   const keep = Object.fromEntries(
     Object.entries({ ...params, ...lock }).filter(
       (e): e is [string, string] => !!e[1] && !NOT_KEPT.has(e[0]),
@@ -162,17 +162,17 @@ export function SearchResultsView({
                 role="group"
                 aria-label="Show"
               >
-                {(['programmes', 'institutions'] as const).map((v) => (
+                {(['institutions', 'programmes'] as const).map((v) => (
                   <Link
                     key={v}
-                    href={link(params, { view: v === 'programmes' ? undefined : v, page: undefined })}
+                    href={link(params, { view: v === 'institutions' ? undefined : v, page: undefined })}
                     aria-current={instView === v ? 'true' : undefined}
                     className={cn(
                       'inline-flex min-h-10 items-center px-4',
                       instView === v ? 'bg-navy text-white' : '',
                     )}
                   >
-                    {v === 'programmes' ? 'Programmes' : 'Institutions'}
+                    {v === 'programmes' ? 'Programmes' : 'Universities & colleges'}
                   </Link>
                 ))}
               </div>

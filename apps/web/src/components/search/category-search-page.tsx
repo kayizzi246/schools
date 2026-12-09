@@ -43,11 +43,14 @@ export async function CategorySearchPage({
   searchParams: SP;
   section?: Section | null;
 }) {
-  const params = {
+  const params: Record<string, string | undefined> = {
     ...flatten(await searchParams),
     category,
     ...(section ? { [section.key]: section.value } : {}),
   };
+  // Universities & colleges list the institutions first (each opens its page with all its programmes);
+  // the "Programmes" switch shows single programmes instead.
+  if (category === 'institutions' && params.view !== 'programmes') params.view = 'institutions';
   const [data, lists, sectionCounts] = await Promise.all([
     runSearch(params),
     getLists(),

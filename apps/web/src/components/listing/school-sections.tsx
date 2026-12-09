@@ -1,5 +1,15 @@
 import {
+  BadgeCheck,
+  BedDouble,
+  BookOpen,
   Calendar,
+  Church,
+  Globe,
+  GraduationCap,
+  Landmark,
+  MapPin,
+  Users,
+  type LucideIcon,
   Check,
   Clock,
   Download,
@@ -72,6 +82,145 @@ export function InfoTable({ rows }: { rows: [string, React.ReactNode][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+export interface SchoolInfo {
+  address: string | null;
+  district: string;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  type: string;
+  curriculum: string | null;
+  ownership: string | null;
+  category: string;
+  gender: string;
+  religion: string | null;
+  founded: number | null;
+  students: number | null;
+  registrationNo: string | null;
+  profileDoc: { name: string; url: string } | null;
+}
+
+/**
+ * "School information" card: contact tiles (each one a link), key facts as icon tiles and, when the school uploaded
+ * one, a download bar for its profile PDF. Facts the school has not given are left out instead of "Not given".
+ */
+export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
+  const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const contacts: { icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }[] = [
+    {
+      icon: MapPin,
+      label: 'Address',
+      value: [info.address, info.address?.includes(info.district) ? null : info.district, 'Uganda']
+        .filter(Boolean)
+        .join(', '),
+    },
+    ...(info.phone
+      ? [{ icon: Phone, label: 'Phone', value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}` }]
+      : []),
+    ...(info.email ? [{ icon: Mail, label: 'Email', value: info.email, href: `mailto:${info.email}` }] : []),
+    ...(info.website && site
+      ? [{ icon: Globe, label: 'Website', value: site, href: info.website, external: true }]
+      : []),
+  ];
+  const facts: [LucideIcon, string, string | null][] = [
+    [GraduationCap, 'Type', info.type],
+    [BookOpen, 'Curriculum', info.curriculum],
+    [BedDouble, 'Category', info.category],
+    [Users, 'Gender', info.gender],
+    [Landmark, 'Ownership', info.ownership],
+    [Church, 'Religious leaning', info.religion],
+    [Calendar, 'Founded', info.founded ? String(info.founded) : null],
+    [UserRound, 'Students', info.students ? info.students.toLocaleString() : null],
+    [BadgeCheck, 'Registration no.', info.registrationNo],
+  ];
+  const shown = facts.filter(([, , v]) => v);
+  return (
+    <div className={cn(box, 'overflow-hidden')}>
+      {/* Contact */}
+      <ul className="grid gap-px bg-line sm:grid-cols-2" aria-label="Contact">
+        {contacts.map((c) => {
+          const body = (
+            <>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange/15 text-orange-text">
+                <c.icon className="size-[18px]" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[11.5px] font-semibold tracking-wide text-muted uppercase">
+                  {c.label}
+                </span>
+                <span
+                  className={cn(
+                    'block truncate text-[14.5px] font-bold',
+                    c.href ? 'text-navy group-hover:underline' : 'text-ink',
+                  )}
+                  title={c.value}
+                >
+                  {c.value}
+                </span>
+              </span>
+            </>
+          );
+          return (
+            <li key={c.label} className="bg-white">
+              {c.href ? (
+                <a
+                  href={c.href}
+                  {...(c.external ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
+                  className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-page"
+                >
+                  {body}
+                </a>
+              ) : (
+                <div className="flex min-h-16 items-center gap-3 px-4 py-3">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Key facts */}
+      <div className="border-t border-line bg-[#fafbfd] p-4">
+        <h3 className="mb-3 text-[12px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
+        <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {shown.map(([Icon, k, v]) => (
+            <div
+              key={k}
+              className="flex flex-col items-start gap-1.5 rounded-[12px] border border-line bg-white p-3 sm:flex-row sm:gap-2.5"
+            >
+              <Icon className="mt-0.5 size-[18px] shrink-0 text-navy/70" aria-hidden />
+              <div className="min-w-0">
+                <dt className="text-[12px] text-muted">{k}</dt>
+                <dd className="text-[14px] leading-snug font-bold break-words text-ink">{v}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {/* School profile PDF */}
+      {info.profileDoc && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-line bg-white px-4 py-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-bad-bg text-bad">
+            <FileText className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-bold text-ink">School profile</p>
+            <p className="truncate text-[12.5px] text-muted">{info.profileDoc.name} · PDF</p>
+          </div>
+          <a
+            href={info.profileDoc.url}
+            target="_blank"
+            rel="noopener"
+            className={cn(buttonVariants({ variant: 'outline' }), 'gap-1.5')}
+          >
+            <Download className="size-4" aria-hidden /> Download
+          </a>
+        </div>
+      )}
+    </div>
   );
 }
 

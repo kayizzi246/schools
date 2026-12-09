@@ -169,6 +169,8 @@ export interface SearchResultBase {
   reviewCount: number;
   distanceKm: number | null;
   imageUrl: string | null;
+  /** School / institution logo (cards show it instead of the photo when there is one). */
+  logoUrl?: string | null;
   lat: number | null;
   lng: number | null;
 }

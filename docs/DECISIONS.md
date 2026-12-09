@@ -431,3 +431,26 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   results, no number in similar lists), logo, name, verified, place and rating, chips, price, and View / Compare /
   Shortlist. It replaces the results table. Related programmes and materials now include their `id` so they can be
   compared and shortlisted. The search page band is near-black with a purple glow, like the home hero.
+- **Header over the search band** (2026-12-09). On search pages the header is see-through at the top (like the home
+  page) and the dark band runs up behind it, so header and band are one surface; it turns solid on scroll.
+- **Demo data for the school page sections** (2026-12-09). The seed gives every demo school an ownership, personnel
+  (made-up names, no photos), co-curricular activities and games, UNEB first grades for 2024–2025 (only the exams of
+  its levels) and, for secondary schools, O-Level subjects, A-Level combinations and sometimes vocational subjects.
+  `demo-images.cjs` links classroom and sports-field photos to those facilities.
+- **School information card** (2026-12-09). On the school page the info table became a card: contact tiles (address,
+  phone, email, website, each a link), "Key facts" icon tiles (type, curriculum, category, gender, ownership,
+  religious leaning, founded, students, registration no.) and a download bar for the school profile PDF. Facts the
+  school has not given are left out instead of showing "Not given". The admin view keeps the plain table.
+- **Logos** (2026-12-09). Schools and institutions can upload a logo (PNG/JPG/WebP ≤ 2 MB, no SVG; upload kind `logo`,
+  public bucket `<kind>s/<id>/logo/`, `PUT/DELETE /manage/:kind/logo`, live straight away like photos). The profile
+  header and the listing cards show the logo (whole, on white) and fall back to the first photo. Demo listings get a
+  drawn crest (no text, no real school's logo) from `demo-images.cjs`, also on `--real-photos` release runs, but only
+  for listings whose photos are demo pictures, so real listings are never touched.
+- **Universities & colleges list institutions first** (2026-12-09). `/institutions`, `/universities`, `/colleges` and
+  `/vocational` show the institutions by default (view=institutions is set by the web page; the API default is
+  unchanged); the "Programmes" switch shows single programmes. An institution card opens its page at the programme
+  list (`#programmes`).
+- **Lighter type** (2026-12-09). The site read too dark and heavy. In `globals.css` every Tailwind weight is drawn one
+  step lighter (medium 470, semibold 520, bold 600, extrabold 660, black 720; Inter is variable, so no extra font
+  files) and the text colour is a softer near-black `#2f3a47` (11.6:1 on white, 10.7:1 on the page grey). One place
+  to tune it; no component classes changed.

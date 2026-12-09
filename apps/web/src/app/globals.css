@@ -13,7 +13,8 @@
   --color-card: #ffffff;
   --color-line: #e3e8ee;
   --color-cream: #fbf5ea; /* home page band background */
-  --color-ink: #1c2733;
+  /* Body text: a softer near-black (contrast on white 11.6:1, on the page grey 10.7:1). */
+  --color-ink: #2f3a47;
   --color-muted: #5b6774;
 
   --color-ok-bg: #dff3e6;
@@ -27,6 +28,14 @@
   --color-bad-bg: #fbe3e1;
   --color-bad: #a3261b;
   --color-neutral-bg: #eef1f4;
+
+  /* Lighter type (2026-12-09): Inter is a variable font, so every weight class is drawn one step lighter
+     than its name. The site read too dark and heavy; this keeps the hierarchy but is easier on the eye. */
+  --font-weight-medium: 470;
+  --font-weight-semibold: 520;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 660;
+  --font-weight-black: 720;
 
   --radius-card: 14px;
   --radius-btn: 9px;
@@ -58,6 +67,12 @@
   }
   body {
     @apply bg-page text-ink font-sans text-base antialiased;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+  }
+  /* Long text (descriptions, reviews, help) gets a little more air. */
+  p {
+    letter-spacing: 0.002em;
   }
   h1,
   h2,

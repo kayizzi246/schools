@@ -17,6 +17,7 @@ import {
   type Religion,
   type Role,
   type SchoolLevel,
+  type SchoolOwnership,
   type StudyMode,
 } from '@prisma/client';
 import {
@@ -257,6 +258,149 @@ const ADMISSION_CLASSES: Record<SchoolLevel, string> = {
   A_LEVEL: 'S5',
 };
 
+// ---------- School page template sections (personnel, subjects, UNEB results, co-curricular) ----------
+// Made-up names and titles; no photos (the page shows a placeholder), never pictures of real people.
+const FIRST = [
+  'Sarah',
+  'John',
+  'Grace',
+  'Peter',
+  'Ruth',
+  'Moses',
+  'Esther',
+  'Joseph',
+  'Agnes',
+  'David',
+  'Florence',
+  'Isaac',
+];
+const LAST = [
+  'Nakato',
+  'Okello',
+  'Atim',
+  'Mugisha',
+  'Namubiru',
+  'Ssempala',
+  'Akello',
+  'Tumusiime',
+  'Nabirye',
+  'Wasswa',
+  'Achieng',
+  'Byaruhanga',
+];
+const O_LEVEL_SUBJECTS = [
+  'English',
+  'Mathematics',
+  'Biology',
+  'Chemistry',
+  'Physics',
+  'Geography',
+  'History & Political Education',
+  'CRE',
+  'IRE',
+  'Agriculture',
+  'Entrepreneurship',
+  'ICT',
+  'Kiswahili',
+  'Literature in English',
+  'French',
+  'Art & Design',
+];
+const A_LEVEL_COMBINATIONS = [
+  'PCM/ICT',
+  'PCB/ICT',
+  'BCM/ICT',
+  'BCG/SubMath',
+  'MEG/ICT',
+  'HEG/SubMath',
+  'HEL/SubICT',
+  'DEL/SubICT',
+  'LEG/SubICT',
+  'AKR/SubICT',
+];
+const VOCATIONAL = ['Tailoring', 'Carpentry', 'Bakery', 'Hairdressing', 'Brick laying'];
+const ACTIVITIES: [string, number | null][] = [
+  ['Music, dance and drama', null],
+  ['Debate club', null],
+  ['Scouts and girl guides', 20_000],
+  ['Swimming', 50_000],
+  ['Computer club', 30_000],
+  ['Wildlife club', null],
+  ['Journalism club', null],
+  ['Taekwondo', 40_000],
+  ['Chess', null],
+];
+const GAMES = [
+  'Football',
+  'Netball',
+  'Volleyball',
+  'Basketball',
+  'Athletics',
+  'Rugby',
+  'Handball',
+  'Table tennis',
+];
+
+function schoolSections(levels: SchoolLevel[], boarding: BoardingType) {
+  const person = () => `${pick(FIRST)} ${pick(LAST)}`;
+  const primaryOnly = !levels.includes('O_LEVEL');
+  const titles = [
+    'Head teacher',
+    'Deputy head teacher',
+    'Director of studies',
+    ...(boarding !== 'DAY' ? ['Matron'] : []),
+    primaryOnly ? 'Nursery section head' : 'Head of sciences',
+  ];
+  const personnel = titles.slice(0, int(3, titles.length)).map((title, i) => ({
+    name: `${pick(['Mr.', 'Ms.', 'Mrs.', 'Dr.'])} ${person()}`,
+    title,
+    caption: i === 0 ? `Leads the school since ${int(2008, 2022)}` : null,
+    sortOrder: i,
+  }));
+  const activities = [
+    ...some(ACTIVITIES, 3, 5).map(([name, fee], i) => ({
+      kind: 'ACTIVITY' as const,
+      name,
+      feeUGX: fee,
+      sortOrder: i,
+    })),
+    ...some(GAMES, 3, 5).map((name, i) => ({
+      kind: 'GAME' as const,
+      name,
+      feeUGX: null,
+      sortOrder: 100 + i,
+    })),
+  ];
+  // UNEB first grades for the last two exam years (2024, 2025); only the levels the school teaches.
+  const results: { exam: 'PLE' | 'UCE' | 'UACE'; year: number; candidates: number; firstGrades: number }[] =
+    [];
+  const exams = [
+    ...(levels.includes('PRIMARY') ? (['PLE'] as const) : []),
+    ...(levels.includes('O_LEVEL') ? (['UCE'] as const) : []),
+    ...(levels.includes('A_LEVEL') ? (['UACE'] as const) : []),
+  ];
+  for (const exam of exams) {
+    const share = 0.15 + rnd() * 0.45;
+    for (const year of [2024, 2025]) {
+      const candidates = int(40, 260);
+      results.push({
+        exam,
+        year,
+        candidates,
+        firstGrades: Math.min(candidates, Math.round(candidates * (share + (rnd() - 0.5) * 0.1))),
+      });
+    }
+  }
+  return {
+    personnel,
+    activities,
+    results,
+    subjectsOLevel: levels.includes('O_LEVEL') ? some(O_LEVEL_SUBJECTS, 10, 14) : [],
+    combinationsALevel: levels.includes('A_LEVEL') ? some(A_LEVEL_COMBINATIONS, 4, 7) : [],
+    vocationalSubjects: levels.includes('O_LEVEL') && rnd() < 0.5 ? some(VOCATIONAL, 1, 3) : [],
+  };
+}
+
 function profileScore(s: {
   description?: string | null;
   phone?: string | null;
@@ -336,6 +480,15 @@ async function schools(schoolAdminId: string, schoolStaffId: string) {
     const minFee = Math.min(...fees.map((f) => f.tuitionUGX));
     const phone = `+25641${String(4200000 + i * 137).padStart(7, '0')}`;
     const featured = status === 'VERIFIED' && [0, 2, 3, 9, 17].includes(i);
+    const sec = schoolSections(kind.levels, boarding);
+    const ownership: SchoolOwnership = pick([
+      'PRIVATE',
+      'PRIVATE',
+      'PRIVATE',
+      'GOVERNMENT_AIDED',
+      'GOVERNMENT',
+      'COMMUNITY',
+    ]);
     const school = await prisma.school.create({
       data: {
         name,
@@ -363,6 +516,13 @@ async function schools(schoolAdminId: string, schoolStaffId: string) {
         website: i % 3 === 0 ? `https://${slugify(SCHOOL_NAMES[i]!)}.example.ug` : null,
         studentsCount: int(150, 1800),
         registrationNo: `ME/P/${10000 + i * 31}`,
+        ownership,
+        subjectsOLevel: sec.subjectsOLevel,
+        combinationsALevel: sec.combinationsALevel,
+        vocationalSubjects: sec.vocationalSubjects,
+        personnel: { create: sec.personnel },
+        activities: { create: sec.activities },
+        results: { create: sec.results },
         status,
         rejectionReason:
           status === 'REJECTED'

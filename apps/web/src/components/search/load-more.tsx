@@ -48,6 +48,8 @@ export function LoadMore({
             const q = new URLSearchParams(params.toString());
             q.set('category', category);
             for (const [k, v] of Object.entries(lock)) q.set(k, v);
+            // Same default as the page: institutions unless the Programmes view is picked.
+            if (category === 'institutions' && q.get('view') !== 'programmes') q.set('view', 'institutions');
             q.set('page', String(next));
             try {
               const r = await api<SearchResponse>(`/search?${q}`);

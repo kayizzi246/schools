@@ -71,6 +71,7 @@ interface Institution {
   foundedYear: number | null;
   studentsCount: number | null;
   isFeatured: boolean;
+  logoUrl: string | null;
   avgRating: number;
   reviewCount: number;
   responseTimeMins: number | null;
@@ -164,7 +165,12 @@ export default async function InstitutionPage({ params }: Props) {
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
       <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-          <ProfileLogo src={i.photos[0]?.thumb} fallback={initials(i.name)} verified={i.verified} />
+          <ProfileLogo
+            src={i.logoUrl ?? i.photos[0]?.thumb}
+            logo={Boolean(i.logoUrl)}
+            fallback={initials(i.name)}
+            verified={i.verified}
+          />
 
           <ProfileTitle
             title={i.name}

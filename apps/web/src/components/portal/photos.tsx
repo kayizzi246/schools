@@ -33,6 +33,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const docInput = useRef<HTMLInputElement>(null);
   const [doc, setDoc] = useState({ name: '', kind: 'REGISTRATION_CERTIFICATE' });
   const brochureInput = useRef<HTMLInputElement>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
   const lists = useApi<{ facilities: { slug: string; name: string }[] }>('/lists');
 
   if (loading && !data) return <Loading />;
@@ -151,6 +152,64 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         <FormAlert>{err}</FormAlert>
         <Toast>{ok}</Toast>
         {busy && <Toast tone="info">{busy}</Toast>}
+
+        <Panel title="Logo">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[16px] border border-line bg-white p-1.5">
+              {data.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
+                <img src={data.logoUrl} alt="Your logo" className="h-full w-full object-contain" />
+              ) : (
+                <ImagePlus className="size-8 text-muted" aria-hidden />
+              )}
+            </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-sm text-muted">
+                A square logo or crest (PNG, JPG or WebP, under {UPLOAD_KINDS.logo.maxMB} MB). It shows on
+                your page and on the search results.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="navy" onClick={() => logoInput.current?.click()} disabled={Boolean(busy)}>
+                  <Upload className="size-4" aria-hidden /> {data.logoUrl ? 'Replace logo' : 'Upload logo'}
+                </Button>
+                {data.logoUrl && (
+                  <ConfirmButton
+                    variant="danger"
+                    confirmLabel="Remove"
+                    onConfirm={() =>
+                      act(() => api(`/manage/${kind}/logo`, { method: 'DELETE' }), 'Logo removed')
+                    }
+                  >
+                    Remove
+                  </ConfirmButton>
+                )}
+              </div>
+            </div>
+          </div>
+          <input
+            ref={logoInput}
+            type="file"
+            accept={UPLOAD_KINDS.logo.types.join(',')}
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              if (!(UPLOAD_KINDS.logo.types as readonly string[]).includes(file.type))
+                return setErr('Logo: use a PNG, JPG or WebP picture');
+              if (file.size > UPLOAD_KINDS.logo.maxMB * MB)
+                return setErr(`Logo: the picture must be under ${UPLOAD_KINDS.logo.maxMB} MB`);
+              setBusy(`Uploading ${file.name}…`);
+              void act(async () => {
+                const key = await uploadFile(`/manage/${kind}/uploads`, 'logo', file, (p) =>
+                  setBusy(`Uploading ${file.name}… ${p}%`),
+                );
+                await api(`/manage/${kind}/logo`, { method: 'PUT', json: { key } });
+              }, 'Logo saved').finally(() => setBusy(null));
+            }}
+          />
+        </Panel>
 
         <Panel title="Photos">
           <div

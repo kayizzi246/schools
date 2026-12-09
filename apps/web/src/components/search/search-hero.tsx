@@ -42,7 +42,7 @@ export function SearchHero({
 }) {
   const head = CATEGORY_HEADING[category];
   return (
-    <div className="relative isolate overflow-hidden bg-[#0b0910] text-white">
+    <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0b0910] pt-[93px] text-white">
       {/* Same look as the home hero: near-black with soft purple light from the edges and a touch of orange. */}
       <div
         aria-hidden

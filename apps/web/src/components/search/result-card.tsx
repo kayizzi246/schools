@@ -43,6 +43,8 @@ export interface RowItem {
   id: string;
   name: string;
   imageUrl: string | null;
+  /** Shown instead of the photo, whole on white. */
+  logoUrl?: string | null;
   rating: number;
   reviewCount: number;
   featured?: boolean;
@@ -124,7 +126,12 @@ export function ListingRow({
           tabIndex={-1}
           aria-hidden
         >
-          <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
+          {result.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
+            <img src={result.logoUrl} alt="" className="h-full w-full bg-white object-contain p-0.5" />
+          ) : (
+            <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
+          )}
         </ResultLink>
         <div className="min-w-0">
           <h3 className="text-[15px] leading-snug font-bold text-ink">
@@ -260,7 +267,8 @@ function programme(r: ProgrammeResult): RowData {
 
 function institution(r: InstitutionResult): RowData {
   return {
-    href: `/institutions/${r.slug}`,
+    // Opens the institution page at its list of programmes.
+    href: `/institutions/${r.slug}#programmes`,
     kindLabel: 'Institution',
     verified: true,
     subtitle: (
@@ -311,7 +319,13 @@ export function ResultCard({ result, rank = null }: { result: SearchResult; rank
 /** Column titles above the ranked list (desktop only; each row also reads well on its own). */
 export function RankedHeader({ category }: { category: string }) {
   const name =
-    category === 'schools' ? 'School' : category === 'materials' ? 'Material' : 'Programme / institution';
+    category === 'schools'
+      ? 'School'
+      : category === 'materials'
+        ? 'Material'
+        : category === 'institution-list'
+          ? 'University / college'
+          : 'Programme / institution';
   const price = category === 'schools' ? 'Fees from' : category === 'materials' ? 'Price' : 'Tuition';
   return (
     <div

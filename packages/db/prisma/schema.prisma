@@ -416,6 +416,8 @@ model School {
   combinationsALevel String[]                              @default([])
   vocationalSubjects String[]                              @default([])
   /// Public school profile / prospectus PDF (public bucket)
+  /// Square logo shown in the profile header and on listing cards (public bucket).
+  logoKey            String?
   profileDocKey      String?
   profileDocName     String?
   foundedYear        Int?
@@ -557,6 +559,7 @@ model Institution {
   accreditationNo   String?
   isAccredited      Boolean                               @default(false)
   hostels           Boolean                               @default(false)
+  logoKey           String?
   description       String?
   address           String?
   districtId        String

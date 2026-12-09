@@ -49,12 +49,13 @@ const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);
 const ENTITY = { school: 'School', institution: 'Institution' } as const;
 const TARGET = { school: 'SCHOOL', institution: 'INSTITUTION' } as const;
 /** Listing uploads: storage folder and bucket per kind (documents stay private, the rest is public). */
-type ListingUpload = 'photo' | 'document' | 'person' | 'brochure';
+type ListingUpload = 'photo' | 'document' | 'person' | 'brochure' | 'logo';
 const UPLOAD_DIR: Record<ListingUpload, string> = {
   photo: 'photos',
   document: 'documents',
   person: 'people',
   brochure: 'brochures',
+  logo: 'logo',
 };
 const bucketOf = (u: ListingUpload) => (u === 'document' ? 'private' : 'public');
 
@@ -328,6 +329,7 @@ export class ManageService {
       hasPendingChanges: s.hasPendingChanges,
       planCode: s.planCode,
       photoLimit: PHOTO_LIMIT[s.planCode],
+      logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
       profile: {
         name: s.name,
         description: s.description,
@@ -425,6 +427,7 @@ export class ManageService {
       hasPendingChanges: i.hasPendingChanges,
       planCode: i.planCode,
       photoLimit: PHOTO_LIMIT[i.planCode],
+      logoUrl: i.logoKey ? publicUrl(i.logoKey) : null,
       profile: {
         name: i.name,
         shortName: i.shortName,
@@ -971,6 +974,28 @@ export class ManageService {
       );
     });
     this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  /** Logo of a school or institution (replaces the previous one); goes live straight away, like photos. */
+  async setLogo(user: RequestUser, kind: Kind, id: string, key: string | null) {
+    if (key) await this.confirm(kind, id, key, 'logo');
+    const before =
+      kind === 'school'
+        ? await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { logoKey: true } })
+        : await this.prisma.institution.findUniqueOrThrow({ where: { id }, select: { logoKey: true } });
+    if (kind === 'school') await this.prisma.school.update({ where: { id }, data: { logoKey: key } });
+    else await this.prisma.institution.update({ where: { id }, data: { logoKey: key } });
+    if (before.logoKey && before.logoKey !== key) await this.storage.remove('public', before.logoKey);
+    await this.audit.log({
+      actorId: user.id,
+      entity: kind === 'school' ? 'School' : 'Institution',
+      entityId: id,
+      action: key ? 'set_logo' : 'remove_logo',
+      before,
+      after: { logoKey: key },
+    });
+    this.revalidate(kind, await this.listing(kind, id));
     return { ok: true };
   }
 

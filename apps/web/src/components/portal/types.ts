@@ -104,6 +104,7 @@ interface Base {
   hasPendingChanges: boolean;
   planCode: 'FREE' | 'STANDARD' | 'FEATURED';
   photoLimit: number;
+  logoUrl: string | null;
   photos: Photo[];
   documents: Doc[];
   staff: Staff[];

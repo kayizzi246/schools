@@ -60,6 +60,7 @@ const profileDocSchema = z.object({
   key: z.string().min(5).max(300),
   name: z.string().trim().min(2).max(120).default('School profile'),
 });
+const logoSchema = z.object({ key: z.string().min(5).max(300) });
 const orderSchema = z.object({ ids: z.array(z.string().min(1).max(40)).max(100) });
 const docSchema = z.object({
   key: z.string().min(5).max(300),
@@ -196,6 +197,23 @@ export class ManageController {
     @Query('id') qid?: string,
   ) {
     return this.manage.putResults(user, await this.school(user, raw, qid), b);
+  }
+
+  @Put('logo')
+  async logo(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(logoSchema)) b: z.infer<typeof logoSchema>,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.manage.setLogo(user, kind, id, b.key);
+  }
+
+  @Delete('logo')
+  async removeLogo(@CurrentUser() user: RequestUser, @Param('kind') raw: string, @Query('id') qid?: string) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.manage.setLogo(user, kind, id, null);
   }
 
   @Put('profile-doc')

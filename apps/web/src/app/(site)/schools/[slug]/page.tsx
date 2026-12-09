@@ -29,14 +29,12 @@ import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import {
   ActivitiesBlock,
   Applications,
-  DownloadLink,
   FacilitiesGallery,
   FeesPivot,
-  InfoTable,
+  SchoolInfoCard,
   PersonnelGrid,
   ResultsBlock,
   SubjectsBlock,
-  contactLink,
   type Activity,
   type ExamResult,
   type Person,
@@ -98,6 +96,7 @@ interface School {
   studentsCount: number | null;
   registrationNo: string | null;
   isFeatured: boolean;
+  logoUrl: string | null;
   avgRating: number;
   reviewCount: number;
   responseTimeMins: number | null;
@@ -252,7 +251,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
       <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-          <ProfileLogo src={s.photos[0]?.thumb} fallback={initials(s.name)} verified={s.verified} />
+          <ProfileLogo
+            src={s.logoUrl ?? s.photos[0]?.thumb}
+            logo={Boolean(s.logoUrl)}
+            fallback={initials(s.name)}
+            verified={s.verified}
+          />
 
           <ProfileTitle
             title={s.name}
@@ -349,40 +353,24 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   `${s.name} is a ${labels(s.levels).toLowerCase()} school in ${s.district.name}.`
                 }
               />
-              <InfoTable
-                rows={[
-                  ['Address', s.address ?? s.district.name],
-                  ['Phone', s.phone ? contactLink('tel', s.phone) : null],
-                  ['Email', s.email ? contactLink('mailto', s.email) : null],
-                  ['Country', 'Uganda'],
-                  ['District', s.district.name],
-                  [
-                    'Website',
-                    s.website ? (
-                      <a
-                        href={s.website}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        className="text-navy hover:underline"
-                      >
-                        {s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                      </a>
-                    ) : null,
-                  ],
-                  ['Type', labels(s.levels)],
-                  ['Curriculum', s.curricula.length ? labels(s.curricula) : null],
-                  ['Ownership', s.ownership ? label(s.ownership) : null],
-                  ['Category', label(s.boardingType)],
-                  ['Gender', s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender)],
-                  ['Religious leaning', s.religion ? label(s.religion) : null],
-                  ['Founded', s.foundedYear ? String(s.foundedYear) : null],
-                  ['Students', s.studentsCount?.toLocaleString() ?? null],
-                  ['Registration no.', s.registrationNo],
-                  [
-                    'School profile',
-                    s.profileDoc ? <DownloadLink href={s.profileDoc.url} name={s.profileDoc.name} /> : null,
-                  ],
-                ]}
+              <SchoolInfoCard
+                info={{
+                  address: s.address,
+                  district: s.district.name,
+                  phone: s.phone,
+                  email: s.email,
+                  website: s.website,
+                  type: labels(s.levels),
+                  curriculum: s.curricula.length ? labels(s.curricula) : null,
+                  ownership: s.ownership ? label(s.ownership) : null,
+                  category: label(s.boardingType),
+                  gender: s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender),
+                  religion: s.religion ? label(s.religion) : null,
+                  founded: s.foundedYear,
+                  students: s.studentsCount,
+                  registrationNo: s.registrationNo,
+                  profileDoc: s.profileDoc,
+                }}
               />
               <Showcase
                 id={s.id}

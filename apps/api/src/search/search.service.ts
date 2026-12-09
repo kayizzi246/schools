@@ -392,6 +392,7 @@ export class SearchService {
         rows: sql`SELECT s.id, s.slug, s.name, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
+            s."logoKey",
             (SELECT ph.key FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
@@ -413,6 +414,7 @@ export class SearchService {
       reviewCount: Number(r.reviewCount ?? 0),
       distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,
       lng: r.lng as number | null,
       district: r.district as string,
@@ -490,7 +492,8 @@ export class SearchService {
           pr."studyModes"::text[] AS "studyModes", pr.intakes::text[] AS intakes, pr."tuitionPerSemesterUGX", pr."createdAt", pr."popularity30d",
           i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
           ${dist} AS "distanceKm", ${score} AS score,
-          (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
+          i."logoKey",
+            (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
       return {
         count: sql`SELECT pr.id ${from}`,
         rows: featuredOnly ? sql`${select} ${from} ORDER BY i.id, score DESC` : sql`${select} ${from}`,
@@ -513,6 +516,7 @@ export class SearchService {
       reviewCount: Number(r.reviewCount ?? 0),
       distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,
       lng: r.lng as number | null,
       institutionName: r.institutionName as string,
@@ -556,6 +560,7 @@ export class SearchService {
             d.name AS district, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
             (SELECT min(x."tuitionPerSemesterUGX") FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "tuitionFrom",
+            i."logoKey",
             (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
@@ -577,6 +582,7 @@ export class SearchService {
       reviewCount: Number(r.reviewCount ?? 0),
       distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
+      logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,
       lng: r.lng as number | null,
       type: r.type as string,

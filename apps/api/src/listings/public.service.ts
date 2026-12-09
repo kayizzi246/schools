@@ -102,6 +102,7 @@ export class PublicService {
         id: true,
         slug: true,
         name: true,
+        logoKey: true,
         avgRating: true,
         reviewCount: true,
         minFeeUGX: true,
@@ -136,6 +137,7 @@ export class PublicService {
       verified: s.status === 'VERIFIED',
       verifiedAt: s.verifiedAt,
       isFeatured: s.isFeatured && (!s.featuredUntil || s.featuredUntil > new Date()),
+      logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
       avgRating: s.avgRating,
       reviewCount: s.reviewCount,
       responseTimeMins: s.responseTimeMins,
@@ -191,6 +193,7 @@ export class PublicService {
         boardingType: x.boardingType,
         district: x.district.name,
         imageUrl: x.photos[0] ? publicUrl(x.photos[0].key) : null,
+        logoUrl: x.logoKey ? publicUrl(x.logoKey) : null,
       })),
     };
   }
@@ -234,6 +237,7 @@ export class PublicService {
       foundedYear: i.foundedYear,
       studentsCount: i.studentsCount,
       isFeatured: i.isFeatured && (!i.featuredUntil || i.featuredUntil > new Date()),
+      logoUrl: i.logoKey ? publicUrl(i.logoKey) : null,
       avgRating: i.avgRating,
       reviewCount: i.reviewCount,
       responseTimeMins: i.responseTimeMins,

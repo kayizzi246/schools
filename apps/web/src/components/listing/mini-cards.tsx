@@ -21,6 +21,7 @@ export function SchoolMiniCard({
     boardingType?: string;
     district: string;
     imageUrl: string | null;
+    logoUrl?: string | null;
     featured?: boolean;
   };
 }) {

@@ -29,6 +29,7 @@ export function ProfileLogo({
   fallback,
   verified,
   tall,
+  logo,
 }: {
   src?: string | null;
   /** Shown when there is no picture: initials or an icon. */
@@ -36,6 +37,8 @@ export function ProfileLogo({
   verified?: boolean;
   /** A book cover (3:4) instead of a square logo. */
   tall?: boolean;
+  /** The picture is a logo: shown whole on white instead of cropped. */
+  logo?: boolean;
 }) {
   return (
     <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-start">
@@ -47,7 +50,11 @@ export function ProfileLogo({
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
-          <img src={src} alt="" className="h-full w-full rounded-[14px] object-cover" />
+          <img
+            src={src}
+            alt=""
+            className={cn('h-full w-full rounded-[14px]', logo ? 'object-contain' : 'object-cover')}
+          />
         ) : (
           <div
             aria-hidden

@@ -172,8 +172,10 @@ function Tabs() {
 export function SiteHeader() {
   const bar = useRef<HTMLSpanElement>(null);
   const head = useRef<HTMLElement>(null);
-  // On the home page the header is see-through at the very top, so the hero's glow runs up behind it.
-  const home = usePathname() === '/';
+  // On the home page and the search pages the header is see-through at the very top, so the dark band (and its
+  // glow) runs up behind it and header and band read as one surface.
+  const pathname = usePathname();
+  const home = pathname === '/' || categoryOfPath(pathname) !== null;
 
   useEffect(() => {
     let frame = 0;

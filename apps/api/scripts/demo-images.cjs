@@ -6,6 +6,7 @@
 // Everything else is drawn with sharp (SVG → WebP, no downloads, no licences, no text so no fonts needed):
 //   schools: campus, classroom, sports field · institutions: campus, library, lecture hall · materials: a cover
 // Uploads them to the public bucket and links them (Photo rows with sm/md/lg variants, Material.coverKey).
+// Demo schools and institutions also get a drawn crest logo (logoKey), also on --real-photos runs.
 // Idempotent: listings that already have photos and materials that already have a cover are skipped.
 const sharp = require('sharp');
 // Low memory: one image at a time, no cache (the server and dev machines are small).
@@ -258,6 +259,69 @@ function cover(R, type) {
   <rect x="40" y="735" width="${R.int(180, 320)}" height="16" rx="8" fill="#fff" opacity="0.8"/>`;
 }
 
+// ---------- crest logos (512 x 512, no text) ----------
+const CREST_COLOURS = [
+  ['#091e6c', '#f39c32'],
+  ['#1d6b37', '#f4c542'],
+  ['#7a1f2b', '#f2d16b'],
+  ['#22488f', '#ffffff'],
+  ['#4b2fa3', '#f39c32'],
+  ['#0f5f6b', '#f6e7b4'],
+  ['#3a3a3a', '#e0a82e'],
+  ['#a3261b', '#ffffff'],
+];
+const EMBLEMS = {
+  book: (c) => `<path d="M176 230 Q216 210 256 232 Q296 210 336 230 L336 330 Q296 312 256 334 Q216 312 176 330 Z" fill="${c}"/>
+    <path d="M256 232 L256 334" stroke="rgba(0,0,0,.25)" stroke-width="6"/>`,
+  star: (c) => `<path d="M256 200 L276 258 L338 258 L288 294 L306 354 L256 318 L206 354 L224 294 L174 258 L236 258 Z" fill="${c}"/>`,
+  torch: (c) => `<path d="M236 270 L276 270 L266 360 L246 360 Z" fill="${c}"/>
+    <path d="M256 196 C286 226 290 248 256 266 C222 248 226 226 256 196 Z" fill="${c}" opacity=".9"/>`,
+  tree: (c) => `<circle cx="256" cy="250" r="56" fill="${c}"/><rect x="246" y="290" width="20" height="70" rx="4" fill="${c}"/>`,
+  cap: (c) => `<path d="M256 214 L346 252 L256 290 L166 252 Z" fill="${c}"/>
+    <path d="M206 272 L206 316 Q256 344 306 316 L306 272 L256 294 Z" fill="${c}" opacity=".85"/>
+    <path d="M336 256 L336 312" stroke="${c}" stroke-width="6"/>`,
+};
+function crest(R) {
+  const [main, accent] = R.pick(CREST_COLOURS);
+  const emblem = EMBLEMS[R.pick(Object.keys(EMBLEMS))](accent);
+  const band = R.pick([
+    `<path d="M116 170 L396 170 L396 196 L116 196 Z" fill="${accent}" opacity=".9"/>`,
+    `<path d="M128 360 L384 360 L370 392 L142 392 Z" fill="${accent}" opacity=".9"/>`,
+    '',
+  ]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+    <rect width="512" height="512" fill="#ffffff"/>
+    <path d="M256 52 L420 104 L420 250 C420 352 352 420 256 462 C160 420 92 352 92 250 L92 104 Z" fill="${accent}"/>
+    <path d="M256 72 L402 118 L402 250 C402 340 342 402 256 440 C170 402 110 340 110 250 L110 118 Z" fill="${main}"/>
+    ${band}${emblem}
+  </svg>`;
+}
+
+/**
+ * Crest logos for demo listings without a logo. Only listings whose photos are demo pictures (keys under demo/)
+ * are touched, so it is safe on every release and never adds a logo to a real school or institution.
+ */
+async function demoLogos(prisma) {
+  let n = 0;
+  const demo = { some: { key: { startsWith: 'demo/' } } };
+  const sel = { id: true, slug: true };
+  const rows = [
+    ...(await prisma.school.findMany({ where: { logoKey: null, photos: demo }, select: sel })).map((x) => ['school', x]),
+    ...(await prisma.institution.findMany({ where: { logoKey: null, photos: demo }, select: sel })).map((x) => [
+      'institution',
+      x,
+    ]),
+  ];
+  for (const [kind, x] of rows) {
+    const key = `demo/${kind}s/${x.slug}/logo.webp`;
+    await put(key, await sharp(Buffer.from(crest(rng(`logo:${x.slug}`)))).resize(256, 256).webp({ quality: 85 }).toBuffer());
+    if (kind === 'school') await prisma.school.update({ where: { id: x.id }, data: { logoKey: key } });
+    else await prisma.institution.update({ where: { id: x.id }, data: { logoKey: key } });
+    n++;
+  }
+  if (n) console.log(`Demo images: ${n} crest logos.`);
+}
+
 // ---------- rendering + upload ----------
 async function put(key, body) {
   await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: body, ContentType: 'image/webp' }));
@@ -303,11 +367,17 @@ async function main() {
     // Schools with their own uploads are never touched and nothing else is added, so it is safe on every release.
     let only = null;
     if (REPLACE) {
-      if (!PHOTOS.length) return console.log('No photos in scripts/demo-photos: nothing to swap.');
+      if (!PHOTOS.length) {
+        console.log('No photos in scripts/demo-photos: nothing to swap.');
+        return await demoLogos(prisma);
+      }
       const drawn = { schoolId: { not: null }, key: { startsWith: 'demo/schools/' }, NOT: { key: { contains: '/p' } } };
       const rows = await prisma.photo.findMany({ where: drawn, select: { schoolId: true } });
       only = [...new Set(rows.map((r) => r.schoolId))];
-      if (!only.length) return console.log('Demo school photos: already real, nothing to swap.');
+      if (!only.length) {
+        console.log('Demo school photos: already real, nothing to swap.');
+        return await demoLogos(prisma);
+      }
       const gone = await prisma.photo.deleteMany({ where: drawn });
       console.log(`Removed ${gone.count} drawn pictures from ${only.length} demo schools.`);
     }
@@ -316,6 +386,20 @@ async function main() {
       select: { id: true, slug: true },
       orderBy: { slug: 'asc' },
     });
+    // Photos of a classroom or a sports field are linked to that facility (the school page shows them in
+    // "School facilities"); the school gets the facility too if it did not list it.
+    const facilityIds = Object.fromEntries(
+      (await prisma.facility.findMany({ where: { slug: { in: ['classrooms', 'sports-field'] } } })).map((x) => [x.slug, x.id]),
+    );
+    const facilityOf = (name) =>
+      name.startsWith('classroom') ? 'classrooms' : name.startsWith('sports-field') ? 'sports-field' : null;
+    const CAPTION = { classrooms: 'A classroom', 'sports-field': 'Sports field' };
+    const linkFacility = async (schoolId, slug) => {
+      const id = slug && facilityIds[slug];
+      if (!id) return {};
+      await prisma.school.update({ where: { id: schoolId }, data: { facilities: { connect: { id } } } });
+      return { facilityId: id };
+    };
     for (const [n, s] of schools.entries()) {
       const R = rng(s.slug);
       if (PHOTOS.length) {
@@ -324,7 +408,10 @@ async function main() {
         for (let i = 0; i < 3; i++) {
           const file = PHOTOS[(n + i * 3) % PHOTOS.length];
           const img = await uploadFile(`demo/schools/${s.slug}/p${i + 1}`, file);
-          await prisma.photo.create({ data: { schoolId: s.id, caption: captions[i], sortOrder: i, isCover: i === 0, ...img } });
+          const fac = facilityOf(file);
+          const link = await linkFacility(s.id, fac);
+          const caption = fac ? CAPTION[fac] : captions[i];
+          await prisma.photo.create({ data: { schoolId: s.id, caption, sortOrder: i, isCover: i === 0, ...img, ...link } });
           photos++;
         }
         continue;
@@ -336,12 +423,14 @@ async function main() {
       ];
       for (const [i, [caption, draw]] of scenes.entries()) {
         const img = await uploadPhoto(`demo/schools/${s.slug}/${i + 1}`, draw(R));
-        await prisma.photo.create({ data: { schoolId: s.id, caption, sortOrder: i, isCover: i === 0, ...img } });
+        const link = await linkFacility(s.id, i === 1 ? 'classrooms' : i === 2 ? 'sports-field' : null);
+        await prisma.photo.create({ data: { schoolId: s.id, caption, sortOrder: i, isCover: i === 0, ...img, ...link } });
         photos++;
       }
     }
     if (REPLACE) {
       console.log(`Demo images: ${photos} real school photos.`);
+      await demoLogos(prisma);
       return;
     }
     const insts = await prisma.institution.findMany({ where: { photos: { none: {} } }, select: { id: true, slug: true } });
@@ -367,6 +456,7 @@ async function main() {
       covers++;
     }
     console.log(`Demo images: ${photos} photos, ${covers} material covers.`);
+    await demoLogos(prisma);
   } finally {
     await prisma.$disconnect();
   }

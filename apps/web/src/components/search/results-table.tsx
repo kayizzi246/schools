@@ -6,7 +6,7 @@ export type TableKind = 'school' | 'programme' | 'institution' | 'material';
 const HEADER_CATEGORY: Record<TableKind, string> = {
   school: 'schools',
   programme: 'institutions',
-  institution: 'institutions',
+  institution: 'institution-list',
   material: 'materials',
 };
 

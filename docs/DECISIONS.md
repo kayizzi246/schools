@@ -532,3 +532,13 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
 - **Home hero trimmed** (2026-12-09). At the owner's request the listings ticker and the "Top on EducationListing"
   panel were removed; the hero is now one centred column (title, search, 12 tiles in two rows, district chips, two
   buttons) with less padding, about 640px tall on desktop.
+- **Home hero, dark redesign** (2026-12-09). After an owner-supplied layout, with our own words, green and orange in
+  place of its pink: warm near-black `#100e0f` (the only near-black surface; noted in CLAUDE.md), no glow or stars.
+  Centred "Compare the Best Schools in Uganda for <year>", subtitle, the search, a row of real counts (schools,
+  universities & colleges, courses, materials) plus "How we check listings", a green banner "List your school for
+  free" with a real school photo fading in from the left, a panel with a green-to-orange edge showing the eight
+  best-rated schools (logo or initials, real rating, fees from per term, View), and a row of quick-link chips.
+  Follow-up the same day: the counts sit right under the subtitle with the search after them, soft green glows at
+  the left and right edges, content at most 1400px wide. The quick links became a "Browse the directory" panel in
+  the same style as the best-rated panel (gradient edge; chip, title, arrows with dots; 8 cards a page with an icon
+  box, name, group pill and an "Open / Browse" box; 2 across with no box on phones).

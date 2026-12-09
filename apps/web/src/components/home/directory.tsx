@@ -1,103 +1,145 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
 import {
+  ArrowRight,
   Baby,
   BedDouble,
   BookText,
   Building2,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
   FileText,
   Gift,
-  Globe2,
   GraduationCap,
+  HandCoins,
   Landmark,
-  Laptop,
-  ListChecks,
-  NotebookPen,
   PlayCircle,
   School,
-  Sun,
+  Sparkles,
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { searchHref } from '@/lib/search-url';
+import { cn } from '@/lib/utils';
 
-type Tile = { label: string; href: string; Icon: LucideIcon };
-type Group = { title: string; all: string; tiles: Tile[] };
+type Tile = { label: string; group: string; href: string; Icon: LucideIcon };
 
-/** Each tile opens a page with only that type (section pages, or the category page with one filter). */
-const GROUPS: Group[] = [
+const TILES: Tile[] = [
+  { label: 'Nursery', group: 'Schools', href: '/schools/nursery', Icon: Baby },
+  { label: 'Primary', group: 'Schools', href: '/schools/primary', Icon: School },
+  { label: 'Secondary', group: 'Schools', href: '/schools/secondary', Icon: Building2 },
   {
-    title: 'Schools',
-    all: '/schools',
-    tiles: [
-      { label: 'Nursery & kindergarten', href: '/schools/nursery', Icon: Baby },
-      { label: 'Primary schools', href: '/schools/primary', Icon: School },
-      { label: 'Secondary schools', href: '/schools/secondary', Icon: Building2 },
-      { label: 'Boarding schools', href: searchHref({ boarding: 'BOARDING' }, 'schools'), Icon: BedDouble },
-      { label: 'Day schools', href: searchHref({ boarding: 'DAY' }, 'schools'), Icon: Sun },
-      {
-        label: 'International schools',
-        href: searchHref({ curriculum: 'CAMBRIDGE,IB' }, 'schools'),
-        Icon: Globe2,
-      },
-    ],
+    label: 'Boarding',
+    group: 'Schools',
+    href: searchHref({ boarding: 'BOARDING' }, 'schools'),
+    Icon: BedDouble,
   },
+  { label: 'Universities', group: 'Higher education', href: '/universities', Icon: GraduationCap },
+  { label: 'Colleges', group: 'Higher education', href: '/colleges', Icon: Landmark },
+  { label: 'Vocational', group: 'Higher education', href: '/vocational', Icon: Wrench },
+  { label: 'Bursaries', group: 'Help with fees', href: '/bursaries', Icon: HandCoins },
+  { label: 'Past papers', group: 'E-Learning', href: '/materials/past-papers', Icon: FileText },
+  { label: 'Notes & e-books', group: 'E-Learning', href: '/materials/notes', Icon: BookText },
+  { label: 'Video lessons', group: 'E-Learning', href: '/materials/videos', Icon: PlayCircle },
   {
-    title: 'Universities & colleges',
-    all: '/institutions',
-    tiles: [
-      { label: 'Universities', href: '/universities', Icon: GraduationCap },
-      { label: 'Colleges', href: '/colleges', Icon: Landmark },
-      { label: 'Vocational institutes', href: '/vocational', Icon: Wrench },
-    ],
-  },
-  {
-    title: 'E-Learning',
-    all: '/materials',
-    tiles: [
-      { label: 'Past papers', href: '/materials/past-papers', Icon: FileText },
-      { label: 'Notes', href: '/materials/notes', Icon: NotebookPen },
-      { label: 'Revision guides', href: '/materials/revision-guides', Icon: ListChecks },
-      { label: 'E-books', href: '/materials/e-books', Icon: BookText },
-      { label: 'Video lessons', href: '/materials/videos', Icon: PlayCircle },
-      { label: 'Short courses', href: '/materials/short-courses', Icon: Laptop },
-      { label: 'Free materials', href: searchHref({ price: 'FREE' }, 'materials'), Icon: Gift },
-    ],
+    label: 'Free materials',
+    group: 'E-Learning',
+    href: searchHref({ price: 'FREE' }, 'materials'),
+    Icon: Gift,
   },
 ];
 
-/** Home: directory of school, institution and material types as icon tiles. */
+const PER_PAGE = 8;
+
+/**
+ * Home: the directory as a dark panel with a green-to-orange edge (owner's reference). Header row: a chip, the title,
+ * and arrows with dots; then 8 cards a page (4 across on wide screens): icon box, name, group pill, and an
+ * "Open / Browse" box.
+ */
 export function Directory() {
+  const pages = Math.ceil(TILES.length / PER_PAGE);
+  const [page, setPage] = useState(0);
+  const shown = TILES.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+  const go = (n: number) => setPage((n + pages) % pages);
+
   return (
-    <nav aria-labelledby="directory" className="space-y-4">
-      <h2
-        id="directory"
-        className="text-center font-display text-[16px] font-extrabold text-navy md:text-[17.5px]"
-      >
-        Browse the directory
-      </h2>
-      {GROUPS.map((g) => (
-        <div key={g.title}>
-          <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-            <h3 className="text-[12px] font-bold tracking-wide text-muted uppercase">{g.title}</h3>
-            <Link href={g.all} className="text-[12.5px] font-semibold text-navy hover:underline">
-              See all
-            </Link>
+    <div className="rounded-[18px] bg-[linear-gradient(135deg,#2a7a4f,#14532d_45%,#f39c32)] p-px">
+      <nav aria-labelledby="directory" className="rounded-[17px] bg-[#161314] p-3 sm:p-4">
+        <div className="mb-3 grid grid-cols-[1fr_auto] items-center gap-2 px-1 sm:grid-cols-[1fr_auto_1fr]">
+          <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[#1f2a22] px-3 text-[12.5px] font-semibold text-white max-sm:hidden">
+            <Sparkles className="size-3.5 text-[#5fc48a]" aria-hidden /> {TILES.length} ways to start
+          </span>
+          <h2
+            id="directory"
+            className="inline-flex items-center gap-2 text-[16px] font-bold text-white sm:justify-self-center"
+          >
+            <Compass className="size-4 text-[#ffc46e]" aria-hidden /> Browse the directory
+          </h2>
+          <div className="flex items-center gap-1.5 justify-self-end">
+            <button
+              type="button"
+              onClick={() => go(page - 1)}
+              aria-label="Previous"
+              className="grid size-9 place-items-center rounded-full bg-[#262223] text-white hover:bg-[#332e2f] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            <span className="flex gap-1" aria-hidden>
+              {Array.from({ length: pages }, (_, i) => (
+                <span
+                  key={i}
+                  className={cn('size-1.5 rounded-full', i === page ? 'bg-white' : 'bg-white/35')}
+                />
+              ))}
+            </span>
+            <span className="sr-only" aria-live="polite">
+              Page {page + 1} of {pages}
+            </span>
+            <button
+              type="button"
+              onClick={() => go(page + 1)}
+              aria-label="Next"
+              className="grid size-9 place-items-center rounded-full bg-[#262223] text-white hover:bg-[#332e2f] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
           </div>
-          <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {g.tiles.map(({ label, href, Icon }) => (
-              <li key={label} className="min-w-0">
-                <Link
-                  href={href}
-                  className="flex h-full min-h-12 items-center gap-2 rounded-[10px] bg-[#f1f7f3] px-2.5 py-1.5 text-[13px] leading-tight sm:gap-2.5 font-semibold text-ink transition-colors hover:bg-[#e2f0e7] hover:text-navy focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none sm:px-4 sm:text-[15px]"
-                >
-                  <Icon className="size-5 shrink-0 text-orange-text" aria-hidden />
-                  <span className="min-w-0 sm:whitespace-nowrap">{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
-      ))}
-    </nav>
+
+        <ul className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+          {shown.map(({ label, group, href, Icon }) => (
+            <li key={label} className="min-w-0">
+              <Link
+                href={href}
+                className="flex h-full items-center gap-2.5 rounded-[12px] bg-[#1e1b1c] p-2 sm:gap-3 sm:p-2.5 transition-colors hover:bg-[#272324] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white text-navy sm:size-12">
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] leading-tight font-bold text-white sm:truncate sm:text-[14.5px]">
+                    {label}
+                  </span>
+                  <span className="mt-1 hidden max-w-full truncate rounded-full sm:inline-block bg-[#1f2a22] px-2 py-0.5 text-[11.5px] font-semibold text-white/85 ring-1 ring-[#2a7a4f]/60">
+                    {group}
+                  </span>
+                </span>
+                <span className="hidden w-[74px] shrink-0 overflow-hidden sm:block rounded-[8px] bg-[#1f2a22] text-center ring-1 ring-[#2a7a4f]">
+                  <span className="flex items-center justify-center gap-1 px-1 py-1 text-[12px] font-bold text-white">
+                    Open <ArrowRight className="size-3" aria-hidden />
+                  </span>
+                  <span className="block bg-[linear-gradient(90deg,#2a7a4f,#1f6b43)] py-0.5 text-[10.5px] font-bold tracking-wide text-white uppercase">
+                    Browse
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }

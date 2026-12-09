@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTypingHint } from '@/lib/use-typing-hint';
 
 const TRY = ['Orphans', 'Girls in science', 'A-Level', 'Sports talent', 'University'];
@@ -9,15 +9,17 @@ const TRY = ['Orphans', 'Girls in science', 'A-Level', 'Sports talent', 'Univers
 export function BursaryQuery({ defaultValue }: { defaultValue?: string }) {
   const [q, setQ] = useState(defaultValue ?? '');
   const [focus, setFocus] = useState(false);
-  const hint = useTypingHint('School or keyword', 'Try: ', TRY, !q && !focus);
+  const ref = useRef<HTMLInputElement>(null);
+  useTypingHint(ref, 'School or keyword', 'Try: ', TRY, !q && !focus);
   return (
     <input
+      ref={ref}
       name="q"
       value={q}
       onChange={(e) => setQ(e.target.value)}
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
-      placeholder={hint}
+      placeholder="School or keyword"
       className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted md:text-[15px]"
     />
   );

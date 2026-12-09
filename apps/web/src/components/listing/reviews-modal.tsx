@@ -36,7 +36,7 @@ export function ReviewsModal({
           // A click on the dim backdrop (the dialog itself, outside the panel) closes it.
           if (e.target === ref.current) close();
         }}
-        className="m-auto max-h-[85dvh] w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-line bg-white p-0 text-ink backdrop:bg-navy/50 backdrop:backdrop-blur-[2px] open:animate-[review-pop_180ms_cubic-bezier(0.23,1,0.32,1)]"
+        className="m-auto max-h-[85dvh] w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-line bg-white p-0 text-ink backdrop:bg-navy/50 open:animate-[review-pop_180ms_cubic-bezier(0.23,1,0.32,1)]"
       >
         <div className="flex max-h-[85dvh] flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">

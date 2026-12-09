@@ -33,7 +33,7 @@ export function HeroSearch({
                 'inline-flex min-h-9 items-center rounded-full border px-3 text-sm',
                 tone === 'dark'
                   ? 'border-white/20 text-white/90 hover:border-white/40 hover:bg-white/10'
-                  : 'border-navy/15 bg-white/80 font-medium text-navy backdrop-blur-sm hover:border-navy/40 hover:bg-white',
+                  : 'border-navy/15 bg-white/80 font-medium text-navy hover:border-navy/40 hover:bg-white',
               )}
             >
               {c.label}

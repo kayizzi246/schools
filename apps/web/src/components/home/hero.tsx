@@ -1,5 +1,6 @@
 import { Directory } from './directory';
 import { HeroSearch } from '@/components/search/hero-search';
+import { GlowBg } from '@/components/layout/glow-bg';
 
 /**
  * Home hero (owner's reference): warm near-black `#100e0f` with soft green glows at the sides. Centred title,
@@ -10,15 +11,7 @@ export function Hero() {
 
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white">
-      {/* Green glow at the left and right edges; drifts slowly, still with reduced motion. */}
-      <span
-        aria-hidden
-        className="glow-blob pointer-events-none absolute top-[0%] -left-[140px] -z-10 h-[640px] w-[500px] rounded-full bg-[#22a35a] opacity-60 blur-[120px]"
-      />
-      <span
-        aria-hidden
-        className="glow-blob glow-blob-2 pointer-events-none absolute top-[20%] -right-[140px] -z-10 h-[640px] w-[500px] rounded-full bg-[#22a35a] opacity-55 blur-[120px]"
-      />
+      <GlowBg />
       <div className="container-page pt-9 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
         <div className="mx-auto text-center">
           <h1 className="text-[26px] leading-[1.2] font-[900] tracking-[-0.01em] text-white sm:text-[34px] lg:text-[clamp(30px,2.7vw,40px)] lg:whitespace-nowrap">

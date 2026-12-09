@@ -3,7 +3,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { searchHref } from '@/lib/search-url';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -72,7 +72,8 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
   const [items, setItems] = useState<Suggestion[]>([]);
   const [active, setActive] = useState(0);
   const [mac, setMac] = useState(false);
-  const hint = useTypingHint('Search schools, courses, papers', 'Try: ', TRY, open && !q, -600);
+  const input = useRef<HTMLInputElement>(null);
+  useTypingHint(input, 'Search schools, courses, papers', 'Try: ', TRY, open && !q, -600);
 
   useEffect(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform));
@@ -176,7 +177,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         )}
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="cmdk-overlay fixed inset-0 z-50 bg-navy-deep/40 backdrop-blur-sm" />
+        <Dialog.Overlay className="cmdk-overlay fixed inset-0 z-50 bg-navy-deep/40" />
         <Dialog.Content
           aria-describedby={undefined}
           className="cmdk-panel fixed top-[12vh] left-1/2 z-50 w-[calc(100%-24px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white ring-1 ring-navy/10"
@@ -189,7 +190,8 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={onKey}
-              placeholder={hint}
+              ref={input}
+              placeholder="Search schools, courses, papers"
               aria-label="Search"
               role="combobox"
               aria-expanded

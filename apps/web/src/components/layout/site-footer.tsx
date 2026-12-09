@@ -3,6 +3,7 @@ import { searchHref } from '@/lib/search-url';
 import { ArrowRight, ArrowUpRight, ChevronDown, Mail, Sparkles } from 'lucide-react';
 import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
 import { Logo } from './logo';
+import { GlowBg } from './glow-bg';
 
 type Group = { title: string; links: readonly (readonly [string, string])[] };
 const q = (p: Record<string, string>) => searchHref(p);
@@ -159,15 +160,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="on-green relative isolate mt-16 overflow-hidden bg-[#100e0f] text-white/85">
-      {/* Green glow at the sides, like the dark bands at the top of the pages. */}
-      <span
-        aria-hidden
-        className="glow-blob pointer-events-none absolute top-[5%] -left-[160px] -z-10 h-[560px] w-[460px] rounded-full bg-[#22a35a] opacity-45 blur-[120px]"
-      />
-      <span
-        aria-hidden
-        className="glow-blob glow-blob-2 pointer-events-none absolute -right-[160px] bottom-[10%] -z-10 h-[560px] w-[460px] rounded-full bg-[#22a35a] opacity-40 blur-[120px]"
-      />
+      <GlowBg />
       <div className="container-page pt-10">
         {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
         <section

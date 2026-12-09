@@ -354,7 +354,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-[#100e0f] bg-[radial-gradient(45%_38%_at_0%_0%,rgba(34,163,90,.5)_0%,transparent_70%),radial-gradient(40%_45%_at_0%_100%,rgba(34,163,90,.35)_0%,transparent_70%),radial-gradient(35%_40%_at_100%_100%,rgba(34,163,90,.25)_0%,transparent_70%)] bg-fixed lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'min-h-dvh bg-[#100e0f] bg-[radial-gradient(45%_38%_at_0%_0%,rgba(34,163,90,.5)_0%,transparent_70%),radial-gradient(40%_45%_at_0%_100%,rgba(34,163,90,.35)_0%,transparent_70%),radial-gradient(35%_40%_at_100%_100%,rgba(34,163,90,.25)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
@@ -368,7 +368,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-h-dvh min-w-0 bg-white lg:my-4 lg:mr-4 lg:min-h-[calc(100dvh-2rem)] lg:rounded-[28px]">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-line bg-white/95 px-3 py-2 backdrop-blur md:px-6 lg:top-4 lg:min-h-20 lg:rounded-t-[28px]">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-line bg-white/95 px-3 py-2 md:px-6 lg:top-4 lg:min-h-20 lg:rounded-t-[28px]">
           <button
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-[12px] hover:bg-page lg:hidden"

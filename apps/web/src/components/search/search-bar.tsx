@@ -102,8 +102,10 @@ export function SearchBar({
   const listId = useId();
   const box = useRef<HTMLFormElement>(null);
   const copy = TAB_COPY[category];
-  const whatHint = useTypingHint(copy.what, 'Try: ', copy.tryWhat, !q && focus !== 'q');
-  const whereHint = useTypingHint(copy.where, 'In: ', copy.tryWhere, !where && focus !== 'where', 1400);
+  const whatRef = useRef<HTMLInputElement>(null);
+  const whereRef = useRef<HTMLInputElement>(null);
+  useTypingHint(whatRef, copy.what, 'Try: ', copy.tryWhat, !q && focus !== 'q');
+  useTypingHint(whereRef, copy.where, 'In: ', copy.tryWhere, !where && focus !== 'where', 1400);
 
   useEffect(() => setQ(initialQ), [initialQ]);
   useEffect(() => setWhere(initialWhere), [initialWhere]);
@@ -219,7 +221,7 @@ export function SearchBar({
         pill
           ? 'rounded-[22px] bg-white p-1.5 ring-1 ring-navy/10 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
           : glow
-            ? 'rounded-[24px] bg-white/90 p-1.5 ring-1 ring-navy/10 backdrop-blur-md md:grid-cols-[168px_minmax(0,1.5fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
+            ? 'rounded-[24px] bg-white p-1.5 ring-1 ring-navy/10 md:grid-cols-[168px_minmax(0,1.5fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
             : stacked
               ? 'sm:grid-cols-[1fr_auto]'
               : 'sm:grid-cols-[1fr_1fr_auto]',
@@ -241,7 +243,8 @@ export function SearchBar({
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setFocus('q')}
           onKeyDown={onKey}
-          placeholder={whatHint}
+          ref={whatRef}
+          placeholder={copy.what}
           autoComplete="off"
           role="combobox"
           aria-expanded={focus === 'q' && items.length > 0}
@@ -269,7 +272,8 @@ export function SearchBar({
             onChange={(e) => setWhere(e.target.value)}
             onFocus={() => setFocus('where')}
             onKeyDown={onKey}
-            placeholder={whereHint}
+            ref={whereRef}
+            placeholder={copy.where}
             autoComplete="off"
             list={`${listId}-near`}
             role="combobox"

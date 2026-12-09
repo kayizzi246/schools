@@ -20,9 +20,10 @@ import { ResultLink } from './result-link';
  * never looks like a ranking. All rows have the same height on desktop.
  */
 export const RANK_COLS =
-  'xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(118px,0.9fr)_232px]';
+  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
 /** The same row without the number column (similar items on profile pages). */
-const PLAIN_COLS = 'xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(118px,0.9fr)_232px]';
+const PLAIN_COLS =
+  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
 
 const MEDAL = [
   {
@@ -223,7 +224,9 @@ export function ListingRow({
       <div className={cn('col-span-full flex items-baseline gap-2 xl:col-span-1', col)}>
         <p className="text-[12px] text-muted xl:order-first">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
-          <strong className="text-[16px] font-[800] whitespace-nowrap text-[#0f2418]">{d.price}</strong>
+          <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
+            {d.price}
+          </strong>
           {d.priceUnit && <span className="ml-1 text-[12px] text-muted xl:ml-0 xl:block">{d.priceUnit}</span>}
         </p>
         <span
@@ -260,7 +263,7 @@ export function ListingRow({
         <ShortlistButton
           targetType={d.shortlist}
           targetId={result.id}
-          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white px-4 text-[13px] font-bold text-navy ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
+          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white px-4 text-[13px] font-bold text-navy xl:max-2xl:size-11 xl:max-2xl:gap-0 xl:max-2xl:px-0 xl:max-2xl:text-[0px] ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
         />
       </div>
     </article>

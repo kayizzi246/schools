@@ -582,3 +582,15 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   Compare box (orange-to-green edge) plus Save. The full row shows from 1280px (about 122px tall, same for all);
   below that the same card stacks. The column header bar is brand green. The home title stays on one line from 1024px
   (30–40px).
+- **Phone speed** (2026-12-09). Owner reported pages loading badly, parts staying blank and taps feeling stuck on
+  phones. Measured on a simulated low-cost phone (4× slower CPU, slow 4G):
+  - The blurred, drifting glow shapes (home hero, search band, footer) were the main cost (search page 4.7 s vs
+    2.3 s without them) and iPhones can leave blank areas with large blur filters. They are now plain radial
+    gradients (`GlowBg`), no filter, no animation. All `backdrop-blur` (header bars, pop-up backdrops, action bar)
+    and the dashboard's fixed background were removed.
+  - The typing search hints write the placeholder straight onto the input (no re-render per letter).
+  - The profile map (Leaflet + tiles) loads only when scrolled near.
+  - Instant feedback on navigation: a thin orange progress bar (`NavProgress`, root layout) starts on any internal
+    link tap (capture-phase listener, since `<Link>` cancels the click) and finishes when the new URL renders; plus a
+    `(site)/loading.tsx` skeleton where Next can show it.
+  - Fees column in listing rows widened (150px) so seven- and eight-digit fees fit; Save is icon-only 1280–1535px.

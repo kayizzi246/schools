@@ -48,7 +48,7 @@ export function MobileActionBar({
       <div aria-hidden className="h-20 lg:hidden" />
       <div
         className={
-          'fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e8ee] bg-white/95 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ' +
+          'fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e8ee] bg-white px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] transition-transform duration-200 motion-reduce:transition-none lg:hidden ' +
           (show ? 'translate-y-0' : 'pointer-events-none translate-y-full')
         }
         aria-hidden={!show}

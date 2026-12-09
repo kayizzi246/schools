@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
+import { NavProgress } from '@/components/layout/nav-progress';
 
 // Inter is the only font: body, headings, navigation and titles (weights 400–900).
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <NavProgress />
         <AuthProvider>{children}</AuthProvider>
         <AppShellClient />
       </body>

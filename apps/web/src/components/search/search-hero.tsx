@@ -42,17 +42,17 @@ export function SearchHero({
 }) {
   const head = CATEGORY_HEADING[category];
   return (
-    <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0b0910] pt-[93px] text-white">
-      {/* Same look as the home hero: near-black with soft purple light from the edges and a touch of orange. */}
+    <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0a3d24] pt-[93px] text-white">
+      {/* Same look as the home hero: deep green with soft lighter-green light from the edges and a touch of orange. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background: [
-            'radial-gradient(38% 90% at 0% 85%, rgba(124, 58, 237, 0.45), transparent 70%)',
-            'radial-gradient(32% 80% at 100% 10%, rgba(168, 85, 247, 0.32), transparent 70%)',
+            'radial-gradient(38% 90% at 0% 85%, rgba(34, 197, 94, 0.45), transparent 70%)',
+            'radial-gradient(32% 80% at 100% 10%, rgba(134, 239, 172, 0.32), transparent 70%)',
             'radial-gradient(30% 60% at 85% 100%, rgba(243, 156, 50, 0.14), transparent 70%)',
-            'radial-gradient(40% 50% at 50% 0%, rgba(147, 51, 234, 0.12), transparent 75%)',
+            'radial-gradient(40% 50% at 50% 0%, rgba(22, 163, 74, 0.12), transparent 75%)',
           ].join(', '),
         }}
       />
@@ -69,7 +69,7 @@ export function SearchHero({
               className={cn(
                 'inline-flex min-h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold transition-colors',
                 c === category
-                  ? 'bg-white text-[#0b0910]'
+                  ? 'bg-white text-[#0a3d24]'
                   : 'text-white/85 hover:bg-white/10 hover:text-white',
               )}
             >

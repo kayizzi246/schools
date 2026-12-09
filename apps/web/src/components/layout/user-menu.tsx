@@ -99,7 +99,7 @@ export function MenuDrawer() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+                  className="fixed inset-0 z-40 bg-[#04170e]/60 backdrop-blur-sm"
                 />
                 <motion.div
                   key="drawer"
@@ -113,7 +113,7 @@ export function MenuDrawer() {
                   transition={{ duration: 0.32, ease: EASE }}
                   className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink"
                 >
-                  <div className="flex h-16 shrink-0 items-center justify-between bg-[#0a0a0a] px-5">
+                  <div className="flex h-16 shrink-0 items-center justify-between bg-[#0a3d24] px-5">
                     <Logo />
                     <button
                       type="button"

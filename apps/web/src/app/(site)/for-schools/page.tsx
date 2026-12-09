@@ -191,7 +191,7 @@ export default async function ForSchools() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <span className="grid size-24 shrink-0 place-items-center rounded-[22px] bg-[linear-gradient(135deg,#091e6c,#1a3a9e)] text-orange max-sm:hidden">
+            <span className="grid size-24 shrink-0 place-items-center rounded-[22px] bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange max-sm:hidden">
               <School className="size-11" aria-hidden />
             </span>
             <ul className="grid flex-1 grid-cols-2 gap-2">
@@ -210,7 +210,7 @@ export default async function ForSchools() {
           <div aria-hidden className="relative mx-auto aspect-square w-full max-w-[340px]">
             <span className="absolute inset-[18%] rounded-full border border-dashed border-orange/40" />
             <span className="absolute inset-[4%] rounded-full border border-dashed border-line" />
-            <span className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#091e6c,#1a3a9e)] text-orange">
+            <span className="absolute top-1/2 left-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange">
               <GraduationCap className="size-9" />
             </span>
             {ORBIT.map(({ Icon, label, pos }) => (
@@ -309,7 +309,7 @@ export default async function ForSchools() {
           <ol className="mx-auto mt-8 grid max-w-5xl gap-8 md:grid-cols-3">
             {STEPS.map(({ Icon, title, body }) => (
               <li key={title} className="flex flex-col items-center">
-                <span className="grid size-12 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#091e6c,#1a3a9e)] text-orange">
+                <span className="grid size-12 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#0b4a2d,#17784a)] text-orange">
                   <Icon className="size-6" aria-hidden />
                 </span>
                 <p className="mt-3 text-[15px] font-bold text-ink">{title}</p>

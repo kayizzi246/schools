@@ -29,6 +29,9 @@ function write(items: CompareItem[]) {
   listeners.forEach((l) => l());
 }
 
+/** Fired on window when the user adds an item, so the compare tray can pop open. */
+export const COMPARE_ADDED = 'compare:added';
+
 export function toggleCompare(item: CompareItem): { ok: boolean; message?: string } {
   const items = read();
   if (items.some((i) => i.id === item.id)) {
@@ -43,6 +46,7 @@ export function toggleCompare(item: CompareItem): { ok: boolean; message?: strin
   }
   if (items.length >= MAX) return { ok: false, message: `You can compare up to ${MAX} at a time.` };
   write([...items, item]);
+  window.dispatchEvent(new Event(COMPARE_ADDED));
   return { ok: true };
 }
 export const clearCompare = () => write([]);

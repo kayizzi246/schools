@@ -54,8 +54,9 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 - Font: **Inter** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via next/font/google
 - Colours:
-  - navy `#091e6c` (header, sidebars, primary dark buttons), navy-deep `#061450` (active nav)
-  - orange `#f39c32` (primary call-to-action buttons — text on orange is navy `#091e6c`, never white)
+  - green `#0b4a2d` (header, bands, footer, sidebars, primary dark buttons, links), green-deep `#083a23` (active nav),
+    dark band `#0a3d24`. No black surfaces. (Tokens keep the names `navy` / `navy-deep` in code.)
+  - orange `#f39c32` (primary call-to-action buttons — text on orange is green `#0b4a2d` (4.85:1), never white)
   - orange-text `#b25a00` (orange text on white, for contrast)
   - page bg `#f4f6f9`, card bg `#ffffff`, border `#e3e8ee`, text `#1c2733`, muted text `#5b6774`
   - badges: green `#dff3e6`/`#1d6b37` (Verified, Live, Admitted), amber `#fdf0df`/`#8a4b00` (New, Pending, Featured),

@@ -31,6 +31,7 @@ export function CompareButton({
         variant="outline"
         size={size}
         aria-pressed={active}
+        data-compare-toggle
         className={className}
         onClick={() => {
           const r = toggleCompare({ id, name, category });

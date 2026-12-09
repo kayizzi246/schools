@@ -18,7 +18,7 @@ export function AnnouncementBar() {
   }, []);
   if (closed) return null;
   return (
-    <div className="relative bg-[linear-gradient(90deg,#1d4ed8_0%,#4338ca_30%,#7c3aad_58%,#b8457a_80%,#d9621a_100%)] text-white">
+    <div className="relative bg-[linear-gradient(90deg,#0b4a2d_0%,#17784a_35%,#3f7a32_60%,#a5661a_82%,#d9621a_100%)] text-white">
       <div className="container-page flex min-h-12 items-center justify-center gap-3 py-1.5 pr-12 text-sm">
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/90 px-2 py-0.5 font-display text-[13px] font-bold">
           Free <Sparkles className="size-3.5" aria-hidden />

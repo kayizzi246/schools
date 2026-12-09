@@ -31,7 +31,7 @@ export default function LocationPicker({
       }).addTo(m);
       const icon = L.divIcon({
         className: '',
-        html: '<div style="width:22px;height:22px;border-radius:50%;background:#f39c32;border:3px solid #091e6c"></div>',
+        html: '<div style="width:22px;height:22px;border-radius:50%;background:#f39c32;border:3px solid #0b4a2d"></div>',
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });

@@ -280,7 +280,7 @@ export class ReportsService {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-    const navy = rgb(0.035, 0.118, 0.424); // #091e6c
+    const navy = rgb(0.035, 0.118, 0.424); // #0b4a2d
     const W = 842;
     const H = 595; // A4 landscape
     const margin = 36;

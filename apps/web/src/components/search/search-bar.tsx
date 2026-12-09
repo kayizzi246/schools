@@ -203,7 +203,7 @@ export function SearchBar({
         pill
           ? 'rounded-[22px] bg-white p-1.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:rounded-full sm:[&>label+label]:border-l sm:[&>label+label]:border-line'
           : glow
-            ? 'rounded-[24px] bg-[#171717] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
+            ? 'rounded-[24px] bg-[#0f4a2e] p-1.5 md:grid-cols-[236px_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:rounded-full md:p-2'
             : stacked
               ? 'sm:grid-cols-[1fr_auto]'
               : 'sm:grid-cols-[1fr_1fr_auto]',

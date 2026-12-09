@@ -39,7 +39,7 @@ type Settings = {
 
 const THEMES: Record<'dark' | 'light', Palette> = {
   dark: {
-    surface: '#111111',
+    surface: '#0d4529',
     border: 'rgba(255, 255, 255, 0.08)',
     shadow: 'none', // local: no shadows anywhere on the site
     light: '#ffffff',

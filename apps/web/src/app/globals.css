@@ -4,8 +4,8 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-navy: #091e6c;
-  --color-navy-deep: #061450;
+  --color-navy: #0b4a2d;
+  --color-navy-deep: #083a23;
   --color-orange: #f39c32;
   --color-orange-hover: #e58a1c;
   --color-orange-text: #b25a00;
@@ -162,7 +162,7 @@
 .auth-dark main textarea {
   min-height: 48px;
   border-radius: 12px;
-  background-color: #16131d;
+  background-color: #0f4a2e;
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
@@ -178,7 +178,7 @@
   accent-color: #f39c32;
 }
 .auth-dark main .bg-white {
-  background-color: #16131d;
+  background-color: #0f4a2e;
 }
 /* The main button: orange pill, dark text (white on orange is hard to read). */
 .auth-dark main .bg-navy.text-white {
@@ -235,10 +235,10 @@
    inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
 .dash-dark {
   color-scheme: dark;
-  --dash-panel: #0a0a0a;
-  --color-card: #141414;
-  --color-ink: #e8ebf7;
-  --color-muted: #9ea8c6;
+  --dash-panel: #072116;
+  --color-card: #0b2a1c;
+  --color-ink: #e7f2ec;
+  --color-muted: #9fb8aa;
   --color-line: rgb(255 255 255 / 0.1);
   --color-page: rgb(255 255 255 / 0.05);
   --color-neutral-bg: rgb(255 255 255 / 0.07);
@@ -250,33 +250,33 @@
   --color-violet-bg: rgb(150 120 255 / 0.16);
   --color-violet: #c4b5ff;
   --color-info-bg: rgb(90 140 255 / 0.15);
-  --color-info: #a9c4ff;
+  --color-info: #a7e3bf;
   --color-bad-bg: rgb(255 110 100 / 0.14);
   --color-bad: #ff9a90;
   color: var(--color-ink);
 }
-/* True black: the shell (navy in light mode) and its phone drawer, then near-black panels and cards. */
+/* Deepest green: the shell (green in light mode) and its phone drawer, then dark green panels and cards. */
 .dash-dark,
-.dash-dark .bg-\[\#040d36\] {
-  background-color: #000;
+.dash-dark .bg-\[\#062a19\] {
+  background-color: #04170e;
   background-image: none;
 }
 .dash-dark .bg-white {
   background-color: var(--dash-panel);
 }
 .dash-dark main .bg-white {
-  background-color: #141414;
+  background-color: #0b2a1c;
 }
 .dash-dark .bg-white\/95 {
-  background-color: rgb(10 10 10 / 0.95);
+  background-color: rgb(7 33 22 / 0.95);
 }
 .dash-dark .text-navy,
-.dash-dark .text-\[\#2f4ac0\],
-.dash-dark .text-\[\#3b5bdb\] {
-  color: #b4c3ff;
+.dash-dark .text-\[\#1f8a55\],
+.dash-dark .text-\[\#1f8a55\] {
+  color: #a7e3bf;
 }
 .dash-dark .bg-navy {
-  background-color: #2f4ac0;
+  background-color: #1f8a55;
 }
 .dash-dark .hover\:bg-line:hover {
   background-color: rgb(255 255 255 / 0.12);
@@ -284,9 +284,9 @@
 .dash-dark .bg-\[\#f4f6fa\] {
   background-color: rgb(255 255 255 / 0.05);
 }
-.dash-dark .bg-\[\#eef2ff\],
-.dash-dark .bg-\[\#e0e7fe\] {
-  background-color: rgb(120 150 255 / 0.12);
+.dash-dark .bg-\[\#e9f6ee\],
+.dash-dark .bg-\[\#d5efdf\] {
+  background-color: rgb(90 200 140 / 0.12);
 }
 .dash-dark .bg-\[\#fdebd6\] {
   background-color: rgb(243 156 50 / 0.15);
@@ -301,12 +301,12 @@
 .dash-dark main input:not([type='checkbox']):not([type='radio']),
 .dash-dark main select,
 .dash-dark main textarea {
-  background-color: #0a0a0a;
+  background-color: #072116;
 }
 /* Dashboard number cards (Kpi): soft tints on black, light labels, a faint circle. */
 .dash-dark [data-kpi] {
-  background-color: rgb(120 150 255 / 0.12);
-  --kpi: #a9c4ff;
+  background-color: rgb(90 200 140 / 0.12);
+  --kpi: #a7e3bf;
 }
 .dash-dark [data-kpi]:nth-child(4n + 2) {
   background-color: rgb(255 110 120 / 0.12);
@@ -333,9 +333,9 @@
 
 /* Form fields (components/ui/input.tsx): accent and focus-glow colours, swapped in dashboard dark mode. */
 :root {
-  --field-accent: #091e6c;
-  --field-ring: rgb(9 30 108 / 0.12);
-  --field-pick: rgb(9 30 108 / 0.05);
+  --field-accent: #0b4a2d;
+  --field-ring: rgb(11 74 45 / 0.12);
+  --field-pick: rgb(11 74 45 / 0.05);
 }
 .dash-dark {
   --field-accent: #8ea2ff;

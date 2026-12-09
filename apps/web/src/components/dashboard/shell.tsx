@@ -173,10 +173,10 @@ function NavList({
                   ? joined
                     ? "rounded-l-[16px] bg-white font-semibold text-navy before:pointer-events-none before:absolute before:-top-4 before:right-0 before:size-4 before:rounded-br-[16px] before:shadow-[4px_4px_0_4px_var(--dash-panel,#fff)] before:content-[''] after:pointer-events-none after:absolute after:right-0 after:-bottom-4 after:size-4 after:rounded-tr-[16px] after:shadow-[4px_-4px_0_4px_var(--dash-panel,#fff)] after:content-['']"
                     : 'mr-3 rounded-[12px] bg-white font-semibold text-navy'
-                  : 'mr-3 rounded-[12px] text-[#c9d2ea] hover:bg-white/10 hover:text-white',
+                  : 'mr-3 rounded-[12px] text-[#c3e3cf] hover:bg-white/10 hover:text-white',
               )}
             >
-              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#3b5bdb]' : '')} aria-hidden />
+              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#1f8a55]' : '')} aria-hidden />
               {i.label}
             </Link>
           </li>
@@ -295,22 +295,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {user && (
         <div className="mb-7 flex items-center gap-3 pr-3 pl-1">
           <span
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#2340c8] font-display text-base font-bold text-white"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#17784a] font-display text-base font-bold text-white"
             aria-hidden
           >
             {initials(user.name)}
           </span>
           <div className="min-w-0">
             <p className="truncate font-display text-[16px] font-bold text-white">{user.name}</p>
-            <p className="truncate text-xs text-[#aab6d8]">{user.phone}</p>
+            <p className="truncate text-xs text-[#9fcdb1]">{user.phone}</p>
           </div>
         </div>
       )}
-      <p className="px-4 pb-2 text-xs font-semibold tracking-wider text-[#aab6d8] uppercase">{nav.title}</p>
+      <p className="px-4 pb-2 text-xs font-semibold tracking-wider text-[#9fcdb1] uppercase">{nav.title}</p>
       <NavList items={nav.items} pathname={pathname} onNavigate={() => setOpen(false)} joined={joined} />
       {other.length > 0 && (
         <>
-          <p className="mt-7 px-4 pb-2 text-xs font-semibold tracking-wider text-[#aab6d8] uppercase">
+          <p className="mt-7 px-4 pb-2 text-xs font-semibold tracking-wider text-[#9fcdb1] uppercase">
             Switch to
           </p>
           <ul className="space-y-1">
@@ -323,7 +323,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   href={s.href}
                   className={cn(
                     navLink,
-                    'mr-3 rounded-[12px] text-[#c9d2ea] hover:bg-white/10 hover:text-white',
+                    'mr-3 rounded-[12px] text-[#c3e3cf] hover:bg-white/10 hover:text-white',
                   )}
                 >
                   {s.label}
@@ -334,14 +334,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#2340c8_0%,#4b2fa3_100%)] p-4">
+      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#17784a_0%,#4b2fa3_100%)] p-4">
         <p className="font-display text-[15px] font-bold text-white">Need help?</p>
         <p className="mt-1 text-xs leading-relaxed text-[#e3e8ff]">
           Questions about your listing, payments or account? Email our team.
         </p>
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
-          className="mt-3 inline-flex min-h-10 items-center rounded-[10px] bg-white px-3 text-sm font-semibold text-navy hover:bg-[#eef2ff]"
+          className="mt-3 inline-flex min-h-10 items-center rounded-[10px] bg-white px-3 text-sm font-semibold text-navy hover:bg-[#e9f6ee]"
         >
           Contact support
         </a>
@@ -354,7 +354,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-[#040d36] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(35,64,200,.35)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'min-h-dvh bg-[#062a19] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(35,64,200,.35)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
@@ -396,7 +396,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="hidden text-sm text-muted hover:underline sm:inline"
               >
                 You have{' '}
-                <span className="font-semibold text-[#2f4ac0]">
+                <span className="font-semibold text-[#1f8a55]">
                   {notes.unread} new notification{notes.unread === 1 ? '' : 's'}
                 </span>
               </Link>
@@ -440,11 +440,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-black/50"
+              className="absolute inset-0 bg-[#04170e]/50"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             />
-            <div className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#040d36] py-4 pl-3">
+            <div className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#062a19] py-4 pl-3">
               <div className="mb-5 flex items-center justify-between pr-3 pl-1">
                 <Logo />
                 <button

@@ -1,10 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, Plus, Scale, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Plus, Scale, X } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
+import {
+  clearCompare,
+  COMPARE_ADDED,
+  toggleCompare,
+  useCompare,
+  type CompareCategory,
+} from '@/lib/compare-store';
 import { cn } from '@/lib/utils';
 
 const NOUN: Record<CompareCategory, string> = {
@@ -16,17 +23,45 @@ const NOUN: Record<CompareCategory, string> = {
 const MAX = 3;
 
 /**
- * Compare tray: a floating card in the bottom-right corner (bottom of the screen on phones) with three slots.
- * It can be folded into a small pill so it never covers what the user is reading.
+ * Compare tray. Folded, it is a small tab on the right edge of the screen (bottom corner on phones) with the count.
+ * It pops open by itself each time the user adds something to compare, and on a tap of the tab; Escape, the close
+ * button or a click outside folds it again.
  */
 export function CompareBar() {
   const items = useCompare();
-  // Phones start folded (the pill), so the card never covers the results; larger screens start open.
-  // The tray only renders on the client (the list lives in localStorage), so reading the width here is safe.
-  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640);
-  if (!items.length) return null;
+  const [open, setOpen] = useState(false);
+  const count = items.length;
+  const panel = useRef<HTMLElement>(null);
+  const onComparePage = usePathname() === '/compare';
+
+  // Pop open only when the user adds an item (never on page load, when the saved list comes back).
+  useEffect(() => {
+    const pop = () => setOpen(true);
+    window.addEventListener(COMPARE_ADDED, pop);
+    return () => window.removeEventListener(COMPARE_ADDED, pop);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      // Clicks on a card's own Compare button should not fold the panel it is about to fill.
+      if (panel.current?.contains(t) || t?.closest('[data-compare-toggle]')) return;
+      setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
+  // The compare page shows the full table, so the tray would only cover it.
+  if (!count || onComparePage) return null;
   const category = items[0]!.category;
-  const ready = items.length >= 2;
+  const ready = count >= 2;
   const href = `/compare?category=${category}&ids=${items.map((i) => i.id).join(',')}`;
 
   if (!open)
@@ -34,15 +69,13 @@ export function CompareBar() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-2 text-sm font-semibold text-white ring-1 ring-white/10 transition-transform hover:-translate-y-0.5 md:right-6 md:bottom-6"
-        aria-label={`Open compare: ${items.length} of ${MAX} selected`}
+        className="fixed right-3 bottom-3 z-40 inline-flex size-14 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-navy text-white transition-transform hover:-translate-x-0.5 sm:top-1/2 sm:right-0 sm:bottom-auto sm:h-auto sm:w-14 sm:-translate-y-1/2 sm:rounded-r-none sm:rounded-l-[14px] sm:py-3 sm:hover:-translate-x-0.5"
+        aria-label={`Open compare: ${count} of ${MAX} selected`}
+        aria-expanded={false}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-orange text-navy">
-          <Scale className="size-4" aria-hidden />
-        </span>
-        Compare
-        <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs">
-          {items.length}/{MAX}
+        <Scale className="size-5 text-orange" aria-hidden />
+        <span className="text-[11px] leading-none font-bold">
+          {count}/{MAX}
         </span>
       </button>
     );
@@ -50,7 +83,8 @@ export function CompareBar() {
   return (
     <aside
       aria-label="Compare"
-      className="fixed inset-x-3 bottom-3 z-40 overflow-hidden rounded-[18px] border border-line bg-white sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[320px]"
+      ref={panel}
+      className="fixed inset-x-3 bottom-3 z-40 origin-bottom-right animate-[review-pop_.22s_ease-out] overflow-hidden rounded-[18px] border border-line bg-white motion-reduce:animate-none sm:inset-x-auto sm:top-1/2 sm:right-4 sm:bottom-auto sm:w-[320px] sm:-translate-y-1/2 sm:origin-right"
     >
       {/* Head */}
       <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
@@ -67,9 +101,9 @@ export function CompareBar() {
           type="button"
           onClick={() => setOpen(false)}
           className="grid size-9 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white"
-          aria-label="Hide compare"
+          aria-label="Close compare"
         >
-          <ChevronDown className="size-5" aria-hidden />
+          <X className="size-5" aria-hidden />
         </button>
       </div>
 

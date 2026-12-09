@@ -454,8 +454,10 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   step lighter (medium 470, semibold 520, bold 600, extrabold 660, black 720; Inter is variable, so no extra font
   files) and the text colour is a softer near-black `#2f3a47` (11.6:1 on white, 10.7:1 on the page grey). One place
   to tune it; no component classes changed.
-- **Floating compare panel** (2026-12-09). The compare bar is now a small card fixed at the bottom right (full width at
-  the bottom on phones, where it starts folded into a "Compare n/3" pill). It shows numbered slots and only offers
+- **Floating compare panel** (2026-12-09, revised). Folded by default into a small tab on the right edge (bottom
+  corner on phones) showing "n/3"; it pops open each time an item is added or the tab is tapped, and folds on Escape,
+  the close button or a click outside. Open, it is a small card at the right (full width at
+  the bottom on phones). It shows numbered slots and only offers
   "Compare now" once 2 items are picked.
 - **Bursaries directory** (2026-12-09). New `Bursary` table owned by exactly one school or institution (DB CHECK
   constraint). Schools/institutions add them in the dashboard (Bursaries); each new or edited bursary is PENDING and
@@ -469,3 +471,14 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   `border-line` / `divide-line` transparent except on form fields, buttons, links styled as buttons, choice labels and
   dashed drop zones, which keep their line so they still read as controls. Kept on purpose: the focus ring on fields,
   the highlighted plan card on the pricing pages, and the compare panel outline (it floats over content).
+- **Compare page layout** (2026-12-09). Follows the approved reference: a "What matters" column of row labels with
+  small icons, one highlighted column (soft orange, rising above and below the white card) and plain columns with thin
+  row lines (drawn with an explicit colour, so the flat rule does not hide them). The first item is highlighted; the
+  user can highlight another. Built as a CSS grid with table roles; the label column sticks while the grid scrolls
+  sideways on phones. The compare tray is hidden on this page and only pops open when an item is added.
+- **Green and orange palette, no black** (2026-12-09). The owner chose forest green as the primary colour with orange
+  kept as the second brand colour. The `navy` / `navy-deep` tokens now hold `#0b4a2d` / `#083a23` (names kept to avoid
+  touching ~every file); the header, hero and search bands, footer and dark panels moved from black to deep greens
+  (`#0a3d24` and lighter steps), the purple glows became green, the dashboard blues became greens, and dashboard dark
+  mode uses very dark greens instead of true black. `#0b4a2d` was chosen over a lighter green so text on orange keeps
+  4.5:1 (4.85:1) and white on green is 10:1. PWA icons regenerated. Status badge colours are unchanged.

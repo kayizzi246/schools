@@ -100,14 +100,14 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
   return (
     <>
       {/* Dark band like the search pages: title and one search form (keyword + district). */}
-      <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0b0910] pt-[93px] text-white">
+      <div className="relative isolate -mt-[93px] overflow-hidden bg-[#0a3d24] pt-[93px] text-white">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
           style={{
             background: [
-              'radial-gradient(38% 90% at 0% 85%, rgba(124, 58, 237, 0.45), transparent 70%)',
-              'radial-gradient(32% 80% at 100% 10%, rgba(168, 85, 247, 0.32), transparent 70%)',
+              'radial-gradient(38% 90% at 0% 85%, rgba(34, 197, 94, 0.45), transparent 70%)',
+              'radial-gradient(32% 80% at 100% 10%, rgba(134, 239, 172, 0.32), transparent 70%)',
               'radial-gradient(30% 60% at 85% 100%, rgba(243, 156, 50, 0.14), transparent 70%)',
             ].join(', '),
           }}
@@ -389,7 +389,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
           {/* Help column */}
           <aside className="space-y-4">
-            <div className="rounded-[14px] bg-[#0b0910] p-5 text-white">
+            <div className="rounded-[14px] bg-[#0a3d24] p-5 text-white">
               <p className="text-xs font-bold tracking-[0.12em] text-orange uppercase">Good to know</p>
               <ul className="mt-3 space-y-2.5 text-sm text-white/85">
                 <li>Every bursary here is checked by our team, and only verified schools can list one.</li>

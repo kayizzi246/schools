@@ -555,7 +555,7 @@ export function Filters({
           aria-modal="true"
           aria-label="Filters"
         >
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-[#04170e]/40" onClick={() => setOpen(false)} />
           <div
             ref={sheetRef}
             tabIndex={-1}

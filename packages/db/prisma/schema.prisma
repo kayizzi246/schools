@@ -460,6 +460,7 @@ model School {
   personnel        SchoolPersonnel[]
   activities       SchoolActivity[]
   results          SchoolResult[]
+  bursaries        Bursary[]
   memberships      Membership[]
   enquiries        Enquiry[]
   reviews          Review[]
@@ -591,6 +592,7 @@ model Institution {
   campuses         Campus[]
   faculties        Faculty[]
   programmes       Programme[]
+  bursaries        Bursary[]
   photos           Photo[]
   documents        ListingDocument[]
   memberships      Membership[]
@@ -1177,4 +1179,54 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
   updatedBy String?
+}
+
+// ───────────── Bursaries (directory at /bursaries; every new or edited bursary is checked by a moderator) ─────────────
+
+enum BursaryStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum BursaryLevel {
+  NURSERY
+  PRIMARY
+  SECONDARY
+  TERTIARY
+}
+
+enum BursaryCover {
+  FULL
+  PARTIAL
+}
+
+/// A bursary or scholarship offered by one school or institution.
+model Bursary {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  title           String
+  schoolId        String?
+  school          School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  institutionId   String?
+  institution     Institution?   @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  levels          BursaryLevel[]
+  cover           BursaryCover
+  /// Partial bursaries: share of the fees covered (1-99) and/or a fixed amount per year.
+  percentOff      Int?
+  amountUGX       Int?
+  places          Int?
+  /// Last day to apply (UTC midnight of that day); null = open all year.
+  deadline        DateTime?
+  eligibility     String
+  howToApply      String
+  status          BursaryStatus  @default(PENDING)
+  rejectionReason String?
+  publishedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, deadline])
+  @@index([schoolId])
+  @@index([institutionId])
 }

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
+  BURSARY_COVERS,
+  BURSARY_LEVELS,
   CURRICULA,
   GENDERS,
   INSTITUTION_TYPES,
@@ -124,6 +126,41 @@ export const feesSchema = z.object({
   fees: z.array(feeRowSchema).min(1, 'Add at least one class').max(60),
 });
 export type FeesInput = z.infer<typeof feesSchema>;
+
+/** A bursary a school or institution offers; every save goes to a moderator before it is listed. */
+export const bursarySchema = z
+  .object({
+    title: z.string().trim().min(5, 'Give the bursary a name').max(120),
+    levels: z.array(z.enum(BURSARY_LEVELS)).min(1, 'Pick at least one level').max(4),
+    cover: z.enum(BURSARY_COVERS),
+    percentOff: optInt(1, 99),
+    amountUGX: optInt(1_000, 100_000_000),
+    places: optInt(1, 10_000),
+    deadline: z
+      .string()
+      .date('Pick a date')
+      .nullable()
+      .optional()
+      .or(z.literal('').transform(() => null)),
+    eligibility: z.string().trim().min(20, 'Say who can apply (at least 20 characters)').max(2000),
+    howToApply: z.string().trim().min(10, 'Say how to apply (at least 10 characters)').max(1500),
+  })
+  .refine((b) => b.cover === 'FULL' || b.percentOff !== null || b.amountUGX !== null, {
+    path: ['percentOff'],
+    message: 'For a partial bursary give the % of fees covered or an amount',
+  })
+  .transform((b) => (b.cover === 'FULL' ? { ...b, percentOff: null, amountUGX: null } : b));
+export type BursaryInput = z.infer<typeof bursarySchema>;
+
+/** Public bursaries directory filters (/bursaries?level=&district=&q=&page=). */
+export const bursarySearchSchema = z.object({
+  q: z.string().trim().max(80).optional().catch(undefined),
+  level: z.enum(BURSARY_LEVELS).optional().catch(undefined),
+  district: z.string().trim().max(60).optional().catch(undefined),
+  cover: z.enum(BURSARY_COVERS).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).max(100).default(1).catch(1),
+});
+export type BursarySearch = z.infer<typeof bursarySearchSchema>;
 
 export const admissionsSchema = z.object({
   items: z

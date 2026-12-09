@@ -19,6 +19,7 @@ import {
   campusSchema,
   feesSchema,
   institutionProfileSchema,
+  bursarySchema,
   personnelSchema,
   programmeSchema,
   resultsSchema,
@@ -27,6 +28,7 @@ import {
   uploadRequestSchema,
   type ActivitiesInput,
   type AdmissionsInput,
+  type BursaryInput,
   type FeesInput,
   type InstitutionProfileInput,
   type PersonnelInput,
@@ -36,6 +38,7 @@ import {
 } from '@edu/shared';
 import { z } from 'zod';
 import { Auth, CurrentUser } from '../auth/decorators';
+import { BursariesService } from '../bursaries/bursaries.service';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
 import { ManageService, type Kind } from './manage.service';
@@ -78,7 +81,10 @@ const importSchema = z.object({ csv: z.string().min(10).max(2_000_000), dryRun: 
 @Controller('manage/:kind')
 @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF', 'INSTITUTION_ADMIN', 'INSTITUTION_STAFF', 'MODERATOR', 'SUPER_ADMIN')
 export class ManageController {
-  constructor(private readonly manage: ManageService) {}
+  constructor(
+    private readonly manage: ManageService,
+    private readonly bursaries: BursariesService,
+  ) {}
 
   private kind(user: RequestUser, raw: string): Kind {
     if (raw !== 'school' && raw !== 'institution') throw new BadRequestException('Unknown listing type');
@@ -197,6 +203,51 @@ export class ManageController {
     @Query('id') qid?: string,
   ) {
     return this.manage.putResults(user, await this.school(user, raw, qid), b);
+  }
+
+  // Bursaries (listed at /bursaries after a moderator approves them; every save goes back to Pending)
+  @Get('bursaries')
+  async listBursaries(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.bursaries.forListing(kind, id);
+  }
+
+  @Post('bursaries')
+  async createBursary(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(bursarySchema)) b: BursaryInput,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.bursaries.create(user, kind, id, b);
+  }
+
+  @Put('bursaries/:bursaryId')
+  async updateBursary(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Param('bursaryId') bursaryId: string,
+    @Body(new ZodPipe(bursarySchema)) b: BursaryInput,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.bursaries.update(user, kind, id, bursaryId, b);
+  }
+
+  @Delete('bursaries/:bursaryId')
+  async removeBursary(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Param('bursaryId') bursaryId: string,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.bursaries.remove(user, kind, id, bursaryId);
   }
 
   @Put('logo')

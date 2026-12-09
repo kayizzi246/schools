@@ -57,6 +57,7 @@ const COLS: Group[][] = [
         ['Past papers', q({ category: 'materials', type: 'PAST_PAPER' })],
         ['Free materials', q({ category: 'materials', price: 'FREE' })],
         ['Video lessons', q({ category: 'materials', type: 'VIDEO' })],
+        ['Bursaries & scholarships', '/bursaries'],
       ],
     },
     {

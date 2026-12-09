@@ -43,6 +43,113 @@ const round = (n: number, step: number) => Math.round(n / step) * step;
 const some = <T>(arr: readonly T[], min: number, max: number): T[] =>
   [...arr].sort(() => rnd() - 0.5).slice(0, int(min, max));
 
+// ---------- Bursaries directory (made-up offers; one waits in the verification queue) ----------
+const BURSARY_TEMPLATES: {
+  title: string;
+  cover: 'FULL' | 'PARTIAL';
+  percentOff?: number;
+  amountUGX?: number;
+  eligibility: string;
+  howToApply: string;
+}[] = [
+  {
+    title: 'Needy pupils bursary',
+    cover: 'PARTIAL',
+    percentOff: 50,
+    eligibility:
+      'Learners from families who cannot pay full fees. Good conduct and a recommendation from a local council chairperson or religious leader.',
+    howToApply: 'Write a letter to the head teacher with the last report card and the recommendation letter.',
+  },
+  {
+    title: 'Academic excellence scholarship',
+    cover: 'FULL',
+    eligibility: 'Top performers in the last national exam (aggregate 4 to 8 in PLE, or first grade in UCE).',
+    howToApply: 'Bring the result slip to the admissions office. Shortlisted learners sit an interview.',
+  },
+  {
+    title: 'Orphans support bursary',
+    cover: 'PARTIAL',
+    percentOff: 70,
+    eligibility: 'Learners who have lost one or both parents. A guardian must confirm the family situation.',
+    howToApply: 'Fill in the bursary form at the school office; attach a death certificate or LC1 letter.',
+  },
+  {
+    title: 'Sports talent bursary',
+    cover: 'PARTIAL',
+    amountUGX: 600_000,
+    eligibility: 'Learners who have represented their district or region in football, netball or athletics.',
+    howToApply: 'Send proof of selection (certificate or letter) to the games teacher before the trials day.',
+  },
+  {
+    title: 'Girl child education bursary',
+    cover: 'PARTIAL',
+    percentOff: 40,
+    eligibility: 'Girls joining from rural areas whose families cannot pay full fees.',
+    howToApply: 'Apply in person with a parent or guardian; bring the last report card.',
+  },
+];
+
+async function bursaries(
+  schoolRows: { id: string; name: string; slug: string; status: string; levels: SchoolLevel[] }[],
+  instRows: { id: string; name: string; slug: string; status: string }[],
+) {
+  const level = (l: SchoolLevel) =>
+    l === 'KINDERGARTEN' ? 'NURSERY' : l === 'PRIMARY' ? 'PRIMARY' : 'SECONDARY';
+  const deadline = () => (rnd() < 0.3 ? null : new Date(Date.UTC(YEAR, int(0, 3), int(5, 28))));
+  let n = 0;
+  const schoolsWith = schoolRows.filter((s) => s.status === 'VERIFIED').filter((_, i) => i % 3 === 0);
+  for (const [i, s] of schoolsWith.entries()) {
+    const t = BURSARY_TEMPLATES[i % BURSARY_TEMPLATES.length]!;
+    await prisma.bursary.create({
+      data: {
+        slug: slugify(`${t.title} ${s.name}`),
+        title: t.title,
+        schoolId: s.id,
+        levels: [...new Set(s.levels.map(level))],
+        cover: t.cover,
+        percentOff: t.percentOff ?? null,
+        amountUGX: t.amountUGX ?? null,
+        places: int(2, 12),
+        deadline: deadline(),
+        eligibility: t.eligibility,
+        howToApply: t.howToApply,
+        // The last one waits for a moderator, so the queue has a bursary to try.
+        status: i === schoolsWith.length - 1 ? 'PENDING' : 'PUBLISHED',
+        publishedAt: i === schoolsWith.length - 1 ? null : new Date(Date.now() - int(2, 60) * 86400000),
+      },
+    });
+    n++;
+  }
+  for (const [i, inst] of instRows
+    .filter((x) => x.status === 'VERIFIED')
+    .slice(0, 4)
+    .entries()) {
+    const full = i % 2 === 0;
+    await prisma.bursary.create({
+      data: {
+        slug: slugify(`${full ? 'Merit scholarship' : 'Fees support bursary'} ${inst.name}`),
+        title: full ? 'Merit scholarship' : 'Fees support bursary',
+        institutionId: inst.id,
+        levels: ['TERTIARY'],
+        cover: full ? 'FULL' : 'PARTIAL',
+        percentOff: full ? null : 30,
+        places: int(5, 25),
+        deadline: deadline(),
+        eligibility: full
+          ? 'Students admitted to a degree programme with at least 18 points at A-Level.'
+          : 'Continuing students with good results whose sponsors can no longer pay full tuition.',
+        howToApply: full
+          ? 'Apply online through the admissions office after receiving your admission letter.'
+          : 'Collect the form from the Dean of Students; attach your last results and a letter from your sponsor.',
+        status: 'PUBLISHED',
+        publishedAt: new Date(Date.now() - int(2, 60) * 86400000),
+      },
+    });
+    n++;
+  }
+  return n;
+}
+
 async function wipe() {
   // Order matters (FKs). Lists (districts, facilities, subjects) are upserted instead.
   await prisma.$transaction([
@@ -1043,6 +1150,8 @@ async function main() {
   const schoolRows = await schools(U.schoolAdmin.id, U.schoolStaff.id);
   const { created: instRows, programmeCount } = await institutions(U.instAdmin.id, U.instStaff.id);
 
+  const bursaryCount = await bursaries(schoolRows, instRows);
+
   const providers = [
     await prisma.providerProfile.create({
       data: {
@@ -1158,7 +1267,7 @@ async function main() {
   void e1;
 
   console.log(
-    `\n✔ ${schoolRows.length} schools, ${instRows.length} institutions, ${programmeCount} programmes, ${materialRows.length} materials, ${reviewCount} reviews`,
+    `\n✔ ${schoolRows.length} schools, ${instRows.length} institutions, ${programmeCount} programmes, ${materialRows.length} materials, ${reviewCount} reviews, ${bursaryCount} bursaries`,
   );
   console.log(`\nDemo logins (password for all: ${DEMO_PASSWORD})`);
   console.table(

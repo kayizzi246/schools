@@ -36,6 +36,10 @@ export const SCHOOL_OWNERSHIPS = ['PRIVATE', 'GOVERNMENT', 'GOVERNMENT_AIDED', '
 export const EXAM_KINDS = ['PLE', 'UCE', 'UACE'] as const;
 export type ExamKind = (typeof EXAM_KINDS)[number];
 export const ACTIVITY_KINDS = ['ACTIVITY', 'GAME'] as const;
+/** Bursaries directory (/bursaries). */
+export const BURSARY_LEVELS = ['NURSERY', 'PRIMARY', 'SECONDARY', 'TERTIARY'] as const;
+export type BursaryLevel = (typeof BURSARY_LEVELS)[number];
+export const BURSARY_COVERS = ['FULL', 'PARTIAL'] as const;
 export const INSTITUTION_TYPES = ['UNIVERSITY', 'COLLEGE', 'TECHNICAL'] as const;
 export const AWARD_LEVELS = ['CERTIFICATE', 'DIPLOMA', 'DEGREE', 'POSTGRAD'] as const;
 export const STUDY_MODES = ['DAY', 'EVENING', 'WEEKEND', 'ONLINE'] as const;
@@ -133,6 +137,10 @@ export const LABELS: Record<string, string> = {
   UACE: 'UACE (A-Level)',
   ACTIVITY: 'Activity',
   GAME: 'Game',
+  NURSERY: 'Nursery',
+  SECONDARY: 'Secondary',
+  FULL: 'Full bursary',
+  PARTIAL: 'Partial bursary',
   UNIVERSITY: 'University',
   COLLEGE: 'College',
   TECHNICAL: 'Technical institute',

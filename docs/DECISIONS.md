@@ -454,3 +454,13 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   step lighter (medium 470, semibold 520, bold 600, extrabold 660, black 720; Inter is variable, so no extra font
   files) and the text colour is a softer near-black `#2f3a47` (11.6:1 on white, 10.7:1 on the page grey). One place
   to tune it; no component classes changed.
+- **Floating compare panel** (2026-12-09). The compare bar is now a small card fixed at the bottom right (full width at
+  the bottom on phones, where it starts folded into a "Compare n/3" pill). It shows numbered slots and only offers
+  "Compare now" once 2 items are picked.
+- **Bursaries directory** (2026-12-09). New `Bursary` table owned by exactly one school or institution (DB CHECK
+  constraint). Schools/institutions add them in the dashboard (Bursaries); each new or edited bursary is PENDING and
+  goes through the admin queue (new "Bursaries" tab) before it appears. Public `/bursaries` lists published bursaries
+  of VERIFIED listings whose deadline (Kampala date) has not passed, soonest deadline first, with level, cover and
+  district filters. A partial bursary must give a % or an amount; money in whole UGX.
+- **Tighter profile pages** (2026-12-09). Less vertical spacing on school/institution/programme/material pages, card
+  radius 12px (was 22px) and one button style for the action strip; "Send enquiry" is the orange primary button.

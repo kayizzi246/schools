@@ -11,9 +11,9 @@ import { ModerationService, type QueueFilter, type QueueKind } from './moderatio
 import { REPORTS, ReportsService } from './reports.service';
 
 const queueFilter = z
-  .enum(['all', 'schools', 'institutions', 'materials', 'reviews', 'changes'])
+  .enum(['all', 'schools', 'institutions', 'materials', 'reviews', 'changes', 'bursaries'])
   .catch('all');
-const queueKind = z.enum(['school', 'institution', 'material', 'review', 'change']);
+const queueKind = z.enum(['school', 'institution', 'material', 'review', 'change', 'bursary']);
 const userUpdate = z
   .object({ role: z.enum(ROLES).optional(), status: z.enum(['ACTIVE', 'SUSPENDED']).optional() })
   .refine((v) => v.role || v.status, 'Nothing to change');

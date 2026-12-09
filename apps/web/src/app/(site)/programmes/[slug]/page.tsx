@@ -30,6 +30,7 @@ import {
   anchorScroll,
   asideSticky,
   profileAction,
+  profilePrimary,
   stripClass,
 } from '@/components/listing/profile-parts';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
@@ -122,7 +123,7 @@ export default async function ProgrammePage({ params }: Props) {
       </nav>
 
       {/* ── Profile header: icon, name and key facts; the institution's rating on the right ── */}
-      <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo fallback={<GraduationCap className="size-10" />} />
           <ProfileTitle
@@ -171,13 +172,7 @@ export default async function ProgrammePage({ params }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
-          <a
-            href="#enquiry"
-            className={cn(
-              buttonVariants({ variant: 'navy' }),
-              'h-11 rounded-full px-5 transition-transform duration-200 active:scale-[.97]',
-            )}
-          >
+          <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
             <Send className="size-4" aria-hidden /> Send enquiry
           </a>
           <ShortlistButton targetType="PROGRAMME" targetId={p.id} size="md" className={profileAction} />
@@ -192,10 +187,10 @@ export default async function ProgrammePage({ params }: Props) {
       </div>
 
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[190px_minmax(0,1fr)_340px]">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[190px_minmax(0,1fr)_340px]">
         <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4">
           <div id="about" className={cn(anchorScroll, 'space-y-6')}>
             <SummaryCard
               tag="Programme summary"
@@ -288,7 +283,7 @@ export default async function ProgrammePage({ params }: Props) {
       </div>
 
       {p.related.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-8">
           <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar programmes</h2>
           <div className="space-y-3">
             {p.related.map((r) => (

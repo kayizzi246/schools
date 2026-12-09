@@ -16,6 +16,7 @@ import { EnquiriesModule } from './enquiries/enquiries.module';
 import { EngagementModule } from './engagement/engagement.module';
 import { AuditModule } from './audit/audit.service';
 import { MediaModule } from './media/media.module';
+import { BursariesModule } from './bursaries/bursaries.module';
 import { ManageModule } from './manage/manage.module';
 import { ProviderModule } from './provider/provider.module';
 import { AdminModule } from './admin/admin.module';
@@ -49,6 +50,7 @@ import { PaymentsModule } from './payments/payments.module';
     AuditModule,
     MediaModule,
     ManageModule,
+    BursariesModule,
     ProviderModule,
     AdminModule,
     LibraryModule,

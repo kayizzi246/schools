@@ -29,14 +29,16 @@ import {
   ResultsBlock,
   SubjectsBlock,
 } from '@/components/listing/school-sections';
+import type { BursaryRow } from '@/components/portal/bursaries';
 import type { InstitutionData, SchoolData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { coverText } from '@/lib/bursary';
 import { EMPTY, dateTime, label, labels, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 
-type Kind = 'school' | 'institution' | 'material' | 'review' | 'change';
+type Kind = 'school' | 'institution' | 'material' | 'review' | 'change' | 'bursary';
 interface QueueItem {
   kind: Kind;
   id: string;
@@ -51,6 +53,7 @@ interface Counts {
   materials: number;
   reviews: number;
   changes: number;
+  bursaries: number;
   all: number;
 }
 const TABS = [
@@ -60,6 +63,7 @@ const TABS = [
   ['materials', 'Materials'],
   ['reviews', 'Reviews'],
   ['changes', 'Edits'],
+  ['bursaries', 'Bursaries'],
 ] as const;
 
 const waited = (d: string) => {
@@ -184,6 +188,9 @@ interface ReviewItem {
   createdAt: string;
   user: { name: string; phone: string; createdAt: string };
 }
+interface BursaryItem extends BursaryRow {
+  provider: { kind: 'school' | 'institution'; name: string; slug: string; status: string } | null;
+}
 interface ChangeItem {
   id: string;
   entity: string;
@@ -203,7 +210,8 @@ type Detail =
   | { kind: 'institution'; item: InstitutionData; strength: { score: number; tips: string[] } }
   | { kind: 'material'; item: MaterialItem }
   | { kind: 'review'; item: ReviewItem }
-  | { kind: 'change'; item: ChangeItem };
+  | { kind: 'change'; item: ChangeItem }
+  | { kind: 'bursary'; item: BursaryItem };
 
 export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
   const { data, error, loading, reload } = useApi<Detail>(`/admin/queue/${kind}/${id}`);
@@ -214,7 +222,7 @@ export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
       ? `${data.item.sectionLabel}: ${data.item.entityName}`
       : data.kind === 'review'
         ? `Review of ${data.item.targetName}`
-        : data.kind === 'material'
+        : data.kind === 'material' || data.kind === 'bursary'
           ? data.item.title
           : data.item.name;
   return (
@@ -232,12 +240,61 @@ export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
           {data.kind === 'material' && <MaterialView m={data.item} />}
           {data.kind === 'review' && <ReviewView r={data.item} />}
           {data.kind === 'change' && <ChangeView c={data.item} />}
+          {data.kind === 'bursary' && <BursaryView b={data.item} />}
         </div>
         <div className="space-y-5">
           <DecisionForm kind={kind} id={id} />
           {(kind === 'school' || kind === 'institution') && <OwnerForm kind={kind} id={id} />}
         </div>
       </div>
+    </>
+  );
+}
+
+/** A bursary as parents will read it, plus the listing it belongs to (approve only real, clear offers). */
+function BursaryView({ b }: { b: BursaryItem }) {
+  return (
+    <>
+      <Panel title="Bursary">
+        <Facts
+          rows={[
+            [
+              'Offered by',
+              b.provider ? (
+                <>
+                  <a
+                    href={`/${b.provider.kind === 'school' ? 'schools' : 'institutions'}/${b.provider.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-navy underline"
+                  >
+                    {b.provider.name}
+                  </a>{' '}
+                  <Badge status={b.provider.status}>{label(b.provider.status)}</Badge>
+                </>
+              ) : (
+                EMPTY
+              ),
+            ],
+            ['Covers', coverText(b)],
+            ['Levels', labels(b.levels)],
+            ['Places', b.places ?? EMPTY],
+            ['Apply by', b.deadline ?? 'Open all year'],
+            ['Status', label(b.status)],
+          ]}
+        />
+        {b.provider && b.provider.status !== 'VERIFIED' && (
+          <p className="mt-3 text-sm text-warn">
+            The listing is not verified yet: the bursary will only show once the listing is live.
+          </p>
+        )}
+      </Panel>
+      <Panel title="Who can apply">
+        <p className="text-sm whitespace-pre-line">{b.eligibility}</p>
+      </Panel>
+      <Panel title="How to apply">
+        <p className="text-sm whitespace-pre-line">{b.howToApply}</p>
+      </Panel>
     </>
   );
 }
@@ -689,7 +746,7 @@ function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
   const { pending, error, run } = useSubmit();
   const options = [
     { value: 'approve', label: kind === 'review' ? 'Publish' : 'Approve' },
-    ...(kind === 'school' || kind === 'institution' || kind === 'material'
+    ...(kind === 'school' || kind === 'institution' || kind === 'material' || kind === 'bursary'
       ? [{ value: 'changes', label: 'Ask for changes' }]
       : []),
     { value: 'reject', label: 'Reject' },

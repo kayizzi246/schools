@@ -59,7 +59,7 @@ export type Admission = {
   year: number;
 };
 
-const box = 'rounded-[16px] border border-line bg-white';
+const box = 'rounded-[12px] border border-line bg-white';
 
 // ───────────────────────── 1. School information ─────────────────────────
 

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { ChangeRequest, Prisma } from '@edu/db';
 import type { DecisionInput, FeesInput, MaterialInput, ProgrammeInput } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
+import { BursariesService } from '../bursaries/bursaries.service';
 import type { RequestUser } from '../common/request-user';
 import { RatingsService } from '../engagement/ratings.service';
 import { ManageService } from '../manage/manage.service';
@@ -11,8 +12,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
 
-export type QueueKind = 'school' | 'institution' | 'material' | 'review' | 'change';
-export type QueueFilter = 'all' | 'schools' | 'institutions' | 'materials' | 'reviews' | 'changes';
+export type QueueKind = 'school' | 'institution' | 'material' | 'review' | 'change' | 'bursary';
+export type QueueFilter =
+  'all' | 'schools' | 'institutions' | 'materials' | 'reviews' | 'changes' | 'bursaries';
 type Tx = Prisma.TransactionClient;
 
 export interface QueueItem {
@@ -35,15 +37,17 @@ export class ModerationService {
     private readonly manage: ManageService,
     private readonly storage: StorageService,
     private readonly media: MediaQueue,
+    private readonly bursaries: BursariesService,
   ) {}
 
   async counts() {
-    const [schools, institutions, materials, reviews, changes] = await Promise.all([
+    const [schools, institutions, materials, reviews, changes, bursaries] = await Promise.all([
       this.prisma.school.count({ where: { status: 'PENDING' } }),
       this.prisma.institution.count({ where: { status: 'PENDING' } }),
       this.prisma.material.count({ where: { status: 'IN_REVIEW' } }),
       this.prisma.review.count({ where: { status: 'PENDING' } }),
       this.prisma.changeRequest.count({ where: { status: 'PENDING' } }),
+      this.bursaries.pendingCount(),
     ]);
     return {
       schools,
@@ -51,7 +55,8 @@ export class ModerationService {
       materials,
       reviews,
       changes,
-      all: schools + institutions + materials + reviews + changes,
+      bursaries,
+      all: schools + institutions + materials + reviews + changes + bursaries,
     };
   }
 
@@ -152,6 +157,7 @@ export class ModerationService {
         })),
       );
     }
+    if (want('bursaries')) items.push(...(await this.bursaries.pending()));
     items.sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime());
     return { items, counts: await this.counts() };
   }
@@ -251,6 +257,8 @@ export class ModerationService {
         const others = await this.prisma.review.count({ where: { userId: r.userId } });
         return { kind, item: { ...r, targetName: names.get(r.targetId) ?? '', authorReviews: others } };
       }
+      case 'bursary':
+        return { kind, item: await this.bursaries.detail(id) };
       case 'change': {
         const c = await this.prisma.changeRequest.findUnique({ where: { id } });
         if (!c) throw new NotFoundException('Change request not found');
@@ -296,6 +304,8 @@ export class ModerationService {
         return this.decideReview(admin, id, d);
       case 'change':
         return this.decideChange(admin, id, d);
+      case 'bursary':
+        return this.bursaries.decide(admin, id, d);
     }
   }
 
@@ -478,9 +488,7 @@ export class ModerationService {
   }
 
   /** The school/institution a change belongs to (Material changes have none). */
-  private async listingOf(
-    c: ChangeRequest,
-  ): Promise<{
+  private async listingOf(c: ChangeRequest): Promise<{
     kind: 'school' | 'institution';
     id: string;
     name: string;

@@ -50,6 +50,7 @@ import {
   anchorScroll,
   asideSticky,
   profileAction,
+  profilePrimary,
   stripClass,
 } from '@/components/listing/profile-parts';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
@@ -249,7 +250,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       )}
 
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
-      <header className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo
             src={s.logoUrl ?? s.photos[0]?.thumb}
@@ -300,13 +301,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </div>
 
         <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
-          <a
-            href="#enquiry"
-            className={cn(
-              buttonVariants({ variant: 'navy' }),
-              'h-11 rounded-full px-5 transition-transform duration-200 active:scale-[.97]',
-            )}
-          >
+          <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
             <Send className="size-4" aria-hidden /> Send enquiry
           </a>
           <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
@@ -339,10 +334,10 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       </div>
 
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
         <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4">
           <Section id="about" icon={Info} title="School information" tone="bg-info-bg text-info">
             <div className="space-y-4">
               <SummaryCard
@@ -517,7 +512,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       </div>
 
       {s.similar.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-8">
           <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar schools in {s.district.name}</h2>
           <div className="space-y-3">
             {s.similar.map((x) => (

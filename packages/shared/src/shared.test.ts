@@ -8,6 +8,7 @@ import {
   personnelSchema,
   activitiesSchema,
   resultsSchema,
+  bursarySchema,
 } from './index';
 
 describe('normalizeUgPhone', () => {
@@ -180,5 +181,35 @@ describe('school page sections', () => {
     expect(resultsSchema.safeParse({ items: [{ ...row, firstGrades: 120 }] }).success).toBe(false);
     expect(resultsSchema.safeParse({ items: [row, { ...row, firstGrades: 30 }] }).success).toBe(false);
     expect(resultsSchema.safeParse({ items: [row, { ...row, year: 2024 }] }).success).toBe(true);
+  });
+});
+
+describe('bursarySchema', () => {
+  const base = {
+    title: 'Needy pupils bursary',
+    levels: ['PRIMARY'],
+    cover: 'PARTIAL',
+    percentOff: 50,
+    amountUGX: '',
+    places: 5,
+    deadline: '2027-01-31',
+    eligibility: 'Pupils from families who cannot pay full fees, P4 to P7.',
+    howToApply: 'Write a letter to the head teacher.',
+  };
+  it('accepts a partial bursary with a percentage', () => {
+    const r = bursarySchema.parse(base);
+    expect(r.percentOff).toBe(50);
+    expect(r.amountUGX).toBeNull();
+  });
+  it('a partial bursary needs a % or an amount', () => {
+    expect(bursarySchema.safeParse({ ...base, percentOff: '' }).success).toBe(false);
+  });
+  it('a full bursary drops % and amount', () => {
+    const r = bursarySchema.parse({ ...base, cover: 'FULL', amountUGX: 900000 });
+    expect([r.percentOff, r.amountUGX]).toEqual([null, null]);
+  });
+  it('empty deadline means open all year; at least one level', () => {
+    expect(bursarySchema.parse({ ...base, deadline: '' }).deadline).toBeNull();
+    expect(bursarySchema.safeParse({ ...base, levels: [] }).success).toBe(false);
   });
 });

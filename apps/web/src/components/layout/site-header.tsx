@@ -71,6 +71,7 @@ const TABS: NavLink[] = [
     href: q({ category: 'materials', price: 'FREE' }),
     on: (w) => cat(w) === 'materials' && w.params.get('price') === 'FREE',
   },
+  { label: 'Bursaries', href: '/bursaries', on: (w) => w.path.startsWith('/bursaries') },
   { label: 'Compare', href: '/compare', on: (w) => w.path.startsWith('/compare') },
   { label: 'For schools', href: '/for-schools', on: (w) => w.path.startsWith('/for-schools'), tag: 'FREE' },
 ];
@@ -175,7 +176,7 @@ export function SiteHeader() {
   // On the home page and the search pages the header is see-through at the very top, so the dark band (and its
   // glow) runs up behind it and header and band read as one surface.
   const pathname = usePathname();
-  const home = pathname === '/' || categoryOfPath(pathname) !== null;
+  const home = pathname === '/' || pathname === '/bursaries' || categoryOfPath(pathname) !== null;
 
   useEffect(() => {
     let frame = 0;

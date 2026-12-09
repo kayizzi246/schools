@@ -110,6 +110,24 @@ export const TEMPLATES = {
       link: '/dashboard',
     }),
   },
+  bursary_approved: {
+    email: (d) => ({
+      subject: `Listed: ${s(d.title)}`,
+      heading: 'Your bursary is listed',
+      body: `<strong>${s(d.title)}</strong> now appears in the bursaries directory.`,
+      cta: { label: 'See bursaries', href: `${web()}/bursaries` },
+    }),
+    inApp: (d) => ({ title: 'Bursary listed', body: s(d.title), link: '/bursaries' }),
+  },
+  bursary_rejected: {
+    email: (d) => ({
+      subject: `Action needed: ${s(d.title)}`,
+      heading: 'Your bursary needs changes',
+      body: `Reason: <strong>${s(d.reason)}</strong><br>Please update the bursary and save it again.`,
+      cta: { label: 'Open dashboard', href: `${web()}/dashboard` },
+    }),
+    inApp: (d) => ({ title: 'Bursary needs changes', body: s(d.reason), link: '/dashboard' }),
+  },
   material_approved: {
     email: (d) => ({
       subject: `Published: ${s(d.title)}`,

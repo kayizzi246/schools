@@ -176,7 +176,7 @@ function NavList({
                   : 'mr-3 rounded-[12px] text-[#c3e3cf] hover:bg-white/10 hover:text-white',
               )}
             >
-              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#1c9a23]' : '')} aria-hidden />
+              <i.icon className={cn('size-[18px] shrink-0', on ? 'text-[#2a7a4f]' : '')} aria-hidden />
               {i.label}
             </Link>
           </li>
@@ -295,7 +295,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {user && (
         <div className="mb-7 flex items-center gap-3 pr-3 pl-1">
           <span
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#13891a] font-display text-base font-bold text-white"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-[#1f6b43] font-display text-base font-bold text-white"
             aria-hidden
           >
             {initials(user.name)}
@@ -334,7 +334,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#13891a_0%,#4b2fa3_100%)] p-4">
+      <div className="mt-8 mr-3 rounded-[18px] bg-[linear-gradient(135deg,#1f6b43_0%,#4b2fa3_100%)] p-4">
         <p className="font-display text-[15px] font-bold text-white">Need help?</p>
         <p className="mt-1 text-xs leading-relaxed text-[#e3e8ff]">
           Questions about your listing, payments or account? Email our team.
@@ -354,7 +354,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-[#094f0b] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(74,222,128,.22)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'min-h-dvh bg-[#0c3520] bg-[radial-gradient(60%_40%_at_0%_0%,rgba(74,222,128,.22)_0%,transparent_70%)] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
@@ -396,7 +396,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="hidden text-sm text-muted hover:underline sm:inline"
               >
                 You have{' '}
-                <span className="font-semibold text-[#1c9a23]">
+                <span className="font-semibold text-[#2a7a4f]">
                   {notes.unread} new notification{notes.unread === 1 ? '' : 's'}
                 </span>
               </Link>
@@ -440,11 +440,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <button
               type="button"
-              className="absolute inset-0 bg-[#041a06]/50"
+              className="absolute inset-0 bg-[#04140b]/50"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             />
-            <div className="on-green absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#094f0b] py-4 pl-3">
+            <div className="on-green absolute inset-y-0 left-0 w-[min(18rem,85vw)] overflow-y-auto bg-[#0c3520] py-4 pl-3">
               <div className="mb-5 flex items-center justify-between pr-3 pl-1">
                 <Logo />
                 <button

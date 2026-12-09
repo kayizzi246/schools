@@ -95,7 +95,7 @@ function Segments() {
         aria-hidden
         className="absolute top-1/2 left-1/2 -z-10 -mt-[160px] -ml-[160px] size-[320px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_45%,#f39c32_70%,#ffe0b5_85%,transparent_100%)] [animation-duration:4s] motion-reduce:animate-none"
       />
-      <div className="flex items-center gap-0.5 rounded-full bg-[#094f0b] p-1">
+      <div className="flex items-center gap-0.5 rounded-full bg-[#0c3520] p-1">
         {SEGMENTS.map((s) => {
           const on = s.on(w);
           return (
@@ -199,7 +199,7 @@ export function SiteHeader() {
   return (
     <>
       <AnnouncementBar />
-      <header ref={head} data-top="yes" className="on-green sticky top-0 z-30 bg-[#0e7911] text-white">
+      <header ref={head} data-top="yes" className="on-green sticky top-0 z-30 bg-[#14532d] text-white">
         <div className="container-page flex h-14 items-center gap-3 lg:gap-4">
           <Logo className="shrink-0 text-base md:text-lg" />
           <span aria-hidden className="hidden h-6 w-px bg-white/15 md:block" />

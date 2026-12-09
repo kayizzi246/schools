@@ -503,3 +503,9 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   - WhatsApp: optional `whatsapp` number on School and Institution (migration `20261209190000_listing_whatsapp`),
     edited in the profile form; profiles show "Chat on WhatsApp" next to "Ask the school", opening `wa.me/<digits>`
     with a ready greeting. Contact details change straight away like phone and website (no re-check).
+- **Deep forest green + new home hero** (2026-12-09). The owner switched the primary to deep forest green `#14532d`
+  (deeper steps `#0f3f22` …; white on it 9.6:1). Text on orange keeps `on-orange` #094a0b. Home hero rebuilt after an
+  owner-supplied reference layout, with our own words and real data only: lime-to-mint light with fine concentric
+  rings (`.hero-rings`), a proof pill with the real count of verified listings (from `/home`), a big two-line
+  headline, the search, the start buttons, and an "app window" with the real counts and the top-rated schools (from
+  `/search/top`, every row a link). The full directory moved under the hero (hidden on phones). Header unchanged.

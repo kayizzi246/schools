@@ -12,7 +12,7 @@ export function GlowBand({ children, className }: { children: React.ReactNode; c
         <span className="glow-blob absolute -bottom-40 -left-32 size-[520px] rounded-full bg-[#4ade80]/30 blur-[90px]" />
         <span className="glow-blob glow-blob-2 absolute -top-44 -right-24 size-[480px] rounded-full bg-[#f39c32]/25 blur-[90px]" />
         <span className="glow-blob glow-blob-3 absolute top-1/3 left-1/2 size-[420px] -translate-x-1/2 rounded-full bg-[#bbf7d0]/45 blur-[100px]" />
-        <span className="absolute inset-0 bg-[radial-gradient(circle,rgb(14_121_17/.13)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_30%,transparent_80%)] bg-[length:22px_22px]" />
+        <span className="absolute inset-0 bg-[radial-gradient(circle,rgb(20_83_45/.13)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_30%,transparent_80%)] bg-[length:22px_22px]" />
         <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-page" />
       </div>
       {children}

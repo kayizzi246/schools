@@ -93,7 +93,7 @@ export function Showcase({
                 className="text-5xl"
               />
               {photo?.caption && (
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#041a06]/60 to-transparent px-4 pt-8 pb-3 text-sm text-white">
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04140b]/60 to-transparent px-4 pt-8 pb-3 text-sm text-white">
                   {photo.caption}
                 </figcaption>
               )}

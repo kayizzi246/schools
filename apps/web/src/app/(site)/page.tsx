@@ -1,8 +1,9 @@
+import { Directory } from '@/components/home/directory';
 import { Hero } from '@/components/home/hero';
 import { ListBanner } from '@/components/home/list-banner';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
-import type { SearchResult } from '@edu/shared';
+import type { SchoolResult, SearchResult } from '@edu/shared';
 import { serverApi } from '@/lib/server-api';
 
 const TOP = 40;
@@ -55,7 +56,17 @@ export default async function HomePage() {
   ]);
   return (
     <>
-      <Hero />
+      <Hero
+        counts={data?.counts}
+        top={(ranked[0]?.results ?? []).filter((r): r is SchoolResult => r.kind === 'school')}
+      />
+
+      {/* The full directory (types of schools, institutions and materials); phones use the start buttons. */}
+      <section aria-labelledby="directory" className="container-page mt-10 max-sm:hidden">
+        <div className="rounded-[18px] bg-white p-4 md:p-5">
+          <Directory />
+        </div>
+      </section>
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 

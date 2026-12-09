@@ -141,12 +141,12 @@ function Links({ g }: { g: Group }) {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-green mt-16 bg-[#0b630e] text-white/85">
+    <footer className="on-green mt-16 bg-[#0f3f22] text-white/85">
       <div className="container-page pt-10">
         {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="relative isolate overflow-hidden rounded-[20px] bg-[#0d6e10] px-6 py-12 text-center md:py-14"
+          className="relative isolate overflow-hidden rounded-[20px] bg-[#134a2a] px-6 py-12 text-center md:py-14"
         >
           <span
             aria-hidden
@@ -246,7 +246,7 @@ export function SiteFooter() {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-[linear-gradient(135deg,#128016,#0d6e10)] p-4">
+          <div className="rounded-[14px] bg-[linear-gradient(135deg,#1a5c39,#134a2a)] p-4">
             <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>

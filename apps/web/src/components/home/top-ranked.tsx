@@ -40,7 +40,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div className="relative isolate mx-auto w-full overflow-hidden rounded-full sm:w-fit sm:max-w-full bg-navy/15 p-[1.5px]">
           <span
             aria-hidden
-            className="absolute top-1/2 left-1/2 -z-10 -mt-[350px] -ml-[350px] size-[700px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_50%,#0e7911_72%,#f39c32_86%,transparent_100%)] [animation-duration:5s] motion-reduce:animate-none"
+            className="absolute top-1/2 left-1/2 -z-10 -mt-[350px] -ml-[350px] size-[700px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_50%,#14532d_72%,#f39c32_86%,transparent_100%)] [animation-duration:5s] motion-reduce:animate-none"
           />
           <div
             role="tablist"
@@ -70,7 +70,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
                       layoutId="ranked-tab"
                       aria-hidden
                       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#0e7911,#13891a)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#14532d,#1f6b43)]"
                     />
                   )}
                   <Icon

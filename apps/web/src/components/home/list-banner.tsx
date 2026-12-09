@@ -7,13 +7,13 @@ import { cn } from '@/lib/utils';
 export function ListBanner({ cover }: { cover?: { imageUrl: string | null } }) {
   return (
     <section aria-label="List your school" className="container-page pt-12 md:pt-16">
-      <div className="on-green relative flex min-h-[150px] flex-col overflow-hidden rounded-[18px] text-white bg-[linear-gradient(90deg,#0e7911_0%,#0e7911_45%,#0b630e_100%)] sm:flex-row sm:items-center">
+      <div className="on-green relative flex min-h-[150px] flex-col overflow-hidden rounded-[18px] text-white bg-[linear-gradient(90deg,#14532d_0%,#14532d_45%,#0f3f22_100%)] sm:flex-row sm:items-center">
         {cover && (
           <div className="relative h-36 shrink-0 sm:absolute sm:inset-y-0 sm:left-0 sm:h-auto sm:w-[38%]">
             <ImageOrPlaceholder src={cover.imageUrl} alt="" />
             <span
               aria-hidden
-              className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,#0e7911_100%)] sm:bg-[linear-gradient(90deg,transparent_30%,#0e7911_100%)]"
+              className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,#14532d_100%)] sm:bg-[linear-gradient(90deg,transparent_30%,#14532d_100%)]"
             />
           </div>
         )}

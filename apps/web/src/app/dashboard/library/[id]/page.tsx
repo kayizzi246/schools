@@ -59,7 +59,7 @@ export default function Reader() {
               src={file.url}
               controls
               controlsList="nodownload"
-              className="w-full rounded-[14px] bg-[#041a06]"
+              className="w-full rounded-[14px] bg-[#04140b]"
             />
           ) : (
             <iframe

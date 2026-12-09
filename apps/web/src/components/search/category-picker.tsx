@@ -17,7 +17,7 @@ export const CATEGORY_OPTIONS: {
     label: 'Schools',
     hint: 'Nursery, primary and secondary',
     Icon: School,
-    tone: 'bg-[#d5efdf] text-[#13891a]',
+    tone: 'bg-[#d5efdf] text-[#1f6b43]',
   },
   {
     id: 'institutions',

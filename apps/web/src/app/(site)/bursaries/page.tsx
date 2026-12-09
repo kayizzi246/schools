@@ -379,7 +379,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
           {/* Help column */}
           <aside className="space-y-4">
-            <div className="on-green rounded-[14px] bg-[#0b630e] p-5 text-white">
+            <div className="on-green rounded-[14px] bg-[#0f3f22] p-5 text-white">
               <p className="text-xs font-bold tracking-[0.12em] text-orange uppercase">Good to know</p>
               <ul className="mt-3 space-y-2.5 text-sm text-white/85">
                 <li>Every bursary here is checked by our team, and only verified schools can list one.</li>

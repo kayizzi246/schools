@@ -117,7 +117,7 @@ export function LoginForm({ google }: { google: boolean }) {
       <div className="mt-2 text-right">
         <Link
           href="/forgot-password"
-          className="text-sm font-medium text-navy underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-navy underline-offset-4 hover:underline"
         >
           Forgot password?
         </Link>

@@ -153,7 +153,7 @@ export function SearchResultsView({
           </div>
         </div>
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 space-y-4">
             <ActiveChips lists={lists} />
             {instView && (

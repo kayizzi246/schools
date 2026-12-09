@@ -420,3 +420,11 @@
     --header-h: 76px;
   }
 }
+
+/* Map zoom buttons: 40px on touch screens (Leaflet's own are 30px). */
+.leaflet-touch.leaflet-container .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  font-size: 20px;
+}

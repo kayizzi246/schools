@@ -54,6 +54,7 @@ import {
   WhatsAppButton,
   stripClass,
 } from '@/components/listing/profile-parts';
+import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { SummaryCard } from '@/components/listing/summary-card';
@@ -545,6 +546,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             ? { '@type': 'AggregateRating', ratingValue: s.avgRating.toFixed(1), reviewCount: s.reviewCount }
             : undefined,
         }}
+      />
+      <MobileActionBar
+        priceLabel="Fees from, per term"
+        price={s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask for fees'}
+        whatsapp={s.whatsapp}
+        name={s.name}
       />
     </ProfilePage>
   );

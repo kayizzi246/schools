@@ -562,3 +562,16 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   - "Compare now" in the tray opens the comparison in a pop-up (`CompareModal`, a native `<dialog>`: bottom sheet on
     phones, large window on bigger screens, "Open full page" link). On phones the comparison is a swipe carousel of
     one card per item (scroll snap, arrows and dots above); from 640px it stays the side-by-side table.
+- **Mobile pass** (2026-12-09). Most users are on phones, so every public page was checked at 360px and 320px for
+  sideways scrolling and small touch targets.
+  - Header: on phones under 400px the site name is a little smaller and the bar padding tighter, so the name fits in
+    full down to 320px.
+  - Profiles (school, institution, programme): below 1024px a bar pinned to the bottom appears after scrolling past
+    the top (price + "Ask" + WhatsApp; WhatsApp is icon-only under 420px). It sets `--action-bar-h`, which lifts the
+    compare tab above it, and adds room at the end of the page.
+  - Footer: on phones each link group is a tap-to-open row (`<details>`) with 44px links; from 768px it is the
+    usual columns.
+  - Touch targets raised to 40–44px: "Forgot password?", "Back to log in", "Log in to write a review", the legal
+    pages' contents links, the bursary district picker and the map zoom buttons (40px). Links inside sentences stay
+    inline (exempt).
+  - Results grid has a shrinkable phone column, so result cards no longer push the page wider at 320px.

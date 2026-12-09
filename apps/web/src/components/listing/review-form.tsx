@@ -37,7 +37,7 @@ export function ReviewForm({
     return (
       <Link
         href={`/login?next=${encodeURIComponent(path)}`}
-        className="mt-4 inline-block text-sm font-semibold text-navy hover:underline"
+        className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-navy hover:underline"
       >
         Log in to write a review
       </Link>

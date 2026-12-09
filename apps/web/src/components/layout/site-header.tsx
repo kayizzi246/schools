@@ -81,11 +81,11 @@ function Links() {
 /** Logo: a green mark with a cap, then the name (EDUCATION in green, LISTING in orange). */
 function Brand() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2">
-      <span className="grid size-9 place-items-center rounded-[10px] bg-navy text-white">
+    <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 min-[360px]:gap-2">
+      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-navy text-white min-[360px]:size-9">
         <GraduationCap className="size-5" aria-hidden />
       </span>
-      <span className="font-display text-[17px] leading-none font-[900] tracking-[0.03em] text-navy sm:text-[20px]">
+      <span className="truncate font-display text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[20px]">
         EDUCATION<span className="text-orange-text">LISTING</span>
       </span>
       <span className="sr-only">, home</span>
@@ -103,15 +103,15 @@ export function SiteHeader() {
   return (
     <>
       {!home && <AnnouncementBar />}
-      <header className="sticky top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3">
-        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-3 rounded-[14px] bg-white px-3 ring-1 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-5">
+      <header className="sticky top-0 z-30 px-1.5 pt-2 min-[360px]:px-2 sm:px-4 sm:pt-3">
+        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 rounded-[14px] bg-white px-2.5 ring-1 min-[360px]:gap-3 min-[360px]:px-3 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-5">
           <Brand />
           <nav aria-label="Main" className="hidden flex-1 justify-center xl:flex">
             <Suspense fallback={null}>
               <Links />
             </Suspense>
           </nav>
-          <div className="ml-auto flex items-center gap-2 xl:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <AccountActions />
             <Link
               href="/dashboard/shortlist"

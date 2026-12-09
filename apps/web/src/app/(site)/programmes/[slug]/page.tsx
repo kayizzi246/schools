@@ -33,6 +33,7 @@ import {
   profilePrimary,
   stripClass,
 } from '@/components/listing/profile-parts';
+import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { StickyStrip } from '@/components/listing/sticky-strip';
@@ -314,6 +315,12 @@ export default async function ProgrammePage({ params }: Props) {
             category: 'Tuition per semester',
           },
         }}
+      />
+      <MobileActionBar
+        priceLabel="Tuition, per semester"
+        price={ugx(p.tuitionPerSemesterUGX)}
+        ask="Ask"
+        name={inst.name}
       />
     </ProfilePage>
   );

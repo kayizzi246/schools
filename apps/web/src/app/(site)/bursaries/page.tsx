@@ -131,7 +131,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               <select
                 name="district"
                 defaultValue={p.district ?? ''}
-                className="w-full bg-transparent text-[16px] outline-none md:text-[15px]"
+                className="h-11 w-full bg-transparent text-[16px] outline-none md:text-[15px]"
               >
                 <option value="">All districts</option>
                 {lists.districts.map((d) => (

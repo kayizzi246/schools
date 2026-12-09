@@ -30,10 +30,13 @@ export function LegalPage({
       </p>
       <div className="mt-6 space-y-3 text-[14px] leading-relaxed">{intro}</div>
       <nav aria-label="On this page" className="mt-6 rounded-[14px] border border-line bg-white p-4">
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
+        <ol className="list-decimal pl-5 text-sm">
           {sections.map((s, i) => (
             <li key={s.title}>
-              <a href={`#s${i + 1}`} className="text-navy underline-offset-2 hover:underline">
+              <a
+                href={`#s${i + 1}`}
+                className="inline-flex min-h-10 items-center text-navy underline-offset-2 hover:underline"
+              >
                 {s.title}
               </a>
             </li>

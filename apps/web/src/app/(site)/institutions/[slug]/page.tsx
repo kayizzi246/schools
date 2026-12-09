@@ -34,6 +34,7 @@ import {
   WhatsAppButton,
   stripClass,
 } from '@/components/listing/profile-parts';
+import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { Showcase } from '@/components/listing/showcase';
@@ -446,6 +447,13 @@ export default async function InstitutionPage({ params }: Props) {
             ? { '@type': 'AggregateRating', ratingValue: i.avgRating.toFixed(1), reviewCount: i.reviewCount }
             : undefined,
         }}
+      />
+      <MobileActionBar
+        priceLabel="Tuition from, per semester"
+        price={minTuition !== null ? ugx(minTuition) : 'Ask for tuition'}
+        ask="Ask"
+        whatsapp={i.whatsapp}
+        name={i.name}
       />
     </ProfilePage>
   );

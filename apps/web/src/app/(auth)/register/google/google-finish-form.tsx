@@ -43,7 +43,10 @@ export function GoogleFinishForm() {
     return (
       <div>
         <AuthHeading title="Please start again" text="Your Google sign-in has expired." />
-        <Link href="/login" className="mt-6 inline-block font-semibold text-navy hover:underline">
+        <Link
+          href="/login"
+          className="mt-6 inline-flex min-h-11 items-center font-semibold text-navy hover:underline"
+        >
           Back to log in
         </Link>
       </div>

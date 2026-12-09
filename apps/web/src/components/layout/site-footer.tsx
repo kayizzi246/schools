@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { searchHref } from '@/lib/search-url';
-import { ArrowRight, ArrowUpRight, Mail, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, Sparkles } from 'lucide-react';
 import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
 import { Logo } from './logo';
 
@@ -121,20 +121,37 @@ const SOCIALS = [
 const link = 'inline-flex min-h-8 items-center text-[13px] text-white/85 transition-colors hover:text-white';
 const heading = 'mb-2.5 font-display text-[12px] font-extrabold tracking-[0.12em] text-white uppercase';
 
+/**
+ * One group of links. Phones: a row that opens on tap (the full footer would be very long), with 44px links.
+ * From 768px: a plain heading and list.
+ */
 function Links({ g }: { g: Group }) {
+  const items = g.links.map(([label, href]) => (
+    <li key={label}>
+      <Link href={href} className={`${link} max-md:min-h-11 max-md:text-[14px]`}>
+        {label}
+      </Link>
+    </li>
+  ));
   return (
-    <div>
-      <h2 className={heading}>{g.title}</h2>
-      <ul>
-        {g.links.map(([label, href]) => (
-          <li key={label}>
-            <Link href={href} className={link}>
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <details className="group border-b border-white/10 md:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <h2 className="font-display text-[12.5px] font-extrabold tracking-[0.12em] text-white uppercase">
+            {g.title}
+          </h2>
+          <ChevronDown
+            className="size-5 text-white/85 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            aria-hidden
+          />
+        </summary>
+        <ul className="pb-3">{items}</ul>
+      </details>
+      <div className="max-md:hidden">
+        <h2 className={heading}>{g.title}</h2>
+        <ul>{items}</ul>
+      </div>
+    </>
   );
 }
 
@@ -193,23 +210,23 @@ export function SiteFooter() {
           </div>
         </section>
 
-        <div className="grid gap-10 pt-12 pb-10 lg:grid-cols-[200px_1fr]">
+        <div className="grid gap-6 pt-10 pb-8 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[200px_1fr]">
           <div>
             <Logo />
             <p className="mt-3 max-w-[220px] text-[13px] leading-relaxed">
               Verified schools, universities, colleges and study materials across Uganda.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-6 md:gap-y-8 md:border-0">
             {COLS.map((col, i) => (
-              <div key={i} className="space-y-8">
+              <div key={i} className="md:space-y-8">
                 {col.map((g) => (
                   <Links key={g.title} g={g} />
                 ))}
               </div>
             ))}
-            <div className="space-y-6">
-              <div>
+            <div className="md:space-y-6">
+              <div className="max-md:hidden">
                 <h2 className={heading}>About {BRAND}</h2>
                 <Link
                   href="/how-it-works"
@@ -246,11 +263,11 @@ export function SiteFooter() {
           </Link>
         </div>
 
-        <div className="grid gap-8 py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
+        <div className="grid gap-4 py-8 md:gap-8 md:py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
           <p className="font-display text-[15px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; providers</span>
           </p>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3">
+          <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-6 md:gap-y-6 md:border-0">
             {PROVIDERS.map((g) => (
               <Links key={g.title} g={g} />
             ))}
@@ -262,7 +279,7 @@ export function SiteFooter() {
             <p className="mt-0.5 font-display text-[15px] font-bold text-white">Contact us for more.</p>
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-orange/60 px-4 text-[13px] font-bold text-white hover:bg-orange/10"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[13px] font-bold text-white hover:bg-orange/10"
             >
               <Mail className="size-4" aria-hidden /> Contact us
             </a>

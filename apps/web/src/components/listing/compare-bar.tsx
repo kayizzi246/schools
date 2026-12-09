@@ -81,7 +81,7 @@ export function CompareBar() {
           onClick={() => setOpen(true)}
           className={cn(
             bump > 0 && 'animate-[compare-bump_.5s_ease-out] motion-reduce:animate-none',
-            'fixed right-3 bottom-3 z-40 inline-flex size-14 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-navy text-white transition-transform hover:-translate-x-0.5 sm:top-1/2 sm:right-0 sm:bottom-auto sm:h-auto sm:w-14 sm:-translate-y-1/2 sm:rounded-r-none sm:rounded-l-[14px] sm:py-3 sm:hover:-translate-x-0.5',
+            'fixed right-3 bottom-[calc(12px+var(--action-bar-h,0px))] z-40 inline-flex size-14 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-navy text-white transition-transform hover:-translate-x-0.5 sm:top-1/2 sm:right-0 sm:bottom-auto sm:h-auto sm:w-14 sm:-translate-y-1/2 sm:rounded-r-none sm:rounded-l-[14px] sm:py-3 sm:hover:-translate-x-0.5',
           )}
           aria-label={`Open compare: ${count} of ${MAX} selected`}
           aria-expanded={false}
@@ -100,7 +100,7 @@ export function CompareBar() {
       <aside
         aria-label="Compare"
         ref={panel}
-        className="fixed inset-x-3 bottom-3 z-40 origin-bottom-right animate-[review-pop_.22s_ease-out] overflow-hidden rounded-[18px] border border-line bg-white motion-reduce:animate-none sm:inset-x-auto sm:top-1/2 sm:right-4 sm:bottom-auto sm:w-[320px] sm:-translate-y-1/2 sm:origin-right"
+        className="fixed inset-x-3 bottom-[calc(12px+var(--action-bar-h,0px))] z-40 origin-bottom-right animate-[review-pop_.22s_ease-out] overflow-hidden rounded-[18px] border border-line bg-white motion-reduce:animate-none sm:inset-x-auto sm:top-1/2 sm:right-4 sm:bottom-auto sm:w-[320px] sm:-translate-y-1/2 sm:origin-right"
       >
         {/* Head */}
         <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">

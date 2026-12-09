@@ -23,7 +23,7 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
 };
 
 /**
- * Blue band on top of every search page: a switch between the three directories, the page title and one search
+ * Dark band on top of every search page: a switch between the three directories, the page title and one search
  * bar. A search here stays on this page (section pages keep their fixed filter, other filters are kept too).
  */
 export function SearchHero({
@@ -42,10 +42,19 @@ export function SearchHero({
 }) {
   const head = CATEGORY_HEADING[category];
   return (
-    <div className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#1747b8_0%,#0d2c8f_45%,#091e6c_100%)] text-white">
+    <div className="relative isolate overflow-hidden bg-[#0b0910] text-white">
+      {/* Same look as the home hero: near-black with soft purple light from the edges and a touch of orange. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_15%_0%,rgba(255,255,255,.14),transparent_60%),radial-gradient(40%_60%_at_100%_100%,rgba(243,156,50,.12),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background: [
+            'radial-gradient(38% 90% at 0% 85%, rgba(124, 58, 237, 0.45), transparent 70%)',
+            'radial-gradient(32% 80% at 100% 10%, rgba(168, 85, 247, 0.32), transparent 70%)',
+            'radial-gradient(30% 60% at 85% 100%, rgba(243, 156, 50, 0.14), transparent 70%)',
+            'radial-gradient(40% 50% at 50% 0%, rgba(147, 51, 234, 0.12), transparent 75%)',
+          ].join(', '),
+        }}
       />
       <div className="container-page py-7 text-center md:py-9">
         <nav
@@ -59,7 +68,9 @@ export function SearchHero({
               aria-current={c === category ? 'page' : undefined}
               className={cn(
                 'inline-flex min-h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold transition-colors',
-                c === category ? 'bg-white text-navy' : 'text-white/85 hover:bg-white/10 hover:text-white',
+                c === category
+                  ? 'bg-white text-[#0b0910]'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white',
               )}
             >
               {CATEGORY_HEADING[c].tab}

@@ -26,24 +26,24 @@ const PLAIN_COLS = 'xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(1
 
 const MEDAL = [
   {
-    row: 'bg-[linear-gradient(90deg,#2a2210_0%,#151413_42%)] ring-[#e0a82e]/40',
-    trophy: 'text-[#f5c542]',
+    row: 'bg-[linear-gradient(90deg,#fff6dd_0%,#ffffff_42%)] ring-[#e0a82e]/50',
+    trophy: 'text-[#c99412]',
     logo: 'ring-[#e0a82e]',
   },
   {
-    row: 'bg-[linear-gradient(90deg,#1f2328_0%,#151413_42%)] ring-[#aab4c3]/30',
-    trophy: 'text-[#c9d2de]',
+    row: 'bg-[linear-gradient(90deg,#f1f4f8_0%,#ffffff_42%)] ring-[#aab4c3]/60',
+    trophy: 'text-[#7d8a9b]',
     logo: 'ring-[#aab4c3]',
   },
   {
-    row: 'bg-[linear-gradient(90deg,#2a1c12_0%,#151413_42%)] ring-[#c27a45]/40',
-    trophy: 'text-[#e09a62]',
+    row: 'bg-[linear-gradient(90deg,#fdeee2_0%,#ffffff_42%)] ring-[#c27a45]/50',
+    trophy: 'text-[#b0652c]',
     logo: 'ring-[#c27a45]',
   },
 ];
 
 /** Thin line between the columns on desktop. */
-const col = 'xl:flex xl:flex-col xl:justify-center xl:self-stretch xl:border-l xl:border-white/10 xl:pl-4';
+const col = 'xl:flex xl:flex-col xl:justify-center xl:self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
 
 /** What a row needs from a listing (a search result has all of it). */
 export interface RowItem {
@@ -73,7 +73,7 @@ export interface RowData {
 
 /** "4.7" in a pill, five stars and the number of reviews. */
 function Rating({ value, count }: { value: number; count: number }) {
-  if (!count) return <p className="text-[12.5px] text-white/75">No reviews yet</p>;
+  if (!count) return <p className="text-[12.5px] text-muted">No reviews yet</p>;
   const r = Math.round(value * 10) / 10;
   return (
     <div
@@ -81,18 +81,18 @@ function Rating({ value, count }: { value: number; count: number }) {
       aria-label={`Rated ${r} out of 5 from ${count} reviews`}
       className="flex items-center gap-2 xl:flex-col xl:gap-1"
     >
-      <span className="rounded-full px-2.5 py-0.5 text-[15px] leading-tight font-[800] text-white ring-1 ring-[#5fc48a]/60">
+      <span className="rounded-full px-2.5 py-0.5 text-[15px] leading-tight font-[800] text-[#0f2418] ring-1 ring-[#2a7a4f]/50">
         {r.toFixed(1)}
       </span>
       <span className="flex gap-px" aria-hidden>
         {Array.from({ length: 5 }, (_, i) => (
           <Star
             key={i}
-            className={cn('size-3.5', i < Math.round(r) ? 'fill-orange text-orange' : 'text-white/25')}
+            className={cn('size-3.5', i < Math.round(r) ? 'fill-orange text-orange' : 'text-[#d5dbe1]')}
           />
         ))}
       </span>
-      <span className="text-[12px] font-semibold text-[#ffc46e]" aria-hidden>
+      <span className="text-[12px] font-semibold text-orange-text" aria-hidden>
         {count.toLocaleString()} {count === 1 ? 'review' : 'reviews'}
       </span>
     </div>
@@ -121,13 +121,13 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 gap-y-3 rounded-[16px] p-3 text-white ring-1 xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
+        'grid items-center gap-x-3 gap-y-3 rounded-[16px] p-3 text-ink ring-1 xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
         showLead ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]',
         showLead ? RANK_COLS : PLAIN_COLS,
         medal?.row ??
           (result.featured
-            ? 'bg-[linear-gradient(90deg,#2a1d0c_0%,#151413_42%)] ring-[#f39c32]/40'
-            : 'bg-[#151413] ring-white/[.08]'),
+            ? 'bg-[linear-gradient(90deg,#fff3e2_0%,#ffffff_42%)] ring-[#f39c32]/50'
+            : 'bg-white ring-[#e3e8ee]'),
       )}
       data-testid="result-card"
       data-featured={result.featured || undefined}
@@ -135,20 +135,20 @@ export function ListingRow({
       {/* Rank (trophy for the top three) or Featured */}
       <div className={cn('flex items-center justify-center', !showLead && 'hidden')}>
         {result.featured ? (
-          <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-[#3a2a12] px-1 py-0.5 text-[9px] font-bold tracking-wide text-[#ffc46e] uppercase xl:text-[10px]">
+          <span className="inline-flex flex-col items-center gap-0.5 rounded-[8px] bg-warn-bg px-1 py-0.5 text-[9px] font-bold tracking-wide text-warn uppercase xl:text-[10px]">
             <Sparkles className="size-3" aria-hidden />
             Featured
           </span>
         ) : medal ? (
           <span className="flex flex-col items-center" aria-label={`Rank ${rank}`}>
             <Trophy className={cn('size-6', medal.trophy)} aria-hidden />
-            <span className="text-[11px] font-bold text-white/85" aria-hidden>
+            <span className="text-[11px] font-bold text-muted" aria-hidden>
               {rank}
             </span>
           </span>
         ) : (
           <span
-            className="inline-flex size-8 items-center justify-center rounded-full bg-white/[.08] text-[13px] font-extrabold text-white"
+            className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[13px] font-extrabold text-navy"
             aria-label={`Rank ${rank}`}
           >
             {rank}
@@ -163,7 +163,7 @@ export function ListingRow({
           href={d.href}
           className={cn(
             'block size-14 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2',
-            medal?.logo ?? 'ring-white/10',
+            medal?.logo ?? 'ring-[#e3e8ee]',
           )}
           tabIndex={-1}
           aria-hidden
@@ -176,14 +176,14 @@ export function ListingRow({
           )}
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="text-[16px] leading-snug font-[800] text-white">
-            <ResultLink id={result.id} href={d.href} className="hover:underline">
+          <h3 className="text-[16px] leading-snug font-[800] text-[#0f2418]">
+            <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>
           </h3>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-white/75">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted">
             {d.verified && (
-              <span className="inline-flex items-center gap-1 font-semibold text-[#7fe0a0]">
+              <span className="inline-flex items-center gap-1 font-semibold text-ok">
                 <BadgeCheck className="size-3.5" aria-hidden /> Verified
               </span>
             )}
@@ -203,14 +203,14 @@ export function ListingRow({
           {chips.slice(0, 4).map((c) => (
             <li
               key={c}
-              className="rounded-full bg-white/[.08] px-2.5 py-1 text-[12px] leading-4 font-medium whitespace-nowrap text-white/90"
+              className="rounded-full bg-[#f1f7f3] px-2.5 py-1 text-[12px] leading-4 font-medium whitespace-nowrap text-ink"
             >
               {c}
             </li>
           ))}
           {more > 0 && (
             <li
-              className="rounded-full bg-[#3a2a12] px-2 py-1 text-[12px] leading-4 font-semibold text-[#ffc46e]"
+              className="rounded-full bg-[#fff1de] px-2 py-1 text-[12px] leading-4 font-semibold text-orange-text"
               title={chips.slice(4).join(', ')}
             >
               +{more}
@@ -221,12 +221,10 @@ export function ListingRow({
 
       {/* Price */}
       <div className={cn('col-span-full flex items-baseline gap-2 xl:col-span-1', col)}>
-        <p className="text-[12px] text-white/75 xl:order-first">{d.priceLabel}</p>
+        <p className="text-[12px] text-muted xl:order-first">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
-          <strong className="text-[16px] font-[800] whitespace-nowrap text-white">{d.price}</strong>
-          {d.priceUnit && (
-            <span className="ml-1 text-[12px] text-white/75 xl:ml-0 xl:block">{d.priceUnit}</span>
-          )}
+          <strong className="text-[16px] font-[800] whitespace-nowrap text-[#0f2418]">{d.price}</strong>
+          {d.priceUnit && <span className="ml-1 text-[12px] text-muted xl:ml-0 xl:block">{d.priceUnit}</span>}
         </p>
         <span
           aria-hidden
@@ -255,14 +253,14 @@ export function ListingRow({
               id={result.id}
               name={result.name}
               category={d.compare}
-              className="min-h-8 w-full gap-1 rounded-t-none rounded-b-[10.5px] border-0 bg-[#100e0f] px-2 text-[11px] font-bold tracking-[0.08em] text-white uppercase shadow-none hover:bg-[#1f2a22] [&_svg]:size-3.5"
+              className="min-h-8 w-full gap-1 rounded-t-none rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#f1f7f3] [&_svg]:size-3.5"
             />
           </div>
         </div>
         <ShortlistButton
           targetType={d.shortlist}
           targetId={result.id}
-          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-transparent px-4 text-[13px] font-bold text-white ring-1 ring-[#5fc48a]/60 hover:bg-white/10 hover:text-white"
+          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white px-4 text-[13px] font-bold text-navy ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
         />
       </div>
     </article>
@@ -302,7 +300,7 @@ function programme(r: ProgrammeResult): RowData {
     kindLabel: 'Programme',
     subtitle: (
       <>
-        <a href={`/institutions/${r.institutionSlug}`} className="font-medium text-[#8fe0b0] hover:underline">
+        <a href={`/institutions/${r.institutionSlug}`} className="font-medium text-navy hover:underline">
           {r.institutionName}
         </a>
         <span>
@@ -358,7 +356,7 @@ function material(r: MaterialResult): RowData {
     ),
     chips: [label(r.type), label(r.level), r.classLabel, r.subject],
     priceLabel: 'Price',
-    price: r.priceUGX === 0 ? <span className="text-[#7fe0a0]">Free</span> : ugx(r.priceUGX),
+    price: r.priceUGX === 0 ? <span className="text-ok">Free</span> : ugx(r.priceUGX),
     shortlist: 'MATERIAL',
     compare: 'materials',
   };
@@ -391,7 +389,7 @@ export function RankedHeader({ category }: { category: string }) {
     <div
       aria-hidden
       className={cn(
-        'hidden gap-x-4 rounded-[12px] bg-[#100e0f] px-4 py-2.5 text-xs font-semibold tracking-wide text-white/85 uppercase xl:grid',
+        'hidden gap-x-4 rounded-[12px] bg-navy px-4 py-2.5 text-xs font-semibold tracking-wide text-white uppercase xl:grid',
         RANK_COLS,
       )}
     >

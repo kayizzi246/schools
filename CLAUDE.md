@@ -64,7 +64,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
     purple `#e7e2fb`/`#4b2fa3` (Replied), blue `#e3ebf8`/`#22488f` (In review), red `#fbe3e1`/`#a3261b` (Rejected)
 - Radius: cards 14px, buttons 9px, chips 999px. Buttons min height 44px (touch targets).
 - Logo text: "EDUCATION" white + "LISTING" orange (placeholder brand: `[BRAND NAME]`).
-- Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, filters open as a bottom sheet on phones.
+- Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, search pages show three filter dropdowns above the list (owner, 2026-12-10).
 - Accessibility: real <button>/<a>/<label>, visible focus rings, text contrast ≥ 4.5:1.
 
 ## Business rules

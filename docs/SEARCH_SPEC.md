@@ -128,7 +128,7 @@ Plan level **does not** change this score. **[CONFIRM]**
 ## 6. Results UI
 
 - Category tabs with counts for the current query.
-- Desktop: filter panel on the left. Phone (< 768 px): "Filters (n)" button opens a bottom sheet with "Show N results".
+- (Changed 2026-12-10 by the owner.) No filter panel or sheet: three dropdowns above the list. Schools: Day or boarding, Gender, Location. Institutions: Award, Study mode, Location. Materials: Level, Type, Price. Sort, map view and "Near me" were removed from the page; their URL params still work.
 - Active filter chips with × and "Clear all".
 - List / Map toggle (Leaflet, markers clustered, map loads lazily).
 - 20 results per page; numbered pagination on desktop, "Load more" on phones.

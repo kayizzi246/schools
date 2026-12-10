@@ -12,13 +12,10 @@ async function cards(page: Page) {
   return page.getByTestId('result-card');
 }
 
-test('AT-01 home search goes to a shareable URL with only matching verified schools', async ({ page }) => {
-  await page.goto('/');
+test('AT-01 schools search goes to a shareable URL with only matching verified schools', async ({ page }) => {
+  // The home page has no search bar (owner's choice, 2026-12-10): the Schools page's own search does this.
+  await page.goto('/schools');
   await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
-  await page.getByRole('button', { name: /what are you looking for/i }).click();
-  await page.getByRole('option', { name: /^Universities/ }).click();
-  await page.getByRole('button', { name: /what are you looking for/i }).click();
-  await page.getByRole('option', { name: /^Schools/ }).click();
   await page.getByRole('combobox', { name: 'What', exact: true }).fill('Primary');
   await page.getByRole('combobox', { name: 'Where', exact: true }).fill('Wakiso');
   await page
@@ -80,7 +77,6 @@ test('AT-05 the same URL gives the same results in a new tab', async ({ page, co
   await other.goto(url);
   const b = await (await cards(other)).locator('h3').allInnerTexts();
   expect(b).toEqual(a);
-  await expect(other.locator('#sort')).toHaveValue('rating');
 });
 
 test('AT-06 lowest price is ascending across pages 1 and 2', async ({ request }) => {
@@ -150,23 +146,19 @@ test('AT-10 nonsense query shows the empty state with suggestions', async ({ pag
   await expect(empty.getByRole('link').first()).toBeVisible();
 });
 
-test('AT-11 phone: filters open as a bottom sheet with no horizontal scroll', async ({ page }) => {
+// The owner replaced the filter sheet with three dropdowns above the list (2026-12-10).
+test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', async ({ page }) => {
   test.skip(!isPhone(page), 'phone layout only');
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/schools');
   await cards(page);
-  await page.getByTestId('filters-button').click();
-  const sheet = page.getByRole('dialog', { name: 'Filters' });
-  await expect(sheet).toBeVisible();
-  await sheet
-    .getByRole('radiogroup', { name: 'Day or boarding' })
-    .getByText('Boarding', { exact: true })
-    .click();
-  const show = sheet.getByRole('button', { name: /^Show \d+ results$/ });
-  await expect(show).toBeVisible();
-  await show.click();
+  await page.waitForLoadState('networkidle');
+  const drops = page.getByTestId('quick-filters');
+  await drops.getByLabel('Day or boarding').selectOption('BOARDING');
   await expect(page).toHaveURL(/boarding=BOARDING/);
-  await expect(sheet).toBeHidden();
+  await drops.getByLabel('Gender').selectOption('MIXED');
+  await expect(page).toHaveURL(/boarding=BOARDING.*gender=MIXED|gender=MIXED.*boarding=BOARDING/);
+  await expect(drops.getByLabel('Day or boarding')).toHaveValue('BOARDING');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
@@ -188,9 +180,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
     .getByRole('button', { name: /^search$/i })
     .click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
-  await page
-    .getByRole('list', { name: 'Sections' })
-    .getByRole('link', { name: /^Secondary/ })
-    .click();
-  await expect(page).toHaveURL(/\/schools\/secondary\?q=school$/);
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('quick-filters').getByLabel('Gender').selectOption('GIRLS');
+  await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
 });

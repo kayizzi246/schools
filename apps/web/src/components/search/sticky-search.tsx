@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Category } from '@edu/shared';
@@ -86,8 +86,6 @@ export function StickySearch({
     e.preventDefault();
     router.push(searchHref({ ...keep, where: base.where, q: text.trim() || undefined }, category));
   };
-  const openFilters = () =>
-    document.querySelector<HTMLButtonElement>('[data-testid="filters-button"]')?.click();
 
   return (
     <>
@@ -128,14 +126,6 @@ export function StickySearch({
                 <span className="max-sm:sr-only">Search</span>
               </button>
             </form>
-            <button
-              type="button"
-              onClick={openFilters}
-              className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-[11px] bg-navy text-[14px] font-bold text-white hover:bg-navy-deep sm:w-auto sm:px-4"
-            >
-              <SlidersHorizontal className="size-4" aria-hidden />
-              <span className="max-sm:sr-only">Filters</span>
-            </button>
           </div>
           <nav aria-label="Quick links" className="mt-2">
             <ul className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">

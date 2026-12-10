@@ -4,8 +4,7 @@ import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/share
 import { CATEGORY_PATH, searchHref, sectionsOf, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
-import { Filters, type Lists } from './filters';
-import { LazyMap } from './lazy-map';
+import type { Chip, Lists } from './lists';
 import { LoadMore } from './load-more';
 import { ranks } from './result-card';
 import { RecentlyViewed } from './recently-viewed';
@@ -13,8 +12,7 @@ import { ResultsTable, tableKind } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { CATEGORY_HEADING, SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
-import { SectionChips, type Chip } from './section-chips';
-import { SortAndView } from './sort-and-view';
+import { QuickFilters } from './quick-filters';
 import { StickySearch } from './sticky-search';
 
 const TAB_LABEL: Record<Category, string> = {
@@ -64,7 +62,6 @@ export function SearchResultsView({
   const category = data.category as Category;
   const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
   const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
-  const display = params.display === 'map' ? 'map' : 'list';
   const noun = NOUN[category][data.total === 1 ? 0 : 1];
   const instView =
     category === 'institutions' ? (params.view === 'programmes' ? 'programmes' : 'institutions') : null;
@@ -159,12 +156,8 @@ export function SearchResultsView({
           </span>
         </h2>
 
-        <div className="mt-4 flex flex-col gap-2 rounded-[14px] border border-line bg-white p-2 md:flex-row md:items-center">
-          <SectionChips chips={chips} />
-          <div className="flex flex-wrap items-center gap-2 border-line md:border-l md:pl-2">
-            <SortAndView category={category} />
-            <Filters category={category} lists={lists} total={data.total} lock={lock} drawer />
-          </div>
+        <div className="mt-4">
+          <QuickFilters category={category} params={{ ...params, ...lock }} lists={lists} />
         </div>
 
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -194,8 +187,6 @@ export function SearchResultsView({
 
             {data.total === 0 ? (
               <EmptyState data={data} params={params} />
-            ) : display === 'map' ? (
-              <LazyMap results={data.results} />
             ) : (
               <>
                 <ResultsTable

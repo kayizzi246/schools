@@ -1,5 +1,4 @@
 import { Directory } from './directory';
-import { HeroSearch } from '@/components/search/hero-search';
 import { GlowBg } from '@/components/layout/glow-bg';
 
 /**
@@ -44,8 +43,6 @@ export function Hero() {
             all checked by our team.
           </p>
         </div>
-
-        <HeroSearch chips={false} className="mt-7 max-w-4xl md:mt-8" />
 
         <div className="mt-7 md:mt-9">
           <Directory />

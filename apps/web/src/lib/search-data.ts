@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import type { SearchResponse } from '@edu/shared';
-import type { Lists } from '@/components/search/filters';
+import type { Lists } from '@/components/search/lists';
 import { serverApi } from './server-api';
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';

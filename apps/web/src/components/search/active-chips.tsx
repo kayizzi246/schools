@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { chipLabel } from './filter-config';
-import type { Lists } from './filters';
+import type { Lists } from './lists';
 
 const SKIP = new Set(['category', 'q', 'sort', 'page', 'view', 'display', 'lat', 'lng', 'preview']);
 

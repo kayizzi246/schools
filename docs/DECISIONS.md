@@ -634,3 +634,13 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   inside the frame, also posts a message to the pop-up. A link opens the checkout in a new tab if the frame is blank.
 - `homeFor(LEARNER)` is now `/` (the middleware sends learners away from `/dashboard`). The learner pages under
   `/dashboard/*` (library, orders…) still exist but are no longer linked from the header.
+
+## 2026-12-10 — Search pages: three dropdowns instead of the filter toolbar (owner's request)
+
+- The toolbar (section chips, sort, list/map, "More filters" sheet, "Near me") is gone. Above the list there are three
+  dropdowns (`quick-filters.tsx`): schools Day or boarding / Gender / Location; institutions Award / Study mode /
+  Location; materials Level / Type / Price. A pick reloads the page with that URL param; section pages keep their filter.
+- Fees, curriculum, rating, sort and distance filters still work from the URL (and the active-filter chips can remove
+  them), but have no control on the page any more.
+- A sticky strip (search box + quick links to sections and popular picks) pins under the header after the top search
+  scrolls away. Home hero search bar removed; home directory: "Boarding" removed, "Colleges" became "Institutions".

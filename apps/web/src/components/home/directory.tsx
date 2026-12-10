@@ -5,7 +5,6 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Baby,
-  BedDouble,
   BookText,
   Building2,
   ChevronLeft,
@@ -31,14 +30,8 @@ const TILES: Tile[] = [
   { label: 'Nursery', group: 'Schools', href: '/schools/nursery', Icon: Baby },
   { label: 'Primary', group: 'Schools', href: '/schools/primary', Icon: School },
   { label: 'Secondary', group: 'Schools', href: '/schools/secondary', Icon: Building2 },
-  {
-    label: 'Boarding',
-    group: 'Schools',
-    href: searchHref({ boarding: 'BOARDING' }, 'schools'),
-    Icon: BedDouble,
-  },
   { label: 'Universities', group: 'Higher education', href: '/universities', Icon: GraduationCap },
-  { label: 'Colleges', group: 'Higher education', href: '/colleges', Icon: Landmark },
+  { label: 'Institutions', group: 'Higher education', href: '/institutions', Icon: Landmark },
   { label: 'Vocational', group: 'Higher education', href: '/vocational', Icon: Wrench },
   { label: 'Bursaries', group: 'Help with fees', href: '/bursaries', Icon: HandCoins },
   { label: 'Past papers', group: 'E-Learning', href: '/materials/past-papers', Icon: FileText },

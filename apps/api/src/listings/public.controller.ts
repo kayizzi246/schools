@@ -64,8 +64,8 @@ export class PublicController {
   }
 
   @Get('programmes/:slug')
-  programme(@Param('slug') slug: string) {
-    return this.pub.programme(slug);
+  programme(@Param('slug') slug: string, @CurrentUser() user?: RequestUser) {
+    return this.pub.programme(slug, user);
   }
 
   @Get('materials/:slug')
@@ -74,12 +74,12 @@ export class PublicController {
   }
 
   @Get('compare')
-  compare(@Query('category') category: string, @Query('ids') ids = '') {
+  compare(@Query('category') category: string, @Query('ids') ids = '', @CurrentUser() user?: RequestUser) {
     const cat = z.enum(['schools', 'programmes', 'institutions', 'materials']).safeParse(category);
     if (!cat.success) throw new BadRequestException('Unknown category');
     const list = String(ids).split(',').filter(Boolean);
     if (list.length > 3) throw new BadRequestException('You can compare up to 3 items');
-    return this.pub.compare(cat.data, list);
+    return this.pub.compare(cat.data, list, user);
   }
 
   @Get('sitemap-data')

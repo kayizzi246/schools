@@ -23,8 +23,8 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Users / roles
 
-- PUBLIC (not logged in): search, view profiles, browse library
-- LEARNER (parent / student): shortlist, compare, enquiries, reviews, buy materials, My Library
+- PUBLIC (not logged in): search, browse library; profiles and Compare need a pass (pop-up: phone → SMS code → pass → Pesapal)
+- LEARNER (parent / student): no dashboard. Day / Week / Month pass opens profiles and Compare; pass + payments in the "My pass" pop-up; enquiries, reviews, buy materials
 - SCHOOL_ADMIN, SCHOOL_STAFF: manage one school listing, enquiry inbox, plans
 - INSTITUTION_ADMIN, INSTITUTION_STAFF: manage one institution, programmes, enquiry inbox, plans
 - PROVIDER: upload materials, sales & earnings, payouts (a teacher, publisher, or a school/institution account)
@@ -70,6 +70,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 ## Business rules
 
 - Only VERIFIED listings and PUBLISHED materials appear in public search.
+- School / institution / programme profiles and Compare open only with an active parent pass (API answers 402 + teaser otherwise). Staff and the listing's own team need none. Pass prices are settings (default 2,000 / 5,000 / 10,000 UGX).
 - Any edit to fees, programmes or documents by a school/institution goes back to "Pending" for re-check (the live version stays visible until approved).
 - Featured listings: max 3 per results page, always labelled "Featured", must match the filters.
 - Compare: up to 3 items of the same category.

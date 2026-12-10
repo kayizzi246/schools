@@ -187,7 +187,19 @@ export const DEFAULT_SETTINGS = {
   pesapalFeePct: 3.5,
   minPayoutUGX: 50_000,
   compareMax: 3,
+  /** Parent / student pass prices (UGX), editable by the super admin. */
+  passDayUGX: 2_000,
+  passWeekUGX: 5_000,
+  passMonthUGX: 10_000,
 };
+
+/** Parent / student passes: unlock profiles and Compare for a number of days. */
+export const PASS_PLANS = [
+  { code: 'DAY', name: 'Day pass', days: 1, priceKey: 'passDayUGX' },
+  { code: 'WEEK', name: 'Week pass', days: 7, priceKey: 'passWeekUGX' },
+  { code: 'MONTH', name: 'Month pass', days: 30, priceKey: 'passMonthUGX' },
+] as const;
+export type PassPlanCode = (typeof PASS_PLANS)[number]['code'];
 
 export const PAGE_SIZE = 20;
 export const TIMEZONE = 'Africa/Kampala';
@@ -207,7 +219,8 @@ export function homeFor(role: Role): string {
     case 'SUPER_ADMIN':
       return '/dashboard/admin';
     default:
-      return '/dashboard';
+      // Parents and students have no dashboard: search, and the My pass pop-up.
+      return '/';
   }
 }
 

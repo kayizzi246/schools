@@ -44,10 +44,12 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Stars } from '@/components/ui/stars';
 import { EMPTY, duration, label, labels, ugx } from '@/lib/format';
-import { serverApi } from '@/lib/server-api';
+import { serverProfile } from '@/lib/server-api';
+import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
 
-export const revalidate = 300;
+// Programmes open with a parent / student pass, so they are rendered per visitor.
+export const dynamic = 'force-dynamic';
 
 interface Programme {
   id: string;
@@ -83,8 +85,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = await serverApi<Programme>(`/programmes/${slug}`, { revalidate: 300 });
-  if (!p) return { title: 'Not found' };
+  const g = await serverProfile<Programme>(`/programmes/${slug}`);
+  if (!g) return { title: 'Not found' };
+  if (g.locked) return { title: g.locked.name, robots: { index: false } };
+  const p = g.data;
   return {
     title: `${p.name} at ${p.institution.name}`,
     description: `${p.name} at ${p.institution.name}: ${duration(p.durationMonths)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`,
@@ -94,11 +98,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProgrammePage({ params }: Props) {
   const { slug } = await params;
-  const p = await serverApi<Programme>(`/programmes/${slug}`, {
-    revalidate: 300,
-    tags: [`programme:${slug}`],
-  });
-  if (!p) notFound();
+  const g = await serverProfile<Programme>(`/programmes/${slug}`);
+  if (!g) notFound();
+  if (g.locked) return <LockedProfile teaser={g.locked} back="/programmes" />;
+  const p = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const inst = p.institution;
   const sections: NavSection[] = [

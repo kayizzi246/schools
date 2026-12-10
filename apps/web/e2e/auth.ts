@@ -46,3 +46,19 @@ export async function login(page: Page, phone: string) {
   }
   throw new Error(`Login for ${phone} kept hitting the rate limit`);
 }
+
+/**
+ * Make sure the logged-in parent has a pass (profiles and Compare need one). Buys a day pass through the mock
+ * Pesapal checkout (PESAPAL_ENV=mock) when there is none.
+ */
+export async function ensurePass(page: Page) {
+  const me = await page.request.get(`${API}/access/me`);
+  if (me.ok() && ((await me.json()) as { unlocked: boolean }).unlocked) return;
+  const buy = await page.request.post(`${API}/access/buy`, { data: { plan: 'DAY' } });
+  if (!buy.ok()) throw new Error(`Could not buy a pass: ${buy.status()} ${await buy.text()}`);
+  const { redirectUrl } = (await buy.json()) as { redirectUrl: string };
+  const tracking = new URL(redirectUrl).searchParams.get('tracking');
+  test.skip(!tracking, 'Needs PESAPAL_ENV=mock');
+  const paid = await page.request.post(`${API}/payments/mock/${tracking}`, { data: { result: 'COMPLETED' } });
+  if (!paid.ok()) throw new Error(`Mock payment failed: ${paid.status()}`);
+}

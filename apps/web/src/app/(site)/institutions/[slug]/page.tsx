@@ -47,10 +47,12 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Stars } from '@/components/ui/stars';
 import { EMPTY, duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
-import { serverApi } from '@/lib/server-api';
+import { serverProfile } from '@/lib/server-api';
+import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
 
-export const revalidate = 300;
+// Profiles open with a parent / student pass, so they are rendered per visitor.
+export const dynamic = 'force-dynamic';
 
 interface Institution {
   id: string;
@@ -100,8 +102,10 @@ const orEmpty = (xs: string[]) => (xs.length ? xs : [EMPTY]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const i = await serverApi<Institution>(`/institutions/${slug}`, { revalidate: 300 });
-  if (!i) return { title: 'Not found' };
+  const g = await serverProfile<Institution>(`/institutions/${slug}`);
+  if (!g) return { title: 'Not found' };
+  if (g.locked) return { title: g.locked.name, robots: { index: false } };
+  const i = g.data;
   const desc = `${i.name} (${label(i.type)}) in ${i.district.name}: ${i.programmes.length} programmes, tuition per semester, intakes and reviews.`;
   return {
     title: `${i.name}: programmes, fees & intakes`,
@@ -113,11 +117,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InstitutionPage({ params }: Props) {
   const { slug } = await params;
-  const i = await serverApi<Institution>(`/institutions/${slug}`, {
-    revalidate: 300,
-    tags: [`institution:${slug}`],
-  });
-  if (!i) notFound();
+  const g = await serverProfile<Institution>(`/institutions/${slug}`);
+  if (!g) notFound();
+  if (g.locked) return <LockedProfile teaser={g.locked} back="/universities" />;
+  const i = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const sections: NavSection[] = [
     { id: 'about', label: 'Overview' },

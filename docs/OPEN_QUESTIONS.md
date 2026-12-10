@@ -24,3 +24,11 @@ Answer these before the phase listed. Until then the default in brackets is used
 | 18  | Refund rules for materials and plans (shown on /refunds)?                                                   | Phase 8                   | Materials: no refund once opened, full refund if broken/misdescribed (report within 14 days); plans: no pro-rata refund, full refund if listing rejected; duplicates refunded |
 | 19  | Legal text for /terms, /privacy, /refunds — reviewed by a Ugandan lawyer? Company name and address?         | Phase 8                   | Drafts that describe how the platform works, marked "Draft for review"                                                                                                        |
 | 20  | Who links owners to bulk-imported listings, and what proof of ownership is required?                        | Phase 8                   | Super admin only, after the owner registers; proof checked by phone/document (not enforced in software)                                                                       |
+
+## Parent / student passes (added 2026-12-10, defaults in use)
+
+- Pass prices: Day UGX 2,000 · Week UGX 5,000 · Month UGX 10,000 (super admin can change them). Confirm.
+- A new pass bought during an active one is added after it (no overlap). Confirm.
+- Refunds for passes: none in the MVP (same as plans). Confirm and add to /refunds.
+- Learners who bought e-learning materials before this change keep "My Library" under /dashboard/library, but
+  the header no longer links to it. Should the My pass pop-up link to it, or should materials move too?

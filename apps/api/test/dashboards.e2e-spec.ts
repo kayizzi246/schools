@@ -181,7 +181,9 @@ describe('Dashboards (e2e)', () => {
       where: { entityId: created.body.id, section: 'programme_new' },
     });
     await mod.post(`/admin/queue/change/${change.id}/decision`).send({ decision: 'approve' }).expect(201);
-    await request(app.getHttpServer()).get(`/programmes/${created.body.slug}`).expect(200);
+    // Published: visitors need a parent / student pass (402); staff see it.
+    await request(app.getHttpServer()).get(`/programmes/${created.body.slug}`).expect(402);
+    await mod.get(`/programmes/${created.body.slug}`).expect(200);
   });
 
   it('provider: material upload to storage → preview job → review → published', async () => {

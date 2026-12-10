@@ -70,10 +70,12 @@ import { Badge } from '@/components/ui/badge';
 import { Stars } from '@/components/ui/stars';
 import { EMPTY, date, initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
-import { serverApi } from '@/lib/server-api';
+import { serverProfile } from '@/lib/server-api';
+import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
 
-export const revalidate = 300;
+// Profiles open with a parent / student pass, so this route is rendered per visitor.
+export const dynamic = 'force-dynamic';
 
 interface School {
   id: string;
@@ -144,8 +146,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: `Compare verified nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
       alternates: { canonical: `/schools/${slug}` },
     };
-  const s = await serverApi<School>(`/schools/${slug}`, { revalidate: 300, tags: [`school:${slug}`] });
-  if (!s) return { title: 'School not found' };
+  const g = await serverProfile<School>(`/schools/${slug}`);
+  if (!g) return { title: 'School not found' };
+  if (g.locked) return { title: g.locked.name, robots: { index: false } };
+  const s = g.data;
   const desc = `${s.name}, ${s.district.name}: ${labels(s.levels)} · ${label(s.boardingType)} · fees from ${ugx(s.minFeeUGX)} per term. ${s.reviewCount} reviews.`;
   return {
     title: `${s.name}: fees, admissions & reviews`,
@@ -176,8 +180,10 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     );
   }
 
-  const s = await serverApi<School>(`/schools/${slug}`, { revalidate: 300, tags: [`school:${slug}`] });
-  if (!s) notFound();
+  const g = await serverProfile<School>(`/schools/${slug}`);
+  if (!g) notFound();
+  if (g.locked) return <LockedProfile teaser={g.locked} back="/schools" />;
+  const s = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;

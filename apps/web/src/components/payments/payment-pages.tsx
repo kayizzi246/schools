@@ -13,7 +13,7 @@ import { ugx } from '@/lib/format';
 
 interface PaymentStatus {
   merchantRef: string;
-  type: 'MATERIALS' | 'SUBSCRIPTION';
+  type: 'MATERIALS' | 'SUBSCRIPTION' | 'ACCESS_PASS';
   totalUGX: number;
   status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'INVALID' | 'REVERSED';
   method: string | null;
@@ -48,6 +48,9 @@ export function PaymentReturn() {
         const r = await api<PaymentStatus>(`/payments/status?${q}`);
         setData(r);
         setError(null);
+        // Inside the pass pop-up's frame: tell the pop-up, which then checks the payment itself.
+        if (window.parent !== window)
+          window.parent.postMessage({ type: 'edu-payment', status: r.status }, window.location.origin);
         if (r.status === 'PENDING' && ++tries.current < 40) timer = setTimeout(check, 3000);
         if (r.status === 'COMPLETED' && !reported.current) {
           reported.current = true;
@@ -89,7 +92,9 @@ export function PaymentReturn() {
       ? data.items.length === 1
         ? data.items[0]!.title
         : `${data.items.length} materials`
-      : `${data.plan} plan`;
+      : data.type === 'ACCESS_PASS'
+        ? (data.plan ?? 'Pass')
+        : `${data.plan} plan`;
   if (data.status === 'COMPLETED')
     return (
       <Box tone="ok" title="Payment received. Thank you!">
@@ -113,6 +118,10 @@ export function PaymentReturn() {
                 My Library
               </Link>
             </>
+          ) : data.type === 'ACCESS_PASS' ? (
+            <Link href="/search" className={buttonVariants()}>
+              Find schools
+            </Link>
           ) : (
             <Link href={`/dashboard/${data.kind}/plans`} className={buttonVariants()}>
               View your plan
@@ -138,9 +147,11 @@ export function PaymentReturn() {
               Open the payment page again
             </a>
           )}
-          <Link href="/dashboard/orders" className={buttonVariants({ variant: 'ghost' })}>
-            Purchases
-          </Link>
+          {data.type !== 'ACCESS_PASS' && (
+            <Link href="/dashboard/orders" className={buttonVariants({ variant: 'ghost' })}>
+              Purchases
+            </Link>
+          )}
         </div>
       </Box>
     );
@@ -162,7 +173,9 @@ export function PaymentReturn() {
           href={
             data.type === 'MATERIALS' && data.items[0]
               ? `/materials/${data.items[0].slug}`
-              : `/dashboard/${data.kind}/plans`
+              : data.type === 'ACCESS_PASS'
+                ? '/search'
+                : `/dashboard/${data.kind}/plans`
           }
           className={buttonVariants()}
         >

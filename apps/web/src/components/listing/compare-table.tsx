@@ -27,10 +27,11 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
-import { api } from '@/lib/api';
+import { useAccess } from '@/components/access/access-provider';
+import { ApiError, api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
 import { EMPTY, label, labels, responseTime, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -70,6 +71,8 @@ export function CompareTable() {
   const items = useCompare();
   const [cols, setCols] = useState<Column[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
+  const { unlocked, requirePass } = useAccess();
   // Which column stands out (the first by default).
   const [main, setMain] = useState(0);
   const category = items[0]?.category;
@@ -78,13 +81,20 @@ export function CompareTable() {
   useEffect(() => {
     if (!category || !ids) return setCols([]);
     let live = true;
+    setError(null);
+    setLocked(false);
     api<Column[]>(`/compare?category=${category}&ids=${ids}`)
       .then((r) => live && setCols(r))
-      .catch(() => live && setError('Could not load the comparison. Try again.'));
+      .catch((e: unknown) => {
+        if (!live) return;
+        if (e instanceof ApiError && e.status === 402) setLocked(true);
+        else setError('Could not load the comparison. Try again.');
+      });
     return () => {
       live = false;
     };
-  }, [category, ids]);
+    // `unlocked`: load again once a pass is bought.
+  }, [category, ids, unlocked]);
 
   if (!items.length) {
     return (
@@ -99,6 +109,16 @@ export function CompareTable() {
       </Card>
     );
   }
+  if (locked)
+    return (
+      <Card className="p-8 text-center">
+        <p className="text-lg font-semibold">Compare needs a pass</p>
+        <p className="mt-1 text-muted">A day, week or month pass opens Compare and every full profile.</p>
+        <Button className="mt-4" onClick={() => requirePass(() => setLocked(false))}>
+          Get a pass
+        </Button>
+      </Card>
+    );
   if (error)
     return (
       <p role="alert" className="text-bad">

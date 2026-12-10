@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { login } from './auth';
 
 /** Acceptance tests AT-01 … AT-11 from docs/SEARCH_SPEC.md §9 (AT-10's SearchLog row and AT-12 are covered in apps/api/test/search.e2e-spec.ts). */
 
@@ -125,6 +126,8 @@ test('AT-08 featured: at most 3 and only when they match', async ({ page, reques
 });
 
 test('AT-09 compare: max 3, same category, 3 columns', async ({ page }) => {
+  // Compare needs a parent pass; staff need none (the pass itself is tested in pass.spec.ts).
+  await login(page, '+256700000010');
   await page.goto('/schools');
   const list = await cards(page);
   for (let i = 0; i < 3; i++) await list.nth(i).getByRole('button', { name: 'Compare' }).click();

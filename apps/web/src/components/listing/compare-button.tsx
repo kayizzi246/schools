@@ -3,6 +3,7 @@
 import { track } from '@/lib/analytics';
 import { Check, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '@/components/access/access-provider';
 import { Button } from '@/components/ui/button';
 import { toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
 
@@ -25,6 +26,13 @@ export function CompareButton({
   const items = useCompare();
   const active = items.some((i) => i.id === id);
   const [msg, setMsg] = useState<string | null>(null);
+  const { unlocked, requirePass } = useAccess();
+  const toggle = () => {
+    const r = toggleCompare({ id, name, category });
+    setMsg(r.ok ? null : (r.message ?? null));
+    if (r.ok && !active) track('compare', { category, item_id: id });
+    if (!r.ok) setTimeout(() => setMsg(null), 4000);
+  };
   return (
     <span className="relative inline-flex">
       <Button
@@ -33,12 +41,10 @@ export function CompareButton({
         aria-pressed={active}
         data-compare-toggle
         className={className}
-        onClick={() => {
-          const r = toggleCompare({ id, name, category });
-          setMsg(r.ok ? null : (r.message ?? null));
-          if (r.ok && !active) track('compare', { category, item_id: id });
-          if (!r.ok) setTimeout(() => setMsg(null), 4000);
-        }}
+        onClick={() =>
+          // Comparing schools, institutions and programmes needs a pass; materials and removing do not.
+          active || unlocked || category === 'materials' ? toggle() : requirePass(toggle)
+        }
       >
         {active ? <Check className="size-4 text-ok" aria-hidden /> : <Plus className="size-4" aria-hidden />}
         {active ? 'Comparing' : label}

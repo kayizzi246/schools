@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { AppShellClient } from '@/components/app-shell-client';
+import { AccessProvider } from '@/components/access/access-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 import { NavProgress } from '@/components/layout/nav-progress';
@@ -36,7 +37,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <NavProgress />
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <AccessProvider>{children}</AccessProvider>
+        </AuthProvider>
         <AppShellClient />
       </body>
     </html>

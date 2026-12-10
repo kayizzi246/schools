@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+import { login } from './auth';
+
+/** Parent / student pass: View and Compare open the pass pop-up; a paid pass (mock Pesapal) opens the profile. */
+const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
+
+test('without a pass, View opens the pop-up at the phone step; a direct link shows the locked page', async ({
+  page,
+}) => {
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle'); // hydrated, so the click is handled by the pass check
+  const first = page.getByTestId('result-card').first();
+  await first.getByRole('link', { name: /^view/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Enter your phone number' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Phone number')).toBeVisible();
+  await expect(page).toHaveURL(/\/schools$/);
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await first.getByRole('button', { name: 'Compare' }).click();
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toBeVisible();
+
+  const r = (await (await page.request.get(`${API}/search?category=schools&pageSize=1`)).json()) as {
+    results: { slug: string; name: string }[];
+  };
+  await page.goto(`/schools/${r.results[0]!.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: r.results[0]!.name })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toBeVisible();
+  await expect(page.getByText('Send message')).toHaveCount(0);
+});
+
+test('a logged-in parent buys a pass inside the pop-up and lands on the profile', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'one purchase per run is enough');
+  await login(page, '+256700000002');
+  const me = (await (await page.request.get(`${API}/access/me`)).json()) as { unlocked: boolean };
+  test.skip(me.unlocked, 'This demo parent already has a pass from an earlier run');
+
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('result-card').first().getByRole('link', { name: /^view/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose a pass' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('radio', { name: /day pass/i }).check();
+  await dialog.getByRole('button', { name: /^pay/i }).click();
+
+  const frame = page.frameLocator('iframe[title="Pesapal payment"]');
+  const pay = frame.getByRole('button', { name: /pay with mobile money/i });
+  const mock = await pay
+    .waitFor({ timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false);
+  test.skip(!mock, 'Needs PESAPAL_ENV=mock');
+  await pay.click();
+
+  const done = page.getByRole('dialog', { name: 'Your pass is active' });
+  await expect(done).toBeVisible({ timeout: 20_000 });
+  await done.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/schools\/[^/?]+$/);
+  await expect(page.getByLabel('Message')).toBeVisible();
+
+  // My pass pop-up shows the payment.
+  await page.getByRole('button', { name: 'My pass' }).first().click();
+  const mine = page.getByRole('dialog', { name: 'My pass' });
+  await expect(mine.getByText(/day pass active/i)).toBeVisible();
+  await expect(mine.getByText('Paid').first()).toBeVisible();
+});

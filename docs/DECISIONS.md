@@ -607,3 +607,30 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   phones in the steps section, a "Be seen first" Featured section (reference's chart + text layout), and the
   closing box takes a phone number (GET `/register?type=SCHOOL_ADMIN&phone=…`; the register form pre-fills it,
   the API still validates).
+
+## Parent / student passes (2026-12-10)
+
+Owner's decision: parents and students have **no dashboard**. They search for free; **View** and **Compare** open a
+pop-up that asks for a phone number, then an SMS code, then a pass (Day / Week / Month), then Pesapal's checkout
+inside the same pop-up. Their pass and its payments are in a small **My pass** pop-up (header button).
+
+- What is locked (owner chose "lock the whole profile"): `GET /schools/:slug`, `/institutions/:slug`,
+  `/programmes/:slug` and `/compare` (not materials) answer **402** with a small teaser (name, district, logo) when the
+  visitor has no active pass. The check is in the API (`AccessService.assertCanView`), so the data never reaches a
+  visitor without one. MODERATOR / SUPER_ADMIN and the listing's own team need no pass. Search, district/level
+  landing pages and materials stay free. Google now sees only the teaser on profile pages (`noindex` when locked).
+- Profile pages are now rendered per visitor (`serverProfile`, cookies forwarded, `force-dynamic`), not cached
+  for 5 minutes. Without a pass they show `LockedProfile` and open the pop-up; after paying they reload.
+- Model `AccessPass` (plan, price, status, startsAt, endsAt) and `Order.type = ACCESS_PASS`. Fulfilment goes through
+  the same idempotent `PaymentsService.handle()` as materials and plans. A pass bought while another is running
+  starts when that one ends (passes add up). Durations: 1, 7, 30 days.
+- Prices are settings (`passDayUGX` 2,000 / `passWeekUGX` 5,000 / `passMonthUGX` 10,000 by default), editable by
+  the super admin on the Plans & settings page. The price is always read on the server.
+- Sign-in in the pop-up: `POST /access/phone` creates a LEARNER account on first use (name "Parent", random password)
+  and sends an SMS code (same answer for every number); `POST /access/phone/verify` confirms the phone and logs in
+  (any role, like the existing "log in with a code"). Existing OTP send limits and attempt limits apply.
+- Payment inside the pop-up: Pesapal's `redirect_url` in an iframe (our own pages may be framed: `X-Frame-Options:
+SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the return page, when it loads
+  inside the frame, also posts a message to the pop-up. A link opens the checkout in a new tab if the frame is blank.
+- `homeFor(LEARNER)` is now `/` (the middleware sends learners away from `/dashboard`). The learner pages under
+  `/dashboard/*` (library, orders…) still exist but are no longer linked from the header.

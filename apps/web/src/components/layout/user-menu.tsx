@@ -12,10 +12,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  UserPlus,
+  Ticket,
   UserRound,
   X,
 } from 'lucide-react';
+import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
@@ -30,12 +31,29 @@ const outline =
 const signUp =
   'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-on-orange transition-[filter] hover:brightness-105';
 
-/** Sign up + Log in (or Dashboard + Log out) for the white floating header bar. */
+/** Parents and students have no dashboard: their pass and payments live in the "My pass" pop-up. */
+const isParent = (role: string | undefined) => !role || role === 'LEARNER';
+
+/** My pass + Log in (or Dashboard / My pass + Log out) for the white floating header bar. */
 export function AccountActions() {
   const { user, loading, logout } = useAuth();
+  const { openMyPass } = useAccess();
   return (
     <div className={cn('hidden items-center gap-1.5 font-display sm:flex', loading && 'invisible')}>
-      {user ? (
+      {user && isParent(user.role) ? (
+        <>
+          <button
+            type="button"
+            onClick={openMyPass}
+            className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}
+          >
+            <Ticket className="size-4" aria-hidden /> My pass
+          </button>
+          <button type="button" onClick={() => void logout()} className={outline}>
+            <LogOut className="size-4" aria-hidden /> Log out
+          </button>
+        </>
+      ) : user ? (
         <>
           <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}>
             <LayoutDashboard className="size-4" aria-hidden /> Dashboard
@@ -46,9 +64,13 @@ export function AccountActions() {
         </>
       ) : (
         <>
-          <Link href="/register" className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}>
-            <UserPlus className="size-4" aria-hidden /> Sign up free
-          </Link>
+          <button
+            type="button"
+            onClick={openMyPass}
+            className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}
+          >
+            <Ticket className="size-4" aria-hidden /> My pass
+          </button>
           <Link href="/login" className={outline}>
             <UserRound className="size-4" aria-hidden /> Log in
           </Link>
@@ -61,6 +83,7 @@ export function AccountActions() {
 /** Menu button (all screen sizes) that opens a drawer from the right with every section and link. */
 export function MenuDrawer() {
   const { user, logout } = useAuth();
+  const { openMyPass } = useAccess();
   const path = usePathname();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -216,12 +239,25 @@ export function MenuDrawer() {
                   <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-4 font-display">
                     {user ? (
                       <>
-                        <Link
-                          href={homeFor(user.role)}
-                          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
-                        >
-                          <LayoutDashboard className="size-4" aria-hidden /> Dashboard
-                        </Link>
+                        {isParent(user.role) ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpen(false);
+                              openMyPass();
+                            }}
+                            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                          >
+                            <Ticket className="size-4" aria-hidden /> My pass
+                          </button>
+                        ) : (
+                          <Link
+                            href={homeFor(user.role)}
+                            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                          >
+                            <LayoutDashboard className="size-4" aria-hidden /> Dashboard
+                          </Link>
+                        )}
                         <button
                           type="button"
                           onClick={() => void logout()}
@@ -238,9 +274,16 @@ export function MenuDrawer() {
                         >
                           Log in
                         </Link>
-                        <Link href="/register" className={cn(signUp, 'min-h-12 text-[15px]')}>
-                          Sign up
-                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            openMyPass();
+                          }}
+                          className={cn(signUp, 'min-h-12 text-[15px]')}
+                        >
+                          <Ticket className="size-4" aria-hidden /> My pass
+                        </button>
                         <Link
                           href="/register?type=SCHOOL_ADMIN"
                           className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"

@@ -6,8 +6,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import type { Order, Payment, PlanCode, Prisma } from '@edu/db';
-import { formatUGX, splitEarning } from '@edu/shared';
+import type { Order, PassPlan, Payment, PlanCode, Prisma } from '@edu/db';
+import { PASS_PLANS, formatUGX, splitEarning } from '@edu/shared';
 import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
 import { OwnershipService } from '../auth/ownership.service';
@@ -22,6 +22,7 @@ type Tx = Prisma.TransactionClient;
 export type ListingKind = 'school' | 'institution';
 
 const DAY = 864e5;
+const passName = (code: PassPlan) => PASS_PLANS.find((p) => p.code === code)?.name ?? 'Pass';
 const web = () => env.WEB_ORIGIN.split(',')[0]!;
 /** Unique, unguessable, ≤ 50 chars (Pesapal limit), safe in URLs. */
 export const newMerchantRef = () =>
@@ -105,6 +106,26 @@ export class PaymentsService {
       },
     });
     return this.checkout(user, order, `${plan.name} plan for ${listing.name}`);
+  }
+
+  /** Parent / student pass (Day, Week or Month). Price from the settings, never from the client. */
+  async buyPass(user: RequestUser, code: PassPlan) {
+    const def = PASS_PLANS.find((p) => p.code === code);
+    if (!def) throw new BadRequestException('Unknown pass');
+    const priceUGX = (await this.settings.all())[def.priceKey];
+    if (!Number.isInteger(priceUGX) || priceUGX <= 0)
+      throw new BadRequestException('This pass is not on sale');
+    const pass = await this.prisma.accessPass.create({ data: { userId: user.id, plan: code, priceUGX } });
+    const order = await this.prisma.order.create({
+      data: {
+        userId: user.id,
+        type: 'ACCESS_PASS',
+        merchantRef: newMerchantRef(),
+        totalUGX: priceUGX,
+        accessPassId: pass.id,
+      },
+    });
+    return this.checkout(user, order, def.name);
   }
 
   private async checkout(user: RequestUser, order: Order, description: string) {
@@ -219,6 +240,7 @@ export class PaymentsService {
       if (next === 'COMPLETED') {
         await tx.order.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: new Date() } });
         if (order.type === 'MATERIALS') await this.fulfilMaterials(tx, order);
+        else if (order.type === 'ACCESS_PASS') await this.fulfilPass(tx, order);
         else await this.fulfilSubscription(tx, order);
       } else {
         await tx.order.update({ where: { id: order.id }, data: { status: 'FAILED' } });
@@ -227,6 +249,8 @@ export class PaymentsService {
             where: { id: order.subscriptionId },
             data: { status: 'CANCELLED' },
           });
+        if (order.accessPassId)
+          await tx.accessPass.update({ where: { id: order.accessPassId }, data: { status: 'CANCELLED' } });
       }
       await this.audit.log(
         {
@@ -312,11 +336,26 @@ export class PaymentsService {
     else await tx.institution.update({ where: { id: sub.institutionId! }, data });
   }
 
+  /** A pass bought while another is still running starts when that one ends (passes add up). */
+  private async fulfilPass(tx: Tx, order: Order) {
+    const pass = await tx.accessPass.findUniqueOrThrow({ where: { id: order.accessPassId! } });
+    const days = PASS_PLANS.find((p) => p.code === pass.plan)!.days;
+    const now = new Date();
+    const last = await tx.accessPass.findFirst({
+      where: { userId: pass.userId, status: 'ACTIVE', endsAt: { gt: now }, id: { not: pass.id } },
+      orderBy: { endsAt: 'desc' },
+    });
+    const startsAt = last?.endsAt ?? now;
+    const endsAt = new Date(startsAt.getTime() + days * DAY);
+    await tx.accessPass.update({ where: { id: pass.id }, data: { status: 'ACTIVE', startsAt, endsAt } });
+  }
+
   private async afterPaid(orderId: string, payment: Payment) {
     const order = await this.prisma.order.findUniqueOrThrow({
       where: { id: orderId },
       include: {
         items: { include: { material: { select: { title: true, slug: true } } } },
+        accessPass: true,
         subscription: {
           include: {
             plan: true,
@@ -328,10 +367,20 @@ export class PaymentsService {
     });
     const listing = order.subscription?.school ?? order.subscription?.institution;
     const kind = order.subscription?.school ? 'school' : 'institution';
+    const until = (d: Date | null | undefined) =>
+      d?.toLocaleDateString('en-GB', {
+        timeZone: 'Africa/Kampala',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    const pass = order.accessPass;
     const items =
       order.type === 'MATERIALS'
         ? order.items.map((i) => `${i.material.title}: ${formatUGX(i.priceUGX)}`).join('<br>')
-        : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} until ${order.subscription?.endsAt?.toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala', day: 'numeric', month: 'long', year: 'numeric' })}`;
+        : pass
+          ? `${passName(pass.plan)} until ${until(pass.endsAt)}`
+          : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} until ${order.subscription?.endsAt?.toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala', day: 'numeric', month: 'long', year: 'numeric' })}`;
     await this.notify.send({
       userId: order.userId,
       template: 'receipt',
@@ -341,8 +390,9 @@ export class PaymentsService {
         items,
         total: order.totalUGX,
         method: payment.method ?? 'Pesapal',
-        link: order.type === 'MATERIALS' ? '/dashboard/library' : `/dashboard/${kind}/plans`,
-        ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : 'View plan',
+        link:
+          order.type === 'MATERIALS' ? '/dashboard/library' : pass ? '/search' : `/dashboard/${kind}/plans`,
+        ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : pass ? 'Find schools' : 'View plan',
       },
     });
     if (listing) this.audit.revalidate([`${kind}:${listing.slug}`, 'listings']);
@@ -377,6 +427,7 @@ export class PaymentsService {
           include: {
             items: { include: { material: { select: { title: true, slug: true, id: true } } } },
             subscription: { include: { plan: { select: { name: true } }, school: { select: { id: true } } } },
+            accessPass: { select: { plan: true, endsAt: true } },
           },
         },
       },
@@ -401,8 +452,9 @@ export class PaymentsService {
         slug: i.material.slug,
         priceUGX: i.priceUGX,
       })),
-      plan: o.subscription?.plan.name ?? null,
+      plan: o.subscription?.plan.name ?? (o.accessPass ? passName(o.accessPass.plan) : null),
       kind: o.subscription ? (o.subscription.school ? 'school' : 'institution') : null,
+      passEndsAt: o.accessPass?.endsAt ?? null,
       retryUrl: status === 'PENDING' ? payment.redirectUrl : null,
     };
   }
@@ -488,6 +540,10 @@ export class PaymentsService {
       data: { status: 'CANCELLED' },
     });
     await this.prisma.subscription.updateMany({
+      where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(Date.now() - maxAgeHours * 36e5) } },
+      data: { status: 'CANCELLED' },
+    });
+    await this.prisma.accessPass.updateMany({
       where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(Date.now() - maxAgeHours * 36e5) } },
       data: { status: 'CANCELLED' },
     });

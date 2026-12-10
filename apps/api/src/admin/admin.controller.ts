@@ -37,6 +37,9 @@ const settingsSchema = z
     pesapalFeeBorneBy: z.enum(['PROVIDER', 'PLATFORM']),
     pesapalFeePct: z.coerce.number().min(0).max(10),
     minPayoutUGX: z.coerce.number().int().min(1000).max(10_000_000),
+    passDayUGX: z.coerce.number().int().min(500).max(1_000_000),
+    passWeekUGX: z.coerce.number().int().min(500).max(1_000_000),
+    passMonthUGX: z.coerce.number().int().min(500).max(1_000_000),
   })
   .partial();
 const payoutAction = z.object({

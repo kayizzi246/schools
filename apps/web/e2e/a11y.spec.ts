@@ -42,6 +42,7 @@ for (const path of PUBLIC) test(`a11y ${path}`, async ({ page }) => audit(page, 
 
 test('a11y profile pages', async ({ page, request }) => {
   const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  await login(page, '+256700000010'); // profiles need a pass; staff need none
   for (const category of ['schools', 'institutions', 'materials'] as const) {
     const r = (await (await request.get(`${api}/search?category=${category}&pageSize=1`)).json()) as {
       results: { slug: string }[];

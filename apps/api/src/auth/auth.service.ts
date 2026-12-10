@@ -156,6 +156,39 @@ export class AuthService {
   }
 
   /**
+   * Pass pop-up, step 1: phone number only. Creates a parent / student account on first use (no password: a
+   * random one nobody knows) and sends an SMS code. Same answer for every number, so it cannot reveal accounts.
+   */
+  async startPhoneSignIn(phone: string) {
+    let user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user)
+      user = await this.prisma.user.create({
+        data: {
+          phone,
+          name: 'Parent',
+          role: 'LEARNER',
+          passwordHash: await this.hashPassword(randomToken(32)),
+        },
+      });
+    if (user.status !== 'ACTIVE') return;
+    await this.sendOtp(phone, 'LOGIN');
+  }
+
+  /** Pass pop-up, step 2: the SMS code proves the phone, confirms it and logs in (any role). */
+  async finishPhoneSignIn(phone: string, code: string, deviceId: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user) throw new UnauthorizedException('The code is not valid');
+    this.assertCanLogin(user);
+    await this.otp.verify(phone, 'LOGIN', code);
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { isPhoneVerified: true, failedLoginCount: 0, lockedUntil: null },
+    });
+    await this.touchLogin(user.id, deviceId);
+    return updated;
+  }
+
+  /**
    * Google sign-in. Finds the account by Google id, or links it by a Google-verified email.
    * Returns kind 'new' when no account exists yet: the user then adds a phone number (googleRegister).
    */

@@ -221,6 +221,14 @@ enum SubscriptionStatus {
 enum OrderType {
   MATERIALS
   SUBSCRIPTION
+  ACCESS_PASS
+}
+
+/// Parent / student pass that unlocks school, institution and programme profiles and Compare.
+enum PassPlan {
+  DAY
+  WEEK
+  MONTH
 }
 
 enum OrderStatus {
@@ -312,6 +320,7 @@ model User {
   savedSearches   SavedSearch[]
   auditLogs       AuditLog[]
   knownDevices    KnownDevice[]
+  accessPasses    AccessPass[]
 
   @@index([role])
   @@index([status])
@@ -954,17 +963,35 @@ model Order {
   totalUGX       Int
   status         OrderStatus   @default(PENDING)
   subscriptionId String?
+  accessPassId   String?
   paidAt         DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   user           User          @relation(fields: [userId], references: [id])
   subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  accessPass     AccessPass?   @relation(fields: [accessPassId], references: [id])
   items          OrderItem[]
   payments       Payment[]
   earnings       Earning[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+/// A paid pass for a parent / student. A pass bought while another is active starts when that one ends.
+model AccessPass {
+  id        String             @id @default(cuid())
+  userId    String
+  plan      PassPlan
+  priceUGX  Int
+  status    SubscriptionStatus @default(PENDING_PAYMENT)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime           @default(now())
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders    Order[]
+
+  @@index([userId, status, endsAt])
 }
 
 model OrderItem {

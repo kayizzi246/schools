@@ -613,6 +613,9 @@ interface Settings {
   pesapalFeeBorneBy: 'PROVIDER' | 'PLATFORM';
   pesapalFeePct: number;
   minPayoutUGX: number;
+  passDayUGX: number;
+  passWeekUGX: number;
+  passMonthUGX: number;
 }
 
 export function AdminPlans() {
@@ -646,6 +649,9 @@ function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved: () => 
     pesapalFeePct: String(initial.pesapalFeePct),
     minPayoutUGX: String(initial.minPayoutUGX),
     featuredPerPage: String(initial.featuredPerPage),
+    passDayUGX: String(initial.passDayUGX),
+    passWeekUGX: String(initial.passWeekUGX),
+    passMonthUGX: String(initial.passMonthUGX),
   });
   const [done, setDone] = useState<string | null>(null);
   const { pending, error, fieldErrors, run } = useSubmit();
@@ -660,7 +666,13 @@ function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved: () => 
     const ok = await run(() =>
       api('/admin/settings', {
         method: 'PATCH',
-        json: { ...f, minPayoutUGX: f.minPayoutUGX.replace(/[,\s]/g, '') },
+        json: {
+          ...f,
+          minPayoutUGX: f.minPayoutUGX.replace(/[,\s]/g, ''),
+          passDayUGX: f.passDayUGX.replace(/[,\s]/g, ''),
+          passWeekUGX: f.passWeekUGX.replace(/[,\s]/g, ''),
+          passMonthUGX: f.passMonthUGX.replace(/[,\s]/g, ''),
+        },
       }),
     );
     if (ok) {
@@ -709,6 +721,27 @@ function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved: () => 
           value={f.featuredPerPage}
           onChange={(v) => setF({ ...f, featuredPerPage: v })}
           options={['0', '1', '2', '3'].map((n) => ({ value: n, label: n }))}
+        />
+        <TextField
+          label="Parent pass: day (UGX)"
+          inputMode="numeric"
+          value={f.passDayUGX}
+          onChange={(v) => setF({ ...f, passDayUGX: v })}
+          error={fieldErrors.passDayUGX}
+        />
+        <TextField
+          label="Parent pass: week (UGX)"
+          inputMode="numeric"
+          value={f.passWeekUGX}
+          onChange={(v) => setF({ ...f, passWeekUGX: v })}
+          error={fieldErrors.passWeekUGX}
+        />
+        <TextField
+          label="Parent pass: month (UGX)"
+          inputMode="numeric"
+          value={f.passMonthUGX}
+          onChange={(v) => setF({ ...f, passMonthUGX: v })}
+          error={fieldErrors.passMonthUGX}
         />
         <p className="self-end rounded-[9px] bg-page p-3 text-sm md:col-span-1">
           Example: a {ugx(price)} sale → provider gets <strong>{ugx(provider)}</strong>, platform keeps{' '}

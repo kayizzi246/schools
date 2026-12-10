@@ -29,3 +29,28 @@ export async function serverApi<T>(
     throw e;
   }
 }
+
+/** What the API still shows for a locked page (no pass yet). */
+export interface Teaser {
+  kind: 'school' | 'institution' | 'programme' | 'compare';
+  name: string;
+  district?: string | null;
+  imageUrl?: string | null;
+}
+export type Gated<T> = { data: T; locked?: undefined } | { data?: undefined; locked: Teaser };
+
+/**
+ * Profiles (school, institution, programme) open only with a parent / student pass, so they are fetched per
+ * visitor with their cookies and never cached. 404 → null; 402 → { locked: teaser }.
+ */
+export async function serverProfile<T>(path: string): Promise<Gated<T> | null> {
+  const jar = await cookies();
+  const res = await fetch(`${INTERNAL}${path}`, { headers: { cookie: jar.toString() }, cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (res.status === 402) {
+    const body = (await res.json().catch(() => ({}))) as { teaser?: Teaser };
+    return { locked: body.teaser ?? { kind: 'school', name: 'This page' } };
+  }
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return { data: (await res.json()) as T };
+}

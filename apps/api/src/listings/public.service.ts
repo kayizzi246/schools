@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type TargetType } from '@edu/db';
 import { FACULTIES } from '@edu/shared';
+import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUrl } from '../storage/storage.util';
@@ -16,7 +17,31 @@ const ADMIN = new Set(['MODERATOR', 'SUPER_ADMIN']);
 /** Public read models for profile pages. Only VERIFIED/PUBLISHED content unless the viewer manages it. */
 @Injectable()
 export class PublicService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly access: AccessService,
+  ) {}
+
+  /** Profiles open with a parent / student pass; the listing's own team and admins always see theirs. */
+  private async gate(
+    user: RequestUser | undefined,
+    kind: 'school' | 'institution',
+    id: string,
+    teaser: {
+      kind: 'school' | 'institution' | 'programme';
+      name: string;
+      district: string;
+      photoKey?: string;
+    },
+  ) {
+    if (await this.canPreview(user, kind, id)) return;
+    await this.access.assertCanView(user, {
+      kind: teaser.kind,
+      name: teaser.name,
+      district: teaser.district,
+      imageUrl: teaser.photoKey ? publicUrl(teaser.photoKey) : null,
+    });
+  }
 
   private photos(
     list: { key: string; variants: Prisma.JsonValue; caption: string | null; isCover: boolean }[],
@@ -88,6 +113,12 @@ export class PublicService {
     });
     if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
       throw new NotFoundException('School not found');
+    await this.gate(user, 'school', s.id, {
+      kind: 'school',
+      name: s.name,
+      district: s.district.name,
+      photoKey: s.logoKey ?? s.photos[0]?.key,
+    });
     const latestYear = s.fees[0]?.year;
     const similar = await this.prisma.school.findMany({
       where: {
@@ -216,6 +247,12 @@ export class PublicService {
     });
     if (!i || (i.status !== 'VERIFIED' && !(await this.canPreview(user, 'institution', i.id))))
       throw new NotFoundException('Institution not found');
+    await this.gate(user, 'institution', i.id, {
+      kind: 'institution',
+      name: i.name,
+      district: i.district.name,
+      photoKey: i.logoKey ?? i.photos[0]?.key,
+    });
     return {
       id: i.id,
       slug: i.slug,
@@ -269,7 +306,7 @@ export class PublicService {
     };
   }
 
-  async programme(slug: string) {
+  async programme(slug: string, user?: RequestUser) {
     const p = await this.prisma.programme.findUnique({
       where: { slug },
       include: {
@@ -284,6 +321,12 @@ export class PublicService {
     });
     if (!p || p.status !== 'PUBLISHED' || p.institution.status !== 'VERIFIED')
       throw new NotFoundException('Programme not found');
+    await this.gate(user, 'institution', p.institution.id, {
+      kind: 'programme',
+      name: `${p.name} · ${p.institution.name}`,
+      district: p.institution.district.name,
+      photoKey: p.institution.logoKey ?? undefined,
+    });
     const related = await this.prisma.programme.findMany({
       where: {
         status: 'PUBLISHED',
@@ -449,7 +492,13 @@ export class PublicService {
   }
 
   /** Compare up to 3 items of one category (ids must all be that category). */
-  async compare(category: 'schools' | 'programmes' | 'institutions' | 'materials', ids: string[]) {
+  async compare(
+    category: 'schools' | 'programmes' | 'institutions' | 'materials',
+    ids: string[],
+    user?: RequestUser,
+  ) {
+    // Materials have their own prices; listings need a pass.
+    if (category !== 'materials') await this.access.assertCanView(user, { kind: 'compare', name: 'Compare' });
     const where = { id: { in: ids.slice(0, 3) } };
     if (category === 'schools') {
       const rows = await this.prisma.school.findMany({

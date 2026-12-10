@@ -12,7 +12,7 @@ export function Hero() {
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white">
       <GlowBg />
-      <div className="container-page pt-9 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
+      <div className="container-page pt-11 pb-12 md:pt-16 md:pb-18 xl:max-w-[1400px]">
         <div className="mx-auto text-center">
           <h1 className="text-[26px] leading-[1.2] font-[900] tracking-[-0.01em] text-white sm:text-[34px] lg:text-[clamp(30px,2.7vw,40px)] lg:whitespace-nowrap">
             Compare the{' '}
@@ -39,15 +39,15 @@ export function Hero() {
               </svg>
             </span>
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[15.5px] leading-[1.6] text-white/85 md:text-[17px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[15.5px] leading-[1.6] text-white/85 md:text-[17px]">
             Find and compare verified schools, universities and colleges, with real fees, reviews and results,
             all checked by our team.
           </p>
         </div>
 
-        <HeroSearch chips={false} className="mt-6 max-w-4xl" />
+        <HeroSearch chips={false} className="mt-7 max-w-4xl md:mt-8" />
 
-        <div className="mt-6">
+        <div className="mt-7 md:mt-9">
           <Directory />
         </div>
       </div>

@@ -591,3 +591,10 @@
 .dash-shell .btn.btn-sm {
   border-radius: 10px;
 }
+/* Inputs inside dashboard tables keep a readable width on phones (the table scrolls sideways in its box). */
+.dash-table td :is(input:not([type='checkbox'], [type='radio']), textarea) {
+  min-width: 9.5rem;
+}
+.dash-table td select {
+  min-width: 7.5rem;
+}

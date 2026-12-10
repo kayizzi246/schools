@@ -568,7 +568,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
 
-      <div className="min-w-0">
+      <div className="min-w-0 overflow-x-clip">
         <header className="sticky top-0 z-30 flex min-h-[72px] items-center gap-3 border-b border-black/[0.06] bg-page/95 px-3 py-3 md:px-8 lg:min-h-[96px]">
           <button
             type="button"

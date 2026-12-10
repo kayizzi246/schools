@@ -164,7 +164,7 @@ export function Panel({
 /** Tables scroll horizontally inside their own box on phones (never the page). Rows split by faint lines. */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
-    <div tabIndex={0} className="dash-table overflow-x-auto rounded-[12px]">
+    <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[12px]">
       <table className="w-full text-left text-[14px]" style={{ minWidth }}>
         {children}
       </table>

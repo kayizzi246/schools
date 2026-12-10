@@ -3,13 +3,15 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[9px] px-4 text-[14px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[14px] font-semibold transition-[background-color,border-color,box-shadow,transform,filter] duration-150 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        primary: 'bg-orange text-on-orange hover:bg-orange-hover',
-        navy: 'bg-navy text-white hover:bg-navy-deep',
-        outline: 'border border-line bg-white text-ink hover:bg-page',
+        primary:
+          'bg-orange text-on-orange shadow-[0_6px_16px_-8px_rgba(243,156,50,0.9)] hover:bg-orange-hover hover:shadow-[0_10px_22px_-8px_rgba(243,156,50,0.9)]',
+        navy: 'bg-navy text-white shadow-[0_6px_16px_-8px_rgba(20,83,45,0.85)] hover:bg-navy-deep hover:shadow-[0_10px_22px_-8px_rgba(20,83,45,0.85)]',
+        outline:
+          'border border-line bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-ink/20 hover:bg-page',
         ghost: 'text-ink hover:bg-page',
         ghostLight: 'border border-white/40 text-white hover:bg-white/10',
         danger: 'bg-bad text-white hover:opacity-90',

@@ -2,7 +2,27 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { AlertTriangle, ChevronRight, Loader2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  ClipboardCheck,
+  Eye,
+  Gauge,
+  GraduationCap,
+  Heart,
+  Inbox,
+  Loader2,
+  MessageSquare,
+  Percent,
+  School,
+  Search,
+  Star,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { ApiError } from '@/lib/api';
@@ -18,65 +38,84 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">{title}</h1>
-        {intro && <p className="mt-1 max-w-2xl text-muted">{intro}</p>}
+        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em] text-ink md:text-[30px]">
+          {title}
+        </h1>
+        {intro && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
-/**
- * Stat tiles in pastel colours, in turn blue, pink, orange, green (as the approved dashboard design). Each text
- * colour has at least 4.5:1 contrast on its tile.
- */
+/** Number cards in a row: two per row on phones, four on wide screens (owner's reference: white tiles). */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className={cn(
-        'grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4',
-        '[&>*:nth-child(4n+2)]:bg-[#fde2e5] [&>*:nth-child(4n+2)]:[--kpi:#a3261b]',
-        '[&>*:nth-child(4n+3)]:bg-[#fdebd6] [&>*:nth-child(4n+3)]:[--kpi:#8a4b00]',
-        '[&>*:nth-child(4n+4)]:bg-[#dcf3e4] [&>*:nth-child(4n+4)]:[--kpi:#1d6b37]',
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{children}</div>;
 }
+
+/** An icon for a number card, from words in its label (so pages need not pass one). */
+const KPI_ICONS: [RegExp, LucideIcon][] = [
+  [/waiting|queue/i, ClipboardCheck],
+  [/enquir|message|repl/i, MessageSquare],
+  [/rating|review/i, Star],
+  [/view/i, Eye],
+  [/saved|shortlist/i, Heart],
+  [/balance|commission|payout|earn|sales|revenue/i, Wallet],
+  [/user/i, Users],
+  [/school/i, School],
+  [/institution|programme/i, GraduationCap],
+  [/material|library/i, BookOpen],
+  [/search|result/i, Search],
+  [/speed/i, Gauge],
+  [/→|conversion|%/i, Percent],
+  [/inbox/i, Inbox],
+];
+const kpiIcon = (label: string) => KPI_ICONS.find(([re]) => re.test(label))?.[1] ?? BarChart3;
 
 export function Kpi({
   label,
   value,
   hint,
   href,
+  icon,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: string;
   href?: string;
+  icon?: LucideIcon;
 }) {
+  const Icon = icon ?? kpiIcon(label);
   const cls =
-    "group relative isolate block overflow-hidden rounded-[18px] bg-[#d5efdf] p-4 [--kpi:#1f6b43] before:absolute before:-top-10 before:-right-8 before:-z-10 before:size-32 before:rounded-full before:bg-white/45 before:content-[''] md:p-5";
+    'group relative flex items-center gap-3.5 rounded-[16px] bg-white p-4 shadow-[0_4px_24px_-8px_rgba(16,24,40,0.1)] ring-1 ring-black/[0.03] transition-[box-shadow,transform] md:gap-4 md:p-5';
   const body = (
     <>
-      <p className="pr-6 text-sm font-semibold text-[var(--kpi)]">{label}</p>
-      <p className="mt-2 font-display text-[26px] leading-none font-extrabold tracking-tight text-ink md:text-[30px]">
-        {value}
-      </p>
-      {hint && <p className="mt-0.5 text-xs text-[var(--kpi)]">{hint}</p>}
+      <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-page text-[#2a7a4f] max-sm:hidden md:size-14">
+        <Icon className="size-6" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] leading-snug text-muted">{label}</span>
+        <span className="mt-1 block text-[22px] leading-tight font-bold tracking-tight text-ink tabular-nums md:text-[26px]">
+          {value}
+        </span>
+        {hint && <span className="mt-0.5 block text-[12px] text-muted">{hint}</span>}
+      </span>
       {href && (
-        <ChevronRight
-          className="absolute top-4 right-3 size-5 text-[var(--kpi)] transition-transform group-hover:translate-x-0.5"
+        <ArrowRight
+          className="size-5 shrink-0 text-muted transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-[#2a7a4f]"
           aria-hidden
         />
       )}
     </>
   );
   return href ? (
-    <Link href={href} className={cls} data-kpi>
+    <Link
+      href={href}
+      className={cn(cls, 'hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-10px_rgba(16,24,40,0.18)]')}
+      data-kpi
+    >
       {body}
     </Link>
   ) : (
@@ -86,6 +125,9 @@ export function Kpi({
   );
 }
 
+/**
+ * A section: its title sits above a white card in light grey (owner's reference: "Recent Transaction  View All >").
+ */
 export function Panel({
   title,
   actions,
@@ -100,23 +142,30 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <Card className={cn('rounded-[18px] p-4 md:p-6', className)} id={id}>
+    <section id={id} className="min-w-0">
       {(title || actions) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-lg font-bold text-navy">{title}</h2>}
-          {actions}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+          {title && <h2 className="text-[20px] font-normal text-muted md:text-[22px]">{title}</h2>}
+          {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      {children}
-    </Card>
+      <Card
+        className={cn(
+          'rounded-[16px] border-0 p-4 shadow-[0_4px_24px_-8px_rgba(16,24,40,0.1)] ring-1 ring-black/[0.03] md:p-6',
+          className,
+        )}
+      >
+        {children}
+      </Card>
+    </section>
   );
 }
 
-/** Tables scroll horizontally inside their own box on phones (never the page). */
+/** Tables scroll horizontally inside their own box on phones (never the page). Rows split by faint lines. */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
-    <div tabIndex={0} className="overflow-x-auto rounded-[14px] border border-line">
-      <table className="w-full bg-white text-left text-sm" style={{ minWidth }}>
+    <div tabIndex={0} className="dash-table overflow-x-auto rounded-[12px]">
+      <table className="w-full text-left text-[14px]" style={{ minWidth }}>
         {children}
       </table>
     </div>
@@ -126,7 +175,7 @@ export const Th = ({ children, className }: { children?: React.ReactNode; classN
   <th
     scope="col"
     className={cn(
-      'border-b border-line bg-[#f4f6fa] px-4 py-3 font-semibold whitespace-nowrap text-muted',
+      'border-b border-[#eceff3] px-4 pt-1 pb-3 text-[12px] font-semibold tracking-[0.06em] whitespace-nowrap text-muted uppercase',
       className,
     )}
   >
@@ -142,22 +191,31 @@ export const Td = ({
   className?: string;
   colSpan?: number;
 }) => (
-  <td colSpan={colSpan} className={cn('border-b border-line px-4 py-3 align-top', className)}>
+  <td colSpan={colSpan} className={cn('border-b border-[#eceff3] px-4 py-4 align-top', className)}>
     {children}
   </td>
 );
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
-    <p className="flex items-center gap-2 py-10 text-muted" role="status">
-      <Loader2 className="size-5 animate-spin" aria-hidden /> {label}
-    </p>
+    <div role="status" className="space-y-4 py-2">
+      <span className="sr-only">{label}</span>
+      <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-[92px] animate-pulse rounded-[16px] bg-white/80" />
+        ))}
+      </div>
+      <div className="h-64 animate-pulse rounded-[16px] bg-white/80" aria-hidden />
+      <p className="flex items-center gap-2 text-sm text-muted" aria-hidden>
+        <Loader2 className="size-4 animate-spin" /> {label}
+      </p>
+    </div>
   );
 }
 
 export function LoadError({ error, retry }: { error: ApiError | null; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[14px] bg-bad-bg p-4 text-bad">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[16px] bg-bad-bg p-4 text-bad">
       <AlertTriangle className="size-5" aria-hidden />
       <span>{error?.message ?? 'Could not load this page.'}</span>
       {retry && (
@@ -171,9 +229,12 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-[9px] border border-dashed border-line bg-page p-6 text-center text-muted">
-      {children}
-    </p>
+    <div className="flex flex-col items-center gap-2 rounded-[14px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-8 text-center text-muted">
+      <span className="grid size-11 place-items-center rounded-full bg-white text-[#2a7a4f] shadow-sm">
+        <Inbox className="size-5" aria-hidden />
+      </span>
+      <p className="max-w-md">{children}</p>
+    </div>
   );
 }
 
@@ -182,7 +243,7 @@ export function Meter({ value, label }: { value: number; label: string }) {
   return (
     <div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-neutral-bg"
+        className="h-2.5 overflow-hidden rounded-full bg-[#eceff3]"
         role="meter"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -190,7 +251,10 @@ export function Meter({ value, label }: { value: number; label: string }) {
         aria-label={label}
       >
         <div
-          className={cn('h-full rounded-full', v >= 80 ? 'bg-ok' : v >= 50 ? 'bg-orange' : 'bg-bad')}
+          className={cn(
+            'h-full rounded-full transition-[width] duration-700',
+            v >= 80 ? 'bg-[linear-gradient(90deg,#2a7a4f,#5fc48a)]' : v >= 50 ? 'bg-orange' : 'bg-bad',
+          )}
           style={{ width: `${v}%` }}
         />
       </div>
@@ -198,44 +262,70 @@ export function Meter({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** Simple accessible bar chart (SVG) with a visually hidden data table for screen readers. */
+/**
+ * Bar chart (owner's reference: rounded green bars over faint grid lines, values on the left). Each bar shows its
+ * value on hover / focus; a visually hidden table carries the numbers for screen readers.
+ */
 export function BarChart({
   data,
   label,
   format = (n) => n.toLocaleString(),
-  height = 160,
+  height = 220,
 }: {
   data: { label: string; value: number }[];
   label: string;
   format?: (n: number) => string;
   height?: number;
 }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  const w = 100 / Math.max(1, data.length);
+  const raw = Math.max(1, ...data.map((d) => d.value));
+  // A round top for the scale (1, 2, 5 × 10ⁿ), and four grid lines.
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const max = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((m) => m >= raw) ?? raw;
+  const ticks = [4, 3, 2, 1, 0].map((i) => (max * i) / 4);
+  const step = data.length > 10 ? Math.ceil(data.length / 8) : 1;
   return (
     <figure>
-      <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="h-40 w-full" aria-hidden>
-        {data.map((d, i) => {
-          const h = (d.value / max) * (height - 4);
-          return (
-            <rect
-              key={d.label}
-              x={i * w + w * 0.15}
-              y={height - h}
-              width={w * 0.7}
-              height={Math.max(h, d.value ? 1 : 0)}
-              rx={0.8}
-              className="fill-navy"
-            />
-          );
-        })}
-      </svg>
-      <div className="mt-1 flex text-[11px] text-muted" aria-hidden>
-        {data.map((d, i) => (
-          <span key={d.label} className="flex-1 truncate text-center">
-            {data.length > 10 && i % Math.ceil(data.length / 8) !== 0 ? '' : d.label}
-          </span>
-        ))}
+      <div className="flex gap-3" aria-hidden>
+        <div
+          className="flex flex-col justify-between pb-6 text-right text-[12px] text-muted tabular-nums"
+          style={{ height }}
+        >
+          {ticks.map((t) => (
+            <span key={t} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
+              {format(Math.round(t))}
+            </span>
+          ))}
+        </div>
+        <div className="relative min-w-0 flex-1">
+          <div
+            className="absolute inset-x-0 top-0 flex flex-col justify-between"
+            style={{ height: height - 24 }}
+          >
+            {ticks.map((t) => (
+              <span key={t} className="h-px bg-[#eceff3]" />
+            ))}
+          </div>
+          <div className="relative flex items-end gap-[3%] px-[2%]" style={{ height: height - 24 }}>
+            {data.map((d) => (
+              <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center">
+                <span
+                  className="w-full max-w-[34px] rounded-t-[6px] bg-[linear-gradient(180deg,#2f9e66,#2a7a4f)] transition-[filter] group-hover:brightness-110"
+                  style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 3 : 0 }}
+                />
+                <span className="pointer-events-none absolute bottom-full mb-1 hidden rounded-[8px] bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white group-hover:block">
+                  {format(d.value)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-[3%] px-[2%] text-[12px] text-muted">
+            {data.map((d, i) => (
+              <span key={d.label} className="flex-1 truncate text-center">
+                {i % step === 0 ? d.label : ''}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
       <table className="sr-only">
         <caption>{label}</caption>
@@ -252,7 +342,7 @@ export function BarChart({
   );
 }
 
-/** Link-style tabs (filters that live in the URL). */
+/** Link-style tabs (filters that live in the URL): green text and a thick underline on the active one. */
 export function Tabs({
   items,
   active,
@@ -261,23 +351,34 @@ export function Tabs({
   active: string;
 }) {
   return (
-    <nav aria-label="Filter" className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
-      {items.map((t) => (
-        <Link
-          key={t.key}
-          href={t.href}
-          aria-current={t.key === active ? 'page' : undefined}
-          className={cn(
-            '-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-semibold whitespace-nowrap',
-            t.key === active ? 'border-orange text-navy' : 'border-transparent text-muted hover:text-ink',
-          )}
-        >
-          {t.label}
-          {t.count !== undefined && (
-            <span className="rounded-full bg-neutral-bg px-1.5 text-xs">{t.count}</span>
-          )}
-        </Link>
-      ))}
+    <nav aria-label="Filter" className="mb-5 flex gap-2 overflow-x-auto">
+      {items.map((t) => {
+        const on = t.key === active;
+        return (
+          <Link
+            key={t.key}
+            href={t.href}
+            aria-current={on ? 'page' : undefined}
+            className={cn(
+              'relative inline-flex min-h-11 items-center gap-2 px-3 text-[15px] font-semibold whitespace-nowrap transition-colors',
+              "after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-full after:content-['']",
+              on ? 'text-[#2a7a4f] after:bg-[#2a7a4f]' : 'text-ink/80 after:bg-transparent hover:text-ink',
+            )}
+          >
+            {t.label}
+            {t.count !== undefined && (
+              <span
+                className={cn(
+                  'rounded-full px-2 py-px text-[12px] tabular-nums',
+                  on ? 'bg-[#2a7a4f] text-white' : 'bg-[#eceff3] text-muted',
+                )}
+              >
+                {t.count}
+              </span>
+            )}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -348,7 +449,7 @@ export function Toast({
     <p
       role="status"
       className={cn(
-        'rounded-[9px] px-3 py-2 text-sm font-medium',
+        'rounded-[12px] px-3.5 py-2.5 text-sm font-medium',
         tone === 'success' ? 'bg-ok-bg text-ok' : 'bg-info-bg text-info',
       )}
     >

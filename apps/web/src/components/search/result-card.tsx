@@ -25,8 +25,8 @@ export const RANK_COLS =
  * Phones and tablets: the rows become a table that scrolls sideways inside `RankScroll`; the number and the name
  * stay pinned on the left (owner's reference), and every row has the same height.
  */
-const RANK_COLS_SM = 'max-xl:grid-cols-[44px_184px_108px_220px_136px_200px]';
-const PLAIN_COLS_SM = 'max-xl:grid-cols-[196px_108px_220px_136px_200px]';
+const RANK_COLS_SM = 'max-xl:grid-cols-[44px_184px_108px_220px_136px_248px]';
+const PLAIN_COLS_SM = 'max-xl:grid-cols-[196px_108px_220px_136px_248px]';
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
@@ -195,7 +195,7 @@ export function ListingRow({
       {/* Logo, name, place */}
       <div
         className={cn(
-          'flex min-w-0 items-center gap-3 max-xl:sticky max-xl:z-10 max-xl:-my-2 max-xl:self-stretch max-xl:pr-3 max-xl:shadow-[10px_0_12px_-10px_rgba(16,24,40,0.25)]',
+          'flex min-w-0 items-center gap-3 max-xl:sticky max-xl:z-10 max-xl:-my-2 max-xl:self-stretch max-xl:pr-3',
           showLead ? 'max-xl:left-[44px] max-xl:-ml-3 max-xl:pl-3' : 'max-xl:left-0 max-xl:pl-3',
           tone.pin,
         )}

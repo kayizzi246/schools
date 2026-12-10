@@ -1,5 +1,5 @@
 import { BadgeCheck, MapPin } from 'lucide-react';
-import { ListingRow } from '@/components/search/result-card';
+import { ListingRow, RankScroll } from '@/components/search/result-card';
 import { duration, label, ugx } from '@/lib/format';
 
 /**
@@ -26,28 +26,30 @@ export function SchoolMiniCard({
   };
 }) {
   return (
-    <ListingRow
-      item={s}
-      rank={null}
-      numbered={false}
-      d={{
-        href: `/schools/${s.slug}`,
-        kindLabel: 'School',
-        verified: true,
-        subtitle: (
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5" aria-hidden />
-            {s.district}
-          </span>
-        ),
-        chips: [...s.levels.map((l) => label(l)), s.boardingType && label(s.boardingType)],
-        priceLabel: 'Fees from',
-        price: ugx(s.feesFrom),
-        priceUnit: s.feesFrom === null ? undefined : '/ term',
-        shortlist: 'SCHOOL',
-        compare: 'schools',
-      }}
-    />
+    <RankScroll>
+      <ListingRow
+        item={s}
+        rank={null}
+        numbered={false}
+        d={{
+          href: `/schools/${s.slug}`,
+          kindLabel: 'School',
+          verified: true,
+          subtitle: (
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="size-3.5" aria-hidden />
+              {s.district}
+            </span>
+          ),
+          chips: [...s.levels.map((l) => label(l)), s.boardingType && label(s.boardingType)],
+          priceLabel: 'Fees from',
+          price: ugx(s.feesFrom),
+          priceUnit: s.feesFrom === null ? undefined : '/ term',
+          shortlist: 'SCHOOL',
+          compare: 'schools',
+        }}
+      />
+    </RankScroll>
   );
 }
 
@@ -67,27 +69,29 @@ export function ProgrammeMiniCard({
   };
 }) {
   return (
-    <ListingRow
-      item={{ id: p.id, name: p.name, imageUrl: null, rating: 0, reviewCount: 0 }}
-      rank={null}
-      numbered={false}
-      d={{
-        href: `/programmes/${p.slug}`,
-        kindLabel: 'Programme',
-        subtitle: (
-          <span className="inline-flex items-center gap-1">
-            <BadgeCheck className="size-3.5 text-ok" aria-hidden />
-            {p.institutionName} · {p.district}
-          </span>
-        ),
-        chips: [label(p.awardLevel), duration(p.durationMonths), ...p.studyModes.map((m) => label(m))],
-        priceLabel: 'Tuition',
-        price: ugx(p.tuitionPerSemesterUGX),
-        priceUnit: '/ semester',
-        shortlist: 'PROGRAMME',
-        compare: 'programmes',
-      }}
-    />
+    <RankScroll>
+      <ListingRow
+        item={{ id: p.id, name: p.name, imageUrl: null, rating: 0, reviewCount: 0 }}
+        rank={null}
+        numbered={false}
+        d={{
+          href: `/programmes/${p.slug}`,
+          kindLabel: 'Programme',
+          subtitle: (
+            <span className="inline-flex items-center gap-1">
+              <BadgeCheck className="size-3.5 text-ok" aria-hidden />
+              {p.institutionName} · {p.district}
+            </span>
+          ),
+          chips: [label(p.awardLevel), duration(p.durationMonths), ...p.studyModes.map((m) => label(m))],
+          priceLabel: 'Tuition',
+          price: ugx(p.tuitionPerSemesterUGX),
+          priceUnit: '/ semester',
+          shortlist: 'PROGRAMME',
+          compare: 'programmes',
+        }}
+      />
+    </RankScroll>
   );
 }
 
@@ -108,26 +112,28 @@ export function MaterialMiniCard({
   };
 }) {
   return (
-    <ListingRow
-      item={{
-        id: m.id,
-        name: m.title,
-        imageUrl: m.coverUrl,
-        rating: m.avgRating,
-        reviewCount: m.reviewCount,
-      }}
-      rank={null}
-      numbered={false}
-      d={{
-        href: `/materials/${m.slug}`,
-        kindLabel: 'Material',
-        subtitle: <span>{label(m.type)}</span>,
-        chips: [label(m.type), label(m.level), m.classLabel],
-        priceLabel: 'Price',
-        price: m.priceUGX === 0 ? <span className="text-ok">Free</span> : ugx(m.priceUGX),
-        shortlist: 'MATERIAL',
-        compare: 'materials',
-      }}
-    />
+    <RankScroll>
+      <ListingRow
+        item={{
+          id: m.id,
+          name: m.title,
+          imageUrl: m.coverUrl,
+          rating: m.avgRating,
+          reviewCount: m.reviewCount,
+        }}
+        rank={null}
+        numbered={false}
+        d={{
+          href: `/materials/${m.slug}`,
+          kindLabel: 'Material',
+          subtitle: <span>{label(m.type)}</span>,
+          chips: [label(m.type), label(m.level), m.classLabel],
+          priceLabel: 'Price',
+          price: m.priceUGX === 0 ? <span className="text-ok">Free</span> : ugx(m.priceUGX),
+          shortlist: 'MATERIAL',
+          compare: 'materials',
+        }}
+      />
+    </RankScroll>
   );
 }

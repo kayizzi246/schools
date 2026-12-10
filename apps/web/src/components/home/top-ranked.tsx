@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, School, type LucideIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { SearchResult } from '@edu/shared';
-import { RankedHeader, ResultCard } from '@/components/search/result-card';
+import { RankedHeader, RankScroll, ResultCard } from '@/components/search/result-card';
 import { cn } from '@/lib/utils';
 
 export interface RankedTab {
@@ -97,14 +97,16 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         </div>
 
         <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-8 space-y-3">
-          <RankedHeader category={tab.key} />
-          <ol className="space-y-3">
-            {tab.results.map((r, i) => (
-              <li key={r.id}>
-                <ResultCard result={r} rank={i + 1} />
-              </li>
-            ))}
-          </ol>
+          <RankScroll className="space-y-3">
+            <RankedHeader category={tab.key} />
+            <ol className="space-y-3">
+              {tab.results.map((r, i) => (
+                <li key={r.id}>
+                  <ResultCard result={r} rank={i + 1} />
+                </li>
+              ))}
+            </ol>
+          </RankScroll>
           <div className="pt-3 text-center">
             <Link
               href={tab.href}

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { SearchResponse } from '@edu/shared';
 import { JsonLd } from '@/components/listing/json-ld';
 import { buttonVariants } from '@/components/ui/button';
-import { ResultCard } from './result-card';
+import { RankScroll, ResultCard } from './result-card';
 import { searchHref } from '@/lib/search-url';
 
 /** Server-rendered landing page for SEO (district, level, course field, subject). */
@@ -40,13 +40,15 @@ export function SeoLanding({
           </Link>
         ))}
       </div>
-      <ul className="mt-6 space-y-3">
-        {data.results.map((r) => (
-          <li key={r.id}>
-            <ResultCard result={r} />
-          </li>
-        ))}
-      </ul>
+      <RankScroll className="mt-6">
+        <ul className="space-y-3">
+          {data.results.map((r) => (
+            <li key={r.id}>
+              <ResultCard result={r} />
+            </li>
+          ))}
+        </ul>
+      </RankScroll>
       {data.total === 0 && <p className="mt-6 text-muted">No verified listings here yet.</p>}
       <JsonLd
         data={{

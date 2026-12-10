@@ -1,5 +1,5 @@
 import type { SearchResult } from '@edu/shared';
-import { RankedHeader, ResultCard } from './result-card';
+import { RankedHeader, RankScroll, ResultCard } from './result-card';
 
 export type TableKind = 'school' | 'programme' | 'institution' | 'material';
 
@@ -28,7 +28,7 @@ export function ResultsTable({
   head?: boolean;
 }) {
   return (
-    <div className="space-y-3">
+    <RankScroll className="space-y-3">
       {head && <RankedHeader category={HEADER_CATEGORY[kind]} />}
       <ol className="space-y-3" aria-label="Results">
         {results.map((r, i) => (
@@ -37,7 +37,7 @@ export function ResultsTable({
           </li>
         ))}
       </ol>
-    </div>
+    </RankScroll>
   );
 }
 

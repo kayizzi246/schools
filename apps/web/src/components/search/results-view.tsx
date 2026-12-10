@@ -15,6 +15,7 @@ import { CATEGORY_HEADING, SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
 import { SectionChips, type Chip } from './section-chips';
 import { SortAndView } from './sort-and-view';
+import { StickySearch } from './sticky-search';
 
 const TAB_LABEL: Record<Category, string> = {
   schools: 'Schools',
@@ -101,6 +102,19 @@ export function SearchResultsView({
         q={params.q ?? ''}
         where={params.where ?? ''}
         keep={keep}
+      />
+      <StickySearch
+        category={category}
+        q={params.q ?? ''}
+        keep={keep}
+        sections={chips.map((c) => ({
+          label: c.label,
+          href: c.href,
+          active: c.active,
+          count: c.all ? null : c.count,
+        }))}
+        base={{ ...base, ...lock }}
+        current={{ ...params, ...lock }}
       />
 
       <div className="container-page py-6">

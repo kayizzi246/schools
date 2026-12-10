@@ -84,10 +84,19 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   const requirePass = useCallback(
     (then: () => void) => {
       if (unlocked) return then();
-      after.current = then;
-      setDialog('gate');
+      const gate = () => {
+        after.current = then;
+        setDialog('gate');
+      };
+      // A tap before the pass status has loaded (or while signing in): ask first, so someone with a pass, or
+      // staff, never sees the pay pop-up by mistake.
+      if (loading || (user && !ready) || (user && !info)) {
+        void refresh().then((r) => (r?.unlocked ? then() : gate()));
+        return;
+      }
+      gate();
     },
-    [unlocked],
+    [unlocked, loading, user, ready, info, refresh],
   );
   const openMyPass = useCallback(() => {
     after.current = null;

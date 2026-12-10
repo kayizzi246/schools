@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 
-const KEY = 'announce:list-free:closed';
+// Bumped 2026-12-10 so everyone sees the bar again after the redesign (closing it hides it until the next bump).
+const KEY = 'announce:list-free:closed:2';
 
 /** Gradient strip above the header, dismissible. Keep the message true (no invented offers). */
 export function AnnouncementBar() {

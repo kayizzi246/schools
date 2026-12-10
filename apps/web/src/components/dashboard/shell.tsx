@@ -555,7 +555,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const firstName = user?.name.split(' ')[0];
 
   return (
-    <div className={cn('min-h-dvh bg-page lg:grid lg:grid-cols-[280px_minmax(0,1fr)]', dark && 'dash-dark')}>
+    <div
+      className={cn(
+        'dash-shell min-h-dvh bg-page lg:grid lg:grid-cols-[280px_minmax(0,1fr)]',
+        dark && 'dash-dark',
+      )}
+    >
       <aside className="on-green sticky top-0 hidden h-dvh flex-col bg-[#100e0f] px-5 pt-8 pb-6 lg:flex">
         <Logo className="mb-9 block px-3 text-[22px]" />
         <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
@@ -575,7 +580,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Menu aria-hidden />
           </button>
           <div className="flex min-w-0 items-center gap-4">
-            <p className="truncate text-[20px] font-bold text-ink md:text-[26px]">
+            <p className="truncate text-[20px] font-black tracking-[-0.02em] text-ink md:text-[26px]">
               Hello{firstName ? ` ${firstName}` : ''}
             </p>
             {today && (

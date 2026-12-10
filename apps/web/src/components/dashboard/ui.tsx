@@ -145,7 +145,7 @@ export function Panel({
     <section id={id} className="min-w-0">
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-          {title && <h2 className="text-[20px] font-normal text-muted md:text-[22px]">{title}</h2>}
+          {title && <h2 className="text-[19px] text-ink md:text-[21px]">{title}</h2>}
           {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}

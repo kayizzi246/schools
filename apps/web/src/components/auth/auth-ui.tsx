@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import { API_URL } from '@/lib/api';
 
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
-    <div className="text-center">
-      <h1 className="text-[30px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[35px]">
+    <div>
+      <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em] text-ink md:text-[28px]">
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -11,7 +12,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
           </span>
         )}
       </h1>
-      <p className="mx-auto mt-3 max-w-[360px] leading-relaxed text-muted">{text}</p>
+      <p className="mt-2 max-w-[380px] text-[15px] leading-relaxed text-muted">{text}</p>
     </div>
   );
 }
@@ -43,6 +44,35 @@ export function GoogleButton({
       <GoogleMark />
       {label}
     </a>
+  );
+}
+
+/** Main submit button of the auth forms: green, uppercase, with an arrow (owner's reference). */
+export const authSubmit =
+  'min-h-12 rounded-[9px] px-6 text-[15px] font-semibold tracking-[0.06em] uppercase shadow-[0_4px_12px_rgba(20,83,45,0.25)]';
+
+/** Full-width dark link to the other page (Create new account / Log in), with a small orange tag. */
+export function SwitchLink({
+  href,
+  children,
+  tag,
+}: {
+  href: string;
+  children: React.ReactNode;
+  tag?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="relative mt-10 flex min-h-12 w-full items-center justify-center rounded-[9px] bg-[#0f3f22] px-4 text-[15px] font-semibold tracking-[0.06em] text-white uppercase shadow-[0_4px_12px_rgba(15,63,34,0.3)] transition-colors hover:bg-navy"
+    >
+      {children}
+      {tag && (
+        <span className="absolute -top-3 -right-2 rounded-full bg-orange px-2.5 py-0.5 text-[12px] font-bold tracking-normal text-on-orange normal-case">
+          {tag}
+        </span>
+      )}
+    </Link>
   );
 }
 

@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { registerSchema, safeNextPath, type SelfRegisterRole } from '@edu/shared';
-import { AuthHeading, GoogleButton, OrDivider } from '@/components/auth/auth-ui';
+import { AuthHeading, GoogleButton, OrDivider, SwitchLink, authSubmit } from '@/components/auth/auth-ui';
 import { PasswordInput } from '@/components/auth/password-input';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -53,10 +54,10 @@ export function RegisterForm({ google }: { google: boolean }) {
   return (
     <div>
       <AuthHeading
-        title="Create Account"
+        title="Create account"
         text="Free for parents and students. Schools, colleges and teachers can list here too."
       />
-      <p className="mt-4 text-center text-[14px] leading-relaxed text-muted">
+      <p className="mt-3 text-[14px] leading-relaxed text-muted">
         By signing up you agree to our{' '}
         <Link href="/terms" className="font-semibold text-navy hover:underline">
           Terms
@@ -138,21 +139,17 @@ export function RegisterForm({ google }: { google: boolean }) {
           />
           <FieldError>{errors.email}</FieldError>
         </div>
-        <Button type="submit" variant="navy" className="w-full" disabled={pending}>
-          {pending ? 'Creating account…' : 'Sign Up'}
-        </Button>
-        <p className="text-center text-[13.5px] text-muted">One account per person.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
+            {pending ? 'Creating account…' : 'Sign up'} <ArrowRight className="size-5" aria-hidden />
+          </Button>
+          <p className="text-[14px] text-muted">One account per person.</p>
+        </div>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted">
-        Already have an account?{' '}
-        <Link
-          href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-semibold text-navy hover:underline"
-        >
-          Log in
-        </Link>
-      </p>
+      <SwitchLink href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>
+        I already have an account
+      </SwitchLink>
     </div>
   );
 }

@@ -3,9 +3,16 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Mail, Smartphone } from 'lucide-react';
+import { ArrowRight, Mail, Smartphone } from 'lucide-react';
 import { maskPhone, safeNextPath, type Role } from '@edu/shared';
-import { AltButton, AuthHeading, GoogleButton, OrDivider } from '@/components/auth/auth-ui';
+import {
+  AltButton,
+  AuthHeading,
+  GoogleButton,
+  OrDivider,
+  SwitchLink,
+  authSubmit,
+} from '@/components/auth/auth-ui';
 import { PasswordInput } from '@/components/auth/password-input';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -114,32 +121,28 @@ export function LoginForm({ google }: { google: boolean }) {
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <div className="mt-2 text-right">
-        <Link
-          href="/forgot-password"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-navy underline-offset-4 hover:underline"
-        >
-          Forgot password?
-        </Link>
-      </div>
+    </div>
+  );
+  /** Log in button with "Forgot your password?" on the same row. */
+  const submitRow = (label: string, busy: string) => (
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
+        {pending ? busy : label} <ArrowRight className="size-5" aria-hidden />
+      </Button>
+      <Link
+        href="/forgot-password"
+        className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline-offset-4 hover:text-navy hover:underline"
+      >
+        Forgot your password?
+      </Link>
     </div>
   );
 
   return (
     <div>
-      <AuthHeading
-        title="Welcome back"
-        text="Log in to see your saved schools, messages and study materials."
-      />
+      <AuthHeading title="Log in" text="Welcome back. Log in with your phone number." />
 
-      {google && (
-        <div className="mt-7">
-          <GoogleButton next={next} />
-          <OrDivider label={mode === 'email' ? 'or log in with email' : 'or log in with your phone'} />
-        </div>
-      )}
-
-      <div className={google ? 'space-y-4' : 'mt-7 space-y-4'}>
+      <div className="mt-7 space-y-4">
         <FormAlert>{error ?? urlError}</FormAlert>
         <FormAlert tone="success">{info}</FormAlert>
 
@@ -147,9 +150,7 @@ export function LoginForm({ google }: { google: boolean }) {
           <form onSubmit={onPasswordLogin} className="space-y-4" noValidate>
             {phoneField}
             {passwordField}
-            <Button type="submit" variant="navy" className="w-full" disabled={pending}>
-              {pending ? 'Logging in…' : 'Log in'}
-            </Button>
+            {submitRow('Log in', 'Logging in…')}
             <AltButton onClick={() => switchTo('code')}>
               <Smartphone className="size-5 text-navy" aria-hidden />
               Get a login code by SMS
@@ -190,10 +191,11 @@ export function LoginForm({ google }: { google: boolean }) {
             <Button
               type="submit"
               variant="navy"
-              className="w-full"
+              className={authSubmit}
               disabled={pending || (!!codeSentTo && code.length !== 6)}
             >
               {codeSentTo ? (pending ? 'Checking…' : 'Log in') : pending ? 'Sending…' : 'Send me a code'}
+              <ArrowRight className="size-5" aria-hidden />
             </Button>
             <AltButton onClick={() => switchTo('phone')}>
               <Smartphone className="size-5 text-navy" aria-hidden />
@@ -219,13 +221,17 @@ export function LoginForm({ google }: { google: boolean }) {
               />
             </div>
             {passwordField}
-            <Button type="submit" variant="navy" className="w-full" disabled={pending}>
-              {pending ? 'Logging in…' : 'Log in'}
-            </Button>
+            {submitRow('Log in', 'Logging in…')}
           </form>
         )}
       </div>
 
+      {google && (
+        <>
+          <OrDivider />
+          <GoogleButton next={next} />
+        </>
+      )}
       <div className="mt-3">
         {mode === 'email' ? (
           <AltButton onClick={() => switchTo('phone')}>
@@ -240,15 +246,9 @@ export function LoginForm({ google }: { google: boolean }) {
         )}
       </div>
 
-      <p className="mt-8 text-center text-sm text-muted">
-        Don’t have an account?{' '}
-        <Link
-          href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-semibold text-navy hover:underline"
-        >
-          Sign up
-        </Link>
-      </p>
+      <SwitchLink href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} tag="Free">
+        Create new account
+      </SwitchLink>
     </div>
   );
 }

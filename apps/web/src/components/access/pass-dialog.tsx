@@ -206,219 +206,224 @@ export function PassDialog({
         step === 'pay' ? 'sm:w-[min(720px,calc(100vw-32px))]' : 'sm:w-[min(460px,calc(100vw-32px))]',
       )}
     >
-      <div className="flex max-h-[94dvh] flex-col">
-        <div className="on-green flex items-center gap-3 bg-[#0f3f22] px-4 py-3 text-white sm:px-5">
-          {(step === 'code' ||
-            step === 'pay' ||
-            step === 'failed' ||
-            (step === 'plans' && mode === 'mine')) && (
-            <button
-              type="button"
-              onClick={() => setStep(step === 'code' ? 'phone' : step === 'plans' ? 'mine' : 'plans')}
-              aria-label="Back"
-              className="grid size-10 shrink-0 place-items-center rounded-full text-white/90 hover:bg-white/10"
-            >
-              <ArrowLeft className="size-5" aria-hidden />
-            </button>
-          )}
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-on-orange">
-            {step === 'mine' ? (
-              <Ticket className="size-[18px]" aria-hidden />
-            ) : (
-              <Lock className="size-[18px]" aria-hidden />
-            )}
-          </span>
-          <h2 id="pass-dialog-title" className="min-w-0 flex-1 text-[17px] font-[800] text-white">
-            {title[step]}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid size-10 shrink-0 place-items-center rounded-full text-white/90 hover:bg-white/10"
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-          <FormAlert>{error}</FormAlert>
-
-          {step === 'phone' && (
-            <form onSubmit={sendCode} className="space-y-4">
-              <p className="text-[14px] leading-relaxed text-muted">
-                {mode === 'mine'
-                  ? 'Enter the phone number you paid with. We will send you a code by SMS.'
-                  : 'Get a pass to open full school profiles: fees, contacts, results, reviews and Compare. Start with your phone number. We will send you a code by SMS.'}
-              </p>
-              <label className="block">
-                <span className="mb-1.5 block text-[14px] font-semibold">Phone number</span>
-                <Input
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  autoFocus
-                  required
-                  placeholder="07XX XXX XXX"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </label>
-              <Button type="submit" className="w-full" disabled={busy || phone.trim().length < 9}>
-                {busy ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <Smartphone className="size-4" aria-hidden />
-                )}
-                Send code
-              </Button>
-            </form>
-          )}
-
-          {step === 'code' && (
-            <form onSubmit={verify} className="space-y-4">
-              <p className="text-[14px] text-muted">
-                We sent a 6-digit code to <strong className="text-ink">{masked}</strong>.
-              </p>
-              <label className="block">
-                <span className="mb-1.5 block text-[14px] font-semibold">Code</span>
-                <Input
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  required
-                  maxLength={6}
-                  pattern="\d{6}"
-                  className="text-center text-[20px] font-bold tracking-[0.4em]"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                />
-              </label>
-              <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
-                {busy ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <KeyRound className="size-4" aria-hidden />
-                )}
-                Continue
-              </Button>
+      {/* Content only while open, so the hidden form never sits on every page (labels, autofill). */}
+      {mode && (
+        <div className="flex max-h-[94dvh] flex-col">
+          <div className="on-green flex items-center gap-3 bg-[#0f3f22] px-4 py-3 text-white sm:px-5">
+            {(step === 'code' ||
+              step === 'pay' ||
+              step === 'failed' ||
+              (step === 'plans' && mode === 'mine')) && (
               <button
                 type="button"
-                onClick={() => sendCode()}
-                disabled={busy}
-                className="min-h-11 w-full text-[14px] font-semibold text-navy underline"
+                onClick={() => setStep(step === 'code' ? 'phone' : step === 'plans' ? 'mine' : 'plans')}
+                aria-label="Back"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-white/90 hover:bg-white/10"
               >
-                Send a new code
+                <ArrowLeft className="size-5" aria-hidden />
               </button>
-            </form>
-          )}
-
-          {step === 'plans' && (
-            <div className="space-y-4">
-              <p className="text-[14px] text-muted">
-                One pass opens every school, university and college profile, and Compare, until it ends.
-                {info?.accessUntil &&
-                  ` A new pass starts when your current one ends (${when(info.accessUntil)}).`}
-              </p>
-              {!plans ? (
-                <p className="text-muted">Loading…</p>
+            )}
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-on-orange">
+              {step === 'mine' ? (
+                <Ticket className="size-[18px]" aria-hidden />
               ) : (
-                <fieldset className="grid gap-2">
-                  <legend className="sr-only">Pass</legend>
-                  {plans.map((p) => (
-                    <label
-                      key={p.code}
-                      className={cn(
-                        'flex min-h-14 cursor-pointer items-center gap-3 rounded-[14px] border-2 px-4 py-3 transition-colors',
-                        choice === p.code ? 'border-orange bg-[#fff7ec]' : 'border-line hover:border-ink/20',
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="pass"
-                        value={p.code}
-                        checked={choice === p.code}
-                        onChange={() => setChoice(p.code)}
-                        className="size-4 accent-[#14532d]"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-bold">{p.name}</span>
-                        <span className="block text-[13px] text-muted">
-                          {p.days === 1 ? '24 hours' : `${p.days} days`} of full access
-                        </span>
-                      </span>
-                      <strong className="text-[16px] font-[800] whitespace-nowrap tabular-nums">
-                        {ugx(p.priceUGX)}
-                      </strong>
-                    </label>
-                  ))}
-                </fieldset>
+                <Lock className="size-[18px]" aria-hidden />
               )}
-              <Button className="w-full" size="lg" disabled={busy || !plans} onClick={pay}>
-                {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                Pay {plans ? ugx(plans.find((p) => p.code === choice)?.priceUGX ?? 0) : ''}
-              </Button>
-              <p className="text-center text-[12px] text-muted">
-                Secure payment by Pesapal: MTN / Airtel Mobile Money or card.
-              </p>
-            </div>
-          )}
+            </span>
+            <h2 id="pass-dialog-title" className="min-w-0 flex-1 text-[17px] font-[800] text-white">
+              {title[step]}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid size-10 shrink-0 place-items-center rounded-full text-white/90 hover:bg-white/10"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
 
-          {step === 'pay' && checkout && (
-            <div className="space-y-3">
-              <iframe
-                src={checkout.redirectUrl}
-                title="Pesapal payment"
-                className="h-[min(620px,70dvh)] w-full rounded-[12px] border border-line bg-white"
-              />
-              <p role="status" className="flex items-center gap-2 text-[13px] text-muted">
-                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
-                With Mobile Money, approve the prompt on your phone. This window updates by itself.
-              </p>
-              <a
-                href={checkout.redirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-[13px] font-semibold text-navy underline"
-              >
-                Payment page not showing? Open it in a new tab
-              </a>
-            </div>
-          )}
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+            <FormAlert>{error}</FormAlert>
 
-          {step === 'done' && (
-            <div className="space-y-4 text-center">
-              <CheckCircle2 className="mx-auto size-12 text-ok" aria-hidden />
-              <p className="text-[15px]">
-                Payment received. You can open every profile
-                {info?.active ? ` until ${when(info.active.endsAt)}` : ''}.
-              </p>
-              <Button
-                className="w-full"
-                size="lg"
-                autoFocus
-                onClick={mode === 'gate' ? onUnlocked : () => setStep('mine')}
-              >
-                {mode === 'gate' ? 'Continue' : 'See my pass'}
-              </Button>
-            </div>
-          )}
+            {step === 'phone' && (
+              <form onSubmit={sendCode} className="space-y-4">
+                <p className="text-[14px] leading-relaxed text-muted">
+                  {mode === 'mine'
+                    ? 'Enter the phone number you paid with. We will send you a code by SMS.'
+                    : 'Get a pass to open full school profiles: fees, contacts, results, reviews and Compare. Start with your phone number. We will send you a code by SMS.'}
+                </p>
+                <label className="block">
+                  <span className="mb-1.5 block text-[14px] font-semibold">Phone number</span>
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    autoFocus
+                    required
+                    placeholder="07XX XXX XXX"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </label>
+                <Button type="submit" className="w-full" disabled={busy || phone.trim().length < 9}>
+                  {busy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Smartphone className="size-4" aria-hidden />
+                  )}
+                  Send code
+                </Button>
+              </form>
+            )}
 
-          {step === 'failed' && (
-            <div className="space-y-4 text-center">
-              <XCircle className="mx-auto size-12 text-bad" aria-hidden />
-              <p className="text-[15px]">
-                No money was taken. You can try again with another number or method.
-              </p>
-              <Button className="w-full" onClick={() => setStep('plans')}>
-                Try again
-              </Button>
-            </div>
-          )}
+            {step === 'code' && (
+              <form onSubmit={verify} className="space-y-4">
+                <p className="text-[14px] text-muted">
+                  We sent a 6-digit code to <strong className="text-ink">{masked}</strong>.
+                </p>
+                <label className="block">
+                  <span className="mb-1.5 block text-[14px] font-semibold">Code</span>
+                  <Input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    required
+                    maxLength={6}
+                    pattern="\d{6}"
+                    className="text-center text-[20px] font-bold tracking-[0.4em]"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  />
+                </label>
+                <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
+                  {busy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <KeyRound className="size-4" aria-hidden />
+                  )}
+                  Continue
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => sendCode()}
+                  disabled={busy}
+                  className="min-h-11 w-full text-[14px] font-semibold text-navy underline"
+                >
+                  Send a new code
+                </button>
+              </form>
+            )}
 
-          {step === 'mine' && <MyPass info={info} onBuy={() => setStep('plans')} />}
+            {step === 'plans' && (
+              <div className="space-y-4">
+                <p className="text-[14px] text-muted">
+                  One pass opens every school, university and college profile, and Compare, until it ends.
+                  {info?.accessUntil &&
+                    ` A new pass starts when your current one ends (${when(info.accessUntil)}).`}
+                </p>
+                {!plans ? (
+                  <p className="text-muted">Loading…</p>
+                ) : (
+                  <fieldset className="grid gap-2">
+                    <legend className="sr-only">Pass</legend>
+                    {plans.map((p) => (
+                      <label
+                        key={p.code}
+                        className={cn(
+                          'flex min-h-14 cursor-pointer items-center gap-3 rounded-[14px] border-2 px-4 py-3 transition-colors',
+                          choice === p.code
+                            ? 'border-orange bg-[#fff7ec]'
+                            : 'border-line hover:border-ink/20',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="pass"
+                          value={p.code}
+                          checked={choice === p.code}
+                          onChange={() => setChoice(p.code)}
+                          className="size-4 accent-[#14532d]"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-bold">{p.name}</span>
+                          <span className="block text-[13px] text-muted">
+                            {p.days === 1 ? '24 hours' : `${p.days} days`} of full access
+                          </span>
+                        </span>
+                        <strong className="text-[16px] font-[800] whitespace-nowrap tabular-nums">
+                          {ugx(p.priceUGX)}
+                        </strong>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                <Button className="w-full" size="lg" disabled={busy || !plans} onClick={pay}>
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  Pay {plans ? ugx(plans.find((p) => p.code === choice)?.priceUGX ?? 0) : ''}
+                </Button>
+                <p className="text-center text-[12px] text-muted">
+                  Secure payment by Pesapal: MTN / Airtel Mobile Money or card.
+                </p>
+              </div>
+            )}
+
+            {step === 'pay' && checkout && (
+              <div className="space-y-3">
+                <iframe
+                  src={checkout.redirectUrl}
+                  title="Pesapal payment"
+                  className="h-[min(620px,70dvh)] w-full rounded-[12px] border border-line bg-white"
+                />
+                <p role="status" className="flex items-center gap-2 text-[13px] text-muted">
+                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                  With Mobile Money, approve the prompt on your phone. This window updates by itself.
+                </p>
+                <a
+                  href={checkout.redirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-[13px] font-semibold text-navy underline"
+                >
+                  Payment page not showing? Open it in a new tab
+                </a>
+              </div>
+            )}
+
+            {step === 'done' && (
+              <div className="space-y-4 text-center">
+                <CheckCircle2 className="mx-auto size-12 text-ok" aria-hidden />
+                <p className="text-[15px]">
+                  Payment received. You can open every profile
+                  {info?.active ? ` until ${when(info.active.endsAt)}` : ''}.
+                </p>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  autoFocus
+                  onClick={mode === 'gate' ? onUnlocked : () => setStep('mine')}
+                >
+                  {mode === 'gate' ? 'Continue' : 'See my pass'}
+                </Button>
+              </div>
+            )}
+
+            {step === 'failed' && (
+              <div className="space-y-4 text-center">
+                <XCircle className="mx-auto size-12 text-bad" aria-hidden />
+                <p className="text-[15px]">
+                  No money was taken. You can try again with another number or method.
+                </p>
+                <Button className="w-full" onClick={() => setStep('plans')}>
+                  Try again
+                </Button>
+              </div>
+            )}
+
+            {step === 'mine' && <MyPass info={info} onBuy={() => setStep('plans')} />}
+          </div>
         </div>
-      </div>
+      )}
     </dialog>
   );
 }

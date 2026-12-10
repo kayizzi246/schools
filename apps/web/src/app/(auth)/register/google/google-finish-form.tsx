@@ -63,7 +63,7 @@ export function GoogleFinishForm() {
           Google account: <strong className="text-ink">{who.email}</strong>
         </p>
       )}
-      <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
+      <form method="post" onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
         <FormAlert>{error}</FormAlert>
         <RoleChooser value={role} onChange={setRole} />
         <div>

@@ -147,7 +147,7 @@ export function LoginForm({ google }: { google: boolean }) {
         <FormAlert tone="success">{info}</FormAlert>
 
         {mode === 'phone' && (
-          <form onSubmit={onPasswordLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onPasswordLogin} className="space-y-4" noValidate>
             {phoneField}
             {passwordField}
             {submitRow('Log in', 'Logging in…')}
@@ -159,7 +159,7 @@ export function LoginForm({ google }: { google: boolean }) {
         )}
 
         {mode === 'code' && (
-          <form onSubmit={onCodeLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onCodeLogin} className="space-y-4" noValidate>
             {phoneField}
             {codeSentTo && (
               <div>
@@ -205,7 +205,7 @@ export function LoginForm({ google }: { google: boolean }) {
         )}
 
         {mode === 'email' && (
-          <form onSubmit={onPasswordLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onPasswordLogin} className="space-y-4" noValidate>
             <div>
               <Label htmlFor="identifier">Email</Label>
               <Input

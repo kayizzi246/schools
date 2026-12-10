@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
       <p className="mt-1 text-sm text-muted">
         Enter your phone number to get an SMS code, or your email to get a link.
       </p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
         <FormAlert>{error}</FormAlert>
         <FormAlert tone="success">
           {sent ? 'If an account exists for that email, we have sent a reset link. Check your inbox.' : null}

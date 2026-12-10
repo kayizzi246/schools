@@ -76,7 +76,7 @@ export function RegisterForm({ google }: { google: boolean }) {
         </div>
       )}
 
-      <form onSubmit={onSubmit} className={google ? 'space-y-4' : 'mt-7 space-y-4'} noValidate>
+      <form method="post" onSubmit={onSubmit} className={google ? 'space-y-4' : 'mt-7 space-y-4'} noValidate>
         <FormAlert>{error}</FormAlert>
         <RoleChooser value={role} onChange={setRole} />
         <div>

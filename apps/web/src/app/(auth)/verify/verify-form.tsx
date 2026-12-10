@@ -41,7 +41,7 @@ export function VerifyForm() {
         Enter the 6-digit code we sent by SMS to{' '}
         <strong className="text-ink">{phone ? maskPhone(phone) : 'your phone'}</strong>.
       </p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
         <FormAlert>{error}</FormAlert>
         <FormAlert tone="success">{info}</FormAlert>
         <div>

@@ -11,7 +11,7 @@ export function Hero() {
   return (
     <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white">
       <GlowBg />
-      <div className="container-page pt-11 pb-12 md:pt-16 md:pb-18 xl:max-w-[1400px]">
+      <div className="container-page pt-14 pb-16 md:pt-24 md:pb-24 xl:max-w-[1400px]">
         <div className="mx-auto text-center">
           <h1 className="text-[26px] leading-[1.2] font-[900] tracking-[-0.01em] text-white sm:text-[34px] lg:text-[clamp(30px,2.7vw,40px)] lg:whitespace-nowrap">
             Compare the{' '}

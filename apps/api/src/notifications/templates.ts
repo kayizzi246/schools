@@ -1,9 +1,13 @@
 import { formatUGX } from '@edu/shared';
 import { env } from '../config/env';
+import type { WhatsAppMessage } from './providers';
 
 /**
  * Notification templates. SMS policy (CLAUDE.md): SMS only for otp, enquiry_received, enquiry_reply,
  * subscription_expiring. Everything else is email + in-app.
+ * WhatsApp (owner, 2026-12-11): school and institution teams get their notices by WhatsApp + in-app instead of
+ * email / SMS. Two Meta templates carry them all: `lead_alert` (new parent message) and `school_update`
+ * (everything else); their exact wording is in docs/WHATSAPP.md and must match what WhatsApp Manager approved.
  */
 export type TemplateData = Record<string, string | number | undefined | null>;
 
@@ -16,10 +20,19 @@ export interface Template {
     cta?: { label: string; href: string };
   };
   inApp?: (d: TemplateData) => { title: string; body: string; link?: string };
+  whatsapp?: (d: TemplateData) => WhatsAppMessage;
 }
 
 const web = () => env.WEB_ORIGIN.split(',')[0]!;
 const s = (v: unknown) => (v === undefined || v === null ? '' : String(v));
+
+/** `school_update` template: "Update for {{1}}: {{2}}" with an "Open dashboard" button to {{1}} of the URL. */
+const update = (name: unknown, text: string, link: unknown = '/dashboard'): WhatsAppMessage => ({
+  template: 'school_update',
+  params: [s(name) || 'your listing', text],
+  button: s(link) || '/dashboard',
+  preview: `Update for ${s(name)}: ${text}`,
+});
 
 export const TEMPLATES = {
   otp: {
@@ -64,6 +77,18 @@ export const TEMPLATES = {
       body: `${s(d.parentName)}: ${s(d.message).slice(0, 120)}`,
       link: s(d.link),
     }),
+    // lead_alert: "New message from a parent. From: {{1}} · Phone: {{2}} · Class: {{3}} · Message: {{4}}"
+    whatsapp: (d) => ({
+      template: 'lead_alert',
+      params: [
+        s(d.parentName),
+        s(d.parentPhone) || '-',
+        s(d.classLabel) || 'Not given',
+        s(d.message).slice(0, 300),
+      ],
+      button: s(d.link),
+      preview: `New message from ${s(d.parentName)} (${s(d.parentPhone)})${d.classLabel ? ` for ${s(d.classLabel)}` : ''}: ${s(d.message)}`,
+    }),
   },
   enquiry_reply: {
     sms: (d) => `${s(d.listingName)} replied to your enquiry. Read it at ${web()}/dashboard/enquiries`,
@@ -87,6 +112,7 @@ export const TEMPLATES = {
       cta: { label: 'Open dashboard', href: `${web()}/dashboard` },
     }),
     inApp: (d) => ({ title: 'Listing approved', body: `${s(d.name)} is now live.`, link: '/dashboard' }),
+    whatsapp: (d) => update(d.name, 'your listing is verified and now live in search.'),
   },
   listing_rejected: {
     email: (d) => ({
@@ -96,6 +122,7 @@ export const TEMPLATES = {
       cta: { label: 'Fix listing', href: `${web()}/dashboard` },
     }),
     inApp: (d) => ({ title: 'Listing needs changes', body: s(d.reason), link: '/dashboard' }),
+    whatsapp: (d) => update(d.name, `your listing needs changes. Reason: ${s(d.reason)}`),
   },
   change_reviewed: {
     email: (d) => ({
@@ -109,6 +136,11 @@ export const TEMPLATES = {
       body: `${s(d.section)}: ${s(d.name)}${d.reason ? `: ${s(d.reason)}` : ''}`,
       link: '/dashboard',
     }),
+    whatsapp: (d) =>
+      update(
+        d.name,
+        `your ${s(d.section)} update was ${s(d.result)}.${d.reason ? ` Reason: ${s(d.reason)}` : ''}`,
+      ),
   },
   bursary_approved: {
     email: (d) => ({
@@ -118,6 +150,7 @@ export const TEMPLATES = {
       cta: { label: 'See bursaries', href: `${web()}/bursaries` },
     }),
     inApp: (d) => ({ title: 'Bursary listed', body: s(d.title), link: '/bursaries' }),
+    whatsapp: (d) => update(d.title, 'your bursary is now listed in the bursaries directory.', '/bursaries'),
   },
   bursary_rejected: {
     email: (d) => ({
@@ -127,6 +160,7 @@ export const TEMPLATES = {
       cta: { label: 'Open dashboard', href: `${web()}/dashboard` },
     }),
     inApp: (d) => ({ title: 'Bursary needs changes', body: s(d.reason), link: '/dashboard' }),
+    whatsapp: (d) => update(d.title, `your bursary needs changes. Reason: ${s(d.reason)}`),
   },
   material_approved: {
     email: (d) => ({
@@ -169,6 +203,12 @@ export const TEMPLATES = {
       body: `${formatUGX(Number(d.total ?? 0))}, ref ${s(d.ref)}`,
       link: s(d.link) || '/dashboard',
     }),
+    whatsapp: (d) =>
+      update(
+        d.name || 'your account',
+        `payment received: ${formatUGX(Number(d.total ?? 0))}, ref ${s(d.ref)}.`,
+        d.link,
+      ),
   },
   payout_sent: {
     email: (d) => ({
@@ -204,6 +244,7 @@ export const TEMPLATES = {
       body: `${s(d.plan)} ends ${s(d.date)}`,
       link: s(d.link) || '/dashboard',
     }),
+    whatsapp: (d) => update(d.name, `your ${s(d.plan)} plan ends on ${s(d.date)}. Renew to keep it.`, d.link),
   },
   subscription_expired: {
     email: (d) => ({
@@ -217,6 +258,8 @@ export const TEMPLATES = {
       body: `${s(d.name)} is now on the Free plan.`,
       link: s(d.link) || '/dashboard',
     }),
+    whatsapp: (d) =>
+      update(d.name, `your ${s(d.plan)} plan has ended. You are now on the Free plan.`, d.link),
   },
   staff_invited: {
     sms: (d) => `You were added as staff for ${s(d.name)}. Log in at ${web()}/login with this phone number.`,
@@ -225,6 +268,8 @@ export const TEMPLATES = {
       body: `You can now manage ${s(d.name)}.`,
       link: '/dashboard',
     }),
+    whatsapp: (d) =>
+      update(d.name, 'you were added to the team. Log in with this phone number to manage it.'),
   },
 } satisfies Record<string, Template>;
 

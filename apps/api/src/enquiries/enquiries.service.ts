@@ -3,6 +3,7 @@ import type { EnquiryStatus, Prisma } from '@edu/db';
 import type { EnquiryInput } from '@edu/shared';
 import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
+import { whatsappReady } from '../notifications/providers';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 
@@ -33,6 +34,7 @@ export class EnquiriesService {
     const sender = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     if (!sender.isPhoneVerified) throw new ForbiddenException('Please confirm your phone number first');
     let targetName: string;
+    let whatsapp: string | null;
     let members: { userId: string; role: string }[];
     if (input.schoolId) {
       const s = await this.prisma.school.findUnique({
@@ -41,6 +43,7 @@ export class EnquiriesService {
       });
       if (!s || s.status !== 'VERIFIED') throw new NotFoundException('School not found');
       targetName = s.name;
+      whatsapp = s.whatsapp;
       members = s.memberships;
     } else {
       const i = await this.prisma.institution.findUnique({
@@ -55,6 +58,7 @@ export class EnquiriesService {
         if (!p) throw new BadRequestException('That programme does not belong to this institution');
       }
       targetName = i.name;
+      whatsapp = i.whatsapp;
       members = i.memberships;
     }
     const enquiry = await this.prisma.enquiry.create({
@@ -73,20 +77,13 @@ export class EnquiriesService {
     const link = input.schoolId
       ? `/dashboard/school/enquiries/${enquiry.id}`
       : `/dashboard/institution/enquiries/${enquiry.id}`;
-    for (const m of members) {
-      await this.notify.send({
-        userId: m.userId,
-        template: 'enquiry_received',
-        data: {
-          parentName: enquiry.contactName,
-          classLabel: enquiry.classLabel,
-          message: input.message.slice(0, 300),
-          link,
-        },
-        // SMS only to owners (cost); staff get email + in-app.
-        channels: m.role === 'OWNER' ? ['sms', 'email', 'inApp'] : ['email', 'inApp'],
-      });
-    }
+    await this.alertTeam(members, whatsapp, {
+      parentName: enquiry.contactName,
+      parentPhone: enquiry.contactPhone,
+      classLabel: enquiry.classLabel,
+      message: input.message.slice(0, 300),
+      link,
+    });
     await this.stats.bump(
       input.schoolId ? 'SCHOOL' : 'INSTITUTION',
       (input.schoolId ?? input.institutionId)!,
@@ -94,6 +91,46 @@ export class EnquiriesService {
     );
     if (input.programmeId) await this.stats.bump('PROGRAMME', input.programmeId, 'enquiries');
     return { id: enquiry.id, targetName };
+  }
+
+  /**
+   * Tell the school / institution team about a parent's message (owner, 2026-12-11: leads by WhatsApp, not email).
+   * With the listing's WhatsApp number set, one WhatsApp alert goes to that number and the team gets the in-app
+   * notice; without it every team member gets a WhatsApp alert on their own phone. If WhatsApp is not set up on
+   * the server the old way stays: SMS (owners, first message only) + email + in-app.
+   */
+  private async alertTeam(
+    members: { userId: string; role: string }[],
+    listingWhatsApp: string | null,
+    data: {
+      parentName: string;
+      parentPhone: string;
+      classLabel: string | null;
+      message: string;
+      link: string;
+    },
+    first = true,
+  ) {
+    const toListing = Boolean(listingWhatsApp) && whatsappReady();
+    for (const m of members) {
+      await this.notify.send({
+        userId: m.userId,
+        template: 'enquiry_received',
+        data,
+        channels: toListing
+          ? ['inApp']
+          : first && m.role === 'OWNER'
+            ? ['sms', 'email', 'inApp']
+            : ['email', 'inApp'],
+      });
+    }
+    if (toListing)
+      await this.notify.send({
+        phone: listingWhatsApp!,
+        template: 'enquiry_received',
+        data,
+        channels: ['whatsapp'],
+      });
   }
 
   /** The user's role in this enquiry: sender, target staff, or admin. */
@@ -227,14 +264,24 @@ export class EnquiriesService {
       const link = e.schoolId
         ? `/dashboard/school/enquiries/${id}`
         : `/dashboard/institution/enquiries/${id}`;
-      for (const m of members) {
-        await this.notify.send({
-          userId: m.userId,
-          template: 'enquiry_received',
-          data: { parentName: e.contactName, classLabel: e.classLabel, message: body.slice(0, 300), link },
-          channels: ['email', 'inApp'],
-        });
-      }
+      const listing = e.schoolId
+        ? await this.prisma.school.findUnique({ where: { id: e.schoolId }, select: { whatsapp: true } })
+        : await this.prisma.institution.findUnique({
+            where: { id: e.institutionId! },
+            select: { whatsapp: true },
+          });
+      await this.alertTeam(
+        members,
+        listing?.whatsapp ?? null,
+        {
+          parentName: e.contactName,
+          parentPhone: e.contactPhone,
+          classLabel: e.classLabel,
+          message: body.slice(0, 300),
+          link,
+        },
+        false,
+      );
     }
     return this.thread(user, id);
   }

@@ -644,3 +644,18 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   them), but have no control on the page any more.
 - A sticky strip (search box + quick links to sections and popular picks) pins under the header after the top search
   scrolls away. Home hero search bar removed; home directory: "Boarding" removed, "Colleges" became "Institutions".
+
+## 2026-12-11 — Leads to schools by WhatsApp, not email (owner's choice)
+
+- New notification channel `WHATSAPP` (enum value, migration `20261211100000_whatsapp_channel`) sent through the
+  **Meta WhatsApp Cloud API** (`CloudWhatsAppProvider`; `console` in development). Business-started messages need
+  approved templates: two carry everything, `lead_alert` and `school_update` (wording in docs/WHATSAPP.md).
+- Routing (`routeChannels`): a user with any school / institution membership gets every notice whose template has a
+  WhatsApp version by WhatsApp + in-app; email and SMS are dropped. OTP and password reset are unchanged. Parents are
+  unchanged.
+- Lead alert recipients: the listing's `whatsapp` number when set (one alert; the team gets in-app), otherwise each
+  team member's phone. The alert includes the parent's name, phone, class and message, and a button to the
+  conversation. Applies to institutions too (same team model).
+- A WhatsApp alert that fails for good (4xx, e.g. number not on WhatsApp) is re-sent by SMS when the template has an
+  SMS text. 429 / 5xx / network errors retry (3 attempts). Without `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` the
+  server behaves as before (SMS + email), so production keeps working until Meta approves the templates.

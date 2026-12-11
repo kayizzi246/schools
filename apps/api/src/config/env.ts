@@ -39,6 +39,13 @@ const schema = z.object({
   EGOSMS_PASSWORD: z.string().optional(),
   EGOSMS_SENDER_ID: z.string().optional(),
   EGOSMS_URL: z.string().default('https://comms.egosms.co/api/v1/json/'),
+  /** WhatsApp alerts to school / institution teams: console (dev, prints to the log) or Meta WhatsApp Cloud API. */
+  WHATSAPP_PROVIDER: z.enum(['console', 'cloud']).default('console'),
+  WHATSAPP_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  WHATSAPP_API_VERSION: z.string().default('v21.0'),
+  /** Language code the message templates were approved in (WhatsApp Manager). */
+  WHATSAPP_LANG: z.string().default('en'),
   NEW_DEVICE_OTP: bool,
   /** Google sign-in (OAuth client of type "Web application"). Leave empty to hide the Google button. */
   GOOGLE_CLIENT_ID: z.string().default(''),

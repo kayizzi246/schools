@@ -3,11 +3,35 @@ import type { NotificationChannel } from '@edu/db';
 import { Queue } from 'bullmq';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
-import { createSmsProvider, EmailProvider, SmsProvider, SmtpEmailProvider } from './providers';
+import {
+  createSmsProvider,
+  createWhatsAppProvider,
+  EmailProvider,
+  SmsProvider,
+  SmtpEmailProvider,
+  whatsappReady,
+  type WhatsAppMessage,
+  type WhatsAppProvider,
+} from './providers';
 import { renderEmail, TEMPLATES, type TemplateData, type TemplateName } from './templates';
 
 export const NOTIFY_QUEUE = 'notifications';
-export type Channel = 'sms' | 'email' | 'inApp';
+export type Channel = 'sms' | 'email' | 'inApp' | 'whatsapp';
+
+/**
+ * School and institution teams get their notices by WhatsApp + in-app instead of email / SMS (owner, 2026-12-11),
+ * whenever the template has a WhatsApp version and WhatsApp is set up. Everyone else keeps the asked channels.
+ */
+export function routeChannels(
+  wanted: Channel[],
+  opts: { team: boolean; hasWhatsApp: boolean; ready: boolean },
+) {
+  if (!opts.team || !opts.hasWhatsApp || !opts.ready)
+    return wanted.filter((c) => c !== 'whatsapp' || opts.ready);
+  const out = wanted.filter((c) => c === 'inApp' || c === 'whatsapp');
+  if (!out.includes('whatsapp') && wanted.some((c) => c === 'sms' || c === 'email')) out.push('whatsapp');
+  return out;
+}
 
 export interface SendInput {
   userId?: string;
@@ -35,6 +59,7 @@ export class NotificationService implements OnModuleDestroy {
   private queue?: Queue;
   sms: SmsProvider = createSmsProvider();
   email: EmailProvider = new SmtpEmailProvider();
+  whatsapp: WhatsAppProvider = createWhatsAppProvider();
 
   constructor(private readonly prisma: PrismaService) {
     if (env.QUEUE_MODE === 'redis') {
@@ -55,15 +80,21 @@ export class NotificationService implements OnModuleDestroy {
       const tpl = TEMPLATES[input.template] as (typeof TEMPLATES)[TemplateName] & Record<string, unknown>;
       const data = input.data ?? {};
       let { phone, email } = input;
-      if (input.userId && (!phone || !email)) {
+      let team = false;
+      if (input.userId) {
         const u = await this.prisma.user.findUnique({
           where: { id: input.userId },
-          select: { phone: true, email: true },
+          select: { phone: true, email: true, memberships: { select: { id: true }, take: 1 } },
         });
         phone ??= u?.phone;
         email ??= u?.email ?? undefined;
+        team = Boolean(u?.memberships.length);
       }
-      const wanted = input.channels ?? (['sms', 'email', 'inApp'] as Channel[]);
+      const wanted = routeChannels(input.channels ?? (['sms', 'email', 'inApp'] as Channel[]), {
+        team,
+        hasWhatsApp: 'whatsapp' in tpl && Boolean(tpl.whatsapp),
+        ready: whatsappReady(),
+      });
 
       if (wanted.includes('inApp') && 'inApp' in tpl && tpl.inApp && input.userId) {
         const n = (tpl.inApp as (d: TemplateData) => { title: string; body: string; link?: string })(data);
@@ -74,34 +105,38 @@ export class NotificationService implements OnModuleDestroy {
         jobs.push({ channel: 'SMS', to: phone });
       if (wanted.includes('email') && 'email' in tpl && tpl.email && email)
         jobs.push({ channel: 'EMAIL', to: email });
+      if (wanted.includes('whatsapp') && 'whatsapp' in tpl && tpl.whatsapp && phone)
+        jobs.push({ channel: 'WHATSAPP', to: phone });
 
-      for (const j of jobs) {
-        const log = await this.prisma.notificationLog.create({
-          data: {
-            userId: input.userId,
-            channel: j.channel,
-            to: j.to,
-            template: input.template,
-            providerResponse: { data: redact(data) },
-          },
-        });
-        if (this.queue) {
-          await this.queue.add(
-            'deliver',
-            { logId: log.id, data },
-            {
-              attempts: 3,
-              backoff: { type: 'exponential', delay: 5000 },
-              removeOnComplete: 1000,
-              removeOnFail: 5000,
-            },
-          );
-        } else {
-          await this.deliver(log.id, data, 1, 1);
-        }
-      }
+      for (const j of jobs) await this.enqueue(input.userId, j.channel, j.to, input.template, data);
     } catch (e) {
       this.logger.error(`Failed to queue ${input.template}: ${(e as Error).message}`);
+    }
+  }
+
+  private async enqueue(
+    userId: string | undefined,
+    channel: NotificationChannel,
+    to: string,
+    template: TemplateName,
+    data: TemplateData,
+  ) {
+    const log = await this.prisma.notificationLog.create({
+      data: { userId, channel, to, template, providerResponse: { data: redact(data) } },
+    });
+    if (this.queue) {
+      await this.queue.add(
+        'deliver',
+        { logId: log.id, data },
+        {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 1000,
+          removeOnFail: 5000,
+        },
+      );
+    } else {
+      await this.deliver(log.id, data, 1, 1);
     }
   }
 
@@ -114,6 +149,8 @@ export class NotificationService implements OnModuleDestroy {
     if (log.channel === 'SMS') {
       const text = (tpl.sms as (d: TemplateData) => string)(data);
       result = await this.sms.send(log.to, text);
+    } else if (log.channel === 'WHATSAPP') {
+      result = await this.whatsapp.send(log.to, (tpl.whatsapp as (d: TemplateData) => WhatsAppMessage)(data));
     } else {
       const e = (
         tpl.email as (d: TemplateData) => {
@@ -137,6 +174,9 @@ export class NotificationService implements OnModuleDestroy {
         costUGX: result.costUGX,
       },
     });
+    // A WhatsApp alert that cannot be delivered (number not on WhatsApp, template not approved…) goes by SMS.
+    if (!result.ok && final && log.channel === 'WHATSAPP' && tpl.sms)
+      await this.enqueue(log.userId ?? undefined, 'SMS', log.to, log.template as TemplateName, data);
     if (!result.ok && !final) throw new Error(result.error ?? 'Delivery failed');
   }
 }

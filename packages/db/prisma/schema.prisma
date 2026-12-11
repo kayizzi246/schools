@@ -269,6 +269,7 @@ enum ChangeStatus {
 enum NotificationChannel {
   SMS
   EMAIL
+  WHATSAPP
 }
 
 enum DeliveryStatus {

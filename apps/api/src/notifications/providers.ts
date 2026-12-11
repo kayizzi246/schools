@@ -96,3 +96,93 @@ export class SmtpEmailProvider implements EmailProvider {
     }
   }
 }
+
+/** One WhatsApp template message: the approved template's name, its body values in order, and the button link. */
+export interface WhatsAppMessage {
+  /** Template name exactly as approved in WhatsApp Manager (docs/WHATSAPP.md). */
+  template: string;
+  /** Values for {{1}}, {{2}}… in the template body. */
+  params: string[];
+  /** Dynamic part of the template's URL button (the button URL ends in {{1}}), e.g. "dashboard/school/enquiries/x". */
+  button?: string;
+  /** Plain-text preview: what the console provider prints and what the log keeps. */
+  preview: string;
+}
+
+export interface WhatsAppProvider {
+  send(to: string, message: WhatsAppMessage): Promise<SendResult>;
+}
+
+/** Development: prints the WhatsApp message to the API log. */
+export class ConsoleWhatsAppProvider implements WhatsAppProvider {
+  private readonly logger = new Logger('WhatsApp');
+  async send(to: string, m: WhatsAppMessage): Promise<SendResult> {
+    this.logger.log(`🟢 WhatsApp to ${to} [${m.template}]: ${m.preview}`);
+    return { ok: true, response: { console: true } };
+  }
+}
+
+/** WhatsApp text parameters may not contain new lines, tabs or more than 4 spaces in a row, max 1024 chars. */
+const waText = (v: string) =>
+  v
+    .replace(/[\n\t]+/g, ' ')
+    .replace(/ {4,}/g, '   ')
+    .slice(0, 1000) || '-';
+
+/**
+ * Meta WhatsApp Cloud API: POST https://graph.facebook.com/<version>/<phone-number-id>/messages, Bearer token.
+ * Business-started messages must use an approved template. Numbers in international form without "+".
+ * Errors: 4xx = our request or the number is wrong (no retry, except 429 rate limit); 5xx / network = retry.
+ */
+export class CloudWhatsAppProvider implements WhatsAppProvider {
+  constructor(private readonly fetcher: typeof fetch = fetch) {}
+
+  async send(to: string, m: WhatsAppMessage): Promise<SendResult> {
+    const components: object[] = [
+      { type: 'body', parameters: m.params.map((p) => ({ type: 'text', text: waText(p) })) },
+    ];
+    if (m.button)
+      components.push({
+        type: 'button',
+        sub_type: 'url',
+        index: '0',
+        parameters: [{ type: 'text', text: m.button.replace(/^\//, '') }],
+      });
+    const body = {
+      messaging_product: 'whatsapp',
+      to: to.replace(/\D/g, ''),
+      type: 'template',
+      template: { name: m.template, language: { code: env.WHATSAPP_LANG }, components },
+    };
+    let res: Response;
+    try {
+      res = await this.fetcher(
+        `https://graph.facebook.com/${env.WHATSAPP_API_VERSION}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+    } catch (e) {
+      return { ok: false, error: `Network error: ${(e as Error).message}`, retryable: true };
+    }
+    const json = (await res.json().catch(() => ({}))) as {
+      messages?: { id: string }[];
+      error?: { message?: string; code?: number };
+    };
+    if (res.ok && json.messages?.length) return { ok: true, response: json };
+    const error = json.error?.message ?? `HTTP ${res.status}`;
+    return { ok: false, response: json, error, retryable: res.status >= 500 || res.status === 429 };
+  }
+}
+
+/** WhatsApp can be used: always in development (console), in production only with a token and number id. */
+export function whatsappReady() {
+  return env.WHATSAPP_PROVIDER === 'console' || Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
+}
+
+export function createWhatsAppProvider(): WhatsAppProvider {
+  return env.WHATSAPP_PROVIDER === 'cloud' ? new CloudWhatsAppProvider() : new ConsoleWhatsAppProvider();
+}

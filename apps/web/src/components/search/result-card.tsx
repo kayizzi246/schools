@@ -26,7 +26,7 @@ export const RANK_COLS =
  * scrolls sideways: photo + name (rank badge on the right), key facts, rating and fees, then the buttons.
  */
 const CARD_SM =
-  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-2 max-xl:px-3 max-xl:py-2.5 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'price_act']";
+  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
@@ -88,7 +88,7 @@ export interface RowData {
   compare: Parameters<typeof CompareButton>[0]['category'];
 }
 
-/** "4.7" in a pill, five stars and the number of reviews. */
+/** "4.7" and five stars on one line, the number of reviews under them. */
 function Rating({ value, count }: { value: number; count: number }) {
   if (!count) return <p className="text-[12.5px] text-muted">No reviews yet</p>;
   const r = Math.round(value * 10) / 10;
@@ -96,18 +96,18 @@ function Rating({ value, count }: { value: number; count: number }) {
     <div
       role="img"
       aria-label={`Rated ${r} out of 5 from ${count} reviews`}
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 xl:flex-col xl:flex-nowrap"
+      className="flex flex-col items-center gap-0.5"
     >
-      <span className="rounded-full px-2.5 py-0.5 text-[15px] leading-tight font-[800] text-[#0f2418] ring-1 ring-[#2a7a4f]/50">
-        {r.toFixed(1)}
-      </span>
-      <span className="flex gap-px" aria-hidden>
-        {Array.from({ length: 5 }, (_, i) => (
-          <Star
-            key={i}
-            className={cn('size-3.5', i < Math.round(r) ? 'fill-orange text-orange' : 'text-[#d5dbe1]')}
-          />
-        ))}
+      <span className="flex items-center gap-1.5">
+        <span className="text-[15px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
+        <span className="flex gap-px" aria-hidden>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Star
+              key={i}
+              className={cn('size-3', i < Math.round(r) ? 'fill-orange text-orange' : 'text-[#d5dbe1]')}
+            />
+          ))}
+        </span>
       </span>
       <span className="text-[12px] font-semibold text-orange-text" aria-hidden>
         {count.toLocaleString()} {count === 1 ? 'review' : 'reviews'}
@@ -139,7 +139,7 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
+        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:gap-x-4 xl:px-4 xl:py-2',
         CARD_SM,
         showLead ? RANK_COLS : PLAIN_COLS,
         tone.row,
@@ -182,7 +182,7 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-12 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2 xl:size-14',
+            'block size-11 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2',
             medal?.logo ?? 'ring-[#e3e8ee]',
           )}
           tabIndex={-1}
@@ -234,14 +234,14 @@ export function ListingRow({
           {chips.slice(0, 4).map((c) => (
             <li
               key={c}
-              className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[11.5px] leading-4 xl:px-2.5 xl:py-1 xl:text-[12px] font-medium whitespace-nowrap text-ink"
+              className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[11.5px] leading-4 font-medium whitespace-nowrap text-ink"
             >
               {c}
             </li>
           ))}
           {more > 0 && (
             <li
-              className="rounded-full bg-[#fff1de] px-2 py-1 text-[12px] leading-4 font-semibold text-orange-text"
+              className="rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-orange-text"
               title={chips.slice(4).join(', ')}
             >
               +{more}
@@ -257,12 +257,8 @@ export function ListingRow({
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>
-          {d.priceUnit && <span className="block text-[12px] text-muted">{d.priceUnit}</span>}
+          {d.priceUnit && <span className="text-[12px] text-muted max-xl:block xl:ml-1">{d.priceUnit}</span>}
         </p>
-        <span
-          aria-hidden
-          className="mt-1.5 hidden h-1 w-full max-w-[120px] rounded-full bg-[linear-gradient(90deg,#2a7a4f,#5fc48a)] xl:block"
-        />
       </div>
 
       {/* Actions: two-part View / Compare box, then Save */}
@@ -272,28 +268,28 @@ export function ListingRow({
           '!flex-row items-center !justify-start gap-2 max-xl:!justify-end max-xl:[grid-area:act]',
         )}
       >
-        <div className="flex rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px] xl:block xl:w-[118px]">
+        <div className="flex rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px]">
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-11 items-center justify-center gap-0.5 rounded-l-[10.5px] max-xl:px-4 xl:min-h-9 xl:rounded-l-none xl:rounded-t-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-2 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
+            className="flex min-h-11 items-center justify-center gap-0.5 rounded-l-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-4 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />
           </ResultLink>
-          <div className="max-xl:w-11 xl:w-full [&>span]:flex [&>span]:h-full [&>span]:w-full">
+          <div className="w-11 [&>span]:flex [&>span]:h-full [&>span]:w-full">
             <CompareButton
               id={result.id}
               name={result.name}
               category={d.compare}
-              className="min-h-8 w-full gap-1 rounded-l-none rounded-r-[10.5px] max-xl:h-full xl:rounded-t-none xl:rounded-r-none xl:rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#f1f7f3] max-xl:gap-0 max-xl:px-0 max-xl:text-[0px] max-xl:[&_svg]:size-5 [&_svg]:size-3.5"
+              className="h-full min-h-0 w-full gap-0 rounded-l-none rounded-r-[10.5px] border-0 bg-white px-0 text-[0px] text-navy shadow-none hover:bg-[#f1f7f3] [&_svg]:size-5"
             />
           </div>
         </div>
         <ShortlistButton
           targetType={d.shortlist}
           targetId={result.id}
-          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white px-4 text-[13px] font-bold text-navy max-xl:size-11 max-xl:gap-0 max-xl:px-0 max-xl:text-[0px] xl:max-2xl:size-11 xl:max-2xl:gap-0 xl:max-2xl:px-0 xl:max-2xl:text-[0px] ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
+          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white size-11 gap-0 px-0 text-[0px] text-navy ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
         />
       </div>
     </article>

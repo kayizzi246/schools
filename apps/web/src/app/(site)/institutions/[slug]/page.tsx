@@ -37,7 +37,8 @@ import {
 import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
-import { Showcase } from '@/components/listing/showcase';
+import { PhotoHero } from '@/components/listing/photo-hero';
+import { SchoolContact } from '@/components/listing/school-sections';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { StickyStrip } from '@/components/listing/sticky-strip';
 import { SummaryCard } from '@/components/listing/summary-card';
@@ -127,7 +128,7 @@ export default async function InstitutionPage({ params }: Props) {
     { id: 'programmes', label: 'Programmes', count: i.programmes.length },
     { id: 'campuses', label: 'Campuses', count: i.campuses.length },
     { id: 'reviews', label: 'Reviews', count: i.reviewCount },
-    { id: 'location', label: 'Location' },
+    { id: 'location', label: 'Contact & location' },
   ];
   const facts: [string, string][] = [
     ['Type', label(i.type)],
@@ -141,9 +142,6 @@ export default async function InstitutionPage({ params }: Props) {
     : null;
   const intakes = [...new Set(i.programmes.flatMap((p) => p.intakes))];
   const reply = responseTime(i.responseTimeMins);
-  const subtitle = i.website
-    ? i.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-    : (i.address ?? i.district.name);
 
   return (
     <ProfilePage>
@@ -168,6 +166,9 @@ export default async function InstitutionPage({ params }: Props) {
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
+
+      {/* ── Photo hero: the institution's pictures first ── */}
+      <PhotoHero name={i.name} photos={i.photos} />
 
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
       <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
@@ -263,15 +264,6 @@ export default async function InstitutionPage({ params }: Props) {
               title={`${i.name} at a glance`}
               text={i.description ?? `${i.name} is a ${label(i.type).toLowerCase()} in ${i.district.name}.`}
             />
-            <Showcase
-              id={i.id}
-              name={i.name}
-              subtitle={subtitle}
-              photos={i.photos}
-              lat={i.lat}
-              lng={i.lng}
-              kind="institution"
-            />
             <OverviewGrid
               title={`${label(i.type)} overview`}
               rows={[
@@ -361,8 +353,16 @@ export default async function InstitutionPage({ params }: Props) {
             />
           </Section>
 
-          <Section id="location" icon={MapPin} title="Location" tone="bg-bad-bg text-bad">
-            <p className="text-muted">{i.address ?? i.district.name}</p>
+          <Section id="location" icon={MapPin} title="Contact & location" tone="bg-bad-bg text-bad">
+            <SchoolContact
+              info={{
+                address: i.address,
+                district: i.district.name,
+                phone: i.phone,
+                email: i.email,
+                website: i.website,
+              }}
+            />
             {i.lat !== null && i.lng !== null && (
               <div className="mt-3 space-y-3">
                 <div className="overflow-hidden rounded-[16px]">

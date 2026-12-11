@@ -1,4 +1,5 @@
 import { BadgeCheck, MessageCircle, Star, Wallet, type LucideIcon } from 'lucide-react';
+import { Reveal } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 
 /**
@@ -217,15 +218,17 @@ export function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'pb-4')}>
-      <div className="mb-2.5 flex items-center gap-2.5">
-        <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
-          <Icon className="size-4" aria-hidden />
-        </span>
-        <h2 id={`${id}-title`} className="text-[20px] font-extrabold tracking-tight text-ink">
-          {title}
-        </h2>
-      </div>
-      {children}
+      <Reveal>
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
+            <Icon className="size-4" aria-hidden />
+          </span>
+          <h2 id={`${id}-title`} className="text-[20px] font-extrabold tracking-tight text-ink">
+            {title}
+          </h2>
+        </div>
+        {children}
+      </Reveal>
     </section>
   );
 }

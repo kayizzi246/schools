@@ -258,7 +258,7 @@ function FilterDrop({
             if (searchable) searchRef.current?.focus();
             else focusOption('selected');
           }}
-          className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[220px] overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_12px_32px_-8px_rgba(20,83,45,0.28)] motion-safe:animate-[drop-in_120ms_ease-out]"
+          className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[220px] overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_12px_32px_-8px_rgba(20,83,45,0.28)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
         >
           {searchable && (
             <div className="border-b border-line p-2">

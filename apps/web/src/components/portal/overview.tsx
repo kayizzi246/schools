@@ -13,6 +13,7 @@ import {
   Star,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
+import { CountUp } from '@/components/motion/count-up';
 import {
   BarChart,
   Empty,
@@ -153,7 +154,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               <Inbox className="size-6" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[28px] leading-none font-extrabold tabular-nums">{waiting}</p>
+              <p className="text-[28px] leading-none font-extrabold tabular-nums">
+                <CountUp value={waiting} />
+              </p>
               <p className="mt-1 text-[14px] text-white/90">
                 {waiting === 1
                   ? 'new lead waiting'
@@ -315,11 +318,15 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <KpiGrid>
           <Kpi
             label="People who saw your page"
-            value={kpis.views30d.toLocaleString()}
+            value={<CountUp value={kpis.views30d} />}
             href={`${b}/analytics`}
           />
-          <Kpi label="Leads (messages)" value={kpis.enquiries30d.toLocaleString()} href={`${b}/enquiries`} />
-          <Kpi label="Saved by parents" value={kpis.shortlisted.toLocaleString()} />
+          <Kpi
+            label="Leads (messages)"
+            value={<CountUp value={kpis.enquiries30d} />}
+            href={`${b}/enquiries`}
+          />
+          <Kpi label="Saved by parents" value={<CountUp value={kpis.shortlisted} />} />
           <Kpi
             label="Rating"
             value={

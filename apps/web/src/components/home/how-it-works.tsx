@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, MessageCircle, Scale, Search } from 'lucide-react';
+import { Reveal } from '@/components/motion/reveal';
 
 const STEPS = [
   {
@@ -31,9 +32,11 @@ export function HowItWorks() {
       </div>
       <ol className="mt-8 grid gap-4 md:grid-cols-3">
         {STEPS.map(({ Icon, title, text }, i) => (
-          <li
+          <Reveal
+            as="li"
             key={title}
-            className="relative overflow-hidden rounded-[16px] border border-line bg-white p-5 transition-shadow hover:shadow-[0_12px_32px_-14px_rgba(20,83,45,0.35)] md:p-6"
+            delay={i * 0.1}
+            className="group relative overflow-hidden rounded-[16px] border border-line bg-white p-5 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-14px_rgba(20,83,45,0.4)] md:p-6"
           >
             <span
               aria-hidden
@@ -41,7 +44,7 @@ export function HowItWorks() {
             >
               {i + 1}
             </span>
-            <span className="grid size-12 place-items-center rounded-[12px] bg-navy text-[#ffc46e]">
+            <span className="grid size-12 place-items-center rounded-[12px] bg-navy text-[#ffc46e] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
               <Icon className="size-6" aria-hidden />
             </span>
             <h3 className="mt-4 text-[18px] font-extrabold text-ink">
@@ -49,7 +52,7 @@ export function HowItWorks() {
               {title}
             </h3>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{text}</p>
-          </li>
+          </Reveal>
         ))}
       </ol>
       <div className="mt-6 flex flex-wrap justify-center gap-3">

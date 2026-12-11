@@ -1,4 +1,5 @@
 import { BadgeCheck, MessageCircle, Wallet } from 'lucide-react';
+import { CountUp } from '@/components/motion/count-up';
 import type { HomeData } from './types';
 
 /** Under the hero: how much is listed, and the three promises that make parents trust the site. */
@@ -25,7 +26,7 @@ export function TrustBar({ counts }: { counts?: HomeData['counts'] }) {
               <div key={s.label} className="flex items-baseline gap-1.5">
                 <dt className="sr-only">{s.label}</dt>
                 <dd className="text-[22px] leading-none font-extrabold text-navy tabular-nums">
-                  {s.n.toLocaleString()}
+                  <CountUp value={s.n} />
                 </dd>
                 <span aria-hidden className="text-[13.5px] font-medium text-muted">
                   {s.label}

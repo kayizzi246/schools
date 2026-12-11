@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Quote } from 'lucide-react';
+import { Reveal } from '@/components/motion/reveal';
 import { Stars } from '@/components/ui/stars';
 import type { Testimonial } from './types';
 
@@ -16,8 +17,13 @@ export function Testimonials({ items }: { items?: Testimonial[] }) {
         What parents say
       </h2>
       <ul className="mt-8 grid gap-4 md:grid-cols-3">
-        {shown.map((t) => (
-          <li key={t.id} className="flex flex-col rounded-[16px] border border-line bg-white p-5 md:p-6">
+        {shown.map((t, i) => (
+          <Reveal
+            as="li"
+            key={t.id}
+            delay={i * 0.1}
+            className="flex flex-col rounded-[16px] border border-line bg-white p-5 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-14px_rgba(20,83,45,0.4)] md:p-6"
+          >
             <Quote className="size-7 text-orange" aria-hidden />
             <Stars value={t.rating} />
             <blockquote className="mt-3 line-clamp-5 flex-1 text-[15px] leading-relaxed text-ink">
@@ -29,7 +35,7 @@ export function Testimonials({ items }: { items?: Testimonial[] }) {
                 {t.about.name}
               </Link>
             </p>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

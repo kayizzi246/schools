@@ -675,3 +675,12 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   right, key facts, rating and fees, then View / Compare / Save) instead of a table that scrolls sideways. Same DOM
   as the desktop ranked row (CSS grid areas), so each result is still one `result-card`. Desktop is unchanged. No
   WhatsApp button on cards: contact details stay behind the parent pass.
+
+## 2026-12-11 — Livelier site (owner's request)
+
+- New web dependencies: `tw-animate-css` (enter / exit animations for pop-ups: search dropdowns, photo viewer) and
+  `@number-flow/react` (`CountUp`: numbers roll up when they come into view: home counts, dashboard numbers).
+  `lenis` (already installed, unused) now gives smooth scrolling on the public site (`SmoothScroll`), off on touch
+  screens, with reduced motion and inside dialogs / pop-ups.
+- `Reveal` (motion): sections fade and lift in once when scrolled into view: every profile section, the home steps
+  and reviews (staggered), with hover lift on cards. Everything is static with `prefers-reduced-motion`.

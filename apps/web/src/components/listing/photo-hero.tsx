@@ -83,10 +83,10 @@ export function PhotoHero({ name, photos }: { name: string; photos: Photo[] }) {
       </section>
 
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#06140c]/95" />
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#06140c]/95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           onKeyDown={onKey}
-          className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none sm:p-6"
+          className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-6"
         >
           <div className="flex items-center gap-3">
             <Dialog.Title className="min-w-0 flex-1 truncate font-display text-[16px] font-bold">
@@ -109,9 +109,10 @@ export function PhotoHero({ name, photos }: { name: string; photos: Photo[] }) {
           <figure className="relative my-3 flex min-h-0 flex-1 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- storage URL, already sized */}
             <img
+              key={photos[at]!.url}
               src={photos[at]!.url}
               alt={alt(at)}
-              className="max-h-full max-w-full rounded-[12px] object-contain"
+              className="max-h-full max-w-full rounded-[12px] object-contain motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-[0.98] motion-safe:duration-300"
             />
             {photos[at]!.caption && (
               <figcaption className="absolute inset-x-0 bottom-0 text-center text-sm text-white/90">

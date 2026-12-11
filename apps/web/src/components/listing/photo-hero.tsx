@@ -12,7 +12,15 @@ type Photo = { url: string; thumb: string; caption: string | null };
  * Tall photo hero at the top of a profile: one large picture and up to four smaller ones beside it
  * (phones: one picture with a counter). Any picture opens a full-screen viewer with next / previous.
  */
-export function PhotoHero({ name, photos }: { name: string; photos: Photo[] }) {
+export function PhotoHero({
+  name,
+  photos,
+  className = 'mt-4',
+}: {
+  name: string;
+  photos: Photo[];
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const count = photos.length;
@@ -27,7 +35,10 @@ export function PhotoHero({ name, photos }: { name: string; photos: Photo[] }) {
     return (
       <div
         aria-hidden
-        className="mt-4 grid h-[260px] place-items-center rounded-[20px] bg-gradient-to-br from-navy to-navy-deep font-display text-6xl font-extrabold text-white/25 sm:h-[340px] lg:h-[420px]"
+        className={cn(
+          className,
+          'grid h-[260px] place-items-center rounded-[20px] bg-gradient-to-br from-navy to-navy-deep font-display text-6xl font-extrabold text-white/25 sm:h-[340px] lg:h-[420px]',
+        )}
       >
         {initials(name)}
       </div>
@@ -41,7 +52,7 @@ export function PhotoHero({ name, photos }: { name: string; photos: Photo[] }) {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <section aria-label={`${name}: photos`} className="relative mt-4">
+      <section aria-label="Photos" className={cn('relative', className)}>
         <div
           className={cn(
             'grid h-[280px] gap-2 overflow-hidden rounded-[20px] sm:h-[380px] lg:h-[480px]',

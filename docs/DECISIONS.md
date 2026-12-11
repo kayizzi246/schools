@@ -709,3 +709,7 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
 ## 2026-12-11 — One search panel on every search page
 
 Owner's choice: every search page (category, section and SEO landing pages) has one search panel. It has four labelled dropdowns (schools: type, gender, religion, district; institutions: type, award, mode, district; materials: type, level, price, subject), then the name search and a Search button. The dark pill search bar ("What / Where"), the sticky search strip, the quick-filter dropdowns and the section count chips were removed. Native `<select>` elements are used so they work well on phones and with screen readers.
+
+## 2026-12-11 — School page order, each thing shown once
+
+Owner's order for the school profile: name and key facts (type, gender, day/boarding, religion, curriculum, ownership, founded, students, reg. no.) → description and photos → facilities → school fees → personnel, subjects, UNEB results, co-curricular, applications, reviews, contact & location. Nothing repeats: the school name is shown only in the title (breadcrumb, sticky strip, "… details" heading and "… at a glance" title dropped); the key facts appear only in the header (the school information card is gone); fees appear only in their section (the "Fees from" box and the side fees card are gone). The phone bottom bar still shows "fees from".

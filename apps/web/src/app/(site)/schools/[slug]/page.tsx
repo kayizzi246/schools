@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { CLASS_LABELS, SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
 import { EnquiryCard } from '@/components/listing/enquiry-card';
-import { FeesCard } from '@/components/listing/fees-card';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
@@ -32,7 +31,6 @@ import {
   FacilitiesGallery,
   FeesPivot,
   SchoolContact,
-  SchoolInfoCard,
   PersonnelGrid,
   ResultsBlock,
   SubjectsBlock,
@@ -42,7 +40,6 @@ import {
 } from '@/components/listing/school-sections';
 import {
   GoodToKnow,
-  PriceBox,
   ProfileLogo,
   ProfilePage,
   ProfileTitle,
@@ -53,7 +50,6 @@ import {
   profileAction,
   profilePrimary,
   WhatsAppButton,
-  stripClass,
 } from '@/components/listing/profile-parts';
 import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
@@ -68,8 +64,7 @@ import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { buttonVariants } from '@/components/ui/button';
 import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
-import { Stars } from '@/components/ui/stars';
-import { EMPTY, date, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { date, initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
@@ -188,12 +183,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
-  // Sections follow the school page template: information, facilities, personnel, academics and UNEB
-  // performance, co-curricular, fees, applications; then reviews and location. Empty optional ones are hidden.
+  // Owner's order: name and key facts, then description and photos, facilities, fees; then personnel,
+  // academics, UNEB performance, co-curricular, applications, reviews and contact. Each thing is shown once:
+  // the name only in the title, the key facts only in the header. Empty optional sections are hidden.
   const sections: NavSection[] = [
-    { id: 'about', label: 'School information' },
-    { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
+    { id: 'about', label: 'About', count: s.photos.length || undefined },
     { id: 'facilities', label: 'Facilities', count: s.facilities.length },
+    { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
     ...(s.personnel.length ? [{ id: 'personnel', label: 'Personnel', count: s.personnel.length }] : []),
     ...(hasSubjects ? [{ id: 'subjects', label: 'Subjects' }] : []),
     ...(s.results.length ? [{ id: 'performance', label: 'UNEB performance' }] : []),
@@ -204,13 +200,19 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     { id: 'reviews', label: 'Reviews', count: s.reviewCount },
     { id: 'location', label: 'Contact & location' },
   ];
-  const facts: [string, string][] = [
-    ['Levels', labels(s.levels)],
-    ['Day or boarding', label(s.boardingType)],
-    ['Curriculum', s.curricula.length ? labels(s.curricula) : EMPTY],
-    ['Founded', s.foundedYear ? String(s.foundedYear) : EMPTY],
-    ['Students', s.studentsCount?.toLocaleString() ?? EMPTY],
-  ];
+  const facts = (
+    [
+      ['School type', labels(s.levels)],
+      ['Gender', s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender)],
+      ['Day or boarding', label(s.boardingType)],
+      ['Religion', s.religion ? label(s.religion) : null],
+      ['Curriculum', s.curricula.length ? labels(s.curricula) : null],
+      ['Ownership', s.ownership ? label(s.ownership) : null],
+      ['Founded', s.foundedYear ? String(s.foundedYear) : null],
+      ['Students', s.studentsCount?.toLocaleString() ?? null],
+      ['Reg. no.', s.registrationNo],
+    ] as [string, string | null][]
+  ).filter((f): f is [string, string] => Boolean(f[1]));
   const nextIntake = s.admissions[0];
   const intakeLine = nextIntake
     ? [
@@ -246,8 +248,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         /{' '}
         <Link href={`/schools/${s.district.slug}`} className="hover:text-navy hover:underline">
           {s.district.name}
-        </Link>{' '}
-        / <span className="text-ink">{s.name}</span>
+        </Link>
       </nav>
       {!s.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
@@ -255,10 +256,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </div>
       )}
 
-      {/* ── Photo hero: the school's pictures first ── */}
-      <PhotoHero name={s.name} photos={s.photos} />
-
-      {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
+      {/* ── 1. Name and key facts; the rating on the right ── */}
       <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo
@@ -290,26 +288,17 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <RatingBox avg={s.avgRating} count={s.reviewCount} breakdown={s.reviews.breakdown} />
       </header>
 
-      {/* ── Highlight strip: fees from, next intake, and the actions ── */}
-      <StickyStrip aria-label="Fees and admissions" className={stripClass}>
-        <PriceBox
-          label="Fees from"
-          unit={`per term${s.feesYear ? ` · ${s.feesYear}` : ''}`}
-          value={s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask the school'}
-        />
+      {/* ── Next intake and the actions (sticks on wide screens) ── */}
+      <StickyStrip
+        aria-label="Admissions and actions"
+        className="mt-4 grid gap-3 rounded-[12px] bg-white p-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-3.5"
+      >
+        <p className="flex items-start gap-2 text-[14px] text-ink/80">
+          <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
+          {intakeLine}
+        </p>
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 pb-2">
-            <p className="font-display text-[16px] font-bold text-ink">{s.name}</p>
-            <Stars value={s.avgRating} count={s.reviewCount} />
-          </div>
-          <p className="mt-2 flex items-start gap-2 text-[14px] text-ink/80">
-            <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
-            {intakeLine}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
+        <div className="flex flex-wrap gap-2 md:justify-end">
           <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
             <Send className="size-4" aria-hidden /> Ask the school
           </a>
@@ -339,54 +328,24 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       {/* ── Pill tabs with counts ── */}
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
-      <div className="mt-5 pb-3">
-        <h2 className="text-[20px] font-extrabold text-ink">{s.name} details</h2>
-      </div>
-
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
+      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
         <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
         <div className="min-w-0 space-y-4">
-          <Section id="about" icon={Info} title="School information" tone="bg-info-bg text-info">
+          <Section id="about" icon={Info} title="About the school" tone="bg-info-bg text-info">
             <div className="space-y-4">
-              <SummaryCard
-                tag="School description"
-                title={`${s.name} at a glance`}
-                text={
-                  s.description ??
-                  `${s.name} is a ${labels(s.levels).toLowerCase()} school in ${s.district.name}.`
-                }
-              />
-              <SchoolInfoCard
-                contact={false}
-                info={{
-                  address: s.address,
-                  district: s.district.name,
-                  phone: s.phone,
-                  email: s.email,
-                  website: s.website,
-                  type: labels(s.levels),
-                  curriculum: s.curricula.length ? labels(s.curricula) : null,
-                  ownership: s.ownership ? label(s.ownership) : null,
-                  category: label(s.boardingType),
-                  gender: s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender),
-                  religion: s.religion ? label(s.religion) : null,
-                  founded: s.foundedYear,
-                  students: s.studentsCount,
-                  registrationNo: s.registrationNo,
-                  profileDoc: s.profileDoc,
-                }}
-              />
+              {s.description && <SummaryCard tag="Description" text={s.description} />}
+              <PhotoHero name={s.name} photos={s.photos} className="" />
             </div>
+          </Section>
+
+          <Section id="facilities" icon={Building2} title="Facilities" tone="bg-ok-bg text-ok">
+            <FacilitiesGallery facilities={s.facilities} photos={s.photos} />
           </Section>
 
           <Section id="fees" icon={Wallet} title="School fees" tone="bg-warn-bg text-warn">
             <FeesPivot fees={s.fees} year={s.feesYear} />
-          </Section>
-
-          <Section id="facilities" icon={Building2} title="School facilities" tone="bg-ok-bg text-ok">
-            <FacilitiesGallery facilities={s.facilities} photos={s.photos} />
           </Section>
 
           {s.personnel.length > 0 && (
@@ -468,8 +427,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </Section>
         </div>
 
-        <aside aria-label="Details and contact" className="space-y-4">
-          <FeesCard fees={s.fees} year={s.feesYear} minFee={s.minFeeUGX} />
+        <aside aria-label="Contact the school" className="space-y-4">
           <div id="enquiry" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
             <EnquiryCard
               target={{

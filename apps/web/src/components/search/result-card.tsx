@@ -26,7 +26,7 @@ export const RANK_COLS =
  * scrolls sideways: photo + name (rank badge on the right), key facts, rating and fees, then the buttons.
  */
 const CARD_SM =
-  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-2 max-xl:p-3 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'rate_price'_'act_act']";
+  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-2 max-xl:px-3 max-xl:py-2.5 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
@@ -208,22 +208,33 @@ export function ListingRow({
               </span>
             )}
             {d.subtitle}
+            {result.reviewCount > 0 && (
+              <span className="inline-flex items-center gap-0.5 font-semibold text-ink xl:hidden">
+                <Star className="size-3.5 fill-orange text-orange" aria-hidden />
+                {(Math.round(result.rating * 10) / 10).toFixed(1)}
+                <span className="font-normal text-muted">({result.reviewCount})</span>
+                <span className="sr-only"> stars from {result.reviewCount} reviews</span>
+              </span>
+            )}
           </p>
         </div>
       </div>
 
       {/* Rating */}
-      <div className={cn('xl:items-center max-xl:[grid-area:rate]', col)}>
+      <div className={cn('xl:items-center max-xl:hidden', col)}>
         <Rating value={result.rating} count={result.reviewCount} />
       </div>
 
       {/* Key facts */}
       <div className={cn(col, 'max-xl:[grid-area:facts]')}>
-        <ul className="flex flex-wrap gap-1.5" aria-label={`${d.kindLabel} details`}>
+        <ul
+          className="flex gap-1.5 max-xl:overflow-hidden xl:flex-wrap"
+          aria-label={`${d.kindLabel} details`}
+        >
           {chips.slice(0, 4).map((c) => (
             <li
               key={c}
-              className="rounded-full bg-[#f1f7f3] px-2.5 py-1 text-[12px] leading-4 font-medium whitespace-nowrap text-ink"
+              className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[11.5px] leading-4 xl:px-2.5 xl:py-1 xl:text-[12px] font-medium whitespace-nowrap text-ink"
             >
               {c}
             </li>
@@ -240,13 +251,13 @@ export function ListingRow({
       </div>
 
       {/* Price */}
-      <div className={cn('gap-0.5 max-xl:items-end max-xl:text-right max-xl:[grid-area:price]', col)}>
+      <div className={cn('gap-0.5 max-xl:[grid-area:price]', col)}>
         <p className="text-[12px] text-muted max-xl:sr-only">{d.priceLabel}</p>
         <p data-testid={d.priceTestId} className="max-xl:whitespace-nowrap">
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>
-          {d.priceUnit && <span className="text-[12px] text-muted max-xl:ml-1 xl:block">{d.priceUnit}</span>}
+          {d.priceUnit && <span className="block text-[12px] text-muted">{d.priceUnit}</span>}
         </p>
         <span
           aria-hidden
@@ -255,22 +266,27 @@ export function ListingRow({
       </div>
 
       {/* Actions: two-part View / Compare box, then Save */}
-      <div className={cn(col, '!flex-row items-center !justify-start gap-2 max-xl:[grid-area:act]')}>
-        <div className="flex flex-1 rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px] xl:block xl:w-[118px] xl:flex-none">
+      <div
+        className={cn(
+          col,
+          '!flex-row items-center !justify-start gap-2 max-xl:!justify-end max-xl:[grid-area:act]',
+        )}
+      >
+        <div className="flex rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px] xl:block xl:w-[118px]">
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-11 flex-1 items-center justify-center gap-0.5 rounded-l-[10.5px] xl:min-h-9 xl:rounded-l-none xl:rounded-t-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-2 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
+            className="flex min-h-11 items-center justify-center gap-0.5 rounded-l-[10.5px] max-xl:px-4 xl:min-h-9 xl:rounded-l-none xl:rounded-t-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-2 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />
           </ResultLink>
-          <div className="flex-1 [&>span]:flex [&>span]:h-full [&>span]:w-full">
+          <div className="max-xl:w-11 xl:w-full [&>span]:flex [&>span]:h-full [&>span]:w-full">
             <CompareButton
               id={result.id}
               name={result.name}
               category={d.compare}
-              className="min-h-8 w-full gap-1 rounded-l-none rounded-r-[10.5px] max-xl:h-full xl:rounded-t-none xl:rounded-r-none xl:rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#f1f7f3] [&_svg]:size-3.5"
+              className="min-h-8 w-full gap-1 rounded-l-none rounded-r-[10.5px] max-xl:h-full xl:rounded-t-none xl:rounded-r-none xl:rounded-b-[10.5px] border-0 bg-white px-2 text-[11px] font-bold tracking-[0.08em] text-navy uppercase shadow-none hover:bg-[#f1f7f3] max-xl:gap-0 max-xl:px-0 max-xl:text-[0px] max-xl:[&_svg]:size-5 [&_svg]:size-3.5"
             />
           </div>
         </div>

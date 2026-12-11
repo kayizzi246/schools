@@ -423,6 +423,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
               requirementsUGX: num(r.requirementsUGX),
             }))}
             year={s.feesYear ?? s.pendingFees?.year ?? null}
+            requirements
           />
         )}
       </Panel>

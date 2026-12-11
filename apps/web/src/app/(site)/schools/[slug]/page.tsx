@@ -7,21 +7,16 @@ import {
   ClipboardCheck,
   Clock,
   ExternalLink,
-  Globe,
   Info,
   MapPin,
-  MessageSquare,
   Music,
   Navigation,
-  Send,
-  ShieldCheck,
   Star,
   Trophy,
   Users,
   Wallet,
 } from 'lucide-react';
-import { CLASS_LABELS, SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
-import { EnquiryCard } from '@/components/listing/enquiry-card';
+import { SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
@@ -39,19 +34,14 @@ import {
   type Person,
 } from '@/components/listing/school-sections';
 import {
-  GoodToKnow,
   ProfileLogo,
   ProfilePage,
   ProfileTitle,
   RatingBox,
   Section,
-  anchorScroll,
-  asideSticky,
   profileAction,
-  profilePrimary,
-  WhatsAppButton,
 } from '@/components/listing/profile-parts';
-import { MobileActionBar } from '@/components/listing/mobile-action-bar';
+import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { SummaryCard } from '@/components/listing/summary-card';
@@ -181,7 +171,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   if (g.locked) return <LockedProfile teaser={g.locked} back="/schools" />;
   const s = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
-  const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
   // Owner's order: name and key facts, then description and photos, facilities, fees; then personnel,
   // academics, UNEB performance, co-curricular, applications, reviews and contact. Each thing is shown once:
@@ -202,9 +191,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   ];
   const facts = (
     [
-      ['School type', labels(s.levels)],
+      ['Level', labels(s.levels)],
       ['Gender', s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender)],
-      ['Day or boarding', label(s.boardingType)],
+      ['Type', label(s.boardingType)],
       ['Religion', s.religion ? label(s.religion) : null],
       ['Curriculum', s.curricula.length ? labels(s.curricula) : null],
       ['Ownership', s.ownership ? label(s.ownership) : null],
@@ -299,10 +288,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </p>
 
         <div className="flex flex-wrap gap-2 md:justify-end">
-          <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
-            <Send className="size-4" aria-hidden /> Ask the school
-          </a>
-          <WhatsAppButton number={s.whatsapp} name={s.name} />
           <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
           <CompareButton
             id={s.id}
@@ -329,7 +314,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[190px_minmax(0,1fr)_340px] lg:items-start">
+      <div className="mt-6 grid gap-5 xl:grid-cols-[190px_minmax(0,1fr)] xl:items-start">
         <SectionNav sections={sections} variant="side" className="hidden xl:block" />
 
         <div className="min-w-0 space-y-4">
@@ -426,57 +411,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             )}
           </Section>
         </div>
-
-        <aside aria-label="Contact the school" className="space-y-4">
-          <div id="enquiry" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
-            <EnquiryCard
-              target={{
-                kind: 'school',
-                id: s.id,
-                name: s.name,
-                phone: s.phone,
-                responseTimeMins: s.responseTimeMins,
-                classOptions,
-              }}
-            />
-            <GoodToKnow
-              items={[
-                ...(s.verified
-                  ? [
-                      {
-                        icon: ShieldCheck,
-                        tone: 'text-ok',
-                        text: 'Details checked by our team before going live.',
-                      },
-                    ]
-                  : []),
-                {
-                  icon: MessageSquare,
-                  tone: 'text-info',
-                  text: 'Messages are free. The school replies to you directly.',
-                },
-                ...(s.website
-                  ? [
-                      {
-                        icon: Globe,
-                        tone: 'text-muted',
-                        text: (
-                          <a
-                            href={s.website}
-                            target="_blank"
-                            rel="noopener noreferrer nofollow"
-                            className="font-semibold text-navy hover:underline"
-                          >
-                            Visit the school website
-                          </a>
-                        ),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </div>
-        </aside>
       </div>
 
       {s.similar.length > 0 && (
@@ -511,12 +445,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             : undefined,
         }}
       />
-      <MobileActionBar
-        priceLabel="Fees from, per term"
-        price={s.minFeeUGX !== null ? ugx(s.minFeeUGX) : 'Ask for fees'}
-        whatsapp={s.whatsapp}
-        name={s.name}
-      />
+      <FloatingContact whatsapp={s.whatsapp} phone={s.phone} name={s.name} />
     </ProfilePage>
   );
 }

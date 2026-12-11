@@ -713,3 +713,7 @@ Owner's choice: every search page (category, section and SEO landing pages) has 
 ## 2026-12-11 — School page order, each thing shown once
 
 Owner's order for the school profile: name and key facts (type, gender, day/boarding, religion, curriculum, ownership, founded, students, reg. no.) → description and photos → facilities → school fees → personnel, subjects, UNEB results, co-curricular, applications, reviews, contact & location. Nothing repeats: the school name is shown only in the title (breadcrumb, sticky strip, "… details" heading and "… at a glance" title dropped); the key facts appear only in the header (the school information card is gone); fees appear only in their section (the "Fees from" box and the side fees card are gone). The phone bottom bar still shows "fees from".
+
+## 2026-12-11 — School page: no message form, floating WhatsApp / Call
+
+Owner's choice: the school profile has no enquiry form and no "Ask the school" button. "WhatsApp us" and "Call us" float at the bottom left on every screen (`FloatingContact`; each shows only when the school has that number). This replaces the phone bottom bar on school pages. Key facts: "Day or boarding" is now "Type", and the levels fact is "Level" so there are not two "type" labels. The public fee table shows tuition only, and classes are short (S1 – S2, P7). The admin check still shows the requirements cost. Institution and programme pages keep their form.

@@ -531,8 +531,22 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
 
 // ───────────────────────── 6. School fees ─────────────────────────
 
-/** Fees per class with Day and Boarding side by side (the template's fee table). */
-export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) {
+/** "Senior 1 – Senior 2" → "S1 – S2", "Primary 7" → "P7". */
+export const shortClass = (c: string) => c.replace(/\bSenior\s+/g, 'S').replace(/\bPrimary\s+/g, 'P');
+
+/**
+ * Fees per class with Day and Boarding side by side (the template's fee table). The public page shows tuition
+ * only; the admin check passes `requirements` to see the requirements cost too.
+ */
+export function FeesPivot({
+  fees,
+  year,
+  requirements = false,
+}: {
+  fees: Fee[];
+  year: number | null;
+  requirements?: boolean;
+}) {
   if (!fees.length)
     return (
       <p className="rounded-[12px] bg-white px-4 py-5 text-muted">
@@ -542,7 +556,7 @@ export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) 
   const classes = [...new Set(fees.map((f) => f.classLabel))];
   const cols = (['DAY', 'BOARDING'] as const).filter((t) => fees.some((f) => f.boardingType === t));
   const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);
-  const anyReq = fees.some((f) => f.requirementsUGX);
+  const anyReq = requirements && fees.some((f) => f.requirementsUGX);
   const low = Math.min(...fees.map((f) => f.tuitionUGX));
   const high = Math.max(...fees.map((f) => f.tuitionUGX));
   return (
@@ -583,7 +597,7 @@ export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) 
             {classes.map((c) => (
               <tr key={c} className="border-t border-line transition-colors hover:bg-[#fafbfd]">
                 <th scope="row" className="px-4 py-3.5 font-semibold text-ink sm:px-5">
-                  {c}
+                  {shortClass(c)}
                 </th>
                 {cols.map((t) => {
                   const f = cell(c, t);
@@ -594,7 +608,7 @@ export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) 
                           <span className="block font-bold whitespace-nowrap text-ink">
                             {f.tuitionUGX.toLocaleString()}
                           </span>
-                          {f.requirementsUGX ? (
+                          {requirements && f.requirementsUGX ? (
                             <span className="block text-[12px] whitespace-nowrap text-muted">
                               + {f.requirementsUGX.toLocaleString()} req.
                             </span>

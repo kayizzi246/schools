@@ -598,3 +598,11 @@
 .dash-table td select {
   min-width: 7.5rem;
 }
+
+/* Quick-filter dropdown pop-up */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}

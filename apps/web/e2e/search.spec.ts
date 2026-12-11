@@ -154,11 +154,19 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   await cards(page);
   await page.waitForLoadState('networkidle');
   const drops = page.getByTestId('quick-filters');
-  await drops.getByLabel('Day or boarding').selectOption('BOARDING');
+  await drops.getByTestId('drop-boarding').click();
+  await page
+    .getByRole('listbox', { name: 'Day or boarding' })
+    .getByRole('option', { name: 'Boarding', exact: true })
+    .click();
   await expect(page).toHaveURL(/boarding=BOARDING/);
-  await drops.getByLabel('Gender').selectOption('MIXED');
+  await drops.getByTestId('drop-gender').click();
+  await page
+    .getByRole('listbox', { name: 'Gender' })
+    .getByRole('option', { name: 'Mixed', exact: true })
+    .click();
   await expect(page).toHaveURL(/boarding=BOARDING.*gender=MIXED|gender=MIXED.*boarding=BOARDING/);
-  await expect(drops.getByLabel('Day or boarding')).toHaveValue('BOARDING');
+  await expect(drops.getByTestId('drop-boarding')).toHaveAccessibleName('Day or boarding: Boarding');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
@@ -181,6 +189,10 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
     .click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
-  await page.getByTestId('quick-filters').getByLabel('Gender').selectOption('GIRLS');
+  await page.getByTestId('quick-filters').getByTestId('drop-gender').click();
+  await page
+    .getByRole('listbox', { name: 'Gender' })
+    .getByRole('option', { name: 'Girls', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
 });

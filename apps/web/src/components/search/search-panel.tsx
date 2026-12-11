@@ -121,7 +121,7 @@ export function SearchPanel({
       {/* Phones: one row that scrolls sideways (the panel sticks under the header); wider: a grid. */}
       <div
         className={cn(
-          '-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:gap-3 md:overflow-visible md:px-0 md:pb-0',
+          '-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:gap-3 md:overflow-visible md:px-0 md:pb-0',
           fields.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4',
         )}
       >
@@ -137,7 +137,7 @@ export function SearchPanel({
               setValues(next);
               go(next, q);
             }}
-            className="w-[158px] shrink-0 snap-start md:w-full"
+            className="w-max min-w-[132px] shrink-0 snap-start md:w-full md:min-w-0"
           />
         ))}
       </div>

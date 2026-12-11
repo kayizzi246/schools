@@ -3,10 +3,12 @@ import type { SearchResponse } from '@edu/shared';
 import { JsonLd } from '@/components/listing/json-ld';
 import { buttonVariants } from '@/components/ui/button';
 import { RankScroll, ResultCard } from './result-card';
-import { searchHref } from '@/lib/search-url';
+import { getLists } from '@/lib/search-data';
+import { toCategory } from '@/lib/search-url';
+import { SearchPanel } from './search-panel';
 
-/** Server-rendered landing page for SEO (district, level, course field, subject). */
-export function SeoLanding({
+/** Server-rendered landing page for SEO (district, level, course field, subject), with the same search panel. */
+export async function SeoLanding({
   title,
   intro,
   data,
@@ -20,6 +22,15 @@ export function SeoLanding({
   links?: { href: string; label: string }[];
 }) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
+  const lists = await getLists();
+  const category = toCategory(params.category);
+  // District pages pass the district as `where`: show it in the District dropdown.
+  const start = {
+    ...params,
+    district:
+      params.district ?? (lists.districts.some((d) => d.slug === params.where) ? params.where : undefined),
+  };
+  const keep = Object.fromEntries(Object.entries(params).filter(([k]) => k !== 'category' && k !== 'where'));
   return (
     <div className="container-page py-8">
       <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
@@ -30,16 +41,18 @@ export function SeoLanding({
       </nav>
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{intro}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={searchHref(params)} className={buttonVariants({ variant: 'navy' })}>
-          Refine with filters ({data.total})
-        </Link>
-        {links?.map((l) => (
-          <Link key={l.href} href={l.href} className={buttonVariants({ variant: 'outline' })}>
-            {l.label}
-          </Link>
-        ))}
+      <div className="mt-5">
+        <SearchPanel category={category} params={start} keep={keep} lists={lists} />
       </div>
+      {links && links.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={buttonVariants({ variant: 'outline' })}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+      )}
       <RankScroll className="mt-6">
         <ul className="space-y-3">
           {data.results.map((r) => (

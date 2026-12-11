@@ -16,13 +16,11 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   // The home page has no search bar (owner's choice, 2026-12-10): the Schools page's own search does this.
   await page.goto('/schools');
   await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
-  await page.getByRole('combobox', { name: 'What', exact: true }).fill('Primary');
-  await page.getByRole('combobox', { name: 'Where', exact: true }).fill('Wakiso');
-  await page
-    .getByRole('search')
-    .getByRole('button', { name: /^search$/i })
-    .click();
-  await expect(page).toHaveURL(/\/schools\?q=Primary&where=wakiso/);
+  const panel = page.getByTestId('search-panel');
+  await panel.getByLabel('Name').fill('Primary');
+  await panel.getByLabel('District').selectOption('wakiso');
+  await panel.getByRole('button', { name: /^search$/i }).click();
+  await expect(page).toHaveURL(/\/schools\?district=wakiso&q=Primary/);
   const list = await cards(page);
   const n = await list.count();
   expect(n).toBeGreaterThan(0);
@@ -33,18 +31,13 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   }
 });
 
-test('AT-02 where box is typo tolerant and waits for 2 characters', async ({ page }) => {
-  const requests: string[] = [];
-  page.on('request', (r) => r.url().includes('/search/suggest') && requests.push(r.url()));
+test('AT-02 one search panel: four dropdowns, then the name search', async ({ page }) => {
   await page.goto('/schools');
-  const where = page.getByRole('combobox').nth(1);
-  await where.click();
-  await where.pressSequentially('k', { delay: 50 });
-  await page.waitForTimeout(600);
-  expect(requests).toHaveLength(0);
-  await where.pressSequentially('ampla', { delay: 50 });
-  await expect(page.getByRole('option', { name: /Kampala/ }).first()).toBeVisible();
-  expect(requests.length).toBeGreaterThan(0);
+  const panel = page.getByTestId('search-panel');
+  for (const name of ['School type', 'Gender', 'Religion', 'District'])
+    await expect(panel.getByLabel(name, { exact: true })).toBeVisible();
+  await expect(panel.getByLabel('Name')).toBeVisible();
+  await expect(page.getByRole('search')).toHaveCount(1);
 });
 
 test('AT-03 fees and boarding filters', async ({ page }) => {
@@ -153,20 +146,12 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   await page.goto('/schools');
   await cards(page);
   await page.waitForLoadState('networkidle');
-  const drops = page.getByTestId('quick-filters');
-  await drops.getByTestId('drop-boarding').click();
-  await page
-    .getByRole('listbox', { name: 'Day or boarding' })
-    .getByRole('option', { name: 'Boarding', exact: true })
-    .click();
-  await expect(page).toHaveURL(/boarding=BOARDING/);
-  await drops.getByTestId('drop-gender').click();
-  await page
-    .getByRole('listbox', { name: 'Gender' })
-    .getByRole('option', { name: 'Mixed', exact: true })
-    .click();
-  await expect(page).toHaveURL(/boarding=BOARDING.*gender=MIXED|gender=MIXED.*boarding=BOARDING/);
-  await expect(drops.getByTestId('drop-boarding')).toHaveAccessibleName('Day or boarding: Boarding');
+  const panel = page.getByTestId('search-panel');
+  await panel.getByLabel('Gender').selectOption('MIXED');
+  await panel.getByLabel('Religion').selectOption('CATHOLIC');
+  await panel.getByRole('button', { name: /^search$/i }).click();
+  await expect(page).toHaveURL(/gender=MIXED.*religion=CATHOLIC/);
+  await expect(panel.getByLabel('Gender')).toHaveValue('MIXED');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
@@ -182,17 +167,14 @@ test('each category has its own search page; old /search links redirect', async 
 test('section pages: searching on /schools/primary stays there', async ({ page }) => {
   await page.goto('/schools/primary');
   await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
-  await page.getByRole('combobox', { name: 'What', exact: true }).fill('school');
-  await page
-    .getByRole('search')
-    .getByRole('button', { name: /^search$/i })
-    .click();
+  await page.waitForLoadState('networkidle');
+  const panel = page.getByTestId('search-panel');
+  await expect(panel.getByLabel('School type')).toHaveValue('PRIMARY');
+  await panel.getByLabel('Name').fill('school');
+  await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
-  await page.getByTestId('quick-filters').getByTestId('drop-gender').click();
-  await page
-    .getByRole('listbox', { name: 'Gender' })
-    .getByRole('option', { name: 'Girls', exact: true })
-    .click();
+  await panel.getByLabel('Gender').selectOption('GIRLS');
+  await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
 });

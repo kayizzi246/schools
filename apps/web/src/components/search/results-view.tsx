@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { ChevronRight, SearchX } from 'lucide-react';
 import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
-import { CATEGORY_PATH, searchHref, sectionsOf, type Section } from '@/lib/search-url';
+import { CATEGORY_PATH, searchHref, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
-import type { Chip, Lists } from './lists';
+import type { Lists } from './lists';
 import { LoadMore } from './load-more';
 import { ranks } from './result-card';
 import { RecentlyViewed } from './recently-viewed';
@@ -12,8 +12,7 @@ import { ResultsTable, tableKind } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { CATEGORY_HEADING, SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
-import { QuickFilters } from './quick-filters';
-import { StickySearch } from './sticky-search';
+import { SearchPanel } from './search-panel';
 
 const TAB_LABEL: Record<Category, string> = {
   schools: 'Schools',
@@ -49,15 +48,12 @@ export function SearchResultsView({
   params,
   lists,
   section = null,
-  sectionCounts = {},
 }: {
   data: SearchResponse;
   params: Record<string, string | undefined>;
   lists: Lists;
   /** Set on a section page (e.g. /schools/primary): its filter is fixed and not shown as a choice. */
   section?: Section | null;
-  /** Result count per section path (and the category path for "All"), with the current keyword and filters. */
-  sectionCounts?: Record<string, number>;
 }) {
   const category = data.category as Category;
   const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
@@ -70,51 +66,27 @@ export function SearchResultsView({
       (e): e is [string, string] => !!e[1] && !NOT_KEPT.has(e[0]),
     ),
   );
-  // Section chips keep the keyword and place, not the other filters.
-  const base = { q: params.q, where: category === 'materials' ? undefined : params.where };
-  const chips: Chip[] = [
-    {
-      label: 'All',
-      all: true,
-      href: searchHref(base, category),
-      count: sectionCounts[CATEGORY_PATH[category]] ?? null,
-      active: !section,
-    },
-    ...sectionsOf(category).map((s) => ({
-      label: s.label,
-      href: searchHref({ ...base, [s.key]: s.value }, category),
-      count: sectionCounts[s.path] ?? null,
-      active: s.path === section?.path,
-    })),
-  ];
-  const place = category !== 'materials' && params.where ? titleCase(params.where) : null;
+  const district = lists.districts.find((d) => d.slug === params.district)?.name;
+  const place =
+    category === 'materials' ? null : (district ?? (params.where ? titleCase(params.where) : null));
   const listTitle = `${section?.title ?? LIST_TITLE[category]}${place ? ` in ${place}` : category === 'materials' ? '' : ' in Uganda'}`;
   const numbers = ranks(data.results, data.page, PAGE_SIZE);
 
   return (
     <SearchContextProvider searchId={data.searchId}>
-      <SearchHero
-        category={category}
-        section={section}
-        q={params.q ?? ''}
-        where={params.where ?? ''}
-        keep={keep}
-      />
-      <StickySearch
-        category={category}
-        q={params.q ?? ''}
-        keep={keep}
-        sections={chips.map((c) => ({
-          label: c.label,
-          href: c.href,
-          active: c.active,
-          count: c.all ? null : c.count,
-        }))}
-        base={{ ...base, ...lock }}
-        current={{ ...params, ...lock }}
-      />
+      <SearchHero category={category} section={section} />
 
       <div className="container-page py-6">
+        <div className="mb-6">
+          <SearchPanel
+            key={section?.path ?? category}
+            category={category}
+            params={{ ...params, ...lock }}
+            keep={keep}
+            lists={lists}
+          />
+        </div>
+
         <nav aria-label="Breadcrumb" className="text-[12.5px] text-muted">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
@@ -155,10 +127,6 @@ export function SearchResultsView({
             {params.q ? ` for “${params.q}”` : ''}
           </span>
         </h2>
-
-        <div className="mt-4">
-          <QuickFilters category={category} params={{ ...params, ...lock }} lists={lists} />
-        </div>
 
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 space-y-4">

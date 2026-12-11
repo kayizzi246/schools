@@ -705,3 +705,7 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   pop-up, no "My pass" buttons). Payments, passes already bought and the settings stay as they are.
 - Compose files default to `false` for now; set `true` to bring the pass back. API e2e tests always run with it on;
   the web e2e pass tests (pass.spec.ts) need it on too.
+
+## 2026-12-11 — One search panel on every search page
+
+Owner's choice: every search page (category, section and SEO landing pages) has one search panel. It has four labelled dropdowns (schools: type, gender, religion, district; institutions: type, award, mode, district; materials: type, level, price, subject), then the name search and a Search button. The dark pill search bar ("What / Where"), the sticky search strip, the quick-filter dropdowns and the section count chips were removed. Native `<select>` elements are used so they work well on phones and with screen readers.

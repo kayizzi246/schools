@@ -3,7 +3,6 @@ import type { Category } from '@edu/shared';
 import { CATEGORY_PATH, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { GlowBand } from '@/components/layout/glow-band';
-import { SearchBar } from './search-bar';
 
 export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; sub: string }> = {
   schools: {
@@ -24,23 +23,10 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
 };
 
 /**
- * Dark glow band on top of every search page: a switch between the three directories, the page title and one search
- * bar. A search here stays on this page (section pages keep their fixed filter, other filters are kept too).
+ * Dark glow band on top of every search page: a switch between the three directories and the page title. The search
+ * itself is the panel under it (`SearchPanel`, owner 2026-12-11: one search per page).
  */
-export function SearchHero({
-  category,
-  section,
-  q,
-  where,
-  keep,
-}: {
-  category: Category;
-  section: Section | null;
-  q: string;
-  where: string;
-  /** Params a new search keeps (filters, sort, the section's fixed filter). */
-  keep: Record<string, string>;
-}) {
+export function SearchHero({ category, section }: { category: Category; section: Section | null }) {
   const head = CATEGORY_HEADING[category];
   return (
     <GlowBand>
@@ -74,17 +60,6 @@ export function SearchHero({
         <p className="mx-auto mt-1.5 max-w-2xl text-[14px] text-white/85 md:text-[15px]">
           {section ? `${section.sub}.` : head.sub}
         </p>
-        <div className="mx-auto mt-5 max-w-3xl text-left">
-          <SearchBar
-            key={section?.path ?? category}
-            category={category}
-            variant="compact"
-            pill
-            initialQ={q}
-            initialWhere={where}
-            extraParams={keep}
-          />
-        </div>
       </div>
     </GlowBand>
   );

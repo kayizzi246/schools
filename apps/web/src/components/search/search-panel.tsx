@@ -19,6 +19,7 @@ import {
 import { searchHref } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { PanelSelect, type Opt } from './panel-select';
+import { RollingHint } from './rolling-hint';
 import type { Lists } from './lists';
 
 type Field = { key: string; label: string; any: string; options: Opt[] | 'districts' | 'subjects' };
@@ -59,10 +60,11 @@ const FIELDS: Record<Category, Field[]> = {
   ],
 };
 
-const PLACEHOLDER: Record<Category, string> = {
-  schools: 'Search school name…',
-  institutions: 'Search university, college or course…',
-  materials: 'Search notes, past papers, subjects…',
+/** Short hints that take turns in the empty name box (each fits a 360px phone). */
+const HINTS: Record<Category, string[]> = {
+  schools: ['Search school name…', 'e.g. St. Joseph’s', 'e.g. Greenfields', 'Type any part of a name'],
+  institutions: ['Search university…', 'Or a college…', 'Or a course: Nursing', 'e.g. Business Admin'],
+  materials: ['Search materials…', 'e.g. S4 Biology notes', 'e.g. PLE past papers', 'e.g. Chemistry videos'],
 };
 
 const box =
@@ -157,11 +159,11 @@ export function SearchPanel({
             name="q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={PLACEHOLDER[category]}
             autoComplete="off"
             enterKeyHint="search"
-            className={cn(box, 'pl-10 font-semibold placeholder:font-medium')}
+            className={cn(box, 'pl-10 font-semibold')}
           />
+          <RollingHint hints={HINTS[category]} show={q === ''} />
         </div>
         <div className="flex gap-2">
           <button

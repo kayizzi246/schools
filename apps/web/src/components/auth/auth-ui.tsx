@@ -48,8 +48,7 @@ export function GoogleButton({
 }
 
 /** Main submit button of the auth forms: green, uppercase, with an arrow (owner's reference). */
-export const authSubmit =
-  'min-h-12 rounded-[9px] px-6 text-[15px] font-semibold tracking-[0.06em] uppercase shadow-[0_4px_12px_rgba(20,83,45,0.25)]';
+export const authSubmit = 'min-h-12 rounded-[9px] px-6 text-[15px] font-semibold tracking-[0.06em] uppercase';
 
 /** Full-width dark link to the other page (Create new account / Log in), with a small orange tag. */
 export function SwitchLink({
@@ -64,7 +63,7 @@ export function SwitchLink({
   return (
     <Link
       href={href}
-      className="relative mt-10 flex min-h-12 w-full items-center justify-center rounded-[9px] bg-[#0f3f22] px-4 text-[15px] font-semibold tracking-[0.06em] text-white uppercase shadow-[0_4px_12px_rgba(15,63,34,0.3)] transition-colors hover:bg-navy"
+      className="relative mt-10 flex min-h-12 w-full items-center justify-center rounded-[9px] bg-[#0f3f22] px-4 text-[15px] font-semibold tracking-[0.06em] text-white uppercase transition-colors hover:bg-navy"
     >
       {children}
       {tag && (

@@ -79,13 +79,7 @@ const BARS = [38, 62, 45, 80, 56, 92, 70];
 /** Phone showing the school's inbox. */
 export function PhoneInbox({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden
-      className={cn(
-        'w-[230px] rounded-[30px] bg-white p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/10',
-        className,
-      )}
-    >
+    <div aria-hidden className={cn('w-[230px] rounded-[30px] bg-white p-2 ring-1 ring-black/10', className)}>
       <div className="rounded-[24px] bg-[#f4f6f9] p-3">
         <div className="flex items-center justify-between">
           <div>
@@ -144,13 +138,7 @@ export function PhoneInbox({ className }: { className?: string }) {
 /** Phone showing a school's public page. */
 export function PhoneListing({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden
-      className={cn(
-        'w-[220px] rounded-[30px] bg-[#100e0f] p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,.55)]',
-        className,
-      )}
-    >
+    <div aria-hidden className={cn('w-[220px] rounded-[30px] bg-[#100e0f] p-2', className)}>
       <div className="overflow-hidden rounded-[24px] bg-white">
         <div className="relative h-24 bg-[linear-gradient(135deg,#14532d,#2a7a4f_60%,#5fc48a)]">
           <Example className="absolute top-2 right-2 bg-white/85" />
@@ -247,13 +235,7 @@ const SIDE = [
 /** Phone showing the statistics page. */
 export function PhoneStats({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden
-      className={cn(
-        'w-[220px] rounded-[30px] bg-white p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/10',
-        className,
-      )}
-    >
+    <div aria-hidden className={cn('w-[220px] rounded-[30px] bg-white p-2 ring-1 ring-black/10', className)}>
       <div className="space-y-2.5 rounded-[24px] bg-[#f4f6f9] p-3">
         <p className="text-[12px] font-[800] text-ink">Statistics</p>
         <StatsCard />
@@ -274,7 +256,7 @@ export function DashboardMock() {
   return (
     <div
       aria-hidden
-      className="grid gap-3 rounded-[20px] bg-white p-3 shadow-[0_30px_80px_-30px_rgba(16,14,15,.35)] ring-1 ring-black/5 sm:p-4 md:grid-cols-[150px_minmax(0,1fr)_220px]"
+      className="grid gap-3 rounded-[20px] bg-white p-3 ring-1 ring-black/5 sm:p-4 md:grid-cols-[150px_minmax(0,1fr)_220px]"
     >
       {/* menu */}
       <div className="max-md:hidden">

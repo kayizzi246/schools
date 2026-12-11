@@ -8,7 +8,7 @@ const money = (t: string) => Number(t.replace(/[^\d]/g, ''));
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1200) < 768;
 
 async function cards(page: Page) {
-  await expect(page.getByTestId('result-count')).toBeVisible();
+  await expect(page.getByTestId('result-count')).toBeAttached();
   return page.getByTestId('result-card');
 }
 
@@ -34,7 +34,7 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
 test('AT-02 one search panel: four dropdowns, then the name search', async ({ page }) => {
   await page.goto('/schools');
   const panel = page.getByTestId('search-panel');
-  for (const name of ['School type', 'Gender', 'Religion', 'District'])
+  for (const name of ['Level', 'Type', 'Gender', 'Religion', 'District'])
     await expect(panel.getByLabel(name, { exact: true })).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
   await expect(page.getByRole('search')).toHaveCount(1);
@@ -169,7 +169,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  await expect(panel.getByLabel('School type')).toHaveValue('PRIMARY');
+  await expect(panel.getByLabel('Level', { exact: true })).toHaveValue('PRIMARY');
   await panel.getByLabel('Name').fill('school');
   await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);

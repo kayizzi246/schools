@@ -16,7 +16,7 @@ export function FloatingContact({
 }) {
   if (!whatsapp && !phone) return null;
   const pill =
-    'inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-[14px] font-bold shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.97] motion-reduce:transition-none';
+    'inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-[14px] font-bold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.97] motion-reduce:transition-none';
   return (
     <>
       <div aria-hidden className="h-16" />

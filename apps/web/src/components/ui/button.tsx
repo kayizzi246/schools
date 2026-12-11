@@ -7,11 +7,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          'btn-primary bg-orange text-on-orange shadow-[0_6px_16px_-8px_rgba(243,156,50,0.9)] hover:bg-orange-hover hover:shadow-[0_10px_22px_-8px_rgba(243,156,50,0.9)]',
-        navy: 'btn-navy bg-navy text-white shadow-[0_6px_16px_-8px_rgba(20,83,45,0.85)] hover:bg-navy-deep hover:shadow-[0_10px_22px_-8px_rgba(20,83,45,0.85)]',
-        outline:
-          'btn-outline border border-line bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-ink/20 hover:bg-page',
+        primary: 'btn-primary bg-orange text-on-orange hover:bg-orange-hover',
+        navy: 'btn-navy bg-navy text-white hover:bg-navy-deep',
+        outline: 'btn-outline border border-line bg-white text-ink hover:border-ink/20 hover:bg-page',
         ghost: 'btn-ghost text-ink hover:bg-page',
         ghostLight: 'border border-white/40 text-white hover:bg-white/10',
         danger: 'btn-danger bg-bad text-white hover:opacity-90',

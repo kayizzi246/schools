@@ -38,7 +38,7 @@ export function LeadCard({
   return (
     <li
       className={cn(
-        'relative flex flex-col gap-3 rounded-[14px] border bg-white p-4 transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(16,24,40,0.25)] sm:flex-row sm:items-center',
+        'relative flex flex-col gap-3 rounded-[14px] border bg-white p-4 transition-colors sm:flex-row sm:items-center',
         fresh ? 'border-[#2a7a4f]/35' : 'border-line',
       )}
     >

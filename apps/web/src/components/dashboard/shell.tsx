@@ -234,7 +234,7 @@ function NavList({
               className={cn(
                 'group flex min-h-12 items-center gap-3.5 rounded-[10px] px-4 text-[15px] transition-colors focus-visible:outline-offset-[-3px]',
                 on
-                  ? 'bg-[#2a7a4f] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(42,122,79,0.8)]'
+                  ? 'bg-[#2a7a4f] font-semibold text-white'
                   : 'font-medium text-white/85 hover:bg-white/[0.07] hover:text-white',
               )}
             >
@@ -272,7 +272,7 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="relative inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white hover:shadow-sm"
+        className="relative inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white"
       >
         <Bell className="size-[22px]" aria-hidden />
         <span className="sr-only">Notifications</span>
@@ -284,7 +284,7 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
         ) : null}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[16px] bg-white shadow-[0_20px_50px_-12px_rgba(16,24,40,0.25)] ring-1 ring-black/5">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[16px] bg-white ring-1 ring-black/5">
           <div className="flex items-center justify-between px-4 py-3">
             <p className="font-semibold">Notifications</p>
             <Link href="/dashboard/notifications" className="text-sm font-semibold text-navy hover:underline">
@@ -371,7 +371,7 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
 
   return (
     <div ref={box} className={cn('relative', compact ? 'w-full' : 'w-[min(420px,34vw)]')}>
-      <label className="flex h-12 items-center gap-3 rounded-[14px] bg-white px-4 shadow-[0_2px_10px_-4px_rgba(16,24,40,0.12)] ring-1 ring-black/[0.04] transition-shadow focus-within:shadow-[0_0_0_4px_rgba(42,122,79,0.15)] focus-within:ring-[#2a7a4f]/60">
+      <label className="flex h-12 items-center gap-3 rounded-[14px] bg-white px-4 ring-1 ring-black/[0.04] transition-colors focus-within:ring-[#2a7a4f]/60">
         <span className="sr-only">Search the dashboard</span>
         <input
           ref={input}
@@ -411,7 +411,7 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
           id="dash-search-list"
           role="listbox"
           aria-label="Pages"
-          className="absolute right-0 left-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-[16px] bg-white p-1.5 shadow-[0_20px_50px_-12px_rgba(16,24,40,0.25)] ring-1 ring-black/5"
+          className="absolute right-0 left-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-[16px] bg-white p-1.5 ring-1 ring-black/5"
         >
           {results.length === 0 && (
             <li className="px-3 py-4 text-center text-sm text-muted">No page found</li>
@@ -504,7 +504,7 @@ function ProfileCard({ name, phone, onLogout }: { name: string; phone: string; o
         <MoreVertical className="size-5" aria-hidden />
       </button>
       {open && (
-        <div className="absolute right-0 bottom-full z-40 mb-2 w-56 overflow-hidden rounded-[14px] bg-white p-1.5 text-ink shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)]">
+        <div className="absolute right-0 bottom-full z-40 mb-2 w-56 overflow-hidden rounded-[14px] bg-white p-1.5 text-ink">
           <p className="truncate px-3 pt-1.5 pb-2 text-[12px] text-muted">{phone}</p>
           <Link
             href="/dashboard/settings"
@@ -659,7 +659,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex items-center gap-1.5 md:gap-3">
             <Link
               href="/"
-              className="hidden min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-navy hover:bg-white hover:shadow-sm xl:inline-flex"
+              className="hidden min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-navy hover:bg-white xl:inline-flex"
             >
               <ExternalLink className="size-4" aria-hidden /> View site
             </Link>
@@ -669,7 +669,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-pressed={dark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Light mode' : 'Dark mode'}
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-white hover:shadow-sm"
+              className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-white"
             >
               {dark ? (
                 <Sun className="size-[22px]" aria-hidden />

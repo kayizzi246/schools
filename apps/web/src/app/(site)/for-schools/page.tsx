@@ -249,7 +249,7 @@ export default async function ForSchools() {
                 See plans <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
-            <StatsCard dark className="rotate-[-3deg] shadow-[0_20px_40px_-20px_rgba(0,0,0,.6)]" />
+            <StatsCard dark className="rotate-[-3deg]" />
           </div>
         </div>
       </section>
@@ -358,7 +358,7 @@ export default async function ForSchools() {
         className="container-page grid scroll-mt-24 items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
         <div aria-hidden className="relative mx-auto w-full max-w-[520px] pt-12 pl-6 sm:pl-14">
-          <StatsCard tall className="shadow-[0_30px_70px_-30px_rgba(16,14,15,.4)]" />
+          <StatsCard tall className="" />
           <div className="absolute top-0 left-[30%] flex gap-2">
             {[
               [BadgeCheck, 'Verified'],
@@ -368,7 +368,7 @@ export default async function ForSchools() {
               return (
                 <span
                   key={label as string}
-                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[10px] font-bold text-ink shadow-[0_12px_30px_-14px_rgba(0,0,0,.45)]"
+                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[10px] font-bold text-ink"
                 >
                   <span className="grid size-8 place-items-center rounded-[9px] bg-[#100e0f] text-orange">
                     <I className="size-4" />
@@ -378,7 +378,7 @@ export default async function ForSchools() {
               );
             })}
           </div>
-          <div className="absolute bottom-10 left-0 w-[150px] rounded-[12px] bg-[#100e0f] p-3 text-white shadow-[0_16px_40px_-16px_rgba(0,0,0,.6)] sm:w-[170px]">
+          <div className="absolute bottom-10 left-0 w-[150px] rounded-[12px] bg-[#100e0f] p-3 text-white sm:w-[170px]">
             <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[9px] font-bold text-[#8a4b00]">
               Featured
             </span>
@@ -519,7 +519,7 @@ export default async function ForSchools() {
                 <div
                   key={t as string}
                   className={cn(
-                    'flex w-[230px] items-center gap-3 rounded-[14px] bg-white p-3 shadow-[0_16px_40px_-20px_rgba(0,0,0,.5)]',
+                    'flex w-[230px] items-center gap-3 rounded-[14px] bg-white p-3',
                     i === 1 && 'translate-x-6',
                   )}
                 >

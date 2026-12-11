@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from 'react';
 import { Loader2, RotateCcw, Search } from 'lucide-react';
 import {
   AWARD_LEVELS,
+  BOARDING_TYPES,
   GENDERS,
   INSTITUTION_TYPES,
   label,
@@ -26,11 +27,12 @@ const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label
 
 /**
  * The one search on every search page (owner, 2026-12-11): four dropdowns with their label on the border, then the
- * name search and the button. Schools: type, gender, religion, district.
+ * name search and the button. Schools: level, type (day / boarding), gender, religion, district.
  */
 const FIELDS: Record<Category, Field[]> = {
   schools: [
-    { key: 'level', label: 'School type', any: 'All school types', options: o(SCHOOL_LEVELS) },
+    { key: 'level', label: 'Level', any: 'All levels', options: o(SCHOOL_LEVELS) },
+    { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES) },
     { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS) },
     { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS) },
     { key: 'district', label: 'District', any: 'All districts', options: 'districts' },
@@ -117,11 +119,19 @@ export function SearchPanel({
         e.preventDefault();
         go(values, q);
       }}
-      className="rounded-[16px] border border-line bg-white p-4 shadow-[0_8px_28px_-18px_rgba(20,83,45,0.35)] md:p-5"
+      className="rounded-[16px] border border-line bg-white p-4 md:p-5"
     >
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5 pt-1 lg:grid-cols-4">
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-x-3 gap-y-5 pt-1',
+          fields.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+        )}
+      >
         {fields.map((f) => (
-          <div key={f.key} className="relative min-w-0">
+          <div
+            key={f.key}
+            className={cn('relative min-w-0', fields.length % 2 === 1 && 'max-lg:last:col-span-2')}
+          >
             <label htmlFor={`${id}-${f.key}`} className={floating}>
               {f.label}
             </label>

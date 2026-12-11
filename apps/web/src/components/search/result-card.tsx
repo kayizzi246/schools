@@ -139,7 +139,7 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-shadow hover:shadow-[0_10px_28px_-14px_rgba(20,83,45,0.35)] xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
+        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
         CARD_SM,
         showLead ? RANK_COLS : PLAIN_COLS,
         tone.row,

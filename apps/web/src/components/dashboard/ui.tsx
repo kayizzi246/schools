@@ -89,7 +89,7 @@ export function Kpi({
 }) {
   const Icon = icon ?? kpiIcon(label);
   const cls =
-    'group relative flex items-center gap-3.5 rounded-[16px] bg-white p-4 shadow-[0_4px_24px_-8px_rgba(16,24,40,0.1)] ring-1 ring-black/[0.03] transition-[box-shadow,transform] md:gap-4 md:p-5';
+    'group relative flex items-center gap-3.5 rounded-[16px] bg-white p-4 ring-1 ring-black/[0.03] transition-transform md:gap-4 md:p-5';
   const body = (
     <>
       <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-page text-[#2a7a4f] max-sm:hidden md:size-14">
@@ -111,11 +111,7 @@ export function Kpi({
     </>
   );
   return href ? (
-    <Link
-      href={href}
-      className={cn(cls, 'hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-10px_rgba(16,24,40,0.18)]')}
-      data-kpi
-    >
+    <Link href={href} className={cn(cls, 'hover:-translate-y-0.5')} data-kpi>
       {body}
     </Link>
   ) : (
@@ -149,12 +145,7 @@ export function Panel({
           {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      <Card
-        className={cn(
-          'rounded-[16px] border-0 p-4 shadow-[0_4px_24px_-8px_rgba(16,24,40,0.1)] ring-1 ring-black/[0.03] md:p-6',
-          className,
-        )}
-      >
+      <Card className={cn('rounded-[16px] border-0 p-4 ring-1 ring-black/[0.03] md:p-6', className)}>
         {children}
       </Card>
     </section>
@@ -230,7 +221,7 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-[14px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-8 text-center text-muted">
-      <span className="grid size-11 place-items-center rounded-full bg-white text-[#2a7a4f] shadow-sm">
+      <span className="grid size-11 place-items-center rounded-full bg-white text-[#2a7a4f]">
         <Inbox className="size-5" aria-hidden />
       </span>
       <p className="max-w-md">{children}</p>

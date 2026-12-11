@@ -74,7 +74,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
       aria-label={group.label}
       className="-mx-3 mb-6 overflow-x-auto px-3 [scrollbar-width:none] md:mx-0 md:px-0"
     >
-      <ul className="inline-flex min-w-max gap-1 rounded-[14px] bg-white p-1.5 shadow-[0_2px_10px_-4px_rgba(16,24,40,0.12)] ring-1 ring-black/[0.04]">
+      <ul className="inline-flex min-w-max gap-1 rounded-[14px] bg-white p-1.5 ring-1 ring-black/[0.04]">
         {group.tabs.map((t) => {
           const on = inTab(pathname, t.href);
           return (

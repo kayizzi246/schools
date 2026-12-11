@@ -84,7 +84,7 @@ export function PhotoHero({
           <button
             type="button"
             onClick={() => show(0)}
-            className="absolute right-3 bottom-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[14px] font-bold text-navy shadow-[0_6px_20px_-6px_rgba(0,0,0,0.35)] hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
+            className="absolute right-3 bottom-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[14px] font-bold text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
           >
             <Images className="size-4" aria-hidden />
             <span className="md:hidden">1 / {count}</span>

@@ -717,3 +717,9 @@ Owner's order for the school profile: name and key facts (type, gender, day/boar
 ## 2026-12-11 — School page: no message form, floating WhatsApp / Call
 
 Owner's choice: the school profile has no enquiry form and no "Ask the school" button. "WhatsApp us" and "Call us" float at the bottom left on every screen (`FloatingContact`; each shows only when the school has that number). This replaces the phone bottom bar on school pages. Key facts: "Day or boarding" is now "Type", and the levels fact is "Level" so there are not two "type" labels. The public fee table shows tuition only, and classes are short (S1 – S2, P7). The admin check still shows the requirements cost. Institution and programme pages keep their form.
+
+## 2026-12-11 — No shadows; search pages without a title row; day/boarding dropdown
+
+- No shadows on the site (owner): every `shadow-*` utility was removed, and so were the decorative shadows on the dashboard buttons. Focus rings stay because they are needed for accessibility. Cards and pop-ups are set apart by borders and rings instead.
+- Search and section pages no longer show the breadcrumb or the "… in Uganda (10)" title. The count is kept in a screen-reader heading. SEO landing pages keep their title and intro for search engines.
+- The school search panel has five dropdowns: Level, Type (day / boarding), Gender, Religion and District. ("School type" was renamed "Level" so it matches the profile page.)

@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { ChevronRight, SearchX } from 'lucide-react';
+import { SearchX } from 'lucide-react';
 import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
-import { CATEGORY_PATH, searchHref, type Section } from '@/lib/search-url';
+import { searchHref, type Section } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
 import type { Lists } from './lists';
@@ -10,7 +10,7 @@ import { ranks } from './result-card';
 import { RecentlyViewed } from './recently-viewed';
 import { ResultsTable, tableKind } from './results-table';
 import { SearchContextProvider } from './search-context';
-import { CATEGORY_HEADING, SearchHero } from './search-hero';
+import { SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
 import { SearchPanel } from './search-panel';
 
@@ -40,7 +40,7 @@ const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
 /**
  * A category or section search page, laid out like a directory: blue band with the directory switch, title
- * and search bar; then breadcrumb, a heading with the count, section chips with counts, sort and filters;
+ * then the search panel (no visible title or breadcrumb: owner, 2026-12-11; the count heading is for screen readers);
  * results as a table with a help column on the right; "Pick up where you left off" at the bottom.
  */
 export function SearchResultsView({
@@ -87,38 +87,9 @@ export function SearchResultsView({
           />
         </div>
 
-        <nav aria-label="Breadcrumb" className="text-[12.5px] text-muted">
-          <ol className="flex flex-wrap items-center gap-1">
-            <li>
-              <Link href="/" className="hover:text-navy hover:underline">
-                Home
-              </Link>
-            </li>
-            <li aria-hidden>
-              <ChevronRight className="size-3" />
-            </li>
-            <li>
-              {section ? (
-                <Link href={CATEGORY_PATH[category]} className="hover:text-navy hover:underline">
-                  {CATEGORY_HEADING[category].tab}
-                </Link>
-              ) : (
-                <span aria-current="page">{CATEGORY_HEADING[category].tab}</span>
-              )}
-            </li>
-            {section && (
-              <>
-                <li aria-hidden>
-                  <ChevronRight className="size-3" />
-                </li>
-                <li aria-current="page">{section.label}</li>
-              </>
-            )}
-          </ol>
-        </nav>
-        <h2 className="mt-1 text-[22px] leading-tight font-extrabold text-ink md:text-[26px]">
+        <h2 className="sr-only">
           {listTitle}{' '}
-          <span className="font-bold text-muted" data-testid="result-count" aria-live="polite">
+          <span data-testid="result-count" aria-live="polite">
             ({data.total.toLocaleString()})
           </span>
           <span className="sr-only">

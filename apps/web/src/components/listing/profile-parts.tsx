@@ -14,9 +14,9 @@ export const profilePrimary =
   'h-11 gap-1.5 rounded-[9px] px-5 font-bold transition-[background-color,transform] duration-200 active:scale-[.97]';
 
 /** Scroll offset for anchors: header plus the sticky strip. */
-export const anchorScroll = 'scroll-mt-[calc(var(--header-h)+19px+var(--strip-h,0px))]';
+export const anchorScroll = 'scroll-mt-[calc(var(--header-offset)+19px+var(--strip-h,0px))]';
 /** Sticky offset for the right-hand column. */
-export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-h)+16px+var(--strip-h,0px))]';
+export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var(--strip-h,0px))]';
 
 /** One step smaller type on a soft grey page, down to the footer. */
 export function ProfilePage({ children }: { children: React.ReactNode }) {

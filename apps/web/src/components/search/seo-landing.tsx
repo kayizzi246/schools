@@ -41,7 +41,7 @@ export async function SeoLanding({
       </nav>
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{intro}</p>
-      <div className="mt-5">
+      <div className="sticky top-[var(--header-offset)] z-20 -mx-4 transition-[top] duration-300 motion-reduce:transition-none md:static md:mx-0 mt-5">
         <SearchPanel category={category} params={start} keep={keep} lists={lists} />
       </div>
       {links && links.length > 0 && (

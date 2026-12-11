@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { categoryOfPath, searchHref } from '@/lib/search-url';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { GraduationCap, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnnouncementBar } from './announcement-bar';
@@ -94,15 +94,62 @@ function Brand() {
 }
 
 /**
+ * Hide the header while the user scrolls down the page and bring it back as soon as they scroll up (or reach the
+ * top). Sets `data-header-hidden` on <html> so sticky parts move up into its place (--header-offset). Stays shown
+ * while focus is inside it, so keyboard users never lose it.
+ */
+function useHideOnScroll(ref: React.RefObject<HTMLElement | null>) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const d = y - last;
+      if (Math.abs(d) < 6) return;
+      const focused = ref.current?.contains(document.activeElement) ?? false;
+      setHidden(d > 0 && y > 120 && !focused);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [ref]);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (hidden) root.setAttribute('data-header-hidden', '');
+    else root.removeAttribute('data-header-hidden');
+    return () => root.removeAttribute('data-header-hidden');
+  }, [hidden]);
+  return [hidden, () => setHidden(false)] as const;
+}
+
+/**
  * A white header bar that floats a little below the top edge with rounded corners and stays pinned while
  * scrolling: logo · main links (active one in a pale-green pill) · Sign up / Log in · Saved · search · menu.
- * The page shows through the gap around it (on the home page, the green hero).
+ * The page shows through the gap around it (on the home page, the green hero). It slides away while scrolling
+ * down and comes back on scroll up.
  */
 export function SiteHeader() {
+  const ref = useRef<HTMLElement>(null);
+  const [hidden, show] = useHideOnScroll(ref);
   return (
     <>
       <AnnouncementBar />
-      <header className="sticky top-0 z-30 px-1.5 pt-2 min-[360px]:px-2 sm:px-4 sm:pt-3">
+      <header
+        ref={ref}
+        onFocus={show}
+        className={cn(
+          'sticky top-0 z-30 px-1.5 pt-2 transition-transform duration-300 ease-out min-[360px]:px-2 motion-reduce:transition-none sm:px-4 sm:pt-3',
+          hidden && '-translate-y-[calc(100%+4px)]',
+        )}
+      >
         <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 rounded-[14px] bg-white px-2.5 ring-1 min-[360px]:gap-3 min-[360px]:px-3 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-5">
           <Brand />
           <nav aria-label="Main" className="hidden flex-1 justify-center xl:flex">

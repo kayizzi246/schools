@@ -77,7 +77,8 @@ export function SearchResultsView({
       <SearchHero category={category} section={section} />
 
       <div className="container-page py-6">
-        <div className="mb-6">
+        {/* Phones: full width, sticks under the header (or the top edge while the header is hidden). */}
+        <div className="sticky top-[var(--header-offset)] z-20 -mx-4 transition-[top] duration-300 motion-reduce:transition-none md:static md:mx-0 mb-6">
           <SearchPanel
             key={section?.path ?? category}
             category={category}

@@ -18,9 +18,9 @@ import {
 } from '@edu/shared';
 import { searchHref } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
+import { PanelSelect, type Opt } from './panel-select';
 import type { Lists } from './lists';
 
-type Opt = { value: string; label: string };
 type Field = { key: string; label: string; any: string; options: Opt[] | 'districts' | 'subjects' };
 
 const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label: label(v) }));
@@ -65,11 +65,8 @@ const PLACEHOLDER: Record<Category, string> = {
   materials: 'Search notes, past papers, subjects…',
 };
 
-/** Label sitting on the top border of the box (like a fieldset legend). */
-const floating =
-  'pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[11.5px] leading-4 font-semibold text-muted';
 const box =
-  'h-12 w-full rounded-[10px] border border-line bg-white px-3.5 text-[15px] text-ink transition-colors hover:border-navy/40 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+  'h-12 w-full rounded-[10px] border-2 border-[#cdd6df] bg-white px-3.5 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -119,45 +116,33 @@ export function SearchPanel({
         e.preventDefault();
         go(values, q);
       }}
-      className="rounded-[16px] border border-line bg-white p-4 md:p-5"
+      className="border-y-2 border-[#e3e8ee] bg-white px-4 py-3 md:rounded-[16px] md:border-2 md:p-5"
     >
+      {/* Phones: one row that scrolls sideways (the panel sticks under the header); wider: a grid. */}
       <div
         className={cn(
-          'grid grid-cols-2 gap-x-3 gap-y-5 pt-1',
-          fields.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+          '-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:gap-3 md:overflow-visible md:px-0 md:pb-0',
+          fields.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4',
         )}
       >
         {fields.map((f) => (
-          <div
+          <PanelSelect
             key={f.key}
-            className={cn('relative min-w-0', fields.length % 2 === 1 && 'max-lg:last:col-span-2')}
-          >
-            <label htmlFor={`${id}-${f.key}`} className={floating}>
-              {f.label}
-            </label>
-            <select
-              id={`${id}-${f.key}`}
-              name={f.key}
-              value={values[f.key] ?? ''}
-              onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
-              className={cn(
-                box,
-                'field-select cursor-pointer truncate pr-9',
-                values[f.key] ? 'font-semibold text-navy' : '',
-              )}
-            >
-              <option value="">{f.any}</option>
-              {optionsOf(f).map((x) => (
-                <option key={x.value} value={x.value}>
-                  {x.label}
-                </option>
-              ))}
-            </select>
-          </div>
+            label={f.label}
+            any={f.any}
+            options={optionsOf(f)}
+            value={values[f.key] ?? ''}
+            onChange={(v) => {
+              const next = { ...values, [f.key]: v };
+              setValues(next);
+              go(next, q);
+            }}
+            className="w-[158px] shrink-0 snap-start md:w-full"
+          />
         ))}
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-3 flex gap-2 md:mt-4">
         <label htmlFor={`${id}-q`} className="sr-only">
           Name
         </label>
@@ -175,21 +160,21 @@ export function SearchPanel({
             placeholder={PLACEHOLDER[category]}
             autoComplete="off"
             enterKeyHint="search"
-            className={cn(box, 'pl-10')}
+            className={cn(box, 'pl-10 font-semibold placeholder:font-medium')}
           />
         </div>
         <div className="flex gap-2">
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-7 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 sm:flex-none"
+            className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-4 min-[420px]:px-7 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80"
           >
             {pending ? (
               <Loader2 className="size-[18px] animate-spin" aria-hidden />
             ) : (
               <Search className="size-[18px]" aria-hidden />
             )}
-            Search
+            <span className="max-[419px]:sr-only">Search</span>
           </button>
           {dirty && (
             <button
@@ -200,10 +185,10 @@ export function SearchPanel({
                 setQ('');
                 go(empty, '');
               }}
-              className="inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-line px-4 text-[14px] font-semibold text-navy hover:bg-page"
+              className="inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-2 border-[#cdd6df] px-3.5 md:px-4 text-[14px] font-semibold text-navy hover:bg-page"
             >
               <RotateCcw className="size-4" aria-hidden />
-              Clear
+              <span className="max-md:sr-only">Clear</span>
             </button>
           )}
         </div>

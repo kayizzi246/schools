@@ -723,3 +723,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - No shadows on the site (owner): every `shadow-*` utility was removed, and so were the decorative shadows on the dashboard buttons. Focus rings stay because they are needed for accessibility. Cards and pop-ups are set apart by borders and rings instead.
 - Search and section pages no longer show the breadcrumb or the "… in Uganda (10)" title. The count is kept in a screen-reader heading. SEO landing pages keep their title and intro for search engines.
 - The school search panel has five dropdowns: Level, Type (day / boarding), Gender, Religion and District. ("School type" was renamed "Level" so it matches the profile page.)
+
+## 2026-12-11 — Bold custom dropdowns, sticky search on phones, header hides on scroll
+
+- The search panel's dropdowns are now a custom listbox (`PanelSelect`, built on a Radix Popover) instead of native `<select>`. Each has a bold 2px border, a bold label on the border and a tick on the chosen item. Long lists (districts, subjects) get a "find" box. Arrow keys, Enter and Escape work. Picking an item searches straight away.
+- Phones: the panel is full width and sticks to the top while scrolling. The dropdowns sit in one row that scrolls sideways, with the name search under them.
+- The site header slides away while scrolling down and comes back on scroll up (or at the top, or when it gets keyboard focus). `<html data-header-hidden>` sets `--header-offset` to 0, so sticky parts (search panel, profile strip, section tabs) move up into its place. `--header-h` stays the layout height.

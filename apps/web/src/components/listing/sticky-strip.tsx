@@ -29,7 +29,14 @@ export function StickyStrip({ className, children, ...rest }: React.HTMLAttribut
   }, []);
 
   return (
-    <section ref={ref} className={cn('lg:sticky lg:top-[var(--header-h)] lg:z-20', className)} {...rest}>
+    <section
+      ref={ref}
+      className={cn(
+        'lg:sticky lg:top-[var(--header-offset)] lg:transition-[top] lg:duration-300 lg:z-20',
+        className,
+      )}
+      {...rest}
+    >
       {children}
     </section>
   );

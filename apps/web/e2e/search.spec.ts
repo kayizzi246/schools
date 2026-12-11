@@ -1,5 +1,15 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { login } from './auth';
+
+/** A search-panel dropdown button, found by its label (its name is the label, then the current choice). */
+const dropdown = (scope: Locator, label: string) =>
+  scope.getByRole('button', { name: new RegExp(`^${label} `) });
+
+/** Open a search-panel dropdown and pick an option (the panel searches straight away). */
+async function choose(page: Page, label: string, option: string) {
+  await dropdown(page.getByTestId('search-panel'), label).click();
+  await page.getByRole('listbox', { name: label }).getByRole('option', { name: option, exact: true }).click();
+}
 
 /** Acceptance tests AT-01 … AT-11 from docs/SEARCH_SPEC.md §9 (AT-10's SearchLog row and AT-12 are covered in apps/api/test/search.e2e-spec.ts). */
 
@@ -18,8 +28,7 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
   const panel = page.getByTestId('search-panel');
   await panel.getByLabel('Name').fill('Primary');
-  await panel.getByLabel('District').selectOption('wakiso');
-  await panel.getByRole('button', { name: /^search$/i }).click();
+  await choose(page, 'District', 'Wakiso'); // picking searches straight away
   await expect(page).toHaveURL(/\/schools\?district=wakiso&q=Primary/);
   const list = await cards(page);
   const n = await list.count();
@@ -35,7 +44,7 @@ test('AT-02 one search panel: four dropdowns, then the name search', async ({ pa
   await page.goto('/schools');
   const panel = page.getByTestId('search-panel');
   for (const name of ['Level', 'Type', 'Gender', 'Religion', 'District'])
-    await expect(panel.getByLabel(name, { exact: true })).toBeVisible();
+    await expect(dropdown(panel, name)).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
   await expect(page.getByRole('search')).toHaveCount(1);
 });
@@ -147,11 +156,11 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   await cards(page);
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  await panel.getByLabel('Gender').selectOption('MIXED');
-  await panel.getByLabel('Religion').selectOption('CATHOLIC');
-  await panel.getByRole('button', { name: /^search$/i }).click();
+  await choose(page, 'Gender', 'Mixed');
+  await expect(page).toHaveURL(/gender=MIXED/);
+  await choose(page, 'Religion', 'Catholic');
   await expect(page).toHaveURL(/gender=MIXED.*religion=CATHOLIC/);
-  await expect(panel.getByLabel('Gender')).toHaveValue('MIXED');
+  await expect(dropdown(panel, 'Gender')).toContainText('Mixed');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
@@ -169,12 +178,11 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  await expect(panel.getByLabel('Level', { exact: true })).toHaveValue('PRIMARY');
+  await expect(dropdown(panel, 'Level')).toContainText('Primary');
   await panel.getByLabel('Name').fill('school');
   await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
-  await panel.getByLabel('Gender').selectOption('GIRLS');
-  await panel.getByRole('button', { name: /^search$/i }).click();
+  await choose(page, 'Gender', 'Girls');
   await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
 });

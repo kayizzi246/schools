@@ -1,0 +1,195 @@
+'use client';
+
+import * as Popover from '@radix-ui/react-popover';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { cn } from '@/lib/utils';
+
+export type Opt = { value: string; label: string };
+
+/**
+ * The search panel's dropdown: a bold box with its label on the top border. It opens a list with a tick on the
+ * chosen item and a "find" box when the list is long (districts, subjects). Arrow keys, Enter and Escape work;
+ * picking an item calls `onChange` (the panel searches straight away).
+ */
+export function PanelSelect({
+  label,
+  any,
+  options,
+  value,
+  onChange,
+  className,
+}: {
+  label: string;
+  /** The "no filter" choice, shown first, e.g. "All districts". */
+  any: string;
+  options: Opt[];
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState('');
+  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const findRef = useRef<HTMLInputElement>(null);
+  const searchable = options.length > 8;
+  const all = useMemo<Opt[]>(() => [{ value: '', label: any }, ...options], [any, options]);
+  const shown = useMemo(() => {
+    const f = filter.trim().toLowerCase();
+    return f ? all.filter((o) => o.value && o.label.toLowerCase().includes(f)) : all;
+  }, [all, filter]);
+  const current = all.find((o) => o.value === value) ?? all[0]!;
+  const chosen = value !== '';
+
+  useEffect(() => {
+    if (open) listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, open]);
+
+  const onOpenChange = (o: boolean) => {
+    setOpen(o);
+    if (o) {
+      setFilter('');
+      setActive(
+        Math.max(
+          0,
+          all.findIndex((x) => x.value === value),
+        ),
+      );
+    }
+  };
+  const pick = (o: Opt) => {
+    setOpen(false);
+    if (o.value !== value) onChange(o.value);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const last = shown.length - 1;
+    if (e.key === 'ArrowDown') setActive((i) => Math.min(last, i + 1));
+    else if (e.key === 'ArrowUp') setActive((i) => Math.max(0, i - 1));
+    else if (e.key === 'Home') setActive(0);
+    else if (e.key === 'End') setActive(last);
+    else if (e.key === 'Enter') {
+      const o = shown[active];
+      if (o) pick(o);
+    } else return;
+    e.preventDefault();
+  };
+  const optionId = (i: number) => `${id}-o${i}`;
+
+  return (
+    <Popover.Root open={open} onOpenChange={onOpenChange}>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-labelledby={`${id}-label ${id}-value`}
+          className={cn(
+            'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[10px] border-2 bg-white pr-3 pl-3.5 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+            chosen
+              ? 'border-navy font-bold text-navy'
+              : 'border-[#cdd6df] font-semibold text-ink hover:border-navy/50',
+            open && 'border-navy',
+            className,
+          )}
+        >
+          <span
+            id={`${id}-label`}
+            className="pointer-events-none absolute -top-2.5 left-2.5 bg-white px-1 text-[12px] leading-4 font-bold text-ink"
+          >
+            {label}
+          </span>
+          <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
+            {current.label}
+          </span>
+          <ChevronDown
+            className={cn(
+              'size-[18px] shrink-0 text-navy transition-transform duration-200',
+              open && 'rotate-180',
+            )}
+            strokeWidth={2.5}
+            aria-hidden
+          />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (searchable ? findRef.current : listRef.current)?.focus();
+          }}
+          className="z-50 w-[max(var(--radix-popover-trigger-width),240px)] max-w-[calc(100vw-16px)] rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+        >
+          {searchable && (
+            <div className="relative mb-1.5">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+                aria-hidden
+              />
+              <input
+                ref={findRef}
+                type="text"
+                role="combobox"
+                aria-expanded
+                aria-controls={`${id}-list`}
+                aria-activedescendant={shown[active] ? optionId(active) : undefined}
+                aria-label={`Find ${label.toLowerCase()}`}
+                placeholder={`Find ${label.toLowerCase()}…`}
+                value={filter}
+                onChange={(e) => {
+                  setFilter(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={onKey}
+                autoComplete="off"
+                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[15px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
+              />
+            </div>
+          )}
+          <ul
+            ref={listRef}
+            id={`${id}-list`}
+            role="listbox"
+            aria-label={label}
+            tabIndex={searchable ? -1 : 0}
+            aria-activedescendant={!searchable && shown[active] ? optionId(active) : undefined}
+            onKeyDown={searchable ? undefined : onKey}
+            className="max-h-[min(320px,50vh)] overflow-y-auto overscroll-contain focus:outline-none"
+          >
+            {shown.map((o, i) => {
+              const sel = o.value === value;
+              return (
+                <li
+                  key={o.value || '_any'}
+                  id={optionId(i)}
+                  data-i={i}
+                  role="option"
+                  aria-selected={sel}
+                  onClick={() => pick(o)}
+                  onMouseMove={() => setActive(i)}
+                  className={cn(
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
+                    i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
+                    sel && 'font-extrabold text-navy',
+                    !o.value && !sel && 'text-muted',
+                  )}
+                >
+                  <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                  {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
+                </li>
+              );
+            })}
+            {shown.length === 0 && (
+              <li role="presentation" className="px-3 py-3 text-[14px] text-muted">
+                No match for “{filter}”
+              </li>
+            )}
+          </ul>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

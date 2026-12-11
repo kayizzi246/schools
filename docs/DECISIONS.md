@@ -671,3 +671,7 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   parents" (profile score ring + the next 4 tips, each linking to the page that fixes it), plan card, 30-day numbers.
 - "Messages" for schools is now "Leads": cards instead of a table. "Reply on WhatsApp" opens `wa.me/<parent>` with a
   greeting and marks a NEW lead as Replied; a hand-set Replied now counts as the first reply for the reply time.
+- Search results on phones and tablets (< 1280px) are stacked cards (photo 64px + name, rank / Featured badge on the
+  right, key facts, rating and fees, then View / Compare / Save) instead of a table that scrolls sideways. Same DOM
+  as the desktop ranked row (CSS grid areas), so each result is still one `result-card`. Desktop is unchanged. No
+  WhatsApp button on cards: contact details stay behind the parent pass.

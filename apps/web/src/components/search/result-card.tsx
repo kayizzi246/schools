@@ -22,60 +22,44 @@ import { ResultLink } from './result-link';
 export const RANK_COLS =
   'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
 /**
- * Phones and tablets: the rows become a table that scrolls sideways inside `RankScroll`; the number and the name
- * stay pinned on the left (owner's reference), and every row has the same height.
+ * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
+ * scrolls sideways: photo + name (rank badge on the right), key facts, rating and fees, then the buttons.
  */
-const RANK_COLS_SM = 'max-xl:grid-cols-[44px_184px_108px_220px_136px_248px]';
-const PLAIN_COLS_SM = 'max-xl:grid-cols-[196px_108px_220px_136px_248px]';
+const CARD_SM =
+  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-3 max-xl:p-3.5 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'rate_price'_'act_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
 
-/** Top three: gold, silver, bronze. Phones get the whole row in a soft tint; the pinned cells use the same colour. */
+/** Top three: gold, silver, bronze. Phones get the whole card in a soft tint. */
 const MEDAL = [
   {
     row: 'bg-[#fff6dd] xl:bg-[linear-gradient(90deg,#fff6dd_0%,#ffffff_42%)] ring-[#e0a82e]/50',
-    pin: 'max-xl:bg-[#fff6dd]',
     trophy: 'text-[#c99412]',
     logo: 'ring-[#e0a82e]',
   },
   {
     row: 'bg-[#eef2f7] xl:bg-[linear-gradient(90deg,#f1f4f8_0%,#ffffff_42%)] ring-[#aab4c3]/60',
-    pin: 'max-xl:bg-[#eef2f7]',
     trophy: 'text-[#7d8a9b]',
     logo: 'ring-[#aab4c3]',
   },
   {
     row: 'bg-[#fdeee2] xl:bg-[linear-gradient(90deg,#fdeee2_0%,#ffffff_42%)] ring-[#c27a45]/50',
-    pin: 'max-xl:bg-[#fdeee2]',
     trophy: 'text-[#b0652c]',
     logo: 'ring-[#c27a45]',
   },
 ];
 const FEATURED_ROW = {
   row: 'bg-[#fff3e2] xl:bg-[linear-gradient(90deg,#fff3e2_0%,#ffffff_42%)] ring-[#f39c32]/50',
-  pin: 'max-xl:bg-[#fff3e2]',
 };
-const PLAIN_ROW = { row: 'bg-white ring-[#e3e8ee]', pin: 'max-xl:bg-white' };
+const PLAIN_ROW = { row: 'bg-white ring-[#e3e8ee]' };
 
-/** A column after the name: a thin line on its left. */
-const col = 'flex flex-col justify-center self-stretch border-l border-[#e3e8ee] pl-3 xl:pl-4';
+/** A column after the name: a thin line on its left (desktop). */
+const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
 
-/**
- * Phones and tablets: the box the result rows scroll sideways in (the pinned number and name stick to its left
- * edge). On desktop it does nothing.
- */
+/** The box around a list of result rows (rows are cards on phones, so nothing scrolls sideways any more). */
 export function RankScroll({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        'max-xl:relative max-xl:overflow-x-auto max-xl:overscroll-x-contain max-xl:pt-px max-xl:pb-2 max-xl:[scrollbar-width:thin]',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /** What a row needs from a listing (a search result has all of it). */
@@ -112,7 +96,7 @@ function Rating({ value, count }: { value: number; count: number }) {
     <div
       role="img"
       aria-label={`Rated ${r} out of 5 from ${count} reviews`}
-      className="flex flex-col items-start gap-1 xl:items-center"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 xl:flex-col xl:flex-nowrap"
     >
       <span className="rounded-full px-2.5 py-0.5 text-[15px] leading-tight font-[800] text-[#0f2418] ring-1 ring-[#2a7a4f]/50">
         {r.toFixed(1)}
@@ -155,8 +139,9 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 max-xl:h-[92px] max-xl:ring-inset max-xl:[clip-path:inset(0_round_16px)] max-xl:w-max max-xl:py-2 max-xl:pr-3 xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
-        showLead ? cn(RANK_COLS_SM, RANK_COLS) : cn(PLAIN_COLS_SM, PLAIN_COLS),
+        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-shadow hover:shadow-[0_10px_28px_-14px_rgba(20,83,45,0.35)] xl:min-h-[96px] xl:gap-x-4 xl:px-4 xl:py-3',
+        CARD_SM,
+        showLead ? RANK_COLS : PLAIN_COLS,
         tone.row,
       )}
       data-testid="result-card"
@@ -165,18 +150,17 @@ export function ListingRow({
       {/* Rank (trophy for the top three) or Featured */}
       <div
         className={cn(
-          'flex items-center justify-center max-xl:sticky max-xl:left-0 max-xl:z-10 max-xl:-my-2 max-xl:self-stretch max-xl:pl-3',
-          tone.pin,
+          'flex items-center justify-center max-xl:self-start max-xl:[grid-area:lead]',
           !showLead && 'hidden',
         )}
       >
         {result.featured ? (
-          <span className="inline-flex items-center gap-1 rounded-[8px] bg-warn-bg px-0.5 py-1.5 text-[10px] font-bold tracking-wide text-warn uppercase max-xl:rotate-180 max-xl:[writing-mode:vertical-rl] xl:flex-col xl:gap-0.5 xl:px-1 xl:py-0.5">
-            <Sparkles className="size-3 max-xl:rotate-180" aria-hidden />
+          <span className="inline-flex items-center gap-1 rounded-[8px] bg-warn-bg px-2 py-1 text-[10px] font-bold tracking-wide text-warn uppercase xl:flex-col xl:gap-0.5 xl:px-1 xl:py-0.5">
+            <Sparkles className="size-3" aria-hidden />
             Featured
           </span>
         ) : medal ? (
-          <span className="flex flex-col items-center" aria-label={`Rank ${rank}`}>
+          <span className="flex items-center gap-1 xl:flex-col xl:gap-0" aria-label={`Rank ${rank}`}>
             <Trophy className={cn('size-6', medal.trophy)} aria-hidden />
             <span className="text-[11px] font-bold text-muted" aria-hidden>
               {rank}
@@ -193,18 +177,12 @@ export function ListingRow({
       </div>
 
       {/* Logo, name, place */}
-      <div
-        className={cn(
-          'flex min-w-0 items-center gap-3 max-xl:sticky max-xl:z-10 max-xl:-my-2 max-xl:self-stretch max-xl:pr-3',
-          showLead ? 'max-xl:left-[44px] max-xl:-ml-3 max-xl:pl-3' : 'max-xl:left-0 max-xl:pl-3',
-          tone.pin,
-        )}
-      >
+      <div className={cn('flex min-w-0 items-center gap-3 max-xl:[grid-area:name]')}>
         <ResultLink
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-14 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2',
+            'block size-16 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2 xl:size-14',
             medal?.logo ?? 'ring-[#e3e8ee]',
           )}
           tabIndex={-1}
@@ -223,7 +201,7 @@ export function ListingRow({
               {result.name}
             </ResultLink>
           </h3>
-          <p className="mt-0.5 flex items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted max-xl:overflow-hidden max-xl:whitespace-nowrap xl:flex-wrap">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted">
             {d.verified && (
               <span className="inline-flex items-center gap-1 font-semibold text-ok">
                 <BadgeCheck className="size-3.5" aria-hidden /> Verified
@@ -235,16 +213,18 @@ export function ListingRow({
       </div>
 
       {/* Rating */}
-      <div className={cn('xl:items-center', col)}>
+      <div
+        className={cn(
+          'xl:items-center max-xl:border-t max-xl:border-[#e3e8ee] max-xl:pt-3 max-xl:[grid-area:rate]',
+          col,
+        )}
+      >
         <Rating value={result.rating} count={result.reviewCount} />
       </div>
 
       {/* Key facts */}
-      <div className={col}>
-        <ul
-          className="flex flex-wrap gap-1.5 max-xl:max-h-[62px] max-xl:overflow-hidden"
-          aria-label={`${d.kindLabel} details`}
-        >
+      <div className={cn(col, 'max-xl:[grid-area:facts]')}>
+        <ul className="flex flex-wrap gap-1.5" aria-label={`${d.kindLabel} details`}>
           {chips.slice(0, 4).map((c) => (
             <li
               key={c}
@@ -265,7 +245,12 @@ export function ListingRow({
       </div>
 
       {/* Price */}
-      <div className={cn('gap-0.5', col)}>
+      <div
+        className={cn(
+          'gap-0.5 max-xl:items-end max-xl:border-t max-xl:border-[#e3e8ee] max-xl:pt-3 max-xl:text-right max-xl:[grid-area:price]',
+          col,
+        )}
+      >
         <p className="text-[12px] text-muted">{d.priceLabel}</p>
         <p data-testid={d.priceTestId}>
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
@@ -280,12 +265,12 @@ export function ListingRow({
       </div>
 
       {/* Actions: two-part View / Compare box, then Save */}
-      <div className={cn(col, '!flex-row items-center !justify-start gap-2')}>
-        <div className="w-[118px] flex-none rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px]">
+      <div className={cn(col, '!flex-row items-center !justify-start gap-2 max-xl:[grid-area:act]')}>
+        <div className="flex-1 rounded-[12px] xl:w-[118px] xl:flex-none bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px]">
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-9 items-center justify-center gap-0.5 rounded-t-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-2 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
+            className="flex min-h-11 items-center justify-center gap-0.5 rounded-t-[10.5px] xl:min-h-9 bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-2 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />
@@ -431,17 +416,12 @@ export function RankedHeader({ category }: { category: string }) {
     <div
       aria-hidden
       className={cn(
-        'grid gap-x-3 rounded-[12px] bg-navy py-2.5 text-xs font-semibold tracking-wide text-white uppercase max-xl:w-max max-xl:pr-3 xl:gap-x-4 xl:px-4',
-        RANK_COLS_SM,
+        'grid gap-x-4 rounded-[12px] bg-navy px-4 py-2.5 text-xs font-semibold tracking-wide text-white uppercase max-xl:hidden',
         RANK_COLS,
       )}
     >
-      <span className="text-center max-xl:sticky max-xl:left-0 max-xl:z-10 max-xl:-my-2.5 max-xl:rounded-l-[12px] max-xl:bg-navy max-xl:py-2.5 max-xl:pl-3">
-        #
-      </span>
-      <span className="max-xl:sticky max-xl:left-[44px] max-xl:z-10 max-xl:-my-2.5 max-xl:-ml-3 max-xl:bg-navy max-xl:py-2.5 max-xl:pl-3">
-        {name}
-      </span>
+      <span className="text-center">#</span>
+      <span>{name}</span>
       <span className="text-center">Rating</span>
       <span>Details</span>
       <span>{price}</span>

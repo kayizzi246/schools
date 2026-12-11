@@ -149,7 +149,7 @@ describe('safeNextPath and homeFor', () => {
   });
   it('sends each role to its dashboard', async () => {
     const { homeFor } = await import('./constants');
-    expect(homeFor('LEARNER')).toBe('/dashboard');
+    expect(homeFor('LEARNER')).toBe('/'); // learners have no dashboard (DECISIONS 2026-12: passes)
     expect(homeFor('SCHOOL_STAFF')).toBe('/dashboard/school');
     expect(homeFor('SUPER_ADMIN')).toBe('/dashboard/admin');
   });

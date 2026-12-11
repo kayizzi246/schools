@@ -107,6 +107,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Vercel (one project, web + api): `vercel.json`, steps in docs/DEPLOY_VERCEL.md
 - Coolify from GitHub (current server): `docker-compose.coolify.yml`, steps in docs/DEPLOY_COOLIFY_GIT.md
 - Demo data on the server: env `SEED_DEMO=true` + redeploy (once; wipes users/listings, adds pictures); see docs/DEPLOY_COOLIFY_GIT.md §6
+- SMS on/off: `SMS_ENABLED=false` (API env) = no SMS and no codes, passwords only (testing; compose default for now). Turn on with `true` when EgoSMS is ready
 - WhatsApp alerts to schools: `WHATSAPP_PROVIDER=console` in dev (printed in the API log); production set-up and the two Meta templates in docs/WHATSAPP.md
 - Backups (Coolify stack): automatic `backup` service; copy to PC: `powershell -ExecutionPolicy Bypass -File infra\scripts\download-backups.ps1`
 - Production (GHCR variant): `docker-compose.prod.yml` + `.env.prod.example`; step by step in docs/DEPLOY.md. In the api container: `node scripts/migrate.cjs`, `node scripts/s3-setup.cjs`

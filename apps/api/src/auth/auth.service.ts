@@ -1,7 +1,19 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { OtpPurpose, User } from '@edu/db';
 import { hash, verify } from '@node-rs/argon2';
-import { maskPhone, normalizeUgPhone, type RegisterInput, type SelfRegisterRole } from '@edu/shared';
+import {
+  maskPhone,
+  normalizeUgPhone,
+  passwordSchema,
+  type RegisterInput,
+  type SelfRegisterRole,
+} from '@edu/shared';
 import { randomToken, sha256 } from '../common/crypto';
 import type { GoogleProfile } from './google.service';
 import { env } from '../config/env';
@@ -11,6 +23,9 @@ import { OtpService } from './otp.service';
 
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MINUTES = 15;
+
+/** Without SMS (env SMS_ENABLED=false) codes cannot be sent, so these steps are skipped or refused. */
+const NO_SMS = 'SMS codes are switched off for now. Please use your password.';
 
 export type LoginOutcome =
   | { kind: 'ok'; user: User }
@@ -46,11 +61,20 @@ export class AuthService {
     const user = existing
       ? await this.prisma.user.update({ where: { id: existing.id }, data })
       : await this.prisma.user.create({ data: { ...data, phone: input.phone } });
+    return this.afterSignUp(user);
+  }
+
+  /** With SMS: send the confirmation code. Without: the account is confirmed at once and the caller logs it in. */
+  private async afterSignUp(
+    user: User,
+  ): Promise<{ phone: string; masked: string; user?: undefined } | { user: User }> {
+    if (!env.SMS_ENABLED) return { user: await this.confirmPhone(user, null) };
     await this.sendOtp(user.phone, 'VERIFY_PHONE');
     return { phone: user.phone, masked: maskPhone(user.phone) };
   }
 
   async sendOtp(phone: string, purpose: OtpPurpose) {
+    if (!env.SMS_ENABLED) throw new BadRequestException(NO_SMS);
     const code = await this.otp.create(phone, purpose);
     await this.notify.send({ phone, template: 'otp', data: { code }, channels: ['sms'] });
   }
@@ -60,6 +84,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user) throw new UnauthorizedException('Account not found');
     await this.otp.verify(phone, 'VERIFY_PHONE', code);
+    return this.confirmPhone(user, deviceId);
+  }
+
+  private async confirmPhone(user: User, deviceId: string | null) {
     const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: { isPhoneVerified: true },
@@ -71,7 +99,7 @@ export class AuthService {
         create: { userId: user.id, type: 'TEACHER', displayName: updated.name },
       });
     }
-    await this.rememberDevice(user.id, deviceId);
+    if (deviceId) await this.rememberDevice(user.id, deviceId);
     if (!user.isPhoneVerified) {
       await this.notify.send({
         userId: user.id,
@@ -123,10 +151,16 @@ export class AuthService {
     });
 
     if (!user.isPhoneVerified) {
+      if (!env.SMS_ENABLED) {
+        // The password proved the account; without SMS the phone cannot be checked, so it is accepted.
+        const confirmed = await this.confirmPhone(user, deviceId);
+        await this.touchLogin(user.id, deviceId);
+        return { kind: 'ok', user: confirmed };
+      }
       await this.sendOtp(user.phone, 'VERIFY_PHONE');
       return { kind: 'verify_phone', phone: user.phone };
     }
-    if (env.NEW_DEVICE_OTP && !(await this.isKnownDevice(user.id, deviceId))) {
+    if (env.SMS_ENABLED && env.NEW_DEVICE_OTP && !(await this.isKnownDevice(user.id, deviceId))) {
       await this.sendOtp(user.phone, 'NEW_DEVICE');
       return { kind: 'verify_device', phone: user.phone };
     }
@@ -136,6 +170,7 @@ export class AuthService {
 
   /** Sends a login code by SMS. Silent for unknown numbers, so it cannot be used to find accounts. */
   async requestLoginCode(phone: string) {
+    if (!env.SMS_ENABLED) throw new BadRequestException(NO_SMS);
     const user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user || user.status !== 'ACTIVE' || !user.isPhoneVerified) return;
     await this.sendOtp(phone, 'LOGIN');
@@ -160,6 +195,7 @@ export class AuthService {
    * random one nobody knows) and sends an SMS code. Same answer for every number, so it cannot reveal accounts.
    */
   async startPhoneSignIn(phone: string) {
+    if (!env.SMS_ENABLED) throw new BadRequestException(NO_SMS);
     let user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user)
       user = await this.prisma.user.create({
@@ -189,6 +225,37 @@ export class AuthService {
   }
 
   /**
+   * Pass pop-up without SMS: phone + password. A new number gets a parent / student account with that password
+   * (phone accepted as is); a known number must give its password (same lock-out as the login page). Any role
+   * can log in this way, always with its own password.
+   */
+  async phonePasswordSignIn(phone: string, password: string, deviceId: string) {
+    if (env.SMS_ENABLED) throw new BadRequestException('Use the code we send by SMS.');
+    const existing = await this.prisma.user.findUnique({ where: { phone } });
+    if (!existing) {
+      const strong = passwordSchema.safeParse(password);
+      if (!strong.success)
+        throw new BadRequestException(
+          `New here? Choose a password: ${strong.error.issues[0]?.message.toLowerCase() ?? 'at least 8 characters'}.`,
+        );
+      const user = await this.prisma.user.create({
+        data: {
+          phone,
+          name: 'Parent',
+          role: 'LEARNER',
+          passwordHash: await this.hashPassword(password),
+          isPhoneVerified: true,
+        },
+      });
+      await this.touchLogin(user.id, deviceId);
+      return { user, created: true };
+    }
+    const out = await this.login(phone, password, deviceId);
+    if (out.kind !== 'ok') throw new UnauthorizedException('Wrong phone or password');
+    return { user: out.user, created: false };
+  }
+
+  /**
    * Google sign-in. Finds the account by Google id, or links it by a Google-verified email.
    * Returns kind 'new' when no account exists yet: the user then adds a phone number (googleRegister).
    */
@@ -205,6 +272,7 @@ export class AuthService {
     }
     if (!user) return { kind: 'new' };
     this.assertCanLogin(user);
+    if (!user.isPhoneVerified && !env.SMS_ENABLED) user = await this.confirmPhone(user, deviceId);
     if (!user.isPhoneVerified) {
       await this.sendOtp(user.phone, 'VERIFY_PHONE');
       return { kind: 'verify_phone', phone: user.phone };
@@ -241,8 +309,7 @@ export class AuthService {
     const user = existing
       ? await this.prisma.user.update({ where: { id: existing.id }, data })
       : await this.prisma.user.create({ data: { ...data, phone } });
-    await this.sendOtp(user.phone, 'VERIFY_PHONE');
-    return { phone: user.phone, masked: maskPhone(user.phone) };
+    return this.afterSignUp(user);
   }
 
   private assertCanLogin(user: User) {
@@ -279,7 +346,7 @@ export class AuthService {
         data: { code, email: user.email },
         channels: ['email'],
       });
-    } else {
+    } else if (env.SMS_ENABLED) {
       await this.sendOtp(user.phone, 'RESET_PASSWORD');
     }
   }
@@ -319,7 +386,7 @@ export class AuthService {
     });
   }
 
-  private async touchLogin(userId: string, deviceId: string) {
+  async touchLogin(userId: string, deviceId: string) {
     await this.rememberDevice(userId, deviceId);
     await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
   }

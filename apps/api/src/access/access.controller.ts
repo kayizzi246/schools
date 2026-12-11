@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
-import { loginCodeRequestSchema, loginCodeSchema, maskPhone } from '@edu/shared';
+import { loginCodeRequestSchema, loginCodeSchema, maskPhone, phoneSchema } from '@edu/shared';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
@@ -16,6 +16,7 @@ import { AccessService } from './access.service';
 const T = throttleFactor(1000);
 const otpLimit = { default: { limit: 5 * T, ttl: 60_000 } };
 const buySchema = z.object({ plan: z.enum(['DAY', 'WEEK', 'MONTH']) });
+const phonePasswordSchema = z.object({ phone: phoneSchema, password: z.string().min(1).max(100) });
 
 /** The pass pop-up: phone → SMS code → choose a pass → Pesapal, and the small "My pass" view. */
 @ApiTags('access')
@@ -56,6 +57,26 @@ export class AccessController {
     const { token } = await this.tokens.issueRefresh(user.id, undefined, req.headers['user-agent']);
     this.tokens.setAuthCookies(res, this.tokens.signAccess(user), token);
     return {
+      user: { id: user.id, name: user.name, role: user.role, phone: user.phone },
+      pass: await this.access.mine({ id: user.id, role: user.role }),
+    };
+  }
+
+  /** Without SMS (testing): phone + password. New numbers get a parent account with that password. */
+  @Post('phone/password')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async phonePassword(
+    @Body(new ZodPipe(phonePasswordSchema)) b: z.infer<typeof phonePasswordSchema>,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    const { user, created } = await this.auth.phonePasswordSignIn(b.phone, b.password, did);
+    const { token } = await this.tokens.issueRefresh(user.id, undefined, req.headers['user-agent']);
+    this.tokens.setAuthCookies(res, this.tokens.signAccess(user), token);
+    return {
+      created,
       user: { id: user.id, name: user.name, role: user.role, phone: user.phone },
       pass: await this.access.mine({ id: user.id, role: user.role }),
     };

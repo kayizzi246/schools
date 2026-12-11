@@ -68,6 +68,9 @@ export function PassDialog({
   const [normalized, setNormalized] = useState('');
   const [masked, setMasked] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  /** false = SMS switched off on the server (testing): phone + password instead of an SMS code. */
+  const [sms, setSms] = useState<boolean | null>(null);
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [choice, setChoice] = useState<Plan['code']>('WEEK');
   const [checkout, setCheckout] = useState<Checkout | null>(null);
@@ -88,6 +91,13 @@ export function PassDialog({
     if (!mode && d.open) d.close();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the pop-up opens or closes
   }, [mode]);
+
+  useEffect(() => {
+    if (!mode || sms !== null) return;
+    api<{ sms?: boolean }>('/auth/providers')
+      .then((r) => setSms(r.sms !== false))
+      .catch(() => setSms(true));
+  }, [mode, sms]);
 
   useEffect(() => {
     if (step !== 'plans' || plans) return;
@@ -158,6 +168,27 @@ export function PassDialog({
       setMasked(r.masked);
       setCode('');
       setStep('code');
+    });
+  };
+
+  /** After the phone is proven (SMS code) or the password checked: refresh and move on. */
+  const signedIn = async (r: { pass: PassInfo }) => {
+    await reload();
+    await refresh();
+    if (mode === 'mine') setStep('mine');
+    else if (r.pass.unlocked) onUnlocked();
+    else setStep('plans');
+  };
+
+  const signInWithPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    void run(async () => {
+      const r = await api<{ pass: PassInfo }>('/access/phone/password', {
+        method: 'POST',
+        json: { phone, password },
+      });
+      setPassword('');
+      await signedIn(r);
     });
   };
 
@@ -246,7 +277,58 @@ export function PassDialog({
           <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
             <FormAlert>{error}</FormAlert>
 
-            {step === 'phone' && (
+            {step === 'phone' && sms === false && (
+              <form onSubmit={signInWithPassword} className="space-y-4">
+                <p className="text-[14px] leading-relaxed text-muted">
+                  {mode === 'mine'
+                    ? 'Log in with your phone number and password.'
+                    : 'Get a pass to open full school profiles: fees, contacts, results, reviews and Compare. Enter your phone number and a password. New here? The password you type becomes yours.'}
+                </p>
+                <label className="block">
+                  <span className="mb-1.5 block text-[14px] font-semibold">Phone number</span>
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    autoFocus
+                    required
+                    placeholder="07XX XXX XXX"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[14px] font-semibold">Password</span>
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby="pass-pw-hint"
+                  />
+                  <span id="pass-pw-hint" className="mt-1 block text-[12.5px] text-muted">
+                    New: at least 8 characters with a letter and a number.
+                  </span>
+                </label>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={busy || phone.trim().length < 9 || password.length < 1}
+                >
+                  {busy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <KeyRound className="size-4" aria-hidden />
+                  )}
+                  Continue
+                </Button>
+              </form>
+            )}
+
+            {step === 'phone' && sms === null && <p className="text-muted">Loading…</p>}
+
+            {step === 'phone' && sms === true && (
               <form onSubmit={sendCode} className="space-y-4">
                 <p className="text-[14px] leading-relaxed text-muted">
                   {mode === 'mine'

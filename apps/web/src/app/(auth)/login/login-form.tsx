@@ -29,7 +29,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
 };
 
 /** Phone number first (password or SMS code), then Google, then email as the last option. */
-export function LoginForm({ google }: { google: boolean }) {
+export function LoginForm({ google, sms = true }: { google: boolean; sms?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
@@ -151,10 +151,12 @@ export function LoginForm({ google }: { google: boolean }) {
             {phoneField}
             {passwordField}
             {submitRow('Log in', 'Logging in…')}
-            <AltButton onClick={() => switchTo('code')}>
-              <Smartphone className="size-5 text-navy" aria-hidden />
-              Get a login code by SMS
-            </AltButton>
+            {sms && (
+              <AltButton onClick={() => switchTo('code')}>
+                <Smartphone className="size-5 text-navy" aria-hidden />
+                Get a login code by SMS
+              </AltButton>
+            )}
           </form>
         )}
 

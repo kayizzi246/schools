@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { safeNextPath, type SelfRegisterRole } from '@edu/shared';
+import { homeFor, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading } from '@/components/auth/auth-ui';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -30,9 +30,17 @@ export function GoogleFinishForm() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const res = await run(() =>
-      api<{ phone: string }>('/auth/google/register', { method: 'POST', json: { phone, role } }),
+      api<{ phone?: string; user?: { role: Role } }>('/auth/google/register', {
+        method: 'POST',
+        json: { phone, role },
+      }),
     );
-    if (res) {
+    if (res?.user) {
+      // SMS switched off: the account is ready and logged in.
+      window.location.href = next ?? homeFor(res.user.role);
+      return;
+    }
+    if (res?.phone) {
       const q = new URLSearchParams({ phone: res.phone, purpose: 'VERIFY_PHONE' });
       if (next) q.set('next', next);
       router.push(`/verify?${q}`);

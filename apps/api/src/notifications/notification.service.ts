@@ -101,7 +101,7 @@ export class NotificationService implements OnModuleDestroy {
         await this.prisma.notification.create({ data: { userId: input.userId, type: input.template, ...n } });
       }
       const jobs: { channel: NotificationChannel; to: string }[] = [];
-      if (wanted.includes('sms') && 'sms' in tpl && tpl.sms && phone)
+      if (env.SMS_ENABLED && wanted.includes('sms') && 'sms' in tpl && tpl.sms && phone)
         jobs.push({ channel: 'SMS', to: phone });
       if (wanted.includes('email') && 'email' in tpl && tpl.email && email)
         jobs.push({ channel: 'EMAIL', to: email });
@@ -175,7 +175,7 @@ export class NotificationService implements OnModuleDestroy {
       },
     });
     // A WhatsApp alert that cannot be delivered (number not on WhatsApp, template not approved…) goes by SMS.
-    if (!result.ok && final && log.channel === 'WHATSAPP' && tpl.sms)
+    if (!result.ok && final && log.channel === 'WHATSAPP' && tpl.sms && env.SMS_ENABLED)
       await this.enqueue(log.userId ?? undefined, 'SMS', log.to, log.template as TemplateName, data);
     if (!result.ok && !final) throw new Error(result.error ?? 'Delivery failed');
   }

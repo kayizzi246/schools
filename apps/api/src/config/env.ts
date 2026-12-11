@@ -34,6 +34,14 @@ const schema = z.object({
   S3_BUCKET_PRIVATE: z.string().default('edu-private'),
   S3_BUCKET_PUBLIC: z.string().default('edu-public'),
   S3_FORCE_PATH_STYLE: bool,
+  /**
+   * false = no SMS at all (testing without an SMS account, owner 2026-12-11): sign-up needs no code, login is by
+   * password only, the pass pop-up asks phone + password, and no notice goes by SMS.
+   */
+  SMS_ENABLED: z
+    .enum(['true', 'false', '1', '0'])
+    .default('true')
+    .transform((v) => v === 'true' || v === '1'),
   SMS_PROVIDER: z.enum(['console', 'egosms']).default('console'),
   EGOSMS_USERNAME: z.string().optional(),
   EGOSMS_PASSWORD: z.string().optional(),

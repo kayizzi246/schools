@@ -87,8 +87,11 @@ export class AuthController {
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
-    this.tokens.ensureDeviceCookie(req.cookies?.did, res);
-    return this.auth.register(body);
+    const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    const out = await this.auth.register(body);
+    if (!out.user) return out;
+    await this.auth.touchLogin(out.user.id, did);
+    return this.startSession(out.user, req, res);
   }
 
   @Post('auth/verify-phone')
@@ -146,7 +149,7 @@ export class AuthController {
   /** Which sign-in methods are switched on (the web shows the Google button only when it works). */
   @Get('auth/providers')
   providers() {
-    return { google: this.google.enabled };
+    return { google: this.google.enabled, sms: env.SMS_ENABLED };
   }
 
   @Post('auth/login/code/request')
@@ -245,10 +248,12 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const g = await this.readPending(req);
-    this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
     const out = await this.auth.googleRegister(g, body.phone, body.role);
     res.clearCookie(G_PENDING, this.tempCookie());
-    return out;
+    if (!out.user) return out;
+    await this.auth.touchLogin(out.user.id, did);
+    return this.startSession(out.user, req, res);
   }
 
   private async readPending(req: AppRequest): Promise<GoogleProfile> {

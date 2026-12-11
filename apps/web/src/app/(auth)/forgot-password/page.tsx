@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { normalizeUgPhone } from '@edu/shared';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,22 @@ export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState('');
   const [sent, setSent] = useState(false);
   const { pending, error, run } = useSubmit();
+  /** false = SMS switched off on the server: reset by email only. */
+  const [sms, setSms] = useState(true);
+  const [local, setLocal] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ sms?: boolean }>('/auth/providers')
+      .then((r) => setSms(r.sms !== false))
+      .catch(() => undefined);
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setLocal(null);
+    if (!sms && normalizeUgPhone(identifier)) {
+      setLocal('SMS codes are switched off for now. Enter the email on your account, or contact support.');
+      return;
+    }
     const ok = await run(() => api('/auth/forgot-password', { method: 'POST', json: { identifier } }));
     if (!ok) return;
     const phone = normalizeUgPhone(identifier);
@@ -28,15 +41,17 @@ export default function ForgotPasswordPage() {
     <div className="w-full">
       <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">Reset your password</h1>
       <p className="mt-1 text-sm text-muted">
-        Enter your phone number to get an SMS code, or your email to get a link.
+        {sms
+          ? 'Enter your phone number to get an SMS code, or your email to get a link.'
+          : 'Enter the email on your account to get a reset link.'}
       </p>
       <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
-        <FormAlert>{error}</FormAlert>
+        <FormAlert>{local ?? error}</FormAlert>
         <FormAlert tone="success">
           {sent ? 'If an account exists for that email, we have sent a reset link. Check your inbox.' : null}
         </FormAlert>
         <div>
-          <Label htmlFor="identifier">Phone number or email</Label>
+          <Label htmlFor="identifier">{sms ? 'Phone number or email' : 'Email'}</Label>
           <Input
             id="identifier"
             value={identifier}
@@ -46,7 +61,7 @@ export default function ForgotPasswordPage() {
           />
         </div>
         <Button type="submit" variant="navy" className="w-full" disabled={pending}>
-          {pending ? 'Sending…' : 'Send code'}
+          {pending ? 'Sending…' : sms ? 'Send code' : 'Send link'}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm">

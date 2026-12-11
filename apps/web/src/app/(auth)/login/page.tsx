@@ -6,12 +6,12 @@ import { LoginForm } from './login-form';
 export const metadata: Metadata = { title: 'Log in', robots: { index: false } };
 
 export default async function LoginPage() {
-  const providers = await serverApi<{ google: boolean }>('/auth/providers', { revalidate: 300 }).catch(
-    () => null,
-  );
+  const providers = await serverApi<{ google: boolean; sms?: boolean }>('/auth/providers', {
+    revalidate: 300,
+  }).catch(() => null);
   return (
     <Suspense>
-      <LoginForm google={providers?.google ?? false} />
+      <LoginForm google={providers?.google ?? false} sms={providers?.sms !== false} />
     </Suspense>
   );
 }

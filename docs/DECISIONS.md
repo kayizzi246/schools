@@ -685,3 +685,15 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   screens, with reduced motion and inside dialogs / pop-ups.
 - `Reveal` (motion): sections fade and lift in once when scrolled into view: every profile section, the home steps
   and reviews (staggered), with hover lift on cards. Everything is static with `prefers-reduced-motion`.
+
+## 2026-12-11 — SMS switched off while testing (owner's request)
+
+- New env `SMS_ENABLED` (API). `false` = no SMS is sent at all and no code is ever asked: sign-up (form, Google, the
+  message card) confirms the phone at once and logs in; login is phone/email + password only (no new-device code,
+  "Get a login code by SMS" hidden); password reset by email only; SMS notices are dropped (WhatsApp / email /
+  in-app still go). `GET /auth/providers` tells the web (`sms: false`).
+- Pass pop-up without SMS: **phone + password** (`POST /access/phone/password`). A new number gets a parent account
+  with that password; a known number of any role must give its own password (same lock-out as login). "Any code
+  works" was rejected: anyone could have logged in as an admin or school owner by typing their phone number.
+- Compose files default to `SMS_ENABLED=false` for now; set it to `true` once EgoSMS is ready. Old pop-up accounts
+  (random password, no email) cannot log in while SMS is off. API e2e tests always run with SMS on.

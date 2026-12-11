@@ -87,10 +87,16 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
     // Not logged in: create a free account, confirm the phone by SMS, then send.
     setExists(false);
     try {
-      const r = await api<{ phone: string }>('/auth/register', {
+      const r = await api<{ phone?: string; user?: unknown }>('/auth/register', {
         method: 'POST',
         json: { name: form.name, phone: form.phone, password: form.password, role: 'LEARNER' },
       });
+      if (r.user || !r.phone) {
+        // SMS switched off: the account is ready and logged in, so the message goes straight away.
+        await reload();
+        await sendEnquiry();
+        return;
+      }
       setPhoneE164(r.phone);
       setStep('otp');
     } catch (err) {

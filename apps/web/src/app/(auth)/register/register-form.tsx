@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { registerSchema, safeNextPath, type SelfRegisterRole } from '@edu/shared';
+import { homeFor, registerSchema, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading, GoogleButton, OrDivider, SwitchLink, authSubmit } from '@/components/auth/auth-ui';
 import { PasswordInput } from '@/components/auth/password-input';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
@@ -39,9 +39,17 @@ export function RegisterForm({ google }: { google: boolean }) {
     }
     setLocal({});
     const res = await run(() =>
-      api<{ phone: string }>('/auth/register', { method: 'POST', json: { ...form, role } }),
+      api<{ phone?: string; user?: { role: Role } }>('/auth/register', {
+        method: 'POST',
+        json: { ...form, role },
+      }),
     );
-    if (res) {
+    if (res?.user) {
+      // SMS switched off: the account is ready and logged in.
+      window.location.href = next ?? homeFor(res.user.role);
+      return;
+    }
+    if (res?.phone) {
       const q = new URLSearchParams({ phone: res.phone, purpose: 'VERIFY_PHONE' });
       if (next) q.set('next', next);
       router.push(`/verify?${q}`);

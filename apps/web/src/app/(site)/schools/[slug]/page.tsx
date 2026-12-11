@@ -31,6 +31,7 @@ import {
   Applications,
   FacilitiesGallery,
   FeesPivot,
+  SchoolContact,
   SchoolInfoCard,
   PersonnelGrid,
   ResultsBlock,
@@ -62,7 +63,7 @@ import { StickyStrip } from '@/components/listing/sticky-strip';
 import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
-import { Showcase } from '@/components/listing/showcase';
+import { PhotoHero } from '@/components/listing/photo-hero';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { buttonVariants } from '@/components/ui/button';
 import { SeoLanding } from '@/components/search/seo-landing';
@@ -191,6 +192,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   // performance, co-curricular, fees, applications; then reviews and location. Empty optional ones are hidden.
   const sections: NavSection[] = [
     { id: 'about', label: 'School information' },
+    { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
     { id: 'facilities', label: 'Facilities', count: s.facilities.length },
     ...(s.personnel.length ? [{ id: 'personnel', label: 'Personnel', count: s.personnel.length }] : []),
     ...(hasSubjects ? [{ id: 'subjects', label: 'Subjects' }] : []),
@@ -198,10 +200,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     ...(s.activities.length
       ? [{ id: 'activities', label: 'Co-curricular', count: s.activities.length }]
       : []),
-    { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
     { id: 'apply', label: 'Applications', count: s.admissions.length },
     { id: 'reviews', label: 'Reviews', count: s.reviewCount },
-    { id: 'location', label: 'Location' },
+    { id: 'location', label: 'Contact & location' },
   ];
   const facts: [string, string][] = [
     ['Levels', labels(s.levels)],
@@ -225,10 +226,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         .join(' · ')
     : 'Ask the school about admissions and places.';
   const reply = responseTime(s.responseTimeMins);
-
-  const subtitle = s.website
-    ? s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-    : (s.address ?? s.district.name);
 
   return (
     <ProfilePage>
@@ -257,6 +254,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
+
+      {/* ── Photo hero: the school's pictures first ── */}
+      <PhotoHero name={s.name} photos={s.photos} />
 
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
       <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
@@ -359,6 +359,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 }
               />
               <SchoolInfoCard
+                contact={false}
                 info={{
                   address: s.address,
                   district: s.district.name,
@@ -377,16 +378,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   profileDoc: s.profileDoc,
                 }}
               />
-              <Showcase
-                id={s.id}
-                name={s.name}
-                subtitle={subtitle}
-                photos={s.photos}
-                lat={s.lat}
-                lng={s.lng}
-                kind="school"
-              />
             </div>
+          </Section>
+
+          <Section id="fees" icon={Wallet} title="School fees" tone="bg-warn-bg text-warn">
+            <FeesPivot fees={s.fees} year={s.feesYear} />
           </Section>
 
           <Section id="facilities" icon={Building2} title="School facilities" tone="bg-ok-bg text-ok">
@@ -429,10 +425,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             </Section>
           )}
 
-          <Section id="fees" icon={Wallet} title="School fees" tone="bg-warn-bg text-warn">
-            <FeesPivot fees={s.fees} year={s.feesYear} />
-          </Section>
-
           <Section id="apply" icon={ClipboardCheck} title="Applications" tone="bg-violet-bg text-violet">
             <Applications admissions={s.admissions} profileDoc={s.profileDoc} />
           </Section>
@@ -448,8 +440,16 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             />
           </Section>
 
-          <Section id="location" icon={MapPin} title="Location" tone="bg-bad-bg text-bad">
-            <p className="text-muted">{s.address ?? s.district.name}</p>
+          <Section id="location" icon={MapPin} title="Contact & location" tone="bg-bad-bg text-bad">
+            <SchoolContact
+              info={{
+                address: s.address,
+                district: s.district.name,
+                phone: s.phone,
+                email: s.email,
+                website: s.website,
+              }}
+            />
             {s.lat !== null && s.lng !== null && (
               <div className="mt-3 space-y-3">
                 <div className="overflow-hidden rounded-[16px]">

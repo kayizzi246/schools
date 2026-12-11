@@ -103,11 +103,37 @@ export interface SchoolInfo {
   profileDoc: { name: string; url: string } | null;
 }
 
+/** Contact tiles (address, phone, email, website), each one a link. Shown low on the profile, by Location. */
+export function SchoolContact({
+  info,
+}: {
+  info: Pick<SchoolInfo, 'address' | 'district' | 'phone' | 'email' | 'website'>;
+}) {
+  return (
+    <div className={cn(box, 'overflow-hidden')}>
+      <ContactList info={info} />
+    </div>
+  );
+}
+
 /**
- * "School information" card: contact tiles (each one a link), key facts as icon tiles and, when the school uploaded
- * one, a download bar for its profile PDF. Facts the school has not given are left out instead of "Not given".
+ * "School information" card: key facts as icon tiles and, when the school uploaded one, a download bar for its
+ * profile PDF; the contact tiles too unless `contact` is false. Facts not given are left out instead of "Not given".
  */
-export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
+export function SchoolInfoCard({ info, contact = true }: { info: SchoolInfo; contact?: boolean }) {
+  return (
+    <div className={cn(box, 'overflow-hidden')}>
+      {contact && <ContactList info={info} />}
+      <SchoolFacts info={info} />
+    </div>
+  );
+}
+
+function ContactList({
+  info,
+}: {
+  info: Pick<SchoolInfo, 'address' | 'district' | 'phone' | 'email' | 'website'>;
+}) {
   const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const contacts: { icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }[] = [
     {
@@ -125,6 +151,51 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
       ? [{ icon: Globe, label: 'Website', value: site, href: info.website, external: true }]
       : []),
   ];
+  return (
+    <ul className="grid sm:grid-cols-2" aria-label="Contact">
+      {contacts.map((c) => {
+        const body = (
+          <>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange/15 text-orange-text">
+              <c.icon className="size-[18px]" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[11.5px] font-semibold tracking-wide text-muted uppercase">
+                {c.label}
+              </span>
+              <span
+                className={cn(
+                  'block truncate text-[14.5px] font-bold',
+                  c.href ? 'text-navy group-hover:underline' : 'text-ink',
+                )}
+                title={c.value}
+              >
+                {c.value}
+              </span>
+            </span>
+          </>
+        );
+        return (
+          <li key={c.label} className="bg-white">
+            {c.href ? (
+              <a
+                href={c.href}
+                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
+                className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-page"
+              >
+                {body}
+              </a>
+            ) : (
+              <div className="flex min-h-16 items-center gap-3 px-4 py-3">{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function SchoolFacts({ info }: { info: SchoolInfo }) {
   const facts: [LucideIcon, string, string | null][] = [
     [GraduationCap, 'Type', info.type],
     [BookOpen, 'Curriculum', info.curriculum],
@@ -138,49 +209,7 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
   ];
   const shown = facts.filter(([, , v]) => v);
   return (
-    <div className={cn(box, 'overflow-hidden')}>
-      {/* Contact */}
-      <ul className="grid sm:grid-cols-2" aria-label="Contact">
-        {contacts.map((c) => {
-          const body = (
-            <>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange/15 text-orange-text">
-                <c.icon className="size-[18px]" aria-hidden />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[11.5px] font-semibold tracking-wide text-muted uppercase">
-                  {c.label}
-                </span>
-                <span
-                  className={cn(
-                    'block truncate text-[14.5px] font-bold',
-                    c.href ? 'text-navy group-hover:underline' : 'text-ink',
-                  )}
-                  title={c.value}
-                >
-                  {c.value}
-                </span>
-              </span>
-            </>
-          );
-          return (
-            <li key={c.label} className="bg-white">
-              {c.href ? (
-                <a
-                  href={c.href}
-                  {...(c.external ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
-                  className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-page"
-                >
-                  {body}
-                </a>
-              ) : (
-                <div className="flex min-h-16 items-center gap-3 px-4 py-3">{body}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
+    <>
       {/* Key facts */}
       <div className="bg-[#fafbfd] p-4">
         <h3 className="mb-3 text-[12px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
@@ -220,7 +249,7 @@ export function SchoolInfoCard({ info }: { info: SchoolInfo }) {
           </a>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -506,27 +535,45 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
 export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) {
   if (!fees.length)
     return (
-      <p className="text-muted">This school has not published its fees yet. Send them a message to ask.</p>
+      <p className="rounded-[12px] bg-white px-4 py-5 text-muted">
+        This school has not published its fees yet. Send them a message to ask.
+      </p>
     );
   const classes = [...new Set(fees.map((f) => f.classLabel))];
   const cols = (['DAY', 'BOARDING'] as const).filter((t) => fees.some((f) => f.boardingType === t));
   const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);
   const anyReq = fees.some((f) => f.requirementsUGX);
+  const low = Math.min(...fees.map((f) => f.tuitionUGX));
+  const high = Math.max(...fees.map((f) => f.tuitionUGX));
   return (
-    <div>
-      <p className="mb-2 text-sm text-muted">
-        {year ? `${year} fees` : 'Fees'}, tuition per term in UGX
-        {anyReq ? '; the small figure below is the cost of requirements' : ''}.
-      </p>
-      <div tabIndex={0} className={cn(box, 'overflow-x-auto')}>
-        <table className="w-full min-w-[300px] text-left text-[14px]">
-          <thead className="bg-navy text-white">
-            <tr>
-              <th scope="col" className="px-3 py-3 font-bold sm:px-4">
+    <div className={cn(box, 'overflow-hidden')}>
+      {/* Range at a glance */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-4 sm:px-5">
+        <div>
+          <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Tuition per term</p>
+          <p className="font-display text-[22px] leading-tight font-extrabold text-navy tabular-nums">
+            {low === high ? ugx(low) : `${ugx(low)} – ${high.toLocaleString()}`}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {year && <Badge tone="green">{year} fees</Badge>}
+          {cols.map((t) => (
+            <Badge key={t} tone="grey">
+              {label(t)}
+            </Badge>
+          ))}
+        </div>
+      </div>
+
+      <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
+        <table className="w-full min-w-[300px] text-left text-[14px] tabular-nums">
+          <thead>
+            <tr className="text-[12px] tracking-wide text-muted uppercase">
+              <th scope="col" className="px-4 pt-3 pb-2 font-semibold sm:px-5">
                 Class
               </th>
               {cols.map((t) => (
-                <th key={t} scope="col" className="px-3 py-3 text-right font-bold sm:px-4">
+                <th key={t} scope="col" className="px-4 pt-3 pb-2 text-right font-semibold sm:px-5">
                   {label(t)}
                 </th>
               ))}
@@ -534,29 +581,29 @@ export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) 
           </thead>
           <tbody>
             {classes.map((c) => (
-              <tr key={c} className="border-t border-line first:border-0">
-                <th scope="row" className="px-3 py-3 font-semibold sm:px-4">
+              <tr key={c} className="border-t border-line transition-colors hover:bg-[#fafbfd]">
+                <th scope="row" className="px-4 py-3.5 font-semibold text-ink sm:px-5">
                   {c}
                 </th>
                 {cols.map((t) => {
                   const f = cell(c, t);
                   return (
-                    <td key={t} className="px-3 py-3 text-right align-top sm:px-4">
+                    <td key={t} className="px-4 py-3.5 text-right align-top sm:px-5">
                       {f ? (
                         <>
-                          <strong className="font-extrabold whitespace-nowrap text-ink">
+                          <span className="block font-bold whitespace-nowrap text-ink">
                             {f.tuitionUGX.toLocaleString()}
-                          </strong>
+                          </span>
                           {f.requirementsUGX ? (
                             <span className="block text-[12px] whitespace-nowrap text-muted">
-                              + {f.requirementsUGX.toLocaleString()}
-                              <span className="sm:hidden"> req.</span>
-                              <span className="max-sm:hidden"> requirements</span>
+                              + {f.requirementsUGX.toLocaleString()} req.
                             </span>
                           ) : null}
                         </>
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-muted" aria-label="Not offered">
+                          —
+                        </span>
                       )}
                     </td>
                   );
@@ -566,6 +613,11 @@ export function FeesPivot({ fees, year }: { fees: Fee[]; year: number | null }) 
           </tbody>
         </table>
       </div>
+
+      <p className="border-t border-line bg-[#fafbfd] px-4 py-3 text-[12.5px] text-muted sm:px-5">
+        Amounts in UGX, per term, as given by the school.
+        {anyReq ? ' “req.” is the extra cost of requirements (uniform, books, etc.).' : ''}
+      </p>
     </div>
   );
 }

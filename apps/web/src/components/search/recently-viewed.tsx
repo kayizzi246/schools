@@ -31,12 +31,12 @@ export function RecentlyViewed() {
       </div>
       <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
         {items.map((it) => (
-          <li key={it.href} className="w-[220px] shrink-0 sm:w-[250px]">
+          <li key={it.href} className="w-[210px] shrink-0 sm:w-[240px]">
             <Link
               href={it.href}
-              className="flex h-full items-center gap-3 rounded-[14px] border border-line bg-white p-3 transition-colors hover:border-navy/40"
+              className="flex h-full items-center gap-2.5 rounded-[14px] border border-line bg-white p-2.5 transition-colors hover:border-navy/40"
             >
-              <span className="size-14 shrink-0 overflow-hidden rounded-[10px] border border-line">
+              <span className="size-11 shrink-0 overflow-hidden rounded-[10px] border border-line">
                 <ImageOrPlaceholder src={it.imageUrl} alt="" className="text-base text-navy/70" />
               </span>
               <span className="min-w-0">

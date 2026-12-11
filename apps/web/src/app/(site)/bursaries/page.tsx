@@ -236,9 +236,9 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                     : null;
                   return (
                     <li key={b.id}>
-                      <article className="rounded-[14px] border border-line bg-white p-4 md:p-5">
-                        <div className="flex gap-3.5">
-                          <div className="size-14 shrink-0 overflow-hidden rounded-[10px] border border-line bg-white">
+                      <article className="rounded-[14px] border border-line bg-white p-3 md:p-4">
+                        <div className="flex gap-3">
+                          <div className="size-11 shrink-0 overflow-hidden rounded-[10px] border border-line bg-white">
                             {b.provider?.logoUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
                               <img
@@ -256,10 +256,10 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h3 className="text-[17px] leading-snug font-bold text-ink">{b.title}</h3>
+                              <h3 className="text-[16px] leading-snug font-bold text-ink">{b.title}</h3>
                               <span
                                 className={cn(
-                                  'rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap',
+                                  'rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
                                   b.cover === 'FULL' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn',
                                 )}
                               >
@@ -279,7 +279,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 </span>
                               </p>
                             )}
-                            <ul className="mt-2 flex flex-wrap gap-1.5 text-[12.5px]" aria-label="Details">
+                            <ul className="mt-1.5 flex flex-wrap gap-1.5 text-[12px]" aria-label="Details">
                               <li
                                 className={cn(
                                   'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold',
@@ -297,50 +297,54 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 </li>
                               )}
                             </ul>
-                            <p className="mt-2 line-clamp-2 text-sm text-muted">{b.eligibility}</p>
                           </div>
                         </div>
                         {/* Who can apply and how: open in place, no extra page. */}
-                        <details className="group mt-3 rounded-[10px] border border-line bg-page/50">
-                          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-navy [&::-webkit-details-marker]:hidden">
-                            Who can apply and how
-                            <ChevronDown
-                              className="size-4 transition-transform group-open:rotate-180"
-                              aria-hidden
-                            />
-                          </summary>
-                          <div className="grid gap-3 border-t border-line px-3 py-3 text-sm md:grid-cols-2">
-                            <div>
-                              <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                Who can apply
-                              </h4>
-                              <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
+                        <div className="mt-2 flex flex-wrap items-start gap-2">
+                          <details className="group min-w-[220px] flex-1 rounded-[10px] border border-line bg-page/50">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                              Who can apply and how
+                              <ChevronDown
+                                className="size-4 transition-transform group-open:rotate-180"
+                                aria-hidden
+                              />
+                            </summary>
+                            <div className="grid gap-3 border-t border-line px-3 py-3 text-sm md:grid-cols-2">
+                              <div>
+                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                  Who can apply
+                                </h4>
+                                <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
+                              </div>
+                              <div>
+                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                  How to apply
+                                </h4>
+                                <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                How to apply
-                              </h4>
-                              <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
+                          </details>
+                          {href && (
+                            <div className="flex flex-wrap gap-2">
+                              {/* School pages have no form (WhatsApp / Call float there), institutions keep theirs. */}
+                              {b.provider?.kind !== 'school' && (
+                                <Link
+                                  href={`${href}#enquiry`}
+                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-line px-4 text-sm font-semibold text-navy hover:bg-page"
+                                >
+                                  Ask about it
+                                </Link>
+                              )}
+                              <Link
+                                href={href}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-on-orange hover:bg-orange-hover"
+                              >
+                                View {b.provider?.kind === 'school' ? 'school' : 'institution'}
+                                <ArrowRight className="size-4" aria-hidden />
+                              </Link>
                             </div>
-                          </div>
-                        </details>
-                        {href && (
-                          <div className="mt-3 flex flex-wrap justify-end gap-2">
-                            <Link
-                              href={`${href}#enquiry`}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-line px-4 text-sm font-semibold text-navy hover:bg-page"
-                            >
-                              Ask about it
-                            </Link>
-                            <Link
-                              href={href}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-on-orange hover:bg-orange-hover"
-                            >
-                              View {b.provider?.kind === 'school' ? 'school' : 'institution'}
-                              <ArrowRight className="size-4" aria-hidden />
-                            </Link>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </article>
                     </li>
                   );

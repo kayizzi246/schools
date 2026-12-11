@@ -37,7 +37,6 @@ import {
   ProfileLogo,
   ProfilePage,
   ProfileTitle,
-  RatingBox,
   Section,
   profileAction,
 } from '@/components/listing/profile-parts';
@@ -246,7 +245,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       )}
 
       {/* ── 1. Name and key facts; the rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo
             src={s.logoUrl ?? s.photos[0]?.thumb}
@@ -273,8 +272,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             facts={facts}
           />
         </div>
-
-        <RatingBox avg={s.avgRating} count={s.reviewCount} breakdown={s.reviews.breakdown} />
       </header>
 
       {/* ── Next intake and the actions (sticks on wide screens) ── */}

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Payment', robots: { index: false } }
 
 export default function PaymentReturnPage() {
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-6">
       <Suspense>
         <PaymentReturn />
       </Suspense>

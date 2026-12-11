@@ -151,7 +151,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
         </div>
       </GlowBand>
 
-      <div className="container-page py-6">
+      <div className="container-page py-4">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <Link href="/" className="hover:text-navy hover:underline">
             Home

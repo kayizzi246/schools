@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Compare', robots: { index: false } }
 
 export default function ComparePage() {
   return (
-    <div className="container-page max-w-[1100px] py-6">
+    <div className="container-page max-w-[1100px] py-4">
       <h1 className="text-2xl font-bold md:text-3xl">Compare</h1>
       <p className="mt-1 text-muted">
         Side by side, up to 3 of the same kind. Add items with “+ Compare” on any result.

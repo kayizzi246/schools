@@ -213,7 +213,7 @@ export default async function ForSchools() {
       </section>
 
       {/* ── Who can list ── */}
-      <section aria-label="Who can list" className="container-page py-6">
+      <section aria-label="Who can list" className="container-page py-4">
         <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-[#8a96a3] md:justify-between">
           {KINDS.map(({ Icon, label }) => (
             <li key={label} className="flex items-center gap-2 text-[15px] font-[800] tracking-tight">

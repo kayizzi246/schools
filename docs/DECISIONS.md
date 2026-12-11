@@ -729,3 +729,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - The search panel's dropdowns are now a custom listbox (`PanelSelect`, built on a Radix Popover) instead of native `<select>`. Each has a bold 2px border, a bold label on the border and a tick on the chosen item. Long lists (districts, subjects) get a "find" box. Arrow keys, Enter and Escape work. Picking an item searches straight away.
 - Phones: the panel is full width and sticks to the top while scrolling. The dropdowns sit in one row that scrolls sideways, with the name search under them.
 - The site header slides away while scrolling down and comes back on scroll up (or at the top, or when it gets keyboard focus). `<html data-header-hidden>` sets `--header-offset` to 0, so sticky parts (search panel, profile strip, section tabs) move up into its place. `--header-h` stays the layout height.
+
+## 2026-12-11 — Less padding, no rating box in profile headers
+
+- Page side padding is smaller everywhere (`container-page`): 12px on phones, 20px on tablets, 24px on desktops (was 16 / 24 / 32). The top and bottom padding of the main pages is smaller too. Parts that run edge to edge on phones (the sticky search, the section tabs) use the same 12px.
+- The big rating box (number, stars, 5→1 bars) was removed from the school, institution, programme and material headers. Ratings still show in the Reviews section and on the result cards.

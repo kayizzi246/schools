@@ -12,7 +12,6 @@ import {
   ProfileLogo,
   ProfilePage,
   ProfileTitle,
-  RatingBox,
   Section,
   anchorScroll,
   asideSticky,
@@ -125,7 +124,7 @@ export default async function MaterialPage({ params }: Props) {
       )}
 
       {/* ── Profile header: cover, title and key facts; the rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo src={m.coverUrl} fallback={<BookOpen className="size-10" />} tall />
           <ProfileTitle
@@ -156,7 +155,6 @@ export default async function MaterialPage({ params }: Props) {
             ]}
           />
         </div>
-        <RatingBox avg={m.avgRating} count={m.reviewCount} breakdown={m.reviews.breakdown} />
       </header>
 
       {/* ── Highlight strip: price, who made it, and the actions ── */}

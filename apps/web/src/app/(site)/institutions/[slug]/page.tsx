@@ -25,7 +25,6 @@ import {
   ProfileLogo,
   ProfilePage,
   ProfileTitle,
-  RatingBox,
   Section,
   anchorScroll,
   asideSticky,
@@ -171,7 +170,7 @@ export default async function InstitutionPage({ params }: Props) {
       <PhotoHero name={i.name} photos={i.photos} />
 
       {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
           <ProfileLogo
             src={i.logoUrl ?? i.photos[0]?.thumb}
@@ -195,8 +194,6 @@ export default async function InstitutionPage({ params }: Props) {
             facts={facts}
           />
         </div>
-
-        <RatingBox avg={i.avgRating} count={i.reviewCount} breakdown={i.reviews.breakdown} />
       </header>
 
       {/* ── Highlight strip: tuition from, intakes, and the actions ── */}

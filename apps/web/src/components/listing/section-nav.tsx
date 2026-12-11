@@ -53,7 +53,7 @@ export function SectionNav({
     return (
       <nav
         aria-label="Sections"
-        className={cn('-mx-4 overflow-x-auto px-4 [scrollbar-width:none]', className)}
+        className={cn('-mx-3 overflow-x-auto px-3 [scrollbar-width:none] md:-mx-4 md:px-4', className)}
       >
         <ul className="flex gap-2.5">
           {sections.map((s) => {
@@ -122,7 +122,7 @@ export function SectionNav({
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-[var(--header-offset)] z-20 -mx-4 overflow-x-auto bg-page px-4 py-2 md:mx-0 md:border md:border-line md:bg-white/90 md:p-1.5"
+      className="sticky top-[var(--header-offset)] z-20 -mx-3 overflow-x-auto bg-page px-3 py-2 md:mx-0 md:border md:border-line md:bg-white/90 md:p-1.5"
     >
       <ul className="flex gap-1">
         {sections.map((s) => (

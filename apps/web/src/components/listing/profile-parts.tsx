@@ -22,7 +22,7 @@ export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var
 export function ProfilePage({ children }: { children: React.ReactNode }) {
   return (
     <div className="text-compact -mb-16 bg-[#eef1f5] pb-14 text-base">
-      <div className="container-page pt-6">{children}</div>
+      <div className="container-page pt-3">{children}</div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Test checkout', robots: { index: fal
 
 export default function MockCheckoutPage() {
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-6">
       <Suspense>
         <MockCheckout />
       </Suspense>

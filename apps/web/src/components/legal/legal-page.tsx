@@ -21,7 +21,7 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div className="container-page max-w-3xl py-10">
+    <div className="container-page max-w-3xl py-6">
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-1 text-sm text-muted">Last updated {updated}</p>
       <p role="note" className="mt-4 rounded-[14px] bg-[#fdf0df] p-4 text-sm text-[#8a4b00]">

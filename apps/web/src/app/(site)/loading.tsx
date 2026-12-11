@@ -12,7 +12,7 @@ export default function Loading() {
           <div className="mt-3 h-12 w-full max-w-3xl rounded-full bg-white/15" />
         </div>
       </div>
-      <div className="container-page space-y-3 py-6">
+      <div className="container-page space-y-3 py-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3 rounded-[16px] bg-white p-3 ring-1 ring-[#e3e8ee]">
             <div className="size-14 shrink-0 rounded-[12px] bg-[#eef1f4]" />

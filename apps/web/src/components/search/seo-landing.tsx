@@ -32,7 +32,7 @@ export async function SeoLanding({
   };
   const keep = Object.fromEntries(Object.entries(params).filter(([k]) => k !== 'category' && k !== 'where'));
   return (
-    <div className="container-page py-8">
+    <div className="container-page py-5">
       <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
         <Link href="/" className="hover:underline">
           Home
@@ -41,7 +41,7 @@ export async function SeoLanding({
       </nav>
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{intro}</p>
-      <div className="sticky top-[var(--header-offset)] z-20 -mx-4 transition-[top] duration-300 motion-reduce:transition-none md:static md:mx-0 mt-5">
+      <div className="sticky top-[var(--header-offset)] z-20 -mx-3 transition-[top] duration-300 motion-reduce:transition-none md:static md:mx-0 mt-5">
         <SearchPanel category={category} params={start} keep={keep} lists={lists} />
       </div>
       {links && links.length > 0 && (

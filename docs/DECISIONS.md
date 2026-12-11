@@ -678,7 +678,7 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
 
 ## 2026-12-11 — Livelier site (owner's request)
 
-- Home trust bar (counts + promises) removed again (owner, 2026-12-11); the home hero is taller instead.
+- Home trust bar, "three steps" and "What parents say" removed again (owner, 2026-12-11); the home hero is taller instead.
 - New web dependencies: `tw-animate-css` (enter / exit animations for pop-ups: search dropdowns, photo viewer) and
   `@number-flow/react` (`CountUp`: numbers roll up when they come into view: home counts, dashboard numbers).
   `lenis` (already installed, unused) now gives smooth scrolling on the public site (`SmoothScroll`), off on touch

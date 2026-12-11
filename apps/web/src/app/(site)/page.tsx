@@ -1,6 +1,4 @@
 import { Hero } from '@/components/home/hero';
-import { HowItWorks } from '@/components/home/how-it-works';
-import { Testimonials } from '@/components/home/testimonials';
 import { ListBanner } from '@/components/home/list-banner';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
@@ -60,9 +58,6 @@ export default async function HomePage() {
       <Hero />
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
-
-      <HowItWorks />
-      <Testimonials items={data?.testimonials} />
 
       <ListBanner cover={data?.popularSchools.find((s) => s.imageUrl)} />
     </>

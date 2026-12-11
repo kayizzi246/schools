@@ -1,7 +1,6 @@
 import { Hero } from '@/components/home/hero';
 import { HowItWorks } from '@/components/home/how-it-works';
 import { Testimonials } from '@/components/home/testimonials';
-import { TrustBar } from '@/components/home/trust-bar';
 import { ListBanner } from '@/components/home/list-banner';
 import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
@@ -59,7 +58,6 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <TrustBar counts={data?.counts} />
 
       <TopRanked tabs={ranked} year={new Date().getFullYear()} />
 

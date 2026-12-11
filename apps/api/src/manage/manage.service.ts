@@ -497,6 +497,7 @@ export class ManageService {
       rejectionReason: true,
       hasPendingChanges: true,
       responseTimeMins: true,
+      whatsapp: true,
     } as const;
     const l =
       kind === 'school'
@@ -526,6 +527,8 @@ export class ManageService {
         select: {
           id: true,
           contactName: true,
+          contactPhone: true,
+          message: true,
           classLabel: true,
           status: true,
           createdAt: true,
@@ -578,6 +581,8 @@ export class ManageService {
       recentEnquiries: recent.map((e) => ({
         id: e.id,
         name: e.contactName,
+        phone: e.contactPhone,
+        message: e.message.slice(0, 160),
         about: e.programme?.name ?? e.classLabel,
         status: e.status,
         createdAt: e.createdAt,

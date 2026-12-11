@@ -46,10 +46,21 @@ import {
 import { useAuth } from '@/components/auth-provider';
 import { Logo } from '@/components/layout/logo';
 import { SUPPORT_EMAIL } from '@/components/legal/legal-page';
+import { tabGroups } from '@/components/portal/section-tabs';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 
-type Item = { href: string; label: string; icon: typeof Bell; exact?: boolean; roles?: string[] };
+type Item = {
+  href: string;
+  label: string;
+  icon: typeof Bell;
+  exact?: boolean;
+  roles?: string[];
+  /** More pages that light this item up (its tabs). */
+  match?: string[];
+  /** Small count after the label (new leads). */
+  badge?: number;
+};
 
 const LEARNER: Item[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -59,7 +70,32 @@ const LEARNER: Item[] = [
   { href: '/dashboard/orders', label: 'Purchases', icon: Receipt },
   { href: '/dashboard/settings', label: 'Account', icon: Settings },
 ];
-const listing = (base: '/dashboard/school' | '/dashboard/institution'): Item[] => [
+type ListingBase = '/dashboard/school' | '/dashboard/institution';
+
+/**
+ * Short, task-first menu for schools and institutions (owner, 2026-12-11). Related pages sit behind one item and
+ * show as tabs at the top of the page (`PortalTabs`).
+ */
+const listing = (base: ListingBase, newLeads?: number): Item[] => {
+  const groups = tabGroups(base === '/dashboard/school' ? 'school' : 'institution');
+  const group = (i: number, icon: typeof Bell): Item => ({
+    href: groups[i]!.tabs[0]!.href,
+    label: groups[i]!.label,
+    icon,
+    match: groups[i]!.tabs.map((t) => t.href),
+  });
+  return [
+    { href: base, label: 'Home', icon: LayoutDashboard, exact: true },
+    { href: `${base}/enquiries`, label: 'Leads', icon: Inbox, badge: newLeads || undefined },
+    group(0, Building2),
+    ...(base === '/dashboard/school' ? [group(1, Trophy)] : []),
+    { href: `${base}/staff`, label: 'Team', icon: Users },
+    group(base === '/dashboard/school' ? 2 : 1, CreditCard),
+  ];
+};
+
+/** Every page of a school / institution portal, for the dashboard search box. */
+const listingPages = (base: ListingBase): Item[] => [
   { href: base, label: 'Overview', icon: LayoutDashboard, exact: true },
   { href: `${base}/enquiries`, label: 'Messages', icon: Inbox },
   { href: `${base}/profile`, label: 'Profile', icon: Building2 },
@@ -102,16 +138,16 @@ const ADMIN: Item[] = [
   { href: '/dashboard/admin/audit', label: 'Audit log', icon: ScrollText, roles: SUPER },
 ];
 
-function navFor(pathname: string, role: string): { title: string; items: Item[] } {
+function navFor(pathname: string, role: string, newLeads?: number): { title: string; items: Item[] } {
   if (pathname.startsWith('/dashboard/admin'))
     return {
       title: role === 'SUPER_ADMIN' ? 'Admin' : 'Moderation',
       items: ADMIN.filter((i) => !i.roles || i.roles.includes(role)),
     };
   if (pathname.startsWith('/dashboard/school'))
-    return { title: 'School portal', items: listing('/dashboard/school') };
+    return { title: 'My school', items: listing('/dashboard/school', newLeads) };
   if (pathname.startsWith('/dashboard/institution'))
-    return { title: 'Institution portal', items: listing('/dashboard/institution') };
+    return { title: 'My institution', items: listing('/dashboard/institution', newLeads) };
   if (pathname.startsWith('/dashboard/provider')) return { title: 'Provider', items: PROVIDER };
   return { title: 'My account', items: LEARNER };
 }
@@ -120,9 +156,9 @@ function navFor(pathname: string, role: string): { title: string; items: Item[] 
 function switches(role: string): { href: string; label: string }[] {
   const out: { href: string; label: string }[] = [];
   if (role === 'SCHOOL_ADMIN' || role === 'SCHOOL_STAFF')
-    out.push({ href: '/dashboard/school', label: 'School portal' });
+    out.push({ href: '/dashboard/school', label: 'My school' });
   if (role === 'INSTITUTION_ADMIN' || role === 'INSTITUTION_STAFF')
-    out.push({ href: '/dashboard/institution', label: 'Institution portal' });
+    out.push({ href: '/dashboard/institution', label: 'My institution' });
   if (['PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN'].includes(role))
     out.push({ href: '/dashboard/provider', label: 'Sell materials' });
   if (role === 'MODERATOR' || role === 'SUPER_ADMIN') out.push({ href: '/dashboard/admin', label: 'Admin' });
@@ -145,9 +181,9 @@ type Notes = {
 function searchItems(role: string): (Item & { group: string })[] {
   const groups: { title: string; items: Item[] }[] = [];
   if (role === 'SCHOOL_ADMIN' || role === 'SCHOOL_STAFF')
-    groups.push({ title: 'School portal', items: listing('/dashboard/school') });
+    groups.push({ title: 'My school', items: listingPages('/dashboard/school') });
   if (role === 'INSTITUTION_ADMIN' || role === 'INSTITUTION_STAFF')
-    groups.push({ title: 'Institution portal', items: listing('/dashboard/institution') });
+    groups.push({ title: 'My institution', items: listingPages('/dashboard/institution') });
   if (['PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN'].includes(role))
     groups.push({ title: 'Sell materials', items: PROVIDER });
   if (role === 'MODERATOR' || role === 'SUPER_ADMIN')
@@ -172,9 +208,19 @@ function NavList({
   onNavigate?: () => void;
 }) {
   // The most specific matching item is active (so "Upload" wins over "My materials").
+  const hit = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const active = items
-    .filter((i) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    .map((i) => {
+      const paths = i.exact ? [] : [i.href, ...(i.match ?? [])].filter(hit);
+      const len = i.exact
+        ? pathname === i.href
+          ? i.href.length
+          : -1
+        : Math.max(-1, ...paths.map((x) => x.length));
+      return { href: i.href, len };
+    })
+    .filter((x) => x.len >= 0)
+    .sort((a, b) => b.len - a.len)[0]?.href;
   return (
     <ul className="space-y-1">
       {items.map((i) => {
@@ -197,6 +243,17 @@ function NavList({
                 aria-hidden
               />
               <span className="truncate">{i.label}</span>
+              {i.badge ? (
+                <span
+                  className={cn(
+                    'ml-auto min-w-6 rounded-full px-2 py-0.5 text-center text-[12px] font-bold tabular-nums',
+                    on ? 'bg-white text-[#14532d]' : 'bg-orange text-on-orange',
+                  )}
+                >
+                  {i.badge}
+                  <span className="sr-only"> new</span>
+                </span>
+              ) : null}
             </Link>
           </li>
         );
@@ -481,14 +538,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState('');
   const role = user?.role ?? 'LEARNER';
-  const nav = navFor(pathname, role);
+  const portal = pathname.startsWith('/dashboard/school')
+    ? 'school'
+    : pathname.startsWith('/dashboard/institution')
+      ? 'institution'
+      : null;
+  const { data: leads, reload: reloadLeads } = useApi<{ counts: Record<string, number> }>(
+    user && portal ? `/enquiries/inbox/${portal}?status=NEW` : null,
+  );
+  const nav = navFor(pathname, role, leads?.counts.NEW);
   const other = switches(role).filter((s) => !pathname.startsWith(s.href));
   const { data: notes, reload } = useApi<Notes>(user ? '/notifications' : null);
 
   useEffect(() => {
     setOpen(false);
     void reload();
-  }, [pathname, reload]);
+    void reloadLeads();
+  }, [pathname, reload, reloadLeads]);
   useEffect(
     () =>
       setToday(

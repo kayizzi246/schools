@@ -15,6 +15,7 @@ export function ListingStatus({
   reason,
   pendingChanges,
   onChange,
+  quietWhenLive,
 }: {
   kind: Kind;
   status: string;
@@ -22,6 +23,8 @@ export function ListingStatus({
   reason: string | null;
   pendingChanges: boolean;
   onChange: () => void;
+  /** Leave out the green "Verified and live" banner (the home page shows it in its own header). */
+  quietWhenLive?: boolean;
 }) {
   const { pending, error, run } = useSubmit();
   const submit = async () => {
@@ -74,7 +77,7 @@ export function ListingStatus({
           <p>This listing is suspended and hidden from search. Please contact support.</p>
         </div>
       )}
-      {status === 'VERIFIED' && (
+      {status === 'VERIFIED' && !quietWhenLive && (
         <div className={`${box} border-ok/30 bg-ok-bg text-ok`}>
           <CheckCircle2 className="mt-0.5 size-5" aria-hidden />
           <p className="flex-1">

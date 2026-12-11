@@ -12,6 +12,7 @@ import { dateTime, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Loading, LoadError, Panel } from './ui';
+import { WhatsAppReply } from './whatsapp-reply';
 
 export interface Thread {
   id: string;
@@ -94,12 +95,22 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
         }
         actions={
           mineIsTarget ? (
-            <a
-              href={`tel:${data.contactPhone}`}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              <Phone className="size-4" aria-hidden /> {data.contactPhone}
-            </a>
+            <>
+              <WhatsAppReply
+                phone={data.contactPhone}
+                parent={data.contactName}
+                from={data.target?.name}
+                enquiryId={data.id}
+                status={data.status}
+                onReplied={() => void reload()}
+              />
+              <a
+                href={`tel:${data.contactPhone}`}
+                className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11')}
+              >
+                <Phone className="size-4" aria-hidden /> Call {data.contactPhone}
+              </a>
+            </>
           ) : data.target ? (
             <Link
               href={`/${data.target.kind === 'school' ? 'schools' : 'institutions'}/${data.target.slug}`}
@@ -150,7 +161,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={
-                mineIsTarget ? 'Write your reply. The parent gets it by SMS too.' : 'Write a message'
+                mineIsTarget ? 'Or write your reply here. The parent gets it by SMS too.' : 'Write a message'
               }
               maxLength={3000}
             />
@@ -186,6 +197,7 @@ export interface EnquirySummary {
   status: string;
   classLabel: string | null;
   contactName: string;
+  contactPhone: string;
   message: string;
   createdAt: string;
   lastMessageAt: string;

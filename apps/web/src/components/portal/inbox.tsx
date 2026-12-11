@@ -1,24 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ENQUIRY_STATUSES } from '@edu/shared';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
-import {
-  Empty,
-  Loading,
-  LoadError,
-  PageHeader,
-  Panel,
-  TableBox,
-  Tabs,
-  Td,
-  Th,
-} from '@/components/dashboard/ui';
-import { Badge } from '@/components/ui/badge';
+import { Search } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
+import { Empty, Loading, LoadError, PageHeader, Panel, Tabs } from '@/components/dashboard/ui';
 import { Input } from '@/components/ui/input';
-import { EMPTY, dateTime, label } from '@/lib/format';
+import { label } from '@/lib/format';
+import { LeadCard } from './lead-card';
 import { useApi } from '@/lib/use-api';
 import { base, type Kind } from './types';
 
@@ -38,8 +29,16 @@ export function PortalInbox({ kind }: { kind: Kind }) {
   return (
     <>
       <PageHeader
-        title="Messages"
-        intro="Reply quickly: parents see your usual reply time, and it helps your ranking."
+        title="Leads"
+        intro={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            Parents who messaged you. New ones also come to your
+            <span className="inline-flex items-center gap-1 font-semibold text-[#128c4a]">
+              <WhatsAppIcon /> WhatsApp
+            </span>
+            . Reply fast: parents pick the school that answers first.
+          </span>
+        }
       />
       <Tabs
         active={status || 'ALL'}
@@ -56,7 +55,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       <Panel>
         <form
           role="search"
-          className="mb-3 flex gap-2"
+          className="relative mb-4 max-w-md"
           onSubmit={(e) => {
             e.preventDefault();
             setQuery(q.trim());
@@ -65,12 +64,17 @@ export function PortalInbox({ kind }: { kind: Kind }) {
           <label htmlFor="inbox-q" className="sr-only">
             Search messages
           </label>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
           <Input
             id="inbox-q"
+            type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name or message"
-            className="max-w-sm"
+            placeholder="Search by name or message, then Enter"
+            className="pl-10"
           />
         </form>
         {loading && !data ? (
@@ -78,39 +82,32 @@ export function PortalInbox({ kind }: { kind: Kind }) {
         ) : error || !data ? (
           <LoadError error={error} retry={reload} />
         ) : data.items.length === 0 ? (
-          <Empty>No messages here.</Empty>
+          <Empty>
+            {status
+              ? `No ${label(status).toLowerCase()} leads.`
+              : 'No leads yet. A complete profile with photos and fees gets more.'}
+          </Empty>
         ) : (
-          <TableBox minWidth={640}>
-            <thead>
-              <tr>
-                <Th>From</Th>
-                <Th>{kind === 'school' ? 'Class' : 'Programme'}</Th>
-                <Th>Message</Th>
-                <Th>Last activity</Th>
-                <Th>Status</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((e) => (
-                <tr key={e.id} className={e.unreadForTarget ? 'bg-warn-bg/30' : undefined}>
-                  <Td>
-                    <Link href={`${b}/enquiries/${e.id}`} className="font-semibold text-navy hover:underline">
-                      {e.contactName}
-                    </Link>
-                    {e.unreadForTarget && <span className="sr-only"> (unread)</span>}
-                  </Td>
-                  <Td>{e.programme?.name ?? e.classLabel ?? EMPTY}</Td>
-                  <Td className="max-w-xs">
-                    <span className="line-clamp-2">{e.message}</span>
-                  </Td>
-                  <Td className="whitespace-nowrap">{dateTime(e.lastMessageAt)}</Td>
-                  <Td>
-                    <Badge status={e.status}>{label(e.status)}</Badge>
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </TableBox>
+          <ul className="space-y-2.5" aria-label="Leads">
+            {data.items.map((e) => (
+              <LeadCard
+                key={e.id}
+                href={`${b}/enquiries/${e.id}`}
+                from={e.target?.name}
+                onChange={reload}
+                lead={{
+                  id: e.id,
+                  name: e.contactName,
+                  phone: e.contactPhone,
+                  message: e.message,
+                  about: e.programme?.name ?? e.classLabel,
+                  status: e.status,
+                  at: e.lastMessageAt,
+                  unread: e.unreadForTarget,
+                }}
+              />
+            ))}
+          </ul>
         )}
       </Panel>
     </>

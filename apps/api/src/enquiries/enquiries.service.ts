@@ -292,7 +292,17 @@ export class EnquiriesService {
       throw new ForbiddenException('Only the school or institution can change the status');
     if (!NEXT_ALLOWED[e.status].includes(status))
       throw new BadRequestException(`Cannot move from ${e.status} to ${status}`);
-    await this.prisma.enquiry.update({ where: { id }, data: { status, unreadForSender: true } });
+    // "Replied" set by hand (the school answered on WhatsApp or by phone) counts as the first reply for reply time.
+    const firstReply = status === 'REPLIED' && !e.firstResponseAt;
+    await this.prisma.enquiry.update({
+      where: { id },
+      data: {
+        status,
+        unreadForSender: true,
+        ...(firstReply ? { firstResponseAt: new Date(), unreadForTarget: false } : {}),
+      },
+    });
+    if (firstReply) await this.updateResponseTime(e.schoolId, e.institutionId);
     return this.thread(user, id);
   }
 

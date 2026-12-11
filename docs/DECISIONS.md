@@ -659,3 +659,15 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
 - A WhatsApp alert that fails for good (4xx, e.g. number not on WhatsApp) is re-sent by SMS when the template has an
   SMS text. 429 / 5xx / network errors retry (3 attempts). Without `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` the
   server behaves as before (SMS + email), so production keeps working until Meta approves the templates.
+
+## 2026-12-11 — School dashboard: task first (owner's choice)
+
+- Menu for schools: Home · Leads (count of new ones) · My school · Results & activities · Team · Plan & stats.
+  Institutions: Home · Leads · My institution · Team · Plan & stats. Grouped pages keep their own URLs and show as
+  tabs at the top (`PortalTabs`, `tabGroups()` in `components/portal/section-tabs.tsx`); the dashboard search still
+  lists every page.
+- Home: a green header card (name, live state, reply time, number of new leads with "Answer now", and where WhatsApp
+  alerts go / a prompt to add the WhatsApp number), latest leads as cards with **Reply on WhatsApp**, "Get more
+  parents" (profile score ring + the next 4 tips, each linking to the page that fixes it), plan card, 30-day numbers.
+- "Messages" for schools is now "Leads": cards instead of a table. "Reply on WhatsApp" opens `wa.me/<parent>` with a
+  greeting and marks a NEW lead as Replied; a hand-set Replied now counts as the first reply for the reply time.

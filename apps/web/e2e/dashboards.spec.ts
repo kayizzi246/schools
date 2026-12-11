@@ -7,7 +7,8 @@ test('school owner sees overview, enquiries and fees', async ({ page }) => {
   await page.goto('/dashboard/school');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goto('/dashboard/school/enquiries');
-  await expect(page.getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Leads', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /reply on whatsapp/i }).first()).toBeVisible();
   await page.goto('/dashboard/school/fees');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/fees/i);
 });

@@ -144,6 +144,7 @@ export interface Overview {
     rejectionReason: string | null;
     hasPendingChanges: boolean;
     responseTimeMins: number | null;
+    whatsapp: string | null;
   };
   kpis: {
     newEnquiries: number;
@@ -156,7 +157,15 @@ export interface Overview {
   fullAnalytics: boolean;
   series: { date: string; views: number; enquiries: number; shortlists: number }[];
   strength: { score: number; tips: string[] };
-  recentEnquiries: { id: string; name: string; about: string | null; status: string; createdAt: string }[];
+  recentEnquiries: {
+    id: string;
+    name: string;
+    phone: string;
+    message: string;
+    about: string | null;
+    status: string;
+    createdAt: string;
+  }[];
   subscription: { plan: string; code: string; endsAt: string } | null;
   topProgrammes: { name: string; enquiries: number }[];
 }

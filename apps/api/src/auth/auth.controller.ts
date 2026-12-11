@@ -149,7 +149,7 @@ export class AuthController {
   /** Which sign-in methods are switched on (the web shows the Google button only when it works). */
   @Get('auth/providers')
   providers() {
-    return { google: this.google.enabled, sms: env.SMS_ENABLED };
+    return { google: this.google.enabled, sms: env.SMS_ENABLED, pass: env.ACCESS_PASS_REQUIRED };
   }
 
   @Post('auth/login/code/request')

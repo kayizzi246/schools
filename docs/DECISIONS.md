@@ -697,3 +697,11 @@ SAMEORIGIN`; there is no CSP). The pop-up asks `/payments/status` every 4 s; the
   works" was rejected: anyone could have logged in as an admin or school owner by typing their phone number.
 - Compose files default to `SMS_ENABLED=false` for now; set it to `true` once EgoSMS is ready. Old pop-up accounts
   (random password, no email) cannot log in while SMS is off. API e2e tests always run with SMS on.
+
+## 2026-12-11 — Parent pass switched off while the designs are worked on (owner's request)
+
+- New env `ACCESS_PASS_REQUIRED` (API). `false` = `AccessService.canView` lets everyone in, so profiles and Compare
+  never answer 402; `/auth/providers` says `pass: false` and the web treats every visitor as unlocked (no pass
+  pop-up, no "My pass" buttons). Payments, passes already bought and the settings stay as they are.
+- Compose files default to `false` for now; set `true` to bring the pass back. API e2e tests always run with it on;
+  the web e2e pass tests (pass.spec.ts) need it on too.

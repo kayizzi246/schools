@@ -42,6 +42,14 @@ const schema = z.object({
     .enum(['true', 'false', '1', '0'])
     .default('true')
     .transform((v) => v === 'true' || v === '1'),
+  /**
+   * false = the parent pass is switched off (owner 2026-12-11, while the designs are being worked on): every
+   * profile and Compare open for everyone and the web never shows the pass pop-up.
+   */
+  ACCESS_PASS_REQUIRED: z
+    .enum(['true', 'false', '1', '0'])
+    .default('true')
+    .transform((v) => v === 'true' || v === '1'),
   SMS_PROVIDER: z.enum(['console', 'egosms']).default('console'),
   EGOSMS_USERNAME: z.string().optional(),
   EGOSMS_PASSWORD: z.string().optional(),

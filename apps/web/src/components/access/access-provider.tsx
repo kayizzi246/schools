@@ -26,6 +26,8 @@ export interface PassInfo {
 }
 
 interface AccessState {
+  /** False while the pass is switched off on the server: everything is open and there is no pop-up. */
+  passRequired: boolean;
   /** False until we know whether this visitor has a pass. */
   ready: boolean;
   unlocked: boolean;
@@ -38,6 +40,7 @@ interface AccessState {
 }
 
 const AccessContext = createContext<AccessState>({
+  passRequired: true,
   ready: false,
   unlocked: false,
   info: null,
@@ -56,6 +59,15 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [dialog, setDialog] = useState<'gate' | 'mine' | null>(null);
   const after = useRef<(() => void) | null>(null);
+  const [passRequired, setPassRequired] = useState(true);
+  const [configReady, setConfigReady] = useState(false);
+
+  useEffect(() => {
+    api<{ pass?: boolean }>('/auth/providers')
+      .then((r) => setPassRequired(r.pass !== false))
+      .catch(() => undefined)
+      .finally(() => setConfigReady(true));
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -79,11 +91,25 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, loading, refresh]);
 
-  const unlocked = Boolean(info?.unlocked);
+  const unlocked = !passRequired || Boolean(info?.unlocked);
 
   const requirePass = useCallback(
     (then: () => void) => {
       if (unlocked) return then();
+      if (!configReady) {
+        // Not sure yet whether passes are on: ask once, then go on or open the pop-up.
+        void api<{ pass?: boolean }>('/auth/providers')
+          .then((r) => {
+            setPassRequired(r.pass !== false);
+            if (r.pass === false) then();
+            else {
+              after.current = then;
+              setDialog('gate');
+            }
+          })
+          .catch(() => then());
+        return;
+      }
       const gate = () => {
         after.current = then;
         setDialog('gate');
@@ -96,7 +122,7 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
       }
       gate();
     },
-    [unlocked, loading, user, ready, info, refresh],
+    [unlocked, configReady, loading, user, ready, info, refresh],
   );
   const openMyPass = useCallback(() => {
     after.current = null;
@@ -104,8 +130,16 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, unlocked, info, refresh, requirePass, openMyPass }),
-    [ready, unlocked, info, refresh, requirePass, openMyPass],
+    () => ({
+      passRequired,
+      ready: ready && configReady,
+      unlocked,
+      info,
+      refresh,
+      requirePass,
+      openMyPass,
+    }),
+    [passRequired, ready, configReady, unlocked, info, refresh, requirePass, openMyPass],
   );
 
   return (

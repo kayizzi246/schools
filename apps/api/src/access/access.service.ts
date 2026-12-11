@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PASS_PLANS } from '@edu/shared';
 import type { RequestUser } from '../common/request-user';
+import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 
@@ -40,6 +41,7 @@ export class AccessService {
   }
 
   async canView(user: RequestUser | undefined) {
+    if (!env.ACCESS_PASS_REQUIRED) return true;
     if (!user) return false;
     if (STAFF.has(user.role)) return true;
     return Boolean(await this.activePass(user.id));
@@ -72,7 +74,7 @@ export class AccessService {
     ]);
     const name = (code: string) => PASS_PLANS.find((p) => p.code === code)?.name ?? 'Pass';
     return {
-      unlocked: STAFF.has(user.role) || Boolean(active),
+      unlocked: !env.ACCESS_PASS_REQUIRED || STAFF.has(user.role) || Boolean(active),
       active: active ? { plan: active.plan, name: name(active.plan), endsAt: active.endsAt } : null,
       accessUntil: last?.endsAt ?? null,
       payments: orders.map((o) => ({

@@ -1,4 +1,4 @@
-import { BadgeCheck, ChevronRight, FileText, MapPin, PlayCircle, Sparkles, Star, Trophy } from 'lucide-react';
+import { BadgeCheck, ChevronRight, FileText, MapPin, PlayCircle, Star } from 'lucide-react';
 import type {
   InstitutionResult,
   MaterialResult,
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { ResultLink } from './result-link';
 
 /**
- * Search results as a ranked list of dark rows (owner's reference): rank (trophy for the top three), a 56px logo box,
+ * Search results as a ranked list of plain white rows (standard look, owner 2026-12-12): rank number, a logo box,
  * name and place, then columns split by thin lines: rating, key facts, price, and the actions (a two-part View /
  * Compare box and Save). Featured (paid) results never get a rank number: they show "Featured" instead, so payment
  * never looks like a ranking. All rows have the same height on desktop.
@@ -30,29 +30,6 @@ const CARD_SM =
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
-
-/** Top three: gold, silver, bronze. Phones get the whole card in a soft tint. */
-const MEDAL = [
-  {
-    row: 'bg-[#fff6dd] xl:bg-[linear-gradient(90deg,#fff6dd_0%,#ffffff_42%)] ring-[#e0a82e]/50',
-    trophy: 'text-[#c99412]',
-    logo: 'ring-[#e0a82e]',
-  },
-  {
-    row: 'bg-[#eef2f7] xl:bg-[linear-gradient(90deg,#f1f4f8_0%,#ffffff_42%)] ring-[#aab4c3]/60',
-    trophy: 'text-[#7d8a9b]',
-    logo: 'ring-[#aab4c3]',
-  },
-  {
-    row: 'bg-[#fdeee2] xl:bg-[linear-gradient(90deg,#fdeee2_0%,#ffffff_42%)] ring-[#c27a45]/50',
-    trophy: 'text-[#b0652c]',
-    logo: 'ring-[#c27a45]',
-  },
-];
-const FEATURED_ROW = {
-  row: 'bg-[#fff3e2] xl:bg-[linear-gradient(90deg,#fff3e2_0%,#ffffff_42%)] ring-[#f39c32]/50',
-};
-const PLAIN_ROW = { row: 'bg-white ring-[#e3e8ee]' };
 
 /** A column after the name: a thin line on its left (desktop). */
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
@@ -131,8 +108,6 @@ export function ListingRow({
   d: RowData;
   numbered?: boolean;
 }) {
-  const medal = numbered && rank !== null && rank <= 3 ? MEDAL[rank - 1] : undefined;
-  const tone = medal ?? (result.featured ? FEATURED_ROW : PLAIN_ROW);
   const showLead = numbered || !!result.featured;
   const chips = d.chips.filter(Boolean) as string[];
   const more = chips.length - 4;
@@ -142,12 +117,12 @@ export function ListingRow({
         'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:gap-x-4 xl:px-4 xl:py-2',
         CARD_SM,
         showLead ? RANK_COLS : PLAIN_COLS,
-        tone.row,
+        'bg-white ring-[#e3e8ee]',
       )}
       data-testid="result-card"
       data-featured={result.featured || undefined}
     >
-      {/* Rank (trophy for the top three) or Featured */}
+      {/* Rank number, or Featured (plain, standard look: owner 2026-12-12) */}
       <div
         className={cn(
           'flex items-center justify-center max-xl:self-start max-xl:[grid-area:lead]',
@@ -155,16 +130,8 @@ export function ListingRow({
         )}
       >
         {result.featured ? (
-          <span className="inline-flex items-center gap-1 rounded-[8px] bg-warn-bg px-2 py-1 text-[10px] font-bold tracking-wide text-warn uppercase xl:flex-col xl:gap-0.5 xl:px-1 xl:py-0.5">
-            <Sparkles className="size-3" aria-hidden />
+          <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 text-[11px] font-bold text-warn">
             Featured
-          </span>
-        ) : medal ? (
-          <span className="flex items-center gap-1 xl:flex-col xl:gap-0" aria-label={`Rank ${rank}`}>
-            <Trophy className={cn('size-6', medal.trophy)} aria-hidden />
-            <span className="text-[11px] font-bold text-muted" aria-hidden>
-              {rank}
-            </span>
           </span>
         ) : (
           <span
@@ -182,8 +149,7 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-11 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-2',
-            medal?.logo ?? 'ring-[#e3e8ee]',
+            'block size-11 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-[#e3e8ee]',
           )}
           tabIndex={-1}
           aria-hidden
@@ -268,11 +234,11 @@ export function ListingRow({
           '!flex-row items-center !justify-start gap-2 max-xl:!justify-end max-xl:[grid-area:act]',
         )}
       >
-        <div className="flex rounded-[12px] bg-[linear-gradient(135deg,#f39c32,#5fc48a)] p-[1.5px]">
+        <div className="flex overflow-hidden rounded-[10px] border border-[#cdd6df]">
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-11 items-center justify-center gap-0.5 rounded-l-[10.5px] bg-[linear-gradient(90deg,#f7b55e,#f39c32)] px-4 text-[14px] font-extrabold text-on-orange transition-[filter] hover:brightness-105"
+            className="flex min-h-11 items-center justify-center gap-0.5 bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />
@@ -282,14 +248,14 @@ export function ListingRow({
               id={result.id}
               name={result.name}
               category={d.compare}
-              className="h-full min-h-0 w-full gap-0 rounded-l-none rounded-r-[10.5px] border-0 bg-white px-0 text-[0px] text-navy shadow-none hover:bg-[#f1f7f3] [&_svg]:size-5"
+              className="h-full min-h-0 w-full gap-0 rounded-none border-0 border-l border-[#cdd6df] bg-white px-0 text-[0px] text-navy shadow-none hover:bg-[#f1f7f3] [&_svg]:size-5"
             />
           </div>
         </div>
         <ShortlistButton
           targetType={d.shortlist}
           targetId={result.id}
-          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white size-11 gap-0 px-0 text-[0px] text-navy ring-1 ring-[#2a7a4f]/40 hover:bg-[#f1f7f3] hover:text-navy"
+          className="min-h-11 shrink-0 gap-1.5 rounded-full border-0 bg-white size-11 gap-0 px-0 text-[0px] text-navy ring-1 ring-[#cdd6df] hover:bg-[#f1f7f3] hover:text-navy"
         />
       </div>
     </article>

@@ -103,7 +103,7 @@ const HINTS: Record<Category, string[]> = {
 };
 
 const box =
-  'h-12 w-full rounded-full border-2 border-[#9fb0a6] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
   'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[15px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 const chip =
@@ -277,7 +277,7 @@ export function SearchPanel({
           }}
         >
           <Dialog.Trigger asChild>
-            <button type="button" className={outlineBtn} data-testid="filters-button">
+            <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
               <SlidersHorizontal className="size-[18px]" aria-hidden />
               <span className="max-lg:sr-only">Filters</span>
               {/* One badge per width range, matching what the dialog holds there. */}
@@ -457,7 +457,7 @@ export function SearchPanel({
               setQ('');
               go(empty, '');
             }}
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#9fb0a6] text-navy hover:bg-page max-md:hidden"
+            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
           >
             <RotateCcw className="size-4" aria-hidden />
             <span className="sr-only">Clear search</span>

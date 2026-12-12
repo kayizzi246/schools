@@ -58,6 +58,11 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
           : ['Level'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
+  // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
+  if (isPhone(page)) {
+    await expect(panel.getByTestId('filters-button')).toBeHidden();
+    return;
+  }
   await panel.getByTestId('filters-button').click();
   const dialog = page.getByRole('dialog', { name: 'Filters' });
   await expect(dialog.getByRole('group', { name: 'Fees per term (UGX)' })).toBeVisible();

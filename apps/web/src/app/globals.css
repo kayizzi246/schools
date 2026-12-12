@@ -350,11 +350,14 @@
 
 /* Form fields (components/ui/input.tsx): accent and focus-glow colours, swapped in dashboard dark mode. */
 :root {
+  /* Border of every form field: black (owner, 2026-12-12). */
+  --field-border: #0b0f14;
   --field-accent: #14532d;
   --field-ring: rgb(20 83 45 / 0.12);
   --field-pick: rgb(20 83 45 / 0.05);
 }
 .dash-dark {
+  --field-border: rgb(255 255 255 / 0.28);
   --field-accent: #8ea2ff;
   --field-ring: rgb(142 162 255 / 0.25);
   --field-pick: rgb(142 162 255 / 0.1);
@@ -602,4 +605,13 @@
 .profile-text {
   --color-ink: #0b0f14;
   --color-muted: #3a444e;
+}
+
+/* Every form field with a border gets the black field border (owner, 2026-12-12), unless it is focused or invalid,
+   which keep their own colours. Fields without a border (width 0) are unchanged. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']), select, textarea):not(
+  :focus,
+  [aria-invalid='true']
+) {
+  border-color: var(--field-border);
 }

@@ -388,18 +388,14 @@
 /* Height of the floating header (top gap + bar), used by sticky parts below it. */
 :root {
   --header-h: 64px;
-  /* Where sticky parts sit: under the header, or at the top edge while it is hidden (scrolling down). */
-  --header-offset: var(--header-h);
-}
-html[data-header-hidden],
-html[data-header-static] {
+  /* Where sticky parts sit: the top edge (the header scrolls away with the page on every page). */
   --header-offset: 0px;
 }
-/* Search pages: the header scrolls away with the page and stays away (StaticHeader). */
-html[data-header-static] .site-header {
-  position: relative;
-  transform: none;
-  translate: none;
+/* The contact bar at the bottom of a school profile (phones, tablets): lift the compare tab and back-to-top above it. */
+@media (max-width: 1023px) {
+  html:has(.contact-bar) {
+    --action-bar-h: 72px;
+  }
 }
 @media (min-width: 640px) {
   :root {

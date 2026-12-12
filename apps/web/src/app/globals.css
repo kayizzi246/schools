@@ -310,10 +310,12 @@
 .dash-dark .hover\:bg-line:hover {
   background-color: rgb(255 255 255 / 0.12);
 }
-.dash-dark .bg-\[\#f4f6fa\] {
+.dash-dark .bg-\[\#f4f6fa\],
+.dash-dark .bg-\[\#f6f8fa\] {
   background-color: rgb(255 255 255 / 0.05);
 }
 .dash-dark .bg-\[\#e9f6ee\],
+.dash-dark .bg-\[\#e9f5ee\],
 .dash-dark .bg-\[\#d5efdf\] {
   background-color: rgb(90 200 140 / 0.12);
 }

@@ -98,6 +98,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Dashboard" />
       <ListingStatus
         kind={kind}
         status={listing.status}
@@ -108,23 +109,21 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         quietWhenLive
       />
 
-      {/* ── Header card: name, live state, new leads and where the alerts go ── */}
+      {/* ── Listing card: name, live state, new leads and where the alerts go (white, under the greeting) ── */}
       <section
         aria-labelledby="home-title"
-        className="on-green relative overflow-hidden rounded-[20px] bg-navy-deep p-5 text-white md:p-7"
+        className="rounded-[10px] border border-line bg-white p-5 text-ink md:p-6"
       >
-        <div className="relative flex flex-wrap items-start justify-between gap-5">
+        <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
-            <h1
-              id="home-title"
-              className="text-[24px] leading-tight font-extrabold tracking-tight md:text-[30px]"
-            >
+            <h2 id="home-title" className="text-[20px] leading-tight font-bold md:text-[22px]">
               {listing.name}
-            </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] text-white/90">
+            </h2>
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] text-muted">
               {live ? (
                 <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <BadgeCheck className="size-4 text-[#7ee2a3]" aria-hidden /> Verified and live
+                  <BadgeCheck className="size-4 text-ok" aria-hidden />{' '}
+                  <span className="text-ok">Verified and live</span>
                 </span>
               ) : (
                 <span className="font-semibold">Not live yet</span>
@@ -137,7 +136,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               {live && (
                 <Link
                   href={publicHref}
-                  className="inline-flex items-center gap-1.5 font-semibold underline-offset-2 hover:underline"
+                  className="inline-flex items-center gap-1.5 font-semibold text-navy underline-offset-2 hover:underline"
                 >
                   <ExternalLink className="size-4" aria-hidden /> See your page
                 </Link>
@@ -145,7 +144,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             </p>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-4 rounded-[16px] bg-white/10 p-4 ring-1 ring-white/15 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-4 rounded-[10px] bg-page p-4 ring-1 ring-line sm:w-auto">
             <span className="grid size-12 place-items-center rounded-[12px] bg-orange text-on-orange">
               <Inbox className="size-6" aria-hidden />
             </span>
@@ -153,7 +152,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               <p className="text-[28px] leading-none font-extrabold tabular-nums">
                 <CountUp value={waiting} />
               </p>
-              <p className="mt-1 text-[14px] text-white/90">
+              <p className="mt-1 text-[14px] text-muted">
                 {waiting === 1
                   ? 'new lead waiting'
                   : waiting
@@ -171,28 +170,25 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </div>
 
         {/* Where lead alerts go */}
-        <div className="relative mt-5 flex flex-wrap items-center gap-3 border-t border-white/15 pt-4 text-[14px]">
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[14px]">
           <span className="grid size-8 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
             <WhatsAppIcon />
           </span>
           {listing.whatsapp ? (
-            <p className="text-white/90">
+            <p className="text-muted">
               New leads are sent to WhatsApp{' '}
-              <strong className="font-bold text-white tabular-nums">{listing.whatsapp}</strong>.{' '}
+              <strong className="font-bold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
               <Link
                 href={`${b}/profile`}
-                className="font-semibold text-[#ffc46e] underline-offset-2 hover:underline"
+                className="font-semibold text-navy underline-offset-2 hover:underline"
               >
                 Change
               </Link>
             </p>
           ) : (
-            <p className="text-white/90">
+            <p className="text-muted">
               Get every new lead on WhatsApp.{' '}
-              <Link
-                href={`${b}/profile`}
-                className="font-bold text-[#ffc46e] underline-offset-2 hover:underline"
-              >
+              <Link href={`${b}/profile`} className="font-bold text-navy underline-offset-2 hover:underline">
                 Add your WhatsApp number
               </Link>{' '}
               (until then alerts go to the owner&apos;s phone).

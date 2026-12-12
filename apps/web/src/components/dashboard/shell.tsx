@@ -6,11 +6,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   BarChart3,
-  ChevronsRight,
+  ChevronRight,
+  ChevronsUpDown,
   CornerDownLeft,
   ExternalLink,
   LifeBuoy,
-  MoreVertical,
   Bell,
   BookOpen,
   Building2,
@@ -222,7 +222,7 @@ function NavList({
     .filter((x) => x.len >= 0)
     .sort((a, b) => b.len - a.len)[0]?.href;
   return (
-    <ul className="space-y-1">
+    <ul className="space-y-0.5">
       {items.map((i) => {
         const on = active === i.href;
         return (
@@ -232,27 +232,27 @@ function NavList({
               onClick={onNavigate}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'group flex min-h-12 items-center gap-3.5 rounded-[10px] px-4 text-[15px] transition-colors focus-visible:outline-offset-[-3px]',
+                'group flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14px] transition-colors focus-visible:outline-offset-[-3px]',
                 on
-                  ? 'bg-[#2a7a4f] font-semibold text-white'
-                  : 'font-medium text-white/85 hover:bg-white/[0.07] hover:text-white',
+                  ? 'bg-[#e9f5ee] font-semibold text-navy'
+                  : 'font-medium text-ink hover:bg-page hover:text-navy',
               )}
             >
               <i.icon
-                className={cn('size-5 shrink-0', on ? 'text-white' : 'text-white/70 group-hover:text-white')}
+                className={cn('size-[18px] shrink-0', on ? 'text-navy' : 'text-muted group-hover:text-navy')}
                 aria-hidden
               />
               <span className="truncate">{i.label}</span>
               {i.badge ? (
-                <span
-                  className={cn(
-                    'ml-auto min-w-6 rounded-full px-2 py-0.5 text-center text-[12px] font-bold tabular-nums',
-                    on ? 'bg-white text-[#14532d]' : 'bg-orange text-on-orange',
-                  )}
-                >
+                <span className="ml-auto min-w-6 rounded-full bg-orange px-2 py-0.5 text-center text-[12px] font-bold text-on-orange tabular-nums">
                   {i.badge}
                   <span className="sr-only"> new</span>
                 </span>
+              ) : i.match && i.match.length > 1 ? (
+                <ChevronRight
+                  className={cn('ml-auto size-4 shrink-0', on ? 'text-navy' : 'text-muted')}
+                  aria-hidden
+                />
               ) : null}
             </Link>
           </li>
@@ -268,23 +268,18 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
   useEffect(() => setOpen(false), [pathname]);
   return (
     <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="relative inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white"
-      >
-        <Bell className="size-[22px]" aria-hidden />
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={iconBtn}>
+        <Bell className="size-[18px]" aria-hidden />
         <span className="sr-only">Notifications</span>
         {notes?.unread ? (
-          <span className="absolute top-1.5 right-1.5 h-[18px] min-w-[18px] rounded-full bg-[#2a7a4f] px-1 text-center text-[11px] leading-[18px] font-bold text-white ring-2 ring-page">
+          <span className="absolute -top-1.5 -right-1.5 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[11px] leading-[18px] font-bold text-on-orange ring-2 ring-white">
             {notes.unread}
             <span className="sr-only"> unread</span>
           </span>
         ) : null}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[16px] bg-white ring-1 ring-black/5">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_12px_32px_-16px_rgba(15,63,34,.3)]">
           <div className="flex items-center justify-between px-4 py-3">
             <p className="font-semibold">Notifications</p>
             <Link href="/dashboard/notifications" className="text-sm font-semibold text-navy hover:underline">
@@ -370,8 +365,9 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
   };
 
   return (
-    <div ref={box} className={cn('relative', compact ? 'w-full' : 'w-[min(420px,34vw)]')}>
-      <label className="flex h-12 items-center gap-3 rounded-[14px] bg-white px-4 ring-1 ring-black/[0.04] transition-colors focus-within:ring-[#2a7a4f]/60">
+    <div ref={box} className={cn('relative', compact ? 'w-full' : 'w-[min(340px,30vw)]')}>
+      <label className="flex h-10 items-center gap-2.5 rounded-[8px] border border-line bg-white px-3 transition-colors focus-within:border-[#2a7a4f]/60">
+        <Search className="size-4 shrink-0 text-muted" aria-hidden />
         <span className="sr-only">Search the dashboard</span>
         <input
           ref={input}
@@ -381,7 +377,7 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
           aria-autocomplete="list"
           aria-activedescendant={open && results[hi] ? `dash-search-${hi}` : undefined}
           value={q}
-          placeholder="Search here"
+          placeholder="Search"
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             setQ(e.target.value);
@@ -399,19 +395,18 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
               go(results[hi].href);
             } else if (e.key === 'Escape') setOpen(false);
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-muted"
         />
         <kbd className="hidden rounded-[6px] bg-page px-1.5 py-0.5 text-[11px] font-semibold text-muted xl:inline">
           Ctrl K
         </kbd>
-        <Search className="size-5 shrink-0 text-ink" aria-hidden />
       </label>
       {open && (
         <ul
           id="dash-search-list"
           role="listbox"
           aria-label="Pages"
-          className="absolute right-0 left-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-[16px] bg-white p-1.5 ring-1 ring-black/5"
+          className="absolute right-0 left-0 z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-[10px] border border-line bg-white p-1.5 shadow-[0_12px_32px_-16px_rgba(15,63,34,.3)]"
         >
           {results.length === 0 && (
             <li className="px-3 py-4 text-center text-sm text-muted">No page found</li>
@@ -448,6 +443,10 @@ function DashSearch({ role, compact }: { role: string; compact?: boolean }) {
   );
 }
 
+/** Square bordered icon button in the top bar. */
+const iconBtn =
+  'relative inline-flex size-10 items-center justify-center rounded-[8px] border border-line bg-white text-ink transition-colors hover:bg-page hover:text-navy';
+
 /** Light or dark dashboard. Starts from the device setting; the choice is remembered on this device. */
 function useDashTheme() {
   const [dark, setDark] = useState(false);
@@ -472,57 +471,50 @@ function initials(name: string) {
     .join('');
 }
 
-/** Name card at the foot of the sidebar, with a small menu (account, view site, log out). */
-function ProfileCard({ name, phone, onLogout }: { name: string; phone: string; onLogout: () => void }) {
+/** Avatar at the top right with a small menu (account, view site, log out). */
+function ProfileMenu({ name, phone, onLogout }: { name: string; phone: string; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  const row = 'flex min-h-10 w-full items-center gap-2.5 rounded-[8px] px-3 text-sm hover:bg-page';
   return (
-    <div className="relative flex items-center gap-3 border-t border-white/10 pt-5">
-      <span
-        aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#2a7a4f,#5fc48a)] text-[15px] font-bold text-white ring-2 ring-white/15"
-      >
-        {initials(name)}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-white">{name}</p>
-        <Link
-          href="/dashboard/settings"
-          className="text-[13px] text-white/85 hover:text-white hover:underline"
-        >
-          View profile
-        </Link>
-      </div>
+    <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label="More"
+        aria-label={`Account menu for ${name}`}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="grid size-10 place-items-center rounded-full text-white hover:bg-white/10"
+        className="grid size-10 place-items-center rounded-[8px] bg-navy text-[14px] font-bold text-white hover:bg-navy-deep"
       >
-        <MoreVertical className="size-5" aria-hidden />
+        {initials(name)}
       </button>
       {open && (
-        <div className="absolute right-0 bottom-full z-40 mb-2 w-56 overflow-hidden rounded-[14px] bg-white p-1.5 text-ink">
-          <p className="truncate px-3 pt-1.5 pb-2 text-[12px] text-muted">{phone}</p>
-          <Link
-            href="/dashboard/settings"
-            className="flex min-h-10 items-center gap-2.5 rounded-[10px] px-3 text-sm hover:bg-page"
-          >
+        <div className="absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-[10px] border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_-16px_rgba(15,63,34,.3)]">
+          <div className="px-3 pt-1.5 pb-2">
+            <p className="truncate text-[14px] font-semibold">{name}</p>
+            <p className="truncate text-[12px] text-muted">{phone}</p>
+          </div>
+          <Link href="/dashboard/settings" className={row}>
             <Settings className="size-4" aria-hidden /> Account settings
           </Link>
-          <Link
-            href="/"
-            className="flex min-h-10 items-center gap-2.5 rounded-[10px] px-3 text-sm hover:bg-page"
-          >
+          <Link href="/" className={row}>
             <ExternalLink className="size-4" aria-hidden /> View site
           </Link>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-3 text-sm text-bad hover:bg-bad-bg"
-          >
+          <button type="button" onClick={onLogout} className={cn(row, 'text-bad hover:bg-bad-bg')}>
             <LogOut className="size-4" aria-hidden /> Log out
           </button>
         </div>
@@ -531,12 +523,97 @@ function ProfileCard({ name, phone, onLogout }: { name: string; phone: string; o
   );
 }
 
+/** Role names for the box at the top of the sidebar. */
+const ROLE_LABEL: Record<string, string> = {
+  LEARNER: 'Parent / student',
+  SCHOOL_ADMIN: 'School admin',
+  SCHOOL_STAFF: 'School staff',
+  INSTITUTION_ADMIN: 'Institution admin',
+  INSTITUTION_STAFF: 'Institution staff',
+  PROVIDER: 'Provider',
+  MODERATOR: 'Moderator',
+  SUPER_ADMIN: 'Super admin',
+};
+
+/** Page title for the breadcrumb and the greeting banner: the section's name. */
+export function useDashSection() {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  return navFor(pathname, user?.role ?? 'LEARNER');
+}
+
+/**
+ * The box at the top of the sidebar: which section this is and the user's role. When the user can switch to other
+ * sections (a school admin who also sells materials), it opens a short list of them.
+ */
+function SectionSwitch({
+  title,
+  role,
+  other,
+  onNavigate,
+}: {
+  title: string;
+  role: string;
+  other: { href: string; label: string }[];
+  onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  useEffect(() => setOpen(false), [pathname]);
+  const head = (
+    <>
+      <span className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#e9f5ee] text-navy">
+        <Building2 className="size-[18px]" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block truncate text-[14px] font-semibold text-ink">{title}</span>
+        <span className="block truncate text-[12px] text-muted">{ROLE_LABEL[role] ?? role}</span>
+      </span>
+    </>
+  );
+  if (!other.length)
+    return (
+      <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-white p-2.5">{head}</div>
+    );
+  return (
+    <div className="rounded-[10px] border border-line bg-white">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex w-full cursor-pointer items-center gap-2.5 p-2.5"
+      >
+        {head}
+        <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
+        <span className="sr-only">Switch section</span>
+      </button>
+      {open && (
+        <ul className="border-t border-line p-1.5">
+          {other.map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                onClick={onNavigate}
+                className="flex min-h-10 items-center gap-2.5 rounded-[8px] px-2.5 text-[14px] font-medium text-ink hover:bg-page hover:text-navy"
+              >
+                <ArrowLeftRight className="size-4 text-muted" aria-hidden />
+                {s.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const groupHead = 'px-3 pt-5 pb-1.5 text-[12px] font-semibold text-muted';
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { dark, toggle } = useDashTheme();
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
-  const [today, setToday] = useState('');
   const role = user?.role ?? 'LEARNER';
   const portal = pathname.startsWith('/dashboard/school')
     ? 'school'
@@ -547,7 +624,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     user && portal ? `/enquiries/inbox/${portal}?status=NEW` : null,
   );
   const nav = navFor(pathname, role, leads?.counts.NEW);
-  const other = switches(role).filter((s) => !pathname.startsWith(s.href));
+  const other = [
+    ...switches(role).filter((s) => !pathname.startsWith(s.href)),
+    ...(role !== 'LEARNER' && !pathname.startsWith('/dashboard/enquiries')
+      ? [{ href: '/dashboard/enquiries', label: 'My account' }]
+      : []),
+  ];
   const { data: notes, reload } = useApi<Notes>(user ? '/notifications' : null);
 
   useEffect(() => {
@@ -555,113 +637,69 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     void reload();
     void reloadLeads();
   }, [pathname, reload, reloadLeads]);
-  useEffect(
-    () =>
-      setToday(
-        new Date().toLocaleDateString('en-GB', {
-          timeZone: 'Africa/Kampala',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
-      ),
-    [],
-  );
 
   const side = (onNavigate?: () => void) => (
     <div className="flex min-h-full flex-col">
-      <p className="px-4 pb-2 text-[12px] font-semibold tracking-[0.12em] text-white/85 uppercase">
-        {nav.title}
-      </p>
+      <SectionSwitch title={nav.title} role={role} other={other} onNavigate={onNavigate} />
+      <p className={groupHead}>Main</p>
       <NavList items={nav.items} pathname={pathname} onNavigate={onNavigate} />
-      {other.length > 0 && (
-        <>
-          <p className="mt-7 px-4 pb-2 text-[12px] font-semibold tracking-[0.12em] text-white/85 uppercase">
-            Switch to
-          </p>
-          <ul className="space-y-1">
-            {[
-              ...other,
-              ...(role !== 'LEARNER' ? [{ href: '/dashboard/enquiries', label: 'My account' }] : []),
-            ].map((s) => (
-              <li key={s.href}>
-                <Link
-                  href={s.href}
-                  onClick={onNavigate}
-                  className="flex min-h-11 items-center gap-3.5 rounded-[10px] px-4 text-[14px] font-medium text-white/85 hover:bg-white/[0.07] hover:text-white"
-                >
-                  <ArrowLeftRight className="size-[18px] text-white/70" aria-hidden />
-                  {s.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
 
-      <div className="mt-auto space-y-5 pt-8">
-        <a
-          href={`mailto:${SUPPORT_EMAIL}`}
-          className="flex min-h-12 items-center gap-3.5 rounded-[10px] bg-white/[0.06] px-4 text-[15px] font-medium text-white hover:bg-white/[0.1]"
-        >
-          <LifeBuoy className="size-5 text-white/85" aria-hidden /> Help &amp; support
-        </a>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="flex min-h-12 w-full items-center gap-3.5 rounded-[10px] bg-white/[0.06] px-4 text-[15px] font-semibold text-white hover:bg-white/[0.1]"
-        >
-          <LogOut className="size-5" aria-hidden /> Logout
-        </button>
-        {user && <ProfileCard name={user.name} phone={user.phone} onLogout={() => void logout()} />}
-      </div>
+      <p className={groupHead}>Help</p>
+      <ul className="space-y-0.5">
+        <li>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="group flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14px] font-medium text-ink hover:bg-page hover:text-navy"
+          >
+            <LifeBuoy className="size-[18px] text-muted group-hover:text-navy" aria-hidden /> Help &amp;
+            support
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="group flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-[14px] font-medium text-ink hover:bg-bad-bg hover:text-bad"
+          >
+            <LogOut className="size-[18px] text-muted group-hover:text-bad" aria-hidden /> Log out
+          </button>
+        </li>
+      </ul>
     </div>
   );
-
-  const firstName = user?.name.split(' ')[0];
 
   return (
     <div
       className={cn(
-        'dash-shell min-h-dvh bg-page lg:grid lg:grid-cols-[280px_minmax(0,1fr)]',
+        'dash-shell min-h-dvh bg-page lg:grid lg:grid-cols-[256px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
-      <aside className="on-green sticky top-0 hidden h-dvh flex-col bg-[#100e0f] px-5 pt-8 pb-6 lg:flex">
-        <Logo className="mb-9 block px-3 text-[22px]" />
-        <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white px-4 pt-5 pb-5 lg:flex">
+        <Logo dark className="mb-5 block px-2 text-[19px]" />
+        <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
           {side()}
         </nav>
       </aside>
 
       <div className="min-w-0 overflow-x-clip">
-        <header className="sticky top-0 z-30 flex min-h-[72px] items-center gap-3 border-b border-black/[0.06] bg-page/95 px-3 py-3 md:px-8 lg:min-h-[96px]">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-line bg-white px-3 py-3 md:gap-3 md:px-6">
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-[12px] hover:bg-white lg:hidden"
+            className={cn(iconBtn, 'lg:hidden')}
             aria-label="Open menu"
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            <Menu aria-hidden />
+            <Menu className="size-[18px]" aria-hidden />
           </button>
-          <div className="flex min-w-0 items-center gap-4">
-            <p className="truncate text-[20px] font-black tracking-[-0.02em] text-ink md:text-[26px]">
-              Hello{firstName ? ` ${firstName}` : ''}
-            </p>
-            {today && (
-              <p className="hidden items-center gap-2 text-[15px] whitespace-nowrap text-muted md:flex">
-                <ChevronsRight className="size-5" aria-hidden />
-                {today}
-              </p>
-            )}
+          <div className="hidden md:block">
+            <DashSearch role={role} />
           </div>
-          <div className="ml-auto flex items-center gap-1.5 md:gap-3">
-            <Link
-              href="/"
-              className="hidden min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-navy hover:bg-white xl:inline-flex"
-            >
-              <ExternalLink className="size-4" aria-hidden /> View site
+          <div className="ml-auto flex items-center gap-2">
+            <Link href="/" className={cn(iconBtn, 'max-sm:hidden')} title="View site">
+              <ExternalLink className="size-[18px]" aria-hidden />
+              <span className="sr-only">View site</span>
             </Link>
             <button
               type="button"
@@ -669,18 +707,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-pressed={dark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Light mode' : 'Dark mode'}
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-white"
+              className={iconBtn}
             >
               {dark ? (
-                <Sun className="size-[22px]" aria-hidden />
+                <Sun className="size-[18px]" aria-hidden />
               ) : (
-                <Moon className="size-[22px]" aria-hidden />
+                <Moon className="size-[18px]" aria-hidden />
               )}
             </button>
             {user && <NotificationsBell notes={notes} />}
-            <div className="hidden md:block">
-              <DashSearch role={role} />
-            </div>
+            {user && <ProfileMenu name={user.name} phone={user.phone} onLogout={() => void logout()} />}
           </div>
         </header>
         <div className="px-3 pt-3 md:hidden">
@@ -700,16 +736,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label="Close menu"
               onClick={() => setOpen(false)}
             />
-            <div className="on-green absolute inset-y-0 left-0 flex w-[min(19rem,88vw)] flex-col overflow-y-auto bg-[#100e0f] px-4 pt-5 pb-5">
-              <div className="mb-6 flex items-center justify-between pl-3">
-                <Logo />
+            <div className="absolute inset-y-0 left-0 flex w-[min(18rem,88vw)] flex-col overflow-y-auto bg-white px-4 pt-4 pb-5">
+              <div className="mb-4 flex items-center justify-between pl-2">
+                <Logo dark />
                 <button
                   type="button"
-                  className="inline-flex size-11 items-center justify-center text-white"
+                  className={iconBtn}
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
                 >
-                  <X aria-hidden />
+                  <X className="size-[18px]" aria-hidden />
                 </button>
               </div>
               <nav aria-label="Dashboard" className="flex-1">
@@ -719,7 +755,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main id="main" className="dash-main max-w-[1680px] px-3 py-5 md:px-8 md:py-8">
+        <main id="main" className="dash-main max-w-[1600px] px-3 py-5 md:px-6 md:py-6">
           {children}
         </main>
       </div>

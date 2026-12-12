@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,10 +25,45 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/components/auth-provider';
 import { Card } from '@/components/ui/card';
+import { useDashSection } from './shell';
 import type { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
+/** The first two parts of a dashboard address: the section's home (e.g. /dashboard/school). */
+const sectionRoot = (path: string) => {
+  const parts = path.split('/').filter(Boolean);
+  const sections = ['school', 'institution', 'provider', 'admin'];
+  return parts[1] && sections.includes(parts[1]) ? `/dashboard/${parts[1]}` : '/dashboard';
+};
+
+/** "Good morning" by the time in Kampala (set after the page loads, so server and browser agree). */
+function useGreeting() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    const h = Number(
+      new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Kampala' }).format(
+        new Date(),
+      ),
+    );
+    const today = new Date().toLocaleDateString('en-GB', {
+      timeZone: 'Africa/Kampala',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    setText(`${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}|${today}`);
+  }, []);
+  const [greet, today] = text.split('|');
+  return { greet: greet ?? '', today: today ?? '' };
+}
+
+/**
+ * Page title with a breadcrumb under it (owner's dashboard reference, 2026-12-12). On a section's home page a green
+ * greeting banner follows: "Good morning, Name", a short line and today's date.
+ */
 export function PageHeader({
   title,
   intro,
@@ -37,15 +73,59 @@ export function PageHeader({
   intro?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const section = useDashSection();
+  const root = sectionRoot(pathname);
+  const home = pathname === root;
+  const { greet, today } = useGreeting();
+  const first = user?.name.split(' ')[0];
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em] text-ink md:text-[30px]">
-          {title}
-        </h1>
-        {intro && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{intro}</p>}
+    <div className="mb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[20px] leading-tight font-bold text-ink md:text-[22px]">{title}</h1>
+          <nav aria-label="Breadcrumb" className="mt-1 text-[13px] text-muted">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li>
+                <Link href={root} className="hover:text-navy hover:underline">
+                  Dashboard
+                </Link>
+              </li>
+              {root !== '/dashboard' && (
+                <>
+                  <li aria-hidden>/</li>
+                  <li>
+                    <Link href={root} className="hover:text-navy hover:underline">
+                      {section.title}
+                    </Link>
+                  </li>
+                </>
+              )}
+              {!home && (
+                <>
+                  <li aria-hidden>/</li>
+                  <li aria-current="page" className="font-medium text-ink">
+                    {title}
+                  </li>
+                </>
+              )}
+            </ol>
+          </nav>
+          {intro && <p className="mt-2 max-w-2xl text-[14px] text-muted">{intro}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {home && greet && (
+        <div className="mt-5 rounded-[10px] bg-navy px-5 py-5 text-white md:px-6 md:py-6">
+          <p className="text-[22px] leading-tight font-bold md:text-[26px]">
+            {greet}
+            {first ? `, ${first}` : ''}
+          </p>
+          <p className="mt-1 text-[14px] text-white/90">Have a good day at work.</p>
+          <p className="mt-3 text-[13.5px] text-white/90">Today: {today}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -89,15 +169,15 @@ export function Kpi({
 }) {
   const Icon = icon ?? kpiIcon(label);
   const cls =
-    'group relative flex items-center gap-3.5 rounded-[16px] bg-white p-4 ring-1 ring-black/[0.03] transition-transform md:gap-4 md:p-5';
+    'group relative flex items-center gap-3.5 rounded-[10px] border border-line bg-white p-4 transition-colors md:gap-4 md:p-5';
   const body = (
     <>
-      <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-page text-[#2a7a4f] max-sm:hidden md:size-14">
+      <span className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-[#e9f5ee] text-navy max-sm:hidden md:size-12">
         <Icon className="size-6" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] leading-snug text-muted">{label}</span>
-        <span className="mt-1 block text-[22px] leading-tight font-bold tracking-tight text-ink tabular-nums md:text-[26px]">
+        <span className="mt-1 block text-[22px] leading-tight font-bold tracking-tight text-ink tabular-nums md:text-[24px]">
           {value}
         </span>
         {hint && <span className="mt-0.5 block text-[12px] text-muted">{hint}</span>}
@@ -111,7 +191,7 @@ export function Kpi({
     </>
   );
   return href ? (
-    <Link href={href} className={cn(cls, 'hover:-translate-y-0.5')} data-kpi>
+    <Link href={href} className={cn(cls, 'hover:border-navy/30')} data-kpi>
       {body}
     </Link>
   ) : (
@@ -122,7 +202,8 @@ export function Kpi({
 }
 
 /**
- * A section: its title sits above a white card in light grey (owner's reference: "Recent Transaction  View All >").
+ * A card: white with a thin border; when it has a title, a header row (title on the left, links or filters on the
+ * right) with a line under it, then the content (owner's dashboard reference, 2026-12-12).
  */
 export function Panel({
   title,
@@ -137,16 +218,17 @@ export function Panel({
   className?: string;
   id?: string;
 }) {
+  const head = title || actions;
   return (
     <section id={id} className="min-w-0">
-      {(title || actions) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-          {title && <h2 className="text-[19px] text-ink md:text-[21px]">{title}</h2>}
-          {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
-        </div>
-      )}
-      <Card className={cn('rounded-[16px] border-0 p-4 ring-1 ring-black/[0.03] md:p-6', className)}>
-        {children}
+      <Card className="overflow-hidden rounded-[10px] border border-line p-0">
+        {head && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 md:px-5">
+            {title && <h2 className="text-[17px] font-semibold text-ink">{title}</h2>}
+            {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
+          </div>
+        )}
+        <div className={cn('p-4 md:p-5', className)}>{children}</div>
       </Card>
     </section>
   );
@@ -155,7 +237,7 @@ export function Panel({
 /** Tables scroll horizontally inside their own box on phones (never the page). Rows split by faint lines. */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
-    <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[12px]">
+    <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[8px] border border-line">
       <table className="w-full text-left text-[14px]" style={{ minWidth }}>
         {children}
       </table>
@@ -166,7 +248,7 @@ export const Th = ({ children, className }: { children?: React.ReactNode; classN
   <th
     scope="col"
     className={cn(
-      'border-b border-[#eceff3] px-4 pt-1 pb-3 text-[12px] font-semibold tracking-[0.06em] whitespace-nowrap text-muted uppercase',
+      'border-b border-line bg-[#f6f8fa] px-4 py-3 text-[13px] font-semibold whitespace-nowrap text-ink',
       className,
     )}
   >
@@ -182,7 +264,7 @@ export const Td = ({
   className?: string;
   colSpan?: number;
 }) => (
-  <td colSpan={colSpan} className={cn('border-b border-[#eceff3] px-4 py-4 align-top', className)}>
+  <td colSpan={colSpan} className={cn('border-b border-line px-4 py-3.5 align-top', className)}>
     {children}
   </td>
 );

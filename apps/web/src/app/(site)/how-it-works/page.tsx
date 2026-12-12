@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GlowBand } from '@/components/layout/glow-band';
 import {
   ArrowRight,
   BadgeCheck,
@@ -208,12 +209,13 @@ export default function HowItWorksPage() {
   return (
     // White right down to the footer (covers the layout's bottom padding).
     <div className="-mb-16 bg-white pb-16">
-      <div className="container-page">
-        <header className="mx-auto max-w-2xl pt-12 pb-10 text-center md:pt-16">
-          <h1 className="text-[34px] leading-tight font-black tracking-tight text-ink md:text-[44px]">
+      {/* Black and green top band (owner, 2026-12-12). */}
+      <GlowBand>
+        <header className="mx-auto max-w-2xl px-3 pt-12 pb-10 text-center md:pt-16">
+          <h1 className="text-[34px] leading-tight font-[900] tracking-tight text-white md:text-[44px]">
             How It Works
           </h1>
-          <p className="mt-3 text-[15px] text-muted md:text-[16px]">
+          <p className="mt-3 text-[15px] text-white/85 md:text-[16px]">
             Find the school or course that fits your child, with verified listings, clear fees and easy
             comparisons.
           </p>
@@ -226,14 +228,15 @@ export default function HowItWorksPage() {
               <a
                 key={href}
                 href={href}
-                className="inline-flex min-h-10 items-center rounded-full border border-line px-4 font-semibold text-ink transition-colors hover:border-orange/60 hover:text-navy"
+                className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-white/[.05] px-4 font-semibold text-white transition-colors hover:bg-white/10"
               >
                 {label}
               </a>
             ))}
           </nav>
         </header>
-
+      </GlowBand>
+      <div className="container-page">
         <Block
           id="parents"
           eyebrow="Parents & students"

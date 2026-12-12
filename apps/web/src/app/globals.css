@@ -101,10 +101,13 @@
   }
 }
 
-/* Top band of the home page, search/category pages and bursaries: one solid forest green, no gradient or glow
-   (owner, 2026-12-12). White text on it is about 9:1. */
+/* Top band (hero) of every page that has one: near-black with soft green light at the sides, like the home hero.
+   Only the top band is dark; the page under it stays light (owner, 2026-12-12). White text on it is over 15:1. */
 @utility bg-hero {
-  background-color: #14532d;
+  background-color: #060c08;
+  background-image:
+    radial-gradient(55% 70% at 0% 60%, rgb(34 139 74 / 0.38), transparent 70%),
+    radial-gradient(45% 60% at 100% 20%, rgb(34 139 74 / 0.3), transparent 70%);
 }
 
 /* Search pages: a wider page so the one-row search bar and the result rows have room (owner, 2026-12-12). */
@@ -593,64 +596,4 @@
 }
 .dash-table td select {
   min-width: 7.5rem;
-}
-
-/* Black and green pages (owner's reference, 2026-12-12): the home page below the hero and the school profile. Colour tokens are swapped
-   inside the scope (as in dashboard dark mode) so the shared result rows, cards and badges follow. Text ≥ 4.5:1. */
-.site-dark {
-  color-scheme: dark;
-  --color-card: #0d1812;
-  --color-ink: #eef6f1;
-  --color-muted: #a9bdb1;
-  --color-line: rgb(255 255 255 / 0.1);
-  --color-page: rgb(255 255 255 / 0.05);
-  --color-neutral-bg: rgb(255 255 255 / 0.07);
-  --color-orange-text: #ffb45c;
-  --color-ok-bg: rgb(80 200 120 / 0.14);
-  --color-ok: #7fe0a0;
-  --color-warn-bg: rgb(243 156 50 / 0.15);
-  --color-warn: #ffc678;
-  --color-violet-bg: rgb(150 120 255 / 0.16);
-  --color-violet: #c4b5ff;
-  --color-info-bg: rgb(90 140 255 / 0.15);
-  --color-info: #a9c4ff;
-  --color-bad-bg: rgb(255 110 100 / 0.14);
-  --color-bad: #ff9a90;
-  background-color: #060c08;
-  background-image:
-    radial-gradient(40% 30% at 0% 30%, rgb(34 139 74 / 0.18), transparent 70%),
-    radial-gradient(40% 30% at 100% 75%, rgb(34 139 74 / 0.16), transparent 70%);
-  color: var(--color-ink);
-}
-.site-dark .bg-white {
-  background-color: #0d1812;
-}
-.site-dark .text-navy,
-.site-dark .text-\[\#0f2418\] {
-  color: #a7e3bf;
-}
-.site-dark .bg-navy {
-  background-color: #1d6b37;
-}
-.site-dark .bg-navy\/15 {
-  background-color: rgb(255 255 255 / 0.1);
-}
-.site-dark .border-\[\#e3e8ee\],
-.site-dark .border-\[\#cdd6df\] {
-  border-color: rgb(255 255 255 / 0.12);
-}
-.site-dark .bg-\[\#f1f7f3\] {
-  background-color: rgb(90 200 140 / 0.12);
-}
-.site-dark .bg-\[\#fafbfd\],
-.site-dark .bg-\[\#f6f8fa\],
-.site-dark .bg-\[\#f7f9fc\],
-.site-dark .bg-\[\#fffdf9\] {
-  background-color: rgb(255 255 255 / 0.05);
-}
-.site-dark .bg-\[\#fff1de\] {
-  background-color: rgb(243 156 50 / 0.15);
-}
-.site-dark .text-\[\#d5dbe1\] {
-  color: rgb(255 255 255 / 0.25);
 }

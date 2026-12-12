@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GlowBand } from '@/components/layout/glow-band';
 import {
   ArrowRight,
   BadgeCheck,
@@ -140,72 +141,77 @@ export default async function ForSchools() {
   return (
     // White right down to the footer (covers the layout's bottom padding).
     <div className="-mb-16 overflow-x-clip bg-white pb-16">
-      {/* ── Hero: words on the left, dark panel with the inbox on the right ── */}
-      <section className="container-page grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:pt-14">
-        <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
-            For schools, colleges and teachers
-          </p>
-          <h1 className="mt-3 text-[32px] leading-[1.12] font-[900] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px]">
-            Bring <Swoosh>parents</Swoosh> to your school without hassle
-          </h1>
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16.5px]">
-            List your school, university or college for free. Parents compare your fees, facilities and
-            reviews, then send their questions straight to your inbox.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
-              href="/register?type=SCHOOL_ADMIN"
-              className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
-            >
-              List my school, free
-            </Link>
-            <Link href="/register?type=INSTITUTION_ADMIN" className={more}>
-              List an institution <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <dl className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-            {[
-              ['Free', 'to list', 'your school'],
-              ['2 days', 'usual', 'check time'],
-            ].map(([value, a, b], i) => (
-              <div
-                key={value}
-                className={cn(
-                  'flex items-center gap-2.5',
-                  i > 0 && 'sm:border-l sm:border-[#e3e8ee] sm:pl-6',
-                )}
+      {/* ── Hero: black and green band (owner, 2026-12-12); words on the left, the inbox on the right ── */}
+      <GlowBand className="on-green">
+        <section className="container-page grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:pt-14">
+          <div>
+            <p className="text-xs font-bold tracking-[0.16em] text-[#ffc46e] uppercase">
+              For schools, colleges and teachers
+            </p>
+            <h1 className="mt-3 text-[32px] leading-[1.12] font-[900] tracking-[-0.015em] text-white sm:text-[44px] lg:text-[52px]">
+              Bring <Swoosh>parents</Swoosh> to your school without hassle
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/85 sm:text-[16.5px]">
+              List your school, university or college for free. Parents compare your fees, facilities and
+              reviews, then send their questions straight to your inbox.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link
+                href="/register?type=SCHOOL_ADMIN"
+                className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
               >
-                <dt className="text-[30px] leading-none font-[900] tracking-tight text-ink sm:text-[36px]">
-                  {value}
-                </dt>
-                <dd className="text-[12.5px] leading-tight text-muted">
-                  {a}
-                  <br />
-                  {b}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="relative isolate overflow-hidden rounded-[24px] bg-[#100e0f] py-10 lg:py-14">
-          <span
-            aria-hidden
-            className="absolute inset-0 -z-10"
-            style={{
-              backgroundImage:
-                'radial-gradient(55% 55% at 50% 100%, rgba(243,156,50,.38) 0%, transparent 70%),' +
-                'radial-gradient(45% 50% at 0% 0%, rgba(34,163,90,.4) 0%, transparent 70%)',
-            }}
-          />
-          <div className="flex items-center justify-center gap-5 sm:-mx-28">
-            <PhoneListing className="shrink-0 scale-95 max-sm:hidden" />
-            <PhoneInbox className="shrink-0" />
-            <PhoneStats className="shrink-0 scale-95 max-sm:hidden" />
+                List my school, free
+              </Link>
+              <Link
+                href="/register?type=INSTITUTION_ADMIN"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-white hover:text-[#ffc46e]"
+              >
+                List an institution <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+            <dl className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+              {[
+                ['Free', 'to list', 'your school'],
+                ['2 days', 'usual', 'check time'],
+              ].map(([value, a, b], i) => (
+                <div
+                  key={value}
+                  className={cn(
+                    'flex items-center gap-2.5',
+                    i > 0 && 'sm:border-l sm:border-white/20 sm:pl-6',
+                  )}
+                >
+                  <dt className="text-[30px] leading-none font-[900] tracking-tight text-white sm:text-[36px]">
+                    {value}
+                  </dt>
+                  <dd className="text-[12.5px] leading-tight text-white/85">
+                    {a}
+                    <br />
+                    {b}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+
+          <div className="relative isolate overflow-hidden rounded-[24px] border border-white/10 bg-white/[.04] py-10 lg:py-14">
+            <span
+              aria-hidden
+              className="absolute inset-0 -z-10"
+              style={{
+                backgroundImage:
+                  'radial-gradient(55% 55% at 50% 100%, rgba(243,156,50,.38) 0%, transparent 70%),' +
+                  'radial-gradient(45% 50% at 0% 0%, rgba(34,163,90,.4) 0%, transparent 70%)',
+              }}
+            />
+            <div className="flex items-center justify-center gap-5 sm:-mx-28">
+              <PhoneListing className="shrink-0 scale-95 max-sm:hidden" />
+              <PhoneInbox className="shrink-0" />
+              <PhoneStats className="shrink-0 scale-95 max-sm:hidden" />
+            </div>
+          </div>
+        </section>
+      </GlowBand>
 
       {/* ── Who can list ── */}
       <section aria-label="Who can list" className="container-page py-4">

@@ -199,7 +199,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
 
   return (
-    <ProfilePage narrow dark>
+    <ProfilePage narrow>
       <RememberView
         item={{
           href: `/schools/${s.slug}`,

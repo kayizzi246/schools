@@ -6,8 +6,8 @@ import { coverText } from '@/lib/bursary';
 import { label, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-/** Every band and panel: a dark glassy card in the black-and-green home style (owner, 2026-12-12). */
-const DARK = 'border border-white/10 bg-[linear-gradient(100deg,#0b1a11_0%,#12361f_55%,#0b1a11_100%)]';
+/** Every band and panel: a light bordered card; only the hero above is dark (owner, 2026-12-12). */
+const DARK = 'border border-line bg-white text-ink';
 
 export type HomeBursary = {
   id: string;
@@ -26,8 +26,7 @@ export type HomeBursary = {
 
 /**
  * Under the home hero (owner's reference, 2026-12-12): short coloured bands, one per directory, each with a few real
- * listings: schools and universities as picture cards, bursaries and study materials side by side, then the
- * "for schools" band. Solid colours, small height. Each band also has pill links to its category pages, so it is useful with no listings.
+ * listings: schools and universities as picture cards, bursaries and study materials side by side. Solid colours, small height. Each band also has pill links to its category pages, so it is useful with no listings.
  */
 export function ExploreBlocks({
   schools,
@@ -89,19 +88,19 @@ export function ExploreBlocks({
 
       <div className="grid gap-3 md:grid-cols-2">
         <Panel
-          tone={`${DARK} text-white`}
+          tone={DARK}
           title="Bursaries"
           sub="Help with school fees, from verified schools."
           cta="See bursaries"
           href="/bursaries"
         >
           {bursaries.length === 0 && (
-            <p className="rounded-[10px] bg-white/[.06] px-3 py-2.5 text-[13.5px] font-medium text-white/85">
+            <p className="rounded-[10px] bg-page px-3 py-2.5 text-[13.5px] font-medium text-muted">
               No open bursaries listed right now. See past ones and how to apply.
             </p>
           )}
           {bursaries.length > 0 && (
-            <ul className="divide-y divide-line overflow-hidden rounded-[10px] bg-white">
+            <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line bg-white">
               {bursaries.slice(0, 3).map((b) => {
                 const p = b.provider;
                 const href = p
@@ -132,7 +131,7 @@ export function ExploreBlocks({
         </Panel>
 
         <Panel
-          tone={`${DARK} text-white`}
+          tone={DARK}
           title="E-Learning"
           sub="Past papers, notes and video lessons from verified teachers."
           cta="Browse materials"
@@ -168,39 +167,12 @@ export function ExploreBlocks({
           )}
         </Panel>
       </div>
-
-      <Band
-        tone={DARK}
-        title="List your school"
-        sub="Free listing for schools, universities and colleges. Parents message you directly."
-        cta="List your school"
-        href="/register?type=SCHOOL_ADMIN"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <ul className="flex flex-wrap gap-1.5">
-            {['Free listing', 'Verified in 2 working days', 'Enquiry inbox', 'Fees and photos'].map((t) => (
-              <li
-                key={t}
-                className="rounded-full bg-white/12 px-3 py-1 text-[12.5px] font-semibold text-white ring-1 ring-white/25"
-              >
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/for-schools"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[9px] bg-[#fff] px-4 text-[14px] font-bold text-[#0f3f22] hover:bg-white/90"
-          >
-            How it works <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </Band>
     </section>
   );
 }
 
 const ctaBtn =
-  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-[#fff] px-4 text-[13.5px] font-bold text-[#0f3f22] hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-navy px-4 text-[13.5px] font-bold text-white hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
 /** A full-width band: title, one line and a button on the left; its listings on the right. */
 function Band({
@@ -223,13 +195,13 @@ function Band({
   return (
     <div
       className={cn(
-        'grid gap-4 rounded-[14px] p-4 text-white md:grid-cols-[280px_minmax(0,1fr)] md:items-center md:p-5 lg:grid-cols-[340px_minmax(0,1fr)]',
+        'grid gap-4 rounded-[14px] p-4 md:grid-cols-[280px_minmax(0,1fr)] md:items-center md:p-5 lg:grid-cols-[340px_minmax(0,1fr)]',
         tone,
       )}
     >
       <div>
-        <h2 className="text-[20px] leading-tight font-[900] text-inherit">{title}</h2>
-        <p className="mt-1 text-[14px] text-white">{sub}</p>
+        <h2 className="text-[20px] leading-tight font-[900] text-ink">{title}</h2>
+        <p className="mt-1 text-[14px] text-muted">{sub}</p>
         <Link href={href} className={cn(ctaBtn, 'mt-3')}>
           {cta} <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -250,7 +222,7 @@ function QuickLinks({ links }: { links: [string, string][] }) {
         <li key={to}>
           <Link
             href={to}
-            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold ring-1 bg-white/12 text-white ring-white/30 hover:bg-white/20"
+            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold border border-line bg-white text-ink hover:border-navy/35 hover:bg-page"
           >
             {text}
           </Link>
@@ -282,8 +254,8 @@ function Panel({
     <div className={cn('flex flex-col gap-3 rounded-[14px] p-4 md:p-5', tone)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[20px] leading-tight font-[900] text-inherit">{title}</h2>
-          <p className="mt-1 text-[14px]">{sub}</p>
+          <h2 className="text-[20px] leading-tight font-[900] text-ink">{title}</h2>
+          <p className="mt-1 text-[14px] text-muted">{sub}</p>
         </div>
         <Link href={href} className={cn(ctaBtn, 'shrink-0')}>
           {cta} <ArrowRight className="size-4" aria-hidden />
@@ -308,7 +280,7 @@ function PictureCards({
         <li key={x.href} className="w-[200px] shrink-0 snap-start md:w-auto">
           <Link
             href={x.href}
-            className="flex h-full items-center gap-2.5 overflow-hidden rounded-[10px] bg-white p-2 text-ink hover:bg-page focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none"
+            className="flex h-full items-center gap-2.5 overflow-hidden rounded-[10px] border border-line bg-white p-2 text-ink hover:bg-page focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
           >
             <span className="block h-14 w-16 shrink-0 overflow-hidden rounded-[8px] bg-page">
               <ImageOrPlaceholder src={x.imageUrl} alt="" className="text-base text-navy/70" />

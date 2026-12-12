@@ -55,10 +55,13 @@ export function ListingHead({
   priceNote,
   actions,
   meta,
+  placeIcon: PlaceIcon = MapPin,
 }: {
   badges?: React.ReactNode;
   title: string;
   place: string;
+  /** Icon before `place` (a pin by default; a person for a material's provider). */
+  placeIcon?: LucideIcon;
   /** e.g. "UGX 1,480,000" (null: no price published). */
   price: string | null;
   /** e.g. "per term, lowest class". */
@@ -76,7 +79,7 @@ export function ListingHead({
             {title}
           </h1>
           <p className="mt-1 flex items-center gap-1 text-[14px] text-muted">
-            <MapPin className="size-4 shrink-0 text-orange" aria-hidden /> {place}
+            <PlaceIcon className="size-4 shrink-0 text-orange" aria-hidden /> {place}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">{actions}</div>

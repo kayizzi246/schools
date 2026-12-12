@@ -151,255 +151,259 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
         </div>
       </GlowBand>
 
-      <div className="container-page py-4">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <Link href="/" className="hover:text-navy hover:underline">
-            Home
-          </Link>{' '}
-          › Bursaries
-        </nav>
-        <h2 className="mt-1 text-[24px] font-extrabold text-ink md:text-[28px]">
-          {p.level ? `${label(p.level)} bursaries` : 'Open bursaries'}{' '}
-          <span className="text-muted">({data?.total ?? 0})</span>
-        </h2>
+      <div>
+        <div className="container-page py-4">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <Link href="/" className="hover:text-navy hover:underline">
+              Home
+            </Link>{' '}
+            › Bursaries
+          </nav>
+          <h2 className="mt-1 text-[24px] font-extrabold text-ink md:text-[28px]">
+            {p.level ? `${label(p.level)} bursaries` : 'Open bursaries'}{' '}
+            <span className="text-muted">({data?.total ?? 0})</span>
+          </h2>
 
-        {/* Level chips with counts, and full / partial */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-white p-2">
-          <ul className="flex flex-wrap gap-2" aria-label="Level">
-            {[undefined, ...BURSARY_LEVELS].map((l) => {
-              const on = p.level === l;
-              const n = l ? (data?.levelCounts[l] ?? 0) : all;
-              return (
-                <li key={l ?? 'all'}>
-                  <Link
-                    href={link({ level: l, page: undefined })}
-                    aria-current={on ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold',
-                      on
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-line bg-white text-ink hover:border-navy/40',
-                    )}
-                  >
-                    {l ? label(l) : 'All levels'}
-                    {l && <span className={cn('text-xs', on ? 'text-white/85' : 'text-muted')}>{n}</span>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="ml-auto flex gap-1 rounded-full bg-page p-1" role="group" aria-label="Covers">
-            {[
-              [undefined, 'Any'],
-              ['FULL', 'Full fees'],
-              ['PARTIAL', 'Part of fees'],
-            ].map(([c, text]) => (
-              <Link
-                key={text}
-                href={link({ cover: c, page: undefined })}
-                aria-current={p.cover === c ? 'true' : undefined}
-                className={cn(
-                  'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold',
-                  p.cover === c ? 'bg-white text-navy' : 'text-muted hover:text-navy',
-                )}
-              >
-                {text}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0">
-            {!data ? (
-              <p className="rounded-[14px] border border-line bg-white p-6 text-muted">
-                Bursaries could not be loaded. Please try again in a moment.
-              </p>
-            ) : data.items.length === 0 ? (
-              <div className="rounded-[14px] border border-line bg-white p-8 text-center">
-                <HandCoins className="mx-auto size-10 text-muted" aria-hidden />
-                <p className="mt-3 font-bold text-ink">No open bursaries match.</p>
-                <p className="mt-1 text-sm text-muted">Try another level or district, or clear the search.</p>
+          {/* Level chips with counts, and full / partial */}
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-white p-2">
+            <ul className="flex flex-wrap gap-2" aria-label="Level">
+              {[undefined, ...BURSARY_LEVELS].map((l) => {
+                const on = p.level === l;
+                const n = l ? (data?.levelCounts[l] ?? 0) : all;
+                return (
+                  <li key={l ?? 'all'}>
+                    <Link
+                      href={link({ level: l, page: undefined })}
+                      aria-current={on ? 'page' : undefined}
+                      className={cn(
+                        'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold',
+                        on
+                          ? 'border-ink bg-ink text-white'
+                          : 'border-line bg-white text-ink hover:border-navy/40',
+                      )}
+                    >
+                      {l ? label(l) : 'All levels'}
+                      {l && <span className={cn('text-xs', on ? 'text-white/85' : 'text-muted')}>{n}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="ml-auto flex gap-1 rounded-full bg-page p-1" role="group" aria-label="Covers">
+              {[
+                [undefined, 'Any'],
+                ['FULL', 'Full fees'],
+                ['PARTIAL', 'Part of fees'],
+              ].map(([c, text]) => (
                 <Link
-                  href="/bursaries"
-                  className="mt-4 inline-flex min-h-11 items-center font-semibold text-navy underline"
+                  key={text}
+                  href={link({ cover: c, page: undefined })}
+                  aria-current={p.cover === c ? 'true' : undefined}
+                  className={cn(
+                    'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold',
+                    p.cover === c ? 'bg-white text-navy' : 'text-muted hover:text-navy',
+                  )}
                 >
-                  See all bursaries
+                  {text}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0">
+              {!data ? (
+                <p className="rounded-[14px] border border-line bg-white p-6 text-muted">
+                  Bursaries could not be loaded. Please try again in a moment.
+                </p>
+              ) : data.items.length === 0 ? (
+                <div className="rounded-[14px] border border-line bg-white p-8 text-center">
+                  <HandCoins className="mx-auto size-10 text-muted" aria-hidden />
+                  <p className="mt-3 font-bold text-ink">No open bursaries match.</p>
+                  <p className="mt-1 text-sm text-muted">
+                    Try another level or district, or clear the search.
+                  </p>
+                  <Link
+                    href="/bursaries"
+                    className="mt-4 inline-flex min-h-11 items-center font-semibold text-navy underline"
+                  >
+                    See all bursaries
+                  </Link>
+                </div>
+              ) : (
+                <ol className="space-y-3" aria-label="Bursaries">
+                  {data.items.map((b) => {
+                    const dl = deadlineText(b.deadline);
+                    const href = b.provider
+                      ? `/${b.provider.kind === 'school' ? 'schools' : 'institutions'}/${b.provider.slug}`
+                      : null;
+                    return (
+                      <li key={b.id}>
+                        <article className="rounded-[14px] border border-line bg-white p-3 md:p-4">
+                          <div className="flex gap-3">
+                            <div className="size-11 shrink-0 overflow-hidden rounded-[10px] border border-line bg-white">
+                              {b.provider?.logoUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
+                                <img
+                                  src={b.provider.logoUrl}
+                                  alt=""
+                                  className="h-full w-full object-contain p-0.5"
+                                />
+                              ) : (
+                                <ImageOrPlaceholder
+                                  src={b.provider?.imageUrl ?? null}
+                                  alt=""
+                                  className="text-lg text-navy/70"
+                                />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <h3 className="text-[16px] leading-snug font-bold text-ink">{b.title}</h3>
+                                <span
+                                  className={cn(
+                                    'rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
+                                    b.cover === 'FULL' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn',
+                                  )}
+                                >
+                                  {coverText(b)}
+                                </span>
+                              </div>
+                              {b.provider && href && (
+                                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                                  <Link href={href} className="font-semibold text-navy hover:underline">
+                                    {b.provider.name}
+                                  </Link>
+                                  <span className="inline-flex items-center gap-1 text-ok">
+                                    <BadgeCheck className="size-3.5" aria-hidden /> Verified
+                                  </span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <MapPin className="size-3.5" aria-hidden /> {b.provider.district}
+                                  </span>
+                                </p>
+                              )}
+                              <ul className="mt-1.5 flex flex-wrap gap-1.5 text-[12px]" aria-label="Details">
+                                <li
+                                  className={cn(
+                                    'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold',
+                                    dl.soon ? 'bg-bad-bg text-bad' : 'bg-page text-ink',
+                                  )}
+                                >
+                                  <CalendarClock className="size-3.5" aria-hidden /> {dl.text}
+                                </li>
+                                <li className="rounded-full bg-page px-2.5 py-0.5 text-ink">
+                                  {labels(b.levels)}
+                                </li>
+                                {b.places && (
+                                  <li className="inline-flex items-center gap-1 rounded-full bg-page px-2.5 py-0.5 text-ink">
+                                    <Users className="size-3.5" aria-hidden /> {b.places} places
+                                  </li>
+                                )}
+                              </ul>
+                            </div>
+                          </div>
+                          {/* Who can apply and how: open in place, no extra page. */}
+                          <div className="mt-2 flex flex-wrap items-start gap-2">
+                            <details className="group min-w-[220px] flex-1 rounded-[10px] border border-line bg-page/50">
+                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                                Who can apply and how
+                                <ChevronDown
+                                  className="size-4 transition-transform group-open:rotate-180"
+                                  aria-hidden
+                                />
+                              </summary>
+                              <div className="grid gap-3 border-t border-line px-3 py-3 text-sm md:grid-cols-2">
+                                <div>
+                                  <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                    Who can apply
+                                  </h4>
+                                  <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
+                                </div>
+                                <div>
+                                  <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                    How to apply
+                                  </h4>
+                                  <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
+                                </div>
+                              </div>
+                            </details>
+                            {href && (
+                              <div className="flex flex-wrap gap-2">
+                                {/* School pages have no form (WhatsApp / Call float there), institutions keep theirs. */}
+                                {b.provider?.kind !== 'school' && (
+                                  <Link
+                                    href={`${href}#enquiry`}
+                                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-line px-4 text-sm font-semibold text-navy hover:bg-page"
+                                  >
+                                    Ask about it
+                                  </Link>
+                                )}
+                                <Link
+                                  href={href}
+                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-on-orange hover:bg-orange-hover"
+                                >
+                                  View {b.provider?.kind === 'school' ? 'school' : 'institution'}
+                                  <ArrowRight className="size-4" aria-hidden />
+                                </Link>
+                              </div>
+                            )}
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
+              {data && totalPages > 1 && (
+                <nav aria-label="Pages" className="mt-5 flex items-center justify-center gap-2">
+                  {p.page > 1 && (
+                    <Link
+                      href={link({ page: String(p.page - 1) })}
+                      className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-4 font-semibold text-navy"
+                    >
+                      Previous
+                    </Link>
+                  )}
+                  <span className="px-2 text-sm text-muted">
+                    Page {p.page} of {totalPages}
+                  </span>
+                  {p.page < totalPages && (
+                    <Link
+                      href={link({ page: String(p.page + 1) })}
+                      className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-4 font-semibold text-navy"
+                    >
+                      Next
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </div>
+
+            {/* Help column */}
+            <aside className="space-y-4">
+              <div className="on-green rounded-[14px] bg-[#0f3f22] p-5 text-white">
+                <p className="text-xs font-bold tracking-[0.12em] text-orange uppercase">Good to know</p>
+                <ul className="mt-3 space-y-2.5 text-sm text-white/85">
+                  <li>Every bursary here is checked by our team, and only verified schools can list one.</li>
+                  <li>Applying is free. Never pay anyone to “secure” a bursary.</li>
+                  <li>Closed bursaries leave the list after their deadline.</li>
+                </ul>
+              </div>
+              <div className="rounded-[14px] border border-line bg-white p-5">
+                <p className="font-bold text-ink">Do you offer bursaries?</p>
+                <p className="mt-1 text-sm text-muted">
+                  Schools and universities add them in their dashboard under Bursaries.
+                </p>
+                <Link
+                  href="/for-schools"
+                  className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-navy hover:underline"
+                >
+                  List your school for free <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
-            ) : (
-              <ol className="space-y-3" aria-label="Bursaries">
-                {data.items.map((b) => {
-                  const dl = deadlineText(b.deadline);
-                  const href = b.provider
-                    ? `/${b.provider.kind === 'school' ? 'schools' : 'institutions'}/${b.provider.slug}`
-                    : null;
-                  return (
-                    <li key={b.id}>
-                      <article className="rounded-[14px] border border-line bg-white p-3 md:p-4">
-                        <div className="flex gap-3">
-                          <div className="size-11 shrink-0 overflow-hidden rounded-[10px] border border-line bg-white">
-                            {b.provider?.logoUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-                              <img
-                                src={b.provider.logoUrl}
-                                alt=""
-                                className="h-full w-full object-contain p-0.5"
-                              />
-                            ) : (
-                              <ImageOrPlaceholder
-                                src={b.provider?.imageUrl ?? null}
-                                alt=""
-                                className="text-lg text-navy/70"
-                              />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h3 className="text-[16px] leading-snug font-bold text-ink">{b.title}</h3>
-                              <span
-                                className={cn(
-                                  'rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
-                                  b.cover === 'FULL' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn',
-                                )}
-                              >
-                                {coverText(b)}
-                              </span>
-                            </div>
-                            {b.provider && href && (
-                              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                                <Link href={href} className="font-semibold text-navy hover:underline">
-                                  {b.provider.name}
-                                </Link>
-                                <span className="inline-flex items-center gap-1 text-ok">
-                                  <BadgeCheck className="size-3.5" aria-hidden /> Verified
-                                </span>
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin className="size-3.5" aria-hidden /> {b.provider.district}
-                                </span>
-                              </p>
-                            )}
-                            <ul className="mt-1.5 flex flex-wrap gap-1.5 text-[12px]" aria-label="Details">
-                              <li
-                                className={cn(
-                                  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold',
-                                  dl.soon ? 'bg-bad-bg text-bad' : 'bg-page text-ink',
-                                )}
-                              >
-                                <CalendarClock className="size-3.5" aria-hidden /> {dl.text}
-                              </li>
-                              <li className="rounded-full bg-page px-2.5 py-0.5 text-ink">
-                                {labels(b.levels)}
-                              </li>
-                              {b.places && (
-                                <li className="inline-flex items-center gap-1 rounded-full bg-page px-2.5 py-0.5 text-ink">
-                                  <Users className="size-3.5" aria-hidden /> {b.places} places
-                                </li>
-                              )}
-                            </ul>
-                          </div>
-                        </div>
-                        {/* Who can apply and how: open in place, no extra page. */}
-                        <div className="mt-2 flex flex-wrap items-start gap-2">
-                          <details className="group min-w-[220px] flex-1 rounded-[10px] border border-line bg-page/50">
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-navy [&::-webkit-details-marker]:hidden">
-                              Who can apply and how
-                              <ChevronDown
-                                className="size-4 transition-transform group-open:rotate-180"
-                                aria-hidden
-                              />
-                            </summary>
-                            <div className="grid gap-3 border-t border-line px-3 py-3 text-sm md:grid-cols-2">
-                              <div>
-                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                  Who can apply
-                                </h4>
-                                <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
-                              </div>
-                              <div>
-                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                  How to apply
-                                </h4>
-                                <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
-                              </div>
-                            </div>
-                          </details>
-                          {href && (
-                            <div className="flex flex-wrap gap-2">
-                              {/* School pages have no form (WhatsApp / Call float there), institutions keep theirs. */}
-                              {b.provider?.kind !== 'school' && (
-                                <Link
-                                  href={`${href}#enquiry`}
-                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-line px-4 text-sm font-semibold text-navy hover:bg-page"
-                                >
-                                  Ask about it
-                                </Link>
-                              )}
-                              <Link
-                                href={href}
-                                className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] bg-orange px-4 text-sm font-bold text-on-orange hover:bg-orange-hover"
-                              >
-                                View {b.provider?.kind === 'school' ? 'school' : 'institution'}
-                                <ArrowRight className="size-4" aria-hidden />
-                              </Link>
-                            </div>
-                          )}
-                        </div>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-
-            {data && totalPages > 1 && (
-              <nav aria-label="Pages" className="mt-5 flex items-center justify-center gap-2">
-                {p.page > 1 && (
-                  <Link
-                    href={link({ page: String(p.page - 1) })}
-                    className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-4 font-semibold text-navy"
-                  >
-                    Previous
-                  </Link>
-                )}
-                <span className="px-2 text-sm text-muted">
-                  Page {p.page} of {totalPages}
-                </span>
-                {p.page < totalPages && (
-                  <Link
-                    href={link({ page: String(p.page + 1) })}
-                    className="inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-4 font-semibold text-navy"
-                  >
-                    Next
-                  </Link>
-                )}
-              </nav>
-            )}
+            </aside>
           </div>
-
-          {/* Help column */}
-          <aside className="space-y-4">
-            <div className="on-green rounded-[14px] bg-[#0f3f22] p-5 text-white">
-              <p className="text-xs font-bold tracking-[0.12em] text-orange uppercase">Good to know</p>
-              <ul className="mt-3 space-y-2.5 text-sm text-white/85">
-                <li>Every bursary here is checked by our team, and only verified schools can list one.</li>
-                <li>Applying is free. Never pay anyone to “secure” a bursary.</li>
-                <li>Closed bursaries leave the list after their deadline.</li>
-              </ul>
-            </div>
-            <div className="rounded-[14px] border border-line bg-white p-5">
-              <p className="font-bold text-ink">Do you offer bursaries?</p>
-              <p className="mt-1 text-sm text-muted">
-                Schools and universities add them in their dashboard under Bursaries.
-              </p>
-              <Link
-                href="/for-schools"
-                className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-navy hover:underline"
-              >
-                List your school for free <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
-          </aside>
         </div>
       </div>
     </>

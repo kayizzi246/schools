@@ -23,18 +23,9 @@ export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var
  * (owner, 2026-12-12, after a property-listing reference).
  * `narrow` is for the school profile: a small section list and one easy-to-read column of cards.
  */
-export function ProfilePage({
-  children,
-  narrow,
-  dark,
-}: {
-  children: React.ReactNode;
-  narrow?: boolean;
-  /** Black and green like the home page, reaching down to the footer (school page, owner 2026-12-12). */
-  dark?: boolean;
-}) {
+export function ProfilePage({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className={cn('text-compact bg-page pb-14 text-base', dark ? 'site-dark -mb-32' : '-mb-16')}>
+    <div className="text-compact -mb-16 bg-page pb-14 text-base">
       <div className={cn('container-page pt-3', narrow ? 'max-w-[1200px]' : 'max-w-[1240px]')}>
         {children}
       </div>

@@ -76,81 +76,83 @@ export function SearchResultsView({
     <SearchContextProvider searchId={data.searchId}>
       <SearchHero category={category} section={section} />
 
-      {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
-      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
-        <div className="container-wide">
-          <SearchPanel
-            key={section?.path ?? category}
-            category={category}
-            params={{ ...params, ...lock }}
-            keep={keep}
-            lists={lists}
-          />
-        </div>
-      </div>
-
-      <div className="container-wide py-4">
-        <h2 className="sr-only">
-          {listTitle}{' '}
-          <span data-testid="result-count" aria-live="polite">
-            ({data.total.toLocaleString()})
-          </span>
-          <span className="sr-only">
-            {' '}
-            {noun}
-            {params.q ? ` for “${params.q}”` : ''}
-          </span>
-        </h2>
-
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0 space-y-4">
-            <ActiveChips lists={lists} />
-            {instView && (
-              <div
-                className="inline-flex overflow-hidden rounded-[9px] border border-line bg-white text-sm font-semibold"
-                role="group"
-                aria-label="Show"
-              >
-                {(['institutions', 'programmes'] as const).map((v) => (
-                  <Link
-                    key={v}
-                    href={link(params, { view: v === 'institutions' ? undefined : v, page: undefined })}
-                    aria-current={instView === v ? 'true' : undefined}
-                    className={cn(
-                      'inline-flex min-h-10 items-center px-4',
-                      instView === v ? 'bg-navy text-white' : '',
-                    )}
-                  >
-                    {v === 'programmes' ? 'Programmes' : 'Universities & colleges'}
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            {data.total === 0 ? (
-              <EmptyState data={data} params={params} />
-            ) : (
-              <>
-                <ResultsTable
-                  kind={tableKind(category, params.view)}
-                  results={data.results}
-                  numbers={numbers}
-                />
-                <LoadMore
-                  category={category}
-                  lock={lock}
-                  kind={tableKind(category, params.view)}
-                  page={data.page}
-                  totalPages={totalPages}
-                />
-                {totalPages > 1 && <Pagination params={params} page={data.page} totalPages={totalPages} />}
-              </>
-            )}
+      <div>
+        {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
+        <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+          <div className="container-wide">
+            <SearchPanel
+              key={section?.path ?? category}
+              category={category}
+              params={{ ...params, ...lock }}
+              keep={keep}
+              lists={lists}
+            />
           </div>
-          <SearchSidebar category={category} />
         </div>
 
-        <RecentlyViewed />
+        <div className="container-wide py-4">
+          <h2 className="sr-only">
+            {listTitle}{' '}
+            <span data-testid="result-count" aria-live="polite">
+              ({data.total.toLocaleString()})
+            </span>
+            <span className="sr-only">
+              {' '}
+              {noun}
+              {params.q ? ` for “${params.q}”` : ''}
+            </span>
+          </h2>
+
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0 space-y-4">
+              <ActiveChips lists={lists} />
+              {instView && (
+                <div
+                  className="inline-flex overflow-hidden rounded-[9px] border border-line bg-white text-sm font-semibold"
+                  role="group"
+                  aria-label="Show"
+                >
+                  {(['institutions', 'programmes'] as const).map((v) => (
+                    <Link
+                      key={v}
+                      href={link(params, { view: v === 'institutions' ? undefined : v, page: undefined })}
+                      aria-current={instView === v ? 'true' : undefined}
+                      className={cn(
+                        'inline-flex min-h-10 items-center px-4',
+                        instView === v ? 'bg-navy text-white' : '',
+                      )}
+                    >
+                      {v === 'programmes' ? 'Programmes' : 'Universities & colleges'}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {data.total === 0 ? (
+                <EmptyState data={data} params={params} />
+              ) : (
+                <>
+                  <ResultsTable
+                    kind={tableKind(category, params.view)}
+                    results={data.results}
+                    numbers={numbers}
+                  />
+                  <LoadMore
+                    category={category}
+                    lock={lock}
+                    kind={tableKind(category, params.view)}
+                    page={data.page}
+                    totalPages={totalPages}
+                  />
+                  {totalPages > 1 && <Pagination params={params} page={data.page} totalPages={totalPages} />}
+                </>
+              )}
+            </div>
+            <SearchSidebar category={category} />
+          </div>
+
+          <RecentlyViewed />
+        </div>
       </div>
     </SearchContextProvider>
   );

@@ -76,9 +76,9 @@ export function SearchResultsView({
     <SearchContextProvider searchId={data.searchId}>
       <SearchHero category={category} section={section} />
 
-      <div className="container-page py-4">
-        {/* Phones: full width, sticks under the header (or the top edge while the header is hidden). */}
-        <div className="sticky top-[var(--header-offset)] z-20 -mx-3 transition-[top] duration-300 motion-reduce:transition-none md:static md:mx-0 mb-6">
+      {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
+      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+        <div className="container-page">
           <SearchPanel
             key={section?.path ?? category}
             category={category}
@@ -87,7 +87,9 @@ export function SearchResultsView({
             lists={lists}
           />
         </div>
+      </div>
 
+      <div className="container-page py-4">
         <h2 className="sr-only">
           {listTitle}{' '}
           <span data-testid="result-count" aria-live="polite">

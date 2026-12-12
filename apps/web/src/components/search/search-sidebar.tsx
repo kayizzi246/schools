@@ -87,7 +87,10 @@ const HELP: (Help & { not?: Category })[] = [
 export function SearchSidebar({ category }: { category: Category }) {
   const cta = CTA[category];
   return (
-    <aside aria-label="More from us" className="space-y-3 lg:sticky lg:top-[108px] lg:self-start">
+    <aside
+      aria-label="More from us"
+      className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
+    >
       <div className="on-green relative overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#1f6b43_0%,#0f3f22_70%)] p-5 text-white">
         <div
           aria-hidden

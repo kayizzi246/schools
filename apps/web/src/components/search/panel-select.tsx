@@ -79,39 +79,41 @@ export function PanelSelect({
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <Popover.Trigger asChild>
-        <button
-          type="button"
-          aria-haspopup="listbox"
-          aria-labelledby={`${id}-label ${id}-value`}
-          className={cn(
-            'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[10px] border-2 bg-white pr-3 pl-3.5 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
-            chosen
-              ? 'border-navy font-bold text-navy'
-              : 'border-[#cdd6df] font-semibold text-ink hover:border-navy/50',
-            open && 'border-navy',
-            className,
-          )}
-        >
-          <span
-            id={`${id}-label`}
-            className="pointer-events-none absolute -top-2.5 left-2.5 bg-white px-1 text-[12px] leading-4 font-bold text-ink"
-          >
-            {label}
-          </span>
-          <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
-            {current.label}
-          </span>
-          <ChevronDown
+      {/* Label on the box's top border on phones; above the box, like a form field, from md up. */}
+      <div className={cn('relative md:flex md:flex-col md:gap-1.5', className)}>
+        <Popover.Trigger asChild>
+          <button
+            type="button"
+            aria-haspopup="listbox"
+            aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'size-[18px] shrink-0 text-navy transition-transform duration-200',
-              open && 'rotate-180',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[10px] border-2 bg-white pr-3 pl-3.5 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              chosen
+                ? 'border-navy font-bold text-navy'
+                : 'border-[#cdd6df] font-semibold text-ink hover:border-navy/50',
+              open && 'border-navy',
             )}
-            strokeWidth={2.5}
-            aria-hidden
-          />
-        </button>
-      </Popover.Trigger>
+          >
+            <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
+              {current.label}
+            </span>
+            <ChevronDown
+              className={cn(
+                'size-[18px] shrink-0 text-navy transition-transform duration-200',
+                open && 'rotate-180',
+              )}
+              strokeWidth={2.5}
+              aria-hidden
+            />
+          </button>
+        </Popover.Trigger>
+        <span
+          id={`${id}-label`}
+          className="pointer-events-none absolute -top-2.5 left-2.5 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13px] md:leading-5 md:font-semibold"
+        >
+          {label}
+        </span>
+      </div>
       <Popover.Portal>
         <Popover.Content
           align="start"

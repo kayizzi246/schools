@@ -40,12 +40,30 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   }
 });
 
-test('AT-02 one search panel: four dropdowns, then the name search', async ({ page }) => {
+test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ page }) => {
   await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  for (const name of ['Level', 'Type', 'Gender', 'Religion', 'District'])
-    await expect(dropdown(panel, name)).toBeVisible();
+  const all = ['Level', 'Type', 'Gender', 'Religion', 'District'];
+  // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
+  const width = page.viewportSize()?.width ?? 1280;
+  const inBar = isPhone(page)
+    ? all
+    : width >= 1536
+      ? all
+      : width >= 1280
+        ? ['Level', 'Type', 'Gender', 'District']
+        : width >= 1024
+          ? ['Level', 'Type', 'District']
+          : ['Level'];
+  for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
+  await panel.getByTestId('filters-button').click();
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await expect(dialog.getByRole('group', { name: 'Fees per term (UGX)' })).toBeVisible();
+  for (const name of all.filter((n) => !inBar.includes(n)))
+    await expect(dropdown(dialog, name)).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('search')).toHaveCount(1);
 });
 

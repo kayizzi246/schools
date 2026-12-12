@@ -1,50 +1,26 @@
 import { Directory } from './directory';
-import { GlowBg } from '@/components/layout/glow-bg';
 
 /**
- * Home hero (owner's reference): deep green (`bg-hero`, lighter than the old near-black: owner 2026-12-12) with soft green glows at the sides. Centred title,
- * subtitle, the search and the "Browse the directory" panel.
+ * Home hero: a plain deep-green band (`bg-hero`), a short title and subtitle, then the directory panel. Kept low and
+ * simple: no glows, gradient text or drawn underline (owner, 2026-12-12: shorter, not "AI-looking").
  */
 export function Hero() {
   const year = new Date().getFullYear();
 
   return (
-    <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-hero pt-[var(--header-h)] text-white">
-      <GlowBg />
-      <div className="container-page pt-20 pb-24 md:pt-32 md:pb-36 xl:max-w-[1400px]">
-        <div className="mx-auto text-center">
-          <h1 className="text-[26px] leading-[1.2] font-[900] tracking-[-0.01em] text-white sm:text-[34px] lg:text-[clamp(30px,2.7vw,40px)] lg:whitespace-nowrap">
-            Compare the{' '}
-            <span className="bg-[linear-gradient(90deg,#5fc48a,#b9f2cf)] bg-clip-text text-transparent">
-              Best Schools
-            </span>{' '}
-            in Uganda{' '}
-            <span className="relative inline-block whitespace-nowrap">
-              for <span className="text-[#ffc46e]">{year}</span>
-              {/* Orange hand-drawn swoosh under the year. */}
-              <svg
-                aria-hidden
-                viewBox="0 0 120 12"
-                preserveAspectRatio="none"
-                className="absolute -bottom-2 left-[38%] h-[10px] w-[62%] text-orange"
-              >
-                <path
-                  d="M2 9 C 30 2, 70 2, 118 7"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+    <section className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
+      <div className="container-page pt-8 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.01em] text-white sm:text-[32px] lg:text-[36px]">
+            Compare the best schools in Uganda for {year}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15.5px] leading-[1.6] text-white/85 md:text-[17px]">
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-white/90 md:text-[16.5px]">
             Find and compare verified schools, universities and colleges, with real fees, reviews and results,
             all checked by our team.
           </p>
         </div>
 
-        <div className="mt-7 md:mt-9">
+        <div className="mt-6 md:mt-8">
           <Directory />
         </div>
       </div>

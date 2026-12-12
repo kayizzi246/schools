@@ -85,7 +85,9 @@ Newest first. Each entry: date · decision · why.
 - **SEO landing pages** reuse the search API: `/schools/[district]`, `/schools/[district]/[level]`,
   `/courses/[award]/[field]`, `/materials/[level]/[subject]` (the last shares a folder with `/materials/[slug]`).
   `sitemap.xml` is built from `GET /sitemap-data` and only contains verified/published items.
-- **Compare** lives in `localStorage` (no login needed), max 3, same category; the compare page reads `GET /compare`.
+- **Compare** lives in `localStorage` (no login needed), max 3, same category; the compare pop-up reads `GET /compare`.
+  Since 2026-12-12 (owner) there is no compare page: Compare is only a pop-up, opened by the tray's "Compare now" or any
+  `#compare` link (header, footer, menus); the old web address `/compare` redirects to `/#compare`, which opens it on the home page.
 - **Enquiry without an account:** the enquiry card creates a free LEARNER account, confirms the phone by SMS, then
   sends — one flow, no page change.
 - **Tests:** Playwright covers AT-01…AT-11 on desktop and a phone viewport; the API e2e covers AT-10's SearchLog row,

@@ -51,6 +51,14 @@ export function toggleCompare(item: CompareItem): { ok: boolean; message?: strin
 }
 export const clearCompare = () => write([]);
 
+/**
+ * Compare is a pop-up only (owner, 2026-12-12: no /compare page). Any link to `#compare` opens it, and so does
+ * this event; the old /compare address redirects to /#compare.
+ */
+export const OPEN_COMPARE = 'compare:open';
+export const COMPARE_HASH = '#compare';
+export const openCompare = () => window.dispatchEvent(new Event(OPEN_COMPARE));
+
 const EMPTY: CompareItem[] = [];
 export function useCompare() {
   return useSyncExternalStore(

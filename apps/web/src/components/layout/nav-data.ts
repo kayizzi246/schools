@@ -135,7 +135,7 @@ export const NAV: NavEntry[] = [
     promo: {
       eyebrow: 'Choosing a course?',
       title: 'Compare up to 3 programmes side by side: fees, duration and entry.',
-      href: '/compare',
+      href: '#compare',
       cta: 'Open compare',
     },
   },
@@ -181,7 +181,7 @@ export const NAV: NavEntry[] = [
       cta: 'Start selling',
     },
   },
-  { label: 'Compare', href: '/compare' },
+  { label: 'Compare', href: '#compare' },
   { label: 'For schools', href: '/for-schools', tag: 'FREE' },
 ];
 

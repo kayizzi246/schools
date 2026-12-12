@@ -154,8 +154,12 @@ test('AT-09 compare: max 3, same category, 3 columns', async ({ page }) => {
   await (await cards(page)).first().getByRole('button', { name: 'Compare' }).click();
   await expect(page.getByRole('alert').filter({ hasText: /same kind/i })).toBeVisible();
 
+  // Compare is a pop-up only: the old page address opens it on the home page.
   await page.goto('/compare');
-  await expect(page.getByTestId('compare-col')).toHaveCount(3);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole('dialog', { name: 'Compare side by side' }).getByTestId('compare-col'),
+  ).toHaveCount(3);
 });
 
 test('AT-10 nonsense query shows the empty state with suggestions', async ({ page }) => {

@@ -20,13 +20,13 @@ const CTA: Record<Category, { title: string; text: string; button: string; href:
     title: 'Not sure which school fits?',
     text: 'Compare up to 3 schools side by side: fees, day or boarding, results and parent reviews.',
     button: 'Compare schools',
-    href: '/compare',
+    href: '#compare',
   },
   institutions: {
     title: 'Choosing a course?',
     text: 'Compare programmes side by side: tuition, duration, intakes and entry requirements.',
     button: 'Compare programmes',
-    href: '/compare',
+    href: '#compare',
   },
   materials: {
     title: 'Revise for free',
@@ -63,7 +63,7 @@ const HELP: (Help & { not?: Category })[] = [
   {
     title: 'Compare side by side',
     text: 'Fees, reviews and facts in one table',
-    href: '/compare',
+    href: '#compare',
     Icon: GitCompareArrows,
     tone: 'bg-[#dff3e6] text-[#1d6b37]',
   },

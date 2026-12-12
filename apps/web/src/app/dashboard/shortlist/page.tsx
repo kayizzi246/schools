@@ -70,7 +70,7 @@ export default function Shortlist() {
         title="Saved"
         intro="Save schools and courses while you search. Pick up to 3 of the same kind to compare."
         actions={
-          <Link href="/compare" className={buttonVariants({ variant: 'navy' })}>
+          <Link href="/#compare" className={buttonVariants({ variant: 'navy' })}>
             Open compare
           </Link>
         }

@@ -1,12 +1,13 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Plus, Scale, X } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import {
   clearCompare,
   COMPARE_ADDED,
+  COMPARE_HASH,
+  OPEN_COMPARE,
   toggleCompare,
   useCompare,
   type CompareCategory,
@@ -33,7 +34,6 @@ export function CompareBar() {
   const [showing, setShowing] = useState(false);
   const count = items.length;
   const panel = useRef<HTMLElement>(null);
-  const onComparePage = usePathname() === '/compare';
 
   // A short bump of the tab each time the user adds an item (never on page load).
   const [bump, setBump] = useState(0);
@@ -41,6 +41,38 @@ export function CompareBar() {
     const onAdd = () => setBump((n) => n + 1);
     window.addEventListener(COMPARE_ADDED, onAdd);
     return () => window.removeEventListener(COMPARE_ADDED, onAdd);
+  }, []);
+
+  // The pop-up opens from any `#compare` link (header, footer, side cards), the OPEN_COMPARE event, or an address
+  // ending in #compare (the old /compare page redirects there). The hash is removed again so Back works as usual.
+  useEffect(() => {
+    const show = () => {
+      setOpen(false);
+      setShowing(true);
+    };
+    const fromHash = () => {
+      if (window.location.hash !== COMPARE_HASH) return;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      show();
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest('a');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.hash !== COMPARE_HASH) return;
+      if (url.pathname !== window.location.pathname) return; // another page: it opens there, from the hash
+      e.preventDefault();
+      show();
+    };
+    fromHash();
+    window.addEventListener(OPEN_COMPARE, show);
+    window.addEventListener('hashchange', fromHash);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener(OPEN_COMPARE, show);
+      window.removeEventListener('hashchange', fromHash);
+      document.removeEventListener('click', onClick, true);
+    };
   }, []);
 
   useEffect(() => {
@@ -60,15 +92,10 @@ export function CompareBar() {
     };
   }, [open]);
 
-  // The compare page shows the full table, so the tray would only cover it.
-  if (onComparePage) return null;
   const category = items[0]?.category;
   const ready = count >= 2;
-  const href = category
-    ? `/compare?category=${category}&ids=${items.map((i) => i.id).join(',')}`
-    : '/compare';
   // The pop-up stays mounted while the tray folds, so it can be open with the tray closed.
-  const modal = <CompareModal open={showing} onClose={() => setShowing(false)} href={href} />;
+  const modal = <CompareModal open={showing} onClose={() => setShowing(false)} />;
   if (!count || !category) return modal;
 
   if (!open)

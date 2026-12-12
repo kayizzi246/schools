@@ -159,7 +159,14 @@ export function MenuDrawer() {
                     </button>
                   </div>
 
-                  <nav aria-label="Menu" className="flex-1 overflow-y-auto p-3 font-display">
+                  <nav
+                    aria-label="Menu"
+                    className="flex-1 overflow-y-auto p-3 font-display"
+                    // Compare opens a pop-up on this page (no navigation), so close the drawer for it.
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('a[href$="#compare"]')) setOpen(false);
+                    }}
+                  >
                     {NAV.map((n, i) => (
                       <motion.div
                         key={n.label}

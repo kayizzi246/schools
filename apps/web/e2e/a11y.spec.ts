@@ -31,7 +31,6 @@ const PUBLIC = [
   '/for-schools',
   '/login',
   '/register',
-  '/compare',
   '/offline',
   '/terms',
   '/privacy',

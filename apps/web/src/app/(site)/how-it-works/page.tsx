@@ -244,7 +244,7 @@ export default function HowItWorksPage() {
               <Link href="/schools" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
                 Start searching <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <Link href="/compare" className={`${btn} border border-line text-navy hover:bg-page`}>
+              <Link href="#compare" className={`${btn} border border-line text-navy hover:bg-page`}>
                 <GitCompare className="size-4" aria-hidden /> Compare
               </Link>
             </>

@@ -42,7 +42,7 @@ const LINKS: NavLink[] = [
     on: (w) => cat(w) === 'schools' && w.params.get('sort') === 'rating',
     wide: true,
   },
-  { label: 'Compare', href: '/compare', on: (w) => w.path.startsWith('/compare'), wide: true },
+  { label: 'Compare', href: '#compare', on: () => false, wide: true },
   { label: 'For schools', href: '/for-schools', on: (w) => w.path.startsWith('/for-schools') },
 ];
 

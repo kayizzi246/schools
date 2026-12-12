@@ -8,6 +8,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@edu/shared'],
   outputFileTracingRoot: path.join(__dirname, '../../'),
+  // Compare is a pop-up only (owner, 2026-12-12): old links open it on the home page.
+  async redirects() {
+    return [{ source: '/compare', destination: '/#compare', permanent: true }];
+  },
   async headers() {
     const security = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

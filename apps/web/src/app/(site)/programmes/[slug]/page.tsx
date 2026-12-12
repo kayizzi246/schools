@@ -184,9 +184,7 @@ export default async function ProgrammePage({ params }: Props) {
       </div>
 
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[190px_minmax(0,1fr)_340px]">
-        <SectionNav sections={sections} variant="side" className="hidden xl:block" />
-
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="min-w-0 space-y-4">
           <div id="about" className={cn(anchorScroll, 'space-y-6')}>
             <SummaryCard

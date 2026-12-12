@@ -12,13 +12,34 @@ export function SummaryCard({
   title,
   text,
   tag = 'Summary',
+  plain,
 }: {
   title?: string;
   text: string;
   tag?: string;
+  /** Just the text (and Show more): no card, glow or tag. */
+  plain?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 420;
+  if (plain)
+    return (
+      <div>
+        <p className={cn('leading-relaxed whitespace-pre-line text-ink/85', long && !open && 'line-clamp-4')}>
+          {text}
+        </p>
+        {long && (
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className="mt-1 min-h-11 cursor-pointer text-[14px] font-bold text-navy underline-offset-4 hover:underline"
+          >
+            {open ? 'Show less' : 'Show more'}
+          </button>
+        )}
+      </div>
+    );
   return (
     <section
       aria-labelledby={title ? 'summary-title' : undefined}

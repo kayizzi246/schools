@@ -197,9 +197,7 @@ export default async function MaterialPage({ params }: Props) {
       </div>
 
       {/* ── Side list · content · buy box ── */}
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[190px_minmax(0,1fr)_340px]">
-        <SectionNav sections={sections} variant="side" className="hidden xl:block" />
-
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="min-w-0 space-y-4">
           <div id="about" className={cn(anchorScroll, 'space-y-6')}>
             <SummaryCard
@@ -221,7 +219,7 @@ export default async function MaterialPage({ params }: Props) {
           </div>
 
           <Section id="provider" icon={UserRound} title="About the provider" tone="bg-info-bg text-info">
-            <div className="rounded-[16px] bg-white p-4">
+            <div className="rounded-[16px] border border-line bg-white p-4">
               <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
                 {m.provider.displayName} <Badge tone="grey">{label(m.provider.type)}</Badge>
               </p>
@@ -251,7 +249,7 @@ export default async function MaterialPage({ params }: Props) {
 
         <aside aria-label="Buy or download" className="space-y-4">
           <div id="buy" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
-            <div className="space-y-3 rounded-[22px] bg-white p-5">
+            <div className="space-y-3 rounded-[22px] border border-line bg-white p-5">
               <p className="text-[13px] font-semibold text-muted">
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>

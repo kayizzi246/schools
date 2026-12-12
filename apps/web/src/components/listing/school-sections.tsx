@@ -16,7 +16,6 @@ import {
   FileText,
   Mail,
   Phone,
-  Send,
   TrendingDown,
   TrendingUp,
   Trophy,
@@ -59,7 +58,7 @@ export type Admission = {
   year: number;
 };
 
-const box = 'rounded-[12px] bg-white';
+const box = 'rounded-[12px] border border-line bg-white';
 
 // ───────────────────────── 1. School information ─────────────────────────
 
@@ -217,7 +216,7 @@ function SchoolFacts({ info }: { info: SchoolInfo }) {
           {shown.map(([Icon, k, v]) => (
             <div
               key={k}
-              className="flex flex-col items-start gap-1.5 rounded-[12px] bg-white p-3 sm:flex-row sm:gap-2.5"
+              className="flex flex-col items-start gap-1.5 rounded-[12px] border border-line bg-white p-3 sm:flex-row sm:gap-2.5"
             >
               <Icon className="mt-0.5 size-[18px] shrink-0 text-navy/70" aria-hidden />
               <div className="min-w-0">
@@ -549,7 +548,7 @@ export function FeesPivot({
 }) {
   if (!fees.length)
     return (
-      <p className="rounded-[12px] bg-white px-4 py-5 text-muted">
+      <p className="rounded-[12px] border border-line bg-white px-4 py-5 text-muted">
         This school has not published its fees yet. Send them a message to ask.
       </p>
     );
@@ -557,28 +556,8 @@ export function FeesPivot({
   const cols = (['DAY', 'BOARDING'] as const).filter((t) => fees.some((f) => f.boardingType === t));
   const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);
   const anyReq = requirements && fees.some((f) => f.requirementsUGX);
-  const low = Math.min(...fees.map((f) => f.tuitionUGX));
-  const high = Math.max(...fees.map((f) => f.tuitionUGX));
   return (
     <div className={cn(box, 'overflow-hidden')}>
-      {/* Range at a glance */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-4 sm:px-5">
-        <div>
-          <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Tuition per term</p>
-          <p className="font-display text-[22px] leading-tight font-extrabold text-navy tabular-nums">
-            {low === high ? ugx(low) : `${ugx(low)} – ${high.toLocaleString()}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {year && <Badge tone="green">{year} fees</Badge>}
-          {cols.map((t) => (
-            <Badge key={t} tone="grey">
-              {label(t)}
-            </Badge>
-          ))}
-        </div>
-      </div>
-
       <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
         <table className="w-full min-w-[300px] text-left text-[14px] tabular-nums">
           <thead>
@@ -629,7 +608,7 @@ export function FeesPivot({
       </div>
 
       <p className="border-t border-line bg-[#fafbfd] px-4 py-3 text-[12.5px] text-muted sm:px-5">
-        Amounts in UGX, per term, as given by the school.
+        {year ? `${year} fees. ` : ''}Amounts in UGX, per term, as given by the school.
         {anyReq ? ' “req.” is the extra cost of requirements (uniform, books, etc.).' : ''}
       </p>
     </div>
@@ -638,7 +617,7 @@ export function FeesPivot({
 
 // ───────────────────────── 7. Applications ─────────────────────────
 
-/** Classes open for admission, dates and what to bring, and how to apply (the enquiry form on this page). */
+/** Classes open for admission, dates and what to bring, and the school's profile PDF when it has one. */
 export function Applications({
   admissions,
   profileDoc,
@@ -691,30 +670,16 @@ export function Applications({
           The school has not listed open classes yet. You can still ask about places.
         </p>
       )}
-      <div className={cn(box, 'flex flex-col gap-3 p-4 sm:flex-row sm:items-center')}>
-        <div className="min-w-0 flex-1">
-          <p className="font-bold text-ink">Apply to this school</p>
-          <p className="text-sm text-muted">
-            Send your application through the form on this page: the learner&apos;s class and your contacts.
-            The school replies to you directly.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <a href="#enquiry" className={cn(buttonVariants(), 'rounded-full px-5')}>
-            <Send className="size-4" aria-hidden /> Apply now
-          </a>
-          {profileDoc && (
-            <a
-              href={profileDoc.url}
-              target="_blank"
-              rel="noopener"
-              className={cn(buttonVariants({ variant: 'outline' }), 'rounded-full px-4')}
-            >
-              <FileText className="size-4" aria-hidden /> School profile
-            </a>
-          )}
-        </div>
-      </div>
+      {profileDoc && (
+        <a
+          href={profileDoc.url}
+          target="_blank"
+          rel="noopener"
+          className={cn(buttonVariants({ variant: 'outline' }), 'rounded-full px-4')}
+        >
+          <FileText className="size-4" aria-hidden /> Download school profile
+        </a>
+      )}
     </div>
   );
 }

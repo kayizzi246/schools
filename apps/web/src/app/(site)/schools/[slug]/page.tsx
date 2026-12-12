@@ -6,11 +6,12 @@ import {
   Building2,
   ClipboardCheck,
   Clock,
-  ExternalLink,
   Info,
   MapPin,
   Music,
   Navigation,
+  PenLine,
+  Phone,
   Star,
   Trophy,
   Users,
@@ -22,6 +23,7 @@ import { LocationMap } from '@/components/listing/location-map';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import {
   ActivitiesBlock,
+  InfoTable,
   Applications,
   FacilitiesGallery,
   FeesPivot,
@@ -39,25 +41,25 @@ import {
   ProfileTitle,
   Section,
   profileAction,
+  profilePrimary,
 } from '@/components/listing/profile-parts';
 import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { SummaryCard } from '@/components/listing/summary-card';
-import { StickyStrip } from '@/components/listing/sticky-strip';
 import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
-import { buttonVariants } from '@/components/ui/button';
 import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
-import { date, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
-import { cn } from '@/lib/utils';
 
 // Profiles open with a parent / student pass, so this route is rendered per visitor.
 export const dynamic = 'force-dynamic';
@@ -171,11 +173,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const s = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
-  // Owner's order: name and key facts, then description and photos, facilities, fees; then personnel,
-  // academics, UNEB performance, co-curricular, applications, reviews and contact. Each thing is shown once:
-  // the name only in the title, the key facts only in the header. Empty optional sections are hidden.
+  // Owner's order (reference page, 2026-12-12): cover photos, name and actions, then About (description and the
+  // facts table), facilities, fees, personnel, subjects, UNEB performance, co-curricular, applications, reviews and
+  // contact. Each thing is shown once. Empty optional sections are hidden.
   const sections: NavSection[] = [
-    { id: 'about', label: 'About', count: s.photos.length || undefined },
+    { id: 'about', label: 'About' },
     { id: 'facilities', label: 'Facilities', count: s.facilities.length },
     { id: 'fees', label: 'Fees', count: new Set(s.fees.map((f) => f.classLabel)).size },
     ...(s.personnel.length ? [{ id: 'personnel', label: 'Personnel', count: s.personnel.length }] : []),
@@ -188,10 +190,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     { id: 'reviews', label: 'Reviews', count: s.reviewCount },
     { id: 'location', label: 'Contact & location' },
   ];
+  const genderText = s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender);
   const facts = (
     [
       ['Level', labels(s.levels)],
-      ['Gender', s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender)],
+      ['Gender', genderText],
       ['Type', label(s.boardingType)],
       ['Religion', s.religion ? label(s.religion) : null],
       ['Curriculum', s.curricula.length ? labels(s.curricula) : null],
@@ -201,24 +204,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       ['Reg. no.', s.registrationNo],
     ] as [string, string | null][]
   ).filter((f): f is [string, string] => Boolean(f[1]));
-  const nextIntake = s.admissions[0];
-  const intakeLine = nextIntake
-    ? [
-        `${nextIntake.classLabel} ${nextIntake.year} intake`,
-        nextIntake.interviewDate ? `interviews ${date(nextIntake.interviewDate)}` : null,
-        nextIntake.placesLeft !== null
-          ? nextIntake.placesLeft > 0
-            ? `${nextIntake.placesLeft} places left`
-            : 'full'
-          : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : 'Ask the school about admissions and places.';
   const reply = responseTime(s.responseTimeMins);
 
   return (
-    <ProfilePage>
+    <ProfilePage narrow>
+      {/* Cover photos first (owner's reference, 2026-12-12); any picture opens the viewer. */}
+      <PhotoHero name={s.name} photos={s.photos} className="mt-2" cover />
+
       <RememberView
         item={{
           href: `/schools/${s.slug}`,
@@ -244,20 +236,21 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         </div>
       )}
 
-      {/* ── 1. Name and key facts; the rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
-        <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-          <ProfileLogo
-            src={s.logoUrl ?? s.photos[0]?.thumb}
-            logo={Boolean(s.logoUrl)}
-            fallback={initials(s.name)}
-            verified={s.verified}
-          />
-
+      {/* ── Name, one summary line and the actions. Website, phone and map are in Contact only. ── */}
+      <header className="mt-4 flex min-w-0 items-start gap-4">
+        <ProfileLogo
+          src={s.logoUrl ?? s.photos[0]?.thumb}
+          logo={Boolean(s.logoUrl)}
+          fallback={initials(s.name)}
+          verified={s.verified}
+          small
+        />
+        <div className="min-w-0 flex-1">
           <ProfileTitle
             title={s.name}
             meta={
               <>
+                <span>{[labels(s.levels), label(s.boardingType), genderText].join(' · ')}</span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="size-4 text-orange" aria-hidden /> {s.address ?? s.district.name}
                 </span>
@@ -266,59 +259,45 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                     <Clock className="size-4 text-orange" aria-hidden /> Replies {reply}
                   </span>
                 )}
+                {s.verified && <Badge tone="green">Verified</Badge>}
                 {s.isFeatured && <Badge tone="amber">Featured</Badge>}
               </>
             }
-            facts={facts}
           />
         </div>
       </header>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a href="#location" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
+          <Phone className="size-4" aria-hidden /> Contact
+        </a>
+        <a href="#reviews" className={cn(buttonVariants({ variant: 'outline' }), profileAction)}>
+          <PenLine className="size-4" aria-hidden /> Write a review
+        </a>
+        <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
+        <CompareButton
+          id={s.id}
+          name={s.name}
+          category="schools"
+          size="md"
+          label="Compare"
+          className={profileAction}
+        />
+      </div>
 
-      {/* ── Next intake and the actions (sticks on wide screens) ── */}
-      <StickyStrip
-        aria-label="Admissions and actions"
-        className="mt-4 grid gap-3 rounded-[12px] bg-white p-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-3.5"
-      >
-        <p className="flex items-start gap-2 text-[14px] text-ink/80">
-          <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
-          {intakeLine}
-        </p>
+      {/* ── Section menu: a small list on the left (laptops), sticky pills on phones and tablets. ── */}
+      <div className="mt-6 [--strip-h:60px] lg:grid lg:grid-cols-[170px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:[--strip-h:0px]">
+        <SectionNav
+          sections={sections}
+          variant="pills"
+          className="sticky top-[var(--header-offset)] z-20 bg-white py-2 transition-[top] duration-300 motion-reduce:transition-none lg:hidden"
+        />
+        <SectionNav sections={sections} variant="side" className="hidden lg:block" />
 
-        <div className="flex flex-wrap gap-2 md:justify-end">
-          <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
-          <CompareButton
-            id={s.id}
-            name={s.name}
-            category="schools"
-            size="md"
-            label="Compare"
-            className={profileAction}
-          />
-          {s.website && (
-            <a
-              href={s.website}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className={cn(buttonVariants({ variant: 'outline' }), profileAction)}
-            >
-              <ExternalLink className="size-4" aria-hidden /> Website
-            </a>
-          )}
-        </div>
-      </StickyStrip>
-
-      {/* ── Pill tabs with counts ── */}
-      <SectionNav sections={sections} variant="pills" className="mt-4" />
-
-      {/* ── Side list · content · enquiry ── */}
-      <div className="mt-6 grid gap-5 xl:grid-cols-[190px_minmax(0,1fr)] xl:items-start">
-        <SectionNav sections={sections} variant="side" className="hidden xl:block" />
-
-        <div className="min-w-0 space-y-4">
-          <Section id="about" icon={Info} title="About the school" tone="bg-info-bg text-info">
+        <div className="mt-4 min-w-0 space-y-4 lg:mt-0">
+          <Section id="about" icon={Info} title="About" tone="bg-info-bg text-info">
             <div className="space-y-4">
-              {s.description && <SummaryCard tag="Description" text={s.description} />}
-              <PhotoHero name={s.name} photos={s.photos} className="" />
+              {s.description && <SummaryCard plain text={s.description} />}
+              <InfoTable rows={facts} />
             </div>
           </Section>
 

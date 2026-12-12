@@ -18,11 +18,16 @@ export const anchorScroll = 'scroll-mt-[calc(var(--header-offset)+19px+var(--str
 /** Sticky offset for the right-hand column. */
 export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var(--strip-h,0px))]';
 
-/** One step smaller type on a soft grey page, down to the footer. */
-export function ProfilePage({ children }: { children: React.ReactNode }) {
+/**
+ * One step smaller type on a plain white page (owner, 2026-12-12: white, narrower, straight to the point).
+ * `narrow` is for the school profile: a small section list and one easy-to-read column of cards.
+ */
+export function ProfilePage({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className="text-compact -mb-16 bg-[#eef1f5] pb-14 text-base">
-      <div className="container-page pt-3">{children}</div>
+    <div className="text-compact -mb-16 bg-white pb-14 text-base">
+      <div className={cn('container-page pt-3', narrow ? 'max-w-[1060px]' : 'max-w-[1180px]')}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -34,6 +39,7 @@ export function ProfileLogo({
   verified,
   tall,
   logo,
+  small,
 }: {
   src?: string | null;
   /** Shown when there is no picture: initials or an icon. */
@@ -43,12 +49,35 @@ export function ProfileLogo({
   tall?: boolean;
   /** The picture is a logo: shown whole on white instead of cropped. */
   logo?: boolean;
+  /** A compact square next to the title (the verified tick then sits in the title line instead). */
+  small?: boolean;
 }) {
+  if (small)
+    return (
+      <div className="size-16 shrink-0 overflow-hidden rounded-[14px] border border-line bg-white p-1 md:size-[72px]">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
+          <img
+            src={src}
+            alt=""
+            className={cn('h-full w-full rounded-[10px]', logo ? 'object-contain' : 'object-cover')}
+          />
+        ) : (
+          <div
+            aria-hidden
+            className="flex h-full w-full items-center justify-center rounded-[10px] bg-cream text-lg font-extrabold text-navy"
+          >
+            {fallback}
+          </div>
+        )}
+        {verified && <span className="sr-only">Verified listing</span>}
+      </div>
+    );
   return (
     <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-start">
       <div
         className={cn(
-          'overflow-hidden rounded-[20px] bg-white p-1.5',
+          'overflow-hidden rounded-[20px] border border-line bg-white p-1.5',
           tall ? 'h-32 w-24 md:h-[150px] md:w-28' : 'size-24 md:size-28',
         )}
       >
@@ -87,7 +116,7 @@ export function ProfileTitle({
   title: string;
   eyebrow?: React.ReactNode;
   meta?: React.ReactNode;
-  facts: [string, React.ReactNode][];
+  facts?: [string, React.ReactNode][];
 }) {
   return (
     <div className="min-w-0">
@@ -96,14 +125,16 @@ export function ProfileTitle({
       {meta && (
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">{meta}</p>
       )}
-      <dl className="mt-4 flex flex-wrap gap-y-3">
-        {facts.map(([k, v]) => (
-          <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
-            <dt className="text-[13px] text-muted">{k}</dt>
-            <dd className="mt-0.5 text-[15px] font-bold text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      {facts && facts.length > 0 && (
+        <dl className="mt-4 flex flex-wrap gap-y-3">
+          {facts.map(([k, v]) => (
+            <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
+              <dt className="text-[13px] text-muted">{k}</dt>
+              <dd className="mt-0.5 text-[15px] font-bold text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }
@@ -125,7 +156,7 @@ export function RatingBox({
 }) {
   const max = Math.max(1, ...Object.values(breakdown ?? {}));
   return (
-    <div className="flex items-center gap-6 rounded-[12px] bg-white p-4">
+    <div className="flex items-center gap-6 rounded-[12px] border border-line bg-white p-4">
       <div className="text-center">
         <p className="font-display text-[46px] leading-none font-extrabold text-ink tabular-nums">
           {count ? avg.toFixed(1) : '–'}
@@ -200,9 +231,9 @@ export function PriceBox({ label, unit, value }: { label: string; unit?: string;
 
 /** Grid classes for the sticky strip: price box · summary · actions. */
 export const stripClass =
-  'mt-4 grid gap-3 rounded-[12px] bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]';
+  'mt-4 grid gap-3 rounded-[12px] border border-line bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]';
 
-/** A content section: coloured icon chip next to the title, a line under it. */
+/** A content section: a white card with a thin border, a plain title with a small icon (owner's reference, 2026-12-12). */
 export function Section({
   id,
   icon: Icon,
@@ -217,13 +248,15 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'pb-4')}>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={cn(anchorScroll, 'rounded-[14px] border border-line bg-white p-4 md:p-5')}
+    >
       <Reveal>
-        <div className="mb-2.5 flex items-center gap-2.5">
-          <span className={cn('inline-flex size-8 items-center justify-center rounded-[10px]', tone)}>
-            <Icon className="size-4" aria-hidden />
-          </span>
-          <h2 id={`${id}-title`} className="text-[20px] font-extrabold tracking-tight text-ink">
+        <div className="mb-3 flex items-center gap-2">
+          <Icon className={cn('size-[18px] shrink-0', tone.replace(/bg-\S+/g, ''))} aria-hidden />
+          <h2 id={`${id}-title`} className="text-[19px] font-extrabold tracking-tight text-ink">
             {title}
           </h2>
         </div>
@@ -273,7 +306,7 @@ export function GoodToKnow({
   items: { icon: LucideIcon; tone: string; text: React.ReactNode }[];
 }) {
   return (
-    <div className="rounded-[12px] bg-white p-4">
+    <div className="rounded-[12px] border border-line bg-white p-4">
       <h2 className="font-display text-base font-bold text-ink">Good to know</h2>
       <ul className="mt-3 space-y-2.5 text-sm">
         {items.map(({ icon: Icon, tone, text }, i) => (

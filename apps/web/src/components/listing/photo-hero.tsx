@@ -16,10 +16,13 @@ export function PhotoHero({
   name,
   photos,
   className = 'mt-4',
+  cover,
 }: {
   name: string;
   photos: Photo[];
   className?: string;
+  /** A shorter strip as the cover at the top of a profile. */
+  cover?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
@@ -37,7 +40,8 @@ export function PhotoHero({
         aria-hidden
         className={cn(
           className,
-          'grid h-[260px] place-items-center rounded-[20px] bg-gradient-to-br from-navy to-navy-deep font-display text-6xl font-extrabold text-white/25 sm:h-[340px] lg:h-[420px]',
+          'grid place-items-center rounded-[20px] bg-gradient-to-br from-navy to-navy-deep font-display text-6xl font-extrabold text-white/25',
+          cover ? 'h-[160px] sm:h-[200px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]',
         )}
       >
         {initials(name)}
@@ -55,7 +59,8 @@ export function PhotoHero({
       <section aria-label="Photos" className={cn('relative', className)}>
         <div
           className={cn(
-            'grid h-[280px] gap-2 overflow-hidden rounded-[20px] sm:h-[380px] lg:h-[480px]',
+            'grid gap-2 overflow-hidden rounded-[20px]',
+            cover ? 'h-[200px] sm:h-[260px] lg:h-[300px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
             side.length > 0 && 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
           )}
         >

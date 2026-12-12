@@ -23,10 +23,11 @@ export const RANK_COLS =
   'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
 /**
  * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
- * scrolls sideways: photo + name (rank badge on the right), key facts, rating and fees, then the buttons.
+ * scrolls sideways: logo + name across the full width (Featured or the rank in the small line under it), key facts,
+ * then the fees and the buttons in one row (owner, 2026-12-12: lower, name easy to read).
  */
 const CARD_SM =
-  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_lead'_'facts_facts'_'price_act']";
+  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
@@ -123,12 +124,7 @@ export function ListingRow({
       data-featured={result.featured || undefined}
     >
       {/* Rank number, or Featured (plain, standard look: owner 2026-12-12) */}
-      <div
-        className={cn(
-          'flex items-center justify-center max-xl:self-start max-xl:[grid-area:lead]',
-          !showLead && 'hidden',
-        )}
-      >
+      <div className={cn('flex items-center justify-center max-xl:hidden', !showLead && 'hidden')}>
         {result.featured ? (
           <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 text-[11px] font-bold text-warn">
             Featured
@@ -149,7 +145,7 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-11 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-[#e3e8ee]',
+            'block size-10 shrink-0 overflow-hidden rounded-[10px] bg-white text-base ring-1 ring-[#e3e8ee] xl:size-11 xl:rounded-[12px]',
           )}
           tabIndex={-1}
           aria-hidden
@@ -162,12 +158,24 @@ export function ListingRow({
           )}
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="text-[15px] leading-snug font-[800] text-[#0f2418] max-xl:line-clamp-2 xl:text-[16px]">
+          <h3 className="text-[16px] leading-tight font-[800] break-words text-[#0f2418] max-xl:line-clamp-2">
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>
           </h3>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted">
+          <p className="mt-0.5 flex items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden xl:flex-wrap">
+            {result.featured ? (
+              <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[11px] font-bold text-warn xl:hidden">
+                Featured
+              </span>
+            ) : (
+              numbered &&
+              rank !== null && (
+                <span className="font-extrabold text-navy xl:hidden" aria-label={`Rank ${rank}`}>
+                  #{rank}
+                </span>
+              )
+            )}
             {d.verified && (
               <span className="inline-flex items-center gap-1 font-semibold text-ok">
                 <BadgeCheck className="size-3.5" aria-hidden /> Verified
@@ -223,7 +231,7 @@ export function ListingRow({
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>
-          {d.priceUnit && <span className="text-[12px] text-muted max-xl:block xl:ml-1">{d.priceUnit}</span>}
+          {d.priceUnit && <span className="ml-1 text-[12px] text-muted">{d.priceUnit}</span>}
         </p>
       </div>
 

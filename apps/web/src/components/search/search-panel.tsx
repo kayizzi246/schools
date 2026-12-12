@@ -103,9 +103,9 @@ const HINTS: Record<Category, string[]> = {
 };
 
 const box =
-  'h-12 w-full rounded-[10px] border-2 border-[#cdd6df] bg-white px-3.5 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+  'h-12 w-full rounded-full border-2 border-[#9fb0a6] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-2 border-navy bg-white px-3.5 text-[15px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[15px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 const chip =
   'inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 px-3.5 text-[14px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none';
 
@@ -239,7 +239,7 @@ export function SearchPanel({
           </label>
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
               aria-hidden
             />
             <input
@@ -252,7 +252,7 @@ export function SearchPanel({
               enterKeyHint="search"
               className={cn(
                 box,
-                'pr-11 pl-10 font-semibold [&::-webkit-search-cancel-button]:appearance-none',
+                'pr-11 pl-11 font-semibold [&::-webkit-search-cancel-button]:appearance-none',
               )}
             />
             <RollingHint hints={HINTS[category]} show={q === ''} />
@@ -261,7 +261,7 @@ export function SearchPanel({
                 type="button"
                 aria-label="Clear text"
                 onClick={() => setQ('')}
-                className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-[8px] text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+                className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
               >
                 <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
               </button>
@@ -438,7 +438,7 @@ export function SearchPanel({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
         >
           {pending ? (
             <Loader2 className="size-[18px] animate-spin" aria-hidden />
@@ -457,7 +457,7 @@ export function SearchPanel({
               setQ('');
               go(empty, '');
             }}
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-2 border-[#cdd6df] text-navy hover:bg-page max-md:hidden"
+            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#9fb0a6] text-navy hover:bg-page max-md:hidden"
           >
             <RotateCcw className="size-4" aria-hidden />
             <span className="sr-only">Clear search</span>

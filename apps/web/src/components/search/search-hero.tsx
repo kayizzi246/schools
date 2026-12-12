@@ -33,7 +33,7 @@ export function SearchHero({ category, section }: { category: Category; section:
       <div className="container-page py-4 md:py-6 md:text-center">
         <nav
           aria-label="Directories"
-          className="-mx-3 flex gap-1 overflow-x-auto px-3 [scrollbar-width:none] md:mx-auto md:inline-flex md:max-w-full md:rounded-full md:bg-white/[.06] md:p-1 md:ring-1 md:ring-white/10"
+          className="grid grid-cols-3 gap-1 rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
         >
           {(Object.keys(CATEGORY_HEADING) as Category[]).map((c) => (
             <Link
@@ -41,7 +41,7 @@ export function SearchHero({ category, section }: { category: Category; section:
               href={CATEGORY_PATH[c]}
               aria-current={c === category ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold transition-colors max-md:ring-1 max-md:ring-white/15',
+                'inline-flex min-h-10 min-w-0 items-center justify-center rounded-[10px] px-2 text-center text-[12.5px] leading-tight font-semibold transition-colors md:min-h-9 md:shrink-0 md:rounded-full md:px-4 md:text-[13px]',
                 c === category
                   ? 'bg-[#2a7a4f] text-white'
                   : 'text-white/85 hover:bg-white/10 hover:text-white',

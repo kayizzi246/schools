@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, FileText } from 'lucide-react';
+import { ArrowRight, ChevronRight, FileText, HandCoins } from 'lucide-react';
 import type { InstitutionResult, MaterialResult, SchoolResult } from '@edu/shared';
-import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { coverText } from '@/lib/bursary';
+import { ListingCarousel } from './listing-carousel';
 import { label, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +31,7 @@ const TONE = {
 
 /**
  * Under the home hero (owner's reference, 2026-12-12): four coloured cards, two per row: schools and universities
- * with picture cards, bursaries and study materials with short lists. Each card has a title, one line, a white button
+ * in swipe carousels, bursaries and study materials as short lists. Each card has a title, one line, a white button
  * and pill links to its category pages, so it is useful with no listings.
  */
 export function ExploreBlocks({
@@ -60,12 +60,17 @@ export function ExploreBlocks({
           ['Boarding', '/schools?boarding=BOARDING'],
         ]}
       >
-        <PictureCards
-          items={schools.slice(0, 3).map((s) => ({
+        <ListingCarousel
+          label="Schools"
+          items={schools.slice(0, 8).map((s) => ({
             href: `/schools/${s.slug}`,
             name: s.name,
             imageUrl: s.imageUrl,
-            sub: s.feesFrom !== null ? `From ${ugx(s.feesFrom)} / term` : s.district,
+            sub: s.district,
+            price: s.feesFrom !== null ? `${ugx(s.feesFrom)} / term` : null,
+            rating: s.rating,
+            reviewCount: s.reviewCount,
+            verified: s.verified,
           }))}
         />
       </Card>
@@ -82,12 +87,18 @@ export function ExploreBlocks({
           ['Vocational', '/vocational'],
         ]}
       >
-        <PictureCards
-          items={institutions.slice(0, 3).map((i) => ({
+        <ListingCarousel
+          label="Universities and colleges"
+          items={institutions.slice(0, 8).map((i) => ({
             href: `/institutions/${i.slug}`,
             name: i.name,
             imageUrl: i.imageUrl,
             sub: `${label(i.type)} · ${i.district}`,
+            price: null,
+            rating: i.rating,
+            reviewCount: i.reviewCount,
+            // Only verified listings appear in public search.
+            verified: true,
           }))}
         />
       </Card>
@@ -100,11 +111,32 @@ export function ExploreBlocks({
         href="/bursaries"
       >
         {bursaries.length === 0 ? (
-          <p className="rounded-[10px] bg-white/15 px-3 py-2.5 text-[13.5px] font-medium text-white">
-            No open bursaries listed right now. See past ones and how to apply.
-          </p>
+          <div className="flex flex-1 flex-col justify-center gap-3 rounded-[16px] bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur">
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-white/20">
+                <HandCoins className="size-6" aria-hidden />
+              </span>
+              <p className="text-[14px] leading-snug font-semibold">
+                No open bursaries listed right now. Look by level to see past ones and how to apply.
+              </p>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {[
+                ['Nursery', 'NURSERY'],
+                ['Primary', 'PRIMARY'],
+                ['Secondary', 'SECONDARY'],
+                ['University', 'TERTIARY'],
+              ].map(([text, level]) => (
+                <li key={level}>
+                  <Link href={`/bursaries?level=${level}`} className={pill}>
+                    {text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-[12px] bg-white">
+          <ul className="divide-y divide-line overflow-hidden rounded-[16px] bg-white">
             {bursaries.slice(0, 3).map((b) => {
               const p = b.provider;
               const href = p
@@ -148,7 +180,7 @@ export function ExploreBlocks({
         ]}
       >
         {materials.length > 0 && (
-          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[12px] bg-line min-[420px]:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[16px] bg-line min-[420px]:grid-cols-2">
             {materials.slice(0, 4).map((m) => (
               <li key={m.id} className="bg-white">
                 <Link
@@ -174,6 +206,9 @@ export function ExploreBlocks({
   );
 }
 
+const pill =
+  'inline-flex min-h-9 items-center rounded-full bg-white/15 px-3.5 text-[13px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+
 /** One coloured card: title, one line and a white button; pill links; then its listings. */
 function Card({
   tone,
@@ -193,10 +228,24 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3 rounded-[14px] p-4 text-white md:p-5', tone)}>
+    <div
+      className={cn(
+        'relative isolate flex flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-white ring-1 ring-white/10 md:p-5',
+        tone,
+      )}
+    >
+      {/* Soft light in the corner and a faint grid of lines: depth without pictures. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/15 blur-3xl"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(180deg,#000,transparent_70%)]"
+      />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[20px] leading-tight font-[900] text-white">{title}</h2>
+          <h2 className="text-[22px] leading-tight font-[900] tracking-[-0.01em] text-white">{title}</h2>
           <p className="mt-1 text-[14px] text-white/90">{sub}</p>
         </div>
         <Link
@@ -210,10 +259,7 @@ function Card({
         <ul className="flex flex-wrap gap-1.5">
           {links.map(([text, to]) => (
             <li key={to}>
-              <Link
-                href={to}
-                className="inline-flex min-h-9 items-center rounded-full bg-white/15 px-3.5 text-[13px] font-semibold text-white ring-1 ring-white/30 hover:bg-white/25"
-              >
+              <Link href={to} className={pill}>
                 {text}
               </Link>
             </li>
@@ -222,34 +268,5 @@ function Card({
       )}
       {children}
     </div>
-  );
-}
-
-/** Up to three picture cards: photo on top, name and one line under it (they scroll sideways on phones). */
-function PictureCards({
-  items,
-}: {
-  items: { href: string; name: string; imageUrl: string | null; sub: string }[];
-}) {
-  if (!items.length) return null;
-  return (
-    <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-      {items.map((x) => (
-        <li key={x.href} className="w-[160px] shrink-0 snap-start sm:w-auto">
-          <Link
-            href={x.href}
-            className="flex h-full flex-col overflow-hidden rounded-[12px] bg-white text-ink hover:bg-page focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none"
-          >
-            <span className="block aspect-[4/3] overflow-hidden bg-page">
-              <ImageOrPlaceholder src={x.imageUrl} alt="" className="text-base text-navy/70" />
-            </span>
-            <span className="min-w-0 p-2">
-              <span className="line-clamp-2 text-[13px] leading-snug font-bold">{x.name}</span>
-              <span className="mt-0.5 block truncate text-[12px] text-muted">{x.sub}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }

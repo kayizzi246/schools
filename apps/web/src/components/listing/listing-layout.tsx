@@ -6,14 +6,15 @@ import { anchorScroll } from './profile-parts';
 /**
  * Parts of the school and university profiles in the owner's reference layout (a property-listing page,
  * 2026-12-12): photos on top; a main column with the name and price, a row of key facts, key features, the
- * description, more facts and fold-out rows; a contact card on the right. White page, flat, lines between parts.
+ * description, more facts and fold-out rows; a contact card on the right. Off-white page; the main column is one white
+ * panel with lines between its parts.
  */
 
-/** Main column and the contact card beside it (the card goes under the content on phones). */
+/** Main column (a white panel) and the contact card beside it (the card goes under the content on phones). */
 export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
   return (
     <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      <div className="min-w-0">{main}</div>
+      <div className="min-w-0 rounded-[14px] border border-line bg-white p-4 sm:p-5 md:p-6">{main}</div>
       <aside
         aria-label="Contact"
         className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"

@@ -19,12 +19,13 @@ export const anchorScroll = 'scroll-mt-[calc(var(--header-offset)+19px+var(--str
 export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var(--strip-h,0px))]';
 
 /**
- * One step smaller type on a plain white page (owner, 2026-12-12: white, narrower, straight to the point).
+ * One step smaller type on the off-white page colour, like the rest of the site; the content sits in white panels
+ * (owner, 2026-12-12, after a property-listing reference).
  * `narrow` is for the school profile: a small section list and one easy-to-read column of cards.
  */
 export function ProfilePage({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className="text-compact -mb-16 bg-white pb-14 text-base">
+    <div className="text-compact -mb-16 bg-page pb-14 text-base">
       <div className={cn('container-page pt-3', narrow ? 'max-w-[1060px]' : 'max-w-[1180px]')}>
         {children}
       </div>

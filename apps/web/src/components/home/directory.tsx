@@ -62,10 +62,10 @@ export function Directory() {
     <div className="rounded-[18px] bg-[linear-gradient(135deg,#5fc48a,#2a7a4f_45%,#5fc48a)] p-px">
       <nav
         aria-labelledby="directory"
-        className="rounded-[17px] bg-[linear-gradient(160deg,#1c4a30_0%,#123222_45%,#0e1f16_100%)] p-3 sm:p-4"
+        className="rounded-[17px] bg-[linear-gradient(160deg,#256a41_0%,#1b5232_45%,#154429_100%)] p-3 sm:p-4"
       >
         <div className="mb-3 grid grid-cols-[1fr_auto] items-center gap-2 px-1 sm:grid-cols-[1fr_auto_1fr]">
-          <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[#0c1a12] px-3 text-[12.5px] font-semibold text-white max-sm:hidden">
+          <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[#0f3f22] px-3 text-[12.5px] font-semibold text-white max-sm:hidden">
             <Sparkles className="size-3.5 text-[#5fc48a]" aria-hidden /> {TILES.length} ways to start
           </span>
           <h2
@@ -79,7 +79,7 @@ export function Directory() {
               type="button"
               onClick={() => go(page - 1)}
               aria-label="Previous"
-              className="grid size-9 place-items-center rounded-full bg-[#0c1a12] text-white hover:bg-[#132a1d] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+              className="grid size-9 place-items-center rounded-full bg-[#0f3f22] text-white hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
@@ -98,7 +98,7 @@ export function Directory() {
               type="button"
               onClick={() => go(page + 1)}
               aria-label="Next"
-              className="grid size-9 place-items-center rounded-full bg-[#0c1a12] text-white hover:bg-[#132a1d] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+              className="grid size-9 place-items-center rounded-full bg-[#0f3f22] text-white hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
             >
               <ChevronRight className="size-4" aria-hidden />
             </button>
@@ -110,7 +110,7 @@ export function Directory() {
             <li key={label} className="min-w-0">
               <Link
                 href={href}
-                className="flex h-full items-center gap-2.5 rounded-[12px] bg-[#0c1a12] ring-1 ring-white/5 p-2 sm:gap-3 sm:p-2.5 transition-colors hover:bg-[#132a1d] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+                className="flex h-full items-center gap-2.5 rounded-[12px] bg-[#0f3f22] ring-1 ring-white/5 p-2 sm:gap-3 sm:p-2.5 transition-colors hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white text-navy sm:size-12">
                   <Icon className="size-6" aria-hidden />
@@ -119,11 +119,11 @@ export function Directory() {
                   <span className="block text-[13.5px] leading-tight font-bold text-white sm:truncate sm:text-[14.5px]">
                     {label}
                   </span>
-                  <span className="mt-1 hidden max-w-full truncate rounded-full sm:inline-block bg-[#0c1a12] px-2 py-0.5 text-[11.5px] font-semibold text-white/85 ring-1 ring-[#2a7a4f]/60">
+                  <span className="mt-1 hidden max-w-full truncate rounded-full sm:inline-block bg-[#0f3f22] px-2 py-0.5 text-[11.5px] font-semibold text-white/85 ring-1 ring-[#2a7a4f]/60">
                     {group}
                   </span>
                 </span>
-                <span className="hidden w-[74px] shrink-0 overflow-hidden sm:block rounded-[8px] bg-[#0c1a12] text-center ring-1 ring-[#3f9d68]">
+                <span className="hidden w-[74px] shrink-0 overflow-hidden sm:block rounded-[8px] bg-[#0f3f22] text-center ring-1 ring-[#3f9d68]">
                   <span className="flex items-center justify-center gap-1 px-1 py-1 text-[12px] font-bold text-white">
                     Open <ArrowRight className="size-3" aria-hidden />
                   </span>

@@ -2,14 +2,14 @@ import { Directory } from './directory';
 import { GlowBg } from '@/components/layout/glow-bg';
 
 /**
- * Home hero (owner's reference): warm near-black `#100e0f` with soft green glows at the sides. Centred title,
+ * Home hero (owner's reference): deep green (`bg-hero`, lighter than the old near-black: owner 2026-12-12) with soft green glows at the sides. Centred title,
  * subtitle, the search and the "Browse the directory" panel.
  */
 export function Hero() {
   const year = new Date().getFullYear();
 
   return (
-    <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-[#100e0f] pt-[var(--header-h)] text-white">
+    <section className="relative isolate -mt-[var(--header-h)] overflow-hidden bg-hero pt-[var(--header-h)] text-white">
       <GlowBg />
       <div className="container-page pt-20 pb-24 md:pt-32 md:pb-36 xl:max-w-[1400px]">
         <div className="mx-auto text-center">

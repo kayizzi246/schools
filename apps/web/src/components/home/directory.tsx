@@ -17,7 +17,6 @@ import {
   Landmark,
   PlayCircle,
   School,
-  Sparkles,
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
@@ -48,7 +47,7 @@ const TILES: Tile[] = [
 const PER_PAGE = 8;
 
 /**
- * Home: the directory as a dark panel with a green-to-orange edge (owner's reference). Header row: a chip, the title,
+ * Home: the directory as a white panel on the green hero (owner, 2026-12-12: it needs its own background colour). Header row: a chip, the title,
  * and arrows with dots; then 8 cards a page (4 across on wide screens): icon box, name, group pill, and an
  * "Open / Browse" box.
  */
@@ -59,27 +58,24 @@ export function Directory() {
   const go = (n: number) => setPage((n + pages) % pages);
 
   return (
-    <div className="rounded-[18px] bg-[linear-gradient(135deg,#5fc48a,#2a7a4f_45%,#5fc48a)] p-px">
-      <nav
-        aria-labelledby="directory"
-        className="rounded-[17px] bg-[linear-gradient(160deg,#256a41_0%,#1b5232_45%,#154429_100%)] p-3 sm:p-4"
-      >
+    <div className="rounded-[18px] shadow-[0_18px_40px_-20px_rgba(0,0,0,.45)]">
+      <nav aria-labelledby="directory" className="rounded-[18px] bg-white p-3 text-left sm:p-4">
         <div className="mb-3 grid grid-cols-[1fr_auto] items-center gap-2 px-1 sm:grid-cols-[1fr_auto_1fr]">
-          <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[#0f3f22] px-3 text-[12.5px] font-semibold text-white max-sm:hidden">
-            <Sparkles className="size-3.5 text-[#5fc48a]" aria-hidden /> {TILES.length} ways to start
+          <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[#e6f4e9] px-3 text-[12.5px] font-semibold text-navy max-sm:hidden">
+            {TILES.length} ways to start
           </span>
           <h2
             id="directory"
-            className="inline-flex items-center gap-2 text-[16px] font-bold text-white sm:justify-self-center"
+            className="inline-flex items-center gap-2 text-[16px] font-bold text-ink sm:justify-self-center"
           >
-            <Compass className="size-4 text-[#ffc46e]" aria-hidden /> Browse the directory
+            <Compass className="size-4 text-orange-text" aria-hidden /> Browse the directory
           </h2>
           <div className="flex items-center gap-1.5 justify-self-end">
             <button
               type="button"
               onClick={() => go(page - 1)}
               aria-label="Previous"
-              className="grid size-9 place-items-center rounded-full bg-[#0f3f22] text-white hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+              className="grid size-9 place-items-center rounded-full border border-line bg-white text-navy hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
@@ -87,7 +83,7 @@ export function Directory() {
               {Array.from({ length: pages }, (_, i) => (
                 <span
                   key={i}
-                  className={cn('size-1.5 rounded-full', i === page ? 'bg-white' : 'bg-white/35')}
+                  className={cn('size-1.5 rounded-full', i === page ? 'bg-navy' : 'bg-navy/25')}
                 />
               ))}
             </span>
@@ -98,7 +94,7 @@ export function Directory() {
               type="button"
               onClick={() => go(page + 1)}
               aria-label="Next"
-              className="grid size-9 place-items-center rounded-full bg-[#0f3f22] text-white hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+              className="grid size-9 place-items-center rounded-full border border-line bg-white text-navy hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
             >
               <ChevronRight className="size-4" aria-hidden />
             </button>
@@ -110,24 +106,24 @@ export function Directory() {
             <li key={label} className="min-w-0">
               <Link
                 href={href}
-                className="flex h-full items-center gap-2.5 rounded-[12px] bg-[#0f3f22] ring-1 ring-white/5 p-2 sm:gap-3 sm:p-2.5 transition-colors hover:bg-[#17502e] focus-visible:ring-2 focus-visible:ring-orange focus-visible:outline-none"
+                className="flex h-full items-center gap-2.5 rounded-[12px] bg-page p-2 ring-1 ring-line transition-colors hover:bg-[#e6f4e9] hover:ring-navy/25 focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none sm:gap-3 sm:p-2.5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white text-navy sm:size-12">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-navy text-white sm:size-12">
                   <Icon className="size-6" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] leading-tight font-bold text-white sm:truncate sm:text-[14.5px]">
+                  <span className="block text-[13.5px] leading-tight font-bold text-ink sm:truncate sm:text-[14.5px]">
                     {label}
                   </span>
-                  <span className="mt-1 hidden max-w-full truncate rounded-full sm:inline-block bg-[#0f3f22] px-2 py-0.5 text-[11.5px] font-semibold text-white/85 ring-1 ring-[#2a7a4f]/60">
+                  <span className="mt-1 hidden max-w-full truncate rounded-full sm:inline-block bg-white px-2 py-0.5 text-[11.5px] font-semibold text-muted ring-1 ring-line">
                     {group}
                   </span>
                 </span>
-                <span className="hidden w-[74px] shrink-0 overflow-hidden sm:block rounded-[8px] bg-[#0f3f22] text-center ring-1 ring-[#3f9d68]">
-                  <span className="flex items-center justify-center gap-1 px-1 py-1 text-[12px] font-bold text-white">
+                <span className="hidden w-[74px] shrink-0 overflow-hidden sm:block rounded-[8px] bg-white text-center ring-1 ring-navy/30">
+                  <span className="flex items-center justify-center gap-1 px-1 py-1 text-[12px] font-bold text-navy">
                     Open <ArrowRight className="size-3" aria-hidden />
                   </span>
-                  <span className="block bg-[linear-gradient(90deg,#2a7a4f,#3f9d68)] py-0.5 text-[10.5px] font-bold tracking-wide text-white uppercase">
+                  <span className="block bg-navy py-0.5 text-[10.5px] font-bold tracking-wide text-white uppercase">
                     Browse
                   </span>
                 </span>

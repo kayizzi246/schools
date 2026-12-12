@@ -108,6 +108,11 @@
   background-image: linear-gradient(180deg, #1a4a2c 0%, #143a23 55%, #11311d 100%);
 }
 
+/* Search pages: a wider page so the one-row search bar and the result rows have room (owner, 2026-12-12). */
+@utility container-wide {
+  @apply mx-auto w-full max-w-[1600px] px-3 md:px-5 xl:px-6;
+}
+
 @utility container-page {
   @apply mx-auto w-full max-w-[1390px] px-3 md:px-5 xl:px-6;
 }

@@ -78,7 +78,7 @@ export function SearchResultsView({
 
       {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
       <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
-        <div className="container-page">
+        <div className="container-wide">
           <SearchPanel
             key={section?.path ?? category}
             category={category}
@@ -89,7 +89,7 @@ export function SearchResultsView({
         </div>
       </div>
 
-      <div className="container-page py-4">
+      <div className="container-wide py-4">
         <h2 className="sr-only">
           {listTitle}{' '}
           <span data-testid="result-count" aria-live="polite">

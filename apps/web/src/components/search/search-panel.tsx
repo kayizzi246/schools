@@ -205,7 +205,7 @@ export function SearchPanel({
         e.preventDefault();
         go(values, q);
       }}
-      className="py-3 md:flex md:items-end md:gap-2.5 md:py-3.5 lg:gap-3"
+      className="py-3 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
     >
       {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
       <div className="-mx-3 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
@@ -222,7 +222,7 @@ export function SearchPanel({
               go(next, q);
             }}
             className={cn(
-              'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[220px] md:min-w-[128px] md:flex-1 md:shrink',
+              'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
               IN_BAR[f.at],
             )}
           />
@@ -230,7 +230,7 @@ export function SearchPanel({
       </div>
 
       <div className="mt-3 flex gap-2 md:contents">
-        <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[200px] md:flex-[1.6] md:flex-col md:gap-1.5">
+        <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[200px] md:flex-[1_1_240px] md:flex-col md:gap-1.5">
           <label
             htmlFor={`${id}-q`}
             className="max-md:sr-only md:text-[13px] md:leading-5 md:font-semibold md:text-ink"

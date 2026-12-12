@@ -44,8 +44,8 @@ const TILES: Tile[] = [
 const PER_PAGE = 8;
 
 /**
- * Home: the directory as a plain white panel on the green hero: a heading with page arrows, then 8 simple rows a page
- * (4 across on wide screens): icon, name, a small grey group label and an arrow (owner, 2026-12-12: no gimmicks).
+ * Home: the directory as a dark glassy panel on the black-and-green hero (owner's reference, 2026-12-12): a heading
+ * with page arrows, then 8 dark tiles a page (4 across on wide screens): icon, name, a small group label and an arrow.
  */
 export function Directory() {
   const pages = Math.ceil(TILES.length / PER_PAGE);
@@ -53,19 +53,19 @@ export function Directory() {
   const shown = TILES.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
   const go = (n: number) => setPage((n + pages) % pages);
   const arrow =
-    'grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-white text-navy hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none';
+    'grid size-10 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none';
 
   return (
     <nav
       aria-labelledby="directory"
-      className="rounded-[14px] border border-line bg-white p-3 text-left text-ink sm:p-4"
+      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#0b1a11_0%,#12361f_50%,#0b1a11_100%)] p-3 text-left text-white sm:p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <h2 id="directory" className="text-[16px] font-bold text-ink">
+        <h2 id="directory" className="text-[18px] font-extrabold text-white md:text-[20px]">
           Browse the directory
         </h2>
         <div className="flex items-center gap-2">
-          <span className="text-[13px] text-muted tabular-nums" aria-live="polite">
+          <span className="text-[13px] text-white/80 tabular-nums" aria-live="polite">
             {page + 1} / {pages}
           </span>
           <button type="button" onClick={() => go(page - 1)} aria-label="Previous" className={arrow}>
@@ -82,17 +82,17 @@ export function Directory() {
           <li key={label} className="min-w-0">
             <Link
               href={href}
-              className="group flex h-full min-h-14 items-center gap-3 rounded-[10px] border border-line px-3 py-2.5 transition-colors hover:border-navy/30 hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+              className="group flex h-full min-h-14 items-center gap-3 rounded-[12px] border border-white/10 bg-white/[.06] px-3 py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[9px] bg-[#e6f4e9] text-navy">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white text-navy">
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-bold text-ink">{label}</span>
-                <span className="block truncate text-[12.5px] text-muted">{group}</span>
+                <span className="block truncate text-[14.5px] font-bold text-white">{label}</span>
+                <span className="block truncate text-[12.5px] text-white/75">{group}</span>
               </span>
               <ChevronRight
-                className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
                 aria-hidden
               />
             </Link>

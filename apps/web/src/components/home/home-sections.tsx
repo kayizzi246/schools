@@ -1,37 +1,7 @@
 import Link from 'next/link';
-import { BadgeCheck, ChevronRight, MapPin, MessageSquareText, Receipt, ShieldCheck } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { DISTRICTS } from '@edu/shared';
 import { FeeBudget } from './fee-budget';
-
-const TRUST = [
-  {
-    icon: ShieldCheck,
-    title: 'Every listing checked',
-    text: 'Our team verifies each school before it goes live.',
-  },
-  { icon: Receipt, title: 'Real fees per term', text: 'Day and boarding fees by class, from the school.' },
-  { icon: MessageSquareText, title: 'Reviews from parents', text: 'Read before publishing, one per parent.' },
-  { icon: BadgeCheck, title: 'Featured is labelled', text: 'Paid places always say "Featured".' },
-];
-
-/** Four short promises in one row (two on phones), under the directory. */
-export function TrustRow() {
-  return (
-    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4">
-      {TRUST.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex items-start gap-3 rounded-[14px] border border-line bg-white p-3.5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[9px] bg-[#e6f4e9] text-navy">
-            <Icon className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[14.5px] font-bold text-ink">{title}</span>
-            <span className="mt-0.5 block text-[13px] leading-snug text-muted">{text}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Main towns first; slugs that are not in the district list are skipped. */
 const TOP_DISTRICTS = [

@@ -6,6 +6,9 @@ import { coverText } from '@/lib/bursary';
 import { label, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+/** Every band and panel: a dark glassy card in the black-and-green home style (owner, 2026-12-12). */
+const DARK = 'border border-white/10 bg-[linear-gradient(100deg,#0b1a11_0%,#12361f_55%,#0b1a11_100%)]';
+
 export type HomeBursary = {
   id: string;
   title: string;
@@ -38,9 +41,9 @@ export function ExploreBlocks({
   bursaries: HomeBursary[];
 }) {
   return (
-    <section aria-label="Explore" className="container-page space-y-3 pt-3">
+    <section aria-label="Explore" className="container-page space-y-3 pt-6 md:pt-8">
       <Band
-        tone="bg-navy"
+        tone={DARK}
         title="Schools"
         sub="Nursery, primary and secondary schools, checked by our team."
         cta="Browse schools"
@@ -63,7 +66,7 @@ export function ExploreBlocks({
       </Band>
 
       <Band
-        tone="bg-[#22488f]"
+        tone={DARK}
         title="Universities & colleges"
         sub="Programmes, tuition and intakes at universities, colleges and institutes."
         cta="Browse universities"
@@ -86,14 +89,14 @@ export function ExploreBlocks({
 
       <div className="grid gap-3 md:grid-cols-2">
         <Panel
-          tone="bg-orange text-on-orange"
+          tone={`${DARK} text-white`}
           title="Bursaries"
           sub="Help with school fees, from verified schools."
           cta="See bursaries"
           href="/bursaries"
         >
           {bursaries.length === 0 && (
-            <p className="rounded-[10px] bg-white/35 px-3 py-2.5 text-[13.5px] font-medium">
+            <p className="rounded-[10px] bg-white/[.06] px-3 py-2.5 text-[13.5px] font-medium text-white/85">
               No open bursaries listed right now. See past ones and how to apply.
             </p>
           )}
@@ -129,7 +132,7 @@ export function ExploreBlocks({
         </Panel>
 
         <Panel
-          tone="bg-[#0e6b80] text-white"
+          tone={`${DARK} text-white`}
           title="E-Learning"
           sub="Past papers, notes and video lessons from verified teachers."
           cta="Browse materials"
@@ -167,7 +170,7 @@ export function ExploreBlocks({
       </div>
 
       <Band
-        tone="bg-[#4b2fa3]"
+        tone={DARK}
         title="List your school"
         sub="Free listing for schools, universities and colleges. Parents message you directly."
         cta="List your school"
@@ -186,7 +189,7 @@ export function ExploreBlocks({
           </ul>
           <Link
             href="/for-schools"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[9px] bg-white px-4 text-[14px] font-bold text-[#4b2fa3] hover:bg-white/90"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[9px] bg-white px-4 text-[14px] font-bold text-[#0f3f22] hover:bg-white/90"
           >
             How it works <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -197,7 +200,7 @@ export function ExploreBlocks({
 }
 
 const ctaBtn =
-  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-bold text-ink hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-bold text-[#0f3f22] hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 
 /** A full-width band: title, one line and a button on the left; its listings on the right. */
 function Band({
@@ -240,19 +243,14 @@ function Band({
 }
 
 /** Small pill links to the category pages, on a coloured band. */
-function QuickLinks({ links, dark }: { links: [string, string][]; dark?: boolean }) {
+function QuickLinks({ links }: { links: [string, string][] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {links.map(([text, to]) => (
         <li key={to}>
           <Link
             href={to}
-            className={cn(
-              'inline-flex min-h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold ring-1',
-              dark
-                ? 'bg-white/35 text-on-orange ring-on-orange/20 hover:bg-white/55'
-                : 'bg-white/12 text-white ring-white/30 hover:bg-white/20',
-            )}
+            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold ring-1 bg-white/12 text-white ring-white/30 hover:bg-white/20"
           >
             {text}
           </Link>

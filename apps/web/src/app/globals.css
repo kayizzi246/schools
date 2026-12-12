@@ -594,3 +594,57 @@
 .dash-table td select {
   min-width: 7.5rem;
 }
+
+/* Home page below the hero: black and green like the hero (owner's reference, 2026-12-12). Colour tokens are swapped
+   inside the scope (as in dashboard dark mode) so the shared result rows, cards and badges follow. Text ≥ 4.5:1. */
+.home-dark {
+  color-scheme: dark;
+  --color-card: #0d1812;
+  --color-ink: #eef6f1;
+  --color-muted: #a9bdb1;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-page: rgb(255 255 255 / 0.05);
+  --color-neutral-bg: rgb(255 255 255 / 0.07);
+  --color-orange-text: #ffb45c;
+  --color-ok-bg: rgb(80 200 120 / 0.14);
+  --color-ok: #7fe0a0;
+  --color-warn-bg: rgb(243 156 50 / 0.15);
+  --color-warn: #ffc678;
+  --color-violet-bg: rgb(150 120 255 / 0.16);
+  --color-violet: #c4b5ff;
+  --color-info-bg: rgb(90 140 255 / 0.15);
+  --color-info: #a9c4ff;
+  --color-bad-bg: rgb(255 110 100 / 0.14);
+  --color-bad: #ff9a90;
+  background-color: #060c08;
+  background-image:
+    radial-gradient(40% 30% at 0% 30%, rgb(34 139 74 / 0.18), transparent 70%),
+    radial-gradient(40% 30% at 100% 75%, rgb(34 139 74 / 0.16), transparent 70%);
+  color: var(--color-ink);
+}
+.home-dark .bg-white {
+  background-color: #0d1812;
+}
+.home-dark .text-navy,
+.home-dark .text-\[\#0f2418\] {
+  color: #a7e3bf;
+}
+.home-dark .bg-navy {
+  background-color: #1d6b37;
+}
+.home-dark .bg-navy\/15 {
+  background-color: rgb(255 255 255 / 0.1);
+}
+.home-dark .border-\[\#e3e8ee\],
+.home-dark .border-\[\#cdd6df\] {
+  border-color: rgb(255 255 255 / 0.12);
+}
+.home-dark .bg-\[\#f1f7f3\] {
+  background-color: rgb(90 200 140 / 0.12);
+}
+.home-dark .bg-\[\#fff1de\] {
+  background-color: rgb(243 156 50 / 0.15);
+}
+.home-dark .text-\[\#d5dbe1\] {
+  color: rgb(255 255 255 / 0.25);
+}

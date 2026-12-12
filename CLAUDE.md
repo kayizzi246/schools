@@ -55,7 +55,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Font: **Inter** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via next/font/google
 - Colours:
   - deep forest green `#14532d` (header, primary dark buttons, links, headings), green-deep `#0f3f22` (footer,
-    dark cards, active nav). No black surfaces, except the top bands of the home page, search/category pages and bursaries, which are deep forest green (`bg-hero` utility, gradient #1a4a2c → #11311d) with green glows (owner, 2026-12-12: less black than the old #100e0f). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces
+    dark cards, active nav). No black surfaces, except the home hero, which is near-black #060c08 with soft green light at the sides and a dark glassy directory panel (owner, 2026-12-12). The top bands of search/category pages and bursaries are solid deep forest green (`bg-hero` utility, #14532d). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces
     add the `on-green` class: orange text there turns light orange `#ffc46e`; faint white text is at least 85%.
   - orange `#f39c32` (primary call-to-action buttons — text on orange is `text-on-orange` `#094a0b` (4.9:1), never white or the brand green)
   - orange-text `#b25a00` (orange text on white, for contrast)

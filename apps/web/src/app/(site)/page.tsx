@@ -2,8 +2,7 @@ import { Hero } from '@/components/home/hero';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import type { InstitutionResult, MaterialResult, SchoolResult, SearchResult } from '@edu/shared';
 import { ExploreBlocks, type HomeBursary } from '@/components/home/explore-blocks';
-import { Directory } from '@/components/home/directory';
-import { DistrictsAndBudget, TrustRow } from '@/components/home/home-sections';
+import { DistrictsAndBudget } from '@/components/home/home-sections';
 import { serverApi } from '@/lib/server-api';
 
 /** Home shows the top 5 of each list; "See all" opens the full ranking (owner, 2026-12-12). */
@@ -63,23 +62,20 @@ export default async function HomePage() {
     <>
       <Hero />
 
-      <div className="container-page space-y-3 pt-6 md:pt-8">
-        <Directory />
-        <TrustRow />
+      <div className="home-dark -mb-16 pb-16">
+        <ExploreBlocks
+          schools={of('school') as SchoolResult[]}
+          institutions={of('institution') as InstitutionResult[]}
+          materials={of('material') as MaterialResult[]}
+          bursaries={bursaries}
+        />
+
+        <div className="container-page pt-3">
+          <DistrictsAndBudget />
+        </div>
+
+        <TopRanked tabs={ranked} year={new Date().getFullYear()} />
       </div>
-
-      <ExploreBlocks
-        schools={of('school') as SchoolResult[]}
-        institutions={of('institution') as InstitutionResult[]}
-        materials={of('material') as MaterialResult[]}
-        bursaries={bursaries}
-      />
-
-      <div className="container-page pt-3">
-        <DistrictsAndBudget />
-      </div>
-
-      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
     </>
   );
 }

@@ -61,7 +61,8 @@ export function PhotoHero({
         <div
           className={cn(
             'grid gap-2 overflow-hidden rounded-[20px]',
-            cover ? 'h-[220px] sm:h-[300px] lg:h-[360px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
+            'grid-rows-[minmax(0,1fr)]',
+            cover ? 'h-[280px] sm:h-[380px] lg:h-[460px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
             side.length > 0 &&
               (cover
                 ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
@@ -72,8 +73,10 @@ export function PhotoHero({
           {side.length > 0 && (
             <div
               className={cn(
-                'hidden gap-2 md:grid',
-                cover ? side.length > 1 && 'grid-rows-2' : side.length > 1 && 'grid-cols-2',
+                'hidden min-h-0 gap-2 md:grid',
+                cover
+                  ? side.length > 1 && 'grid-rows-[minmax(0,1fr)_minmax(0,1fr)]'
+                  : side.length > 1 && 'grid-cols-2',
                 !cover && side.length > 2 && 'grid-rows-2',
               )}
             >

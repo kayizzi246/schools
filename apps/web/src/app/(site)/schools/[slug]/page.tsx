@@ -168,6 +168,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   if (!g) notFound();
   if (g.locked) return <LockedProfile teaser={g.locked} back="/schools" />;
   const s = g.data;
+  // WhatsApp instead of Email (owner, 2026-12-12): the school's WhatsApp number, else its phone number.
+  const wa = s.whatsapp ?? s.phone;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   // Owner's reference layout (a property-listing page, 2026-12-12): photos; then the name and fees, key facts, key
   // features, description, more facts, fees table, fold-out rows, reviews and contact; the contact card on the
@@ -369,10 +371,10 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   <Phone className="size-4" aria-hidden /> Call us
                 </a>
               )}
-              {s.whatsapp && (
+              {wa && (
                 <a
                   href={waLink(
-                    s.whatsapp,
+                    wa,
                     `Hello ${s.name}, I found you on Education Listing and would like to ask about admissions.`,
                   )}
                   target="_blank"
@@ -382,7 +384,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>
               )}
-              {s.email && (
+              {!wa && s.email && (
                 <a href={`mailto:${s.email}`} className={contactBtnLight}>
                   <Mail className="size-4" aria-hidden /> Email
                 </a>
@@ -429,7 +431,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             : undefined,
         }}
       />
-      <FloatingContact whatsapp={s.whatsapp} phone={s.phone} name={s.name} />
+      <FloatingContact whatsapp={wa} phone={s.phone} name={s.name} />
     </ProfilePage>
   );
 }

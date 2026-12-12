@@ -13,8 +13,8 @@ import { anchorScroll } from './profile-parts';
 /** Main column (a white panel) and the contact card beside it (the card goes under the content on phones). */
 export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
   return (
-    <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      <div className="min-w-0 rounded-[14px] border border-line bg-white p-4 sm:p-5 md:p-6">{main}</div>
+    <div className="mt-3 grid gap-4 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
+      <div className="min-w-0 rounded-[14px] border border-line bg-white p-3.5 sm:p-4 md:p-5">{main}</div>
       <aside
         aria-label="Contact"
         className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"
@@ -51,7 +51,7 @@ export function ListingHead({
       {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
       <div className="mt-2 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[22px] leading-tight font-black tracking-tight text-ink md:text-[28px]">
+          <h1 className="text-[24px] leading-[1.15] font-[900] tracking-tight break-words text-ink sm:text-[28px] md:text-[32px]">
             {title}
           </h1>
           <p className="mt-1 flex items-center gap-1 text-[14px] text-muted">

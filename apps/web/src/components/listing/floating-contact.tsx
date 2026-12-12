@@ -2,9 +2,10 @@ import { Phone } from 'lucide-react';
 import { WhatsAppIcon, waLink } from '@/components/dashboard/whatsapp-reply';
 
 /**
- * "WhatsApp us" and "Call us", floating at the bottom left of a profile on phones and tablets (laptops have the
- * contact card beside the content), so a parent can
- * reach the school from anywhere on the page. Shows only the ways the listing has a number for.
+ * Phones and tablets (below 1024px): a bar pinned to the bottom of the screen with "Call" and "WhatsApp" side by
+ * side, so a parent can reach the school from anywhere on the page (laptops have the contact card beside the
+ * content). Shows only the ways the listing has a number for. While it is on the page, `--action-bar-h` (globals.css)
+ * lifts the compare tab and back-to-top button above it.
  */
 export function FloatingContact({
   whatsapp,
@@ -16,36 +17,35 @@ export function FloatingContact({
   name: string;
 }) {
   if (!whatsapp && !phone) return null;
-  const pill =
-    'inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-[14px] font-bold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.97] motion-reduce:transition-none';
+  const btn =
+    'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[9px] px-3 text-[15px] font-bold text-white focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.98]';
   return (
     <>
-      <div aria-hidden className="h-16 lg:hidden" />
+      <div aria-hidden className="h-[72px] lg:hidden" />
       <nav
         aria-label="Contact the school"
-        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-3 z-40 flex lg:hidden flex-col items-start gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 sm:bottom-6 sm:left-6 sm:flex-row"
+        className="contact-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden"
       >
-        {whatsapp && (
-          <a
-            href={waLink(
-              whatsapp,
-              `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`,
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${pill} bg-[#1fa855] text-white hover:bg-[#178a45]`}
-          >
-            <WhatsAppIcon className="size-5" /> WhatsApp us
-          </a>
-        )}
-        {phone && (
-          <a
-            href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-            className={`${pill} bg-navy text-white hover:bg-navy-deep`}
-          >
-            <Phone className="size-4" aria-hidden /> Call us
-          </a>
-        )}
+        <div className="mx-auto flex max-w-xl gap-2">
+          {phone && (
+            <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={`${btn} bg-navy hover:bg-navy-deep`}>
+              <Phone className="size-[18px]" aria-hidden /> Call
+            </a>
+          )}
+          {whatsapp && (
+            <a
+              href={waLink(
+                whatsapp,
+                `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${btn} bg-[#1fa855] hover:bg-[#178a45]`}
+            >
+              <WhatsAppIcon className="size-5" /> WhatsApp
+            </a>
+          )}
+        </div>
       </nav>
     </>
   );

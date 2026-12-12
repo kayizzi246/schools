@@ -1,0 +1,246 @@
+import Link from 'next/link';
+import { Check, ChevronDown, MapPin, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { anchorScroll } from './profile-parts';
+
+/**
+ * Parts of the school and university profiles in the owner's reference layout (a property-listing page,
+ * 2026-12-12): photos on top; a main column with the name and price, a row of key facts, key features, the
+ * description, more facts and fold-out rows; a contact card on the right. White page, flat, lines between parts.
+ */
+
+/** Main column and the contact card beside it (the card goes under the content on phones). */
+export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
+  return (
+    <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="min-w-0">{main}</div>
+      <aside
+        aria-label="Contact"
+        className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"
+      >
+        {aside}
+      </aside>
+    </div>
+  );
+}
+
+/** Badges, the name, the place, the price line and the Save / Compare buttons on the right. */
+export function ListingHead({
+  badges,
+  title,
+  place,
+  price,
+  priceNote,
+  actions,
+  meta,
+}: {
+  badges?: React.ReactNode;
+  title: string;
+  place: string;
+  /** e.g. "UGX 1,480,000" (null: no price published). */
+  price: string | null;
+  /** e.g. "per term, lowest class". */
+  priceNote: string;
+  actions: React.ReactNode;
+  /** A small line under the price (reply time, links). */
+  meta?: React.ReactNode;
+}) {
+  return (
+    <header>
+      {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
+      <div className="mt-2 flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[22px] leading-tight font-black tracking-tight text-ink md:text-[28px]">
+            {title}
+          </h1>
+          <p className="mt-1 flex items-center gap-1 text-[14px] text-muted">
+            <MapPin className="size-4 shrink-0 text-orange" aria-hidden /> {place}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">{actions}</div>
+      </div>
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+        {price ? (
+          <>
+            <span className="text-[24px] font-black text-ink tabular-nums md:text-[28px]">{price}</span>
+            <span className="text-[14px] text-muted">{priceNote}</span>
+          </>
+        ) : (
+          <span className="text-[16px] font-bold text-ink">Ask about fees</span>
+        )}
+      </p>
+      {meta && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">{meta}</div>}
+    </header>
+  );
+}
+
+export type Fact = { label: string; value: React.ReactNode; icon?: LucideIcon };
+
+/** A row of up to four facts: small capital label, value under it; lines above and below. */
+export function FactRow({ facts, className }: { facts: Fact[]; className?: string }) {
+  if (!facts.length) return null;
+  return (
+    <dl
+      className={cn('grid grid-cols-2 gap-x-4 gap-y-4 border-y border-line py-4 sm:grid-cols-4', className)}
+    >
+      {facts.map(({ label, value, icon: Icon }) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">{label}</dt>
+          <dd className="mt-1 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+            {Icon && <Icon className="size-4 shrink-0 text-navy" aria-hidden />}
+            <span className="min-w-0 break-words">{value}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A plain part of the main column: a heading and its content. */
+export function Part({
+  id,
+  title,
+  children,
+  className,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-7', className)}>
+      <h2 id={`${id}-title`} className="mb-3 text-[18px] font-extrabold text-ink">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** "Key features": short bullet points in two columns. */
+export function KeyFeatures({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <ul className="grid gap-x-6 gap-y-2 text-[14.5px] text-ink sm:grid-cols-2">
+      {items.map((t) => (
+        <li key={t} className="flex gap-2">
+          <Check className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={3} aria-hidden />
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A row that opens to show more (fees detail, subjects, results...). Uses <details>, so it works without JS. */
+export function Fold({
+  id,
+  title,
+  icon: Icon,
+  count,
+  open,
+  children,
+}: {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  count?: number;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details
+      id={id}
+      open={open}
+      className={cn(anchorScroll, 'group rounded-[12px] border border-line bg-white')}
+    >
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 font-bold text-ink focus-visible:rounded-[12px] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <Icon className="size-[18px] shrink-0 text-navy" aria-hidden />
+        <span className="flex-1">{title}</span>
+        {count !== undefined && (
+          <span className="text-[13px] font-semibold text-muted tabular-nums">{count}</span>
+        )}
+        <ChevronDown
+          className="size-5 shrink-0 text-ink transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="border-t border-line p-4">{children}</div>
+    </details>
+  );
+}
+
+/** The contact card on the right: logo, name and place, then a deep-green box with the actions. */
+export function ContactCard({
+  heading,
+  name,
+  place,
+  logo,
+  children,
+}: {
+  heading: string;
+  name: string;
+  place: string;
+  logo: React.ReactNode;
+  /** The action buttons (use `contactBtn` / `contactBtnLight`). */
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_8px_24px_-16px_rgba(15,63,34,.35)]">
+      <div className="flex items-start gap-3 p-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{heading}</p>
+          <p className="mt-1 font-bold text-ink">{name}</p>
+          <p className="mt-0.5 text-[13px] text-muted">{place}</p>
+        </div>
+        {logo}
+      </div>
+      <div className="on-green space-y-2 bg-navy-deep p-4">{children}</div>
+    </div>
+  );
+}
+export const contactBtn =
+  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-orange px-3 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none';
+export const contactBtnLight =
+  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] border border-white/60 px-3 text-[14px] font-bold text-white transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+
+/** "Other … nearby": picture cards in a row that scrolls sideways. */
+export function SimilarStrip({
+  title,
+  items,
+}: {
+  title: string;
+  items: { href: string; name: string; imageUrl: string | null; price: string; sub: string }[];
+}) {
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="similar-title" className="mt-10">
+      <h2 id="similar-title" className="mb-3 text-[18px] font-extrabold text-ink">
+        {title}
+      </h2>
+      <ul className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
+        {items.map((x) => (
+          <li key={x.href} className="w-[220px] shrink-0 snap-start">
+            <Link
+              href={x.href}
+              className="group block overflow-hidden rounded-[12px] border border-line bg-white focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+            >
+              <div className="aspect-[4/3] bg-page">
+                {x.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
+                  <img src={x.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                )}
+              </div>
+              <div className="p-3">
+                <p className="truncate font-bold text-ink group-hover:text-navy">{x.name}</p>
+                <p className="mt-0.5 font-bold text-navy tabular-nums">{x.price}</p>
+                <p className="mt-0.5 truncate text-[13px] text-muted">{x.sub}</p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

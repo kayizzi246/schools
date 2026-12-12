@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Sparkles } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -51,7 +51,7 @@ export function SummaryCard({
         className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-orange/15 blur-3xl"
       />
       <p className="relative inline-flex items-center gap-1.5 rounded-full bg-orange/15 px-3 py-1 text-[12px] font-bold text-orange-text">
-        <Sparkles className="size-3.5" aria-hidden /> {tag}
+        {tag}
       </p>
       {title && (
         <h2

@@ -18,7 +18,6 @@ import {
   Phone,
   TrendingDown,
   TrendingUp,
-  Trophy,
   UserRound,
 } from 'lucide-react';
 import { label } from '@edu/shared';
@@ -412,7 +411,7 @@ export function ResultsBlock({ results }: { results: ExamResult[] }) {
         return (
           <div key={exam} className={cn(box, 'overflow-hidden')}>
             <p className="flex items-center gap-2 bg-[#f7f9fc] px-4 py-2.5 text-[14px] font-bold text-navy">
-              <Trophy className="size-4 text-orange" aria-hidden /> {EXAM_NAME[exam]}
+              {EXAM_NAME[exam]}
             </p>
             <table className="w-full text-left text-[14px]">
               <thead>

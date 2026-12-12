@@ -3,50 +3,42 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   Building,
-  ExternalLink,
-  Globe,
+  CalendarDays,
+  Clock,
   GraduationCap,
-  Home,
-  MapPin,
-  MessageSquare,
+  Landmark,
   Navigation,
+  Phone,
   Send,
-  ShieldCheck,
-  Star,
 } from 'lucide-react';
 import { CompareButton } from '@/components/listing/compare-button';
 import { EnquiryCard } from '@/components/listing/enquiry-card';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import {
-  GoodToKnow,
-  OverviewGrid,
-  PriceBox,
-  ProfileLogo,
-  ProfilePage,
-  ProfileTitle,
-  Section,
-  anchorScroll,
-  asideSticky,
-  profileAction,
-  profilePrimary,
-  WhatsAppButton,
-  stripClass,
-} from '@/components/listing/profile-parts';
+  ContactCard,
+  FactRow,
+  Fold,
+  KeyFeatures,
+  ListingColumns,
+  ListingHead,
+  Part,
+  contactBtn,
+  contactBtnLight,
+  type Fact,
+} from '@/components/listing/listing-layout';
+import { ProfileLogo, ProfilePage, anchorScroll, profileAction } from '@/components/listing/profile-parts';
 import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
-import { SectionNav, type NavSection } from '@/components/listing/section-nav';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { SchoolContact } from '@/components/listing/school-sections';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
-import { StickyStrip } from '@/components/listing/sticky-strip';
 import { SummaryCard } from '@/components/listing/summary-card';
 import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
+import { WhatsAppIcon, waLink } from '@/components/dashboard/whatsapp-reply';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
-import { Stars } from '@/components/ui/stars';
-import { EMPTY, duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
@@ -98,8 +90,6 @@ interface Institution {
 }
 type Props = { params: Promise<{ slug: string }> };
 
-const orEmpty = (xs: string[]) => (xs.length ? xs : [EMPTY]);
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const g = await serverProfile<Institution>(`/institutions/${slug}`);
@@ -122,28 +112,42 @@ export default async function InstitutionPage({ params }: Props) {
   if (g.locked) return <LockedProfile teaser={g.locked} back="/universities" />;
   const i = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
-  const sections: NavSection[] = [
-    { id: 'about', label: 'Overview' },
-    { id: 'programmes', label: 'Programmes', count: i.programmes.length },
-    { id: 'campuses', label: 'Campuses', count: i.campuses.length },
-    { id: 'reviews', label: 'Reviews', count: i.reviewCount },
-    { id: 'location', label: 'Contact & location' },
-  ];
-  const facts: [string, string][] = [
-    ['Type', label(i.type)],
-    ['Programmes', String(i.programmes.length)],
-    ['Founded', i.foundedYear ? String(i.foundedYear) : EMPTY],
-    ['Students', i.studentsCount?.toLocaleString() ?? EMPTY],
-    ['Hostels', i.hostels ? 'Yes' : 'No'],
-  ];
+  // Owner's reference layout (a property-listing page, 2026-12-12), like the school profile: photos; the name and
+  // tuition, key facts, key features, description, more facts, programmes, campuses, reviews, contact and the question
+  // form; the contact card on the right. Each thing is shown once.
   const minTuition = i.programmes.length
     ? Math.min(...i.programmes.map((p) => p.tuitionPerSemesterUGX))
     : null;
   const intakes = [...new Set(i.programmes.flatMap((p) => p.intakes))];
+  const modes = [...new Set(i.programmes.flatMap((p) => p.studyModes))];
+  const awards = [...new Set(i.programmes.map((p) => p.awardLevel))];
+  const topFacts: Fact[] = [
+    { label: 'Type', value: label(i.type), icon: Landmark },
+    { label: 'Programmes', value: String(i.programmes.length), icon: GraduationCap },
+    ...(modes.length ? [{ label: 'Study modes', value: labels(modes), icon: Clock }] : []),
+    ...(intakes.length ? [{ label: 'Intakes', value: labels(intakes), icon: CalendarDays }] : []),
+  ];
+  const features = [
+    i.isAccredited ? `Accredited${i.accreditationNo ? ` (${i.accreditationNo})` : ''}` : null,
+    i.hostels ? 'Hostels available' : null,
+    i.campuses.length > 1 ? `${i.campuses.length} campuses` : null,
+    awards.length ? `Awards: ${labels(awards)}` : null,
+  ].filter((x): x is string => Boolean(x));
+  const moreFacts: Fact[] = (
+    [
+      ['Founded', i.foundedYear ? String(i.foundedYear) : null],
+      ['Students', i.studentsCount?.toLocaleString() ?? null],
+      ['Hostels', i.hostels ? 'Yes' : 'No'],
+      ['Main campus', i.campuses.find((c) => c.isMain)?.district ?? null],
+    ] as [string, string | null][]
+  )
+    .filter((f): f is [string, string] => Boolean(f[1]))
+    .map(([l, v]) => ({ label: l, value: v }));
   const reply = responseTime(i.responseTimeMins);
+  const place = i.address ?? i.district.name;
 
   return (
-    <ProfilePage>
+    <ProfilePage narrow>
       <RememberView
         item={{
           href: `/institutions/${slug}`,
@@ -154,279 +158,226 @@ export default async function InstitutionPage({ params }: Props) {
       />
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
-      <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
-        <Link href="/institutions" className="hover:text-navy hover:underline">
-          Universities & colleges
-        </Link>{' '}
-        / <span className="text-ink">{i.name}</span>
-      </nav>
+      <PhotoHero name={i.name} photos={i.photos} className="mt-2" cover />
       {!i.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
 
-      {/* ── Photo hero: the institution's pictures first ── */}
-      <PhotoHero name={i.name} photos={i.photos} />
-
-      {/* ── Profile header: logo, name and key facts; the rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
-        <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
-          <ProfileLogo
-            src={i.logoUrl ?? i.photos[0]?.thumb}
-            logo={Boolean(i.logoUrl)}
-            fallback={initials(i.name)}
-            verified={i.verified}
-          />
-
-          <ProfileTitle
-            title={i.name}
-            meta={
-              <>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-4 text-orange" aria-hidden /> {i.address ?? i.district.name}
-                </span>
-                {reply && <span>Replies {reply}</span>}
-                {i.isAccredited && <Badge tone="blue">Accredited</Badge>}
-                {i.isFeatured && <Badge tone="amber">Featured</Badge>}
-              </>
-            }
-            facts={facts}
-          />
-        </div>
-      </header>
-
-      {/* ── Highlight strip: tuition from, intakes, and the actions ── */}
-      <StickyStrip aria-label="Tuition and intakes" className={stripClass}>
-        <PriceBox
-          label="Tuition from"
-          unit="per semester"
-          value={minTuition !== null ? ugx(minTuition) : 'Ask the institution'}
-        />
-
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3 pb-2">
-            <p className="font-display text-[16px] font-bold text-ink">{i.name}</p>
-            <Stars value={i.avgRating} count={i.reviewCount} />
-          </div>
-          <p className="mt-2 flex items-start gap-2 text-[14px] text-ink/80">
-            <GraduationCap className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
-            {intakes.length
-              ? `${i.programmes.length} programmes · intakes in ${labels(intakes)}`
-              : 'Ask the institution about programmes and intakes.'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
-          <a href="#enquiry" className={cn(buttonVariants({ variant: 'primary' }), profilePrimary)}>
-            <Send className="size-4" aria-hidden /> Ask a question
-          </a>
-          <WhatsAppButton number={i.whatsapp} name={i.name} />
-          <ShortlistButton targetType="INSTITUTION" targetId={i.id} size="md" className={profileAction} />
-          <CompareButton
-            id={i.id}
-            name={i.name}
-            category="institutions"
-            size="md"
-            className={profileAction}
-          />
-          {i.website && (
-            <a
-              href={i.website}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className={cn(buttonVariants({ variant: 'outline' }), profileAction)}
-            >
-              <ExternalLink className="size-4" aria-hidden /> Website
-            </a>
-          )}
-        </div>
-      </StickyStrip>
-
-      {/* ── Pill tabs with counts ── */}
-      <SectionNav sections={sections} variant="pills" className="mt-4" />
-
-      <div className="mt-5 pb-3">
-        <h2 className="text-[20px] font-extrabold text-ink">{i.name} details</h2>
-      </div>
-
-      {/* ── Side list · content · enquiry ── */}
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="min-w-0 space-y-4">
-          <div id="about" className={cn(anchorScroll, 'space-y-4')}>
-            <SummaryCard
-              tag={`${label(i.type)} summary`}
-              title={`${i.name} at a glance`}
-              text={i.description ?? `${i.name} is a ${label(i.type).toLowerCase()} in ${i.district.name}.`}
+      <ListingColumns
+        main={
+          <>
+            <ListingHead
+              badges={
+                <>
+                  {i.verified && <Badge tone="green">Verified</Badge>}
+                  {i.isAccredited && <Badge tone="blue">Accredited</Badge>}
+                  {i.isFeatured && <Badge tone="amber">Featured</Badge>}
+                </>
+              }
+              title={i.name}
+              place={place}
+              price={minTuition !== null ? ugx(minTuition) : null}
+              priceNote="per semester, lowest programme"
+              actions={
+                <>
+                  <ShortlistButton
+                    targetType="INSTITUTION"
+                    targetId={i.id}
+                    size="md"
+                    className={profileAction}
+                  />
+                  <CompareButton
+                    id={i.id}
+                    name={i.name}
+                    category="institutions"
+                    size="md"
+                    className={profileAction}
+                  />
+                </>
+              }
+              meta={
+                <>
+                  <a href="#reviews" className="font-semibold text-navy hover:underline">
+                    {i.reviewCount
+                      ? `${i.avgRating.toFixed(1)} ★ · ${i.reviewCount} review${i.reviewCount === 1 ? '' : 's'}`
+                      : 'No reviews yet'}
+                  </a>
+                  {reply && <span>Replies {reply}</span>}
+                </>
+              }
             />
-            <OverviewGrid
-              title={`${label(i.type)} overview`}
-              rows={[
-                ['Type', [label(i.type)]],
-                ['Accreditation', [i.isAccredited ? (i.accreditationNo ?? 'Accredited') : EMPTY]],
-                ['Study modes', orEmpty([...new Set(i.programmes.flatMap((p) => p.studyModes))].map(label))],
-                ['Award levels', orEmpty([...new Set(i.programmes.map((p) => p.awardLevel))].map(label))],
-                ['Hostels', [i.hostels ? 'Available' : 'No']],
-                ['Founded', [i.foundedYear ? String(i.foundedYear) : EMPTY]],
-              ]}
-            />
-          </div>
 
-          <Section id="programmes" icon={GraduationCap} title="Programmes" tone="bg-warn-bg text-warn">
-            {i.programmes.length ? (
-              <div tabIndex={0} className="overflow-x-auto rounded-[16px] border border-line bg-white">
-                <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead className="bg-[#f6f8fb]">
-                    <tr className="border-b border-line text-[12.5px] text-muted">
-                      {['Programme', 'Award', 'Duration', 'Study modes', 'Intakes', 'Per semester'].map(
-                        (h) => (
-                          <th key={h} scope="col" className="px-3 py-2.5 font-semibold">
-                            {h}
-                          </th>
-                        ),
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {i.programmes.map((p) => (
-                      <tr key={p.id} className="border-b border-line last:border-0 hover:bg-[#fafbfd]">
-                        <th scope="row" className="px-3 py-3 font-semibold">
-                          <Link href={`/programmes/${p.slug}`} className="text-navy hover:underline">
-                            {p.name}
-                          </Link>
-                          {p.faculty && (
-                            <span className="block text-xs font-normal text-muted">{p.faculty}</span>
-                          )}
-                        </th>
-                        <td className="px-3 py-3">
-                          <Badge tone="blue">{label(p.awardLevel)}</Badge>
-                        </td>
-                        <td className="px-3 py-3">{duration(p.durationMonths)}</td>
-                        <td className="px-3 py-3">{labels(p.studyModes)}</td>
-                        <td className="px-3 py-3">{labels(p.intakes)}</td>
-                        <td className="px-3 py-3 font-bold whitespace-nowrap text-ink">
-                          {ugx(p.tuitionPerSemesterUGX)}
-                        </td>
+            <FactRow facts={topFacts} className="mt-5" />
+
+            {features.length > 0 && (
+              <Part id="features" title="Key features">
+                <KeyFeatures items={features} />
+              </Part>
+            )}
+
+            {i.description && (
+              <Part id="about" title="Description">
+                <SummaryCard plain text={i.description} />
+              </Part>
+            )}
+
+            <FactRow facts={moreFacts} className="mt-6" />
+
+            <Part id="programmes" title={`Programmes (${i.programmes.length})`}>
+              {i.programmes.length ? (
+                <div tabIndex={0} className="overflow-x-auto rounded-[16px] border border-line bg-white">
+                  <table className="w-full min-w-[640px] text-left text-sm">
+                    <thead className="bg-[#f6f8fb]">
+                      <tr className="border-b border-line text-[12.5px] text-muted">
+                        {['Programme', 'Award', 'Duration', 'Study modes', 'Intakes', 'Per semester'].map(
+                          (h) => (
+                            <th key={h} scope="col" className="px-3 py-2.5 font-semibold">
+                              {h}
+                            </th>
+                          ),
+                        )}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="text-muted">No programmes listed yet.</p>
-            )}
-          </Section>
-
-          <Section id="campuses" icon={Building} title="Campuses" tone="bg-ok-bg text-ok">
-            <ul className="flex flex-wrap gap-2">
-              {i.campuses.map((c) => (
-                <li
-                  key={c.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
-                >
-                  <Building className="size-3.5 text-ok" aria-hidden />
-                  {c.name}, {c.district}
-                  {c.isMain && <Badge tone="blue">Main</Badge>}
-                </li>
-              ))}
-              {i.hostels && (
-                <li className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink">
-                  <Home className="size-3.5 text-ok" aria-hidden /> Hostels available
-                </li>
-              )}
-            </ul>
-          </Section>
-
-          <Section id="reviews" icon={Star} title="Reviews" tone="bg-warn-bg text-warn">
-            <Reviews
-              data={i.reviews}
-              avg={i.avgRating}
-              count={i.reviewCount}
-              targetType="INSTITUTION"
-              targetId={i.id}
-              name={i.name}
-            />
-          </Section>
-
-          <Section id="location" icon={MapPin} title="Contact & location" tone="bg-bad-bg text-bad">
-            <SchoolContact
-              info={{
-                address: i.address,
-                district: i.district.name,
-                phone: i.phone,
-                email: i.email,
-                website: i.website,
-              }}
-            />
-            {i.lat !== null && i.lng !== null && (
-              <div className="mt-3 space-y-3">
-                <div className="overflow-hidden rounded-[16px]">
-                  <LocationMap id={i.id} name={i.name} lat={i.lat} lng={i.lng} kind="institution" />
+                    </thead>
+                    <tbody>
+                      {i.programmes.map((p) => (
+                        <tr key={p.id} className="border-b border-line last:border-0 hover:bg-[#fafbfd]">
+                          <th scope="row" className="px-3 py-3 font-semibold">
+                            <Link href={`/programmes/${p.slug}`} className="text-navy hover:underline">
+                              {p.name}
+                            </Link>
+                            {p.faculty && (
+                              <span className="block text-xs font-normal text-muted">{p.faculty}</span>
+                            )}
+                          </th>
+                          <td className="px-3 py-3">
+                            <Badge tone="blue">{label(p.awardLevel)}</Badge>
+                          </td>
+                          <td className="px-3 py-3">{duration(p.durationMonths)}</td>
+                          <td className="px-3 py-3">{labels(p.studyModes)}</td>
+                          <td className="px-3 py-3">{labels(p.intakes)}</td>
+                          <td className="px-3 py-3 font-bold whitespace-nowrap text-ink">
+                            {ugx(p.tuitionPerSemesterUGX)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                <a
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-semibold text-navy hover:bg-page"
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${i.lat},${i.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Navigation className="size-4" aria-hidden /> Get directions
-                </a>
+              ) : (
+                <p className="text-muted">No programmes listed yet.</p>
+              )}
+            </Part>
+
+            {i.campuses.length > 0 && (
+              <div className="mt-7">
+                <Fold id="campuses" title="Campuses" icon={Building} count={i.campuses.length}>
+                  <ul className="space-y-2 text-[14.5px]">
+                    {i.campuses.map((c) => (
+                      <li key={c.id} className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-ink">{c.name}</span>
+                        <span className="text-muted">
+                          {[c.address, c.district].filter(Boolean).join(', ')}
+                        </span>
+                        {c.isMain && <Badge tone="blue">Main</Badge>}
+                      </li>
+                    ))}
+                  </ul>
+                </Fold>
               </div>
             )}
-          </Section>
-        </div>
 
-        <aside aria-label="Contact" className="space-y-4">
-          <div id="enquiry" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
-            <EnquiryCard
-              target={{
-                kind: 'institution',
-                id: i.id,
-                name: i.name,
-                phone: i.phone,
-                responseTimeMins: i.responseTimeMins,
-                classOptions: ['General question', ...i.programmes.map((p) => p.name)],
-              }}
-            />
-            <GoodToKnow
-              items={[
-                ...(i.verified
-                  ? [
-                      {
-                        icon: ShieldCheck,
-                        tone: 'text-ok',
-                        text: 'Details checked by our team before going live.',
-                      },
-                    ]
-                  : []),
-                {
-                  icon: MessageSquare,
-                  tone: 'text-info',
-                  text: 'Messages are free. The institution replies to you directly.',
-                },
-                ...(i.website
-                  ? [
-                      {
-                        icon: Globe,
-                        tone: 'text-muted',
-                        text: (
-                          <a
-                            href={i.website}
-                            target="_blank"
-                            rel="noopener noreferrer nofollow"
-                            className="font-semibold text-navy hover:underline"
-                          >
-                            Visit the website
-                          </a>
-                        ),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </div>
-        </aside>
-      </div>
+            <Part id="reviews" title="Reviews">
+              <Reviews
+                data={i.reviews}
+                avg={i.avgRating}
+                count={i.reviewCount}
+                targetType="INSTITUTION"
+                targetId={i.id}
+                name={i.name}
+              />
+            </Part>
+
+            <Part id="location" title="Contact & location">
+              <SchoolContact
+                info={{
+                  address: i.address,
+                  district: i.district.name,
+                  phone: i.phone,
+                  email: i.email,
+                  website: i.website,
+                }}
+              />
+              {i.lat !== null && i.lng !== null && (
+                <div className="mt-3 space-y-3">
+                  <div className="overflow-hidden rounded-[14px]">
+                    <LocationMap id={i.id} name={i.name} lat={i.lat} lng={i.lng} kind="institution" />
+                  </div>
+                  <a
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-semibold text-navy hover:bg-page"
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${i.lat},${i.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Navigation className="size-4" aria-hidden /> Get directions
+                  </a>
+                </div>
+              )}
+            </Part>
+
+            <div id="enquiry" className={cn(anchorScroll, 'mt-7')}>
+              <EnquiryCard
+                target={{
+                  kind: 'institution',
+                  id: i.id,
+                  name: i.name,
+                  phone: i.phone,
+                  responseTimeMins: i.responseTimeMins,
+                  classOptions: ['General question', ...i.programmes.map((p) => p.name)],
+                }}
+              />
+            </div>
+          </>
+        }
+        aside={
+          <ContactCard
+            heading={label(i.type)}
+            name={i.name}
+            place={place}
+            logo={
+              <ProfileLogo
+                src={i.logoUrl ?? i.photos[0]?.thumb}
+                logo={Boolean(i.logoUrl)}
+                fallback={initials(i.name)}
+                small
+              />
+            }
+          >
+            <a href="#enquiry" className={contactBtn}>
+              <Send className="size-4" aria-hidden /> Ask a question
+            </a>
+            {i.whatsapp && (
+              <a
+                href={waLink(
+                  i.whatsapp,
+                  `Hello ${i.name}, I found you on Education Listing and would like to ask about admissions.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={contactBtnLight}
+              >
+                <WhatsAppIcon className="size-4" /> WhatsApp
+              </a>
+            )}
+            {i.phone && (
+              <a href={`tel:${i.phone.replace(/[^\d+]/g, '')}`} className={contactBtnLight}>
+                <Phone className="size-4" aria-hidden /> Call
+              </a>
+            )}
+          </ContactCard>
+        }
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

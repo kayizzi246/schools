@@ -48,7 +48,8 @@ export function PhotoHero({
       </div>
     );
 
-  const side = photos.slice(1, 5);
+  // Cover: one big picture and two stacked beside it; otherwise up to four beside it.
+  const side = photos.slice(1, cover ? 3 : 5);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
@@ -60,8 +61,11 @@ export function PhotoHero({
         <div
           className={cn(
             'grid gap-2 overflow-hidden rounded-[20px]',
-            cover ? 'h-[200px] sm:h-[260px] lg:h-[300px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
-            side.length > 0 && 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+            cover ? 'h-[220px] sm:h-[300px] lg:h-[360px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
+            side.length > 0 &&
+              (cover
+                ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
+                : 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'),
           )}
         >
           <HeroTile photo={photos[0]!} alt={alt(0)} onOpen={() => show(0)} eager />
@@ -69,8 +73,8 @@ export function PhotoHero({
             <div
               className={cn(
                 'hidden gap-2 md:grid',
-                side.length > 1 && 'grid-cols-2',
-                side.length > 2 && 'grid-rows-2',
+                cover ? side.length > 1 && 'grid-rows-2' : side.length > 1 && 'grid-cols-2',
+                !cover && side.length > 2 && 'grid-rows-2',
               )}
             >
               {side.map((p, i) => (
@@ -79,7 +83,7 @@ export function PhotoHero({
                   photo={p}
                   alt={alt(i + 1)}
                   onOpen={() => show(i + 1)}
-                  className={side.length === 3 && i === 0 ? 'row-span-2' : undefined}
+                  className={!cover && side.length === 3 && i === 0 ? 'row-span-2' : undefined}
                 />
               ))}
             </div>
@@ -93,7 +97,7 @@ export function PhotoHero({
           >
             <Images className="size-4" aria-hidden />
             <span className="md:hidden">1 / {count}</span>
-            <span className="max-md:hidden">Show all {count} photos</span>
+            <span className="max-md:hidden">{cover ? `1 / ${count}` : `Show all ${count} photos`}</span>
           </button>
         )}
       </section>

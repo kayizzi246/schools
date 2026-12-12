@@ -56,7 +56,10 @@ export function Directory() {
     'grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-white text-navy hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none';
 
   return (
-    <nav aria-labelledby="directory" className="rounded-[14px] bg-white p-3 text-left text-ink sm:p-4">
+    <nav
+      aria-labelledby="directory"
+      className="rounded-[14px] border border-line bg-white p-3 text-left text-ink sm:p-4"
+    >
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
         <h2 id="directory" className="text-[16px] font-bold text-ink">
           Browse the directory

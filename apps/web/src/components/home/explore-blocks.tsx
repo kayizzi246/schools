@@ -24,7 +24,7 @@ export type HomeBursary = {
 /**
  * Under the home hero (owner's reference, 2026-12-12): short coloured bands, one per directory, each with a few real
  * listings: schools and universities as picture cards, bursaries and study materials side by side, then the
- * "for schools" band. Solid colours, small height. A band with no listings shows only its text and button.
+ * "for schools" band. Solid colours, small height. Each band also has pill links to its category pages, so it is useful with no listings.
  */
 export function ExploreBlocks({
   schools,
@@ -38,13 +38,19 @@ export function ExploreBlocks({
   bursaries: HomeBursary[];
 }) {
   return (
-    <section aria-label="Explore" className="container-page space-y-3 pt-6 md:pt-8">
+    <section aria-label="Explore" className="container-page space-y-3 pt-3">
       <Band
         tone="bg-navy"
         title="Schools"
         sub="Nursery, primary and secondary schools, checked by our team."
         cta="Browse schools"
         href="/schools"
+        links={[
+          ['Nursery', '/schools/nursery'],
+          ['Primary', '/schools/primary'],
+          ['Secondary', '/schools/secondary'],
+          ['Boarding', '/schools?boarding=BOARDING'],
+        ]}
       >
         <PictureCards
           items={schools.slice(0, 3).map((s) => ({
@@ -62,6 +68,11 @@ export function ExploreBlocks({
         sub="Programmes, tuition and intakes at universities, colleges and institutes."
         cta="Browse universities"
         href="/institutions"
+        links={[
+          ['Universities', '/universities'],
+          ['Colleges', '/colleges'],
+          ['Vocational', '/vocational'],
+        ]}
       >
         <PictureCards
           items={institutions.slice(0, 3).map((i) => ({
@@ -81,6 +92,11 @@ export function ExploreBlocks({
           cta="See bursaries"
           href="/bursaries"
         >
+          {bursaries.length === 0 && (
+            <p className="rounded-[10px] bg-white/35 px-3 py-2.5 text-[13.5px] font-medium">
+              No open bursaries listed right now. See past ones and how to apply.
+            </p>
+          )}
           {bursaries.length > 0 && (
             <ul className="divide-y divide-line overflow-hidden rounded-[10px] bg-white">
               {bursaries.slice(0, 3).map((b) => {
@@ -118,6 +134,12 @@ export function ExploreBlocks({
           sub="Past papers, notes and video lessons from verified teachers."
           cta="Browse materials"
           href="/materials"
+          links={[
+            ['Past papers', '/materials/past-papers'],
+            ['Notes', '/materials/notes'],
+            ['Revision guides', '/materials/revision-guides'],
+            ['Videos', '/materials/videos'],
+          ]}
         >
           {materials.length > 0 && (
             <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] bg-line">
@@ -184,6 +206,7 @@ function Band({
   sub,
   cta,
   href,
+  links,
   children,
 }: {
   tone: string;
@@ -191,24 +214,51 @@ function Band({
   sub: string;
   cta: string;
   href: string;
+  links?: [string, string][];
   children: React.ReactNode;
 }) {
   return (
     <div
       className={cn(
-        'grid gap-4 rounded-[14px] p-4 text-white md:grid-cols-[240px_minmax(0,1fr)] md:items-center md:p-5 lg:grid-cols-[300px_minmax(0,1fr)]',
+        'grid gap-4 rounded-[14px] p-4 text-white md:grid-cols-[280px_minmax(0,1fr)] md:items-center md:p-5 lg:grid-cols-[340px_minmax(0,1fr)]',
         tone,
       )}
     >
       <div>
-        <h2 className="text-[19px] leading-tight font-extrabold">{title}</h2>
-        <p className="mt-1 text-[13.5px] text-white/90">{sub}</p>
+        <h2 className="text-[20px] leading-tight font-[900] text-inherit">{title}</h2>
+        <p className="mt-1 text-[14px] text-white">{sub}</p>
         <Link href={href} className={cn(ctaBtn, 'mt-3')}>
           {cta} <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 space-y-3">
+        {links && <QuickLinks links={links} />}
+        {children}
+      </div>
     </div>
+  );
+}
+
+/** Small pill links to the category pages, on a coloured band. */
+function QuickLinks({ links, dark }: { links: [string, string][]; dark?: boolean }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {links.map(([text, to]) => (
+        <li key={to}>
+          <Link
+            href={to}
+            className={cn(
+              'inline-flex min-h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold ring-1',
+              dark
+                ? 'bg-white/35 text-on-orange ring-on-orange/20 hover:bg-white/55'
+                : 'bg-white/12 text-white ring-white/30 hover:bg-white/20',
+            )}
+          >
+            {text}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -219,6 +269,7 @@ function Panel({
   sub,
   cta,
   href,
+  links,
   children,
 }: {
   tone: string;
@@ -226,19 +277,21 @@ function Panel({
   sub: string;
   cta: string;
   href: string;
+  links?: [string, string][];
   children: React.ReactNode;
 }) {
   return (
     <div className={cn('flex flex-col gap-3 rounded-[14px] p-4 md:p-5', tone)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[19px] leading-tight font-extrabold">{title}</h2>
-          <p className="mt-1 text-[13.5px] opacity-90">{sub}</p>
+          <h2 className="text-[20px] leading-tight font-[900] text-inherit">{title}</h2>
+          <p className="mt-1 text-[14px]">{sub}</p>
         </div>
         <Link href={href} className={cn(ctaBtn, 'shrink-0')}>
           {cta} <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
+      {links && <QuickLinks links={links} />}
       {children}
     </div>
   );

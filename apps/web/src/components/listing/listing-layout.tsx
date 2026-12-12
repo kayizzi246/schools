@@ -56,12 +56,15 @@ export function ListingHead({
   actions,
   meta,
   placeIcon: PlaceIcon = MapPin,
+  titleWeight = 'font-[900]',
 }: {
   badges?: React.ReactNode;
   title: string;
   place: string;
   /** Icon before `place` (a pin by default; a person for a material's provider). */
   placeIcon?: LucideIcon;
+  /** Weight of the name: 900 for schools and universities, 800 for materials (owner, 2026-12-12). */
+  titleWeight?: 'font-[900]' | 'font-[800]';
   /** e.g. "UGX 1,480,000" (null: no price published). */
   price: string | null;
   /** e.g. "per term, lowest class". */
@@ -75,7 +78,12 @@ export function ListingHead({
       {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
       <div className="mt-2 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] leading-[1.15] font-[900] tracking-tight break-words text-ink sm:text-[28px] md:text-[32px]">
+          <h1
+            className={cn(
+              'text-[24px] leading-[1.15] tracking-tight break-words text-ink sm:text-[28px] md:text-[32px]',
+              titleWeight,
+            )}
+          >
             {title}
           </h1>
           <p className="mt-1 flex items-center gap-1 text-[14px] text-muted">

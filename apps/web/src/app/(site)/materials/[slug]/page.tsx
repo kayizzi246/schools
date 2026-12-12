@@ -151,6 +151,7 @@ export default async function MaterialPage({ params }: Props) {
                   title={m.title}
                   place={`by ${m.provider.displayName} · ${m.subject.name}`}
                   placeIcon={UserRound}
+                  titleWeight="font-[800]"
                   price={price}
                   priceNote={m.priceUGX ? 'one-time price' : 'free download'}
                   actions={

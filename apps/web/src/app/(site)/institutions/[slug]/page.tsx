@@ -31,6 +31,7 @@ import { ProfileLogo, ProfilePage, anchorScroll, profileAction } from '@/compone
 import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { PhotoHero } from '@/components/listing/photo-hero';
+import { BackButton } from '@/components/listing/back-button';
 import { SchoolContact } from '@/components/listing/school-sections';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
@@ -159,7 +160,8 @@ export default async function InstitutionPage({ params }: Props) {
       />
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
-      <PhotoHero name={i.name} photos={i.photos} className="mt-2" cover />
+      <BackButton fallback="/institutions" label="Back to universities" />
+      <PhotoHero name={i.name} photos={i.photos} className="mt-3" cover />
       {!i.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.

@@ -1,3 +1,4 @@
+import { FeesTable } from './fees-table';
 import {
   BadgeCheck,
   BedDouble,
@@ -530,7 +531,6 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
 // ───────────────────────── 6. School fees ─────────────────────────
 
 /** "Senior 1 – Senior 2" → "S1 – S2", "Primary 7" → "P7". */
-export const shortClass = (c: string) => c.replace(/\bSenior\s+/g, 'S').replace(/\bPrimary\s+/g, 'P');
 
 /**
  * Fees per class with Day and Boarding side by side (the template's fee table). The public page shows tuition
@@ -551,67 +551,7 @@ export function FeesPivot({
         This school has not published its fees yet. Send them a message to ask.
       </p>
     );
-  const classes = [...new Set(fees.map((f) => f.classLabel))];
-  const cols = (['DAY', 'BOARDING'] as const).filter((t) => fees.some((f) => f.boardingType === t));
-  const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);
-  const anyReq = requirements && fees.some((f) => f.requirementsUGX);
-  return (
-    <div className={cn(box, 'overflow-hidden')}>
-      <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
-        <table className="w-full min-w-[300px] text-left text-[14px] tabular-nums">
-          <thead>
-            <tr className="text-[12px] tracking-wide text-muted uppercase">
-              <th scope="col" className="px-4 pt-3 pb-2 font-semibold sm:px-5">
-                Class
-              </th>
-              {cols.map((t) => (
-                <th key={t} scope="col" className="px-4 pt-3 pb-2 text-right font-semibold sm:px-5">
-                  {label(t)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {classes.map((c) => (
-              <tr key={c} className="border-t border-line transition-colors hover:bg-[#fafbfd]">
-                <th scope="row" className="px-4 py-3.5 font-semibold text-ink sm:px-5">
-                  {shortClass(c)}
-                </th>
-                {cols.map((t) => {
-                  const f = cell(c, t);
-                  return (
-                    <td key={t} className="px-4 py-3.5 text-right align-top sm:px-5">
-                      {f ? (
-                        <>
-                          <span className="block font-bold whitespace-nowrap text-ink">
-                            {f.tuitionUGX.toLocaleString()}
-                          </span>
-                          {requirements && f.requirementsUGX ? (
-                            <span className="block text-[12px] whitespace-nowrap text-muted">
-                              + {f.requirementsUGX.toLocaleString()} req.
-                            </span>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span className="text-muted" aria-label="Not offered">
-                          —
-                        </span>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className="border-t border-line bg-[#fafbfd] px-4 py-3 text-[12.5px] text-muted sm:px-5">
-        {year ? `${year} fees. ` : ''}Amounts in UGX, per term, as given by the school.
-        {anyReq ? ' “req.” is the extra cost of requirements (uniform, books, etc.).' : ''}
-      </p>
-    </div>
-  );
+  return <FeesTable fees={fees} year={year} requirements={requirements} />;
 }
 
 // ───────────────────────── 7. Applications ─────────────────────────

@@ -1,5 +1,26 @@
 import Link from 'next/link';
-import { Check, ChevronDown, MapPin, type LucideIcon } from 'lucide-react';
+import {
+  BedDouble,
+  Building2,
+  Bus,
+  Check,
+  ChevronDown,
+  Church,
+  Clock,
+  FlaskConical,
+  Goal,
+  LibraryBig,
+  MapPin,
+  Monitor,
+  Music,
+  School,
+  ShieldCheck,
+  Sprout,
+  Stethoscope,
+  Utensils,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { anchorScroll } from './profile-parts';
 
@@ -77,20 +98,30 @@ export function ListingHead({
 
 export type Fact = { label: string; value: React.ReactNode; icon?: LucideIcon };
 
-/** A row of up to four facts: small capital label, value under it; lines above and below. */
+/** Up to four facts as a bordered table of cells: an icon tile, a small capital label and the value under it. */
 export function FactRow({ facts, className }: { facts: Fact[]; className?: string }) {
   if (!facts.length) return null;
   return (
     <dl
-      className={cn('grid grid-cols-2 gap-x-4 gap-y-4 border-y border-line py-4 sm:grid-cols-4', className)}
+      className={cn(
+        'grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line sm:grid-cols-4',
+        className,
+      )}
     >
       {facts.map(({ label, value, icon: Icon }) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">{label}</dt>
-          <dd className="mt-1 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-            {Icon && <Icon className="size-4 shrink-0 text-navy" aria-hidden />}
-            <span className="min-w-0 break-words">{value}</span>
-          </dd>
+        <div
+          key={label}
+          className={cn('relative min-w-0 bg-white px-3.5 py-3 sm:px-4', Icon && 'pl-[60px] sm:pl-[64px]')}
+        >
+          <dt className="text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+            {Icon && (
+              <span className="absolute top-1/2 left-3.5 grid size-9 -translate-y-1/2 place-items-center rounded-[10px] bg-ok-bg text-ok sm:left-4">
+                <Icon className="size-[18px]" aria-hidden />
+              </span>
+            )}
+            {label}
+          </dt>
+          <dd className="mt-0.5 text-[15px] font-bold break-words text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -120,16 +151,46 @@ export function Part({
 }
 
 /** "Key features": short bullet points in two columns. */
+/** An icon for a facility or feature, picked from words in its name; a tick when nothing matches. */
+const FEATURE_ICONS: [RegExp, LucideIcon][] = [
+  [/science|lab(?!.*computer)/i, FlaskConical],
+  [/computer|ict|wi-?fi|internet/i, Monitor],
+  [/library|book/i, LibraryBig],
+  [/pool|swim/i, Waves],
+  [/sport|field|gym|pitch/i, Goal],
+  [/sick|clinic|health|nurse/i, Stethoscope],
+  [/bus|transport/i, Bus],
+  [/chapel|mosque|church|prayer/i, Church],
+  [/music|band|choir/i, Music],
+  [/dorm|hostel|board|accommodation/i, BedDouble],
+  [/kitchen|dining|meal|canteen/i, Utensils],
+  [/farm|garden/i, Sprout],
+  [/classroom/i, School],
+  [/accredit|verified|licen/i, ShieldCheck],
+  [/campus/i, Building2],
+  [/online|distance|evening|weekend/i, Clock],
+];
+const featureIcon = (t: string) => FEATURE_ICONS.find(([re]) => re.test(t))?.[1] ?? Check;
+
+/** Features as a grid of bordered cells, each with its own icon tile (owner, 2026-12-12: "advanced"). */
 export function KeyFeatures({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <ul className="grid gap-x-6 gap-y-2 text-[14.5px] text-ink sm:grid-cols-2">
-      {items.map((t) => (
-        <li key={t} className="flex gap-2">
-          <Check className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={3} aria-hidden />
-          {t}
-        </li>
-      ))}
+    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 md:grid-cols-3">
+      {items.map((t) => {
+        const Icon = featureIcon(t);
+        return (
+          <li
+            key={t}
+            className="flex min-h-14 items-center gap-3 rounded-[12px] border border-line bg-white px-3 py-2.5"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-ok-bg text-ok">
+              <Icon className="size-[18px]" aria-hidden />
+            </span>
+            <span className="min-w-0 text-[14.5px] leading-snug font-semibold text-ink">{t}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

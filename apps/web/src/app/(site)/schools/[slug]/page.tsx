@@ -48,6 +48,7 @@ import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
+import { BackButton } from '@/components/listing/back-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import type { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
@@ -198,7 +199,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
 
   return (
-    <ProfilePage narrow>
+    <ProfilePage narrow dark>
       <RememberView
         item={{
           href: `/schools/${s.slug}`,
@@ -209,7 +210,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       />
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
-      <PhotoHero name={s.name} photos={s.photos} className="mt-2" cover />
+      <BackButton fallback="/schools" label="Back to schools" />
+      <PhotoHero name={s.name} photos={s.photos} className="mt-3" cover />
       {!s.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.

@@ -146,7 +146,7 @@ export function SiteHeader() {
         ref={ref}
         onFocus={show}
         className={cn(
-          'sticky top-0 z-30 px-1.5 pt-2 transition-transform duration-300 ease-out min-[360px]:px-2 motion-reduce:transition-none sm:px-4 sm:pt-3',
+          'site-header sticky top-0 z-30 px-1.5 pt-2 transition-transform duration-300 ease-out min-[360px]:px-2 motion-reduce:transition-none sm:px-4 sm:pt-3',
           hidden && '-translate-y-[calc(100%+4px)]',
         )}
       >

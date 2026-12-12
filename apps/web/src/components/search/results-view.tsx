@@ -13,6 +13,7 @@ import { SearchContextProvider } from './search-context';
 import { SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
 import { SearchPanel } from './search-panel';
+import { StaticHeader } from '@/components/layout/static-header';
 
 const TAB_LABEL: Record<Category, string> = {
   schools: 'Schools',
@@ -74,6 +75,7 @@ export function SearchResultsView({
 
   return (
     <SearchContextProvider searchId={data.searchId}>
+      <StaticHeader />
       <SearchHero category={category} section={section} />
 
       {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}

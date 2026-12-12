@@ -101,11 +101,10 @@
   }
 }
 
-/* Top band of the home page, search/category pages and bursaries: deep forest green, lighter at the top, instead of
-   the old near-black #100e0f (owner, 2026-12-12: less black). White text stays above 10:1. */
+/* Top band of the home page, search/category pages and bursaries: one solid forest green, no gradient or glow
+   (owner, 2026-12-12). White text on it is about 9:1. */
 @utility bg-hero {
-  background-color: #13361f;
-  background-image: linear-gradient(180deg, #1a4a2c 0%, #143a23 55%, #11311d 100%);
+  background-color: #14532d;
 }
 
 /* Search pages: a wider page so the one-row search bar and the result rows have room (owner, 2026-12-12). */
@@ -392,8 +391,15 @@
   /* Where sticky parts sit: under the header, or at the top edge while it is hidden (scrolling down). */
   --header-offset: var(--header-h);
 }
-html[data-header-hidden] {
+html[data-header-hidden],
+html[data-header-static] {
   --header-offset: 0px;
+}
+/* Search pages: the header scrolls away with the page and stays away (StaticHeader). */
+html[data-header-static] .site-header {
+  position: relative;
+  transform: none;
+  translate: none;
 }
 @media (min-width: 640px) {
   :root {

@@ -158,12 +158,18 @@ function Links({ g }: { g: Group }) {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-green mt-16 bg-navy-deep text-white/85">
+    <footer
+      className="on-green mt-16 bg-[#060c08] text-white/85"
+      style={{
+        backgroundImage:
+          'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',
+      }}
+    >
       <div className="container-page pt-10">
         {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="rounded-[16px] bg-navy px-6 py-10 text-center ring-1 ring-white/10 md:py-12"
+          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#0b1a11_0%,#12361f_55%,#0b1a11_100%)] px-6 py-10 text-center md:py-12"
         >
           <p className="font-display text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected

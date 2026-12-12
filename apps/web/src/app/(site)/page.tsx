@@ -62,7 +62,7 @@ export default async function HomePage() {
     <>
       <Hero />
 
-      <div className="home-dark -mb-16 pb-16">
+      <div className="site-dark -mb-32 pb-16">
         <ExploreBlocks
           schools={of('school') as SchoolResult[]}
           institutions={of('institution') as InstitutionResult[]}

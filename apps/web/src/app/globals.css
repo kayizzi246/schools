@@ -595,9 +595,9 @@
   min-width: 7.5rem;
 }
 
-/* Home page below the hero: black and green like the hero (owner's reference, 2026-12-12). Colour tokens are swapped
+/* Black and green pages (owner's reference, 2026-12-12): the home page below the hero and the school profile. Colour tokens are swapped
    inside the scope (as in dashboard dark mode) so the shared result rows, cards and badges follow. Text ≥ 4.5:1. */
-.home-dark {
+.site-dark {
   color-scheme: dark;
   --color-card: #0d1812;
   --color-ink: #eef6f1;
@@ -622,29 +622,35 @@
     radial-gradient(40% 30% at 100% 75%, rgb(34 139 74 / 0.16), transparent 70%);
   color: var(--color-ink);
 }
-.home-dark .bg-white {
+.site-dark .bg-white {
   background-color: #0d1812;
 }
-.home-dark .text-navy,
-.home-dark .text-\[\#0f2418\] {
+.site-dark .text-navy,
+.site-dark .text-\[\#0f2418\] {
   color: #a7e3bf;
 }
-.home-dark .bg-navy {
+.site-dark .bg-navy {
   background-color: #1d6b37;
 }
-.home-dark .bg-navy\/15 {
+.site-dark .bg-navy\/15 {
   background-color: rgb(255 255 255 / 0.1);
 }
-.home-dark .border-\[\#e3e8ee\],
-.home-dark .border-\[\#cdd6df\] {
+.site-dark .border-\[\#e3e8ee\],
+.site-dark .border-\[\#cdd6df\] {
   border-color: rgb(255 255 255 / 0.12);
 }
-.home-dark .bg-\[\#f1f7f3\] {
+.site-dark .bg-\[\#f1f7f3\] {
   background-color: rgb(90 200 140 / 0.12);
 }
-.home-dark .bg-\[\#fff1de\] {
+.site-dark .bg-\[\#fafbfd\],
+.site-dark .bg-\[\#f6f8fa\],
+.site-dark .bg-\[\#f7f9fc\],
+.site-dark .bg-\[\#fffdf9\] {
+  background-color: rgb(255 255 255 / 0.05);
+}
+.site-dark .bg-\[\#fff1de\] {
   background-color: rgb(243 156 50 / 0.15);
 }
-.home-dark .text-\[\#d5dbe1\] {
+.site-dark .text-\[\#d5dbe1\] {
   color: rgb(255 255 255 / 0.25);
 }

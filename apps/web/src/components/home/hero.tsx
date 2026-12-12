@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, ChevronRight, HandCoins, Receipt, ShieldCheck, Star } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Receipt, ShieldCheck, Star } from 'lucide-react';
 import { Directory } from './directory';
 
 const POINTS = [
@@ -11,7 +11,7 @@ const POINTS = [
 
 /**
  * Home hero, black and green (owner's reference, 2026-12-12): a near-black band with soft green light at the sides,
- * the title and subtitle, a row of short points, a slim bursaries banner, then the directory as a dark panel.
+ * the title and subtitle, a row of short points, then the directory as a dark panel.
  */
 export function Hero() {
   const year = new Date().getFullYear();
@@ -60,27 +60,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4 overflow-hidden rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#14532d_0%,#0f3f22_40%,#0a1a10_100%)] p-4 sm:flex-row sm:items-center sm:justify-between md:mt-8 md:p-5">
-          <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-[14px] bg-white/10 ring-1 ring-white/15">
-              <HandCoins className="size-7 text-[#4ade80]" aria-hidden />
-            </span>
-            <div className="text-left">
-              <p className="text-[13.5px] text-white/80">Help with school fees</p>
-              <p className="text-[20px] leading-tight font-[900] md:text-[24px]">
-                Bursaries and scholarships <span className="text-[#4ade80]">for {year}</span>
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/bursaries"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-5 text-[14.5px] font-bold text-[#0f3f22] hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none"
-          >
-            See bursaries <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-
-        <div className="mt-4">
+        <div className="mt-6 md:mt-8">
           <Directory />
         </div>
       </div>

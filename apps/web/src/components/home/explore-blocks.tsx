@@ -189,7 +189,7 @@ export function ExploreBlocks({
           </ul>
           <Link
             href="/for-schools"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[9px] bg-white px-4 text-[14px] font-bold text-[#0f3f22] hover:bg-white/90"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[9px] bg-[#fff] px-4 text-[14px] font-bold text-[#0f3f22] hover:bg-white/90"
           >
             How it works <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -200,7 +200,7 @@ export function ExploreBlocks({
 }
 
 const ctaBtn =
-  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-bold text-[#0f3f22] hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-[#fff] px-4 text-[13.5px] font-bold text-[#0f3f22] hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 
 /** A full-width band: title, one line and a button on the left; its listings on the right. */
 function Band({

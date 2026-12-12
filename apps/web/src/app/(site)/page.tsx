@@ -1,8 +1,7 @@
 import { Hero } from '@/components/home/hero';
-import { ListBanner } from '@/components/home/list-banner';
-import type { HomeData } from '@/components/home/types';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
-import type { SearchResult } from '@edu/shared';
+import type { InstitutionResult, MaterialResult, SchoolResult, SearchResult } from '@edu/shared';
+import { ExploreBlocks, type HomeBursary } from '@/components/home/explore-blocks';
 import { serverApi } from '@/lib/server-api';
 
 const TOP = 40;
@@ -49,17 +48,26 @@ async function topRanked(): Promise<RankedTab[]> {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [data, ranked] = await Promise.all([
-    serverApi<HomeData>('/home', { revalidate: 300, tags: ['home'] }).catch(() => null),
+  const [ranked, bursaries] = await Promise.all([
     topRanked(),
+    serverApi<{ items: HomeBursary[] }>('/bursaries', { revalidate: 300, tags: ['bursaries'] })
+      .then((r) => r?.items ?? [])
+      .catch(() => []),
   ]);
+  const of = <K extends SearchResult['kind']>(kind: K) =>
+    ranked.flatMap((t) => t.results).filter((r): r is Extract<SearchResult, { kind: K }> => r.kind === kind);
   return (
     <>
       <Hero />
 
-      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
+      <ExploreBlocks
+        schools={of('school') as SchoolResult[]}
+        institutions={of('institution') as InstitutionResult[]}
+        materials={of('material') as MaterialResult[]}
+        bursaries={bursaries}
+      />
 
-      <ListBanner cover={data?.popularSchools.find((s) => s.imageUrl)} />
+      <TopRanked tabs={ranked} year={new Date().getFullYear()} />
     </>
   );
 }

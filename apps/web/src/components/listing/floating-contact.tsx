@@ -1,5 +1,6 @@
 import { Phone } from 'lucide-react';
-import { WhatsAppIcon, waLink } from '@/components/dashboard/whatsapp-reply';
+import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
+import { waLink } from '@/lib/whatsapp';
 
 /**
  * Phones and tablets (below 1024px): a bar pinned to the bottom of the screen with "Call" and "WhatsApp" side by

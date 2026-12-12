@@ -616,3 +616,18 @@
 ) {
   border-color: var(--field-border);
 }
+
+/* Phones (owner, 2026-12-12: zoom went wrong on mobile):
+   - nothing may make the page wider than the screen (the phone then zooms out to fit it); clip keeps sticky parts working;
+   - form fields use 16px text, otherwise iPhones zoom in when one is tapped. */
+html,
+body {
+  overflow-x: clip;
+}
+@media (max-width: 767px) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

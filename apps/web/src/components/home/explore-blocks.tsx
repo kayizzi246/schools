@@ -46,7 +46,10 @@ export function ExploreBlocks({
   bursaries: HomeBursary[];
 }) {
   return (
-    <section aria-label="Explore" className="container-page grid gap-3 pt-6 md:grid-cols-2 md:pt-8">
+    <section
+      aria-label="Explore"
+      className="container-page grid grid-cols-1 gap-3 pt-6 md:grid-cols-2 md:pt-8"
+    >
       <Card
         tone={TONE.green}
         title="Schools"
@@ -230,7 +233,7 @@ function Card({
   return (
     <div
       className={cn(
-        'relative isolate flex flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-white ring-1 ring-white/10 md:p-5',
+        'relative isolate flex min-w-0 flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-white ring-1 ring-white/10 md:p-5',
         tone,
       )}
     >

@@ -91,11 +91,7 @@ export function SearchSidebar({ category }: { category: Category }) {
       aria-label="More from us"
       className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
     >
-      <div className="on-green relative overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#1f6b43_0%,#0f3f22_70%)] p-5 text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-orange/15 blur-2xl"
-        />
+      <div className="on-green rounded-[14px] bg-navy-deep p-5 text-white">
         <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-orange uppercase">
           <span className="size-1.5 rounded-full bg-orange" aria-hidden /> We can help
         </p>

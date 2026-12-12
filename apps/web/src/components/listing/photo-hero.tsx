@@ -40,7 +40,7 @@ export function PhotoHero({
         aria-hidden
         className={cn(
           className,
-          'grid place-items-center rounded-[20px] bg-gradient-to-br from-navy to-navy-deep font-display text-6xl font-extrabold text-white/25',
+          'grid place-items-center rounded-[20px] bg-navy font-display text-6xl font-extrabold text-white/25',
           cover ? 'h-[160px] sm:h-[200px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]',
         )}
       >

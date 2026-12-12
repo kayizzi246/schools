@@ -193,7 +193,7 @@ export function RatingBox({
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-page">
                   <span
-                    className="block h-full rounded-full bg-gradient-to-r from-orange to-[#ffbf6b]"
+                    className="block h-full rounded-full bg-orange"
                     style={{ width: `${(c / max) * 100}%` }}
                   />
                 </span>
@@ -210,7 +210,7 @@ export function RatingBox({
 /** The orange-edged price box at the start of the sticky strip. */
 export function PriceBox({ label, unit, value }: { label: string; unit?: string; value: string }) {
   return (
-    <div className="relative overflow-hidden rounded-[10px] bg-[linear-gradient(135deg,#fff3e0_0%,#ffffff_70%)] py-2 pr-3 pl-11 text-left">
+    <div className="relative overflow-hidden rounded-[10px] border border-line bg-white py-2 pr-3 pl-11 text-left">
       <span
         aria-hidden
         className="absolute top-0 left-0 grid size-7 place-items-center rounded-br-[8px] bg-orange text-on-orange"

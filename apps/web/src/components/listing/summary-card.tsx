@@ -44,13 +44,9 @@ export function SummaryCard({
     <section
       aria-labelledby={title ? 'summary-title' : undefined}
       aria-label={title ? undefined : tag}
-      className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fff8ee_0%,#ffffff_45%,#fdf3ff_100%)] p-4 md:p-5"
+      className="rounded-[14px] border border-line bg-white p-4 md:p-5"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-orange/15 blur-3xl"
-      />
-      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-orange/15 px-3 py-1 text-[12px] font-bold text-orange-text">
+      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1 text-[12px] font-semibold text-muted">
         {tag}
       </p>
       {title && (

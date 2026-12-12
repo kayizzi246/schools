@@ -29,7 +29,7 @@ const outline =
   'inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-white px-3.5 text-[13px] font-semibold text-navy ring-1 ring-[#d9e2dc] transition-colors hover:bg-[#f1f7f3]';
 
 const signUp =
-  'inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] font-bold whitespace-nowrap text-on-orange transition-[filter] hover:brightness-105';
+  'inline-flex items-center justify-center gap-1.5 rounded-full bg-orange font-bold whitespace-nowrap text-on-orange transition-[filter] hover:brightness-105';
 
 /** Parents and students have no dashboard: their pass and payments live in the "My pass" pop-up. */
 const isParent = (role: string | undefined) => !role || role === 'LEARNER';

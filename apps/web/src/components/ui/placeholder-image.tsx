@@ -26,7 +26,7 @@ export function ImageOrPlaceholder({
   return (
     <div
       className={cn(
-        'flex h-full w-full items-center justify-center bg-gradient-to-br from-[#c9d6e3] to-[#e8eef5] font-display text-3xl font-bold text-navy/40',
+        'flex h-full w-full items-center justify-center bg-[#e8eef5] font-display text-3xl font-bold text-navy/40',
         className,
       )}
       aria-hidden

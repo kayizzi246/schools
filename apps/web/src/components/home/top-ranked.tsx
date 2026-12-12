@@ -70,7 +70,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
                       layoutId="ranked-tab"
                       aria-hidden
                       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[linear-gradient(135deg,#14532d,#1f6b43)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-navy"
                     />
                   )}
                   <Icon

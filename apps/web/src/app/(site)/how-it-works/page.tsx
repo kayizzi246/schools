@@ -306,14 +306,6 @@ export default function HowItWorksPage() {
 
         {/* Closing call to action, soft light from both sides */}
         <section className="relative isolate overflow-hidden rounded-[18px] border border-line bg-white px-6 py-14 text-center">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 -left-24 -z-10 size-80 -translate-y-1/2 rounded-full bg-orange/25 blur-3xl"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 -right-24 -z-10 size-80 -translate-y-1/2 rounded-full bg-navy/20 blur-3xl"
-          />
           <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
             Verified schools and easy comparisons
           </p>

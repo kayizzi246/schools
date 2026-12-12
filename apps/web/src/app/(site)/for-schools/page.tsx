@@ -13,7 +13,7 @@ import {
   MessageSquareText,
   School,
   Smartphone,
-  Sparkles,
+  Star,
   UserPlus,
   Users,
   Wrench,
@@ -27,7 +27,6 @@ import {
   PhoneInbox,
   PhoneListing,
   PhoneStats,
-  Sparkle,
   StatsCard,
   Swoosh,
 } from '@/components/for-schools/art';
@@ -106,7 +105,7 @@ const TOOLS: { Icon: LucideIcon; title: string; body: string; href: string }[] =
     href: '#plans',
   },
   {
-    Icon: Sparkles,
+    Icon: Star,
     title: 'Featured placement',
     body: 'Shown in searches that match your school, and always labelled “Featured”.',
     href: '#featured',
@@ -148,8 +147,7 @@ export default async function ForSchools() {
             For schools, colleges and teachers
           </p>
           <h1 className="mt-3 text-[32px] leading-[1.12] font-[900] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px]">
-            Bring <Swoosh>Parents</Swoosh> to Your School Without Hassle
-            <Sparkle className="ml-2 inline-block size-7 -translate-y-1 text-orange sm:size-9" />
+            Bring <Swoosh>parents</Swoosh> to your school without hassle
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16.5px]">
             List your school, university or college for free. Parents compare your fees, facilities and
@@ -201,9 +199,6 @@ export default async function ForSchools() {
                 'radial-gradient(45% 50% at 0% 0%, rgba(34,163,90,.4) 0%, transparent 70%)',
             }}
           />
-          <Sparkle className="absolute top-6 left-[12%] size-7 text-orange" />
-          <Sparkle className="absolute right-[10%] bottom-8 size-9 text-orange" />
-          <Sparkle className="absolute top-[40%] right-[6%] size-4 text-[#ffc46e] max-sm:hidden" />
           <div className="flex items-center justify-center gap-5 sm:-mx-28">
             <PhoneListing className="shrink-0 scale-95 max-sm:hidden" />
             <PhoneInbox className="shrink-0" />
@@ -226,7 +221,7 @@ export default async function ForSchools() {
       {/* ── What you get ── */}
       <section className="container-page py-16 text-center">
         <h2 className={h2}>
-          See What <Swoosh>You Get</Swoosh>
+          See what <Swoosh>you get</Swoosh>
         </h2>
         <div className="mt-10 grid gap-5 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="relative overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:p-7">
@@ -237,7 +232,6 @@ export default async function ForSchools() {
             <Link href="#how" className={`${more} mt-4`}>
               How it works <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Sparkle className="absolute right-6 bottom-6 size-20 text-orange sm:size-24" />
           </div>
           <div className="relative grid items-center gap-5 overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-7">
             <div>
@@ -283,11 +277,9 @@ export default async function ForSchools() {
 
       {/* ── Dashboard ── */}
       <section className="relative isolate mt-16 overflow-hidden bg-[#f4f6f9] py-16 sm:py-20">
-        <Sparkle className="absolute top-14 left-[8%] size-10 text-orange max-sm:hidden" />
-        <Sparkle className="absolute top-28 right-[10%] size-7 text-orange max-sm:hidden" />
         <div className="container-page text-center">
           <h2 className={h2}>
-            One Dashboard, <Swoosh>Every Tool</Swoosh>
+            One dashboard, <Swoosh>every tool</Swoosh>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
             Edit your listing, answer parents, read reviews and change your plan, from a phone or a computer.
@@ -303,7 +295,7 @@ export default async function ForSchools() {
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="container-page lg:mr-0 lg:max-w-[640px]">
             <h2 className={h2}>
-              Getting Listed Is <Swoosh>Easy</Swoosh>
+              Getting listed is <Swoosh>easy</Swoosh>
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
               Three steps, and parents can find you in search.
@@ -344,8 +336,6 @@ export default async function ForSchools() {
               aria-hidden
               className="absolute inset-y-0 right-0 left-[22%] -z-10 rounded-l-[28px] bg-orange lg:left-[30%]"
             />
-            <Sparkle className="absolute top-4 right-[8%] size-12 text-[#100e0f]/15" />
-            <Sparkle className="absolute right-[18%] bottom-6 size-8 text-[#100e0f]/15" />
             <PhoneInbox className="relative -mr-14 translate-y-6 scale-90 max-sm:hidden lg:ml-[8%]" />
             <PhoneListing className="relative" />
           </div>
@@ -362,7 +352,7 @@ export default async function ForSchools() {
           <div className="absolute top-0 left-[30%] flex gap-2">
             {[
               [BadgeCheck, 'Verified'],
-              [Sparkles, 'Featured'],
+              [Star, 'Featured'],
             ].map(([Icon, label]) => {
               const I = Icon as LucideIcon;
               return (
@@ -388,7 +378,7 @@ export default async function ForSchools() {
         </div>
         <div>
           <h2 className={h2}>
-            Be Seen <Swoosh>First</Swoosh> by the Right Parents
+            Be seen <Swoosh>first</Swoosh> by the right parents
           </h2>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             With the Featured plan your school shows at the top of searches that match it: the right level,
@@ -410,7 +400,7 @@ export default async function ForSchools() {
       <section id="plans" className="container-page scroll-mt-24 py-12">
         <div className="text-center">
           <h2 className={h2}>
-            Start Free, <Swoosh>Grow</Swoosh> When You Want
+            Start free, <Swoosh>grow</Swoosh> when you want
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
             Prices per term in UGX. Pay with Mobile Money or card. Featured placement only shows when you
@@ -481,7 +471,7 @@ export default async function ForSchools() {
             Teachers and publishers
           </p>
           <h2 className={cn(h2, 'mt-2')}>
-            Sell Your <Swoosh>Notes</Swoosh> and Lessons
+            Sell your <Swoosh>notes</Swoosh> and lessons
           </h2>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             Notes, past papers, revision guides and video lessons. Set your own price or share for free. You
@@ -505,9 +495,6 @@ export default async function ForSchools() {
           className="relative mx-auto grid aspect-square w-full max-w-[380px] place-items-center"
         >
           <span className="absolute inset-[8%] rotate-12 rounded-[38%_62%_55%_45%/45%_40%_60%_55%] bg-orange" />
-          <Sparkle className="absolute top-[4%] left-[10%] size-9 text-orange" />
-          <Sparkle className="absolute right-[2%] bottom-[14%] size-11 text-orange" />
-          <Sparkle className="absolute top-[30%] right-[4%] size-5 text-navy" />
           <div className="relative grid gap-3">
             {[
               [BookOpen, 'Revision notes', 'S4 Biology'],
@@ -540,10 +527,8 @@ export default async function ForSchools() {
       {/* ── Closing call ── */}
       <section className="container-page pb-6">
         <div className="relative isolate overflow-hidden rounded-[24px] bg-[#f4f6f9] px-6 py-14 text-center sm:px-12">
-          <Sparkle className="absolute top-8 left-[7%] size-9 text-orange max-sm:hidden" />
-          <Sparkle className="absolute right-[8%] bottom-10 size-10 text-orange max-sm:hidden" />
           <h2 className={h2}>
-            Put Your School in <Swoosh>Front</Swoosh> of Parents
+            Put your school in <Swoosh>front</Swoosh> of parents
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             Listing is free. Our team checks it, usually within 2 working days, and parents can start

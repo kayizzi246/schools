@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { searchHref } from '@/lib/search-url';
-import { ArrowRight, ArrowUpRight, ChevronDown, Mail, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail } from 'lucide-react';
 import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
 import { Logo } from './logo';
-import { GlowBg } from './glow-bg';
 
 type Group = { title: string; links: readonly (readonly [string, string])[] };
 const q = (p: Record<string, string>) => searchHref(p);
@@ -159,22 +158,13 @@ function Links({ g }: { g: Group }) {
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-green relative isolate mt-16 overflow-hidden bg-[#100e0f] text-white/85">
-      <GlowBg />
+    <footer className="on-green mt-16 bg-navy-deep text-white/85">
       <div className="container-page pt-10">
-        {/* Call to action card with soft glows (no newsletter: there is no mailing list to subscribe to). */}
+        {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="relative isolate overflow-hidden rounded-[20px] bg-[linear-gradient(160deg,#1c4a30_0%,#123222_45%,#0e1f16_100%)] px-6 py-12 ring-1 ring-[#3f9d68]/60 text-center md:py-14"
+          className="rounded-[16px] bg-navy px-6 py-10 text-center ring-1 ring-white/10 md:py-12"
         >
-          <span
-            aria-hidden
-            className="absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-[radial-gradient(circle,rgba(95,196,138,.45),transparent_68%)]"
-          />
-          <span
-            aria-hidden
-            className="absolute -right-24 -bottom-28 -z-10 size-96 rounded-full bg-[radial-gradient(circle,rgba(243,156,50,.45),transparent_68%)]"
-          />
           <p className="font-display text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected
           </p>
@@ -190,7 +180,7 @@ export function SiteFooter() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/register"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-orange to-[#ffb45c] px-6 font-display text-[14px] font-bold text-navy"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-6 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
             >
               Create a free account <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -241,7 +231,6 @@ export function SiteFooter() {
 
         <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
           <p className="flex items-start gap-2 text-[13px] sm:items-center">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-orange sm:mt-0" aria-hidden />
             <span>
               <span className="font-bold text-orange">Free listing</span>
               <span className="font-bold text-white"> for schools.</span> Add your fees, photos and
@@ -250,7 +239,7 @@ export function SiteFooter() {
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-orange to-[#ffb45c] px-5 font-display text-[13px] font-bold text-navy"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-5 font-display text-[13px] font-bold text-on-orange hover:bg-orange-hover"
           >
             List your school
           </Link>
@@ -265,7 +254,7 @@ export function SiteFooter() {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-[linear-gradient(135deg,#1a5c39,#134a2a)] p-4">
+          <div className="rounded-[14px] bg-white/[.06] p-4">
             <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>

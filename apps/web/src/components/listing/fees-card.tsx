@@ -43,10 +43,6 @@ export function FeesCard({
     >
       {/* Dark band: the headline figure */}
       <div className="relative overflow-hidden bg-navy px-5 pt-5 pb-6 text-white">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-12 size-44 rounded-full bg-orange/30 blur-3xl"
-        />
         <div className="relative flex items-center justify-between gap-2">
           <h2
             id="fees-card-title"
@@ -129,7 +125,7 @@ export function FeesCard({
                   </div>
                   <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-page">
                     <span
-                      className="block h-full rounded-full bg-gradient-to-r from-orange to-[#ffbf6b] transition-[width] duration-500"
+                      className="block h-full rounded-full bg-orange transition-[width] duration-500"
                       style={{ width: `${(r.total / max) * 100}%` }}
                     />
                   </span>

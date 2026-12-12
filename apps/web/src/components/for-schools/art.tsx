@@ -8,7 +8,7 @@ import {
   LayoutList,
   MapPin,
   MessageSquare,
-  Sparkles,
+  CreditCard,
   Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -19,39 +19,10 @@ import { cn } from '@/lib/utils';
  * reads them as real figures.
  */
 
-/** Four-pointed sparkle, in the current text colour. */
-export function Sparkle({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className={cn('pointer-events-none', className)}>
-      <path
-        fill="currentColor"
-        d="M12 0C12.7 6.4 17.6 11.3 24 12C17.6 12.7 12.7 17.6 12 24C11.3 17.6 6.4 12.7 0 12C6.4 11.3 11.3 6.4 12 0Z"
-      />
-    </svg>
-  );
-}
-
 /** A word with a hand-drawn orange line under it. */
 export function Swoosh({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="relative inline-block whitespace-nowrap">
-      {children}
-      <svg
-        aria-hidden
-        viewBox="0 0 120 12"
-        preserveAspectRatio="none"
-        className="absolute -bottom-1.5 left-0 h-[9px] w-full text-orange"
-      >
-        <path
-          d="M2 9 C 30 2, 70 2, 118 7"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      </svg>
-    </span>
-  );
+  // Plain text now: no drawn underline (owner, 2026-12-12: standard look).
+  return <>{children}</>;
 }
 
 function Example({ className }: { className?: string }) {
@@ -140,7 +111,7 @@ export function PhoneListing({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('w-[220px] rounded-[30px] bg-[#100e0f] p-2', className)}>
       <div className="overflow-hidden rounded-[24px] bg-white">
-        <div className="relative h-24 bg-[linear-gradient(135deg,#14532d,#2a7a4f_60%,#5fc48a)]">
+        <div className="relative h-24 bg-navy">
           <Example className="absolute top-2 right-2 bg-white/85" />
           <span className="absolute -bottom-5 left-3 grid size-11 place-items-center rounded-[12px] bg-white text-[13px] font-[900] text-navy ring-2 ring-white">
             YS
@@ -229,7 +200,7 @@ const SIDE = [
   [LayoutList, 'My listing'],
   [Inbox, 'Messages'],
   [Star, 'Reviews'],
-  [Sparkles, 'Plans'],
+  [CreditCard, 'Plans'],
 ] as const;
 
 /** Phone showing the statistics page. */
@@ -278,7 +249,7 @@ export function DashboardMock() {
         </ul>
         <div className="mt-6 rounded-[12px] bg-[#f4f6f9] p-3 text-center">
           <span className="mx-auto grid size-9 place-items-center rounded-[10px] bg-orange text-on-orange">
-            <Sparkles className="size-4" />
+            <Star className="size-4" />
           </span>
           <p className="mt-2 text-[10px] font-[800] text-ink">Get Featured</p>
           <p className="mt-0.5 text-[8.5px] text-muted">Labelled, in matching searches</p>

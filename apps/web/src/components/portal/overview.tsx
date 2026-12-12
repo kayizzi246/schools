@@ -111,12 +111,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       {/* ── Header card: name, live state, new leads and where the alerts go ── */}
       <section
         aria-labelledby="home-title"
-        className="on-green relative overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#0f3f22,#14532d_55%,#1f6b3c)] p-5 text-white md:p-7"
+        className="on-green relative overflow-hidden rounded-[20px] bg-navy-deep p-5 text-white md:p-7"
       >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-orange/25 blur-3xl"
-        />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
             <h1

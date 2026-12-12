@@ -597,3 +597,9 @@
 .dash-table td select {
   min-width: 7.5rem;
 }
+
+/* Profile pages (school, university, material): black text, and dark grey for the small text (owner, 2026-12-12). */
+.profile-text {
+  --color-ink: #0b0f14;
+  --color-muted: #3a444e;
+}

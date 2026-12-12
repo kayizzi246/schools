@@ -25,8 +25,8 @@ export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var
  */
 export function ProfilePage({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className="text-compact -mb-16 bg-page pb-14 text-base">
-      <div className={cn('container-page pt-3', narrow ? 'max-w-[1200px]' : 'max-w-[1240px]')}>
+    <div className="text-compact profile-text -mb-16 bg-page pb-14 text-base">
+      <div className={cn('container-page pt-3 max-sm:px-2', narrow ? 'max-w-[1200px]' : 'max-w-[1240px]')}>
         {children}
       </div>
     </div>

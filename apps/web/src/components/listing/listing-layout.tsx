@@ -35,7 +35,7 @@ import { anchorScroll } from './profile-parts';
 export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
   return (
     <div className="mt-3 grid gap-4 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
-      <div className="min-w-0 rounded-[14px] border border-line bg-white p-3.5 sm:p-4 md:p-5">{main}</div>
+      <div className="min-w-0 rounded-[14px] border border-line bg-white p-3 sm:p-4 md:p-5">{main}</div>
       <aside
         aria-label="Contact"
         className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"
@@ -122,11 +122,14 @@ export function FactRow({ facts, className }: { facts: Fact[]; className?: strin
       {facts.map(({ label, value, icon: Icon }) => (
         <div
           key={label}
-          className={cn('relative min-w-0 bg-white px-3.5 py-3 sm:px-4', Icon && 'pl-[60px] sm:pl-[64px]')}
+          className={cn(
+            'relative min-w-0 bg-white px-3 py-2.5 sm:px-4 sm:py-3',
+            Icon && 'pl-[52px] sm:pl-[64px]',
+          )}
         >
           <dt className="text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">
             {Icon && (
-              <span className="absolute top-1/2 left-3.5 grid size-9 -translate-y-1/2 place-items-center rounded-[10px] bg-ok-bg text-ok sm:left-4">
+              <span className="absolute top-1/2 left-2.5 grid size-8 -translate-y-1/2 sm:size-9 place-items-center rounded-[10px] bg-ok-bg text-ok sm:left-4">
                 <Icon className="size-[18px]" aria-hidden />
               </span>
             )}
@@ -152,7 +155,7 @@ export function Part({
   className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-7', className)}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-5 md:mt-7', className)}>
       <h2 id={`${id}-title`} className="mb-3 text-[18px] font-extrabold text-ink">
         {title}
       </h2>
@@ -193,7 +196,7 @@ export function KeyFeatures({ items }: { items: string[] }) {
         return (
           <li
             key={t}
-            className="flex min-h-14 items-center gap-3 rounded-[12px] border border-line bg-white px-3 py-2.5"
+            className="flex min-h-12 items-center gap-2.5 rounded-[12px] border border-line bg-white px-2.5 py-2 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-ok-bg text-ok">
               <Icon className="size-[18px]" aria-hidden />

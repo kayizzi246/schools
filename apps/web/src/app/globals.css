@@ -644,10 +644,10 @@ a.dash-card:hover,
 
 /* Dashboard headings and buttons (2026-12-10, owner's request): every heading in Inter 900; buttons get a soft
    gradient, a light top edge, a coloured shadow and a small lift on hover. Text on orange stays #094a0b. */
-/* Owner's reference (2026-12-14): headings bold (700), not black; zero specificity so a heading's own weight class
-   (e.g. the quiet medium-weight card titles) wins. */
-:where(.dash-shell) :where(h1, h2, h3, h4, h5, h6) {
-  font-weight: 700;
+/* Owner, 2026-12-14 (later): every dashboard heading in weight 900. Outside the Tailwind layers, so it wins over a
+   heading's own weight class. */
+.dash-shell :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 900;
   letter-spacing: -0.01em;
 }
 .dash-shell .btn:not(.btn-link) {

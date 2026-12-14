@@ -64,7 +64,7 @@ export function PageHeader({
   return (
     <div className="dash-rule mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-[#e3e8ee] pb-5">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-ink md:text-[32px]">
+        <h1 className="text-[26px] leading-tight font-[900] tracking-[-0.02em] text-ink md:text-[32px]">
           {title}
         </h1>
         {home && greet && (
@@ -187,7 +187,7 @@ export function Panel({
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
             <div className="min-w-0">
               {title && (
-                <h2 className="text-[16px] leading-tight font-medium text-muted md:text-[17px]">{title}</h2>
+                <h2 className="text-[16px] leading-tight font-[900] text-ink md:text-[17px]">{title}</h2>
               )}
               {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
             </div>

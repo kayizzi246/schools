@@ -46,11 +46,12 @@ export function ListingCarousel({
   const track = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const hold = useRef({ hover: false, focus: false, hidden: true, touchedAt: 0 });
-  // The tall tile on wide screens moves its cards upward (owner, 2026-12-14); everywhere else they move sideways.
+  // The tall tile on wide screens with a mouse moves its cards upward (owner, 2026-12-14); everywhere else, phones in
+  // "desktop site" mode included, they move sideways like the universities tile.
   const [vertical, setVertical] = useState(false);
   useEffect(() => {
     if (!fill) return;
-    const mq = window.matchMedia('(min-width: 1280px)');
+    const mq = window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine)');
     const on = () => setVertical(mq.matches);
     on();
     mq.addEventListener('change', on);
@@ -130,7 +131,7 @@ export function ListingCarousel({
                 vertical
                   ? 'h-full'
                   : fill
-                    ? 'aspect-[16/10] h-full min-h-[220px] md:aspect-auto'
+                    ? 'aspect-[16/9] md:aspect-auto md:h-full md:min-h-[220px]'
                     : 'aspect-[16/9]',
               )}
             >

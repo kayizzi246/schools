@@ -30,30 +30,34 @@ export type HomeBursary = {
 };
 
 /**
- * One light colour per tile (owner, 2026-12-14: "use light colour in the background"): pale sky, rose, violet and
- * peach, each with its own deep colour for the heading and pills (all 7:1 or better on the pale background).
+ * One strong colour per tile (owner, 2026-12-14: "use strong colours like yellow"): yellow, sky blue, pink and orange,
+ * with deep text in the same family (all 7:1 or better on the lightest stop).
  */
 type Tone = { bg: string; ink: string; pill: string };
 const TONE: Record<'blue' | 'purple' | 'orange' | 'teal', Tone> = {
+  // Schools
   blue: {
-    bg: 'bg-[linear-gradient(135deg,#e6f3fb_0%,#d3eaf8_100%)] ring-[#c4e0f2]',
-    ink: 'text-[#0c4a6e]',
-    pill: 'text-[#0c4a6e] ring-[#b9d9ee] hover:bg-[#0c4a6e] hover:text-white',
+    bg: 'bg-[linear-gradient(135deg,#fde047_0%,#facc15_100%)] ring-[#eab308]/40',
+    ink: 'text-[#422006]',
+    pill: 'text-[#422006] ring-[#ca8a04]/40 hover:bg-[#422006] hover:text-white',
   },
+  // Past papers
   purple: {
-    bg: 'bg-[linear-gradient(135deg,#fdedf3_0%,#fadbe7_100%)] ring-[#f3cadb]',
-    ink: 'text-[#881337]',
-    pill: 'text-[#881337] ring-[#efc2d4] hover:bg-[#881337] hover:text-white',
+    bg: 'bg-[linear-gradient(135deg,#f9a8d4_0%,#f472b6_100%)] ring-[#ec4899]/40',
+    ink: 'text-[#500724]',
+    pill: 'text-[#500724] ring-[#db2777]/40 hover:bg-[#500724] hover:text-white',
   },
+  // Universities
   orange: {
-    bg: 'bg-[linear-gradient(135deg,#f1ecfe_0%,#e4dbfd_100%)] ring-[#d8ccfa]',
-    ink: 'text-[#4c1d95]',
-    pill: 'text-[#4c1d95] ring-[#d3c5f8] hover:bg-[#4c1d95] hover:text-white',
+    bg: 'bg-[linear-gradient(135deg,#7dd3fc_0%,#38bdf8_100%)] ring-[#0ea5e9]/40',
+    ink: 'text-[#082f49]',
+    pill: 'text-[#082f49] ring-[#0284c7]/40 hover:bg-[#082f49] hover:text-white',
   },
+  // Bursaries
   teal: {
-    bg: 'bg-[linear-gradient(135deg,#fef1e8_0%,#fde1cf_100%)] ring-[#f7d1b8]',
-    ink: 'text-[#7c2d12]',
-    pill: 'text-[#7c2d12] ring-[#f3c8ac] hover:bg-[#7c2d12] hover:text-white',
+    bg: 'bg-[linear-gradient(135deg,#fdba74_0%,#fb923c_100%)] ring-[#f97316]/40',
+    ink: 'text-[#431407]',
+    pill: 'text-[#431407] ring-[#ea580c]/40 hover:bg-[#431407] hover:text-white',
   },
 };
 
@@ -237,7 +241,7 @@ function Tile({
               {title}
             </Link>
           </h3>
-          <p className="mt-1 text-[12.5px] text-[#3d4a57]">{sub}</p>
+          <p className={cn('mt-1 text-[12.5px] font-medium opacity-85', tone.ink)}>{sub}</p>
         </div>
         <Link
           href={href}

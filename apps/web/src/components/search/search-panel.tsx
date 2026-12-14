@@ -103,9 +103,9 @@ const HINTS: Record<Category, string[]> = {
 };
 
 const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[13.5px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[13.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[15px] font-extrabold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 const chip =
   'inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 px-3.5 text-[14px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none';
 
@@ -252,7 +252,7 @@ export function SearchPanel({
               enterKeyHint="search"
               className={cn(
                 box,
-                'pr-11 pl-11 font-bold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
+                'pr-11 pl-11 font-extrabold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
               )}
             />
             <RollingHint hints={HINTS[category]} show={q === ''} />
@@ -438,7 +438,7 @@ export function SearchPanel({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[13.5px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[15px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
         >
           {pending ? (
             <Loader2 className="size-[18px] animate-spin" aria-hidden />

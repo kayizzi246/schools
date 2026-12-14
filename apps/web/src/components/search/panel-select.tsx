@@ -101,10 +101,10 @@ export function PanelSelect({
               aria-haspopup="listbox"
               aria-labelledby={`${id}-label ${id}-value`}
               className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[13.5px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
                 chosen
-                  ? 'border-navy font-bold text-navy'
-                  : 'border-[var(--field-border)] font-bold text-[#111111] hover:border-navy',
+                  ? 'border-navy font-extrabold text-navy'
+                  : 'border-[var(--field-border)] font-extrabold text-[#111111] hover:border-navy',
                 open && 'border-navy',
               )}
             >
@@ -228,10 +228,10 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[13.5px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
-                ? 'border-navy font-bold text-navy'
-                : 'border-[var(--field-border)] font-bold text-[#111111] hover:border-navy',
+                ? 'border-navy font-extrabold text-navy'
+                : 'border-[var(--field-border)] font-extrabold text-[#111111] hover:border-navy',
               open && 'border-navy',
             )}
           >

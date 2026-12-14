@@ -1,26 +1,6 @@
 import Link from 'next/link';
-import {
-  BedDouble,
-  Building2,
-  Bus,
-  Check,
-  ChevronDown,
-  Church,
-  Clock,
-  FlaskConical,
-  Goal,
-  LibraryBig,
-  MapPin,
-  Monitor,
-  Music,
-  School,
-  ShieldCheck,
-  Sprout,
-  Stethoscope,
-  Utensils,
-  Waves,
-  type LucideIcon,
-} from 'lucide-react';
+import { featureIcon } from '@/lib/feature-icons';
+import { ChevronDown, MapPin, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { anchorScroll } from './profile-parts';
 
@@ -180,26 +160,6 @@ export function Part({
 }
 
 /** "Key features": short bullet points in two columns. */
-/** An icon for a facility or feature, picked from words in its name; a tick when nothing matches. */
-const FEATURE_ICONS: [RegExp, LucideIcon][] = [
-  [/science|lab(?!.*computer)/i, FlaskConical],
-  [/computer|ict|wi-?fi|internet/i, Monitor],
-  [/library|book/i, LibraryBig],
-  [/pool|swim/i, Waves],
-  [/sport|field|gym|pitch/i, Goal],
-  [/sick|clinic|health|nurse/i, Stethoscope],
-  [/bus|transport/i, Bus],
-  [/chapel|mosque|church|prayer/i, Church],
-  [/music|band|choir/i, Music],
-  [/dorm|hostel|board|accommodation/i, BedDouble],
-  [/kitchen|dining|meal|canteen/i, Utensils],
-  [/farm|garden/i, Sprout],
-  [/classroom/i, School],
-  [/accredit|verified|licen/i, ShieldCheck],
-  [/campus/i, Building2],
-  [/online|distance|evening|weekend/i, Clock],
-];
-const featureIcon = (t: string) => FEATURE_ICONS.find(([re]) => re.test(t))?.[1] ?? Check;
 
 /** Features as a grid of coloured cards, each with its own solid icon tile (owner, 2026-12-12 "advanced", 2026-12-14 "styled"). */
 export function KeyFeatures({ items }: { items: string[] }) {

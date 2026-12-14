@@ -476,6 +476,220 @@
   min-width: 0;
 }
 
+/* Advanced form controls (owner, 2026-12-14: "advanced form designs"), components/dashboard/fields.tsx.
+   Choice cards: multi-choice as cards with an icon tile and a tick box on the right that fills green when picked. */
+:root {
+  --field-pick-strong: rgb(20 83 45 / 0.1);
+}
+.dash-main {
+  --field-pick-strong: rgb(42 122 79 / 0.12);
+}
+.dash-dark {
+  --field-pick-strong: rgb(142 162 255 / 0.18);
+  --choice-border: rgb(255 255 255 / 0.16);
+  --choice-bg: rgb(255 255 255 / 0.03);
+  --choice-icon: rgb(255 255 255 / 0.08);
+  --seg-track: rgb(255 255 255 / 0.07);
+  --seg-on: #14532d;
+  --seg-on-text: #ffffff;
+  --chip-text: #dbe3ff;
+}
+.choice-card {
+  display: flex;
+  min-height: 50px;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 13px;
+  border: 1.5px solid var(--choice-border, #e1e6ec);
+  background-color: var(--choice-bg, #ffffff);
+  padding: 0.375rem 0.75rem 0.375rem 0.875rem;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.choice-card:has(.choice-icon) {
+  padding-left: 0.5rem;
+}
+.choice-card:hover {
+  border-color: #aeb9c4;
+  box-shadow: 0 4px 12px -6px rgb(16 24 40 / 0.18);
+}
+.choice-card:has(:checked) {
+  border-color: var(--field-accent);
+  background-color: var(--field-pick);
+}
+.choice-card:has(:focus-visible) {
+  box-shadow: 0 0 0 4px var(--field-ring);
+  border-color: var(--field-accent);
+}
+.choice-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background-color: var(--choice-icon, #f1f4f7);
+  color: var(--color-muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.choice-card:has(:checked) .choice-icon {
+  background-color: var(--field-accent);
+  color: #ffffff;
+}
+.choice-tick {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1.5px solid #c3ccd5;
+  background-color: var(--choice-bg, #ffffff);
+  color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.choice-card:has(:checked) .choice-tick {
+  border-color: var(--field-accent);
+  background-color: var(--field-accent);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+/* One choice: a segmented control (soft track, the picked option a raised white segment). */
+.seg-track {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+  border-radius: 14px;
+  background-color: var(--seg-track, #eef1f4);
+  padding: 4px;
+}
+.seg-option {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  min-height: 44px;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.25rem 0.75rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.seg-option:hover {
+  color: var(--color-ink);
+}
+.seg-option:has(:checked) {
+  background-color: var(--seg-on, #ffffff);
+  color: var(--seg-on-text, #14532d);
+  font-weight: 800;
+  box-shadow:
+    0 1px 3px rgb(16 24 40 / 0.12),
+    0 1px 1px rgb(16 24 40 / 0.05);
+}
+.seg-option:has(:focus-visible) {
+  outline: 2px solid var(--field-accent);
+  outline-offset: 1px;
+}
+/* Chip list field (subjects): chips and a small input in one field-like box. */
+.tag-box {
+  display: flex;
+  min-height: 46px;
+  cursor: text;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  border-radius: 11px;
+  border: 1.5px solid var(--choice-border, #d5dce3);
+  background-color: var(--choice-bg, #ffffff);
+  padding: 6px 8px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.tag-box:hover {
+  border-color: #9aa6b2;
+}
+.tag-box:focus-within {
+  border-color: var(--field-accent);
+  box-shadow: 0 0 0 4px var(--field-ring);
+}
+.tag-box[data-invalid] {
+  border-color: var(--color-bad);
+}
+.tag-chip {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  background-color: var(--field-pick-strong);
+  padding: 0 4px 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--chip-text, #1d6b37);
+}
+.tag-box input.tag-input {
+  min-width: 8rem;
+  min-height: 32px !important;
+  flex: 1;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 6px !important;
+  outline: none;
+}
+.tag-suggest {
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--choice-border, #cfd6de);
+  padding: 0 0.7rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-muted);
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
+.tag-suggest:hover {
+  border-color: var(--field-accent);
+  border-style: solid;
+  background-color: var(--field-pick);
+  color: var(--field-accent);
+}
+@media (pointer: coarse) {
+  .tag-suggest {
+    min-height: 40px;
+  }
+}
+/* Save bar that stays at the bottom of long forms. */
+.save-bar {
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(10px);
+}
+.dash-dark .save-bar {
+  background-color: rgb(8 32 15 / 0.92);
+}
+
 /* Cards and panels (dashboard redesign): a hairline edge and a soft shadow, a faint rule under the header. Uses a
    shadow, not a border, so the flat-look rule above does not hide it. */
 .dash-card {
@@ -519,7 +733,7 @@ a.dash-card:hover,
   border-top-right-radius: 24px;
   box-shadow: 8px -8px 0 8px var(--dash-frame, #ffffff);
 }
-.dash-card {
+.dash-shell:not(.dash-dark) .dash-card {
   background-color: #f7f8fb;
 }
 .dash-dark .dash-frame .dash-top {

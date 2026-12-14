@@ -184,7 +184,7 @@ export function KeyFeatures({ items }: { items: string[] }) {
             >
               <Icon className="size-[18px]" aria-hidden />
             </span>
-            <span className="min-w-0 text-[14.5px] leading-snug font-semibold text-ink">{t}</span>
+            <span className="min-w-0 text-[14.5px] leading-snug font-bold text-ink">{t}</span>
           </li>
         );
       })}

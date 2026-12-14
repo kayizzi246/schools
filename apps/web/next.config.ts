@@ -7,6 +7,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@edu/shared'],
+  // Pages already opened (or loaded ahead on hover) are reused for 30 s, so going back and forth is instant.
+  experimental: { staleTimes: { dynamic: 30 } },
   outputFileTracingRoot: path.join(__dirname, '../../'),
   // Compare is a pop-up only (owner, 2026-12-12): old links open it on the home page.
   async redirects() {

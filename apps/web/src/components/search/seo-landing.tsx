@@ -1,13 +1,23 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import type { SearchResponse } from '@edu/shared';
+import { HomeCta } from '@/components/home/home-cta';
 import { JsonLd } from '@/components/listing/json-ld';
-import { buttonVariants } from '@/components/ui/button';
-import { RankScroll, ResultCard } from './result-card';
 import { getLists } from '@/lib/search-data';
-import { toCategory } from '@/lib/search-url';
+import { searchHref, toCategory } from '@/lib/search-url';
+import { ranks } from './result-card';
+import { ResultsTable, tableKind } from './results-table';
+import { SearchContextProvider } from './search-context';
+import { SearchHero } from './search-hero';
 import { SearchPanel } from './search-panel';
+import { SearchSidebar } from './search-sidebar';
 
-/** Server-rendered landing page for SEO (district, level, course field, subject), with the same search panel. */
+/**
+ * Server-rendered landing page for SEO (district, level, course field, subject), laid out like the category search
+ * pages (owner, 2026-12-14: "these pages have to look like the schools page"): the dark band with the directory
+ * switch and the page's own title, the sticky search bar, the results table on the tinted band with the help column,
+ * and the closing call to action.
+ */
 export async function SeoLanding({
   title,
   intro,
@@ -31,38 +41,65 @@ export async function SeoLanding({
       params.district ?? (lists.districts.some((d) => d.slug === params.where) ? params.where : undefined),
   };
   const keep = Object.fromEntries(Object.entries(params).filter(([k]) => k !== 'category' && k !== 'where'));
+  const kind = tableKind(category, params.view);
+  const more = data.total > data.results.length;
   return (
-    <div className="container-page py-5">
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
-        <Link href="/" className="hover:underline">
-          Home
-        </Link>{' '}
-        / <span>{title}</span>
-      </nav>
-      <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="mt-2 max-w-3xl text-muted">{intro}</p>
-      <div className="sticky top-[var(--header-offset)] z-30 -mx-4 mt-5 border-y border-line bg-white px-4 transition-[top] duration-300 motion-reduce:transition-none md:mx-0 md:rounded-[14px] md:border md:px-4">
-        <SearchPanel category={category} params={start} keep={keep} lists={lists} />
-      </div>
-      {links && links.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={buttonVariants({ variant: 'outline' })}>
-              {l.label}
-            </Link>
-          ))}
+    <SearchContextProvider searchId={data.searchId}>
+      <SearchHero category={category} section={null} title={title} sub={intro} crumb />
+
+      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+        <div className="container-wide">
+          <SearchPanel category={category} params={start} keep={keep} lists={lists} />
         </div>
+      </div>
+
+      <div className="bg-[#f4f7f5]">
+        <div className="container-wide py-8 md:py-12">
+          <h2 className="sr-only">
+            {title} ({data.total.toLocaleString()})
+          </h2>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0 space-y-4">
+              {links && links.length > 0 && (
+                <nav aria-label="Narrow down" className="flex flex-wrap gap-2">
+                  {links.map((l) => (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-navy shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_2px_6px_-3px_rgb(16_24_40/0.15)] transition-colors hover:bg-navy hover:text-white"
+                    >
+                      {l.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              {data.total === 0 ? (
+                <p className="rounded-[14px] bg-white p-6 text-muted">No verified listings here yet.</p>
+              ) : (
+                <ResultsTable
+                  kind={kind}
+                  results={data.results}
+                  numbers={ranks(data.results, 1, data.results.length)}
+                />
+              )}
+              {more && (
+                <div className="flex justify-center pt-2">
+                  <Link
+                    href={searchHref(start)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[9px] bg-navy px-5 font-semibold text-white hover:bg-navy-deep"
+                  >
+                    See all {data.total.toLocaleString()} <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </div>
+              )}
+            </div>
+            <SearchSidebar category={category} />
+          </div>
+        </div>
+      </div>
+      {category !== 'materials' && (
+        <HomeCta audience={category === 'institutions' ? 'institutions' : 'schools'} />
       )}
-      <RankScroll className="mt-6">
-        <ul className="space-y-3">
-          {data.results.map((r) => (
-            <li key={r.id}>
-              <ResultCard result={r} />
-            </li>
-          ))}
-        </ul>
-      </RankScroll>
-      {data.total === 0 && <p className="mt-6 text-muted">No verified listings here yet.</p>}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -76,6 +113,6 @@ export async function SeoLanding({
           })),
         }}
       />
-    </div>
+    </SearchContextProvider>
   );
 }

@@ -26,7 +26,20 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
  * Dark glow band on top of every search page: a switch between the three directories and the page title. The search
  * itself is the panel under it (`SearchPanel`, owner 2026-12-11: one search per page).
  */
-export function SearchHero({ category, section }: { category: Category; section: Section | null }) {
+export function SearchHero({
+  category,
+  section,
+  title,
+  sub,
+  crumb,
+}: {
+  category: Category;
+  section: Section | null;
+  /** Landing pages (e.g. "Schools in Kampala") give their own title, text and breadcrumb. */
+  title?: string;
+  sub?: string;
+  crumb?: boolean;
+}) {
   const head = CATEGORY_HEADING[category];
   return (
     <GlowBand>
@@ -51,14 +64,26 @@ export function SearchHero({ category, section }: { category: Category; section:
             </Link>
           ))}
         </nav>
+        {crumb && title && (
+          <nav aria-label="Breadcrumb" className="mt-3 text-[13px] text-white/85">
+            <Link href="/" className="hover:text-white hover:underline">
+              Home
+            </Link>{' '}
+            /{' '}
+            <Link href={CATEGORY_PATH[category]} className="hover:text-white hover:underline">
+              {head.tab}
+            </Link>{' '}
+            / <span aria-current="page">{title}</span>
+          </nav>
+        )}
         <h1
           className="mt-3 text-[24px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[34px]"
           data-testid="search-heading"
         >
-          {section?.title ?? head.title}
+          {title ?? section?.title ?? head.title}
         </h1>
         <p className="mt-1 max-w-2xl text-[13.5px] text-white/85 md:mx-auto md:text-[15px]">
-          {section ? `${section.sub}.` : head.sub}
+          {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
       </div>
     </GlowBand>

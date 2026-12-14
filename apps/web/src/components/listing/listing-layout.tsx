@@ -15,7 +15,9 @@ import { anchorScroll } from './profile-parts';
 export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
   return (
     <div className="mt-3 grid gap-4 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
-      <div className="min-w-0 rounded-[14px] border border-line bg-white p-3 sm:p-4 md:p-5">{main}</div>
+      <div className="min-w-0 rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-5 md:p-7">
+        {main}
+      </div>
       <aside
         aria-label="Contact"
         className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"

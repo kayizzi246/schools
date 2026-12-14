@@ -1,7 +1,8 @@
 'use client';
 
+import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +12,9 @@ export type Opt = { value: string; label: string };
  * The search panel's dropdown: a bold box with its label on the top border. It opens a list with a tick on the
  * chosen item and a "find" box when the list is long (districts, subjects). Arrow keys, Enter and Escape work;
  * picking an item calls `onChange` (the panel searches straight away).
+ *
+ * Phones (under 768px, owner 2026-12-14): the list opens as a panel pinned to the top of the screen instead of a
+ * dropdown, so it never flips off-screen, and the keyboard opens only when the "find" box is tapped.
  */
 export function PanelSelect({
   label,
@@ -42,6 +46,15 @@ export function PanelSelect({
   }, [all, filter]);
   const current = all.find((o) => o.value === value) ?? all[0]!;
   const chosen = value !== '';
+  const [phone, setPhone] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     if (open) listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -76,6 +89,134 @@ export function PanelSelect({
     e.preventDefault();
   };
   const optionId = (i: number) => `${id}-o${i}`;
+
+  if (phone)
+    return (
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        {/* Label on the box's top border on phones; above the box, like a form field, from md up. */}
+        <div className={cn('relative md:flex md:flex-col md:gap-1.5', className)}>
+          <Dialog.Trigger asChild>
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-labelledby={`${id}-label ${id}-value`}
+              className={cn(
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[13.5px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                chosen
+                  ? 'border-navy font-bold text-navy'
+                  : 'border-[var(--field-border)] font-bold text-[#111111] hover:border-navy',
+                open && 'border-navy',
+              )}
+            >
+              <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
+                {current.label}
+              </span>
+              <ChevronDown
+                className={cn(
+                  'size-[18px] shrink-0 text-navy transition-transform duration-200',
+                  open && 'rotate-180',
+                )}
+                strokeWidth={2.5}
+                aria-hidden
+              />
+            </button>
+          </Dialog.Trigger>
+          <span
+            id={`${id}-label`}
+            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[12px] md:leading-5 md:font-semibold"
+          >
+            {label}
+          </span>
+        </div>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0f3f22]/45 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            onOpenAutoFocus={(e) => {
+              // No keyboard until the "find" box is tapped; focus the list so arrow keys still work.
+              e.preventDefault();
+              listRef.current?.focus();
+            }}
+            className="fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4"
+          >
+            <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2 pl-2">
+              <Dialog.Title className="text-[16px] font-extrabold text-ink">{label}</Dialog.Title>
+              <Dialog.Close
+                aria-label="Close"
+                className="grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+              >
+                <X className="size-5" aria-hidden />
+              </Dialog.Close>
+            </div>
+            {searchable && (
+              <div className="relative mb-1.5 shrink-0">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+                  aria-hidden
+                />
+                <input
+                  ref={findRef}
+                  type="text"
+                  role="combobox"
+                  aria-expanded
+                  aria-controls={`${id}-list`}
+                  aria-activedescendant={shown[active] ? optionId(active) : undefined}
+                  aria-label={`Find ${label.toLowerCase()}`}
+                  placeholder={`Find ${label.toLowerCase()}…`}
+                  value={filter}
+                  onChange={(e) => {
+                    setFilter(e.target.value);
+                    setActive(0);
+                  }}
+                  onKeyDown={onKey}
+                  autoComplete="off"
+                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
+                />
+              </div>
+            )}
+            <ul
+              ref={listRef}
+              id={`${id}-list`}
+              role="listbox"
+              aria-label={label}
+              tabIndex={searchable ? -1 : 0}
+              aria-activedescendant={!searchable && shown[active] ? optionId(active) : undefined}
+              onKeyDown={searchable ? undefined : onKey}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none"
+            >
+              {shown.map((o, i) => {
+                const sel = o.value === value;
+                return (
+                  <li
+                    key={o.value || '_any'}
+                    id={optionId(i)}
+                    data-i={i}
+                    role="option"
+                    aria-selected={sel}
+                    onClick={() => pick(o)}
+                    onMouseMove={() => setActive(i)}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
+                      i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
+                      sel && 'font-extrabold text-navy',
+                      !o.value && !sel && 'text-muted',
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                    {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
+                  </li>
+                );
+              })}
+              {shown.length === 0 && (
+                <li role="presentation" className="px-3 py-3 text-[14px] text-muted">
+                  No match for “{filter}”
+                </li>
+              )}
+            </ul>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    );
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>

@@ -87,7 +87,7 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[15px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[13.5px] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
                 ? 'border-navy font-bold text-navy'
                 : 'border-[var(--field-border)] font-bold text-[#111111] hover:border-navy',
@@ -109,7 +109,7 @@ export function PanelSelect({
         </Popover.Trigger>
         <span
           id={`${id}-label`}
-          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13px] md:leading-5 md:font-semibold"
+          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[12px] md:leading-5 md:font-semibold"
         >
           {label}
         </span>

@@ -26,6 +26,7 @@ import {
   schoolProfileSchema,
   staffInviteSchema,
   uploadRequestSchema,
+  videoUrlSchema,
   type ActivitiesInput,
   type AdmissionsInput,
   type BursaryInput,
@@ -284,6 +285,17 @@ export class ManageController {
     @Query('id') qid?: string,
   ) {
     return this.manage.removeProfileDoc(user, await this.school(user, raw, qid));
+  }
+
+  /** Premium: the school video link (null removes it). */
+  @Put('video')
+  async video(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(videoUrlSchema)) b: z.infer<typeof videoUrlSchema>,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.setVideo(user, await this.school(user, raw, qid), b.url);
   }
 
   // Institutions

@@ -13,6 +13,7 @@ import { StatsModule } from './stats/stats.module';
 import { SearchModule } from './search/search.module';
 import { ListingsModule } from './listings/listings.module';
 import { EnquiriesModule } from './enquiries/enquiries.module';
+import { ApplicationsModule } from './applications/applications.module';
 import { EngagementModule } from './engagement/engagement.module';
 import { AuditModule } from './audit/audit.service';
 import { MediaModule } from './media/media.module';
@@ -47,6 +48,7 @@ import { AccessModule } from './access/access.module';
     SearchModule,
     ListingsModule,
     EnquiriesModule,
+    ApplicationsModule,
     EngagementModule,
     AuditModule,
     MediaModule,

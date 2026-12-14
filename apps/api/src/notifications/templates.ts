@@ -104,6 +104,40 @@ export const TEMPLATES = {
       link: s(d.link),
     }),
   },
+  /** To the school team: a parent applied online (Standard / Premium plans). */
+  application_received: {
+    email: (d) => ({
+      subject: `New application: ${s(d.childName)} for ${s(d.classLabel)}`,
+      heading: 'You have a new online application',
+      body: `<strong>${s(d.parentName)}</strong> (${s(d.parentPhone)}) applied for <strong>${s(d.childName)}</strong>, ${s(d.classLabel)}.`,
+      cta: { label: 'Open application', href: `${web()}${s(d.link)}` },
+    }),
+    inApp: (d) => ({
+      title: 'New application',
+      body: `${s(d.childName)} for ${s(d.classLabel)}, from ${s(d.parentName)}`,
+      link: s(d.link),
+    }),
+    whatsapp: (d) =>
+      update(
+        d.name,
+        `new online application for ${s(d.childName)} (${s(d.classLabel)}) from ${s(d.parentName)}, ${s(d.parentPhone)}.`,
+        d.link,
+      ),
+  },
+  /** To the parent: the school accepted or declined the application. */
+  application_decided: {
+    email: (d) => ({
+      subject: `${s(d.name)}: application ${s(d.result)}`,
+      heading: `Your application was ${s(d.result)}`,
+      body: `${s(d.name)} ${s(d.result)} the application for <strong>${s(d.childName)}</strong> (${s(d.classLabel)}).${d.note ? `<br>Note from the school: <em>“${s(d.note)}”</em>` : ''}`,
+      cta: { label: 'See the school', href: `${web()}${s(d.link)}` },
+    }),
+    inApp: (d) => ({
+      title: `Application ${s(d.result)}`,
+      body: `${s(d.name)}: ${s(d.childName)}, ${s(d.classLabel)}${d.note ? `. ${s(d.note)}` : ''}`,
+      link: s(d.link),
+    }),
+  },
   listing_approved: {
     email: (d) => ({
       subject: `${s(d.name)} is now live`,

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type TargetType } from '@edu/db';
-import { FACULTIES } from '@edu/shared';
+import { FACULTIES, schoolPlan } from '@edu/shared';
 import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -120,6 +120,9 @@ export class PublicService {
       photoKey: s.logoKey ?? s.photos[0]?.key,
     });
     const latestYear = s.fees[0]?.year;
+    // What the school's plan shows parents (owner's subscription model, 2026-12-14). Data a school entered on a
+    // higher plan stays saved and shows again when it upgrades.
+    const plan = schoolPlan(s.planCode);
     const similar = await this.prisma.school.findMany({
       where: {
         status: 'VERIFIED',
@@ -158,12 +161,15 @@ export class PublicService {
       description: s.description,
       address: s.address,
       district: s.district,
-      lat: s.lat,
-      lng: s.lng,
+      lat: plan.map ? s.lat : null,
+      lng: plan.map ? s.lng : null,
       phone: s.phone,
       email: s.email,
       website: s.website,
-      whatsapp: s.whatsapp,
+      whatsapp: plan.chat ? s.whatsapp : null,
+      videoUrl: plan.video ? s.videoUrl : null,
+      canApply: plan.applications,
+      canChat: plan.chat,
       studentsCount: s.studentsCount,
       registrationNo: s.registrationNo,
       verified: s.status === 'VERIFIED',
@@ -175,16 +181,19 @@ export class PublicService {
       responseTimeMins: s.responseTimeMins,
       minFeeUGX: s.minFeeUGX,
       facilities: s.facilities,
-      photos: this.photos(s.photos).map((p, i) => ({
-        ...p,
-        facilitySlug: s.photos[i]!.facility?.slug ?? null,
-      })),
-      subjectsOLevel: s.subjectsOLevel,
-      combinationsALevel: s.combinationsALevel,
-      vocationalSubjects: s.vocationalSubjects,
-      profileDoc: s.profileDocKey
-        ? { name: s.profileDocName ?? 'School profile', url: publicUrl(s.profileDocKey) }
-        : null,
+      photos: this.photos(s.photos)
+        .map((p, i) => ({
+          ...p,
+          facilitySlug: s.photos[i]!.facility?.slug ?? null,
+        }))
+        .slice(0, plan.photos),
+      subjectsOLevel: plan.subjects ? s.subjectsOLevel : [],
+      combinationsALevel: plan.subjects ? s.combinationsALevel : [],
+      vocationalSubjects: plan.subjects ? s.vocationalSubjects : [],
+      profileDoc:
+        plan.flier && s.profileDocKey
+          ? { name: s.profileDocName ?? 'School profile', url: publicUrl(s.profileDocKey) }
+          : null,
       personnel: s.personnel.map((p) => ({
         name: p.name,
         title: p.title,
@@ -193,7 +202,7 @@ export class PublicService {
       })),
       activities: s.activities.map((a) => ({ kind: a.kind, name: a.name, feeUGX: a.feeUGX })),
       // The two latest years per exam (UNEB performance).
-      results: s.results
+      results: (plan.results ? s.results : [])
         .filter((r, _, all) => all.filter((x) => x.exam === r.exam && x.year > r.year).length < 2)
         .map((r) => ({ exam: r.exam, year: r.year, candidates: r.candidates, firstGrades: r.firstGrades })),
       feesYear: latestYear ?? null,

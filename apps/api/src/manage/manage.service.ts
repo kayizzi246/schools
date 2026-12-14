@@ -10,8 +10,11 @@ import { Prisma, type PlanCode } from '@edu/db';
 import {
   FACULTIES,
   PROGRAMME_CSV_HEADERS,
+  PLAN_NAMES,
   UPLOAD_KINDS,
   parseCsv,
+  planFor,
+  schoolPlan,
   profileStrength,
   programmeSchema,
   slugify,
@@ -43,8 +46,10 @@ export type Kind = 'school' | 'institution';
 type Tx = Prisma.TransactionClient;
 type DocKind = 'REGISTRATION_CERTIFICATE' | 'LICENCE' | 'ACCREDITATION' | 'OTHER';
 
-/** Photo limits per plan (from the plan features: Free 3, Standard 20). */
-export const PHOTO_LIMIT: Record<PlanCode, number> = { FREE: 3, STANDARD: 20, FEATURED: 40 };
+/** Institution photo limits per plan (unchanged); schools follow the school plans (Basic 2, Standard 5, Premium 20). */
+export const INSTITUTION_PHOTO_LIMIT: Record<PlanCode, number> = { FREE: 3, STANDARD: 20, FEATURED: 40 };
+export const photoLimit = (kind: Kind, plan: PlanCode) =>
+  kind === 'school' ? schoolPlan(plan).photos : INSTITUTION_PHOTO_LIMIT[plan];
 const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);
 const ENTITY = { school: 'School', institution: 'Institution' } as const;
 const TARGET = { school: 'SCHOOL', institution: 'INSTITUTION' } as const;
@@ -330,7 +335,9 @@ export class ManageService {
       rejectionReason: s.rejectionReason,
       hasPendingChanges: s.hasPendingChanges,
       planCode: s.planCode,
-      photoLimit: PHOTO_LIMIT[s.planCode],
+      photoLimit: photoLimit('school', s.planCode),
+      planFeatures: schoolPlan(s.planCode),
+      videoUrl: s.videoUrl,
       logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
       profile: {
         name: s.name,
@@ -429,7 +436,7 @@ export class ManageService {
       rejectionReason: i.rejectionReason,
       hasPendingChanges: i.hasPendingChanges,
       planCode: i.planCode,
-      photoLimit: PHOTO_LIMIT[i.planCode],
+      photoLimit: photoLimit('institution', i.planCode),
       logoUrl: i.logoKey ? publicUrl(i.logoKey) : null,
       profile: {
         name: i.name,
@@ -1010,6 +1017,7 @@ export class ManageService {
 
   /** The public "School profile" PDF parents can download (replaces the previous one). */
   async setProfileDoc(user: RequestUser, id: string, key: string, name: string) {
+    await this.assertSchoolFeature(id, 'flier');
     await this.confirm('school', id, key, 'brochure');
     const before = await this.prisma.school.findUniqueOrThrow({
       where: { id },
@@ -1046,6 +1054,33 @@ export class ManageService {
       before,
     });
     this.revalidate('school', await this.listing('school', id));
+    return { ok: true };
+  }
+
+  /** Plan check for a school feature (owner's subscription model): explains which plan unlocks it. */
+  async assertSchoolFeature(id: string, feature: Parameters<typeof planFor>[0]) {
+    const l = await this.listing('school', id);
+    if (!schoolPlan(l.planCode)[feature])
+      throw new ForbiddenException(
+        `This comes with the ${PLAN_NAMES[planFor(feature)]} plan. Upgrade under Plan & payments.`,
+      );
+    return l;
+  }
+
+  /** Premium: a YouTube / Facebook / Vimeo link shown as a player on the school page (null removes it). */
+  async setVideo(user: RequestUser, id: string, url: string | null) {
+    const l = url ? await this.assertSchoolFeature(id, 'video') : await this.listing('school', id);
+    const before = await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { videoUrl: true } });
+    await this.prisma.school.update({ where: { id }, data: { videoUrl: url } });
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'School',
+      entityId: id,
+      action: 'set_video',
+      before,
+      after: { videoUrl: url },
+    });
+    this.revalidate('school', l);
     return { ok: true };
   }
 
@@ -1350,6 +1385,7 @@ export class ManageService {
     if (req.size > rule.maxMB * 1024 * 1024)
       throw new BadRequestException(`Files must be under ${rule.maxMB} MB`);
     if (upload === 'photo') await this.assertPhotoRoom(kind, id);
+    if (upload === 'brochure') await this.assertSchoolFeature(id, 'flier');
     const bucket = bucketOf(upload);
     const key = this.storage.newKey(`${kind}s/${id}/${UPLOAD_DIR[upload]}`, req.filename);
     return {
@@ -1362,8 +1398,8 @@ export class ManageService {
   private async assertPhotoRoom(kind: Kind, id: string) {
     const l = await this.listing(kind, id);
     const count = await this.prisma.photo.count({ where: this.where(kind, id) });
-    if (count >= PHOTO_LIMIT[l.planCode])
-      throw new ForbiddenException(`Your plan allows ${PHOTO_LIMIT[l.planCode]} photos. Upgrade for more.`);
+    const max = photoLimit(kind, l.planCode);
+    if (count >= max) throw new ForbiddenException(`Your plan allows ${max} photos. Upgrade for more.`);
     return { l, count };
   }
 

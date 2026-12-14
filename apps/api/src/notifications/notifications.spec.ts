@@ -53,6 +53,7 @@ describe('WhatsApp for school and institution teams', () => {
       .map(([k]) => k)
       .sort();
     expect(withWa).toEqual([
+      'application_received',
       'bursary_approved',
       'bursary_rejected',
       'change_reviewed',

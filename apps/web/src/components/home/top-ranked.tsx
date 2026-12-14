@@ -88,7 +88,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
           <h2
             id="top-ranked"
-            className="text-[26px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[32px] lg:text-[40px]"
+            className="text-[22px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[27px] lg:text-[32px]"
           >
             Top {tab.title}{' '}
             <span className="relative inline-block whitespace-nowrap text-navy">

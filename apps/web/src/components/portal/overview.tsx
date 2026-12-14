@@ -9,19 +9,16 @@ import {
   CreditCard,
   ExternalLink,
   Inbox,
-  LineChart,
-  Rocket,
   Sparkles,
   Star,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { CountUp } from '@/components/motion/count-up';
 import {
-  AreaChart,
   BarChart,
   Empty,
   Kpi,
-  KpiGrid,
+  Meter,
   Loading,
   LoadError,
   PageHeader,
@@ -30,7 +27,6 @@ import {
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { EMPTY, date, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
-import { cn } from '@/lib/utils';
 import { LeadCard } from './lead-card';
 import { ListingStatus } from './listing-status';
 import { ProfileForm } from './profile-form';
@@ -43,34 +39,6 @@ function tipHref(tip: string, b: string) {
   if (/admission/i.test(tip)) return `${b}/admissions`;
   if (/programme/i.test(tip)) return `${b}/programmes`;
   return `${b}/profile`;
-}
-
-/** Round progress meter for the profile score. */
-function Ring({ value }: { value: number }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  return (
-    <span className="relative grid size-[68px] shrink-0 place-items-center">
-      <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" className="stroke-page" />
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          fill="none"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - value / 100)}
-          className={cn(
-            'transition-[stroke-dashoffset] duration-700',
-            value >= 80 ? 'stroke-[#2a7a4f]' : 'stroke-orange',
-          )}
-        />
-      </svg>
-      <span className="text-[17px] font-extrabold text-ink tabular-nums">{value}%</span>
-    </span>
-  );
 }
 
 /**
@@ -100,9 +68,57 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;
   const waiting = kpis.newEnquiries;
 
+  const views = data.series.map((d) => d.views);
+  const dayLabel = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
   return (
-    <div className="space-y-6">
-      <PageHeader title="Dashboard" />
+    <div className="space-y-5 md:space-y-6">
+      <PageHeader
+        title="Dashboard"
+        intro={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <strong className="font-semibold text-ink">{listing.name}</strong>
+            {live ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-ok">
+                <BadgeCheck className="size-4" aria-hidden /> Verified and live
+              </span>
+            ) : (
+              <span className="font-medium">Not live yet</span>
+            )}
+            {reply && (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="size-4" aria-hidden /> You reply {reply}
+              </span>
+            )}
+          </span>
+        }
+        actions={
+          <>
+            {live && (
+              <Link
+                href={publicHref}
+                className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold text-ink hover:bg-white"
+              >
+                <ExternalLink className="size-[18px]" aria-hidden /> See your page
+              </Link>
+            )}
+            <Link
+              href={`${b}/enquiries${waiting ? '?status=NEW' : ''}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[15px] font-bold text-on-orange hover:bg-orange-hover"
+            >
+              <Inbox className="size-[18px]" aria-hidden />
+              {waiting ? (
+                <>
+                  Answer <CountUp value={waiting} /> new {waiting === 1 ? 'lead' : 'leads'}
+                </>
+              ) : (
+                'All leads'
+              )}
+            </Link>
+          </>
+        }
+      />
       <ListingStatus
         kind={kind}
         status={listing.status}
@@ -113,110 +129,69 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         quietWhenLive
       />
 
-      {/* ── Listing card: name, live state, new leads and where the alerts go (white, under the greeting) ── */}
-      <section aria-labelledby="home-title" className="dash-card rounded-[16px] bg-white p-5 text-ink md:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div className="min-w-0">
-            <h2 id="home-title" className="text-[20px] leading-tight font-bold md:text-[22px]">
-              {listing.name}
-            </h2>
-            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] text-muted">
-              {live ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <BadgeCheck className="size-4 text-ok" aria-hidden />{' '}
-                  <span className="text-ok">Verified and live</span>
-                </span>
-              ) : (
-                <span className="font-semibold">Not live yet</span>
-              )}
-              {reply && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="size-4" aria-hidden /> You reply {reply}
-                </span>
-              )}
-              {live && (
-                <Link
-                  href={publicHref}
-                  className="inline-flex items-center gap-1.5 font-semibold text-navy underline-offset-2 hover:underline"
-                >
-                  <ExternalLink className="size-4" aria-hidden /> See your page
-                </Link>
-              )}
-            </p>
-          </div>
-
-          <div className="flex w-full flex-wrap items-center gap-4 rounded-[14px] bg-[linear-gradient(135deg,#fff7ec,#fdf0df)] p-4 ring-1 ring-[#f6dfbd] sm:w-auto">
-            <span className="grid size-12 place-items-center rounded-[12px] bg-orange text-on-orange">
-              <Inbox className="size-6" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[28px] leading-none font-extrabold tabular-nums">
-                <CountUp value={waiting} />
-              </p>
-              <p className="mt-1 text-[14px] text-muted">
-                {waiting === 1
-                  ? 'new lead waiting'
-                  : waiting
-                    ? 'new leads waiting'
-                    : 'No new leads. All answered'}
-              </p>
-            </div>
-            <Link
-              href={`${b}/enquiries${waiting ? '?status=NEW' : ''}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover max-sm:w-full max-sm:justify-center"
-            >
-              {waiting ? 'Answer now' : 'All leads'} <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
+      {/* ── Numbers (left) and activity chart (right), as in the owner's reference ── */}
+      <section aria-label="Last 30 days" className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="grid grid-cols-2 gap-3 md:gap-5">
+          <Kpi
+            label="Page views (30 days)"
+            value={<CountUp value={kpis.views30d} />}
+            href={`${b}/analytics`}
+            trend={views}
+          />
+          <Kpi
+            label="Leads (30 days)"
+            value={<CountUp value={kpis.enquiries30d} />}
+            href={`${b}/enquiries`}
+            trend={data.series.map((d) => d.enquiries)}
+          />
+          <Kpi
+            label="Saved by parents"
+            value={<CountUp value={kpis.shortlisted} />}
+            trend={data.series.map((d) => d.shortlists)}
+          />
+          <Kpi
+            label="Rating"
+            value={
+              <span className="inline-flex items-center gap-1.5">
+                {kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
+                <Star className="size-6 fill-orange text-orange" aria-hidden />
+              </span>
+            }
+            hint={`${kpis.reviewCount} reviews`}
+          />
         </div>
-
-        {/* Where lead alerts go */}
-        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
-          <span className="grid size-8 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
-            <WhatsAppIcon />
-          </span>
-          {listing.whatsapp ? (
-            <p className="text-muted">
-              New leads are sent to WhatsApp{' '}
-              <strong className="font-bold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
+        <Panel
+          title="Activity"
+          actions={<Link href={`${b}/analytics`}>All stats</Link>}
+          subtitle="Page views per day, last 14 days"
+        >
+          {views.length > 1 ? (
+            <BarChart
+              label="Page views per day, last 14 days"
+              height={250}
+              data={data.series.slice(-14).map((d) => ({ label: dayLabel(d.date), value: d.views }))}
+            />
+          ) : (
+            <Empty>
+              Daily numbers come with the Standard and Premium plans.{' '}
               <Link
-                href={`${b}/profile`}
+                href={`${b}/plans`}
                 className="font-semibold text-navy underline-offset-2 hover:underline"
               >
-                Change
+                See plans
               </Link>
-            </p>
-          ) : (
-            <p className="text-muted">
-              Get every new lead on WhatsApp.{' '}
-              <Link href={`${b}/profile`} className="font-bold text-navy underline-offset-2 hover:underline">
-                Add your WhatsApp number
-              </Link>{' '}
-              (until then alerts go to the owner&apos;s phone).
-            </p>
+            </Empty>
           )}
-        </div>
+        </Panel>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* ── Latest leads ── */}
-        <Panel
-          title="Latest leads"
-          icon={Inbox}
-          subtitle="Answer quickly: parents pick the school that replies first."
-          actions={
-            <Link
-              href={`${b}/enquiries`}
-              className="inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-navy hover:underline"
-            >
-              All leads <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          }
-        >
+        <Panel title="Latest leads" actions={<Link href={`${b}/enquiries`}>All leads</Link>}>
           {data.recentEnquiries.length === 0 ? (
             <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
           ) : (
-            <ul className="space-y-2.5" aria-label="Latest leads">
+            <ul className="-mx-2 space-y-1" aria-label="Latest leads">
               {data.recentEnquiries.map((e) => (
                 <LeadCard
                   key={e.id}
@@ -238,31 +213,32 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           )}
         </Panel>
 
-        <div className="space-y-6">
-          {/* ── Do this next ── */}
-          <Panel title="Get more parents" icon={Rocket}>
-            <div className="flex items-center gap-4">
-              <Ring value={strength.score} />
-              <p className="text-[14px] text-muted">
-                {strength.score >= 100
-                  ? 'Your profile is complete. Great work!'
-                  : 'Complete profiles rank higher and get more leads.'}
+        <div className="space-y-5">
+          {/* ── Profile strength ── */}
+          <Panel title="Get more parents">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[16px] font-semibold text-ink">Profile complete</p>
+              <p className="text-[15px] font-semibold text-ink tabular-nums">
+                {strength.score}% <span className="font-normal text-muted">done</span>
               </p>
             </div>
+            <div className="mt-2.5">
+              <Meter value={strength.score} label="Profile complete" />
+            </div>
             {strength.tips.length > 0 ? (
-              <ol className="mt-4 space-y-1.5">
+              <ol className="-mx-2 mt-4 space-y-1">
                 {strength.tips.slice(0, 4).map((t, i) => (
                   <li key={t}>
                     <Link
                       href={tipHref(t, b)}
-                      className="group flex min-h-11 items-center gap-3 rounded-[10px] border border-line px-3 py-2 text-[14px] font-semibold text-ink hover:border-[#2a7a4f]/40 hover:bg-[#f3faf5]"
+                      className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15px] font-medium text-ink hover:bg-[#f6f7f9]"
                     >
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-page text-[12px] font-bold text-navy">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[13px] font-bold text-[#2f5fe0]">
                         {i + 1}
                       </span>
                       <span className="flex-1">{t}</span>
                       <ArrowRight
-                        className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                        className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
                         aria-hidden
                       />
                     </Link>
@@ -270,16 +246,16 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 ))}
               </ol>
             ) : (
-              <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ok">
+              <p className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
                 <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
               </p>
             )}
           </Panel>
 
-          {/* ── Plan ── */}
-          <Panel title="Your plan" icon={Sparkles}>
+          {/* ── Plan and lead alerts ── */}
+          <Panel title="Your plan">
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-[12px] bg-warn-bg text-warn">
+              <span className="grid size-11 place-items-center rounded-full bg-warn-bg text-warn">
                 {listing.planCode === 'FREE' ? (
                   <CreditCard className="size-5" aria-hidden />
                 ) : (
@@ -287,92 +263,56 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-ink">
+                <p className="text-[16px] font-semibold text-ink">
                   {data.subscription?.plan ??
                     (kind === 'school'
                       ? PLAN_NAMES[listing.planCode as ListingPlanCode]
                       : label(listing.planCode))}
                 </p>
-                <p className="text-[13px] text-muted">
+                <p className="text-[13.5px] text-muted">
                   {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
                 </p>
               </div>
+              {listing.planCode !== 'FEATURED' && (
+                <Link
+                  href={`${b}/plans`}
+                  className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
+                >
+                  Upgrade
+                </Link>
+              )}
             </div>
-            {listing.planCode !== 'FEATURED' && (
-              <Link
-                href={`${b}/plans`}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
-              >
-                {listing.planCode === 'FREE'
-                  ? 'Get more leads: upgrade'
-                  : kind === 'school'
-                    ? 'Go Premium: video, map, Featured'
-                    : 'Get Featured'}
-              </Link>
-            )}
+            <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
+                <WhatsAppIcon />
+              </span>
+              {listing.whatsapp ? (
+                <p className="text-muted">
+                  New leads go to WhatsApp{' '}
+                  <strong className="font-semibold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
+                  <Link
+                    href={`${b}/profile`}
+                    className="font-semibold text-navy underline-offset-2 hover:underline"
+                  >
+                    Change
+                  </Link>
+                </p>
+              ) : (
+                <p className="text-muted">
+                  Get every new lead on WhatsApp.{' '}
+                  <Link
+                    href={`${b}/profile`}
+                    className="font-semibold text-navy underline-offset-2 hover:underline"
+                  >
+                    Add your WhatsApp number
+                  </Link>{' '}
+                  (until then alerts go to the owner&apos;s phone).
+                </p>
+              )}
+            </div>
           </Panel>
         </div>
       </div>
-
-      {/* ── Numbers ── */}
-      <section aria-labelledby="numbers-title" className="space-y-4">
-        <h2 id="numbers-title" className="px-1 text-[19px] text-ink md:text-[21px]">
-          Last 30 days
-        </h2>
-        <KpiGrid>
-          <Kpi
-            label="People who saw your page"
-            value={<CountUp value={kpis.views30d} />}
-            href={`${b}/analytics`}
-            trend={data.series.map((d) => d.views)}
-          />
-          <Kpi
-            label="Leads (messages)"
-            value={<CountUp value={kpis.enquiries30d} />}
-            href={`${b}/enquiries`}
-            trend={data.series.map((d) => d.enquiries)}
-          />
-          <Kpi
-            label="Saved by parents"
-            value={<CountUp value={kpis.shortlisted} />}
-            trend={data.series.map((d) => d.shortlists)}
-          />
-          <Kpi
-            label="Rating"
-            value={
-              <span className="inline-flex items-center gap-1">
-                {kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}{' '}
-                <Star className="size-5 fill-orange text-orange" aria-hidden />
-              </span>
-            }
-            hint={`${kpis.reviewCount} reviews`}
-          />
-        </KpiGrid>
-        {data.series.length > 1 && (
-          <Panel
-            title="Visitors and leads"
-            icon={LineChart}
-            subtitle="Each day of the last 30 days. Point at a day to see its numbers."
-            actions={<Link href={`${b}/analytics`}>All stats</Link>}
-          >
-            <AreaChart
-              label="Visitors and leads per day, last 30 days"
-              labels={data.series.map((d) =>
-                new Date(d.date).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'short',
-                  timeZone: 'UTC',
-                }),
-              )}
-              series={[
-                { name: 'Page views', color: '#2f5fc4', values: data.series.map((d) => d.views) },
-                { name: 'Leads', color: '#e07b00', values: data.series.map((d) => d.enquiries) },
-                { name: 'Saved', color: '#2a7a4f', values: data.series.map((d) => d.shortlists) },
-              ]}
-            />
-          </Panel>
-        )}
-      </section>
 
       {kind === 'institution' && data.topProgrammes.length > 0 && (
         <Panel title="Most-asked-about programmes (90 days)">

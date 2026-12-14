@@ -36,13 +36,7 @@ export function LeadCard({
 }) {
   const fresh = lead.status === 'NEW';
   return (
-    <li
-      className={cn(
-        'dash-card relative flex flex-col gap-3 overflow-hidden rounded-[14px] bg-white p-4 transition-[box-shadow] hover:shadow-[0_0_0_1px_#c9d3dc,0_10px_24px_-12px_rgba(16,24,40,.18)] sm:flex-row sm:items-center',
-        fresh && 'lead-fresh',
-      )}
-    >
-      {fresh && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#2a7a4f]" />}
+    <li className="relative flex flex-col gap-3 rounded-[14px] px-2 py-3 transition-colors hover:bg-[#f6f7f9] sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 gap-3">
         <span
           aria-hidden

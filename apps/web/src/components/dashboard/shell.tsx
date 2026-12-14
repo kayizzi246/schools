@@ -238,16 +238,16 @@ function NavList({
               onClick={onNavigate}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'group relative flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffc46e]',
+                'group relative flex min-h-12 items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffc46e]',
                 on
-                  ? 'bg-white font-bold text-navy shadow-[0_6px_16px_-8px_rgba(0,0,0,.45)] before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[3px] before:rounded-r-full before:bg-orange'
-                  : 'font-medium text-white/90 hover:bg-white/10 hover:text-white',
+                  ? 'bg-white/[0.14] font-semibold text-white'
+                  : 'font-normal text-white/90 hover:bg-white/[0.07] hover:text-white',
               )}
             >
               <i.icon
                 className={cn(
-                  'size-[19px] shrink-0',
-                  on ? 'text-navy' : 'text-white/85 group-hover:text-white',
+                  'size-5 shrink-0',
+                  on ? 'text-[#ffc46e]' : 'text-white/85 group-hover:text-white',
                 )}
                 aria-hidden
               />
@@ -258,10 +258,7 @@ function NavList({
                   <span className="sr-only"> new</span>
                 </span>
               ) : i.match && i.match.length > 1 ? (
-                <ChevronRight
-                  className={cn('ml-auto size-4 shrink-0', on ? 'text-navy' : 'text-white/85')}
-                  aria-hidden
-                />
+                <ChevronRight className="ml-auto size-4 shrink-0 text-white/85" aria-hidden />
               ) : null}
             </Link>
           </li>
@@ -581,13 +578,9 @@ function SectionSwitch({
     </>
   );
   if (!other.length)
-    return (
-      <div className="flex items-center gap-2.5 rounded-[12px] bg-white/[0.08] p-2.5 ring-1 ring-white/12">
-        {head}
-      </div>
-    );
+    return <div className="flex items-center gap-3 rounded-[12px] bg-white/[0.07] p-2.5">{head}</div>;
   return (
-    <div className="rounded-[12px] bg-white/[0.08] ring-1 ring-white/12">
+    <div className="rounded-[12px] bg-white/[0.07]">
       <button
         type="button"
         aria-expanded={open}
@@ -618,7 +611,7 @@ function SectionSwitch({
   );
 }
 
-const groupHead = 'px-3 pt-6 pb-2 text-[11px] font-bold tracking-[0.1em] text-white/85 uppercase';
+const groupHead = 'px-3.5 pt-8 pb-2 text-[15px] font-medium text-white/85';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { dark, toggle } = useDashTheme();
@@ -652,7 +645,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const side = (onNavigate?: () => void) => (
     <div className="flex min-h-full flex-col">
       <SectionSwitch title={nav.title} role={role} other={other} onNavigate={onNavigate} />
-      <p className={groupHead}>Main</p>
+      <div className="h-5" aria-hidden />
       <NavList items={nav.items} pathname={pathname} onNavigate={onNavigate} />
 
       <p className={groupHead}>Help</p>
@@ -660,9 +653,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <li>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="group flex min-h-11 items-center gap-3 rounded-[11px] px-3 text-[14.5px] font-medium text-white/90 hover:bg-white/10 hover:text-white"
+            className="group flex min-h-12 items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] text-white/90 hover:bg-white/[0.07] hover:text-white"
           >
-            <LifeBuoy className="size-[19px] text-white/85 group-hover:text-white" aria-hidden /> Help &amp;
+            <LifeBuoy className="size-5 text-white/85 group-hover:text-white" aria-hidden /> Help &amp;
             support
           </a>
         </li>
@@ -672,19 +665,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onClick={() => void logout()}
             className="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[11px] px-3 text-[14.5px] font-medium text-white/90 hover:bg-white/10 hover:text-white"
           >
-            <LogOut className="size-[19px] text-white/85 group-hover:text-white" aria-hidden /> Log out
+            <LogOut className="size-5 text-white/85 group-hover:text-white" aria-hidden /> Log out
           </button>
         </li>
       </ul>
       {user && (
-        <div className="mt-auto pt-6">
-          <div className="flex items-center gap-3 rounded-[14px] bg-white/[0.08] p-3 ring-1 ring-white/12">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange text-[14px] font-extrabold text-on-orange">
+        <div className="mt-auto pt-8">
+          <div className="flex items-center gap-3 border-t border-white/15 px-1 pt-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[15px] font-bold text-on-orange">
               {initials(user.name)}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-bold text-white">{user.name}</span>
-              <span className="block truncate text-[12px] text-white/85">{user.phone}</span>
+              <span className="block truncate text-[15.5px] font-semibold text-white">{user.name}</span>
+              <span className="block truncate text-[13px] text-white/85">{user.email ?? user.phone}</span>
             </span>
             <Link
               href="/dashboard/settings"
@@ -704,12 +697,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'dash-shell min-h-dvh bg-page lg:grid lg:grid-cols-[264px_minmax(0,1fr)]',
+        'dash-shell min-h-dvh bg-[#f6f7f9] lg:grid lg:grid-cols-[280px_minmax(0,1fr)]',
         dark && 'dash-dark',
       )}
     >
-      <aside className="dash-side on-green sticky top-0 hidden h-dvh flex-col px-4 pt-5 pb-4 lg:flex">
-        <Logo className="mb-6 block px-2 text-[19px]" />
+      <aside className="dash-side on-green sticky top-0 hidden h-dvh flex-col px-5 pt-7 pb-6 lg:flex">
+        <Logo className="mt-2 mb-8 block px-3.5 text-[21px]" />
         <nav
           aria-label="Dashboard"
           className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-width:thin]"
@@ -719,7 +712,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-w-0 overflow-x-clip">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-[#e6eaef] bg-white/90 px-3 py-3 backdrop-blur-md md:gap-3 md:px-6">
+        <header className="dash-top sticky top-0 z-30 flex min-h-16 items-center gap-2 bg-[#f6f7f9]/85 px-3 py-3 backdrop-blur-md md:gap-3 md:px-8 lg:px-12 lg:pt-5">
           <button
             type="button"
             className={cn(iconBtn, 'lg:hidden')}
@@ -791,7 +784,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main id="main" className="dash-main max-w-[1600px] px-3 py-5 md:px-7 md:py-7">
+        <main id="main" className="dash-main max-w-[1600px] px-3 py-5 md:px-8 md:py-6 lg:px-12">
           {children}
         </main>
       </div>

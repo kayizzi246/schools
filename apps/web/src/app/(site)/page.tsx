@@ -1,5 +1,6 @@
 import { Hero } from '@/components/home/hero';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
+import { HomeCta } from '@/components/home/home-cta';
 import type { InstitutionResult, MaterialResult, SchoolResult, SearchResult } from '@edu/shared';
 import { ExploreBlocks, type HomeBursary } from '@/components/home/explore-blocks';
 import { serverApi } from '@/lib/server-api';
@@ -70,6 +71,7 @@ export default async function HomePage() {
         />
 
         <TopRanked tabs={ranked} year={new Date().getFullYear()} />
+        <HomeCta />
       </div>
     </>
   );

@@ -2,33 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CalendarDays,
-  ChevronRight,
-  BarChart3,
-  BookOpen,
-  ClipboardCheck,
-  Eye,
-  Gauge,
-  GraduationCap,
-  Heart,
-  Inbox,
-  Loader2,
-  MessageSquare,
-  Percent,
-  School,
-  Search,
-  Star,
-  Users,
-  Wallet,
-  type LucideIcon,
-} from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { AlertTriangle, ArrowUpRight, Inbox, Loader2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
-import { useDashSection } from './shell';
 import type { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -62,8 +39,8 @@ function useGreeting() {
 }
 
 /**
- * Page header (dashboard redesign, 2026-12-14): a small breadcrumb, then the page title (and actions on the right).
- * On a section's home page a green greeting banner follows: "Good morning, Name", a short line and today's date.
+ * Page header (owner's reference, 2026-12-14): a big bold title with the page's actions on the right and a thin rule
+ * under it. On a section's home page a short greeting and today's date sit under the title.
  */
 export function PageHeader({
   title,
@@ -76,123 +53,42 @@ export function PageHeader({
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const section = useDashSection();
-  const root = sectionRoot(pathname);
-  const home = pathname === root;
+  const home = pathname === sectionRoot(pathname);
   const { greet, today } = useGreeting();
   const first = user?.name.split(' ')[0];
   return (
-    <div className="mb-6">
-      <nav aria-label="Breadcrumb" className="text-[12.5px] font-medium text-muted">
-        <ol className="flex flex-wrap items-center gap-1">
-          <li>
-            <Link href={root} className="hover:text-navy hover:underline">
-              Dashboard
-            </Link>
-          </li>
-          {root !== '/dashboard' && (
-            <>
-              <ChevronRight className="size-3.5 opacity-70" aria-hidden />
-              <li>
-                <Link href={root} className="hover:text-navy hover:underline">
-                  {section.title}
-                </Link>
-              </li>
-            </>
-          )}
-          {!home && (
-            <>
-              <ChevronRight className="size-3.5 opacity-70" aria-hidden />
-              <li aria-current="page" className="font-semibold text-ink">
-                {title}
-              </li>
-            </>
-          )}
-        </ol>
-      </nav>
-      <div className="mt-1.5 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-[22px] leading-tight text-ink md:text-[27px]">{title}</h1>
-          {intro && <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-muted">{intro}</p>}
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
-      {home && greet && (
-        <div className="on-green relative mt-5 overflow-hidden rounded-[18px] bg-hero px-5 py-6 text-white md:px-7 md:py-7">
-          <svg
-            aria-hidden
-            viewBox="0 0 400 200"
-            className="pointer-events-none absolute -right-10 -bottom-16 h-[260px] w-[520px] opacity-[0.18] max-sm:hidden"
-          >
-            <circle cx="300" cy="120" r="110" fill="none" stroke="#ffc46e" strokeWidth="2" />
-            <circle cx="300" cy="120" r="70" fill="none" stroke="#fff" strokeWidth="2" />
-            <circle cx="300" cy="120" r="30" fill="#ffc46e" />
-          </svg>
-          <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[12.5px] font-semibold text-white ring-1 ring-white/20">
-            <CalendarDays className="size-3.5" aria-hidden /> {today}
-          </p>
-          <p className="relative mt-3 text-[24px] leading-tight font-[900] tracking-[-0.02em] md:text-[30px]">
+    <div className="dash-rule mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-[#e3e8ee] pb-5">
+      <div className="min-w-0">
+        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-ink md:text-[32px]">
+          {title}
+        </h1>
+        {home && greet && (
+          <p className="mt-1.5 text-[15px] text-muted">
             {greet}
-            {first ? `, ${first}` : ''} <span aria-hidden>👋</span>
+            {first ? `, ${first}` : ''} · {today}
           </p>
-          <p className="relative mt-1.5 max-w-xl text-[14.5px] text-white/90">
-            Here is what is happening today. Have a good day at work.
-          </p>
-        </div>
-      )}
+        )}
+        {intro && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">{intro}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-/** Number cards in a row: two per row on phones, four on wide screens (owner's reference: white tiles). */
+/** Number cards in a row: two per row on phones, four on wide screens. */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{children}</div>;
 }
 
-/** An icon for a number card, from words in its label (so pages need not pass one). */
-const KPI_ICONS: [RegExp, LucideIcon][] = [
-  [/waiting|queue/i, ClipboardCheck],
-  [/enquir|message|repl/i, MessageSquare],
-  [/rating|review/i, Star],
-  [/view/i, Eye],
-  [/saved|shortlist/i, Heart],
-  [/balance|commission|payout|earn|sales|revenue/i, Wallet],
-  [/user/i, Users],
-  [/school/i, School],
-  [/institution|programme/i, GraduationCap],
-  [/material|library/i, BookOpen],
-  [/search|result/i, Search],
-  [/speed/i, Gauge],
-  [/→|conversion|%/i, Percent],
-  [/inbox/i, Inbox],
-];
-const kpiIcon = (label: string) => KPI_ICONS.find(([re]) => re.test(label))?.[1] ?? BarChart3;
-
-/** Colour of a number card's icon, by its icon (so the four cards in a row differ). */
-const KPI_TONE = new Map<LucideIcon, string>([
-  [MessageSquare, 'blue'],
-  [Inbox, 'blue'],
-  [Eye, 'violet'],
-  [Search, 'violet'],
-  [Star, 'orange'],
-  [Heart, 'rose'],
-  [Wallet, 'teal'],
-  [Percent, 'teal'],
-  [ClipboardCheck, 'orange'],
-  [School, 'blue'],
-  [GraduationCap, 'violet'],
-  [BookOpen, 'rose'],
-  [Users, 'blue'],
-  [Gauge, 'violet'],
-]);
-
+/**
+ * Number card (owner's reference): the label in grey, a big bold number, and a wide trend line under it when there
+ * are numbers per day. `icon` and `tone` are accepted for older pages and not shown.
+ */
 export function Kpi({
   label,
   value,
   hint,
   href,
-  icon,
-  tone,
   trend,
 }: {
   label: string;
@@ -200,49 +96,38 @@ export function Kpi({
   hint?: string;
   href?: string;
   icon?: LucideIcon;
-  /** Icon colour; picked from the icon when left out. */
-  tone?: 'green' | 'blue' | 'violet' | 'orange' | 'rose' | 'teal';
-  /** Numbers for a small trend line under the value (e.g. one per day). */
+  tone?: string;
+  /** Numbers for the trend line (e.g. one per day). */
   trend?: number[];
 }) {
-  const Icon = icon ?? kpiIcon(label);
-  const t = tone ?? KPI_TONE.get(Icon) ?? 'green';
   const cls =
-    'dash-card group relative flex min-w-0 flex-col rounded-[16px] bg-white p-4 transition-[box-shadow,transform] md:p-5';
+    'dash-card group relative flex min-w-0 flex-col rounded-[20px] bg-white px-4 py-4 transition-[box-shadow,transform] md:px-6 md:py-5';
   const body = (
     <>
-      <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0 text-[13px] leading-snug font-semibold text-muted md:text-[13.5px]">
+      <span className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-[14px] leading-snug font-medium text-muted md:text-[16px]">
           {label}
         </span>
-        <span
-          data-tone={t}
-          className="kpi-icon grid size-9 shrink-0 place-items-center rounded-[10px] md:size-10"
-        >
-          <Icon className="size-[18px] md:size-5" aria-hidden />
-        </span>
+        {href && (
+          <ArrowUpRight
+            className="size-4 shrink-0 text-muted transition-[transform,color] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink md:size-5"
+            aria-hidden
+          />
+        )}
       </span>
-      <span className="mt-2 flex items-end justify-between gap-3">
-        <span className="block text-[24px] leading-none font-[800] tracking-[-0.02em] text-ink tabular-nums md:text-[30px]">
-          {value}
-        </span>
-        {trend && trend.length > 1 && <Sparkline data={trend} tone={t} />}
+      <span className="mt-3 block text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:mt-4 md:text-[34px]">
+        {value}
       </span>
-      {(hint || href) && (
-        <span className="mt-2.5 flex items-center justify-between gap-2 text-[12.5px] text-muted">
-          <span className="truncate">{hint}</span>
-          {href && (
-            <ArrowRight
-              className="size-4 shrink-0 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-[#2a7a4f]"
-              aria-hidden
-            />
-          )}
+      {hint && <span className="mt-2 block text-[13px] text-muted">{hint}</span>}
+      {trend && trend.length > 1 && (
+        <span className="mt-auto block pt-4">
+          <Sparkline data={trend} />
         </span>
       )}
     </>
   );
   return href ? (
-    <Link href={href} className={cn(cls, 'hover:-translate-y-0.5')} data-kpi>
+    <Link href={href} className={cls} data-kpi>
       {body}
     </Link>
   ) : (
@@ -252,53 +137,51 @@ export function Kpi({
   );
 }
 
-const TONE_HEX: Record<string, string> = {
-  green: '#2a7a4f',
-  blue: '#2f5fc4',
-  violet: '#6d3fd1',
-  orange: '#e07b00',
-  rose: '#c0265e',
-  teal: '#0e7490',
-};
+/** Smooth path through points (Catmull-Rom turned into Bézier curves). */
+function smooth(pts: (readonly [number, number])[]) {
+  if (pts.length < 2) return '';
+  let d = `M${pts[0]![0]},${pts[0]![1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i]!;
+    const p1 = pts[i]!;
+    const p2 = pts[i + 1]!;
+    const p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]!.toFixed(1)},${c1[1]!.toFixed(1)} ${c2[0]!.toFixed(1)},${c2[1]!.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
 
-/** A tiny trend line (no axes), drawn in the card's colour. Decorative: the number beside it carries the meaning. */
-export function Sparkline({ data, tone = 'green' }: { data: number[]; tone?: string }) {
-  const w = 84;
-  const h = 30;
+/** A wide, smooth blue trend line with a soft fill (no axes). Decorative: the number above carries the meaning. */
+export function Sparkline({ data }: { data: number[]; tone?: string }) {
+  const id = useId();
+  const w = 200;
+  const h = 40;
   const max = Math.max(1, ...data);
-  const pts = data.map((v, i) => [(i / (data.length - 1)) * w, h - 2 - (v / max) * (h - 4)] as const);
-  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const color = TONE_HEX[tone] ?? TONE_HEX.green;
-  const id = `spark-${tone}`;
+  const pts = data.map((v, i) => [(i / (data.length - 1)) * w, h - 4 - (v / max) * (h - 10)] as const);
+  const line = smooth(pts);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-[30px] w-[84px] shrink-0 max-[420px]:hidden" aria-hidden>
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-10 w-full" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity="0.25" />
-          <stop offset="1" stopColor={color} stopOpacity="0" />
+          <stop offset="0" stopColor="#3d6df2" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#3d6df2" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <polygon points={`0,${h} ${line} ${w},${h}`} fill={`url(#${id})`} />
-      <polyline
-        points={line}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
+      <path d={`${line} L${w},${h} L0,${h} Z`} fill={`url(#${id})`} />
+      <path d={line} fill="none" stroke="#3d6df2" strokeWidth="2.25" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
 
 /**
- * A card (dashboard redesign, 2026-12-14): white, rounded, a hairline edge and a soft shadow. With a title it gets a
- * header row (icon, title and a short line under it on the left; links or filters on the right).
+ * A card (owner's reference): white, very rounded, no edge, a soft shadow. Its title is quiet: grey, medium weight;
+ * links or filters sit on the right of it. `icon` is accepted for older pages and not shown.
  */
 export function Panel({
   title,
   subtitle,
-  icon: Icon,
   actions,
   children,
   className,
@@ -315,24 +198,19 @@ export function Panel({
   const head = title || actions;
   return (
     <section id={id} className="min-w-0">
-      <div className="dash-card overflow-hidden rounded-[16px] bg-card">
+      <div className="dash-card h-full overflow-hidden rounded-[20px] bg-card">
         {head && (
-          <div className="dash-card-head flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 md:px-5 md:py-4">
-            <div className="flex min-w-0 items-center gap-3">
-              {Icon && (
-                <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#e9f5ee] text-navy">
-                  <Icon className="size-[18px]" aria-hidden />
-                </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
+            <div className="min-w-0">
+              {title && (
+                <h2 className="text-[16px] leading-tight font-medium text-muted md:text-[17px]">{title}</h2>
               )}
-              <div className="min-w-0">
-                {title && <h2 className="text-[16px] leading-tight text-ink md:text-[17px]">{title}</h2>}
-                {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
-              </div>
+              {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
             </div>
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
         )}
-        <div className={cn('p-4 md:p-5', className)}>{children}</div>
+        <div className={cn('p-5 md:p-7', head && 'pt-4 md:pt-5', className)}>{children}</div>
       </div>
     </section>
   );
@@ -417,24 +295,31 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 export function Meter({ value, label }: { value: number; label: string }) {
   const v = Math.max(0, Math.min(100, value));
+  const good = v >= 80;
+  const mid = v >= 50;
   return (
-    <div>
+    <div
+      className={cn(
+        'h-2.5 overflow-hidden rounded-full',
+        good ? 'bg-[#dcf7ea]' : mid ? 'bg-[#fdeedd]' : 'bg-[#fde2e2]',
+      )}
+      role="meter"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={v}
+      aria-label={label}
+    >
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-[#eceff3]"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={v}
-        aria-label={label}
-      >
-        <div
-          className={cn(
-            'h-full rounded-full transition-[width] duration-700',
-            v >= 80 ? 'bg-[linear-gradient(90deg,#2a7a4f,#5fc48a)]' : v >= 50 ? 'bg-orange' : 'bg-bad',
-          )}
-          style={{ width: `${v}%` }}
-        />
-      </div>
+        className={cn(
+          'h-full rounded-full transition-[width] duration-700',
+          good
+            ? 'bg-[linear-gradient(90deg,#6ad46f,#2fd39a)]'
+            : mid
+              ? 'bg-[linear-gradient(90deg,#fbbf24,#f39c32)]'
+              : 'bg-[linear-gradient(90deg,#fb923c,#f43f5e)]',
+        )}
+        style={{ width: `${v}%` }}
+      />
     </div>
   );
 }
@@ -479,25 +364,27 @@ export function BarChart({
             style={{ height: height - 24 }}
           >
             {ticks.map((t) => (
-              <span key={t} className="h-px bg-[#eceff3]" />
+              <span key={t} className="h-px bg-transparent" />
             ))}
           </div>
-          <div className="relative flex items-end gap-[3%] px-[2%]" style={{ height: height - 24 }}>
+          <div className="relative flex items-end gap-1.5 px-1 md:gap-2.5" style={{ height: height - 24 }}>
             {data.map((d) => (
               <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center">
-                <span
-                  className="w-full max-w-[34px] rounded-t-[6px] bg-[linear-gradient(180deg,#2f9e66,#2a7a4f)] transition-[filter] group-hover:brightness-110"
-                  style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 3 : 0 }}
-                />
+                <span className="relative flex h-full w-full max-w-[14px] items-end rounded-full bg-[#edf2fe]">
+                  <span
+                    className="w-full rounded-full bg-[linear-gradient(180deg,#6b8ff7,#2f5fe0)] transition-[filter] group-hover:brightness-110"
+                    style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 6 : 0 }}
+                  />
+                </span>
                 <span className="pointer-events-none absolute bottom-full mb-1 hidden rounded-[8px] bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white group-hover:block">
                   {format(d.value)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="mt-2 flex gap-[3%] px-[2%] text-[12px] text-muted">
+          <div className="mt-3 flex gap-1.5 px-1 md:gap-2.5 text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">
             {data.map((d, i) => (
-              <span key={d.label} className="flex-1 truncate text-center">
+              <span key={d.label} className="min-w-0 flex-1 text-center whitespace-nowrap">
                 {i % step === 0 ? d.label : ''}
               </span>
             ))}

@@ -69,7 +69,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-page text-ink font-sans text-base antialiased;
+    @apply bg-white text-ink font-sans text-base antialiased;
     text-rendering: optimizeLegibility;
     font-optical-sizing: auto;
   }
@@ -460,9 +460,9 @@
    shadow, not a border, so the flat-look rule above does not hide it. */
 .dash-card {
   box-shadow:
-    0 0 0 1px #e6eaef,
-    0 1px 2px rgb(16 24 40 / 0.04),
-    0 6px 16px -10px rgb(16 24 40 / 0.1);
+    0 0 0 1px rgb(16 24 40 / 0.035),
+    0 1px 2px rgb(16 24 40 / 0.03),
+    0 10px 30px -16px rgb(16 24 40 / 0.14);
 }
 a.dash-card:hover,
 .dash-card:is(a):hover {
@@ -512,9 +512,16 @@ a.dash-card:hover,
 .dash-dark .dash-card {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
 }
+.dash-dark .hover\:bg-\[\#f6f7f9\]:hover {
+  background-color: rgb(255 255 255 / 0.05);
+}
+.dash-dark .dash-top {
+  background-color: rgb(4 20 11 / 0.85);
+}
 .dash-dark .bg-white\/90 {
   background-color: rgb(7 29 16 / 0.9);
 }
+.dash-dark .border-\[\#e3e8ee\],
 .dash-dark .border-\[\#e6eaef\],
 .dash-dark .border-\[\#e1e6eb\],
 .dash-dark .border-\[\#eef1f4\] {
@@ -529,6 +536,14 @@ a.dash-card:hover,
 }
 .dash-dark .dash-card-head {
   border-bottom-color: rgb(255 255 255 / 0.08);
+}
+.dash-dark .bg-\[\#edf2fe\] {
+  background-color: rgb(255 255 255 / 0.06);
+}
+.dash-dark .bg-\[\#dcf7ea\],
+.dash-dark .bg-\[\#fdeedd\],
+.dash-dark .bg-\[\#fde2e2\] {
+  background-color: rgb(255 255 255 / 0.08);
 }
 .dash-dark .kpi-icon {
   background: rgb(255 255 255 / 0.08);
@@ -611,9 +626,11 @@ a.dash-card:hover,
 
 /* Dashboard headings and buttons (2026-12-10, owner's request): every heading in Inter 900; buttons get a soft
    gradient, a light top edge, a coloured shadow and a small lift on hover. Text on orange stays #094a0b. */
-.dash-shell :is(h1, h2, h3, h4, h5, h6) {
-  font-weight: 900;
-  letter-spacing: -0.02em;
+/* Owner's reference (2026-12-14): headings bold (700), not black; zero specificity so a heading's own weight class
+   (e.g. the quiet medium-weight card titles) wins. */
+:where(.dash-shell) :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .dash-shell .btn:not(.btn-link) {
   border-radius: 12px;

@@ -105,7 +105,7 @@ export function ExploreBlocks({
       <div className="mx-auto max-w-2xl text-center">
         <h2
           id="explore-title"
-          className="text-[28px] leading-[1.1] font-[900] tracking-[-0.02em] text-navy md:text-[40px]"
+          className="text-[24px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[32px]"
         >
           Everything for school in one place
         </h2>

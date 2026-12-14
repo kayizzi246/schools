@@ -6,7 +6,24 @@ import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-rea
  * call to action on the left (find a school, see how it works) and a card for schools on the right (list free).
  * Light on purpose: the green footer comes right after it.
  */
-export function HomeCta() {
+/** Wording for the parent side: schools (home, schools pages) or universities & colleges. */
+const COPY = {
+  schools: {
+    title: 'Find the right school for your child, today.',
+    body: 'Compare real fees, read parents’ reviews and message the admissions office on WhatsApp. Free for parents.',
+    href: '/schools',
+    button: 'Find a school',
+  },
+  institutions: {
+    title: 'Find the right university or college, today.',
+    body: 'Compare tuition, programmes and intakes, read student reviews and message the admissions office on WhatsApp. Free for students.',
+    href: '/institutions',
+    button: 'Find a course',
+  },
+} as const;
+
+export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY }) {
+  const copy = COPY[audience];
   return (
     <section aria-labelledby="home-cta" className="container-page pt-12 md:pt-20">
       <div className="relative isolate grid gap-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-6 ring-1 ring-[#f1e2c8] md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:p-14">
@@ -27,12 +44,9 @@ export function HomeCta() {
             id="home-cta"
             className="mt-4 text-[24px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[32px]"
           >
-            Find the right school for your child, today.
+            {copy.title}
           </h2>
-          <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted md:text-[17px]">
-            Compare real fees, read parents&rsquo; reviews and message the admissions office on WhatsApp. Free
-            for parents.
-          </p>
+          <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted md:text-[17px]">{copy.body}</p>
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold text-ink">
             <li className="inline-flex items-center gap-1.5">
               <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare up to 3 schools
@@ -43,10 +57,10 @@ export function HomeCta() {
           </ul>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
-              href="/schools"
+              href={copy.href}
               className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-6 text-[15.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
             >
-              Find a school <ArrowRight className="size-4" aria-hidden />
+              {copy.button} <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
               href="/how-it-works"
@@ -61,7 +75,7 @@ export function HomeCta() {
           <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
             <School className="size-6" aria-hidden />
           </span>
-          <h3 className="mt-4 text-[20px] leading-tight font-extrabold tracking-[-0.01em] text-[#111111] md:text-[22px]">
+          <h3 className="mt-4 text-[20px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[22px]">
             Run a school or college?
           </h3>
           <p className="mt-2 text-[14.5px] leading-relaxed text-muted">

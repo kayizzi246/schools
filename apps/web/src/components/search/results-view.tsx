@@ -159,7 +159,9 @@ export function SearchResultsView({
             <RecentlyViewed />
           </div>
         </div>
-        {category !== 'materials' && <HomeCta />}
+        {category !== 'materials' && (
+          <HomeCta audience={category === 'institutions' ? 'institutions' : 'schools'} />
+        )}
       </div>
     </SearchContextProvider>
   );

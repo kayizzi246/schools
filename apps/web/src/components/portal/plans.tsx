@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { ApiError, api } from '@/lib/api';
 import { EMPTY, date, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { PaymentModal, type Checkout } from '@/components/payments/payment-modal';
 import type { Kind, Overview } from './types';
 
 interface Plan {
@@ -39,6 +40,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const history = useApi<Payments>(`/subscriptions/mine?kind=${kind}`);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checkout, setCheckout] = useState<(Checkout & { plan: string }) | null>(null);
 
   if ((plans.loading && !plans.data) || (overview.loading && !overview.data)) return <Loading />;
   if (plans.error || overview.error || !plans.data || !overview.data)
@@ -50,13 +52,15 @@ export function PlansPage({ kind }: { kind: Kind }) {
     setError(null);
     setBusy(code);
     try {
-      const r = await api<{ redirectUrl: string }>('/subscriptions', {
+      const r = await api<Checkout>('/subscriptions', {
         method: 'POST',
         json: { kind, planCode: code },
       });
-      window.location.href = r.redirectUrl;
+      // Pay in a pop-up, not on a new page (owner, 2026-12-14).
+      setCheckout({ ...r, plan: plans.data?.find((p) => p.code === code)?.name ?? code });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not start the payment');
+    } finally {
       setBusy(null);
     }
   };
@@ -167,6 +171,16 @@ export function PlansPage({ kind }: { kind: Kind }) {
         matching searches (max 3 per page, always labelled “Featured”). It never shows you for searches you
         don’t match.
       </p>
+      <PaymentModal
+        checkout={checkout}
+        title={checkout ? `Pay for ${checkout.plan}` : 'Payment'}
+        doneText="Your plan is active now (or starts when your current term ends). Your school page shows the new features."
+        onClose={() => setCheckout(null)}
+        onPaid={() => {
+          void overview.reload();
+          void history.reload();
+        }}
+      />
       <Panel title="Payment history" className="mt-5">
         {!history.data || history.data.items.length === 0 ? (
           <p className="text-sm text-muted">No payments yet.</p>

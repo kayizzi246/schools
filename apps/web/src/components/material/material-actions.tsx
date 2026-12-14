@@ -9,8 +9,9 @@ import { FormAlert } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ApiError, api } from '@/lib/api';
 import { ugx } from '@/lib/format';
+import { PaymentModal, type Checkout } from '@/components/payments/payment-modal';
 
-/** Buy / get-free / open buttons for a material. Payment itself happens on Pesapal (Phase 5). */
+/** Buy / get-free / open buttons for a material. Payment happens on Pesapal inside a pop-up. */
 export function MaterialActions({
   id,
   priceUGX,
@@ -26,6 +27,8 @@ export function MaterialActions({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [owned, setOwned] = useState(inLibrary);
+  const [checkout, setCheckout] = useState<Checkout | null>(null);
+  const [paid, setPaid] = useState(false);
 
   if (owned) {
     return (
@@ -44,11 +47,11 @@ export function MaterialActions({
         await api('/library/claim', { method: 'POST', json: { materialId: id } });
         setOwned(true);
       } else {
-        const r = await api<{ orderId: string; redirectUrl: string }>('/orders', {
+        const r = await api<Checkout>('/orders', {
           method: 'POST',
           json: { materialIds: [id] },
         });
-        window.location.href = r.redirectUrl;
+        setCheckout(r); // pay in a pop-up (owner, 2026-12-14)
       }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
@@ -71,6 +74,16 @@ export function MaterialActions({
       {priceUGX > 0 && (
         <p className="text-center text-xs text-muted">Pay with MTN MoMo, Airtel Money or card via Pesapal.</p>
       )}
+      <PaymentModal
+        checkout={checkout}
+        title="Buy this material"
+        doneText="Paid. The material is in your library now."
+        onClose={() => {
+          setCheckout(null);
+          if (paid) setOwned(true);
+        }}
+        onPaid={() => setPaid(true)}
+      />
     </div>
   );
 }

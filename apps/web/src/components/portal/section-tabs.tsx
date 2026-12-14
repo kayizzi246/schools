@@ -74,7 +74,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
       aria-label={group.label}
       className="-mx-3 mb-6 overflow-x-auto px-3 [scrollbar-width:none] md:mx-0 md:px-0"
     >
-      <ul className="inline-flex min-w-max gap-1 rounded-[14px] bg-white p-1.5 ring-1 ring-black/[0.04]">
+      <ul className="dash-card inline-flex min-w-max gap-1 rounded-[14px] bg-white p-1.5">
         {group.tabs.map((t) => {
           const on = inTab(pathname, t.href);
           return (
@@ -83,7 +83,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 items-center rounded-[10px] px-4 text-[14.5px] font-semibold whitespace-nowrap transition-colors',
+                  'inline-flex min-h-10 items-center rounded-[10px] px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
                   on ? 'bg-navy text-white' : 'text-ink/80 hover:bg-page hover:text-ink',
                 )}
               >

@@ -9,12 +9,15 @@ import {
   CreditCard,
   ExternalLink,
   Inbox,
+  LineChart,
+  Rocket,
   Sparkles,
   Star,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { CountUp } from '@/components/motion/count-up';
 import {
+  AreaChart,
   BarChart,
   Empty,
   Kpi,
@@ -111,10 +114,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       />
 
       {/* ── Listing card: name, live state, new leads and where the alerts go (white, under the greeting) ── */}
-      <section
-        aria-labelledby="home-title"
-        className="rounded-[10px] border border-line bg-white p-5 text-ink md:p-6"
-      >
+      <section aria-labelledby="home-title" className="dash-card rounded-[16px] bg-white p-5 text-ink md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
             <h2 id="home-title" className="text-[20px] leading-tight font-bold md:text-[22px]">
@@ -145,7 +145,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             </p>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-4 rounded-[10px] bg-page p-4 ring-1 ring-line sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-4 rounded-[14px] bg-[linear-gradient(135deg,#fff7ec,#fdf0df)] p-4 ring-1 ring-[#f6dfbd] sm:w-auto">
             <span className="grid size-12 place-items-center rounded-[12px] bg-orange text-on-orange">
               <Inbox className="size-6" aria-hidden />
             </span>
@@ -171,7 +171,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </div>
 
         {/* Where lead alerts go */}
-        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[14px]">
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
           <span className="grid size-8 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
             <WhatsAppIcon />
           </span>
@@ -202,6 +202,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {/* ── Latest leads ── */}
         <Panel
           title="Latest leads"
+          icon={Inbox}
+          subtitle="Answer quickly: parents pick the school that replies first."
           actions={
             <Link
               href={`${b}/enquiries`}
@@ -238,7 +240,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
         <div className="space-y-6">
           {/* ── Do this next ── */}
-          <Panel title="Get more parents">
+          <Panel title="Get more parents" icon={Rocket}>
             <div className="flex items-center gap-4">
               <Ring value={strength.score} />
               <p className="text-[14px] text-muted">
@@ -275,7 +277,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           </Panel>
 
           {/* ── Plan ── */}
-          <Panel title="Your plan">
+          <Panel title="Your plan" icon={Sparkles}>
             <div className="flex items-center gap-3">
               <span className="grid size-11 place-items-center rounded-[12px] bg-warn-bg text-warn">
                 {listing.planCode === 'FREE' ? (
@@ -313,8 +315,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       </div>
 
       {/* ── Numbers ── */}
-      <section aria-labelledby="numbers-title">
-        <h2 id="numbers-title" className="mb-3 px-1 text-[19px] text-ink md:text-[21px]">
+      <section aria-labelledby="numbers-title" className="space-y-4">
+        <h2 id="numbers-title" className="px-1 text-[19px] text-ink md:text-[21px]">
           Last 30 days
         </h2>
         <KpiGrid>
@@ -322,13 +324,19 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             label="People who saw your page"
             value={<CountUp value={kpis.views30d} />}
             href={`${b}/analytics`}
+            trend={data.series.map((d) => d.views)}
           />
           <Kpi
             label="Leads (messages)"
             value={<CountUp value={kpis.enquiries30d} />}
             href={`${b}/enquiries`}
+            trend={data.series.map((d) => d.enquiries)}
           />
-          <Kpi label="Saved by parents" value={<CountUp value={kpis.shortlisted} />} />
+          <Kpi
+            label="Saved by parents"
+            value={<CountUp value={kpis.shortlisted} />}
+            trend={data.series.map((d) => d.shortlists)}
+          />
           <Kpi
             label="Rating"
             value={
@@ -340,6 +348,30 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             hint={`${kpis.reviewCount} reviews`}
           />
         </KpiGrid>
+        {data.series.length > 1 && (
+          <Panel
+            title="Visitors and leads"
+            icon={LineChart}
+            subtitle="Each day of the last 30 days. Point at a day to see its numbers."
+            actions={<Link href={`${b}/analytics`}>All stats</Link>}
+          >
+            <AreaChart
+              label="Visitors and leads per day, last 30 days"
+              labels={data.series.map((d) =>
+                new Date(d.date).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  timeZone: 'UTC',
+                }),
+              )}
+              series={[
+                { name: 'Page views', color: '#2f5fc4', values: data.series.map((d) => d.views) },
+                { name: 'Leads', color: '#e07b00', values: data.series.map((d) => d.enquiries) },
+                { name: 'Saved', color: '#2a7a4f', values: data.series.map((d) => d.shortlists) },
+              ]}
+            />
+          </Panel>
+        )}
       </section>
 
       {kind === 'institution' && data.topProgrammes.length > 0 && (

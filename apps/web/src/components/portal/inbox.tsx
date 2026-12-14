@@ -31,13 +31,13 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       <PageHeader
         title="Leads"
         intro={
-          <span className="inline-flex flex-wrap items-center gap-1.5">
-            Parents who messaged you. New ones also come to your
-            <span className="inline-flex items-center gap-1 font-semibold text-[#128c4a]">
+          <>
+            Parents who messaged you. New ones also come to your{' '}
+            <span className="inline-flex items-center gap-1 align-[-2px] font-semibold text-[#128c4a]">
               <WhatsAppIcon /> WhatsApp
             </span>
             . Reply fast: parents pick the school that answers first.
-          </span>
+          </>
         }
       />
       <Tabs

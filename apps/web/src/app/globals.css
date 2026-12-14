@@ -425,14 +425,117 @@
   --field-ring: rgb(42 122 79 / 0.16);
   --field-pick: rgb(42 122 79 / 0.06);
 }
+/* Fields (dashboard redesign, 2026-12-14): white boxes with a clear grey edge that darkens on hover and turns green
+   with a soft glow on focus; 46px tall, 15px medium text. Labels 13.5px bold. */
 .dash-main input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
 .dash-main select,
 .dash-main textarea {
-  min-height: 48px;
-  border-radius: 12px;
-  border-color: #e3e8ee;
-  background-color: #f7f8fa;
+  min-height: 46px;
+  border-radius: 11px;
+  border-width: 1.5px;
+  border-color: #d5dce3;
+  background-color: #fff;
   font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+}
+.dash-main :is(input, select, textarea):hover:not(:focus, [aria-invalid='true']) {
+  border-color: #9aa6b2;
+}
+.dash-main :is(input, textarea)::placeholder {
+  color: #8a96a3;
+  font-weight: 400;
+}
+.dash-main label.mb-1\.5,
+.dash-main legend {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.dash-main fieldset {
+  min-width: 0;
+}
+
+/* Cards and panels (dashboard redesign): a hairline edge and a soft shadow, a faint rule under the header. Uses a
+   shadow, not a border, so the flat-look rule above does not hide it. */
+.dash-card {
+  box-shadow:
+    0 0 0 1px #e6eaef,
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 6px 16px -10px rgb(16 24 40 / 0.1);
+}
+a.dash-card:hover,
+.dash-card:is(a):hover {
+  box-shadow:
+    0 0 0 1px #c9d3dc,
+    0 10px 24px -12px rgb(16 24 40 / 0.18);
+}
+/* Dashboard sidebar and its phone drawer: deep forest green (dashboard redesign, 2026-12-14). */
+.dash-side {
+  background-color: #0f3f22;
+  background-image:
+    radial-gradient(120% 50% at 0% 0%, rgb(42 122 79 / 0.45) 0%, transparent 60%),
+    linear-gradient(180deg, #134a2a 0%, #0f3f22 100%);
+}
+.dash-dark .dash-side {
+  background-color: #071d10;
+  background-image: none;
+  box-shadow: 1px 0 0 rgb(255 255 255 / 0.08);
+}
+.dash-card-head {
+  border-bottom: 1px solid #eef1f4;
+}
+.kpi-icon[data-tone='green'] {
+  background: #e6f4ea;
+  color: #1d6b37;
+}
+.kpi-icon[data-tone='blue'] {
+  background: #e3ebf8;
+  color: #22488f;
+}
+.kpi-icon[data-tone='violet'] {
+  background: #ece8fb;
+  color: #4b2fa3;
+}
+.kpi-icon[data-tone='orange'] {
+  background: #fdf0df;
+  color: #8a4b00;
+}
+.kpi-icon[data-tone='rose'] {
+  background: #fce7ef;
+  color: #9d174d;
+}
+.kpi-icon[data-tone='teal'] {
+  background: #dff3f1;
+  color: #0f5f59;
+}
+.dash-dark .dash-card {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.dash-dark .bg-white\/90 {
+  background-color: rgb(7 29 16 / 0.9);
+}
+.dash-dark .border-\[\#e6eaef\],
+.dash-dark .border-\[\#e1e6eb\],
+.dash-dark .border-\[\#eef1f4\] {
+  border-color: rgb(255 255 255 / 0.1);
+}
+/* A new lead: a faint green wash from its left edge. */
+.lead-fresh {
+  background-image: linear-gradient(90deg, #f1f9f4 0%, rgb(255 255 255 / 0) 45%);
+}
+.dash-dark .lead-fresh {
+  background-image: linear-gradient(90deg, rgb(90 200 140 / 0.1) 0%, transparent 45%);
+}
+.dash-dark .dash-card-head {
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
+.dash-dark .kpi-icon {
+  background: rgb(255 255 255 / 0.08);
+  color: #a7e3bf;
+}
+.dash-dark .dash-main :is(input, select, textarea) {
+  box-shadow: none;
 }
 .dash-main textarea {
   padding-top: 0.75rem;

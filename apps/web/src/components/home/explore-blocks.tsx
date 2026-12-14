@@ -231,10 +231,7 @@ function Tile({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
-            className={cn(
-              'text-[18px] leading-[1.2] font-extrabold tracking-[-0.01em] md:text-[19px]',
-              tone.ink,
-            )}
+            className={cn('text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] md:text-[19px]', tone.ink)}
           >
             <Link href={href} className="hover:underline focus-visible:underline focus-visible:outline-none">
               {title}
@@ -303,7 +300,7 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
           </span>
         </li>
       </ul>
-      <h3 className="mt-3 text-[18px] leading-[1.2] font-extrabold tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
+      <h3 className="mt-3 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
         Ask. Visit. Apply.
       </h3>
       <p className="mt-1 text-[13px] text-muted">

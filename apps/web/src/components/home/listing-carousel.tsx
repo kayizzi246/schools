@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BadgeCheck, ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BadgeCheck, Star } from 'lucide-react';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { cn } from '@/lib/utils';
 
@@ -26,9 +26,9 @@ export type CarouselItem = {
  * place and fees over a dark fade, Verified and rating chips on top, round arrow buttons and a progress bar. Snaps
  * card by card; on phones a part of the next card shows so it is clear the row scrolls.
  *
- * Moves by itself (owner, 2026-12-14): one card every 4.5 s, back to the start after the last. It waits while the
- * pointer or keyboard focus is on it, after a swipe, while it is off screen or the tab is hidden, and never starts
- * for people who turn motion off. A pause button stops it for good (WCAG 2.2.2).
+ * Moves by itself (owner, 2026-12-14): one card every 4.5 s, back to the start after the last; no buttons (owner:
+ * "delete this"), it can still be swiped. It waits while the pointer or keyboard focus is on it, after a swipe, while
+ * it is off screen or the tab is hidden, and never moves for people who turn motion off.
  */
 const AUTO_MS = 4500;
 export function ListingCarousel({
@@ -45,44 +45,21 @@ export function ListingCarousel({
 }) {
   const track = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState({ progress: 0, start: true, end: false, view: 1 });
-  const [paused, setPaused] = useState(false);
   const hold = useRef({ hover: false, focus: false, hidden: true, touchedAt: 0 });
-
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setState({
-      progress: max > 0 ? el.scrollLeft / max : 1,
-      start: el.scrollLeft <= 4,
-      end: el.scrollLeft >= max - 4,
-      view: el.scrollWidth > 0 ? Math.min(1, el.clientWidth / el.scrollWidth) : 1,
-    });
-  }, []);
-
+  // The tall tile on wide screens moves its cards upward (owner, 2026-12-14); everywhere else they move sideways.
+  const [vertical, setVertical] = useState(false);
   useEffect(() => {
-    measure();
-    const el = track.current;
-    if (!el) return;
-    el.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      el.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
-    };
-  }, [measure]);
+    if (!fill) return;
+    const mq = window.matchMedia('(min-width: 1280px)');
+    const on = () => setVertical(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [fill]);
 
-  const step = (dir: 1 | -1) => {
-    const el = track.current;
-    const card = el?.querySelector('li');
-    if (!el || !card) return;
-    el.scrollBy({ left: dir * (card.clientWidth + 12), behavior: 'smooth' });
-  };
-
-  // Autoplay.
+  // Autoplay: next card every few seconds, back to the first after the last.
   useEffect(() => {
-    if (paused || items.length < 2) return;
+    if (items.length < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = box.current;
     const io = new IntersectionObserver(([e]) => (hold.current.hidden = !e?.isIntersecting), {
@@ -93,19 +70,22 @@ export function ListingCarousel({
       const h = hold.current;
       if (h.hover || h.focus || h.hidden || document.hidden || Date.now() - h.touchedAt < 8000) return;
       const t = track.current;
-      if (!t) return;
-      if (t.scrollLeft >= t.scrollWidth - t.clientWidth - 4) t.scrollTo({ left: 0, behavior: 'smooth' });
-      else step(1);
+      const card = t?.querySelector('li');
+      if (!t || !card) return;
+      if (vertical) {
+        if (t.scrollTop >= t.scrollHeight - t.clientHeight - 4) t.scrollTo({ top: 0, behavior: 'smooth' });
+        else t.scrollBy({ top: card.clientHeight + 12, behavior: 'smooth' });
+      } else if (t.scrollLeft >= t.scrollWidth - t.clientWidth - 4)
+        t.scrollTo({ left: 0, behavior: 'smooth' });
+      else t.scrollBy({ left: card.clientWidth + 12, behavior: 'smooth' });
     }, AUTO_MS);
     return () => {
       window.clearInterval(id);
       io.disconnect();
     };
-  }, [paused, items.length]);
+  }, [items.length, vertical]);
 
   if (!items.length) return null;
-  const arrow =
-    'grid size-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-default disabled:opacity-40';
 
   return (
     <div
@@ -123,8 +103,11 @@ export function ListingCarousel({
         ref={track}
         aria-label={label}
         className={cn(
-          '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] md:-mx-5 md:scroll-px-5 md:px-5 [&::-webkit-scrollbar]:hidden',
-          fill && 'min-h-0 flex-1',
+          'flex snap-mandatory gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          vertical
+            ? 'h-0 flex-1 snap-y flex-col overflow-y-auto'
+            : '-mx-4 snap-x overflow-x-auto scroll-px-4 px-4 md:-mx-5 md:scroll-px-5 md:px-5',
+          fill && !vertical && 'min-h-0 flex-1',
         )}
       >
         {items.map((x) => (
@@ -132,15 +115,23 @@ export function ListingCarousel({
             key={x.href}
             className={cn(
               // Sized by the tile's own width (container query), so a narrow tile shows one card and a wide one two.
-              'w-[82%] shrink-0 snap-start',
-              perView === 2 ? '@[500px]:w-[calc((100%-12px)/2)]' : '@[560px]:w-[calc((100%-12px)/2)]',
+              'shrink-0 snap-start',
+              vertical
+                ? 'h-[calc((100%-12px)/2)] w-full'
+                : perView === 2
+                  ? 'w-[82%] @[500px]:w-[calc((100%-12px)/2)]'
+                  : 'w-[82%] @[560px]:w-[calc((100%-12px)/2)]',
             )}
           >
             <Link
               href={x.href}
               className={cn(
                 'group relative block overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none',
-                fill ? 'aspect-[16/10] h-full min-h-[220px] md:aspect-auto' : 'aspect-[16/9]',
+                vertical
+                  ? 'h-full'
+                  : fill
+                    ? 'aspect-[16/10] h-full min-h-[220px] md:aspect-auto'
+                    : 'aspect-[16/9]',
               )}
             >
               <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none">
@@ -185,47 +176,6 @@ export function ListingCarousel({
           </li>
         ))}
       </ul>
-
-      <div className="flex items-center gap-3">
-        <div aria-hidden className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/20">
-          <span
-            className="absolute inset-y-0 rounded-full bg-white transition-[left] duration-200"
-            style={{
-              width: `${Math.max(state.view * 100, 12)}%`,
-              left: `${state.progress * (100 - Math.max(state.view * 100, 12))}%`,
-            }}
-          />
-        </div>
-        {items.length > 1 && (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? `Play, ${label}` : `Pause, ${label}`}
-            aria-pressed={paused}
-            className={arrow}
-          >
-            {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          disabled={state.start}
-          aria-label={`Previous, ${label}`}
-          className={arrow}
-        >
-          <ChevronLeft className="size-5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          disabled={state.end}
-          aria-label={`Next, ${label}`}
-          className={cn(arrow)}
-        >
-          <ChevronRight className="size-5" aria-hidden />
-        </button>
-      </div>
     </div>
   );
 }

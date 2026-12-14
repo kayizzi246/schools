@@ -1,4 +1,5 @@
 import { Directory } from './directory';
+import { HeroIcons } from './hero-icons';
 
 /**
  * Home hero, black and green (owner's reference, 2026-12-12): a near-black band with soft green light at the sides,
@@ -9,8 +10,9 @@ export function Hero() {
   const year = new Date().getFullYear();
 
   return (
-    <section className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
-      <div className="container-page pt-10 pb-12 md:pt-16 md:pb-20">
+    <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
+      <HeroIcons />
+      <div className="container-page pt-14 pb-16 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
         <div className="mx-auto text-center">
           <h1 className="relative isolate text-[23px] leading-tight font-[900] tracking-[-0.01em] text-white sm:text-[30px] md:whitespace-nowrap lg:text-[36px]">
             Compare the{' '}
@@ -27,13 +29,13 @@ export function Hero() {
               {year}
             </span>
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85 md:text-[16.5px]">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-white/85 md:text-[16.5px]">
             Find and compare verified schools, universities and colleges, with real fees, reviews and results,
             all checked by our team.
           </p>
         </div>
 
-        <div className="mt-7 md:mt-10">
+        <div className="mt-9 md:mt-14">
           <Directory />
         </div>
       </div>

@@ -1038,3 +1038,23 @@ body {
     font-size: 16px;
   }
 }
+
+/* Home hero: faint icons drifting up and down with a small tilt (components/home/hero-icons.tsx). */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(6px, -18px, 0) rotate(6deg);
+  }
+}
+.hero-float {
+  animation: hero-float var(--dur, 10s) ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float {
+    animation: none;
+  }
+}

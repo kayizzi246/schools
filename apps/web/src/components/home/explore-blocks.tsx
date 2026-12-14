@@ -31,12 +31,15 @@ export type HomeBursary = {
   } | null;
 };
 
-/** One colour per tile (owner, 2026-12-14: "green is too much"). White text on each is 4.5:1 or better. */
+/**
+ * One colour per tile (owner, 2026-12-14: "green is too much", then new colours): ocean blue, rose, violet, copper.
+ * White text on each is 4.5:1 or better (lightest stops: #0369a1 5.9, #be185d 5.6, #7c3aed 5.7, #c2410c 5.2).
+ */
 const TONE = {
-  blue: 'bg-[linear-gradient(135deg,#1e3a8a_0%,#2f5fc4_100%)]',
-  purple: 'bg-[linear-gradient(135deg,#4b2fa3_0%,#6d3fd1_100%)]',
-  orange: 'bg-[linear-gradient(135deg,#9a3412_0%,#c2410c_100%)]',
-  teal: 'bg-[linear-gradient(135deg,#134e5e_0%,#0e7490_100%)]',
+  blue: 'bg-[linear-gradient(135deg,#0c4a6e_0%,#0369a1_100%)]',
+  purple: 'bg-[linear-gradient(135deg,#881337_0%,#be185d_100%)]',
+  orange: 'bg-[linear-gradient(135deg,#4c1d95_0%,#7c3aed_100%)]',
+  teal: 'bg-[linear-gradient(135deg,#7c2d12_0%,#c2410c_100%)]',
 };
 
 /**
@@ -266,35 +269,35 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
   return (
     <div
       className={cn(
-        'relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-[#fdf3e4] p-4 ring-1 ring-[#f4dfbf] md:p-5',
+        'relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-[#eaf4fb] p-4 ring-1 ring-[#cfe3f2] md:p-5',
         className,
       )}
     >
-      <div className="relative flex min-h-[150px] flex-1 items-center">
-        <span className="absolute top-1/2 left-0 size-24 -translate-y-1/2 overflow-hidden rounded-full bg-white ring-4 ring-white sm:size-28">
+      <div className="relative flex min-h-[112px] flex-1 items-center">
+        <span className="absolute top-1/2 left-0 size-20 -translate-y-1/2 overflow-hidden rounded-full bg-white ring-4 ring-white sm:size-24">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element -- listing photo from storage
             <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <School className="m-auto mt-8 size-12 text-orange-text" aria-hidden />
+            <School className="m-auto mt-6 size-10 text-orange-text" aria-hidden />
           )}
         </span>
         <ul className="relative ml-auto w-[68%] space-y-1.5 text-[12px] leading-snug" aria-hidden>
           <li className="w-fit max-w-full rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 text-ink shadow-sm">
             Hello! Do you have places in P.4 for next year?
           </li>
-          <li className="ml-auto w-fit max-w-full rounded-[12px] rounded-br-[4px] bg-[#1e3a8a] px-3 py-2 text-white shadow-sm">
+          <li className="ml-auto w-fit max-w-full rounded-[12px] rounded-br-[4px] bg-[#0369a1] px-3 py-2 text-white shadow-sm">
             Yes. Interviews are on 12 January. You can apply online.
           </li>
           <li className="flex w-fit max-w-full items-end gap-1.5 rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 text-ink shadow-sm">
             Great, we will visit on Saturday.
             <span className="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] text-muted">
-              10:42 <CheckCheck className="size-3 text-[#2f5fc4]" />
+              10:42 <CheckCheck className="size-3 text-[#0369a1]" />
             </span>
           </li>
         </ul>
       </div>
-      <h3 className="mt-4 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#7a3a00] md:text-[19px]">
+      <h3 className="mt-3 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
         Ask. Visit. Apply.
       </h3>
       <p className="mt-1 text-[13px] text-muted">
@@ -302,7 +305,7 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
       </p>
       <Link
         href="/schools"
-        className="mt-4 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-[9px] bg-orange px-4 text-[14px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+        className="mt-3 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-[9px] bg-orange px-4 text-[14px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
       >
         Find a school <ArrowRight className="size-4" aria-hidden />
       </Link>

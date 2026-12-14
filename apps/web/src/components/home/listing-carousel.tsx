@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BadgeCheck, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { BadgeCheck, ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +25,12 @@ export type CarouselItem = {
  * Home: a swipe carousel of listings on a coloured card (owner, 2026-12-12: "advanced"): full photos with the name,
  * place and fees over a dark fade, Verified and rating chips on top, round arrow buttons and a progress bar. Snaps
  * card by card; on phones a part of the next card shows so it is clear the row scrolls.
+ *
+ * Moves by itself (owner, 2026-12-14): one card every 4.5 s, back to the start after the last. It waits while the
+ * pointer or keyboard focus is on it, after a swipe, while it is off screen or the tab is hidden, and never starts
+ * for people who turn motion off. A pause button stops it for good (WCAG 2.2.2).
  */
+const AUTO_MS = 4500;
 export function ListingCarousel({
   items,
   label,
@@ -36,7 +41,10 @@ export function ListingCarousel({
   perView?: 1 | 2;
 }) {
   const track = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState({ progress: 0, start: true, end: false, view: 1 });
+  const [paused, setPaused] = useState(false);
+  const hold = useRef({ hover: false, focus: false, hidden: true, touchedAt: 0 });
 
   const measure = useCallback(() => {
     const el = track.current;
@@ -69,12 +77,45 @@ export function ListingCarousel({
     el.scrollBy({ left: dir * (card.clientWidth + 12), behavior: 'smooth' });
   };
 
+  // Autoplay.
+  useEffect(() => {
+    if (paused || items.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = box.current;
+    const io = new IntersectionObserver(([e]) => (hold.current.hidden = !e?.isIntersecting), {
+      threshold: 0.4,
+    });
+    if (el) io.observe(el);
+    const id = window.setInterval(() => {
+      const h = hold.current;
+      if (h.hover || h.focus || h.hidden || document.hidden || Date.now() - h.touchedAt < 8000) return;
+      const t = track.current;
+      if (!t) return;
+      if (t.scrollLeft >= t.scrollWidth - t.clientWidth - 4) t.scrollTo({ left: 0, behavior: 'smooth' });
+      else step(1);
+    }, AUTO_MS);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+    };
+  }, [paused, items.length]);
+
   if (!items.length) return null;
   const arrow =
     'grid size-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-default disabled:opacity-40';
 
   return (
-    <div className="space-y-3">
+    <div
+      ref={box}
+      className="space-y-3"
+      onMouseEnter={() => (hold.current.hover = true)}
+      onMouseLeave={() => (hold.current.hover = false)}
+      onFocus={() => (hold.current.focus = true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold.current.focus = false;
+      }}
+      onTouchStart={() => (hold.current.touchedAt = Date.now())}
+    >
       <ul
         ref={track}
         aria-label={label}
@@ -92,7 +133,7 @@ export function ListingCarousel({
           >
             <Link
               href={x.href}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
+              className="group relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
             >
               <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none">
                 <ImageOrPlaceholder src={x.imageUrl} alt="" className="text-2xl text-white/70" />
@@ -147,6 +188,17 @@ export function ListingCarousel({
             }}
           />
         </div>
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? `Play, ${label}` : `Pause, ${label}`}
+            aria-pressed={paused}
+            className={arrow}
+          >
+            {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => step(-1)}

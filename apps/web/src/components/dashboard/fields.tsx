@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState } from 'react';
 import { Check, X, type LucideIcon } from 'lucide-react';
-import { FieldError, Input, Label, Select, Textarea } from '@/components/ui/input';
+import { FieldError, Input, Label, Textarea } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { Dropdown } from './dropdown';
 
 type Opt = { value: string; label: string; icon?: LucideIcon };
 
@@ -121,21 +122,15 @@ export function SelectField({
     <div className={className}>
       <Label htmlFor={id}>{label}</Label>
       <div className="group/field relative">
-        {Icon && <FieldIcon icon={Icon} />}
-        <Select
+        <Dropdown
           id={id}
           value={value ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          aria-invalid={Boolean(error) || undefined}
-          className={cn(Icon && 'pl-10', !value && 'text-muted')}
-        >
-          {placeholder !== undefined && <option value="">{placeholder}</option>}
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
+          onChange={onChange}
+          options={options}
+          placeholder={placeholder}
+          icon={Icon}
+          invalid={Boolean(error)}
+        />
       </div>
       <FieldError>{error}</FieldError>
     </div>

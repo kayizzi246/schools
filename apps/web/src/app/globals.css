@@ -1117,3 +1117,194 @@ body:has(.profile-page) {
     animation: none;
   }
 }
+
+/* Dropdown (components/dashboard/dropdown.tsx): a field-looking button and a floating panel with search,
+   a highlighted row that follows the keyboard and a tick on the chosen row. */
+.dd-trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1.5px solid #d5dce3;
+  border-radius: 11px;
+  background: #fff;
+  padding: 0 0.9rem;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.dd-trigger:has(> svg:first-child) {
+  padding-left: 2.5rem;
+}
+.dd-trigger:hover:not(:disabled) {
+  border-color: #b9c3cd;
+}
+.dd-trigger:focus-visible,
+.dd-trigger[data-open] {
+  outline: none;
+  border-color: var(--field-accent);
+  box-shadow: 0 0 0 4px var(--field-ring);
+}
+.dd-trigger[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+.dd-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.dd-placeholder {
+  color: #7a8591;
+  font-weight: 400;
+}
+.dd-chevron {
+  color: #5b6774;
+}
+.dd-trigger[data-open] .dd-chevron {
+  color: var(--field-accent);
+}
+.dd-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  overflow: hidden;
+  border: 1px solid #e3e8ee;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 16px 40px -12px rgb(16 24 40 / 0.22),
+    0 4px 10px -4px rgb(16 24 40 / 0.08);
+  animation: dd-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.dd-down {
+  top: calc(100% + 6px);
+  transform-origin: top;
+}
+.dd-up {
+  bottom: calc(100% + 6px);
+  transform-origin: bottom;
+}
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+.dd-up {
+  animation-name: dd-in-up;
+}
+@keyframes dd-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+.dd-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0.4rem 0;
+  border-radius: 9px;
+  background: #f4f6f9;
+  padding: 0 0.7rem;
+  color: var(--color-ink);
+}
+/* Repeated class: beats the dashboard's own input rules (min height, border, hover and focus colours). */
+.dd-search > input.dd-q.dd-q.dd-q {
+  min-height: 38px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.dd-list {
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+  outline: none;
+}
+.dd-option {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 9px;
+  padding: 0.45rem 0.7rem;
+  color: var(--color-ink);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.dd-option[data-active] {
+  background: #eef6f1;
+}
+.dd-option[aria-selected='true'] {
+  color: #14532d;
+  font-weight: 700;
+}
+.dd-option[data-none] {
+  color: #7a8591;
+}
+.dd-tick {
+  color: #1d6b37;
+}
+.dd-empty {
+  padding: 0.75rem;
+  color: #5b6774;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-panel {
+    animation: none;
+  }
+}
+/* Dashboard dark mode. */
+.dash-dark .dd-trigger {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #111111;
+  color: #ededed;
+  box-shadow: none;
+}
+.dash-dark .dd-trigger:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.22);
+}
+.dash-dark .dd-placeholder,
+.dash-dark .dd-option[data-none],
+.dash-dark .dd-empty {
+  color: #a8a8a8;
+}
+.dash-dark .dd-chevron {
+  color: #a8a8a8;
+}
+.dash-dark .dd-panel {
+  border-color: rgb(255 255 255 / 0.1);
+  background: #181818;
+  box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.7);
+}
+.dash-dark .dd-search {
+  background: #111111;
+  color: #ededed;
+}
+.dash-dark .dd-option {
+  color: #ededed;
+}
+.dash-dark .dd-option[data-active] {
+  background: rgb(255 255 255 / 0.07);
+}
+.dash-dark .dd-option[aria-selected='true'],
+.dash-dark .dd-tick {
+  color: #8fe0ae;
+}

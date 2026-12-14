@@ -57,6 +57,14 @@ it('has districts with unique slugs', () => {
   expect(new Set(DISTRICTS.map((d) => d.slug)).size).toBe(DISTRICTS.length);
 });
 
+import {
+  SCHOOL_PLAN_FEATURES,
+  planFor,
+  schoolApplicationSchema,
+  schoolPlanFeatureList,
+  videoEmbedUrl,
+  videoUrlSchema,
+} from './index';
 import { feesSchema, materialSchema, parseCsv, profileStrength, schoolProfileSchema } from './manage';
 
 describe('manage schemas', () => {
@@ -211,5 +219,50 @@ describe('bursarySchema', () => {
   it('empty deadline means open all year; at least one level', () => {
     expect(bursarySchema.parse({ ...base, deadline: '' }).deadline).toBeNull();
     expect(bursarySchema.safeParse({ ...base, levels: [] }).success).toBe(false);
+  });
+});
+
+describe('school plans (owner subscription model, 2026-12-14)', () => {
+  it('photo limits and paid features', () => {
+    expect([
+      SCHOOL_PLAN_FEATURES.FREE.photos,
+      SCHOOL_PLAN_FEATURES.STANDARD.photos,
+      SCHOOL_PLAN_FEATURES.FEATURED.photos,
+    ]).toEqual([2, 5, 20]);
+    expect(planFor('results')).toBe('STANDARD');
+    expect(planFor('applications')).toBe('STANDARD');
+    expect(planFor('video')).toBe('FEATURED');
+    expect(planFor('map')).toBe('FEATURED');
+    expect(planFor('fees')).toBe('FREE');
+    expect(schoolPlanFeatureList('FREE')).toEqual([
+      'Contact info',
+      'Fees structure',
+      'School facilities',
+      'Up to 2 photos',
+    ]);
+  });
+  it('video links: YouTube, Vimeo and Facebook embed; anything else is refused', () => {
+    expect(videoEmbedUrl('https://www.youtube.com/watch?v=abcdefghijk&t=3')).toBe(
+      'https://www.youtube-nocookie.com/embed/abcdefghijk',
+    );
+    expect(videoEmbedUrl('https://youtu.be/abcdefghijk')).toBe(
+      'https://www.youtube-nocookie.com/embed/abcdefghijk',
+    );
+    expect(videoEmbedUrl('https://www.youtube.com/shorts/abcdefghijk')).toContain('/embed/abcdefghijk');
+    expect(videoEmbedUrl('https://vimeo.com/123456')).toBe('https://player.vimeo.com/video/123456');
+    expect(videoEmbedUrl('https://www.facebook.com/school/videos/123')).toContain(
+      'facebook.com/plugins/video.php',
+    );
+    expect(videoEmbedUrl('http://youtu.be/abcdefghijk')).toBeNull();
+    expect(videoEmbedUrl('https://evil.example/watch?v=abcdefghijk')).toBeNull();
+    expect(videoEmbedUrl('https://youtube.com.evil.example/watch?v=abcdefghijk')).toBeNull();
+    expect(videoUrlSchema.safeParse({ url: null }).success).toBe(true);
+    expect(videoUrlSchema.safeParse({ url: 'https://example.com/a.mp4' }).success).toBe(false);
+  });
+  it('application form', () => {
+    const base = { schoolId: 's1', childName: 'Amina Nakato', classLabel: 'P1', parentName: 'Grace' };
+    expect(schoolApplicationSchema.parse({ ...base, childDob: '' }).childDob).toBeNull();
+    expect(schoolApplicationSchema.safeParse({ ...base, childDob: '2999-01-01' }).success).toBe(false);
+    expect(schoolApplicationSchema.safeParse({ ...base, childName: 'A' }).success).toBe(false);
   });
 });

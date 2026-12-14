@@ -268,8 +268,8 @@ export const UPLOAD_KINDS = {
   cover: { types: ['image/jpeg', 'image/png', 'image/webp'], maxMB: 4 },
   /** Personnel photos on the school page. */
   person: { types: ['image/jpeg', 'image/png', 'image/webp'], maxMB: 4 },
-  /** Public school profile / prospectus. */
-  brochure: { types: ['application/pdf'], maxMB: 10 },
+  /** Public school flier / prospectus (Premium plan): a PDF or a picture. */
+  brochure: { types: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], maxMB: 10 },
   /** School / institution logo (no SVG: it could carry scripts). */
   logo: { types: ['image/png', 'image/jpeg', 'image/webp'], maxMB: 2 },
 } as const;

@@ -22,6 +22,8 @@ import {
 } from '@prisma/client';
 import {
   DEFAULT_SETTINGS,
+  PLAN_NAMES,
+  schoolPlanFeatureList,
   DISTRICTS,
   DISTRICT_CENTRES,
   FACILITIES,
@@ -234,37 +236,27 @@ async function lists() {
 async function plans() {
   await prisma.plan.createMany({
     data: [
+      // Owner's subscription model (2026-12-14): Basic / Standard / Premium, per term.
       {
         code: 'FREE',
-        name: 'Free',
+        name: PLAN_NAMES.FREE,
         priceUGX: 0,
         periodDays: 3650,
-        features: ['Basic profile', 'Up to 3 photos', 'Receive enquiries'],
+        features: schoolPlanFeatureList('FREE'),
       },
       {
         code: 'STANDARD',
-        name: 'Standard',
-        priceUGX: 150_000,
+        name: PLAN_NAMES.STANDARD,
+        priceUGX: 50_000,
         periodDays: 120,
-        features: [
-          'Full profile',
-          'Up to 20 photos',
-          'Analytics',
-          'Staff accounts',
-          'Admissions & fees sections',
-        ],
+        features: schoolPlanFeatureList('STANDARD'),
       },
       {
         code: 'FEATURED',
-        name: 'Featured',
-        priceUGX: 400_000,
+        name: PLAN_NAMES.FEATURED,
+        priceUGX: 100_000,
         periodDays: 120,
-        features: [
-          'Everything in Standard',
-          'Featured placement in matching searches',
-          'Featured badge',
-          'Home page slot',
-        ],
+        features: [...schoolPlanFeatureList('FEATURED'), 'Featured placement in matching searches'],
       },
     ],
   });

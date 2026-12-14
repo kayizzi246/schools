@@ -311,6 +311,7 @@ model User {
   memberships     Membership[]
   providerProfile ProviderProfile?
   enquiries       Enquiry[]        @relation("EnquirySender")
+  applications    SchoolApplication[] @relation("ApplicationParent")
   enquiryMessages EnquiryMessage[]
   shortlist       ShortlistItem[]
   compareSets     CompareSet[]
@@ -430,6 +431,8 @@ model School {
   logoKey            String?
   profileDocKey      String?
   profileDocName     String?
+  /// Premium plan: a YouTube / Facebook / Vimeo link shown as a player on the school page
+  videoUrl           String?
   foundedYear        Int?
   description        String?
   address            String?
@@ -474,6 +477,7 @@ model School {
   bursaries        Bursary[]
   memberships      Membership[]
   enquiries        Enquiry[]
+  applications     SchoolApplication[]
   reviews          Review[]
   subscriptions    Subscription[]
   shortlistedBy    ShortlistItem[]
@@ -558,6 +562,39 @@ model SchoolAdmissionInfo {
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId])
+}
+
+enum ApplicationStatus {
+  NEW
+  IN_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+/// Online application from a parent to a school (Standard / Premium plans).
+model SchoolApplication {
+  id             String            @id @default(cuid())
+  schoolId       String
+  parentId       String
+  parentName     String
+  parentPhone    String
+  childName      String
+  childDob       DateTime?         @db.Date
+  childGender    String? // MALE | FEMALE
+  classLabel     String
+  boarding       BoardingType?
+  previousSchool String?
+  note           String?
+  status         ApplicationStatus @default(NEW)
+  schoolNote     String?
+  decidedAt      DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  school         School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  parent         User              @relation("ApplicationParent", fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, status, createdAt])
+  @@index([parentId, createdAt])
 }
 
 // ───────────────────────────── Institutions & programmes ─────────────────────────────

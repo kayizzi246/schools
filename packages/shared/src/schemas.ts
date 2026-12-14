@@ -82,3 +82,69 @@ export const googleRegisterSchema = z.object({
   phone: phoneSchema,
   role: z.enum(SELF_REGISTER_ROLES),
 });
+
+/** Online application to a school (Standard / Premium plans). The parent's phone comes from their account. */
+export const schoolApplicationSchema = z.object({
+  schoolId: z.string().min(1).max(40),
+  childName: z.string().trim().min(3, 'Enter the child’s full name').max(80),
+  childDob: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date')
+    .refine((d) => {
+      const t = Date.parse(`${d}T00:00:00Z`);
+      return t > Date.UTC(1990, 0, 1) && t < Date.now();
+    }, 'Pick a date in the past')
+    .nullable()
+    .optional()
+    .or(z.literal('').transform(() => null)),
+  childGender: z.enum(['MALE', 'FEMALE']).nullable().optional(),
+  classLabel: z.string().trim().min(1, 'Choose a class').max(40),
+  boarding: z.enum(['DAY', 'BOARDING']).nullable().optional(),
+  previousSchool: z.string().trim().max(120).nullable().optional(),
+  parentName: z.string().trim().min(2, 'Enter your name').max(80),
+  note: z.string().trim().max(1500).nullable().optional(),
+});
+export type SchoolApplicationInput = z.infer<typeof schoolApplicationSchema>;
+
+export const applicationUpdateSchema = z.object({
+  status: z.enum(['NEW', 'IN_REVIEW', 'ACCEPTED', 'REJECTED']),
+  schoolNote: z.string().trim().max(1000).nullable().optional(),
+});
+export type ApplicationUpdateInput = z.infer<typeof applicationUpdateSchema>;
+
+/** School video (Premium): a YouTube, Facebook or Vimeo link, shown as a player on the school page. */
+export const videoUrlSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => videoEmbedUrl(v) !== null, 'Paste a YouTube, Facebook or Vimeo video link (https://…)')
+    .nullable(),
+});
+
+/** The embeddable player URL for a YouTube / Vimeo / Facebook video link, or null if we cannot embed it. */
+export function videoEmbedUrl(url: string): string | null {
+  const m = /^https:\/\/([a-z0-9.-]+)(\/[^?#]*)?(?:\?([^#]*))?/i.exec(url.trim());
+  if (!m) return null;
+  const host = m[1]!.toLowerCase().replace(/^(www|m)\./, '');
+  const path = m[2] ?? '/';
+  const query = m[3] ?? '';
+  const ok = (id: string | undefined) => (id && /^[\w-]{6,20}$/.test(id) ? id : null);
+  if (host === 'youtu.be' || host === 'youtube.com') {
+    const id =
+      host === 'youtu.be'
+        ? ok(path.slice(1).split('/')[0])
+        : ok(/(?:^|&)v=([\w-]+)/.exec(query)?.[1] ?? /^\/(?:shorts|embed|live)\/([\w-]+)/.exec(path)?.[1]);
+    return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  }
+  if (host === 'vimeo.com') {
+    const id = /^\/(\d+)/.exec(path)?.[1];
+    return id ? `https://player.vimeo.com/video/${id}` : null;
+  }
+  if (
+    (host === 'facebook.com' && /\/videos?\/|\/watch|\/reel\//.test(path + '?' + query)) ||
+    host === 'fb.watch'
+  )
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url.trim())}&show_text=false`;
+  return null;
+}

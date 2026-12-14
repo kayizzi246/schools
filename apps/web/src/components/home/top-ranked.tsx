@@ -85,15 +85,31 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           </div>
         </div>
         <div className="mt-6 text-center">
+          {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
           <h2
             id="top-ranked"
-            className="text-[22px] leading-tight font-extrabold tracking-tight text-ink sm:text-[25px] lg:text-[28px] lg:whitespace-nowrap"
+            className="text-[26px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[32px] lg:text-[40px]"
           >
-            Best rated {tab.title} of {year}
+            Top {tab.title}{' '}
+            <span className="relative inline-block whitespace-nowrap text-navy">
+              parents love
+              <svg
+                aria-hidden
+                viewBox="0 0 220 14"
+                preserveAspectRatio="none"
+                className="absolute -bottom-1.5 left-0 h-[0.32em] w-full text-orange"
+              >
+                <path
+                  d="M3 10 C 60 2, 150 2, 217 8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            in <span className="text-orange-text">{year}</span>
           </h2>
-          <p className="mt-3 text-[16px] text-muted md:text-[17px]">
-            Ranked by parent and student reviews. Every listing is checked by our team before it goes live.
-          </p>
         </div>
 
         <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-8 space-y-3">

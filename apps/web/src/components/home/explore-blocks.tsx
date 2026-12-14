@@ -30,14 +30,31 @@ export type HomeBursary = {
 };
 
 /**
- * One colour per tile (owner, 2026-12-14: "green is too much", then new colours): ocean blue, rose, violet, copper.
- * White text on each is 4.5:1 or better (lightest stops: #0369a1 5.9, #be185d 5.6, #7c3aed 5.7, #c2410c 5.2).
+ * One light colour per tile (owner, 2026-12-14: "use light colour in the background"): pale sky, rose, violet and
+ * peach, each with its own deep colour for the heading and pills (all 7:1 or better on the pale background).
  */
-const TONE = {
-  blue: 'bg-[linear-gradient(135deg,#0c4a6e_0%,#0369a1_100%)]',
-  purple: 'bg-[linear-gradient(135deg,#881337_0%,#be185d_100%)]',
-  orange: 'bg-[linear-gradient(135deg,#4c1d95_0%,#7c3aed_100%)]',
-  teal: 'bg-[linear-gradient(135deg,#7c2d12_0%,#c2410c_100%)]',
+type Tone = { bg: string; ink: string; pill: string };
+const TONE: Record<'blue' | 'purple' | 'orange' | 'teal', Tone> = {
+  blue: {
+    bg: 'bg-[linear-gradient(135deg,#e6f3fb_0%,#d3eaf8_100%)] ring-[#c4e0f2]',
+    ink: 'text-[#0c4a6e]',
+    pill: 'text-[#0c4a6e] ring-[#b9d9ee] hover:bg-[#0c4a6e] hover:text-white',
+  },
+  purple: {
+    bg: 'bg-[linear-gradient(135deg,#fdedf3_0%,#fadbe7_100%)] ring-[#f3cadb]',
+    ink: 'text-[#881337]',
+    pill: 'text-[#881337] ring-[#efc2d4] hover:bg-[#881337] hover:text-white',
+  },
+  orange: {
+    bg: 'bg-[linear-gradient(135deg,#f1ecfe_0%,#e4dbfd_100%)] ring-[#d8ccfa]',
+    ink: 'text-[#4c1d95]',
+    pill: 'text-[#4c1d95] ring-[#d3c5f8] hover:bg-[#4c1d95] hover:text-white',
+  },
+  teal: {
+    bg: 'bg-[linear-gradient(135deg,#fef1e8_0%,#fde1cf_100%)] ring-[#f7d1b8]',
+    ink: 'text-[#7c2d12]',
+    pill: 'text-[#7c2d12] ring-[#f3c8ac] hover:bg-[#7c2d12] hover:text-white',
+  },
 };
 
 /**
@@ -93,7 +110,7 @@ export function ExploreBlocks({
       <div className="mx-auto max-w-2xl text-center">
         <h2
           id="explore-title"
-          className="text-[24px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[32px]"
+          className="text-[24px] leading-[1.15] font-extrabold tracking-[-0.02em] text-[#111111] md:text-[32px]"
         >
           Everything for school in one place
         </h2>
@@ -179,7 +196,7 @@ export function ExploreBlocks({
 }
 
 const pill =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[12px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/80 px-3 text-[12px] font-semibold ring-1 transition-colors focus-visible:ring-4 focus-visible:outline-none';
 
 /** A coloured tile: title and arrow (links), pill links, then its carousel. Soft light in the corner. */
 function Tile({
@@ -191,7 +208,7 @@ function Tile({
   className,
   children,
 }: {
-  tone: string;
+  tone: Tone;
   href: string;
   title: string;
   sub: string;
@@ -202,28 +219,33 @@ function Tile({
   return (
     <div
       className={cn(
-        'relative isolate flex min-w-0 flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-white ring-1 ring-black/5 md:p-5',
-        tone,
+        'relative isolate flex min-w-0 flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-ink ring-1 md:p-5',
+        tone.bg,
         className,
       )}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/15 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/60 blur-3xl"
       />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-white md:text-[19px]">
+          <h3
+            className={cn(
+              'text-[18px] leading-[1.2] font-extrabold tracking-[-0.01em] md:text-[19px]',
+              tone.ink,
+            )}
+          >
             <Link href={href} className="hover:underline focus-visible:underline focus-visible:outline-none">
               {title}
             </Link>
           </h3>
-          <p className="mt-1 text-[12.5px] text-white/90">{sub}</p>
+          <p className="mt-1 text-[12.5px] text-[#3d4a57]">{sub}</p>
         </div>
         <Link
           href={href}
           aria-label={`See all: ${title}`}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink transition-colors hover:bg-orange hover:text-on-orange focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm transition-colors hover:bg-orange hover:text-on-orange focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
         >
           <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -231,7 +253,7 @@ function Tile({
       <ul className="flex flex-wrap gap-1.5">
         {links.map(([Icon, text, to]) => (
           <li key={to}>
-            <Link href={to} className={pill}>
+            <Link href={to} className={cn(pill, tone.pill)}>
               <Icon className="size-3.5" aria-hidden /> {text}
             </Link>
           </li>
@@ -281,7 +303,7 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
           </span>
         </li>
       </ul>
-      <h3 className="mt-3 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
+      <h3 className="mt-3 text-[18px] leading-[1.2] font-extrabold tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
         Ask. Visit. Apply.
       </h3>
       <p className="mt-1 text-[13px] text-muted">

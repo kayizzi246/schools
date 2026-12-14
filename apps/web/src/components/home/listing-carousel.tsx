@@ -126,7 +126,7 @@ export function ListingCarousel({
             <Link
               href={x.href}
               className={cn(
-                'group relative block overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none',
+                'group relative block overflow-hidden rounded-[16px] bg-[#dfe5ea] shadow-sm ring-1 ring-black/5 focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none',
                 vertical
                   ? 'h-full'
                   : fill

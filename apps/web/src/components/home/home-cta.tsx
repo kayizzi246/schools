@@ -25,7 +25,7 @@ export function HomeCta() {
           </p>
           <h2
             id="home-cta"
-            className="mt-4 text-[28px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[40px]"
+            className="mt-4 text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] text-[#111111] md:text-[40px]"
           >
             Find the right school for your child, today.
           </h2>
@@ -61,7 +61,7 @@ export function HomeCta() {
           <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
             <School className="size-6" aria-hidden />
           </span>
-          <h3 className="mt-4 text-[20px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[22px]">
+          <h3 className="mt-4 text-[20px] leading-tight font-extrabold tracking-[-0.01em] text-[#111111] md:text-[22px]">
             Run a school or college?
           </h3>
           <p className="mt-2 text-[14.5px] leading-relaxed text-muted">

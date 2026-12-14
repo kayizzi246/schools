@@ -10,9 +10,9 @@ export function Hero() {
 
   return (
     <section className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
-      <div className="container-page pt-8 pb-10 md:pt-12 md:pb-14 xl:max-w-[1400px]">
+      <div className="container-page pt-10 pb-12 md:pt-16 md:pb-20 xl:max-w-[1400px]">
         <div className="mx-auto text-center">
-          <h1 className="relative isolate text-[26px] leading-tight font-[900] tracking-[-0.01em] text-white sm:text-[32px] md:whitespace-nowrap lg:text-[38px]">
+          <h1 className="relative isolate text-[26px] leading-tight font-[900] tracking-[-0.01em] text-white sm:text-[34px] md:whitespace-nowrap lg:text-[42px]">
             Compare the{' '}
             <span className="relative inline-block text-[#6ee7a0]">
               best schools
@@ -33,7 +33,7 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="mt-6 md:mt-8">
+        <div className="mt-7 md:mt-10">
           <Directory />
         </div>
       </div>

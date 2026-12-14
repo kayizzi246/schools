@@ -198,7 +198,7 @@ export function ExploreBlocks({
 }
 
 const pill =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[12.5px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[12px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 
 /** A coloured tile: title and arrow (links), pill links, then its carousel. Soft light and a faint line grid. */
 function Tile({
@@ -236,12 +236,12 @@ function Tile({
       />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[21px] leading-[1.15] font-[900] tracking-[-0.01em] text-white md:text-[23px]">
+          <h3 className="text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-white md:text-[19px]">
             <Link href={href} className="hover:underline focus-visible:underline focus-visible:outline-none">
               {title}
             </Link>
           </h3>
-          <p className="mt-1 text-[13.5px] text-white/90">{sub}</p>
+          <p className="mt-1 text-[12.5px] text-white/90">{sub}</p>
         </div>
         <Link
           href={href}
@@ -283,7 +283,7 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
             <School className="m-auto mt-8 size-12 text-orange-text" aria-hidden />
           )}
         </span>
-        <ul className="relative ml-auto w-[68%] space-y-1.5 text-[12.5px] leading-snug" aria-hidden>
+        <ul className="relative ml-auto w-[68%] space-y-1.5 text-[12px] leading-snug" aria-hidden>
           <li className="w-fit max-w-full rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 text-ink shadow-sm">
             Hello! Do you have places in P.4 for next year?
           </li>
@@ -298,10 +298,10 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
           </li>
         </ul>
       </div>
-      <h3 className="mt-4 text-[21px] leading-[1.15] font-[900] tracking-[-0.01em] text-[#7a3a00] md:text-[23px]">
+      <h3 className="mt-4 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#7a3a00] md:text-[19px]">
         Ask. Visit. Apply.
       </h3>
-      <p className="mt-1 text-[14px] text-muted">
+      <p className="mt-1 text-[13px] text-muted">
         Message a school, book a visit and apply, all from the school&rsquo;s page.
       </p>
       <Link

@@ -122,8 +122,8 @@ export function ListingCarousel({
                 )}
               </span>
               <span className="absolute inset-x-3 bottom-3 text-white">
-                <span className="line-clamp-2 text-[15px] leading-tight font-[800]">{x.name}</span>
-                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-white/90">
+                <span className="line-clamp-2 text-[13.5px] leading-tight font-[800]">{x.name}</span>
+                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-white/90">
                   <span className="truncate">{x.sub}</span>
                   {x.price && (
                     <span className="rounded-full bg-white px-2 py-0.5 text-[11.5px] font-bold text-ink">

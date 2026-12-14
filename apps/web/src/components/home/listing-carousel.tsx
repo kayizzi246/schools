@@ -35,10 +35,13 @@ export function ListingCarousel({
   items,
   label,
   perView = 2,
+  fill = false,
 }: {
   items: CarouselItem[];
   label: string;
   perView?: 1 | 2;
+  /** Cards grow to the tile's height (the tall tile), instead of a fixed 16:9 shape. */
+  fill?: boolean;
 }) {
   const track = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -107,7 +110,7 @@ export function ListingCarousel({
   return (
     <div
       ref={box}
-      className="space-y-3"
+      className={cn('@container', fill ? 'flex min-h-0 flex-1 flex-col gap-3' : 'space-y-3')}
       onMouseEnter={() => (hold.current.hover = true)}
       onMouseLeave={() => (hold.current.hover = false)}
       onFocus={() => (hold.current.focus = true)}
@@ -119,21 +122,26 @@ export function ListingCarousel({
       <ul
         ref={track}
         aria-label={label}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] md:-mx-5 md:scroll-px-5 md:px-5 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] md:-mx-5 md:scroll-px-5 md:px-5 [&::-webkit-scrollbar]:hidden',
+          fill && 'min-h-0 flex-1',
+        )}
       >
         {items.map((x) => (
           <li
             key={x.href}
             className={cn(
-              'w-[78%] shrink-0 snap-start',
-              perView === 2
-                ? 'min-[480px]:w-[calc((100%-12px)/2)]'
-                : 'min-[480px]:w-[calc((100%-12px)/2)] lg:w-[80%]',
+              // Sized by the tile's own width (container query), so a narrow tile shows one card and a wide one two.
+              'w-[82%] shrink-0 snap-start',
+              perView === 2 ? '@[500px]:w-[calc((100%-12px)/2)]' : '@[560px]:w-[calc((100%-12px)/2)]',
             )}
           >
             <Link
               href={x.href}
-              className="group relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
+              className={cn(
+                'group relative block overflow-hidden rounded-[16px] bg-black/20 ring-1 ring-white/15 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none',
+                fill ? 'aspect-[16/10] h-full min-h-[220px] md:aspect-auto' : 'aspect-[16/9]',
+              )}
             >
               <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none">
                 <ImageOrPlaceholder src={x.imageUrl} alt="" className="text-2xl text-white/70" />

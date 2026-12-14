@@ -41,6 +41,42 @@ export class MediaService {
   }
 
   /**
+   * Make an uploaded logo clear and small (owner, 2026-12-14: "the logos have to be very clear"): trim the empty border
+   * around the mark, enlarge small logos to 512 px with a sharp (Lanczos) resampler, sharpen lightly, and save as a
+   * high-quality WebP that keeps transparency. Returns the new key (the original is removed). Runs inside the upload
+   * request because the logo must show straight away; a logo is small, so this takes well under a second.
+   */
+  async logo(key: string): Promise<string> {
+    const original = await this.storage.getBuffer('public', key);
+    const out = await MediaService.cleanLogo(original);
+    const next = key.replace(/\.[a-z0-9]+$/i, '') + '-clean.webp';
+    await this.storage.put('public', next, out, 'image/webp');
+    if (next !== key) await this.storage.remove('public', key);
+    this.logger.log(`Logo ${key}: ${original.length} → ${out.length} bytes`);
+    return next;
+  }
+
+  /** The logo clean-up itself (exported for the one-off script that re-processes old logos). */
+  static async cleanLogo(input: Buffer): Promise<Buffer> {
+    const LOGO = 512;
+    let img = sharp(input, { failOn: 'none' }).rotate();
+    // Trim a plain border (white or transparent) but keep a small margin; skip when trimming fails or eats it all.
+    try {
+      const trimmed = await img.clone().trim({ threshold: 12 }).toBuffer({ resolveWithObject: true });
+      if (trimmed.info.width >= 16 && trimmed.info.height >= 16) img = sharp(trimmed.data);
+    } catch {
+      /* nothing to trim */
+    }
+    const meta = await img.metadata();
+    const small = Math.max(meta.width ?? 0, meta.height ?? 0) < LOGO;
+    return img
+      .resize({ width: LOGO, height: LOGO, fit: 'inside', kernel: 'lanczos3', withoutEnlargement: false })
+      .sharpen(small ? { sigma: 0.9, m1: 0.6, m2: 2 } : { sigma: 0.5 })
+      .webp({ quality: 92, alphaQuality: 100, smartSubsample: true, effort: 5 })
+      .toBuffer();
+  }
+
+  /**
    * Public preview for a PDF material: the first 3 pages with a diagonal "PREVIEW" watermark,
    * saved to the public bucket. Also records the page count.
    */

@@ -746,3 +746,14 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Flier = the old "school profile" PDF upload, now Premium, and pictures are allowed too.
 - Online applications: new `SchoolApplication` table and `/applications` endpoints. Parents must be logged in (confirmed phone); one open application per child per school. The school sees them under **Applications** in the dashboard menu, can call / WhatsApp the parent, and accepts or declines; the parent gets email + in-app. The team alert uses the approved `school_update` WhatsApp template, so no new Meta template is needed.
 - Institutions keep their previous photo limits and features.
+
+## 2026-12-14 — Images: smaller pictures in lists, clean logos
+
+- Search results and the home carousels now use the 800 px WebP version of a photo (`variants.md`) instead of the
+  original upload (phone photos are often 3–5 MB). Profiles already used the variants.
+- Logos are cleaned at upload with sharp (`MediaService.logo`): trim the empty border, enlarge to 512 px with Lanczos,
+  sharpen lightly, save as high-quality WebP (transparency kept). Old logos: `pnpm --filter @edu/api clean-logos`
+  (prod: `node scripts/clean-logos.cjs` in the api container; `--dry-run` to preview).
+- Not done: true AI upscaling (Real-ESRGAN etc.) needs a GPU or a paid image API; waiting for an owner decision.
+- Videos are YouTube/Vimeo links in a lazy iframe, so the site hosts no video files to compress.
+- Dashboards: TanStack Table pinned to v8 (v9 renamed the whole API; shadcn's data table is written for v8).

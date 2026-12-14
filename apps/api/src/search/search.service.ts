@@ -393,7 +393,7 @@ export class SearchService {
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey",
-            (SELECT ph.key FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
           price: sql`"feesFrom"`,
@@ -493,7 +493,7 @@ export class SearchService {
           i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
           ${dist} AS "distanceKm", ${score} AS score,
           i."logoKey",
-            (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
+            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
       return {
         count: sql`SELECT pr.id ${from}`,
         rows: featuredOnly ? sql`${select} ${from} ORDER BY i.id, score DESC` : sql`${select} ${from}`,
@@ -561,7 +561,7 @@ export class SearchService {
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
             (SELECT min(x."tuitionPerSemesterUGX") FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "tuitionFrom",
             i."logoKey",
-            (SELECT ph.key FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
           price: sql`"tuitionFrom"`,

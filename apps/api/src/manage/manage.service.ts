@@ -35,6 +35,7 @@ import { OwnershipService } from '../auth/ownership.service';
 import { randomToken } from '../common/crypto';
 import type { RequestUser } from '../common/request-user';
 import { MediaQueue } from '../media/media.queue';
+import { MediaService } from '../media/media.service';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
@@ -84,6 +85,7 @@ export class ManageService {
     private readonly stats: StatsService,
     private readonly notify: NotificationService,
     private readonly media: MediaQueue,
+    private readonly mediaService: MediaService,
   ) {}
 
   // ───────────────────────── access ─────────────────────────
@@ -995,7 +997,10 @@ export class ManageService {
 
   /** Logo of a school or institution (replaces the previous one); goes live straight away, like photos. */
   async setLogo(user: RequestUser, kind: Kind, id: string, key: string | null) {
-    if (key) await this.confirm(kind, id, key, 'logo');
+    if (key) {
+      await this.confirm(kind, id, key, 'logo');
+      key = await this.mediaService.logo(key).catch(() => key as string); // keep the original if it cannot be read
+    }
     const before =
       kind === 'school'
         ? await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { logoKey: true } })

@@ -36,7 +36,6 @@ import {
   ListingColumns,
   ListingHead,
   Part,
-  SimilarStrip,
   contactBtn,
   contactBtnLight,
   type Fact,
@@ -51,7 +50,7 @@ import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { BackButton } from '@/components/listing/back-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
-import type { SchoolMiniCard } from '@/components/listing/mini-cards';
+import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { SeoLanding } from '@/components/search/seo-landing';
@@ -434,16 +433,21 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         }
       />
 
-      <SimilarStrip
-        title={`Similar schools in ${s.district.name}`}
-        items={s.similar.map((x) => ({
-          href: `/schools/${x.slug}`,
-          name: x.name,
-          imageUrl: x.imageUrl,
-          price: x.feesFrom !== null ? `${ugx(x.feesFrom)} / term` : 'Ask about fees',
-          sub: [x.levels.map(label).join(', '), x.district].filter(Boolean).join(' · '),
-        }))}
-      />
+      {s.similar.length > 0 && (
+        <section aria-labelledby="similar-title" className="mt-10">
+          <h2 id="similar-title" className="mb-3 text-[20px] font-[900] text-ink">
+            Similar schools in {s.district.name}
+          </h2>
+          {/* Same row cards as the schools list (owner, 2026-12-14). */}
+          <ul className="space-y-3">
+            {s.similar.map((x) => (
+              <li key={x.id}>
+                <SchoolMiniCard s={x} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <JsonLd
         data={{
           '@context': 'https://schema.org',

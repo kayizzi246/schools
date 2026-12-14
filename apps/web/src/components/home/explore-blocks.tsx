@@ -1,14 +1,6 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Baby,
-  BookOpen,
-  Building2,
-  CheckCheck,
-  GraduationCap,
-  School,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChatThread } from './chat-thread';
+import { ArrowRight, Baby, BookOpen, Building2, GraduationCap, School, type LucideIcon } from 'lucide-react';
 import type { InstitutionResult, MaterialResult, SchoolResult } from '@edu/shared';
 import { label, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -259,7 +251,7 @@ function Tile({
           </li>
         ))}
       </ul>
-      {children && <div className="max-md:hidden">{children}</div>}
+      {children && <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:hidden">{children}</div>}
     </div>
   );
 }
@@ -289,20 +281,7 @@ function ChatCard({ image, className }: { image: string | null; className?: stri
           </span>
         </span>
       </div>
-      <ul className="mt-3 flex-1 space-y-1.5 text-[12px] leading-snug" aria-hidden>
-        <li className="w-fit max-w-[88%] rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 text-ink shadow-sm">
-          Hello! Do you have places in P.4 for next year?
-        </li>
-        <li className="ml-auto w-fit max-w-[88%] rounded-[12px] rounded-br-[4px] bg-[#0369a1] px-3 py-2 text-white shadow-sm">
-          Yes. Interviews are on 12 January. You can apply online.
-        </li>
-        <li className="flex w-fit max-w-[88%] items-end gap-1.5 rounded-[12px] rounded-bl-[4px] bg-white px-3 py-2 text-ink shadow-sm">
-          Great, we will visit on Saturday.
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] text-muted">
-            10:42 <CheckCheck className="size-3 text-[#0369a1]" />
-          </span>
-        </li>
-      </ul>
+      <ChatThread />
       <h3 className="mt-3 text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] text-[#0c4a6e] md:text-[19px]">
         Ask. Visit. Apply.
       </h3>

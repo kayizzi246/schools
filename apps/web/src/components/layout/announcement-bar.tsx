@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BadgeCheck, ChevronRight, X } from 'lucide-react';
 
@@ -10,9 +11,10 @@ const KEY = 'announce:list-free:closed:2';
 /**
  * Dark strip above the header with a warm orange glow in the middle (owner's reference, 2026-12-14): an orange badge,
  * the highlight in orange, the message in bold white and a chevron; the whole line is one link. Dismissible. Keep the
- * message true (no invented offers).
+ * message true (no invented offers). Shown on the home page only.
  */
 export function AnnouncementBar() {
+  const path = usePathname();
   const [closed, setClosed] = useState(false);
   useEffect(() => {
     try {
@@ -21,7 +23,8 @@ export function AnnouncementBar() {
       /* private mode: just show it */
     }
   }, []);
-  if (closed) return null;
+  // Home page only (owner, 2026-12-14).
+  if (closed || path !== '/') return null;
   return (
     <div className="relative bg-[#0b0d0b] bg-[radial-gradient(60%_140%_at_50%_50%,#3d2610_0%,#21160c_45%,transparent_100%)] text-white">
       <div className="container-page flex min-h-11 items-center justify-center py-1.5 pr-12 pl-10">

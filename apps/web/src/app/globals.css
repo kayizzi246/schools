@@ -1095,3 +1095,25 @@ body:has(.profile-page) {
 .dash-dark .stat-card[data-tone='green'] .stat-label {
   color: #92e6b2;
 }
+
+/* Home chat card: the three "typing" dots bounce one after the other (components/home/chat-thread.tsx). */
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.chat-dot {
+  animation: chat-dot 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-dot {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { GlowBand } from '@/components/layout/glow-band';
 import {
@@ -179,7 +180,10 @@ function Block({
   title,
   steps,
   cta,
+  tint,
 }: {
+  /** A soft tinted panel instead of a plain white section (every other section, so the page has a rhythm). */
+  tint?: boolean;
   id: string;
   eyebrow: string;
   title: string;
@@ -187,7 +191,11 @@ function Block({
   cta: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-28 border-t border-line py-12 md:py-14">
+    <section
+      id={id}
+      aria-labelledby={`${id}-t`}
+      className={cn('scroll-mt-28 py-12 md:py-14', tint && 'my-4 rounded-[24px] bg-[#f4f7f5] px-4 md:px-8')}
+    >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
         <h2 id={`${id}-t`} className="mt-2 text-[24px] font-extrabold tracking-tight text-ink md:text-[28px]">
@@ -256,6 +264,7 @@ export default function HowItWorksPage() {
 
         <Block
           id="schools"
+          tint
           eyebrow="Schools & institutions"
           title="Reach parents and students"
           steps={SCHOOLS}
@@ -292,7 +301,10 @@ export default function HowItWorksPage() {
           }
         />
 
-        <section aria-labelledby="promises-t" className="border-t border-line py-12 md:py-14">
+        <section
+          aria-labelledby="promises-t"
+          className="my-4 rounded-[24px] bg-[#f4f7f5] px-4 py-12 md:px-8 md:py-14"
+        >
           <h2 id="promises-t" className="text-center text-[22px] font-extrabold tracking-tight text-ink">
             What you can trust
           </h2>

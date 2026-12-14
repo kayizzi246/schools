@@ -123,7 +123,7 @@ export function FactRow({ facts, className }: { facts: Fact[]; className?: strin
         <div
           key={label}
           className={cn(
-            'relative min-w-0 bg-white px-3 py-2.5 sm:px-4 sm:py-3',
+            'relative min-w-0 bg-white px-4 py-2.5 sm:px-4 sm:py-3',
             Icon && 'pl-[52px] sm:pl-[64px]',
           )}
         >
@@ -295,7 +295,7 @@ export function SimilarStrip({
       <h2 id="similar-title" className="mb-3 text-[18px] font-extrabold text-ink">
         {title}
       </h2>
-      <ul className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
         {items.map((x) => (
           <li key={x.href} className="w-[220px] shrink-0 snap-start">
             <Link

@@ -159,7 +159,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
     <footer
-      className="on-green mt-16 bg-[#143222] text-white/85"
+      className="on-green bg-[#143222] text-white/85"
       style={{
         backgroundImage:
           'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',

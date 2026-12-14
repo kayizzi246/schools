@@ -8,8 +8,8 @@ import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-rea
  */
 export function HomeCta() {
   return (
-    <section aria-labelledby="home-cta" className="container-page pt-10 pb-14 md:pt-14 md:pb-20">
-      <div className="relative isolate mx-auto grid max-w-[1320px] gap-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-6 ring-1 ring-[#f1e2c8] md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:p-14">
+    <section aria-labelledby="home-cta" className="container-page pt-12 md:pt-20">
+      <div className="relative isolate grid gap-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-6 ring-1 ring-[#f1e2c8] md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:p-14">
         <span
           aria-hidden
           className="pointer-events-none absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-orange/20 blur-3xl"

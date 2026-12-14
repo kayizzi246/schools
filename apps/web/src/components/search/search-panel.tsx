@@ -208,7 +208,7 @@ export function SearchPanel({
       className="py-3 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
     >
       {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
-      <div className="-mx-3 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
+      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
         {fields.map((f) => (
           <PanelSelect
             key={f.key}

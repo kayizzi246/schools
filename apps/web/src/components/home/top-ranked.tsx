@@ -33,7 +33,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
-    <section className="bg-white pt-6 pb-4 md:pt-8" aria-labelledby="top-ranked">
+    <section className="border-y border-[#e6ece8] bg-[#f4f7f5] py-12 md:py-20" aria-labelledby="top-ranked">
       <div className="container-page">
         {/* A light runs round the border (a conic gradient spins behind a 1.5px gap; still with reduced motion).
             All three tabs share one row, also on a 360px phone. */}

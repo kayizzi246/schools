@@ -110,7 +110,7 @@ export function ExploreBlocks({
   }));
 
   return (
-    <section aria-labelledby="explore-title" className="container-page pt-10 md:pt-14">
+    <section aria-labelledby="explore-title" className="container-page py-12 md:py-20">
       <div className="mx-auto max-w-2xl text-center">
         <h2
           id="explore-title"
@@ -130,7 +130,7 @@ export function ExploreBlocks({
         Tablets: schools and universities side by side, past papers full width, then the chat card and bursaries.
         Phones: one column.
       */}
-      <div className="mx-auto mt-7 grid max-w-[1320px] grid-cols-1 gap-3 md:mt-9 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
+      <div className="mt-8 grid grid-cols-1 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
         <Tile
           tone={TONE.blue}
           href="/schools"

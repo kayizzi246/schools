@@ -319,7 +319,7 @@ function Carousel({ cols, keys, category }: { cols: Column[]; keys: string[]; ca
           const w = (t.firstElementChild as HTMLElement | null)?.offsetWidth ?? t.clientWidth;
           setAt(Math.round(t.scrollLeft / (w + 12)));
         }}
-        className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none]"
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]"
       >
         {cols.map((c, i) => (
           <li

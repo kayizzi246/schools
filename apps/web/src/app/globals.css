@@ -113,11 +113,13 @@
 
 /* Search pages: a wider page so the one-row search bar and the result rows have room (owner, 2026-12-12). */
 @utility container-wide {
-  @apply mx-auto w-full max-w-[1600px] px-3 md:px-5 xl:px-6;
+  @apply mx-auto w-full max-w-[1600px] px-4 md:px-6 xl:px-8;
 }
 
+/* Same width and side padding as container-wide (owner, 2026-12-14: "nice alignment"), so every page's content
+   lines up with the header, the search pages and the footer. */
 @utility container-page {
-  @apply mx-auto w-full max-w-[1390px] px-3 md:px-5 xl:px-6;
+  @apply mx-auto w-full max-w-[1600px] px-4 md:px-6 xl:px-8;
 }
 
 /* A page that reads one step smaller than the rest of the site (the school profile). */

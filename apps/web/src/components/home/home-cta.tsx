@@ -25,7 +25,7 @@ export function HomeCta() {
           </p>
           <h2
             id="home-cta"
-            className="mt-4 text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] text-[#111111] md:text-[40px]"
+            className="mt-4 text-[24px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[32px]"
           >
             Find the right school for your child, today.
           </h2>

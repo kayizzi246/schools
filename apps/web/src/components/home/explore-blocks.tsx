@@ -30,32 +30,32 @@ export type HomeBursary = {
 };
 
 /**
- * One strong colour per tile (owner, 2026-12-14: "use strong colours like yellow"): yellow, sky blue, pink and orange,
+ * One strong, plain colour per tile, no gradient (owner, 2026-12-14: "use strong colours like yellow"): yellow, sky blue, pink and orange,
  * with deep text in the same family (all 7:1 or better on the lightest stop).
  */
 type Tone = { bg: string; ink: string; pill: string };
 const TONE: Record<'blue' | 'purple' | 'orange' | 'teal', Tone> = {
   // Schools
   blue: {
-    bg: 'bg-[linear-gradient(135deg,#fde047_0%,#facc15_100%)] ring-[#eab308]/40',
+    bg: 'bg-[#facc15] ring-[#eab308]/40',
     ink: 'text-[#422006]',
     pill: 'text-[#422006] ring-[#ca8a04]/40 hover:bg-[#422006] hover:text-white',
   },
   // Past papers
   purple: {
-    bg: 'bg-[linear-gradient(135deg,#f9a8d4_0%,#f472b6_100%)] ring-[#ec4899]/40',
+    bg: 'bg-[#f472b6] ring-[#ec4899]/40',
     ink: 'text-[#500724]',
     pill: 'text-[#500724] ring-[#db2777]/40 hover:bg-[#500724] hover:text-white',
   },
   // Universities
   orange: {
-    bg: 'bg-[linear-gradient(135deg,#7dd3fc_0%,#38bdf8_100%)] ring-[#0ea5e9]/40',
+    bg: 'bg-[#38bdf8] ring-[#0ea5e9]/40',
     ink: 'text-[#082f49]',
     pill: 'text-[#082f49] ring-[#0284c7]/40 hover:bg-[#082f49] hover:text-white',
   },
   // Bursaries
   teal: {
-    bg: 'bg-[linear-gradient(135deg,#fdba74_0%,#fb923c_100%)] ring-[#f97316]/40',
+    bg: 'bg-[#fb923c] ring-[#f97316]/40',
     ink: 'text-[#431407]',
     pill: 'text-[#431407] ring-[#ea580c]/40 hover:bg-[#431407] hover:text-white',
   },
@@ -228,10 +228,6 @@ function Tile({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/60 blur-3xl"
-      />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3

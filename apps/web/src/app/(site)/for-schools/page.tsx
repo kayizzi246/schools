@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PLAN_NAMES, schoolPlanFeatureList } from '@edu/shared';
 import Link from 'next/link';
 import { GlowBand } from '@/components/layout/glow-band';
 import {
@@ -46,33 +47,20 @@ interface Plan {
   features: string[];
 }
 
+/** Used when the API is down: the owner's subscription model (2026-12-14). Live prices come from /plans. */
 const FALLBACK: Plan[] = [
-  {
-    code: 'FREE',
-    name: 'Free',
-    priceUGX: 0,
-    features: ['Verified listing', 'Up to 5 photos', 'Message inbox', 'Basic statistics'],
-  },
+  { code: 'FREE', name: PLAN_NAMES.FREE, priceUGX: 0, features: schoolPlanFeatureList('FREE') },
   {
     code: 'STANDARD',
-    name: 'Standard',
-    priceUGX: 150_000,
-    features: [
-      'Everything in Free',
-      'Up to 30 photos + video',
-      'SMS alert for every message',
-      'Full statistics',
-    ],
+    name: PLAN_NAMES.STANDARD,
+    priceUGX: 50_000,
+    features: schoolPlanFeatureList('STANDARD'),
   },
   {
     code: 'FEATURED',
-    name: 'Featured',
-    priceUGX: 400_000,
-    features: [
-      'Everything in Standard',
-      '“Featured” placement in matching searches',
-      'Home page spot in your district',
-    ],
+    name: PLAN_NAMES.FEATURED,
+    priceUGX: 100_000,
+    features: [...schoolPlanFeatureList('FEATURED'), 'Featured placement in matching searches'],
   },
 ];
 
@@ -387,7 +375,7 @@ export default async function ForSchools() {
             Be seen <Swoosh>first</Swoosh> by the right parents
           </h2>
           <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            With the Featured plan your school shows at the top of searches that match it: the right level,
+            With the Premium plan your school shows at the top of searches that match it: the right level,
             district and fees. At most three per page, never in searches you don&apos;t match, and always
             labelled &ldquo;Featured&rdquo; so parents can trust what they see.
           </p>

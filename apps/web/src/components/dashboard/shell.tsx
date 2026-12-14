@@ -15,6 +15,7 @@ import {
   BookOpen,
   Building2,
   ClipboardCheck,
+  ClipboardList,
   CreditCard,
   FileText,
   GraduationCap,
@@ -87,6 +88,9 @@ const listing = (base: ListingBase, newLeads?: number): Item[] => {
   return [
     { href: base, label: 'Home', icon: LayoutDashboard, exact: true },
     { href: `${base}/enquiries`, label: 'Leads', icon: Inbox, badge: newLeads || undefined },
+    ...(base === '/dashboard/school'
+      ? [{ href: `${base}/applications`, label: 'Applications', icon: ClipboardList }]
+      : []),
     group(0, Building2),
     ...(base === '/dashboard/school' ? [group(1, Trophy)] : []),
     { href: `${base}/staff`, label: 'Team', icon: Users },
@@ -107,6 +111,7 @@ const listingPages = (base: ListingBase): Item[] => [
         { href: `${base}/activities`, label: 'Co-curricular', icon: Music },
         { href: `${base}/fees`, label: 'Fees & classes', icon: Wallet },
         { href: `${base}/admissions`, label: 'Admissions', icon: ClipboardCheck },
+        { href: `${base}/applications`, label: 'Online applications', icon: ClipboardList },
       ]
     : [
         { href: `${base}/programmes`, label: 'Programmes', icon: GraduationCap },

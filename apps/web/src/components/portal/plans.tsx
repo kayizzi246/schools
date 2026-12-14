@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { PLAN_NAMES, SCHOOL_PLAN_FEATURES, SCHOOL_PLAN_ROWS, type ListingPlanCode } from '@edu/shared';
 import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
 import { FormAlert } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
@@ -66,7 +67,11 @@ export function PlansPage({ kind }: { kind: Kind }) {
         title="Plans & payments"
         intro={
           <>
-            You are on the <strong>{label(current)}</strong> plan
+            You are on the{' '}
+            <strong>
+              {kind === 'school' ? (PLAN_NAMES[current as ListingPlanCode] ?? current) : label(current)}
+            </strong>{' '}
+            plan
             {overview.data.subscription ? ` until ${date(overview.data.subscription.endsAt)}` : ''}. Prices
             are per term (about 4 months). Pay with MTN MoMo, Airtel Money or card.
           </>
@@ -100,14 +105,45 @@ export function PlansPage({ kind }: { kind: Kind }) {
                 {p.priceUGX ? ugx(p.priceUGX) : 'Free'}
                 {p.priceUGX > 0 && <span className="text-base font-normal text-muted"> / term</span>}
               </p>
-              <ul className="mt-4 space-y-2">
-                {p.features.map((f) => (
-                  <li key={f} className="flex gap-2 text-sm">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
-                    {f}
-                  </li>
-                ))}
-              </ul>
+              {kind === 'school' ? (
+                <ul className="mt-4 space-y-2">
+                  {SCHOOL_PLAN_ROWS.map((r) => {
+                    const v = SCHOOL_PLAN_FEATURES[p.code][r.key];
+                    const has = typeof v === 'number' ? v > 0 : v;
+                    return (
+                      <li
+                        key={r.key}
+                        className={has ? 'flex gap-2 text-sm' : 'flex gap-2 text-sm text-muted'}
+                      >
+                        {has ? (
+                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+                        ) : (
+                          <XCircle className="mt-0.5 size-4 shrink-0 text-[#a3a9b0]" aria-hidden />
+                        )}
+                        <span>
+                          {typeof v === 'number' ? `${v} photos` : r.label}
+                          {!has && <span className="sr-only"> (not included)</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                  {p.code === 'FEATURED' && (
+                    <li className="flex gap-2 text-sm font-semibold">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+                      Featured placement in matching searches
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex gap-2 text-sm">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {p.priceUGX > 0 && (
                 <Button
                   className="mt-5 w-full"
@@ -127,8 +163,9 @@ export function PlansPage({ kind }: { kind: Kind }) {
         })}
       </div>
       <p className="mt-3 text-sm text-muted">
-        “Featured” places you at the top of matching searches (max 3 per page, always labelled “Featured”). It
-        never shows you for searches you don’t match.
+        {kind === 'school' ? 'Premium includes “Featured”: it ' : '“Featured” '}places you at the top of
+        matching searches (max 3 per page, always labelled “Featured”). It never shows you for searches you
+        don’t match.
       </p>
       <Panel title="Payment history" className="mt-5">
         {!history.data || history.data.items.length === 0 ? (

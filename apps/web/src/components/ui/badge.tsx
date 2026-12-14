@@ -22,6 +22,7 @@ const STATUS_TONE: Record<string, VariantProps<typeof badgeVariants>['tone']> = 
   VERIFIED: 'green',
   PUBLISHED: 'green',
   ADMITTED: 'green',
+  ACCEPTED: 'green',
   LIVE: 'green',
   PAID: 'green',
   COMPLETED: 'green',

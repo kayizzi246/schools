@@ -118,6 +118,9 @@ export interface SchoolData extends Base {
   pendingFees: { year: number; fees: FeeRow[] } | null;
   admissions: Admission[];
   profileDoc: { name: string; url: string } | null;
+  /** Premium: a YouTube / Facebook / Vimeo link */
+  videoUrl: string | null;
+  planFeatures: import('@edu/shared').SchoolPlanFeatures;
   personnel: Person[];
   activities: Activity[];
   results: ExamResult[];

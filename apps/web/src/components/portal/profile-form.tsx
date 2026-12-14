@@ -21,6 +21,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
+import { PlanLock } from './plan-lock';
 import type { Kind } from './types';
 
 const Picker = dynamic(() => import('./location-picker'), {
@@ -103,11 +104,14 @@ export function ProfileForm({
   initial,
   mode,
   onSaved,
+  plan,
 }: {
   kind: Kind;
   initial?: Record<string, unknown>;
   mode: 'create' | 'edit';
   onSaved: () => void;
+  /** Schools: the current plan, to explain sections parents don't see yet. */
+  plan?: 'FREE' | 'STANDARD' | 'FEATURED';
 }) {
   const lists = useApi<{
     districts: { slug: string; name: string }[];
@@ -322,6 +326,11 @@ export function ProfileForm({
 
       {kind === 'school' && (
         <Panel title="Subjects and combinations">
+          {plan && (
+            <PlanLock plan={plan} feature="subjects">
+              Your subjects and combinations are saved, but parents see them only on this plan.
+            </PlanLock>
+          )}
           <div className="grid gap-4 md:grid-cols-2">
             <TextField
               label="O-Level subjects"
@@ -352,6 +361,16 @@ export function ProfileForm({
       )}
 
       <Panel title="Contact & location">
+        {kind === 'school' && plan && (
+          <>
+            <PlanLock plan={plan} feature="chat">
+              Parents see the “Chat on WhatsApp” button only on this plan.
+            </PlanLock>
+            <PlanLock plan={plan} feature="map">
+              Your location is used for “near me” search, but the map on your page shows only on this plan.
+            </PlanLock>
+          </>
+        )}
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             label="Phone"

@@ -18,6 +18,7 @@ import { ApiError, api } from '@/lib/api';
 import { MB, uploadFile } from '@/lib/upload';
 import { NeedsListing } from './pages';
 import type { Activity, ExamResult, Person } from './types';
+import { PlanLock } from './plan-lock';
 import { useListing } from './use-listing';
 
 type Errors = Record<string, string>;
@@ -397,6 +398,11 @@ export function SchoolResults() {
         title="UNEB performance"
         intro="Your results for the last years: how many candidates sat, and how many got first grades (Division 1 / principal passes). Parents see the two latest years for each exam."
       />
+      {data && (
+        <PlanLock plan={data.planCode} feature="results">
+          Your UNEB results are saved, but parents see them only on this plan.
+        </PlanLock>
+      )}
       <Panel>
         <FormAlert>{ed.error}</FormAlert>
         {items.length === 0 && <Empty>No results yet.</Empty>}

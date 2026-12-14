@@ -39,7 +39,14 @@ export function PortalProfile({ kind }: { kind: Kind }) {
         title="Profile"
         intro="These details appear on your public page and in search. Changes here go live at once."
       />
-      <ProfileForm key={data.id} kind={kind} mode="edit" initial={data.profile} onSaved={reload} />
+      <ProfileForm
+        key={data.id}
+        kind={kind}
+        mode="edit"
+        initial={data.profile}
+        onSaved={reload}
+        plan={data.kind === 'school' ? data.planCode : undefined}
+      />
     </>
   );
 }

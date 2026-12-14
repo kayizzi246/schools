@@ -10,7 +10,15 @@ type Params = Record<string, string | number | boolean | undefined | null | obje
 type Gtag = (cmd: 'event', name: string, params?: Params) => void;
 
 export function track(
-  event: 'search' | 'filter_used' | 'view_listing' | 'shortlist' | 'compare' | 'enquiry_sent' | 'purchase',
+  event:
+    | 'search'
+    | 'filter_used'
+    | 'view_listing'
+    | 'shortlist'
+    | 'compare'
+    | 'enquiry_sent'
+    | 'application_sent'
+    | 'purchase',
   params: Params = {},
 ) {
   if (!GA_ID || typeof window === 'undefined') return;

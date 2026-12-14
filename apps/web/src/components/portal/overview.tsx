@@ -284,7 +284,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-ink">{data.subscription?.plan ?? 'Free'}</p>
+                <p className="font-bold text-ink">
+                  {data.subscription?.plan ?? (kind === 'school' ? 'Basic' : 'Free')}
+                </p>
                 <p className="text-[13px] text-muted">
                   {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
                 </p>
@@ -295,7 +297,11 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 href={`${b}/plans`}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
               >
-                {listing.planCode === 'FREE' ? 'Get more leads: upgrade' : 'Get Featured'}
+                {listing.planCode === 'FREE'
+                  ? 'Get more leads: upgrade'
+                  : kind === 'school'
+                    ? 'Go Premium: video, map, Featured'
+                    : 'Get Featured'}
               </Link>
             )}
           </Panel>

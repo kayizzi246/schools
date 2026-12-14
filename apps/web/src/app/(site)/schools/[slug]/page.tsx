@@ -12,7 +12,8 @@ import {
   Phone,
   Users,
 } from 'lucide-react';
-import { SCHOOL_LEVELS, type SchoolLevel } from '@edu/shared';
+import { CLASS_LABELS, SCHOOL_LEVELS, videoEmbedUrl, type SchoolLevel } from '@edu/shared';
+import { ApplyOnline } from '@/components/listing/apply-online';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
 import {
@@ -85,6 +86,10 @@ interface School {
   email: string | null;
   website: string | null;
   whatsapp: string | null;
+  /** Plan features (owner's subscription model): video link, online applications, WhatsApp chat */
+  videoUrl: string | null;
+  canApply: boolean;
+  canChat: boolean;
   studentsCount: number | null;
   registrationNo: string | null;
   isFeatured: boolean;
@@ -171,7 +176,10 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   if (g.locked) return <LockedProfile teaser={g.locked} back="/schools" />;
   const s = g.data;
   // WhatsApp instead of Email (owner, 2026-12-12): the school's WhatsApp number, else its phone number.
-  const wa = s.whatsapp ?? s.phone;
+  // "Live chat" (WhatsApp) comes with the Standard plan and up (owner's subscription model, 2026-12-14).
+  const wa = s.canChat ? (s.whatsapp ?? s.phone) : null;
+  const video = s.videoUrl ? videoEmbedUrl(s.videoUrl) : null;
+  const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   // Owner's reference layout (a property-listing page, 2026-12-12): photos; then the name and fees, key facts, key
   // features, description, more facts, fees table, fold-out rows, reviews and contact; the contact card on the
@@ -268,6 +276,22 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             {s.description && (
               <Part id="about" title="Description">
                 <SummaryCard plain text={s.description} />
+              </Part>
+            )}
+
+            {video && (
+              <Part id="video" title="Video">
+                <div className="aspect-video overflow-hidden rounded-[14px] bg-navy-deep">
+                  <iframe
+                    src={video}
+                    title={`Video of ${s.name}`}
+                    className="h-full w-full"
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                </div>
               </Part>
             )}
 
@@ -369,6 +393,14 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             }
           >
             <nav aria-label="Contact the school" className="space-y-2">
+              {s.canApply && (
+                <ApplyOnline
+                  schoolId={s.id}
+                  schoolName={s.name}
+                  classOptions={classOptions}
+                  boardingType={s.boardingType}
+                />
+              )}
               {s.phone && (
                 <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className={contactBtn}>
                   <Phone className="size-4" aria-hidden /> Call us

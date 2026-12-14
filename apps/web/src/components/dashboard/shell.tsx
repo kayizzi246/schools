@@ -293,7 +293,7 @@ function NavList({
             />
             {collapsed ? (
               i.badge ? (
-                <span className="absolute top-1.5 right-2 size-2.5 rounded-full bg-orange ring-2 ring-[#0f3f22]" />
+                <span className="absolute top-1.5 right-2 size-2.5 rounded-full bg-orange ring-2 ring-[#0a0a0a]" />
               ) : null
             ) : (
               <>
@@ -804,7 +804,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <div
           className={cn(
-            'dash-shell min-h-dvh bg-[#f6f7f9] transition-[grid-template-columns] duration-300 lg:grid lg:h-dvh lg:overflow-hidden lg:bg-[#0f3f22]',
+            'dash-shell min-h-dvh bg-[#f6f7f9] transition-[grid-template-columns] duration-300 lg:grid lg:h-dvh lg:overflow-hidden lg:bg-[#0a0a0a]',
             collapsed ? 'lg:grid-cols-[92px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,1fr)]',
             dark && 'dash-dark',
           )}

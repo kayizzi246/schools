@@ -81,21 +81,25 @@ function StatCard({
         >
           <Icon className="size-5" aria-hidden />
         </span>
-        {href && <ChevronRight className={cn('size-5 shrink-0', t.text)} aria-hidden />}
+        {href && <ChevronRight className={cn('stat-label size-5 shrink-0', t.text)} aria-hidden />}
       </span>
-      <span className={cn('mt-3 block text-[14.5px] leading-snug font-semibold', t.text)}>{label}</span>
+      <span className={cn('stat-label mt-3 block text-[14.5px] leading-snug font-semibold', t.text)}>
+        {label}
+      </span>
       <span className="mt-1.5 block text-[30px] leading-none font-[900] tracking-[-0.02em] text-ink tabular-nums">
         {value}
       </span>
     </>
   );
-  const cls = cn('block rounded-[18px] p-4 md:p-5', t.card);
+  const cls = cn('stat-card block rounded-[18px] p-4 md:p-5', t.card);
   return href ? (
-    <Link href={href} className={cn(cls, 'transition-transform hover:-translate-y-0.5')}>
+    <Link href={href} data-tone={tone} className={cn(cls, 'transition-transform hover:-translate-y-0.5')}>
       {inner}
     </Link>
   ) : (
-    <div className={cls}>{inner}</div>
+    <div data-tone={tone} className={cls}>
+      {inner}
+    </div>
   );
 }
 

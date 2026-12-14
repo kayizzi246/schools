@@ -3,9 +3,9 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Type system (owner, 2026-12-14): Manrope for headings, navigation, hero text and titles; Inter for the rest. */
-  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Inter everywhere, headings included (owner, 2026-12-14). */
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -89,7 +89,7 @@
   h6 {
     @apply font-heading;
   }
-  /* Navigation uses the display stack (Manrope), like the headings. */
+  /* Navigation uses the display stack (Inter), like the headings. */
   nav {
     @apply font-display;
   }
@@ -272,10 +272,10 @@
    inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
 .dash-dark {
   color-scheme: dark;
-  --dash-panel: #071d10;
-  --color-card: #0b2616;
-  --color-ink: #e7f2ec;
-  --color-muted: #9fb8aa;
+  --dash-panel: #111111;
+  --color-card: #181818;
+  --color-ink: #ededed;
+  --color-muted: #a8a8a8;
   --color-line: rgb(255 255 255 / 0.1);
   --color-page: rgb(255 255 255 / 0.05);
   --color-neutral-bg: rgb(255 255 255 / 0.07);
@@ -296,17 +296,17 @@
    and cards. */
 .dash-dark,
 .dash-dark .bg-\[\#100e0f\] {
-  background-color: #04140b;
+  background-color: #0a0a0a;
   background-image: none;
 }
 .dash-dark .bg-white {
   background-color: var(--dash-panel);
 }
 .dash-dark main .bg-white {
-  background-color: #0b2616;
+  background-color: #181818;
 }
 .dash-dark .bg-white\/95 {
-  background-color: rgb(7 29 16 / 0.95);
+  background-color: rgb(17 17 17 / 0.95);
 }
 .dash-dark .text-navy,
 .dash-dark .text-\[\#2a7a4f\],
@@ -341,11 +341,11 @@
 .dash-dark main input:not([type='checkbox']):not([type='radio']),
 .dash-dark main select,
 .dash-dark main textarea {
-  background-color: #071d10;
+  background-color: #111111;
 }
 /* Dashboard number cards (Kpi): the same dark green as the other cards. */
 .dash-dark [data-kpi] {
-  background-color: #0b2616;
+  background-color: #181818;
 }
 .dash-dark .field-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -690,7 +690,7 @@
   backdrop-filter: blur(10px);
 }
 .dash-dark .save-bar {
-  background-color: rgb(8 32 15 / 0.92);
+  background-color: rgb(15 15 15 / 0.92);
 }
 
 /* Cards and panels (dashboard redesign): a hairline edge and a soft shadow, a faint rule under the header. Uses a
@@ -715,7 +715,7 @@ a.dash-card:hover,
   background-color: var(--dash-frame, #ffffff);
 }
 .dash-dark {
-  --dash-frame: #08200f;
+  --dash-frame: #0f0f0f;
 }
 .nav-merge::before,
 .nav-merge::after {
@@ -740,17 +740,18 @@ a.dash-card:hover,
   background-color: #f7f8fb;
 }
 .dash-dark .dash-frame .dash-top {
-  background-color: rgb(8 32 15 / 0.85);
+  background-color: rgb(15 15 15 / 0.85);
 }
-/* Dashboard sidebar and its phone drawer: deep forest green (dashboard redesign, 2026-12-14). */
+/* Dashboard sidebar and its phone drawer: black (owner, 2026-12-14 "make the side bar black"), a faint light at the
+   top. Dark mode is black too (neutral greys instead of greens). */
 .dash-side {
-  background-color: #0f3f22;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(120% 50% at 0% 0%, rgb(42 122 79 / 0.45) 0%, transparent 60%),
-    linear-gradient(180deg, #134a2a 0%, #0f3f22 100%);
+    radial-gradient(120% 45% at 0% 0%, rgb(255 255 255 / 0.07) 0%, transparent 60%),
+    linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
 }
 .dash-dark .dash-side {
-  background-color: #071d10;
+  background-color: #111111;
   background-image: none;
   box-shadow: 1px 0 0 rgb(255 255 255 / 0.08);
 }
@@ -806,10 +807,10 @@ a.dash-card:hover,
   background-color: rgb(255 255 255 / 0.05);
 }
 .dash-dark .dash-top {
-  background-color: rgb(4 20 11 / 0.85);
+  background-color: rgb(10 10 10 / 0.85);
 }
 .dash-dark .bg-white\/90 {
-  background-color: rgb(7 29 16 / 0.9);
+  background-color: rgb(17 17 17 / 0.9);
 }
 .dash-dark .border-\[\#e3e8ee\],
 .dash-dark .border-\[\#e6eaef\],
@@ -862,7 +863,7 @@ a.dash-card:hover,
   border-color: rgb(255 255 255 / 0.12);
 }
 .dash-dark .dash-main :is(input, select, textarea):is(:hover, :focus) {
-  background-color: #0b2616;
+  background-color: #181818;
 }
 /* Dashboard table rows: a soft highlight on hover. */
 .dash-table tbody tr {
@@ -993,7 +994,7 @@ a.dash-card:hover,
 }
 .dash-dark .btn:focus-visible {
   box-shadow:
-    0 0 0 2px #0b2616,
+    0 0 0 2px #181818,
     0 0 0 5px rgb(95 196 138 / 0.6);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1067,4 +1068,30 @@ body {
 .profile-page,
 body:has(.profile-page) {
   background-color: #f8f7f3;
+}
+
+/* Dashboard number cards in dark mode: a tinted dark card instead of the pastel one, labels in a light tint. */
+.dash-dark .stat-card[data-tone='blue'] {
+  background-color: rgb(76 110 245 / 0.16);
+}
+.dash-dark .stat-card[data-tone='pink'] {
+  background-color: rgb(239 68 89 / 0.16);
+}
+.dash-dark .stat-card[data-tone='orange'] {
+  background-color: rgb(245 147 49 / 0.16);
+}
+.dash-dark .stat-card[data-tone='green'] {
+  background-color: rgb(34 165 89 / 0.16);
+}
+.dash-dark .stat-card[data-tone='blue'] .stat-label {
+  color: #b3c3ff;
+}
+.dash-dark .stat-card[data-tone='pink'] .stat-label {
+  color: #ffb0b9;
+}
+.dash-dark .stat-card[data-tone='orange'] .stat-label {
+  color: #ffc888;
+}
+.dash-dark .stat-card[data-tone='green'] .stat-label {
+  color: #92e6b2;
 }

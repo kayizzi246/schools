@@ -2,7 +2,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, Loader2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, CreditCard, Loader2, Lock, X, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 
@@ -75,22 +75,32 @@ export function PaymentModal({
   return (
     <Dialog.Root open={Boolean(checkout)} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0f3f22]/55 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
+          tabIndex={-1}
+          // Focus the window itself, not the close button (no ring on X when it opens).
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
           onInteractOutside={(e) => step === 'pay' && e.preventDefault()}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[22px] bg-white text-ink shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-6 sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(560px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[22px]"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[22px] bg-white text-ink shadow-[0_24px_60px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/5 focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-6 sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(560px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[22px]"
         >
-          <div className="flex items-center gap-3 bg-navy-deep px-4 py-3 text-white sm:px-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-orange text-on-orange">
-              <CreditCard className="size-[18px]" aria-hidden />
+          <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#fdf0df] text-[#b25a00]">
+              <CreditCard className="size-5" aria-hidden />
             </span>
-            <Dialog.Title className="min-w-0 flex-1 truncate text-[17px] font-[900] text-white">
-              {title}
-            </Dialog.Title>
+            <div className="min-w-0 flex-1">
+              <Dialog.Title className="truncate text-[17px] font-[900] text-ink">{title}</Dialog.Title>
+              <p className="flex items-center gap-1 text-[12.5px] text-muted">
+                <Lock className="size-3.5 text-ok" aria-hidden /> Secure payment by Pesapal · Mobile Money or
+                card
+              </p>
+            </div>
             <Dialog.Close
               aria-label="Close"
-              className="grid size-10 cursor-pointer place-items-center rounded-full text-white/85 hover:bg-white/10 hover:text-white"
+              className="grid size-10 cursor-pointer place-items-center rounded-full bg-page text-muted transition-colors hover:bg-line hover:text-ink"
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
@@ -103,8 +113,11 @@ export function PaymentModal({
                   title="Pesapal payment"
                   className="h-[min(620px,68dvh)] w-full rounded-[12px] border border-line bg-white"
                 />
-                <p role="status" className="flex items-center gap-2 text-[13px] text-muted">
-                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                <p
+                  role="status"
+                  className="flex items-center gap-2 rounded-[10px] bg-page px-3 py-2.5 text-[13px] text-muted"
+                >
+                  <Loader2 className="size-4 shrink-0 animate-spin text-ok" aria-hidden />
                   With Mobile Money, approve the prompt on your phone. This window updates by itself.
                 </p>
                 <a

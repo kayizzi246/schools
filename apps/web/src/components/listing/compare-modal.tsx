@@ -27,7 +27,7 @@ export function CompareModal({ open, onClose }: { open: boolean; onClose: () => 
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="mx-0 mt-auto mb-0 h-[92dvh] max-h-none w-full max-w-none overflow-hidden rounded-t-[22px] bg-page p-0 text-ink backdrop:bg-[#0f3f22]/55 open:animate-[review-pop_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:open:animate-none sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-[min(1100px,calc(100vw-32px))] sm:rounded-[22px]"
+      className="mx-0 mt-auto mb-0 h-[92dvh] max-h-none w-full max-w-none overflow-hidden rounded-t-[22px] bg-page p-0 text-ink backdrop:bg-[#0a0a0a]/45 backdrop:backdrop-blur-[3px] open:animate-[review-pop_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:open:animate-none sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-[min(1100px,calc(100vw-32px))] sm:rounded-[22px]"
     >
       <div className="flex h-full flex-col sm:max-h-[90dvh]">
         <div className="flex items-center gap-3 bg-navy-deep px-4 py-3 text-white sm:px-5">

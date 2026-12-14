@@ -129,7 +129,7 @@ export function PanelSelect({
           </span>
         </div>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0f3f22]/45 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
           <Dialog.Content
             aria-describedby={undefined}
             onOpenAutoFocus={(e) => {

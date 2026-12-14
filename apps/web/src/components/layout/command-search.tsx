@@ -177,7 +177,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         )}
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="cmdk-overlay fixed inset-0 z-50 bg-navy-deep/40" />
+        <Dialog.Overlay className="cmdk-overlay fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px]" />
         <Dialog.Content
           aria-describedby={undefined}
           className="cmdk-panel fixed top-[12vh] left-1/2 z-50 w-[calc(100%-24px)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-[20px] bg-white ring-1 ring-navy/10"

@@ -482,6 +482,24 @@ a.dash-card:hover,
   background-image: none;
   box-shadow: 1px 0 0 rgb(255 255 255 / 0.08);
 }
+/* Spotlight on number cards (Aceternity-style): a soft glow under the pointer. */
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(61 109 242 / 0.09),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
 .dash-card-head {
   border-bottom: 1px solid #eef1f4;
 }

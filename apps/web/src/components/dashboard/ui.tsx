@@ -2,12 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowUpRight, Inbox, Loader2, type LucideIcon } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
 import type { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { Sparkline } from './charts';
+
+// Charts live in ./charts (Recharts); re-exported so pages keep importing them from here.
+export { AreaChart, BarChart, DonutChart, Sparkline } from './charts';
 
 /** The first two parts of a dashboard address: the section's home (e.g. /dashboard/school). */
 const sectionRoot = (path: string) => {
@@ -101,7 +106,8 @@ export function Kpi({
   trend?: number[];
 }) {
   const cls =
-    'dash-card group relative flex min-w-0 flex-col rounded-[20px] bg-white px-4 py-4 transition-[box-shadow,transform] md:px-6 md:py-5';
+    'dash-card spotlight group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] bg-white px-4 py-4 transition-[box-shadow,transform] md:px-6 md:py-5';
+  const reduce = useReducedMotion();
   const body = (
     <>
       <span className="flex items-start justify-between gap-2">
@@ -126,53 +132,31 @@ export function Kpi({
       )}
     </>
   );
-  return href ? (
-    <Link href={href} className={cls} data-kpi>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls} data-kpi>
-      {body}
-    </div>
-  );
-}
-
-/** Smooth path through points (Catmull-Rom turned into Bézier curves). */
-function smooth(pts: (readonly [number, number])[]) {
-  if (pts.length < 2) return '';
-  let d = `M${pts[0]![0]},${pts[0]![1]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i]!;
-    const p1 = pts[i]!;
-    const p2 = pts[i + 1]!;
-    const p3 = pts[i + 2] ?? p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0]!.toFixed(1)},${c1[1]!.toFixed(1)} ${c2[0]!.toFixed(1)},${c2[1]!.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d;
-}
-
-/** A wide, smooth blue trend line with a soft fill (no axes). Decorative: the number above carries the meaning. */
-export function Sparkline({ data }: { data: number[]; tone?: string }) {
-  const id = useId();
-  const w = 200;
-  const h = 40;
-  const max = Math.max(1, ...data);
-  const pts = data.map((v, i) => [(i / (data.length - 1)) * w, h - 4 - (v / max) * (h - 10)] as const);
-  const line = smooth(pts);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-10 w-full" aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#3d6df2" stopOpacity="0.22" />
-          <stop offset="1" stopColor="#3d6df2" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={`${line} L${w},${h} L0,${h} Z`} fill={`url(#${id})`} />
-      <path d={line} fill="none" stroke="#3d6df2" strokeWidth="2.25" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <motion.div
+      className="h-full"
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+    >
+      {href ? (
+        <Link href={href} className={cls} data-kpi onMouseMove={spot}>
+          {body}
+        </Link>
+      ) : (
+        <div className={cls} data-kpi onMouseMove={spot}>
+          {body}
+        </div>
+      )}
+    </motion.div>
   );
+}
+
+/** Spotlight (Aceternity-style): a soft glow that follows the pointer across a card (CSS reads --mx / --my). */
+function spot(e: React.MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
 }
 
 /**
@@ -321,268 +305,6 @@ export function Meter({ value, label }: { value: number; label: string }) {
         style={{ width: `${v}%` }}
       />
     </div>
-  );
-}
-
-/**
- * Bar chart (owner's reference: rounded green bars over faint grid lines, values on the left). Each bar shows its
- * value on hover / focus; a visually hidden table carries the numbers for screen readers.
- */
-export function BarChart({
-  data,
-  label,
-  format = (n) => n.toLocaleString(),
-  height = 220,
-}: {
-  data: { label: string; value: number }[];
-  label: string;
-  format?: (n: number) => string;
-  height?: number;
-}) {
-  const raw = Math.max(1, ...data.map((d) => d.value));
-  // A round top for the scale (1, 2, 5 × 10ⁿ), and four grid lines.
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const max = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((m) => m >= raw) ?? raw;
-  const ticks = [4, 3, 2, 1, 0].map((i) => (max * i) / 4);
-  const step = data.length > 10 ? Math.ceil(data.length / 8) : 1;
-  return (
-    <figure>
-      <div className="flex gap-3" aria-hidden>
-        <div
-          className="flex flex-col justify-between pb-6 text-right text-[12px] text-muted tabular-nums"
-          style={{ height }}
-        >
-          {ticks.map((t) => (
-            <span key={t} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
-              {format(Math.round(t))}
-            </span>
-          ))}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          <div
-            className="absolute inset-x-0 top-0 flex flex-col justify-between"
-            style={{ height: height - 24 }}
-          >
-            {ticks.map((t) => (
-              <span key={t} className="h-px bg-transparent" />
-            ))}
-          </div>
-          <div className="relative flex items-end gap-1.5 px-1 md:gap-2.5" style={{ height: height - 24 }}>
-            {data.map((d) => (
-              <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center">
-                <span className="relative flex h-full w-full max-w-[14px] items-end rounded-full bg-[#edf2fe]">
-                  <span
-                    className="w-full rounded-full bg-[linear-gradient(180deg,#6b8ff7,#2f5fe0)] transition-[filter] group-hover:brightness-110"
-                    style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 6 : 0 }}
-                  />
-                </span>
-                <span className="pointer-events-none absolute bottom-full mb-1 hidden rounded-[8px] bg-ink px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-white group-hover:block">
-                  {format(d.value)}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex gap-1.5 px-1 md:gap-2.5 text-[11.5px] font-medium tracking-[0.04em] text-muted uppercase">
-            {data.map((d, i) => (
-              <span key={d.label} className="min-w-0 flex-1 text-center whitespace-nowrap">
-                {i % step === 0 ? d.label : ''}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <tbody>
-          {data.map((d) => (
-            <tr key={d.label}>
-              <th scope="row">{d.label}</th>
-              <td>{format(d.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </figure>
-  );
-}
-
-/**
- * Line chart with soft filled areas (dashboard redesign, 2026-12-14): one line per series over faint grid lines, a
- * legend on top, and a tooltip with every value for the day under the pointer or finger.
- * A visually hidden table carries the numbers for screen readers.
- */
-export function AreaChart({
-  labels,
-  series,
-  label,
-  height = 240,
-  format = (n) => n.toLocaleString(),
-}: {
-  labels: string[];
-  series: { name: string; color: string; values: number[] }[];
-  label: string;
-  height?: number;
-  format?: (n: number) => string;
-}) {
-  const [hover, setHover] = useState<number | null>(null);
-  const n = labels.length;
-  const raw = Math.max(1, ...series.flatMap((s) => s.values));
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const max = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((m) => m >= raw) ?? raw;
-  const ticks = [4, 3, 2, 1, 0].map((i) => (max * i) / 4);
-  const W = 1000;
-  const H = 300;
-  const x = (i: number) => (n > 1 ? (i / (n - 1)) * W : W / 2);
-  const y = (v: number) => H - (v / max) * H;
-  const step = n > 10 ? Math.ceil(n / 7) : 1;
-  const plotH = height - 28;
-  return (
-    <figure>
-      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] font-semibold text-ink">
-        {series.map((s) => (
-          <span key={s.name} className="inline-flex items-center gap-2">
-            <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
-            {s.name}
-            <span className="font-normal text-muted tabular-nums">
-              {format(s.values.reduce((a, b) => a + b, 0))}
-            </span>
-          </span>
-        ))}
-      </figcaption>
-      <div className="flex gap-3" aria-hidden>
-        <div
-          className="flex flex-col justify-between text-right text-[11.5px] text-muted tabular-nums"
-          style={{ height: plotH }}
-        >
-          {ticks.map((t) => (
-            <span key={t} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
-              {format(Math.round(t))}
-            </span>
-          ))}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          <div className="absolute inset-x-0 top-0 flex flex-col justify-between" style={{ height: plotH }}>
-            {ticks.map((t) => (
-              <span key={t} className="h-px bg-[#eceff3]" />
-            ))}
-          </div>
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            preserveAspectRatio="none"
-            className="relative block w-full overflow-visible"
-            style={{ height: plotH }}
-          >
-            <defs>
-              {series.map((s, k) => (
-                <linearGradient key={s.name} id={`area-${k}`} x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor={s.color} stopOpacity="0.22" />
-                  <stop offset="1" stopColor={s.color} stopOpacity="0" />
-                </linearGradient>
-              ))}
-            </defs>
-            {series.map((s, k) => {
-              const line = s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-              return (
-                <g key={s.name}>
-                  <polygon points={`0,${H} ${line} ${W},${H}`} fill={`url(#area-${k})`} />
-                  <polyline
-                    points={line}
-                    fill="none"
-                    stroke={s.color}
-                    strokeWidth="2.5"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
-              );
-            })}
-            {hover !== null && (
-              <line
-                x1={x(hover)}
-                x2={x(hover)}
-                y1="0"
-                y2={H}
-                stroke="#9aa5b1"
-                strokeDasharray="4 4"
-                vectorEffect="non-scaling-stroke"
-              />
-            )}
-          </svg>
-          {hover !== null &&
-            series.map((s) => (
-              <span
-                key={s.name}
-                className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
-                style={{
-                  left: `${(x(hover) / W) * 100}%`,
-                  top: (y(s.values[hover] ?? 0) / H) * plotH,
-                  background: s.color,
-                }}
-              />
-            ))}
-          {/* Hover strips, one per day */}
-          <div className="absolute inset-x-0 top-0 flex" style={{ height: plotH }}>
-            {labels.map((l, i) => (
-              <span
-                key={l + i}
-                className="h-full flex-1"
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(null)}
-                onTouchStart={() => setHover(i)}
-              />
-            ))}
-          </div>
-          {hover !== null && (
-            <div
-              className="pointer-events-none absolute top-2 z-10 min-w-[150px] -translate-x-1/2 rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[12.5px] text-white shadow-lg"
-              style={{ left: `clamp(80px, ${(x(hover) / W) * 100}%, calc(100% - 80px))` }}
-            >
-              <p className="mb-1 font-bold">{labels[hover]}</p>
-              {series.map((s) => (
-                <p key={s.name} className="flex items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-1.5 text-white/85">
-                    <span className="size-2 rounded-full" style={{ background: s.color }} />
-                    {s.name}
-                  </span>
-                  <span className="font-bold tabular-nums">{format(s.values[hover] ?? 0)}</span>
-                </p>
-              ))}
-            </div>
-          )}
-          <div className="mt-2 flex text-[11.5px] text-muted">
-            {labels.map((l, i) => (
-              <span key={l + i} className="min-w-0 flex-1 text-center whitespace-nowrap">
-                {i % step === 0 ? l : ''}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            {series.map((s) => (
-              <th key={s.name} scope="col">
-                {s.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {labels.map((l, i) => (
-            <tr key={l + i}>
-              <th scope="row">{l}</th>
-              {series.map((s) => (
-                <td key={s.name}>{format(s.values[i] ?? 0)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </figure>
   );
 }
 

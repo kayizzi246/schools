@@ -6,7 +6,7 @@ Answer these before the phase listed. Until then the default in brackets is used
 | --- | ----------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Brand name and logo?                                                                                        | Phase 0 (theme) / Phase 7 | "EDUCATION LISTING" placeholder                                                                                                                                               |
 | 2   | Production domain (e.g. `yourdomain.ug`)?                                                                   | Phase 7                   | —                                                                                                                                                                             |
-| 3   | Plan prices for Standard and Featured, and the billing period (term / year)?                                | Phase 1 seed, Phase 5     | Standard UGX 150,000/term, Featured UGX 400,000/term                                                                                                                          |
+| 3   | Plan prices for Standard and Featured, and the billing period (term / year)?                                | Phase 1 seed, Phase 5     | **Answered 2026-12-14:** Basic free, Standard UGX 50,000/term, Premium UGX 100,000/term (Premium = Featured). Features: `packages/shared/src/plans.ts`                        |
 | 4   | Commission on paid materials?                                                                               | Phase 1 seed              | 20%                                                                                                                                                                           |
 | 5   | Who pays the Pesapal fee on material sales: provider or platform?                                           | Phase 5                   | Provider                                                                                                                                                                      |
 | 6   | Minimum payout amount?                                                                                      | Phase 5                   | UGX 50,000                                                                                                                                                                    |
@@ -32,3 +32,10 @@ Answer these before the phase listed. Until then the default in brackets is used
 - Refunds for passes: none in the MVP (same as plans). Confirm and add to /refunds.
 - Learners who bought e-learning materials before this change keep "My Library" under /dashboard/library, but
   the header no longer links to it. Should the My pass pop-up link to it, or should materials move too?
+
+## Raised 2026-12-14 (school plans)
+
+- Institutions share the plan prices (Basic / Standard / Premium) but keep their old photo limits (3 / 20 / 40) and features. Should universities and colleges get their own plan table?
+- Basic schools: the map on the school page is hidden, but the school still appears in "near me" search and on the search map. Confirm.
+- Video is a YouTube / Facebook / Vimeo link, not an uploaded file (saves storage and data for parents). Confirm, or should schools upload video files?
+- Online applications have no document upload yet (birth certificate, report card). Needed?

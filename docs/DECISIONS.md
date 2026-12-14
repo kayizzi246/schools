@@ -736,3 +736,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 - Page side padding is smaller everywhere (`container-page`): 12px on phones, 20px on tablets, 24px on desktops (was 16 / 24 / 32). The top and bottom padding of the main pages is smaller too. Parts that run edge to edge on phones (the sticky search, the section tabs) use the same 12px.
 - The big rating box (number, stars, 5→1 bars) was removed from the school, institution, programme and material headers. Ratings still show in the Reviews section and on the result cards.
+
+## 2026-12-14 — School plans (owner's subscription model) and online applications
+
+- Plans are **Basic (free) / Standard UGX 50,000 / Premium UGX 100,000 per term** (owner's PDF). The database codes stay `FREE / STANDARD / FEATURED`, so existing subscriptions, Pesapal orders and the Featured logic carry over: Premium includes Featured placement. Names, prices and feature lists were changed in the Plan rows by migration `20261214064406_school_plans_applications` (admins can still edit prices).
+- What each plan shows lives in one table, `SCHOOL_PLAN_FEATURES` (`packages/shared/src/plans.ts`): contact, fees, facilities for all; subjects/combinations, UNEB results, WhatsApp chat ("live chat") and online application from Standard; video, flier and map on Premium; photos 2 / 5 / 20.
+- The API hides what the plan does not include on the public school page (`PublicService.school`); the data stays saved and shows again after an upgrade. The dashboard shows a "Standard plan and up" / "Premium plan" note with an Upgrade button on each locked section. Uploads that need a plan (flier, video, photos over the limit) are refused with 403.
+- Video = a YouTube / Facebook / Vimeo link (`School.videoUrl`), embedded with youtube-nocookie / Vimeo / Facebook players. Only links we can embed are accepted (`videoEmbedUrl`).
+- Flier = the old "school profile" PDF upload, now Premium, and pictures are allowed too.
+- Online applications: new `SchoolApplication` table and `/applications` endpoints. Parents must be logged in (confirmed phone); one open application per child per school. The school sees them under **Applications** in the dashboard menu, can call / WhatsApp the parent, and accepts or declines; the parent gets email + in-app. The team alert uses the approved `school_update` WhatsApp template, so no new Meta template is needed.
+- Institutions keep their previous photo limits and features.

@@ -73,6 +73,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - School / institution / programme profiles and Compare open only with an active parent pass (API answers 402 + teaser otherwise). Staff and the listing's own team need none. Pass prices are settings (default 2,000 / 5,000 / 10,000 UGX).
 - Any edit to fees, programmes or documents by a school/institution goes back to "Pending" for re-check (the live version stays visible until approved).
 - Featured listings: max 3 per results page, always labelled "Featured", must match the filters.
+- School plans (owner, 2026-12-14): Basic free / Standard 50,000 / Premium 100,000 UGX per term (codes FREE / STANDARD / FEATURED; Premium includes Featured). What each plan shows is in `packages/shared/src/plans.ts`; the public page hides the rest, the data stays saved. Online applications and WhatsApp chat from Standard; video, flier and map on Premium.
 - Compare: up to 3 items of the same category.
 - Commission on paid materials: configurable by SUPER_ADMIN (default `[20]%`). Provider earnings = price − commission − Pesapal fee (configurable who bears the fee).
 - Payouts: provider requests, admin approves, admin marks as paid (manual MoMo/bank in MVP).

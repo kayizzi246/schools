@@ -200,7 +200,7 @@ export function ExploreBlocks({
 const pill =
   'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[12px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 
-/** A coloured tile: title and arrow (links), pill links, then its carousel. Soft light and a faint line grid. */
+/** A coloured tile: title and arrow (links), pill links, then its carousel. Soft light in the corner. */
 function Tile({
   tone,
   href,
@@ -229,10 +229,6 @@ function Tile({
       <span
         aria-hidden
         className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-white/15 blur-3xl"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(180deg,#000,transparent_70%)]"
       />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

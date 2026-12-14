@@ -252,7 +252,7 @@ export function SearchPanel({
               enterKeyHint="search"
               className={cn(
                 box,
-                'pr-11 pl-11 font-semibold [&::-webkit-search-cancel-button]:appearance-none',
+                'pr-11 pl-11 font-bold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
               )}
             />
             <RollingHint hints={HINTS[category]} show={q === ''} />

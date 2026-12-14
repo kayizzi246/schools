@@ -24,7 +24,8 @@ import {
   PageHeader,
   Panel,
 } from '@/components/dashboard/ui';
-import { EMPTY, date, responseTime } from '@/lib/format';
+import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
+import { EMPTY, date, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { LeadCard } from './lead-card';
@@ -285,7 +286,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-ink">
-                  {data.subscription?.plan ?? (kind === 'school' ? 'Basic' : 'Free')}
+                  {data.subscription?.plan ??
+                    (kind === 'school'
+                      ? PLAN_NAMES[listing.planCode as ListingPlanCode]
+                      : label(listing.planCode))}
                 </p>
                 <p className="text-[13px] text-muted">
                   {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}

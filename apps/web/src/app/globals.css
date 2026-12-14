@@ -3,9 +3,9 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Headings (owner, 2026-12-14: "this font family for headings"): Inter Tight, the narrow display cut of Inter. */
-  --font-heading: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Type system (owner, 2026-12-14): Manrope for headings, navigation, hero text and titles; Inter for the rest. */
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -89,7 +89,7 @@
   h6 {
     @apply font-heading;
   }
-  /* Navigation uses the display stack (Inter); headings use Inter Tight (above). */
+  /* Navigation uses the display stack (Manrope), like the headings. */
   nav {
     @apply font-display;
   }

@@ -52,7 +52,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Design system (from the approved prototype)
 
-- Fonts (via next/font/google): **Inter** for body, navigation, controls and logo; **Inter Tight** for all headings h1–h6 (owner, 2026-12-14); weights 400–900
+- Fonts (via next/font/google, owner 2026-12-14): **Manrope** for headings, navigation, hero text, marketing pages and UI titles (Medium–ExtraBold; its heaviest is 800, so weight 900 shows as 800); **Inter** for body, forms, tables, buttons, labels and details (Regular–Semibold)
 - Colours:
   - deep forest green `#14532d` (header, primary dark buttons, links, headings), green-deep `#0f3f22` (footer,
     dark cards, active nav). No black surfaces, except the top band (hero) of each page that has one (home, search/category pages, bursaries, For schools, How it works): dark green #12301d with soft green light at the sides (`bg-hero` utility). Everything under the top band stays light (owner, 2026-12-12). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces

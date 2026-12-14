@@ -215,7 +215,7 @@ export function ListingRow({
           ))}
           {more > 0 && (
             <li
-              className="rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-orange-text"
+              className="rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-[#8a4b00]"
               title={chips.slice(4).join(', ')}
             >
               +{more}

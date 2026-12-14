@@ -14,7 +14,7 @@ export function Hero() {
       <HeroIcons />
       <div className="container-page pt-14 pb-16 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
         <div className="mx-auto text-center">
-          <h1 className="relative isolate text-[27px] leading-tight font-[900] tracking-[-0.015em] text-white sm:text-[32px] md:whitespace-nowrap lg:text-[42px] xl:text-[52px]">
+          <h1 className="relative isolate text-[27px] leading-tight font-[900] tracking-[-0.015em] text-white sm:text-[34px] md:whitespace-nowrap lg:text-[44px] xl:text-[56px] 2xl:text-[62px]">
             Compare the{' '}
             <span className="relative inline-block text-[#6ee7a0]">
               best schools

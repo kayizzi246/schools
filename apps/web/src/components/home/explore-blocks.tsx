@@ -237,7 +237,7 @@ function Tile({
               {title}
             </Link>
           </h3>
-          <p className={cn('mt-1 text-[12.5px] font-medium opacity-85', tone.ink)}>{sub}</p>
+          <p className={cn('mt-1 text-[12.5px] font-semibold', tone.ink)}>{sub}</p>
         </div>
         <Link
           href={href}

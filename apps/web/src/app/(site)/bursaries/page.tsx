@@ -366,7 +366,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                   </li>
                                 ))}
                                 {b.places && (
-                                  <li className="inline-flex items-center gap-1 rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-orange-text">
+                                  <li className="inline-flex items-center gap-1 rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-[#8a4b00]">
                                     <Users className="size-3" aria-hidden /> {b.places} places
                                   </li>
                                 )}

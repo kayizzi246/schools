@@ -62,7 +62,7 @@ export function ListingHead({
         <div className="min-w-0 flex-1">
           <h1
             className={cn(
-              'text-[24px] leading-[1.15] tracking-tight break-words text-ink sm:text-[28px] md:text-[32px]',
+              'text-[24px] leading-[1.15] break-words text-ink sm:text-[28px] md:text-[32px]',
               titleWeight,
             )}
           >

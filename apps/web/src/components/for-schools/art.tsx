@@ -112,7 +112,7 @@ export function PhoneListing({ className }: { className?: string }) {
     <div aria-hidden className={cn('w-[220px] rounded-[30px] bg-[#100e0f] p-2', className)}>
       <div className="overflow-hidden rounded-[24px] bg-white">
         <div className="relative h-24 bg-navy">
-          <Example className="absolute top-2 right-2 bg-white/85" />
+          <Example className="absolute top-2 right-2 bg-white" />
           <span className="absolute -bottom-5 left-3 grid size-11 place-items-center rounded-[12px] bg-white text-[13px] font-[900] text-navy ring-2 ring-white">
             YS
           </span>

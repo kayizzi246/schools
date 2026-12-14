@@ -109,33 +109,48 @@ export function ListingHead({
 
 export type Fact = { label: string; value: React.ReactNode; icon?: LucideIcon };
 
-/** Up to four facts as a bordered table of cells: an icon tile, a small capital label and the value under it. */
+/**
+ * Colours for facts and features (owner, 2026-12-14: "styled", "different colours"): a pale card, a solid icon tile
+ * and a label in the same family; they take turns so neighbours differ. Label text is 7:1+ on its card.
+ */
+const PALETTE = [
+  { card: 'bg-[#ecfdf3]', tile: 'bg-[#16a34a]', label: 'text-[#166534]' },
+  { card: 'bg-[#eff6ff]', tile: 'bg-[#2563eb]', label: 'text-[#1e40af]' },
+  { card: 'bg-[#f5f3ff]', tile: 'bg-[#7c3aed]', label: 'text-[#5b21b6]' },
+  { card: 'bg-[#fff7ed]', tile: 'bg-[#ea580c]', label: 'text-[#9a3412]' },
+  { card: 'bg-[#fdf2f8]', tile: 'bg-[#db2777]', label: 'text-[#9d174d]' },
+  { card: 'bg-[#f0fdfa]', tile: 'bg-[#0d9488]', label: 'text-[#115e59]' },
+] as const;
+const tone = (i: number) => PALETTE[i % PALETTE.length]!;
+
+/** Up to four facts as coloured cards: a solid icon tile, a small capital label and the value under it. */
 export function FactRow({ facts, className }: { facts: Fact[]; className?: string }) {
   if (!facts.length) return null;
   return (
-    <dl
-      className={cn(
-        'grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line sm:grid-cols-4',
-        className,
-      )}
-    >
-      {facts.map(({ label, value, icon: Icon }) => (
+    <dl className={cn('grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3', className)}>
+      {facts.map(({ label, value, icon: Icon }, i) => (
         <div
           key={label}
           className={cn(
-            'relative min-w-0 bg-white px-4 py-2.5 sm:px-4 sm:py-3',
+            'relative min-w-0 rounded-[14px] px-4 py-3 sm:py-3.5',
+            tone(i).card,
             Icon && 'pl-[52px] sm:pl-[64px]',
           )}
         >
-          <dt className="text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+          <dt className={cn('text-[11.5px] font-bold tracking-[0.06em] uppercase', tone(i).label)}>
             {Icon && (
-              <span className="absolute top-1/2 left-2.5 grid size-8 -translate-y-1/2 sm:size-9 place-items-center rounded-[10px] bg-ok-bg text-ok sm:left-4">
+              <span
+                className={cn(
+                  'absolute top-1/2 left-2.5 grid size-8 -translate-y-1/2 place-items-center rounded-[10px] text-white shadow-sm sm:left-4 sm:size-9',
+                  tone(i).tile,
+                )}
+              >
                 <Icon className="size-[18px]" aria-hidden />
               </span>
             )}
             {label}
           </dt>
-          <dd className="mt-0.5 text-[15px] font-bold break-words text-ink">{value}</dd>
+          <dd className="mt-0.5 text-[15px] font-extrabold break-words text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -186,19 +201,27 @@ const FEATURE_ICONS: [RegExp, LucideIcon][] = [
 ];
 const featureIcon = (t: string) => FEATURE_ICONS.find(([re]) => re.test(t))?.[1] ?? Check;
 
-/** Features as a grid of bordered cells, each with its own icon tile (owner, 2026-12-12: "advanced"). */
+/** Features as a grid of coloured cards, each with its own solid icon tile (owner, 2026-12-12 "advanced", 2026-12-14 "styled"). */
 export function KeyFeatures({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
     <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 md:grid-cols-3">
-      {items.map((t) => {
+      {items.map((t, i) => {
         const Icon = featureIcon(t);
         return (
           <li
             key={t}
-            className="flex min-h-12 items-center gap-2.5 rounded-[12px] border border-line bg-white px-2.5 py-2 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5"
+            className={cn(
+              'flex min-h-12 items-center gap-2.5 rounded-[14px] px-2.5 py-2 transition-transform hover:-translate-y-0.5 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5',
+              tone(i).card,
+            )}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-ok-bg text-ok">
+            <span
+              className={cn(
+                'grid size-9 shrink-0 place-items-center rounded-[10px] text-white shadow-sm',
+                tone(i).tile,
+              )}
+            >
               <Icon className="size-[18px]" aria-hidden />
             </span>
             <span className="min-w-0 text-[14.5px] leading-snug font-semibold text-ink">{t}</span>

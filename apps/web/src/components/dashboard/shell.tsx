@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   ArrowLeftRight,
@@ -250,11 +250,14 @@ function NavList({
   pathname,
   collapsed,
   onNavigate,
+  merge,
 }: {
   items: Item[];
   pathname: string;
   collapsed?: boolean;
   onNavigate?: () => void;
+  /** Desktop sidebar: the active row is a white pill that runs into the white page panel (owner's reference). */
+  merge?: boolean;
 }) {
   const active = activeHref(items, pathname);
   return (
@@ -271,14 +274,19 @@ function NavList({
               navRow,
               collapsed && 'justify-center px-0',
               on
-                ? 'bg-white/[0.14] font-semibold text-white'
+                ? merge
+                  ? cn(
+                      'nav-merge dash-frame rounded-r-none font-bold text-navy',
+                      collapsed ? '-mr-3.5' : '-mr-5',
+                    )
+                  : 'bg-white/[0.14] font-semibold text-white'
                 : 'font-normal text-white/90 hover:bg-white/[0.07] hover:text-white',
             )}
           >
             <i.icon
               className={cn(
                 'size-5 shrink-0',
-                on ? 'text-[#ffc46e]' : 'text-white/85 group-hover:text-white',
+                on ? (merge ? 'text-[#2a7a4f]' : 'text-[#ffc46e]') : 'text-white/85 group-hover:text-white',
               )}
               aria-hidden
             />
@@ -456,6 +464,16 @@ function DashCommand({
       </CommandList>
     </CommandDialog>
   );
+}
+
+/** "Good morning" / "Good afternoon" / "Good evening" by the time in Kampala. */
+function greeting() {
+  const h = Number(
+    new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Kampala' }).format(
+      new Date(),
+    ),
+  );
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
 
 /** Square bordered icon button in the top bar. */
@@ -637,6 +655,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const role = user?.role ?? 'LEARNER';
   const portal = pathname.startsWith('/dashboard/school')
     ? 'school'
@@ -656,6 +675,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { data: notes, reload } = useApi<Notes>(user ? '/notifications' : null);
 
   useEffect(() => {
+    panel.current?.scrollTo({ top: 0 }); // the page panel scrolls on its own on desktop: start each page at the top
     setOpen(false);
     void reload();
     void reloadLeads();
@@ -717,11 +737,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const side = (small: boolean, onNavigate?: () => void) => (
+  const side = (small: boolean, onNavigate?: () => void, merge?: boolean) => (
     <div className="flex min-h-full flex-col">
       <SectionSwitch title={nav.title} role={role} other={other} collapsed={small} />
       <div className="h-5" aria-hidden />
-      <NavList items={nav.items} pathname={pathname} collapsed={small} onNavigate={onNavigate} />
+      <NavList
+        items={nav.items}
+        pathname={pathname}
+        collapsed={small}
+        onNavigate={onNavigate}
+        merge={merge}
+      />
       {small ? <div className="my-5 h-px bg-white/15" aria-hidden /> : <p className={groupHead}>Help</p>}
       {help(small, onNavigate)}
       {user && (
@@ -765,7 +791,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <div
           className={cn(
-            'dash-shell min-h-dvh bg-[#f6f7f9] transition-[grid-template-columns] duration-300 lg:grid',
+            'dash-shell min-h-dvh bg-[#f6f7f9] transition-[grid-template-columns] duration-300 lg:grid lg:h-dvh lg:overflow-hidden lg:bg-[#0f3f22]',
             collapsed ? 'lg:grid-cols-[92px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,1fr)]',
             dark && 'dash-dark',
           )}
@@ -789,16 +815,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             ) : (
               <Logo className="mt-2 mb-8 block px-3.5 text-[21px]" />
             )}
+            {/* Runs to the sidebar's right edge (-mr / pr), so the active pill can meet the white page panel. */}
             <nav
               aria-label="Dashboard"
-              className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-width:thin]"
+              className={cn(
+                'min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]',
+                collapsed ? '-mr-3.5 pr-3.5' : '-mr-5 pr-5',
+              )}
             >
-              {side(collapsed)}
+              {side(collapsed, undefined, true)}
             </nav>
           </aside>
 
-          <div className="min-w-0 overflow-x-clip">
-            <header className="dash-top sticky top-0 z-30 flex min-h-16 items-center gap-2 bg-[#f6f7f9]/85 px-3 py-3 backdrop-blur-md md:gap-3 md:px-8 lg:px-12 lg:pt-5">
+          {/* The page sits on a white panel with round corners beside the green sidebar (owner's reference,
+              2026-12-14); on desktop the panel scrolls on its own. */}
+          <div
+            ref={panel}
+            className="dash-frame relative min-w-0 overflow-x-clip lg:my-3 lg:mr-3 lg:h-[calc(100dvh/0.95-24px)] lg:overflow-y-auto lg:rounded-[32px]"
+          >
+            <header className="dash-top sticky top-0 z-30 flex min-h-16 items-center gap-2 bg-[#f6f7f9]/85 px-3 py-3 backdrop-blur-md md:gap-3 md:px-8 lg:bg-white/85 lg:px-12 lg:pt-5">
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger className={cn(iconBtn, 'lg:hidden')} aria-label="Open menu">
                   <Menu className="size-[18px]" aria-hidden />
@@ -831,10 +866,38 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   <PanelLeftClose className="size-[18px]" aria-hidden />
                 )}
               </button>
-              <div className="hidden md:block">
+              {user && (
+                <div className="hidden min-w-0 items-baseline gap-4 xl:flex">
+                  <p className="truncate text-[26px] font-light tracking-[-0.01em] text-ink">
+                    {greeting()}, <span className="font-semibold italic">{user.name.split(/\s+/)[0]}</span>{' '}
+                    <span aria-hidden>👋</span>
+                  </p>
+                  {portal && leads?.counts.NEW ? (
+                    <Link
+                      href={`/dashboard/${portal}/enquiries?status=NEW`}
+                      className="shrink-0 text-[15px] text-muted hover:underline"
+                    >
+                      you have{' '}
+                      <span className="font-semibold text-[#2a7a4f]">
+                        {leads.counts.NEW} new {leads.counts.NEW === 1 ? 'lead' : 'leads'}
+                      </span>
+                    </Link>
+                  ) : null}
+                </div>
+              )}
+              <div className="hidden md:block xl:hidden">
                 <SearchButton onOpen={() => setSearching(true)} />
               </div>
               <div className="ml-auto flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSearching(true)}
+                  className={cn(iconBtn, 'max-xl:hidden')}
+                  aria-label="Search pages (Ctrl K)"
+                  title="Search (Ctrl K)"
+                >
+                  <Search className="size-[18px]" aria-hidden />
+                </button>
                 <Link href="/" className={cn(iconBtn, 'max-sm:hidden')} title="View site">
                   <ExternalLink className="size-[18px]" aria-hidden />
                   <span className="sr-only">View site</span>

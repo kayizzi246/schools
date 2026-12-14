@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { Sparkline } from './charts';
 
 // Charts live in ./charts (Recharts); re-exported so pages keep importing them from here.
-export { AreaChart, BarChart, DonutChart, Sparkline } from './charts';
+export { AreaChart, BarChart, DonutChart, Sparkline, TrendLines } from './charts';
 
 /** The first two parts of a dashboard address: the section's home (e.g. /dashboard/school). */
 const sectionRoot = (path: string) => {

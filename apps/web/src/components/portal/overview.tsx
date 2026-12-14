@@ -1,33 +1,39 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
   BadgeCheck,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   CreditCard,
   ExternalLink,
+  Eye,
+  Heart,
   Inbox,
   Sparkles,
   Star,
+  type LucideIcon,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { CountUp } from '@/components/motion/count-up';
 import {
   BarChart,
   Empty,
-  Kpi,
   Meter,
   Loading,
   LoadError,
   PageHeader,
   Panel,
+  TrendLines,
 } from '@/components/dashboard/ui';
+import { cn } from '@/lib/utils';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { EMPTY, date, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
-import { LeadCard } from './lead-card';
 import { ListingStatus } from './listing-status';
 import { ProfileForm } from './profile-form';
 import { base, type Kind, type Overview } from './types';
@@ -39,6 +45,184 @@ function tipHref(tip: string, b: string) {
   if (/admission/i.test(tip)) return `${b}/admissions`;
   if (/programme/i.test(tip)) return `${b}/programmes`;
   return `${b}/profile`;
+}
+
+/** Soft colour cards for the four numbers (owner's reference, 2026-12-14). Text on each is 4.5:1 or better. */
+const TONES = {
+  blue: { card: 'bg-[#dfe6ff]', tile: 'bg-[#4c6ef5]', text: 'text-[#2741b8]' },
+  pink: { card: 'bg-[#ffdde2]', tile: 'bg-[#ef4459]', text: 'text-[#b4162b]' },
+  orange: { card: 'bg-[#ffe6cc]', tile: 'bg-[#f59331]', text: 'text-[#9a4a00]' },
+  green: { card: 'bg-[#d6f5e2]', tile: 'bg-[#22a559]', text: 'text-[#13703a]' },
+} as const;
+
+function StatCard({
+  tone,
+  icon: Icon,
+  label,
+  value,
+  href,
+}: {
+  tone: keyof typeof TONES;
+  icon: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  href?: string;
+}) {
+  const t = TONES[tone];
+  const inner = (
+    <>
+      <span className="flex items-center justify-between gap-2">
+        <span
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-[12px] text-white shadow-sm',
+            t.tile,
+          )}
+        >
+          <Icon className="size-5" aria-hidden />
+        </span>
+        {href && <ChevronRight className={cn('size-5 shrink-0', t.text)} aria-hidden />}
+      </span>
+      <span className={cn('mt-3 block text-[14.5px] leading-snug font-semibold', t.text)}>{label}</span>
+      <span className="mt-1.5 block text-[30px] leading-none font-[900] tracking-[-0.02em] text-ink tabular-nums">
+        {value}
+      </span>
+    </>
+  );
+  const cls = cn('block rounded-[18px] p-4 md:p-5', t.card);
+  return href ? (
+    <Link href={href} className={cn(cls, 'transition-transform hover:-translate-y-0.5')}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+/** Colours for the lead avatars (initials on a solid tile), taking turns. */
+const AVATAR = [
+  'bg-[#4c6ef5]',
+  'bg-[#ef4459]',
+  'bg-[#f59331]',
+  'bg-[#22a559]',
+  'bg-[#8b5cf6]',
+  'bg-[#0d9488]',
+];
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+
+/** Day by day, newest first, 7 rows a page (reference: the orders table with a green amount pill). */
+function DailyTable({ days }: { days: Overview['series'] }) {
+  const PER = 7;
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(days.length / PER));
+  const rows = days.slice(page * PER, page * PER + PER);
+  const th = 'px-4 py-4 text-[14.5px] font-semibold text-ink';
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+  return (
+    <section aria-labelledby="daily-title">
+      <h2 id="daily-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+        Day by day
+      </h2>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} aria-label="Day by day, scrolls sideways">
+        <table className="w-full min-w-[620px] text-left text-[15px] tabular-nums">
+          <thead>
+            <tr className="dash-card">
+              <th scope="col" className={cn(th, 'rounded-l-[16px] pl-5')}>
+                Day
+              </th>
+              <th scope="col" className={cn(th, 'text-center')}>
+                Page views
+              </th>
+              <th scope="col" className={cn(th, 'text-center')}>
+                Leads
+              </th>
+              <th scope="col" className={cn(th, 'text-center')}>
+                Saved
+              </th>
+              <th scope="col" className={cn(th, 'rounded-r-[16px] pr-5 text-center')}>
+                Leads per 100 views
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((d) => {
+              const rate = d.views ? Math.round((d.enquiries / d.views) * 1000) / 10 : 0;
+              return (
+                <tr key={d.date} className="transition-colors hover:bg-[#f7f8fb]">
+                  <th scope="row" className="px-4 py-4 pl-5 font-semibold whitespace-nowrap text-ink">
+                    {day(d.date)}
+                  </th>
+                  <td className="px-4 py-4 text-center text-ink">{d.views.toLocaleString()}</td>
+                  <td className="px-4 py-4 text-center font-semibold text-ink">{d.enquiries}</td>
+                  <td className="px-4 py-4 text-center text-ink">{d.shortlists}</td>
+                  <td className="px-4 py-4 pr-5 text-center">
+                    <span
+                      className={cn(
+                        'inline-flex min-w-20 justify-center rounded-full px-3 py-1 text-[13px] font-bold',
+                        d.enquiries ? 'bg-[#dcf5e6] text-[#13703a]' : 'bg-[#eef1f4] text-muted',
+                      )}
+                    >
+                      {rate}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {pages > 1 && (
+        <nav aria-label="Day by day pages" className="mt-4 flex items-center justify-end gap-2">
+          <span className="mr-2 text-[15px] text-ink tabular-nums">
+            {page * PER + 1}–{Math.min(days.length, page * PER + PER)} of {days.length} days
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={page === 0}
+            aria-label="Previous page"
+            className="grid size-10 cursor-pointer place-items-center rounded-[10px] bg-white text-ink ring-1 ring-[#e1e6eb] disabled:cursor-default disabled:opacity-40"
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+          </button>
+          {Array.from({ length: pages }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setPage(i)}
+              aria-current={i === page ? 'page' : undefined}
+              className={cn(
+                'grid size-10 cursor-pointer place-items-center rounded-[10px] text-[15px] font-semibold',
+                i === page ? 'bg-[#4c6ef5] text-white' : 'bg-white text-ink ring-1 ring-[#e1e6eb]',
+              )}
+            >
+              {i + 1}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
+            disabled={page === pages - 1}
+            aria-label="Next page"
+            className="grid size-10 cursor-pointer place-items-center rounded-[10px] bg-white text-ink ring-1 ring-[#e1e6eb] disabled:cursor-default disabled:opacity-40"
+          >
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
+        </nav>
+      )}
+    </section>
+  );
 }
 
 /**
@@ -72,12 +256,18 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const dayLabel = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+  const new30 = data.series.reduce((a, d) => a + d.enquiries, 0);
+  const days = [...data.series].reverse(); // newest first in the table
+
   return (
-    <div className="space-y-5 md:space-y-6">
-      <PageHeader
-        title="Dashboard"
-        intro={
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div className="space-y-7 md:space-y-9">
+      {/* ── Status line and the two main actions (the greeting sits in the top bar) ── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[26px] leading-tight font-[900] tracking-[-0.02em] text-ink xl:sr-only">
+            Dashboard
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted xl:mt-0">
             <strong className="font-semibold text-ink">{listing.name}</strong>
             {live ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-ok">
@@ -91,34 +281,32 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 <Clock className="size-4" aria-hidden /> You reply {reply}
               </span>
             )}
-          </span>
-        }
-        actions={
-          <>
-            {live && (
-              <Link
-                href={publicHref}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold text-ink hover:bg-white"
-              >
-                <ExternalLink className="size-[18px]" aria-hidden /> See your page
-              </Link>
-            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {live && (
             <Link
-              href={`${b}/enquiries${waiting ? '?status=NEW' : ''}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[15px] font-bold text-on-orange hover:bg-orange-hover"
+              href={publicHref}
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold text-ink hover:bg-[#f2f4f7]"
             >
-              <Inbox className="size-[18px]" aria-hidden />
-              {waiting ? (
-                <>
-                  Answer <CountUp value={waiting} /> new {waiting === 1 ? 'lead' : 'leads'}
-                </>
-              ) : (
-                'All leads'
-              )}
+              <ExternalLink className="size-[18px]" aria-hidden /> See your page
             </Link>
-          </>
-        }
-      />
+          )}
+          <Link
+            href={`${b}/enquiries${waiting ? '?status=NEW' : ''}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[15px] font-bold text-on-orange hover:bg-orange-hover"
+          >
+            <Inbox className="size-[18px]" aria-hidden />
+            {waiting ? (
+              <>
+                Answer <CountUp value={waiting} /> new {waiting === 1 ? 'lead' : 'leads'}
+              </>
+            ) : (
+              'All leads'
+            )}
+          </Link>
+        </div>
+      </div>
       <ListingStatus
         kind={kind}
         status={listing.status}
@@ -129,189 +317,267 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         quietWhenLive
       />
 
-      {/* ── Numbers (left) and activity chart (right), as in the owner's reference ── */}
-      <section aria-label="Last 30 days" className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="grid grid-cols-2 gap-3 md:gap-5">
-          <Kpi
-            label="Page views (30 days)"
-            value={<CountUp value={kpis.views30d} />}
-            href={`${b}/analytics`}
-            trend={views}
-          />
-          <Kpi
-            label="Leads (30 days)"
-            value={<CountUp value={kpis.enquiries30d} />}
-            href={`${b}/enquiries`}
-            trend={data.series.map((d) => d.enquiries)}
-          />
-          <Kpi
-            label="Saved by parents"
-            value={<CountUp value={kpis.shortlisted} />}
-            trend={data.series.map((d) => d.shortlists)}
-          />
-          <Kpi
-            label="Rating"
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                {kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
-                <Star className="size-6 fill-orange text-orange" aria-hidden />
-              </span>
-            }
-            hint={`${kpis.reviewCount} reviews`}
-          />
-        </div>
-        <Panel
-          title="Activity"
-          actions={<Link href={`${b}/analytics`}>All stats</Link>}
-          subtitle="Page views per day, last 14 days"
-        >
-          {views.length > 1 ? (
-            <BarChart
-              label="Page views per day, last 14 days"
-              height={250}
-              data={data.series.slice(-14).map((d) => ({ label: dayLabel(d.date), value: d.views }))}
-            />
-          ) : (
-            <Empty>
-              Daily numbers come with the Standard and Premium plans.{' '}
-              <Link
-                href={`${b}/plans`}
-                className="font-semibold text-navy underline-offset-2 hover:underline"
-              >
-                See plans
-              </Link>
-            </Empty>
-          )}
-        </Panel>
-      </section>
+      <div className="grid gap-7 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)] 2xl:gap-8">
+        <div className="min-w-0 space-y-7">
+          {/* ── Overview: four soft colour cards (reference: "Knowledge base") ── */}
+          <section aria-labelledby="ov-title">
+            <h2 id="ov-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+              Overview
+            </h2>
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+              <StatCard
+                tone="blue"
+                icon={Eye}
+                label="Page views"
+                value={<CountUp value={kpis.views30d} />}
+                href={`${b}/analytics`}
+              />
+              <StatCard
+                tone="pink"
+                icon={Inbox}
+                label="Leads"
+                value={<CountUp value={kpis.enquiries30d} />}
+                href={`${b}/enquiries`}
+              />
+              <StatCard
+                tone="orange"
+                icon={Heart}
+                label="Saved"
+                value={<CountUp value={kpis.shortlisted} />}
+              />
+              <StatCard
+                tone="green"
+                icon={Star}
+                label={`Rating · ${kpis.reviewCount} reviews`}
+                value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
+                href={`${b}/reviews`}
+              />
+            </div>
+            <p className="mt-2 text-[13px] text-muted">Last 30 days.</p>
+          </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {/* ── Latest leads ── */}
-        <Panel title="Latest leads" actions={<Link href={`${b}/enquiries`}>All leads</Link>}>
+          {/* ── Statistic: page views and leads as two smooth lines ── */}
+          <section aria-labelledby="stat-title" className="dash-card rounded-[22px] p-5 md:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="stat-title" className="text-[22px] font-[900] text-ink">
+                Statistic
+              </h2>
+              <Link
+                href={`${b}/analytics`}
+                className="inline-flex items-center gap-1 text-[15px] font-semibold text-ink hover:underline"
+              >
+                Last 30 days <ChevronRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+            {views.length > 1 ? (
+              <>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[17px] font-[900] text-ink">Visitors and leads</p>
+                  <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] text-ink">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-2.5 rounded-full bg-[#3d5ef0]" aria-hidden /> Page views
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-2.5 rounded-full bg-[#16b981]" aria-hidden /> Leads{' '}
+                      <span className="text-muted tabular-nums">({new30})</span>
+                    </span>
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <TrendLines
+                    label="Page views and leads per day, last 30 days"
+                    height={290}
+                    labels={data.series.map((d) => dayLabel(d.date))}
+                    series={[
+                      { name: 'Page views', color: '#3d5ef0', values: views },
+                      { name: 'Leads', color: '#16b981', values: data.series.map((d) => d.enquiries) },
+                    ]}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="mt-4">
+                <Empty>
+                  Daily numbers come with the Standard and Premium plans.{' '}
+                  <Link
+                    href={`${b}/plans`}
+                    className="font-semibold text-navy underline-offset-2 hover:underline"
+                  >
+                    See plans
+                  </Link>
+                </Empty>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* ── Latest leads as people cards (reference: "Top Drivers") ── */}
+        <section aria-labelledby="leads-title" className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="leads-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+              Latest leads
+            </h2>
+            <Link
+              href={`${b}/enquiries`}
+              className="grid size-10 place-items-center rounded-full text-ink hover:bg-[#f2f4f7]"
+              aria-label="All leads"
+            >
+              <ChevronRight className="size-5" aria-hidden />
+            </Link>
+          </div>
           {data.recentEnquiries.length === 0 ? (
-            <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
+            <div className="mt-4">
+              <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
+            </div>
           ) : (
-            <ul className="-mx-2 space-y-1" aria-label="Latest leads">
-              {data.recentEnquiries.map((e) => (
-                <LeadCard
-                  key={e.id}
-                  href={`${b}/enquiries/${e.id}`}
-                  from={listing.name}
-                  onChange={reload}
-                  lead={{
-                    id: e.id,
-                    name: e.name,
-                    phone: e.phone,
-                    message: e.message,
-                    about: e.about,
-                    status: e.status,
-                    at: e.createdAt,
-                  }}
-                />
+            <ul className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-1" aria-label="Latest leads">
+              {data.recentEnquiries.slice(0, 6).map((e, i) => (
+                <li key={e.id}>
+                  <Link
+                    href={`${b}/enquiries/${e.id}`}
+                    className="dash-card flex items-center gap-4 rounded-[18px] p-4 transition-transform hover:-translate-y-0.5"
+                  >
+                    <span
+                      className={cn(
+                        'grid size-14 shrink-0 place-items-center rounded-[14px] text-[18px] font-[900] text-white',
+                        AVATAR[i % AVATAR.length],
+                      )}
+                      aria-hidden
+                    >
+                      {initials(e.name)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[17px] font-semibold text-ink">{e.name}</span>
+                      <span className="block truncate text-[14px] text-muted tabular-nums">{e.phone}</span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="block text-[14px] text-muted">
+                        {e.about ? (
+                          <>
+                            For <strong className="font-semibold text-ink">{e.about}</strong>
+                          </>
+                        ) : (
+                          'Message'
+                        )}
+                      </span>
+                      <span className="mt-1 inline-flex items-center gap-1.5">
+                        {e.status === 'NEW' && (
+                          <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[12px] font-bold text-[#8a4b00]">
+                            New
+                          </span>
+                        )}
+                        <span className="text-[13px] text-muted">{date(e.createdAt)}</span>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
               ))}
             </ul>
           )}
+        </section>
+      </div>
+
+      {/* ── Daily activity table (reference: orders table) ── */}
+      {days.length > 0 && <DailyTable days={days} />}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* ── Profile strength ── */}
+        <Panel title="Get more parents">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[16px] font-semibold text-ink">Profile complete</p>
+            <p className="text-[15px] font-semibold text-ink tabular-nums">
+              {strength.score}% <span className="font-normal text-muted">done</span>
+            </p>
+          </div>
+          <div className="mt-2.5">
+            <Meter value={strength.score} label="Profile complete" />
+          </div>
+          {strength.tips.length > 0 ? (
+            <ol className="-mx-2 mt-4 space-y-1">
+              {strength.tips.slice(0, 4).map((t, i) => (
+                <li key={t}>
+                  <Link
+                    href={tipHref(t, b)}
+                    className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15px] font-medium text-ink hover:bg-[#f6f7f9]"
+                  >
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[13px] font-bold text-[#2f5fe0]">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1">{t}</span>
+                    <ArrowRight
+                      className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+                      aria-hidden
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
+              <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
+            </p>
+          )}
         </Panel>
 
-        <div className="space-y-5">
-          {/* ── Profile strength ── */}
-          <Panel title="Get more parents">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[16px] font-semibold text-ink">Profile complete</p>
-              <p className="text-[15px] font-semibold text-ink tabular-nums">
-                {strength.score}% <span className="font-normal text-muted">done</span>
+        {/* ── Plan and lead alerts ── */}
+        <Panel title="Your plan">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-full bg-warn-bg text-warn">
+              {listing.planCode === 'FREE' ? (
+                <CreditCard className="size-5" aria-hidden />
+              ) : (
+                <Sparkles className="size-5" aria-hidden />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[16px] font-semibold text-ink">
+                {data.subscription?.plan ??
+                  (kind === 'school'
+                    ? PLAN_NAMES[listing.planCode as ListingPlanCode]
+                    : label(listing.planCode))}
+              </p>
+              <p className="text-[13.5px] text-muted">
+                {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
               </p>
             </div>
-            <div className="mt-2.5">
-              <Meter value={strength.score} label="Profile complete" />
-            </div>
-            {strength.tips.length > 0 ? (
-              <ol className="-mx-2 mt-4 space-y-1">
-                {strength.tips.slice(0, 4).map((t, i) => (
-                  <li key={t}>
-                    <Link
-                      href={tipHref(t, b)}
-                      className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15px] font-medium text-ink hover:bg-[#f6f7f9]"
-                    >
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[13px] font-bold text-[#2f5fe0]">
-                        {i + 1}
-                      </span>
-                      <span className="flex-1">{t}</span>
-                      <ArrowRight
-                        className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
-                        aria-hidden
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
+            {listing.planCode !== 'FEATURED' && (
+              <Link
+                href={`${b}/plans`}
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
+              >
+                Upgrade
+              </Link>
+            )}
+          </div>
+          <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
+              <WhatsAppIcon />
+            </span>
+            {listing.whatsapp ? (
+              <p className="text-muted">
+                New leads go to WhatsApp{' '}
+                <strong className="font-semibold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
+                <Link
+                  href={`${b}/profile`}
+                  className="font-semibold text-navy underline-offset-2 hover:underline"
+                >
+                  Change
+                </Link>
+              </p>
             ) : (
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
-                <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
+              <p className="text-muted">
+                Get every new lead on WhatsApp.{' '}
+                <Link
+                  href={`${b}/profile`}
+                  className="font-semibold text-navy underline-offset-2 hover:underline"
+                >
+                  Add your WhatsApp number
+                </Link>{' '}
+                (until then alerts go to the owner&apos;s phone).
               </p>
             )}
-          </Panel>
-
-          {/* ── Plan and lead alerts ── */}
-          <Panel title="Your plan">
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-full bg-warn-bg text-warn">
-                {listing.planCode === 'FREE' ? (
-                  <CreditCard className="size-5" aria-hidden />
-                ) : (
-                  <Sparkles className="size-5" aria-hidden />
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold text-ink">
-                  {data.subscription?.plan ??
-                    (kind === 'school'
-                      ? PLAN_NAMES[listing.planCode as ListingPlanCode]
-                      : label(listing.planCode))}
-                </p>
-                <p className="text-[13.5px] text-muted">
-                  {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
-                </p>
-              </div>
-              {listing.planCode !== 'FEATURED' && (
-                <Link
-                  href={`${b}/plans`}
-                  className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
-                >
-                  Upgrade
-                </Link>
-              )}
-            </div>
-            <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
-                <WhatsAppIcon />
-              </span>
-              {listing.whatsapp ? (
-                <p className="text-muted">
-                  New leads go to WhatsApp{' '}
-                  <strong className="font-semibold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
-                  <Link
-                    href={`${b}/profile`}
-                    className="font-semibold text-navy underline-offset-2 hover:underline"
-                  >
-                    Change
-                  </Link>
-                </p>
-              ) : (
-                <p className="text-muted">
-                  Get every new lead on WhatsApp.{' '}
-                  <Link
-                    href={`${b}/profile`}
-                    className="font-semibold text-navy underline-offset-2 hover:underline"
-                  >
-                    Add your WhatsApp number
-                  </Link>{' '}
-                  (until then alerts go to the owner&apos;s phone).
-                </p>
-              )}
-            </div>
-          </Panel>
-        </div>
+          </div>
+        </Panel>
       </div>
 
       {kind === 'institution' && data.topProgrammes.length > 0 && (

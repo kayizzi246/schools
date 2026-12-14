@@ -8,6 +8,8 @@ import {
   BarChart as RBarChart,
   CartesianGrid,
   Cell,
+  Line,
+  LineChart as RLineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -234,6 +236,82 @@ export function AreaChart({
         caption={label}
         head={['Day', ...series.map((s) => s.name)]}
         rows={labels.map((l, i) => [l, ...series.map((s) => format(s.values[i] ?? 0))])}
+      />
+    </figure>
+  );
+}
+
+/**
+ * Two (or more) smooth lines with no fill, in the owner's reference style (2026-12-14): light horizontal grid, month or
+ * day names under it, no number axis, and a soft grey band under the hovered point. Each line has its own hidden scale,
+ * so a small series (leads) still shows its shape next to a large one (page views); the tooltip gives the real numbers.
+ */
+export function TrendLines({
+  labels,
+  series,
+  label,
+  height = 280,
+  format = fmt,
+}: {
+  labels: string[];
+  series: { name: string; color: string; values: number[] }[];
+  label: string;
+  height?: number;
+  format?: Num;
+}) {
+  const data = labels.map((l, i) => ({
+    label: l,
+    ...Object.fromEntries(series.map((s, k) => [`s${k}`, s.values[i] ?? 0])),
+  }));
+  return (
+    <figure>
+      <div aria-hidden style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <RLineChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 12 }}>
+            <CartesianGrid vertical={false} stroke="#e7eaf0" />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 13, fill: '#5b6774' }}
+              tickMargin={14}
+              minTickGap={18}
+            />
+            {series.map((s, k) => (
+              <YAxis key={s.name} yAxisId={k} hide domain={[0, (max: number) => Math.max(1, max * 1.15)]} />
+            ))}
+            <Tooltip
+              cursor={{ stroke: '#dfe3ea', strokeOpacity: 0.7, strokeWidth: 44 }}
+              content={(p) => (
+                <ChartTooltip
+                  active={p.active}
+                  payload={p.payload as readonly TipEntry[]}
+                  label={p.label}
+                  format={format}
+                />
+              )}
+            />
+            {series.map((s, k) => (
+              <Line
+                key={s.name}
+                yAxisId={k}
+                type="monotone"
+                dataKey={`s${k}`}
+                name={s.name}
+                stroke={s.color}
+                strokeWidth={2.75}
+                dot={false}
+                activeDot={{ r: 6, strokeWidth: 3, stroke: '#fff', fill: s.color }}
+                animationDuration={900}
+              />
+            ))}
+          </RLineChart>
+        </ResponsiveContainer>
+      </div>
+      <SrTable
+        caption={label}
+        head={['Day', ...series.map((s) => s.name)]}
+        rows={labels.map((l, i) => [l, ...series.map((sr) => format(sr.values[i] ?? 0))])}
       />
     </figure>
   );

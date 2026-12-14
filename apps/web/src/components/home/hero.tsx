@@ -10,7 +10,7 @@ export function Hero() {
   return (
     <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <HeroIcons />
-      <div className="container-page pt-14 pb-16 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
+      <div className="container-page pt-8 pb-10 md:pt-14 md:pb-16 lg:pt-16 lg:pb-20">
         <div className="mx-auto text-center">
           <h1 className="text-[26px] leading-[1.12] font-[900] text-white sm:text-[32px] lg:text-[40px] xl:text-[46px]">
             Find the{' '}
@@ -34,13 +34,16 @@ export function Hero() {
             </span>{' '}
             for <span className="whitespace-nowrap">your child</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-white/85 md:text-[16.5px]">
-            Compare schools, universities and colleges across Uganda, with real fees, reviews and results, all
-            checked by our team.
+          <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-white/85 md:text-[16.5px]">
+            <span className="sm:hidden">Real fees, reviews and results, checked by our team.</span>
+            <span className="max-sm:hidden">
+              Compare schools, universities and colleges across Uganda, with real fees, reviews and results,
+              all checked by our team.
+            </span>
           </p>
         </div>
 
-        <div className="mt-9 md:mt-14">
+        <div className="mt-6 md:mt-9">
           <Directory />
         </div>
       </div>

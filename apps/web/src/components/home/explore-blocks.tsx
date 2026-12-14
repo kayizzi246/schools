@@ -118,7 +118,7 @@ export function ExploreBlocks({
         >
           Everything for school in one place
         </h2>
-        <p className="mt-3 text-[15px] text-muted md:text-[16.5px]">
+        <p className="mt-3 text-[15px] text-muted max-md:hidden md:text-[16.5px]">
           Find a school, ask questions, compare fees, get help with fees and buy study materials, all checked
           by our team.
         </p>
@@ -130,7 +130,7 @@ export function ExploreBlocks({
         Tablets: schools and universities side by side, past papers full width, then the chat card and bursaries.
         Phones: one column.
       */}
-      <div className="mt-8 grid grid-cols-1 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
         <Tile
           tone={TONE.blue}
           href="/schools"
@@ -176,7 +176,10 @@ export function ExploreBlocks({
         </Tile>
 
         <div className="flex min-w-0 flex-col gap-3 md:col-span-2 md:grid md:grid-cols-2 md:gap-4 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:flex">
-          <ChatCard image={schools[1]?.imageUrl ?? schools[0]?.imageUrl ?? null} className="flex-1" />
+          <ChatCard
+            image={schools[1]?.imageUrl ?? schools[0]?.imageUrl ?? null}
+            className="flex-1 max-md:hidden"
+          />
           <Tile
             tone={TONE.teal}
             href="/bursaries"
@@ -223,7 +226,7 @@ function Tile({
   return (
     <div
       className={cn(
-        'relative isolate flex min-w-0 flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-ink ring-1 md:p-5',
+        'relative isolate flex min-w-0 flex-col gap-3 overflow-hidden rounded-[20px] p-4 text-ink ring-1 max-md:h-full max-md:min-h-[112px] md:p-5',
         tone.bg,
         className,
       )}
@@ -231,13 +234,13 @@ function Tile({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
-            className={cn('text-[18px] leading-[1.2] font-[900] tracking-[-0.01em] md:text-[19px]', tone.ink)}
+            className={cn('text-[16px] leading-[1.2] font-[900] tracking-[-0.01em] md:text-[19px]', tone.ink)}
           >
             <Link href={href} className="hover:underline focus-visible:underline focus-visible:outline-none">
               {title}
             </Link>
           </h3>
-          <p className={cn('mt-1 text-[12.5px] font-semibold', tone.ink)}>{sub}</p>
+          <p className={cn('mt-1 text-[12.5px] font-semibold max-md:hidden', tone.ink)}>{sub}</p>
         </div>
         <Link
           href={href}
@@ -247,7 +250,7 @@ function Tile({
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-1.5 max-md:hidden">
         {links.map(([Icon, text, to]) => (
           <li key={to}>
             <Link href={to} className={cn(pill, tone.pill)}>
@@ -256,7 +259,7 @@ function Tile({
           </li>
         ))}
       </ul>
-      {children}
+      {children && <div className="max-md:hidden">{children}</div>}
     </div>
   );
 }

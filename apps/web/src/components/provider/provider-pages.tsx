@@ -449,7 +449,7 @@ function ProviderProfileForm({
           error={e.bio}
           className="md:col-span-2"
         />
-        <h2 className="pt-2 text-lg font-bold md:col-span-2">Payout details</h2>
+        <h2 className="pt-2 text-xl font-bold md:col-span-2">Payout details</h2>
         <SelectField
           label="Pay me by"
           value={f.payoutMethod}

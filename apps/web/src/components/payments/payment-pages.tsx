@@ -204,7 +204,7 @@ function Box({
       aria-live="polite"
     >
       <Icon className={`mx-auto size-12 ${color} ${tone === 'wait' ? 'animate-pulse' : ''}`} aria-hidden />
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-3xl font-bold">{title}</h1>
       {children && <div className="space-y-2">{children}</div>}
     </Card>
   );
@@ -236,7 +236,7 @@ export function MockCheckout() {
       <p className="rounded-[9px] bg-warn-bg px-3 py-2 text-sm font-semibold text-warn">
         Test checkout: no real money. Shown only while PESAPAL_ENV=mock.
       </p>
-      <h1 className="text-2xl font-bold">Pay {ugx(amount)}</h1>
+      <h1 className="text-3xl font-bold">Pay {ugx(amount)}</h1>
       <p className="text-sm text-muted">Reference {ref}</p>
       <FormAlert>{error}</FormAlert>
       <Button className="w-full" disabled={busy || !tracking} onClick={() => void settle('COMPLETED')}>

@@ -47,7 +47,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
             {copy.title}
           </h2>
           <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted md:text-[17px]">{copy.body}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold text-ink">
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold text-ink max-md:hidden">
             <li className="inline-flex items-center gap-1.5">
               <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare up to 3 schools
             </li>
@@ -64,7 +64,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
             </Link>
             <Link
               href="/how-it-works"
-              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-6 text-[15.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-6 text-[15.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               How it works
             </Link>

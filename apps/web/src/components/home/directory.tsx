@@ -77,22 +77,22 @@ export function Directory() {
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {shown.map(({ label, group, href, Icon }) => (
           <li key={label} className="min-w-0">
             <Link
               href={href}
-              className="group flex h-full min-h-14 items-center gap-3 rounded-[12px] border border-white/10 bg-white/[.06] px-3 py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
+              className="group flex h-full min-h-12 items-center gap-2.5 rounded-[12px] border border-white/10 bg-white/[.06] px-2.5 py-2 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-white text-navy">
+              <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white text-navy sm:size-9">
                 <Icon className="size-[18px]" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold text-white">{label}</span>
-                <span className="block truncate text-[11.5px] text-white/80">{group}</span>
+                <span className="block truncate text-[11.5px] text-white/80 max-sm:hidden">{group}</span>
               </span>
               <ChevronRight
-                className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:text-white"
+                className="size-4 shrink-0 text-white/70 transition-transform max-sm:hidden group-hover:translate-x-0.5 group-hover:text-white"
                 aria-hidden
               />
             </Link>

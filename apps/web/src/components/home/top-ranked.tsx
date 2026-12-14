@@ -117,7 +117,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
             <RankedHeader category={tab.key} />
             <ol className="space-y-3">
               {tab.results.map((r, i) => (
-                <li key={r.id}>
+                <li key={r.id} className={i >= 3 ? 'max-md:hidden' : undefined}>
                   <ResultCard result={r} rank={i + 1} />
                 </li>
               ))}

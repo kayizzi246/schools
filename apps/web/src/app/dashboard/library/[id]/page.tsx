@@ -53,7 +53,7 @@ export default function Reader() {
         <Loading label="Opening…" />
       ) : (
         <>
-          <h1 className="text-xl font-bold">{file.title}</h1>
+          <h1 className="text-2xl font-bold">{file.title}</h1>
           {file.mime === 'video/mp4' ? (
             <video
               src={file.url}

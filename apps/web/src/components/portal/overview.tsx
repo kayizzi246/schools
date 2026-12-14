@@ -132,7 +132,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
     });
   return (
     <section aria-labelledby="daily-title">
-      <h2 id="daily-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+      <h2 id="daily-title" className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink">
         Day by day
       </h2>
       <div className="mt-4 overflow-x-auto" tabIndex={0} aria-label="Day by day, scrolls sideways">
@@ -324,7 +324,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <div className="min-w-0 space-y-7">
           {/* ── Overview: four soft colour cards (reference: "Knowledge base") ── */}
           <section aria-labelledby="ov-title">
-            <h2 id="ov-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+            <h2 id="ov-title" className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink">
               Overview
             </h2>
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -362,7 +362,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           {/* ── Statistic: page views and leads as two smooth lines ── */}
           <section aria-labelledby="stat-title" className="dash-card rounded-[22px] p-5 md:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="stat-title" className="text-[22px] font-[900] text-ink">
+              <h2 id="stat-title" className="text-[24px] md:text-[26px] font-[900] text-ink">
                 Statistic
               </h2>
               <Link
@@ -417,7 +417,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {/* ── Latest leads as people cards (reference: "Top Drivers") ── */}
         <section aria-labelledby="leads-title" className="min-w-0">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="leads-title" className="text-[24px] font-[900] tracking-[-0.01em] text-ink">
+            <h2
+              id="leads-title"
+              className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink"
+            >
               Latest leads
             </h2>
             <Link

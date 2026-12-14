@@ -114,7 +114,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
               }
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold">{p.name}</h2>
+                <h2 className="text-2xl font-bold">{p.name}</h2>
                 {isCurrent && <Badge tone="blue">Current</Badge>}
               </div>
               <p className="mt-2 text-3xl font-bold">

@@ -284,7 +284,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
       <p className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.1em] text-orange uppercase">
         <Rocket className="size-3.5" aria-hidden /> Grow your admissions
       </p>
-      <h2 id="up-title" className="mt-2 text-[22px] leading-tight font-[900] text-white md:text-[26px]">
+      <h2 id="up-title" className="mt-2 text-[24px] leading-tight font-[900] text-white md:text-[30px]">
         {views > 0
           ? `${views.toLocaleString()} parents saw your page this month`
           : 'Get more parents to contact you'}

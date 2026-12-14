@@ -72,7 +72,7 @@ export default function Library() {
                     <Badge tone="blue">{label(i.material.type)}</Badge>
                     <Badge>{i.source === 'FREE' ? 'Free' : 'Bought'}</Badge>
                   </div>
-                  <h2 className="font-bold leading-snug">{i.material.title}</h2>
+                  <h2 className="text-[17px] leading-snug font-bold">{i.material.title}</h2>
                   <p className="text-sm text-muted">
                     {label(i.material.level)} {i.material.subject} · {i.material.provider}
                     <br />

@@ -461,7 +461,7 @@ export function FormSection({
             {step !== undefined && (
               <p className="text-[11.5px] font-bold tracking-[0.08em] text-muted uppercase">Step {step}</p>
             )}
-            <h2 id={hid} className="text-[17px] leading-tight font-[900] text-ink md:text-[18px]">
+            <h2 id={hid} className="text-[20px] leading-tight font-[900] text-ink md:text-[23px]">
               {title}
             </h2>
             {description && <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{description}</p>}

@@ -169,7 +169,7 @@ export function SiteFooter() {
         {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-6 py-10 text-center md:py-12"
+          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-6 py-10 text-center max-md:hidden md:py-12"
         >
           <p className="font-display text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected
@@ -235,7 +235,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
+        <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 max-md:hidden sm:flex-row sm:items-center sm:justify-between sm:pl-4">
           <p className="flex items-start gap-2 text-[13px] sm:items-center">
             <span>
               <span className="font-bold text-orange">Free listing</span>
@@ -260,7 +260,7 @@ export function SiteFooter() {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-white/[.06] p-4">
+          <div className="rounded-[14px] bg-white/[.06] p-4 max-md:hidden">
             <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>

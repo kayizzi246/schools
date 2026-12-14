@@ -61,7 +61,7 @@ export function Directory() {
       className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] p-3 text-left text-white sm:p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <h2 id="directory" className="text-[18px] font-extrabold text-white md:text-[20px]">
+        <h2 id="directory" className="text-[16px] font-extrabold text-white md:text-[17px]">
           Browse the directory
         </h2>
         <div className="flex items-center gap-2">
@@ -84,12 +84,12 @@ export function Directory() {
               href={href}
               className="group flex h-full min-h-14 items-center gap-3 rounded-[12px] border border-white/10 bg-white/[.06] px-3 py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white text-navy">
-                <Icon className="size-5" aria-hidden />
+              <span className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-white text-navy">
+                <Icon className="size-[18px]" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-bold text-white">{label}</span>
-                <span className="block truncate text-[12.5px] text-white/75">{group}</span>
+                <span className="block truncate text-[13px] font-bold text-white">{label}</span>
+                <span className="block truncate text-[11.5px] text-white/80">{group}</span>
               </span>
               <ChevronRight
                 className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:text-white"

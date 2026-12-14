@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { PLAN_NAMES, SCHOOL_PLAN_FEATURES, SCHOOL_PLAN_ROWS, type ListingPlanCode } from '@edu/shared';
 import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
@@ -41,6 +41,18 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<(Checkout & { plan: string }) | null>(null);
+  const buyRef = useRef<(code: string) => Promise<void>>(async () => undefined);
+
+  // Coming from an "Upgrade" / "Renew" / "Finish payment" button (?buy=CODE): open the payment straight away.
+  const ready = Boolean(plans.data && overview.data);
+  useEffect(() => {
+    if (!ready) return;
+    const code = new URLSearchParams(window.location.search).get('buy');
+    if (!code) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    const plan = plans.data?.find((p) => p.code === code && p.priceUGX > 0);
+    if (plan && overview.data?.listing.status === 'VERIFIED') void buyRef.current(code);
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the data is in
 
   if ((plans.loading && !plans.data) || (overview.loading && !overview.data)) return <Loading />;
   if (plans.error || overview.error || !plans.data || !overview.data)
@@ -48,7 +60,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const current = overview.data.listing.planCode;
   const verified = overview.data.listing.status === 'VERIFIED';
 
-  const buy = async (code: string) => {
+  const buy = (buyRef.current = async (code: string) => {
     setError(null);
     setBusy(code);
     try {
@@ -63,7 +75,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
     } finally {
       setBusy(null);
     }
-  };
+  });
 
   return (
     <>

@@ -145,14 +145,20 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-10 shrink-0 overflow-hidden rounded-[10px] bg-white text-base ring-1 ring-[#e3e8ee] xl:size-11 xl:rounded-[12px]',
+            'block size-16 shrink-0 overflow-hidden rounded-[14px] bg-white text-base shadow-[0_1px_3px_rgb(16_24_40/0.1)] ring-1 ring-black/5 xl:size-[72px] xl:rounded-[16px]',
           )}
           tabIndex={-1}
           aria-hidden
         >
           {result.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-            <img src={result.logoUrl} alt="" className="h-full w-full bg-white object-contain p-1" />
+            <img
+              src={result.logoUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full bg-white object-contain p-0.5 [image-rendering:-webkit-optimize-contrast]"
+            />
           ) : (
             <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
           )}

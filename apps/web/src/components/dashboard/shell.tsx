@@ -70,6 +70,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useApi } from '@/lib/use-api';
+import { PlanAlerts, UpgradeButton, useSales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
 
 type Item = {
@@ -665,6 +666,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { data: leads, reload: reloadLeads } = useApi<{ counts: Record<string, number> }>(
     user && portal ? `/enquiries/inbox/${portal}?status=NEW` : null,
   );
+  const sales = useSales(user && portal ? portal : null);
+  // Moving between pages (e.g. back from paying on Plans): refresh the plan, so reminders never go stale.
+  const salesReload = useRef(sales.reload);
+  salesReload.current = sales.reload;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    salesReload.current();
+  }, [pathname]);
   const nav = navFor(pathname, role, leads?.counts.NEW);
   const other = [
     ...switches(role).filter((s) => !pathname.startsWith(s.href)),
@@ -868,8 +881,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </button>
               {user && (
                 <div className="hidden min-w-0 items-baseline gap-4 xl:flex">
-                  <p className="truncate text-[26px] font-light tracking-[-0.01em] text-ink">
-                    {greeting()}, <span className="font-semibold italic">{user.name.split(/\s+/)[0]}</span>{' '}
+                  <p className="text-[22px] leading-normal font-semibold whitespace-nowrap text-ink 2xl:text-[25px]">
+                    {greeting()}, <span className="font-[800]">{user.name.split(/\s+/)[0]}</span>{' '}
                     <span aria-hidden>👋</span>
                   </p>
                   {portal && leads?.counts.NEW ? (
@@ -889,6 +902,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <SearchButton onOpen={() => setSearching(true)} />
               </div>
               <div className="ml-auto flex items-center gap-2">
+                <UpgradeButton sales={sales} />
                 <button
                   type="button"
                   onClick={() => setSearching(true)}
@@ -932,6 +946,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <DashCommand role={role} open={searching} setOpen={setSearching} />
 
             <main id="main" className="dash-main max-w-[1600px] px-3 py-5 md:px-8 md:py-6 lg:px-12">
+              <PlanAlerts sales={sales} />
               {children}
             </main>
           </div>

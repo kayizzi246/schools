@@ -35,6 +35,7 @@ import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { EMPTY, date, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
+import { UpgradeCard, type PlanRow } from './sales';
 import { ProfileForm } from './profile-form';
 import { base, type Kind, type Overview } from './types';
 
@@ -231,6 +232,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
  */
 export function PortalOverview({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useApi<Overview>(`/manage/${kind}/overview`);
+  const plans = useApi<PlanRow[]>('/plans');
   const b = base(kind);
 
   if (loading && !data) return <Loading />;
@@ -316,6 +318,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         onChange={reload}
         quietWhenLive
       />
+      <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
       <div className="grid gap-7 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)] 2xl:gap-8">
         <div className="min-w-0 space-y-7">

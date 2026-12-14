@@ -383,6 +383,23 @@
   border-color: transparent;
 }
 
+/* No solid divider lines on the public site (owner, 2026-12-14: "remove all solid border lines"): one-side borders
+   (top, bottom, sides) and the lines between list items disappear on every public page and in the footer; spacing and
+   colour separate the blocks instead. Form fields, buttons, links, labels and dashed drop zones keep their outline.
+   The dashboards are not affected. */
+:is(main:not(.dash-main), footer)
+  :is(
+    [class*='border-t'],
+    [class*='border-b'],
+    [class*='border-y'],
+    [class*='border-x'],
+    [class*='border-l'],
+    [class*='border-r']
+  ):not(input, select, textarea, button, a, label, .border-dashed),
+:is(main:not(.dash-main), footer) [class*='divide-'] > :not(:last-child) {
+  border-color: transparent;
+}
+
 /* Text in orange on the green surfaces (header, footer, green cards): a lighter orange, because brand orange on the
    brighter green is under 3:1. Icons and badges follow the same rule. */
 .on-green .text-orange,

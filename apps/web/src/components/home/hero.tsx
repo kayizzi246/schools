@@ -12,7 +12,7 @@ export function Hero() {
     <section className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <div className="container-page pt-10 pb-12 md:pt-16 md:pb-20">
         <div className="mx-auto text-center">
-          <h1 className="relative isolate text-[23px] leading-tight font-extrabold tracking-[-0.01em] text-white sm:text-[30px] md:whitespace-nowrap lg:text-[36px]">
+          <h1 className="relative isolate text-[23px] leading-tight font-[900] tracking-[-0.01em] text-white sm:text-[30px] md:whitespace-nowrap lg:text-[36px]">
             Compare the{' '}
             <span className="relative inline-block text-[#6ee7a0]">
               best schools

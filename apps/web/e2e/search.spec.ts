@@ -197,12 +197,12 @@ test('each category has its own search page; old /search links redirect', async 
   await expect(page).toHaveURL(/\/institutions\?q=nursing$/);
   await expect(page.getByTestId('search-heading')).toHaveText(/Universities & colleges/i);
   await page.goto('/materials');
-  await expect(page.getByTestId('search-heading')).toHaveText(/E-Learning/i);
+  await expect(page.getByTestId('search-heading')).toHaveText(/best study materials/i);
 });
 
 test('section pages: searching on /schools/primary stays there', async ({ page }) => {
   await page.goto('/schools/primary');
-  await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
+  await expect(page.getByTestId('search-heading')).toHaveText(/best primary schools/i);
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
   await expect(dropdown(panel, 'Level')).toContainText('Primary');

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SearchX } from 'lucide-react';
 import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
 import { searchHref, type Section } from '@/lib/search-url';
+import { HomeCta } from '@/components/home/home-cta';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
 import type { Lists } from './lists';
@@ -90,69 +91,75 @@ export function SearchResultsView({
           </div>
         </div>
 
-        <div className="container-wide py-4">
-          <h2 className="sr-only">
-            {listTitle}{' '}
-            <span data-testid="result-count" aria-live="polite">
-              ({data.total.toLocaleString()})
-            </span>
-            <span className="sr-only">
-              {' '}
-              {noun}
-              {params.q ? ` for “${params.q}”` : ''}
-            </span>
-          </h2>
+        {/* Results on the same soft tinted band as "Top schools" on the home page. */}
+        <div className="bg-[#f4f7f5]">
+          <div className="container-wide py-8 md:py-12">
+            <h2 className="sr-only">
+              {listTitle}{' '}
+              <span data-testid="result-count" aria-live="polite">
+                ({data.total.toLocaleString()})
+              </span>
+              <span className="sr-only">
+                {' '}
+                {noun}
+                {params.q ? ` for “${params.q}”` : ''}
+              </span>
+            </h2>
 
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="min-w-0 space-y-4">
-              <ActiveChips lists={lists} />
-              {instView && (
-                <div
-                  className="inline-flex overflow-hidden rounded-[9px] border border-line bg-white text-sm font-semibold"
-                  role="group"
-                  aria-label="Show"
-                >
-                  {(['institutions', 'programmes'] as const).map((v) => (
-                    <Link
-                      key={v}
-                      href={link(params, { view: v === 'institutions' ? undefined : v, page: undefined })}
-                      aria-current={instView === v ? 'true' : undefined}
-                      className={cn(
-                        'inline-flex min-h-10 items-center px-4',
-                        instView === v ? 'bg-navy text-white' : '',
-                      )}
-                    >
-                      {v === 'programmes' ? 'Programmes' : 'Universities & colleges'}
-                    </Link>
-                  ))}
-                </div>
-              )}
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="min-w-0 space-y-4">
+                <ActiveChips lists={lists} />
+                {instView && (
+                  <div
+                    className="inline-flex overflow-hidden rounded-[9px] border border-line bg-white text-sm font-semibold"
+                    role="group"
+                    aria-label="Show"
+                  >
+                    {(['institutions', 'programmes'] as const).map((v) => (
+                      <Link
+                        key={v}
+                        href={link(params, { view: v === 'institutions' ? undefined : v, page: undefined })}
+                        aria-current={instView === v ? 'true' : undefined}
+                        className={cn(
+                          'inline-flex min-h-10 items-center px-4',
+                          instView === v ? 'bg-navy text-white' : '',
+                        )}
+                      >
+                        {v === 'programmes' ? 'Programmes' : 'Universities & colleges'}
+                      </Link>
+                    ))}
+                  </div>
+                )}
 
-              {data.total === 0 ? (
-                <EmptyState data={data} params={params} />
-              ) : (
-                <>
-                  <ResultsTable
-                    kind={tableKind(category, params.view)}
-                    results={data.results}
-                    numbers={numbers}
-                  />
-                  <LoadMore
-                    category={category}
-                    lock={lock}
-                    kind={tableKind(category, params.view)}
-                    page={data.page}
-                    totalPages={totalPages}
-                  />
-                  {totalPages > 1 && <Pagination params={params} page={data.page} totalPages={totalPages} />}
-                </>
-              )}
+                {data.total === 0 ? (
+                  <EmptyState data={data} params={params} />
+                ) : (
+                  <>
+                    <ResultsTable
+                      kind={tableKind(category, params.view)}
+                      results={data.results}
+                      numbers={numbers}
+                    />
+                    <LoadMore
+                      category={category}
+                      lock={lock}
+                      kind={tableKind(category, params.view)}
+                      page={data.page}
+                      totalPages={totalPages}
+                    />
+                    {totalPages > 1 && (
+                      <Pagination params={params} page={data.page} totalPages={totalPages} />
+                    )}
+                  </>
+                )}
+              </div>
+              <SearchSidebar category={category} />
             </div>
-            <SearchSidebar category={category} />
-          </div>
 
-          <RecentlyViewed />
+            <RecentlyViewed />
+          </div>
         </div>
+        {category !== 'materials' && <HomeCta />}
       </div>
     </SearchContextProvider>
   );

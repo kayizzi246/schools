@@ -247,7 +247,7 @@ export function ContactCard({
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_8px_24px_-16px_rgba(15,63,34,.35)]">
-      <div className="flex items-start gap-3 p-4">
+      <div className="flex items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{heading}</p>
           <p className="mt-1 font-bold text-ink">{name}</p>

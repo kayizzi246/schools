@@ -55,13 +55,23 @@ export function ProfileLogo({
 }) {
   if (small)
     return (
-      <div className="size-16 shrink-0 overflow-hidden rounded-[14px] border border-line bg-white p-1 md:size-[72px]">
+      <div
+        className={cn(
+          'size-24 shrink-0 overflow-hidden rounded-[16px] bg-white md:size-[104px]',
+          logo ? 'p-0.5' : 'shadow-[0_0_0_1px_rgb(16_24_40/0.06)]',
+        )}
+      >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
           <img
             src={src}
             alt=""
-            className={cn('h-full w-full rounded-[10px]', logo ? 'object-contain' : 'object-cover')}
+            className={cn(
+              'h-full w-full',
+              logo
+                ? 'object-contain [image-rendering:-webkit-optimize-contrast]'
+                : 'rounded-[14px] object-cover',
+            )}
           />
         ) : (
           <div

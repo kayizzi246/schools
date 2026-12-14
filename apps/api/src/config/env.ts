@@ -66,6 +66,14 @@ const schema = z.object({
   /** Google sign-in (OAuth client of type "Web application"). Leave empty to hide the Google button. */
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
+  /**
+   * AI upscaling for small logos (Real-ESRGAN on Replicate, billed per image). Empty token = off: logos still get the
+   * sharp clean-up. Model as "owner/name:version" (or "owner/name" for an official model).
+   */
+  REPLICATE_API_TOKEN: z.string().default(''),
+  LOGO_AI_MODEL: z
+    .string()
+    .default('nightmareai/real-esrgan:42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3a73abf41610695738c1d7b'),
   QUEUE_MODE: z.enum(['redis', 'inline']).default('redis'),
   RUN_WORKER: bool,
   SMTP_HOST: z.string().default('localhost'),

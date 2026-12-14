@@ -754,6 +754,6 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Logos are cleaned at upload with sharp (`MediaService.logo`): trim the empty border, enlarge to 512 px with Lanczos,
   sharpen lightly, save as high-quality WebP (transparency kept). Old logos: `pnpm --filter @edu/api clean-logos`
   (prod: `node scripts/clean-logos.cjs` in the api container; `--dry-run` to preview).
-- Not done: true AI upscaling (Real-ESRGAN etc.) needs a GPU or a paid image API; waiting for an owner decision.
+- AI upscaling (owner asked, 2026-12-14): small logos (under 512 px after trimming) are sent to Real-ESRGAN on Replicate in a background media job (`logo-ai`), then cleaned to 512 px WebP and swapped in only if the logo was not changed meanwhile. Off until `REPLICATE_API_TOKEN` is set; model in `LOGO_AI_MODEL`. Logos are flattened on white first (they are shown on white). Failure keeps the sharp-only logo.
 - Videos are YouTube/Vimeo links in a lazy iframe, so the site hosts no video files to compress.
 - Dashboards: TanStack Table pinned to v8 (v9 renamed the whole API; shadcn's data table is written for v8).

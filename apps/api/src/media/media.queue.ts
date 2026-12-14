@@ -5,7 +5,9 @@ import { redisConnection } from '../notifications/notification.service';
 import { MediaService } from './media.service';
 
 export const MEDIA_QUEUE = 'media';
-type Job = { name: 'photo'; id: string } | { name: 'material'; id: string };
+export type LogoAiJob = { kind: 'school' | 'institution'; id: string; clean: string; original: string };
+type Job =
+  { name: 'photo'; id: string } | { name: 'material'; id: string } | ({ name: 'logo-ai' } & LogoAiJob);
 
 /**
  * Image variants and PDF previews. Queued on BullMQ in production; QUEUE_MODE=inline runs them in-process
@@ -38,7 +40,9 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
   }
 
   private run(job: Job) {
-    return job.name === 'photo' ? this.media.photoVariants(job.id) : this.media.materialPreview(job.id);
+    if (job.name === 'photo') return this.media.photoVariants(job.id);
+    if (job.name === 'logo-ai') return this.media.logoAi(job);
+    return this.media.materialPreview(job.id);
   }
 
   private async add(job: Job) {
@@ -58,6 +62,11 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
 
   photo(photoId: string) {
     return this.add({ name: 'photo', id: photoId });
+  }
+
+  /** AI upscale of a small logo (only queued when REPLICATE_API_TOKEN is set). */
+  logoAi(job: LogoAiJob) {
+    return this.add({ name: 'logo-ai', ...job });
   }
 
   materialPreview(materialId: string) {

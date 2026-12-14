@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import sharp from 'sharp';
+import { AuditService } from '../audit/audit.service';
+import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 
@@ -14,6 +16,7 @@ export class MediaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Resize a listing photo to WebP variants (sm/md/lg), strip EXIF (incl. GPS), keep orientation. */
@@ -46,14 +49,121 @@ export class MediaService {
    * high-quality WebP that keeps transparency. Returns the new key (the original is removed). Runs inside the upload
    * request because the logo must show straight away; a logo is small, so this takes well under a second.
    */
-  async logo(key: string): Promise<string> {
+  async logo(key: string): Promise<{ key: string; aiFrom: string | null }> {
     const original = await this.storage.getBuffer('public', key);
     const out = await MediaService.cleanLogo(original);
     const next = key.replace(/\.[a-z0-9]+$/i, '') + '-clean.webp';
     await this.storage.put('public', next, out, 'image/webp');
-    if (next !== key) await this.storage.remove('public', key);
     this.logger.log(`Logo ${key}: ${original.length} → ${out.length} bytes`);
-    return next;
+    // Small logos also go to the AI upscaler (background job), which needs the original; otherwise drop it now.
+    const ai = MediaService.aiEnabled() && (await MediaService.isSmallLogo(original));
+    if (!ai && next !== key) await this.storage.remove('public', key);
+    return { key: next, aiFrom: ai ? key : null };
+  }
+
+  static aiEnabled() {
+    return Boolean(env.REPLICATE_API_TOKEN);
+  }
+
+  /** Smaller than the 512 px we show logos at, after trimming the border: AI upscaling is worth it. */
+  static async isSmallLogo(input: Buffer) {
+    try {
+      const t = await sharp(input, { failOn: 'none' })
+        .rotate()
+        .trim({ threshold: 12 })
+        .toBuffer({ resolveWithObject: true });
+      return Math.max(t.info.width, t.info.height) < 512;
+    } catch {
+      const m = await sharp(input, { failOn: 'none' }).metadata();
+      return Math.max(m.width ?? 0, m.height ?? 0) < 512;
+    }
+  }
+
+  /**
+   * AI upscale of a small logo (owner, 2026-12-14): Real-ESRGAN on Replicate, then the usual clean-up to a 512 px WebP.
+   * The new logo replaces the sharp-only one only if the school has not changed its logo meanwhile. Any failure keeps
+   * the sharp-only logo (the job is retried by the queue a few times).
+   */
+  async logoAi(job: { kind: 'school' | 'institution'; id: string; clean: string; original: string }) {
+    const input = await this.storage.getBuffer('public', job.original).catch(() => null);
+    if (!input) return;
+    const upscaled = await MediaService.aiUpscale(input);
+    const out = await MediaService.cleanLogo(upscaled);
+    const key = job.clean.replace(/-clean\.webp$/, '') + '-ai.webp';
+    await this.storage.put('public', key, out, 'image/webp');
+    const where = { id: job.id, logoKey: job.clean };
+    const moved =
+      job.kind === 'school'
+        ? await this.prisma.school.updateMany({ where, data: { logoKey: key } })
+        : await this.prisma.institution.updateMany({ where, data: { logoKey: key } });
+    await this.storage.remove('public', job.original);
+    if (!moved.count) {
+      await this.storage.remove('public', key); // logo replaced while we worked
+      return;
+    }
+    const l =
+      job.kind === 'school'
+        ? await this.prisma.school.findUnique({ where: { id: job.id }, select: { slug: true } })
+        : await this.prisma.institution.findUnique({ where: { id: job.id }, select: { slug: true } });
+    if (l) this.audit.revalidate([`${job.kind}:${l.slug}`, 'listings']);
+    // The sharp-only file stays a while for pages still cached with it; it is tiny.
+    this.logger.log(`Logo AI ${job.kind} ${job.id}: ${input.length} → ${out.length} bytes`);
+  }
+
+  /**
+   * Real-ESRGAN via the Replicate HTTP API. The logo is flattened on white (logos are shown on white) and sent as a
+   * data URL; 4× for tiny logos, 2× otherwise. Waits up to ~2 minutes.
+   */
+  static async aiUpscale(input: Buffer): Promise<Buffer> {
+    const png = await sharp(input, { failOn: 'none' })
+      .rotate()
+      .flatten({ background: '#ffffff' })
+      .png()
+      .toBuffer();
+    const meta = await sharp(png).metadata();
+    const longest = Math.max(meta.width ?? 0, meta.height ?? 0);
+    const scale = longest < 200 ? 4 : 2;
+    const [model, version] = env.LOGO_AI_MODEL.split(':');
+    const url = version
+      ? 'https://api.replicate.com/v1/predictions'
+      : `https://api.replicate.com/v1/models/${model}/predictions`;
+    const headers = {
+      authorization: `Bearer ${env.REPLICATE_API_TOKEN}`,
+      'content-type': 'application/json',
+      prefer: 'wait=60',
+    };
+    type Prediction = {
+      status: string;
+      output?: string | string[] | null;
+      error?: string | null;
+      urls?: { get?: string };
+    };
+    let p = (await (
+      await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ...(version ? { version } : {}),
+          input: { image: `data:image/png;base64,${png.toString('base64')}`, scale, face_enhance: false },
+        }),
+        signal: AbortSignal.timeout(90_000),
+      })
+    ).json()) as Prediction;
+    for (let i = 0; i < 30 && !['succeeded', 'failed', 'canceled'].includes(p.status) && p.urls?.get; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      p = (await (
+        await fetch(p.urls.get, {
+          headers: { authorization: headers.authorization },
+          signal: AbortSignal.timeout(20_000),
+        })
+      ).json()) as Prediction;
+    }
+    const out = Array.isArray(p.output) ? p.output[0] : p.output;
+    if (p.status !== 'succeeded' || !out)
+      throw new Error(`AI upscale ${p.status}: ${p.error ?? 'no output'}`);
+    const res = await fetch(out, { signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`AI upscale download ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
   }
 
   /** The logo clean-up itself (exported for the one-off script that re-processes old logos). */

@@ -997,9 +997,11 @@ export class ManageService {
 
   /** Logo of a school or institution (replaces the previous one); goes live straight away, like photos. */
   async setLogo(user: RequestUser, kind: Kind, id: string, key: string | null) {
+    let aiFrom: string | null = null;
     if (key) {
       await this.confirm(kind, id, key, 'logo');
-      key = await this.mediaService.logo(key).catch(() => key as string); // keep the original if it cannot be read
+      const raw = key;
+      ({ key, aiFrom } = await this.mediaService.logo(raw).catch(() => ({ key: raw, aiFrom: null }))); // keep the original if it cannot be read
     }
     const before =
       kind === 'school'
@@ -1017,6 +1019,7 @@ export class ManageService {
       after: { logoKey: key },
     });
     this.revalidate(kind, await this.listing(kind, id));
+    if (key && aiFrom) await this.media.logoAi({ kind, id, clean: key, original: aiFrom });
     return { ok: true };
   }
 

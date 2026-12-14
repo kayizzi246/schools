@@ -115,8 +115,8 @@ export function ExploreBlocks({
         </p>
       </div>
 
-      {/* Owner's grid (2026-12-14): three tiles on top, two wider tiles below, 1072px wide. */}
-      <div className="mx-auto mt-7 grid max-w-[1072px] grid-cols-1 gap-3 md:mt-9 md:grid-cols-2 md:gap-4 lg:grid-cols-6">
+      {/* Owner's grid (2026-12-14): three tiles on top, two wider tiles below, up to 1320px wide. */}
+      <div className="mx-auto mt-7 grid max-w-[1320px] grid-cols-1 gap-3 md:mt-9 md:grid-cols-2 md:gap-4 lg:grid-cols-6">
         <Tile
           tone={TONE.blue}
           href="/schools"

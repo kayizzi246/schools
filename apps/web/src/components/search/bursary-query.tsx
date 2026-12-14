@@ -6,7 +6,16 @@ import { useTypingHint } from '@/lib/use-typing-hint';
 const TRY = ['Orphans', 'Girls in science', 'A-Level', 'Sports talent', 'University'];
 
 /** Keyword box of the bursaries search, with example searches typed into it while it is empty. */
-export function BursaryQuery({ defaultValue }: { defaultValue?: string }) {
+export function BursaryQuery({
+  defaultValue,
+  id,
+  className,
+}: {
+  defaultValue?: string;
+  id?: string;
+  /** Replaces the default (borderless) look, e.g. the search-bar box. */
+  className?: string;
+}) {
   const [q, setQ] = useState(defaultValue ?? '');
   const [focus, setFocus] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
@@ -14,13 +23,19 @@ export function BursaryQuery({ defaultValue }: { defaultValue?: string }) {
   return (
     <input
       ref={ref}
+      id={id}
+      type="search"
       name="q"
+      autoComplete="off"
+      enterKeyHint="search"
       value={q}
       onChange={(e) => setQ(e.target.value)}
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       placeholder="School or keyword"
-      className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted md:text-[15px]"
+      className={
+        className ?? 'w-full bg-transparent text-[16px] outline-none placeholder:text-muted md:text-[15px]'
+      }
     />
   );
 }

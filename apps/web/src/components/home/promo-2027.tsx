@@ -15,8 +15,8 @@ const BURSTS: [number, number, number, string, number][] = [
 ];
 
 /**
- * Animated promo for the new school year (owner, 2026-12-15): a gold 2027 whose last number rolls from 6 to 7,
- * fireworks, and a school bus that drives along the bottom. The countdown is the real number of days to New Year and
+ * Animated promo for the new school year (owner, 2026-12-15): a gold 2027 whose digits hop one after the
+ * other while the last one rolls from 6 to 7, fireworks, and a school bus that drives along the bottom. The countdown is the real number of days to New Year and
  * goes away by itself on the day. No invented offers. With reduced motion everything stands still.
  */
 export function Promo2027() {
@@ -82,13 +82,23 @@ export function Promo2027() {
         </div>
         <p
           aria-hidden
-          className="text-[92px] leading-none font-[900] tracking-[-0.05em] tabular-nums max-md:order-first md:text-[170px] xl:text-[200px]"
+          className="text-[92px] leading-none font-[900] tracking-[-0.05em] tabular-nums max-md:order-first md:text-[130px] lg:text-[170px]"
         >
-          <span className="inline-flex h-[1em] overflow-hidden">
-            <span className="ny-year">202</span>
-            <span className="ny-roll">
-              <span>6</span>
-              <span>7</span>
+          <span className="inline-flex">
+            {['2', '0', '2'].map((d, i) => (
+              <span key={i} className="promo-digit" style={{ animationDelay: `${i * 0.14}s` }}>
+                <span className="ny-year">{d}</span>
+              </span>
+            ))}
+            <span className="promo-digit" style={{ animationDelay: '0.42s' }}>
+              {/* 7, 6, 7: the loop starts and ends on the same number, so it never jumps. */}
+              <span className="block h-[1em] overflow-hidden">
+                <span className="promo-flip">
+                  <span>7</span>
+                  <span>6</span>
+                  <span>7</span>
+                </span>
+              </span>
             </span>
           </span>
         </p>

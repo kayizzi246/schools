@@ -786,6 +786,6 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **Plans & payments**: days left in the term, one card per plan (each lists only what it adds), and one comparison table from `SCHOOL_PLAN_FEATURES`.
 - **Leads**: the four steps (New, Replied, Visit booked, Admitted) are the filters. Each card shows how long the parent has waited and one button for the next step.
 - **Photos**: a photo wall with a large cover. Tap a photo to change its caption, facility, place or cover; drag works with a mouse. Video and flier share one Premium card while locked.
-- **Home**: the crowded blocks (carousels, chat card) were replaced by four plain tiles and one animated 2027 panel. It counts down to New Year from the real date and makes no offers. The panel is for this season: remove or change `components/home/promo-2027.tsx` after the first-term intake.
+- **Home**: the crowded blocks (carousels, chat card) were replaced by four plain tiles and one animated 2027 panel. It counts down to New Year from the real date and makes no offers. The panel is for this season: remove or change `components/home/promo-2027.tsx` after the first-term intake. The block is at most 1080px wide, narrower than the page.
 - All animations stop when the device asks for reduced motion.
 - Charts are hidden from the keyboard order (`accessibilityLayer={false}`): the same numbers are in the day-by-day table.

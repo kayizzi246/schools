@@ -1657,6 +1657,55 @@ body:has(.profile-page) {
 .promo-wheel {
   animation: promo-wheel 0.9s linear infinite;
 }
+/* The big 2027: the digits hop one after the other, and the last one rolls 7 → 6 → 7. */
+.promo-digit {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: promo-hop 5s infinite backwards;
+}
+.promo-flip {
+  display: flex;
+  flex-direction: column;
+  color: #ffd77f;
+  animation: promo-flip 10s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes promo-hop {
+  0%,
+  24%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  3% {
+    transform: scale(1.06, 0.88);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  10% {
+    transform: translateY(-0.16em) scale(0.97, 1.05) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  16% {
+    transform: scale(1.05, 0.92);
+    animation-timing-function: ease-out;
+  }
+  20% {
+    transform: translateY(-0.03em);
+  }
+}
+@keyframes promo-flip {
+  0%,
+  64% {
+    transform: translateY(0);
+  }
+  70%,
+  80% {
+    transform: translateY(-1em);
+  }
+  88%,
+  100% {
+    transform: translateY(-2em);
+  }
+}
 @keyframes promo-bus {
   from {
     transform: translateX(-130px);
@@ -1678,6 +1727,8 @@ body:has(.profile-page) {
 @media (prefers-reduced-motion: reduce) {
   .promo-bus,
   .promo-bus-body,
+  .promo-digit,
+  .promo-flip,
   .promo-wheel {
     animation: none;
   }

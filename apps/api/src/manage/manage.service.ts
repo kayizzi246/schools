@@ -527,9 +527,18 @@ export class ManageService {
           )
         : [];
     const since90 = new Date(Date.now() - 90 * 864e5);
-    const [series, newEnquiries, shortlisted, recent, strength, subscription, top] = await Promise.all([
+    const kampalaDay = (d: Date) => new Date(d.getTime() + 3 * 36e5).toISOString().slice(0, 10);
+    const [counted, sent, byStatus, shortlisted, recent, strength, subscription, top] = await Promise.all([
       this.stats.series(TARGET[kind], [id], 30),
-      this.prisma.enquiry.count({ where: { ...this.where(kind, id), status: 'NEW' } }),
+      this.prisma.enquiry.findMany({
+        where: { ...this.where(kind, id), createdAt: { gte: new Date(Date.now() - 31 * 864e5) } },
+        select: { createdAt: true },
+      }),
+      this.prisma.enquiry.groupBy({
+        by: ['status'],
+        where: this.where(kind, id),
+        _count: { _all: true },
+      }),
       this.prisma.shortlistItem.count({
         where:
           kind === 'school'
@@ -567,6 +576,17 @@ export class ManageService {
           })
         : Promise.resolve([] as { programmeId: string | null; _count: { _all: number } }[]),
     ]);
+    // Leads per day come from the messages themselves, so the numbers always agree with the list of leads.
+    const perDay = new Map<string, number>();
+    for (const e of sent) {
+      const day = kampalaDay(e.createdAt);
+      perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    }
+    const series = counted.map((d) => ({
+      ...d,
+      enquiries: perDay.get(d.date.toISOString().slice(0, 10)) ?? 0,
+    }));
+    const pipeline = Object.fromEntries(byStatus.map((s) => [s.status, s._count._all]));
     const names = top.length
       ? await this.prisma.programme.findMany({
           where: { id: { in: top.map((t) => t.programmeId!).filter(Boolean) } },
@@ -579,7 +599,7 @@ export class ManageService {
       week,
       listing: l,
       kpis: {
-        newEnquiries,
+        newEnquiries: pipeline.NEW ?? 0,
         views30d: series.reduce((a, d) => a + d.views, 0),
         enquiries30d: series.reduce((a, d) => a + d.enquiries, 0),
         shortlisted,
@@ -608,6 +628,7 @@ export class ManageService {
       subscription: subscription
         ? { plan: subscription.plan.name, code: subscription.plan.code, endsAt: subscription.endsAt }
         : null,
+      pipeline,
       topProgrammes: top.map((t) => ({
         name: names.find((n) => n.id === t.programmeId)?.name ?? 'Not given',
         enquiries: t._count._all,

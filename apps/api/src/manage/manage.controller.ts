@@ -298,6 +298,17 @@ export class ManageController {
     return this.manage.setVideo(user, await this.school(user, raw, qid), b.url);
   }
 
+  /** Premium: an uploaded school video. It is compressed in the background, then replaces the link or older video. */
+  @Post('video')
+  async uploadVideo(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Body(new ZodPipe(logoSchema)) b: z.infer<typeof logoSchema>,
+    @Query('id') qid?: string,
+  ) {
+    return this.manage.uploadVideo(user, await this.school(user, raw, qid), b.key);
+  }
+
   // Institutions
   private async inst(user: RequestUser, raw: string, qid?: string) {
     const { kind, id } = await this.ctx(user, raw, qid);

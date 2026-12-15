@@ -272,10 +272,15 @@ export const UPLOAD_KINDS = {
   brochure: { types: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], maxMB: 10 },
   /** School / institution logo (no SVG: it could carry scripts). */
   logo: { types: ['image/png', 'image/jpeg', 'image/webp'], maxMB: 2 },
+  /** School video (Premium plan), compressed after the upload. 100 MB is also Cloudflare's limit for one upload. */
+  schoolVideo: {
+    types: ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp', 'video/x-matroska'],
+    maxMB: 100,
+  },
 } as const;
 export type UploadKind = keyof typeof UPLOAD_KINDS;
 export const uploadRequestSchema = z.object({
-  kind: z.enum(['photo', 'document', 'materialFile', 'cover', 'person', 'brochure', 'logo']),
+  kind: z.enum(['photo', 'document', 'materialFile', 'cover', 'person', 'brochure', 'logo', 'schoolVideo']),
   contentType: z.string().max(100),
   size: z.coerce.number().int().positive(),
   filename: z.string().max(200).default('file'),

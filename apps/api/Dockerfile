@@ -41,7 +41,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # 4) Small runtime image, non-root.
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates tini \
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates tini ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=4000
 WORKDIR /repo

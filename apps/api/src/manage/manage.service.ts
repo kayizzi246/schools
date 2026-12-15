@@ -55,15 +55,16 @@ const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);
 const ENTITY = { school: 'School', institution: 'Institution' } as const;
 const TARGET = { school: 'SCHOOL', institution: 'INSTITUTION' } as const;
 /** Listing uploads: storage folder and bucket per kind (documents stay private, the rest is public). */
-type ListingUpload = 'photo' | 'document' | 'person' | 'brochure' | 'logo';
+type ListingUpload = 'photo' | 'document' | 'person' | 'brochure' | 'logo' | 'schoolVideo';
 const UPLOAD_DIR: Record<ListingUpload, string> = {
   photo: 'photos',
   document: 'documents',
   person: 'people',
   brochure: 'brochures',
   logo: 'logo',
+  schoolVideo: 'video',
 };
-const bucketOf = (u: ListingUpload) => (u === 'document' ? 'private' : 'public');
+const bucketOf = (u: ListingUpload) => (u === 'document' || u === 'schoolVideo' ? 'private' : 'public');
 
 interface ListingRow {
   id: string;
@@ -340,6 +341,11 @@ export class ManageService {
       photoLimit: photoLimit('school', s.planCode),
       planFeatures: schoolPlan(s.planCode),
       videoUrl: s.videoUrl,
+      videoFile: s.videoKey
+        ? { url: publicUrl(s.videoKey), poster: s.videoPosterKey ? publicUrl(s.videoPosterKey) : null }
+        : null,
+      videoProcessing: s.videoRawKey !== null,
+      videoError: s.videoError,
       logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
       profile: {
         name: s.name,
@@ -1075,11 +1081,20 @@ export class ManageService {
     return l;
   }
 
-  /** Premium: a YouTube / Facebook / Vimeo link shown as a player on the school page (null removes it). */
+  /** Premium: a YouTube / Facebook / Vimeo link shown as a player on the school page. null removes the video (also an uploaded one). */
   async setVideo(user: RequestUser, id: string, url: string | null) {
     const l = url ? await this.assertSchoolFeature(id, 'video') : await this.listing('school', id);
-    const before = await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { videoUrl: true } });
-    await this.prisma.school.update({ where: { id }, data: { videoUrl: url } });
+    const before = await this.prisma.school.findUniqueOrThrow({
+      where: { id },
+      select: { videoUrl: true, videoKey: true, videoPosterKey: true, videoRawKey: true },
+    });
+    await this.prisma.school.update({
+      where: { id },
+      data: { videoUrl: url, videoKey: null, videoPosterKey: null, videoRawKey: null, videoError: null },
+    });
+    for (const key of [before.videoKey, before.videoPosterKey])
+      if (key) await this.storage.remove('public', key);
+    if (before.videoRawKey) await this.storage.remove('private', before.videoRawKey);
     await this.audit.log({
       actorId: user.id,
       entity: 'School',
@@ -1089,6 +1104,28 @@ export class ManageService {
       after: { videoUrl: url },
     });
     this.revalidate('school', l);
+    return { ok: true };
+  }
+
+  /** Premium: an uploaded video. Parents keep seeing the current video until the new one is compressed. */
+  async uploadVideo(user: RequestUser, id: string, key: string) {
+    await this.assertSchoolFeature(id, 'video');
+    await this.confirm('school', id, key, 'schoolVideo');
+    const before = await this.prisma.school.findUniqueOrThrow({
+      where: { id },
+      select: { videoRawKey: true },
+    });
+    await this.prisma.school.update({ where: { id }, data: { videoRawKey: key, videoError: null } });
+    if (before.videoRawKey && before.videoRawKey !== key)
+      await this.storage.remove('private', before.videoRawKey);
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'School',
+      entityId: id,
+      action: 'upload_video',
+      after: { key },
+    });
+    await this.media.schoolVideo(id, key);
     return { ok: true };
   }
 
@@ -1385,8 +1422,8 @@ export class ManageService {
   ) {
     const upload = req.kind as ListingUpload;
     if (!(upload in UPLOAD_DIR)) throw new BadRequestException('Unsupported upload');
-    if ((upload === 'person' || upload === 'brochure') && kind !== 'school')
-      throw new BadRequestException('Only schools have personnel and a school profile');
+    if ((upload === 'person' || upload === 'brochure' || upload === 'schoolVideo') && kind !== 'school')
+      throw new BadRequestException('Only schools have personnel, a school profile and a video');
     const rule = UPLOAD_KINDS[upload];
     if (!(rule.types as readonly string[]).includes(req.contentType))
       throw new BadRequestException(`Allowed file types: ${rule.types.join(', ')}`);
@@ -1394,11 +1431,13 @@ export class ManageService {
       throw new BadRequestException(`Files must be under ${rule.maxMB} MB`);
     if (upload === 'photo') await this.assertPhotoRoom(kind, id);
     if (upload === 'brochure') await this.assertSchoolFeature(id, 'flier');
+    if (upload === 'schoolVideo') await this.assertSchoolFeature(id, 'video');
     const bucket = bucketOf(upload);
     const key = this.storage.newKey(`${kind}s/${id}/${UPLOAD_DIR[upload]}`, req.filename);
     return {
       key,
-      url: await this.storage.presignPut(bucket, key, req.contentType),
+      // A video takes longer on a slow connection.
+      url: await this.storage.presignPut(bucket, key, req.contentType, upload === 'schoolVideo' ? 3600 : 600),
       headers: { 'Content-Type': req.contentType },
     };
   }

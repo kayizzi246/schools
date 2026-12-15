@@ -74,6 +74,9 @@ const schema = z.object({
   LOGO_AI_MODEL: z
     .string()
     .default('nightmareai/real-esrgan:42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3a73abf41610695738c1d7b'),
+  /** Compress uploaded school videos (both are in the Docker image; on a dev machine: install ffmpeg or set the paths). */
+  FFMPEG_PATH: z.string().default('ffmpeg'),
+  FFPROBE_PATH: z.string().default('ffprobe'),
   QUEUE_MODE: z.enum(['redis', 'inline']).default('redis'),
   RUN_WORKER: bool,
   SMTP_HOST: z.string().default('localhost'),

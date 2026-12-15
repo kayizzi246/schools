@@ -168,6 +168,10 @@ export class PublicService {
       website: s.website,
       whatsapp: plan.chat ? s.whatsapp : null,
       videoUrl: plan.video ? s.videoUrl : null,
+      videoFile:
+        plan.video && s.videoKey
+          ? { url: publicUrl(s.videoKey), poster: s.videoPosterKey ? publicUrl(s.videoPosterKey) : null }
+          : null,
       canApply: plan.applications,
       canChat: plan.chat,
       studentsCount: s.studentsCount,

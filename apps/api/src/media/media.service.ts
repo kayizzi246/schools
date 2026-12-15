@@ -1,10 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import sharp from 'sharp';
 import { AuditService } from '../audit/audit.service';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { compressVideo, probeVideo, VideoError, videoPoster } from './video';
 
 const VARIANTS = { sm: 400, md: 800, lg: 1600 } as const;
 const PREVIEW_PAGES = 3;
@@ -77,6 +83,68 @@ export class MediaService {
       const m = await sharp(input, { failOn: 'none' }).metadata();
       return Math.max(m.width ?? 0, m.height ?? 0) < 512;
     }
+  }
+
+  /**
+   * An uploaded school video → a small MP4 and a picture, then the school page shows it in place of the link or the
+   * older video. The file goes through the disk, not through memory. A file we cannot use is reported to the school.
+   */
+  async schoolVideo(schoolId: string, rawKey: string) {
+    const mine = { id: schoolId, videoRawKey: rawKey }; // nobody uploaded another or removed it meanwhile
+    const before = await this.prisma.school.findFirst({
+      where: mine,
+      select: { slug: true, videoKey: true, videoPosterKey: true },
+    });
+    if (!before) return;
+    const dir = await mkdtemp(path.join(tmpdir(), 'video-'));
+    const [raw, mp4, jpg] = ['raw', 'out.mp4', 'poster.jpg'].map((f) => path.join(dir, f)) as [
+      string,
+      string,
+      string,
+    ];
+    const base = rawKey.replace(/\.[a-z0-9]+$/i, '');
+    const [videoKey, videoPosterKey] = [`${base}.mp4`, `${base}.jpg`];
+    try {
+      await pipeline((await this.storage.getStream('private', rawKey)).body, createWriteStream(raw));
+      const seconds = await probeVideo(raw);
+      await compressVideo(raw, mp4);
+      await videoPoster(mp4, jpg, Math.min(2, seconds / 3));
+      await this.storage.putFile(
+        'public',
+        videoKey,
+        createReadStream(mp4),
+        (await stat(mp4)).size,
+        'video/mp4',
+      );
+      await this.storage.putFile(
+        'public',
+        videoPosterKey,
+        createReadStream(jpg),
+        (await stat(jpg)).size,
+        'image/jpeg',
+      );
+      const moved = await this.prisma.school.updateMany({
+        where: mine,
+        data: { videoKey, videoPosterKey, videoUrl: null, videoRawKey: null, videoError: null },
+      });
+      const old = moved.count ? [before.videoKey, before.videoPosterKey] : [videoKey, videoPosterKey];
+      for (const key of old) if (key) await this.storage.remove('public', key);
+      if (moved.count) this.audit.revalidate([`school:${before.slug}`]);
+      this.logger.log(`Video ${schoolId}: ${(await stat(raw)).size} → ${(await stat(mp4)).size} bytes`);
+    } catch (e) {
+      if (!(e instanceof VideoError)) this.logger.error(`Video ${schoolId}: ${(e as Error).message}`);
+      await this.prisma.school.updateMany({
+        where: mine,
+        data: {
+          videoRawKey: null,
+          videoError:
+            e instanceof VideoError ? e.message : 'We could not prepare this video. Please try again.',
+        },
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+    await this.storage.remove('private', rawKey);
   }
 
   /**

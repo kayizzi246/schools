@@ -433,6 +433,13 @@ model School {
   profileDocName     String?
   /// Premium plan: a YouTube / Facebook / Vimeo link shown as a player on the school page
   videoUrl           String?
+  /// ... or a video the school uploaded: the compressed MP4 and its picture (public bucket)
+  videoKey           String?
+  videoPosterKey     String?
+  /// The uploaded original (private bucket) while it is being compressed; then removed
+  videoRawKey        String?
+  /// Why the last upload could not be used, shown to the school
+  videoError         String?
   foundedYear        Int?
   description        String?
   address            String?

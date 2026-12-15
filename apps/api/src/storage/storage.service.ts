@@ -118,6 +118,20 @@ export class StorageService implements OnModuleInit {
     return key;
   }
 
+  /** A file from disk, without loading it into memory. */
+  async putFile(b: Bucket, key: string, body: Readable, size: number, contentType: string) {
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucket(b),
+        Key: key,
+        Body: body,
+        ContentLength: size,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    );
+  }
+
   async getBuffer(b: Bucket, key: string): Promise<Buffer> {
     const res = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket(b), Key: key }));
     const chunks: Buffer[] = [];

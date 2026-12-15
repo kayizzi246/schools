@@ -105,7 +105,7 @@ const HINTS: Record<Category, string[]> = {
 const box =
   'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[15px] font-extrabold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[17px] font-normal text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 const chip =
   'inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 px-3.5 text-[14px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none';
 
@@ -252,7 +252,7 @@ export function SearchPanel({
               enterKeyHint="search"
               className={cn(
                 box,
-                'pr-11 pl-11 font-extrabold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
+                'pr-11 pl-11 text-[17px] font-normal text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
               )}
             />
             <RollingHint hints={HINTS[category]} show={q === ''} />

@@ -77,7 +77,7 @@ export function FeesTable({
           ))}
         </div>
         <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#16a34a] px-2 py-0.5 text-[11.5px] font-bold text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[11.5px] font-bold text-white">
             <BadgeCheck className="size-3.5" aria-hidden /> Lowest
           </span>
           cheapest class in each column
@@ -128,7 +128,7 @@ export function FeesTable({
                           <>
                             <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                               {f.tuitionUGX === lowest[t] && classes.length > 1 && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#16a34a] px-2 py-0.5 text-[11px] font-bold text-white">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[11px] font-bold text-white">
                                   <BadgeCheck className="size-3" aria-hidden /> Lowest
                                 </span>
                               )}
@@ -140,7 +140,7 @@ export function FeesTable({
                                     : TONE[t]!.chip,
                                 )}
                               >
-                                <span className="text-[11px] font-semibold opacity-80">UGX</span>
+                                <span className="text-[11px] font-semibold">UGX</span>
                                 <span className="font-extrabold">{money(f.tuitionUGX)}</span>
                               </span>
                             </span>

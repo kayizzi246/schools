@@ -21,7 +21,7 @@ import {
 /**
  * Dashboard charts (owner, 2026-12-14: "Recharts / Tremor"): Recharts drawn in the Tremor style: no axis lines,
  * faint dashed grid, rounded bars, soft gradient areas, and a dark tooltip with every value. Each chart also has a
- * visually hidden table, so screen readers get the numbers.
+ * visually hidden table, so screen readers get the numbers; the drawing is aria-hidden and takes no keyboard focus.
  */
 
 const AXIS = { fontSize: 11.5, fill: '#5b6774' };
@@ -100,7 +100,12 @@ export function BarChart({
     <figure>
       <div aria-hidden style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <RBarChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -12 }} barCategoryGap="28%">
+          <RBarChart
+            accessibilityLayer={false}
+            data={data}
+            margin={{ top: 6, right: 4, bottom: 0, left: -12 }}
+            barCategoryGap="28%"
+          >
             <defs>
               <linearGradient id={`bar-${id}`} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="#6b8ff7" />
@@ -186,7 +191,11 @@ export function AreaChart({
       </figcaption>
       <div aria-hidden style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <RAreaChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -12 }}>
+          <RAreaChart
+            accessibilityLayer={false}
+            data={data}
+            margin={{ top: 6, right: 8, bottom: 0, left: -12 }}
+          >
             <defs>
               {series.map((s, k) => (
                 <linearGradient key={s.name} id={`area-${id}-${k}`} x1="0" x2="0" y1="0" y2="1">
@@ -267,7 +276,11 @@ export function TrendLines({
     <figure>
       <div aria-hidden style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <RLineChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 12 }}>
+          <RLineChart
+            accessibilityLayer={false}
+            data={data}
+            margin={{ top: 12, right: 12, bottom: 0, left: 12 }}
+          >
             <CartesianGrid vertical={false} stroke="#e7eaf0" />
             <XAxis
               dataKey="label"
@@ -324,7 +337,11 @@ export function Sparkline({ data, color = '#3d6df2' }: { data: number[]; color?:
   return (
     <div className="h-10 w-full" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
-        <RAreaChart data={points} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+        <RAreaChart
+          accessibilityLayer={false}
+          data={points}
+          margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+        >
           <defs>
             <linearGradient id={`spark-${id}`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor={color} stopOpacity={0.25} />
@@ -363,8 +380,9 @@ export function DonutChart({
     <figure className="flex flex-wrap items-center gap-6">
       <div className="relative size-[170px] shrink-0" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
+          <PieChart accessibilityLayer={false}>
             <Pie
+              rootTabIndex={-1}
               data={shown}
               dataKey="value"
               nameKey="name"

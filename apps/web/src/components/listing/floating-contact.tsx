@@ -41,7 +41,7 @@ export function FloatingContact({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${btn} bg-[#1fa855] hover:bg-[#178a45]`}
+              className={`${btn} bg-[#15803d] hover:bg-[#166534]`}
             >
               <WhatsAppIcon className="size-5" /> WhatsApp
             </a>

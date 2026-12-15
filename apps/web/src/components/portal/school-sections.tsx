@@ -202,6 +202,7 @@ function PersonPhoto({
       </div>
       <input
         ref={input}
+        aria-label="Choose a photo"
         type="file"
         accept={UPLOAD_KINDS.person.types.join(',')}
         className="sr-only"

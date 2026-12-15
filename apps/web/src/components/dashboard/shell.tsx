@@ -332,7 +332,8 @@ function NavList({
 function NotificationsBell({ notes }: { notes: Notes | undefined }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={iconBtn} aria-label="Notifications">
+      <DropdownMenuTrigger className={iconBtn}>
+        <span className="sr-only">Notifications</span>
         <Bell className="size-[18px]" aria-hidden />
         {notes?.unread ? (
           <span className="absolute -top-1.5 -right-1.5 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[11px] leading-[18px] font-bold text-on-orange ring-2 ring-white">
@@ -519,13 +520,11 @@ function initials(name: string) {
 function ProfileMenu({ name, sub, onLogout }: { name: string; sub: string; onLogout: () => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Account menu for ${name}`}
-        className="cursor-pointer rounded-full ring-2 ring-[#e6f4ea] transition-shadow hover:ring-[#cfe9d8] focus-visible:ring-4 focus-visible:outline-none"
-      >
+      <DropdownMenuTrigger className="cursor-pointer rounded-full ring-2 ring-[#e6f4ea] transition-shadow hover:ring-[#cfe9d8] focus-visible:ring-4 focus-visible:outline-none">
         <Avatar>
           <AvatarFallback className="bg-navy text-[13px] text-white">{initials(name)}</AvatarFallback>
         </Avatar>
+        <span className="sr-only">Account menu for {name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex items-center gap-3">
@@ -623,12 +622,10 @@ function SectionSwitch({
     );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(box, 'cursor-pointer hover:bg-white/[0.11]')}
-        aria-label={`${title}: switch section`}
-      >
+      <DropdownMenuTrigger className={cn(box, 'cursor-pointer hover:bg-white/[0.11]')}>
         {mark}
         {text}
+        <span className="sr-only">{collapsed ? `${title}: switch section` : 'Switch section'}</span>
         {!collapsed && <ChevronsUpDown className="size-4 shrink-0 text-white/85" aria-hidden />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side={collapsed ? 'right' : 'bottom'} className="w-60">

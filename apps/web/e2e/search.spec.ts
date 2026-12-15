@@ -78,7 +78,8 @@ test('AT-03 fees and boarding filters', async ({ page }) => {
   const fees = await list.getByTestId('fees-from').allInnerTexts();
   expect(fees.length).toBeGreaterThan(0);
   for (const f of fees) expect(money(f)).toBeLessThanOrEqual(1_000_000);
-  const chips = page.getByTestId('filter-chip');
+  // Next.js streams the page in: a hidden copy stays in the document for a moment.
+  const chips = page.getByTestId('filter-chip').filter({ visible: true });
   await expect(chips.filter({ hasText: 'Up to UGX 1,000,000' })).toBeVisible();
   await expect(chips.filter({ hasText: 'Boarding' })).toBeVisible();
 });
@@ -195,14 +196,16 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
 test('each category has its own search page; old /search links redirect', async ({ page }) => {
   await page.goto('/search?category=institutions&q=nursing');
   await expect(page).toHaveURL(/\/institutions\?q=nursing$/);
-  await expect(page.getByTestId('search-heading')).toHaveText(/Universities & colleges/i);
+  await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText(
+    /Universities & colleges/i,
+  );
   await page.goto('/materials');
-  await expect(page.getByTestId('search-heading')).toHaveText(/E-Learning/i);
+  await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText(/E-Learning/i);
 });
 
 test('section pages: searching on /schools/primary stays there', async ({ page }) => {
   await page.goto('/schools/primary');
-  await expect(page.getByTestId('search-heading')).toHaveText('Primary schools');
+  await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText('Primary schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
   await expect(dropdown(panel, 'Level')).toContainText('Primary');

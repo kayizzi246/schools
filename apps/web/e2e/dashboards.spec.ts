@@ -61,3 +61,49 @@ test('dashboard works at 360px', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test('school owner sees the week, plans, and edits a photo in its pop-up', async ({ page }) => {
+  await login(page, '+256700000003');
+  await page.goto('/dashboard/school');
+  await expect(page.getByRole('heading', { name: 'Your week' })).toBeVisible();
+
+  await page.goto('/dashboard/school/plans');
+  for (const name of ['Basic', 'Standard', 'Premium'])
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+
+  await page.goto('/dashboard/school/photos');
+  const first = page.getByRole('button', { name: /edit photo 1:/i });
+  const popup = page.getByRole('dialog');
+  const setCaption = async (text: string) => {
+    await first.click();
+    const field = popup.getByLabel('Caption');
+    const before = await field.inputValue();
+    await field.fill(text);
+    await popup.getByRole('button', { name: 'Save' }).click();
+    await expect(popup).toBeHidden();
+    return before;
+  };
+  const before = await setCaption('Caption from the test');
+  await expect(first).toContainText('Caption from the test');
+  await setCaption(before);
+  await expect(first).not.toContainText('Caption from the test');
+
+  // Moving a photo later and back keeps the order.
+  await first.click();
+  await popup.getByRole('button', { name: 'Later' }).click();
+  await expect(popup.getByRole('heading', { name: /^Photo 2 of/ })).toBeVisible();
+  await popup.getByRole('button', { name: 'Earlier' }).click();
+  await expect(popup.getByRole('heading', { name: /^Photo 1 of/ })).toBeVisible();
+});
+
+test('a lead moves to the next step with one tap', async ({ page }) => {
+  await login(page, '+256700000003');
+  await page.goto('/dashboard/school/enquiries');
+  const next = page.getByRole('button', { name: 'I have replied' });
+  await expect(next.first()).toBeVisible();
+  const replied = page.getByRole('link', { name: /^Replied/ });
+  const count = async () => Number(await replied.locator('.sr-only').innerText());
+  const before = await count();
+  await next.first().click();
+  await expect.poll(count).toBe(before + 1);
+});

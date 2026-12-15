@@ -1,12 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { login } from './auth';
 
 /** Parent / student pass: View and Compare open the pass pop-up; a paid pass (mock Pesapal) opens the profile. */
 const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
 
+/** The site owner can switch the pass off (ACCESS_PASS_REQUIRED=false); each test runs in the mode it is about. */
+const passOn = async (page: Page) =>
+  ((await (await page.request.get(`${API}/auth/providers`)).json()) as { pass: boolean }).pass;
+
+test('pass switched off: View and Compare open without a pop-up', async ({ page }) => {
+  test.skip(await passOn(page), 'The parent pass is on');
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const first = page.getByTestId('result-card').first();
+  await first.getByRole('button', { name: 'Compare' }).click();
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toHaveCount(0);
+  await first.getByRole('link', { name: /^view/i }).click();
+  await expect(page).toHaveURL(/\/schools\/[^/?]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /fees/i }).first()).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toHaveCount(0);
+});
+
 test('without a pass, View opens the pop-up at the phone step; a direct link shows the locked page', async ({
   page,
 }) => {
+  test.skip(!(await passOn(page)), 'The parent pass is switched off');
   await page.goto('/schools');
   await page.waitForLoadState('networkidle'); // hydrated, so the click is handled by the pass check
   const first = page.getByTestId('result-card').first();

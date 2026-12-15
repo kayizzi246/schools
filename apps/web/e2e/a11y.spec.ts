@@ -8,7 +8,8 @@ async function audit(page: Page, path: string) {
   // Not networkidle: some pages keep polling (offline check, compare). Wait for the page to settle instead.
   await page.waitForLoadState('load');
   await page.locator('main').first().waitFor();
-  await page.waitForTimeout(500);
+  // Cards fade in one after the other: half-faded text would fail the contrast check.
+  await page.waitForTimeout(1500);
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .exclude('.leaflet-container') // third-party map tiles
@@ -54,6 +55,8 @@ test('a11y dashboards', async ({ page }) => {
   await login(page, '+256700000003');
   await audit(page, '/dashboard/school');
   await audit(page, '/dashboard/school/enquiries');
+  await audit(page, '/dashboard/school/plans');
+  await audit(page, '/dashboard/school/photos');
   await login(page, '+256700000010');
   await audit(page, '/dashboard/admin/queue');
 });

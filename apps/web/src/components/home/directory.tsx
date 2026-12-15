@@ -60,12 +60,15 @@ export function Directory() {
       aria-labelledby="directory"
       className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] p-3 text-left text-white sm:p-4"
     >
-      <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <h2 id="directory" className="text-[16px] font-extrabold text-white md:text-[17px]">
+      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+        <h2
+          id="directory"
+          className="text-[15px] font-extrabold whitespace-nowrap min-[380px]:text-[16px] text-white md:text-[17px]"
+        >
           Browse the directory
         </h2>
         <div className="flex items-center gap-2">
-          <span className="text-[13px] text-white/80 tabular-nums" aria-live="polite">
+          <span className="text-[13px] whitespace-nowrap text-white/80 tabular-nums" aria-live="polite">
             {page + 1} / {pages}
           </span>
           <button type="button" onClick={() => go(page - 1)} aria-label="Previous" className={arrow}>

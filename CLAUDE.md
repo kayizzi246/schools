@@ -52,7 +52,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Design system (from the approved prototype)
 
-- Font: **Inter** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via next/font/google (owner, 2026-12-14: "all headings Inter")
+- Font: **Geist** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via the `geist` npm package, CSS variable `--font-geist-sans` (owner, 2026-12-15; was Inter)
 - Colours:
   - deep forest green `#14532d` (header, primary dark buttons, links, headings), green-deep `#0f3f22` (footer,
     dark cards, active nav). No black surfaces, except the top band (hero) of each page that has one (home, search/category pages, bursaries, For schools, How it works): dark green #12301d with soft green light at the sides (`bg-hero` utility). Everything under the top band stays light (owner, 2026-12-12). The dashboard sidebar and dashboard dark mode are black (#0a0a0a, neutral greys; owner, 2026-12-14). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces

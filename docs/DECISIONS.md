@@ -762,3 +762,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 - The heart in the header opens a panel from the right (`SavedDrawer`); on phones it opens from "Saved" in the menu. The page /dashboard/shortlist and its dashboard menu item are gone; the old address redirects to `/#saved`, which opens the panel on the home page. The "Saved" number on the parent overview links there too.
 - `lib/saved-store.ts` holds the saved ids for all Save buttons and the panel, so removing an item in the panel also clears the heart on the page. API routes keep the name `shortlist`.
+
+## 2026-12-15 — Geist replaces Inter
+
+- The whole site uses Geist Sans (npm package `geist`, variable font, hosted by us, so the build no longer downloads from Google Fonts). The root layout sets `--font-geist-sans`; `globals.css` points the body, display and heading stacks at it. Emails keep their own font list.

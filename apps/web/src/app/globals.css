@@ -2,10 +2,10 @@
 @import 'tw-animate-css';
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Inter everywhere, headings included (owner, 2026-12-14). */
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Geist everywhere, headings included (owner, 2026-12-15). */
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -34,7 +34,7 @@
   --color-bad: #a3261b;
   --color-neutral-bg: #eef1f4;
 
-  /* Lighter type (2026-12-09): Inter is a variable font, so every weight class is drawn one step lighter
+  /* Lighter type (2026-12-09): Geist is a variable font, so every weight class is drawn one step lighter
      than its name. The site read too dark and heavy; this keeps the hierarchy but is easier on the eye. */
   --font-weight-medium: 470;
   --font-weight-semibold: 520;
@@ -89,7 +89,7 @@
   h6 {
     @apply font-heading;
   }
-  /* Navigation uses the display stack (Inter), like the headings. */
+  /* Navigation uses the display stack (Geist), like the headings. */
   nav {
     @apply font-display;
   }
@@ -915,7 +915,7 @@ a.dash-card:hover,
   color: #2a7a4f;
 }
 
-/* Dashboard headings and buttons (2026-12-10, owner's request): every heading in Inter 900; buttons get a soft
+/* Dashboard headings and buttons (2026-12-10, owner's request): every heading in weight 900; buttons get a soft
    gradient, a light top edge, a coloured shadow and a small lift on hover. Text on orange stays #094a0b. */
 /* Owner, 2026-12-14 (later): every dashboard heading in weight 900. Outside the Tailwind layers, so it wins over a
    heading's own weight class. */

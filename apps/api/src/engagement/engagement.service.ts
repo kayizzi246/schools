@@ -13,6 +13,13 @@ const FK: Record<TargetType, 'schoolId' | 'institutionId' | 'programmeId' | 'mat
   MATERIAL: 'materialId',
 };
 
+/** The small version of a photo (the original upload can be several MB). */
+function thumb(photo?: { key: string; variants: unknown }): string | null {
+  if (!photo) return null;
+  const v = (photo.variants ?? {}) as Record<string, string>;
+  return publicUrl(v.sm ?? v.md ?? photo.key);
+}
+
 @Injectable()
 export class EngagementService {
   constructor(
@@ -103,7 +110,7 @@ export class EngagementService {
       createdAt: i.createdAt,
       school: i.school && {
         ...i.school,
-        imageUrl: i.school.photos[0] ? publicUrl(i.school.photos[0].key) : null,
+        imageUrl: thumb(i.school.photos[0]),
         photos: undefined,
       },
       institution: i.institution,

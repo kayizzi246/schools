@@ -1,16 +1,12 @@
 'use client';
 
-import { track } from '@/lib/analytics';
 import { Heart } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
-import { api } from '@/lib/api';
+import { toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
-
-let idsPromise: Promise<string[]> | null = null;
-const loadIds = () => (idsPromise ??= api<string[]>('/shortlist/ids').catch(() => []));
 
 export function ShortlistButton({
   targetType,
@@ -18,7 +14,7 @@ export function ShortlistButton({
   size = 'sm',
   className,
 }: {
-  targetType: 'SCHOOL' | 'INSTITUTION' | 'PROGRAMME' | 'MATERIAL';
+  targetType: SavedType;
   targetId: string;
   size?: 'sm' | 'md';
   className?: string;
@@ -26,12 +22,8 @@ export function ShortlistButton({
   const { user, loading } = useAuth();
   const router = useRouter();
   const path = usePathname();
-  const [on, setOn] = useState(false);
+  const on = useIsSaved(targetId);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (user) void loadIds().then((ids) => setOn(ids.includes(targetId)));
-  }, [user, targetId]);
 
   async function toggle() {
     if (!user) {
@@ -40,13 +32,7 @@ export function ShortlistButton({
     }
     setBusy(true);
     try {
-      const r = await api<{ shortlisted: boolean }>('/shortlist/toggle', {
-        method: 'POST',
-        json: { targetType, targetId },
-      });
-      setOn(r.shortlisted);
-      if (r.shortlisted) track('shortlist', { item_type: targetType, item_id: targetId });
-      idsPromise = null;
+      await toggleSaved(targetType, targetId);
     } finally {
       setBusy(false);
     }

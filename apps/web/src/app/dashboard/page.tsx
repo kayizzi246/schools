@@ -51,7 +51,7 @@ export default function LearnerHome() {
       ) : (
         <div className="space-y-5">
           <KpiGrid>
-            <Kpi label="Saved" value={data.kpis.shortlisted} href="/dashboard/shortlist" />
+            <Kpi label="Saved" value={data.kpis.shortlisted} href="/#saved" />
             <Kpi label="Open enquiries" value={data.kpis.openEnquiries} href="/dashboard/enquiries" />
             <Kpi label="New replies" value={data.kpis.newReplies} href="/dashboard/enquiries" />
             <Kpi label="My Library" value={data.kpis.library} href="/dashboard/library" />

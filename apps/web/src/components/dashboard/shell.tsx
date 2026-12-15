@@ -21,7 +21,6 @@ import {
   FileText,
   GraduationCap,
   HandCoins,
-  Heart,
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
@@ -88,7 +87,6 @@ type Item = {
 const LEARNER: Item[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
   { href: '/dashboard/enquiries', label: 'My messages', icon: MessageSquare },
-  { href: '/dashboard/shortlist', label: 'Saved', icon: Heart },
   { href: '/dashboard/library', label: 'My Library', icon: BookOpen },
   { href: '/dashboard/orders', label: 'Purchases', icon: Receipt },
   { href: '/dashboard/settings', label: 'Account', icon: Settings },

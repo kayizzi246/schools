@@ -757,3 +757,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - AI upscaling (owner asked, 2026-12-14): small logos (under 512 px after trimming) are sent to Real-ESRGAN on Replicate in a background media job (`logo-ai`), then cleaned to 512 px WebP and swapped in only if the logo was not changed meanwhile. Off until `REPLICATE_API_TOKEN` is set; model in `LOGO_AI_MODEL`. Logos are flattened on white first (they are shown on white). Failure keeps the sharp-only logo.
 - Videos are YouTube/Vimeo links in a lazy iframe, so the site hosts no video files to compress.
 - Dashboards: TanStack Table pinned to v8 (v9 renamed the whole API; shadcn's data table is written for v8).
+
+## 2026-12-15 — Saved is a panel, not a page
+
+- The heart in the header opens a panel from the right (`SavedDrawer`); on phones it opens from "Saved" in the menu. The page /dashboard/shortlist and its dashboard menu item are gone; the old address redirects to `/#saved`, which opens the panel on the home page. The "Saved" number on the parent overview links there too.
+- `lib/saved-store.ts` holds the saved ids for all Save buttons and the panel, so removing an item in the panel also clears the heart on the page. API routes keep the name `shortlist`.

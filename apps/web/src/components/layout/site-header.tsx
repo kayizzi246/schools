@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { categoryOfPath, searchHref } from '@/lib/search-url';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { GraduationCap, Heart } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
+import { SavedDrawer } from '@/components/listing/saved-drawer';
 import { cn } from '@/lib/utils';
 import { AnnouncementBar } from './announcement-bar';
 import { CommandSearch } from './command-search';
@@ -112,13 +113,7 @@ export function SiteHeader() {
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <AccountActions />
-            <Link
-              href="/dashboard/shortlist"
-              aria-label="Saved schools"
-              className="hidden size-10 place-items-center rounded-[10px] text-navy ring-1 ring-[#d9e2dc] hover:bg-[#f1f7f3] sm:grid"
-            >
-              <Heart className="size-5" aria-hidden />
-            </Link>
+            <SavedDrawer />
             <CommandSearch compact />
             <MenuDrawer />
           </div>

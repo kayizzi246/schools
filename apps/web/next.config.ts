@@ -10,9 +10,12 @@ const config: NextConfig = {
   // Pages already opened (or loaded ahead on hover) are reused for 30 s, so going back and forth is instant.
   experimental: { staleTimes: { dynamic: 30 } },
   outputFileTracingRoot: path.join(__dirname, '../../'),
-  // Compare is a pop-up only (owner, 2026-12-12): old links open it on the home page.
+  // Compare is a pop-up only (owner, 2026-12-12) and Saved a panel (2026-12-15): old links open them on the home page.
   async redirects() {
-    return [{ source: '/compare', destination: '/#compare', permanent: true }];
+    return [
+      { source: '/compare', destination: '/#compare', permanent: true },
+      { source: '/dashboard/shortlist', destination: '/#saved', permanent: true },
+    ];
   },
   async headers() {
     const security = [

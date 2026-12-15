@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -19,6 +20,7 @@ import {
 import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
+import { openSaved } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { NAV, isMenu } from './nav-data';
@@ -245,6 +247,17 @@ export function MenuDrawer() {
                         )}
                       </motion.div>
                     ))}
+                    {/* Phones have no heart in the header bar, so Saved opens from here. */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        openSaved();
+                      }}
+                      className="flex min-h-14 w-full items-center gap-2 rounded-[16px] px-3 text-[17px] font-bold hover:bg-page sm:hidden"
+                    >
+                      <Heart className="size-5 text-navy" aria-hidden /> Saved
+                    </button>
                   </nav>
 
                   <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-4 font-display">

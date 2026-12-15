@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PLAN_NAMES, schoolPlanFeatureList } from '@edu/shared';
+import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import Link from 'next/link';
 import { GlowBand } from '@/components/layout/glow-band';
 import {
@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   BookOpen,
   Building2,
-  CheckCircle2,
   ClipboardCheck,
   GitCompare,
   GraduationCap,
@@ -22,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { serverApi } from '@/lib/server-api';
-import { ugx } from '@/lib/format';
+import { PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
 import { cn } from '@/lib/utils';
 import {
   DashboardMock,
@@ -41,27 +40,17 @@ export const metadata: Metadata = {
 };
 
 interface Plan {
-  code: string;
+  code: ListingPlanCode;
   name: string;
   priceUGX: number;
-  features: string[];
+  periodDays?: number;
 }
 
 /** Used when the API is down: the owner's subscription model (2026-12-14). Live prices come from /plans. */
 const FALLBACK: Plan[] = [
-  { code: 'FREE', name: PLAN_NAMES.FREE, priceUGX: 0, features: schoolPlanFeatureList('FREE') },
-  {
-    code: 'STANDARD',
-    name: PLAN_NAMES.STANDARD,
-    priceUGX: 50_000,
-    features: schoolPlanFeatureList('STANDARD'),
-  },
-  {
-    code: 'FEATURED',
-    name: PLAN_NAMES.FEATURED,
-    priceUGX: 100_000,
-    features: [...schoolPlanFeatureList('FEATURED'), 'Featured placement in matching searches'],
-  },
+  { code: 'FREE', name: PLAN_NAMES.FREE, priceUGX: 0 },
+  { code: 'STANDARD', name: PLAN_NAMES.STANDARD, priceUGX: 50_000 },
+  { code: 'FEATURED', name: PLAN_NAMES.FEATURED, priceUGX: 100_000 },
 ];
 
 /** Who can list, shown as a quiet strip under the hero. */
@@ -401,58 +390,25 @@ export default async function ForSchools() {
             match the parent&apos;s filters, and is always labelled.
           </p>
         </div>
-        <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-5xl gap-4 lg:grid-cols-3">
           {plans.slice(0, 3).map((p) => {
-            const top = p.code === 'STANDARD';
+            const main = p.code === 'STANDARD';
             return (
-              <div
+              <PriceCard
                 key={p.code}
-                className={cn(
-                  'relative flex flex-col rounded-[18px] p-6',
-                  top ? 'bg-[#100e0f] text-white' : 'bg-[#f4f6f9] text-ink',
-                )}
-              >
-                {top && (
-                  <span className="absolute top-5 right-5 rounded-full bg-orange px-2.5 py-0.5 text-[11px] font-bold text-on-orange uppercase">
-                    Recommended
-                  </span>
-                )}
-                <h3 className={cn('text-[18px] font-[900]', top && 'text-white')}>{p.name}</h3>
-                <p
-                  className={cn(
-                    'mt-3 text-[30px] font-[900] tabular-nums',
-                    top ? 'text-[#ffc46e]' : 'text-navy',
-                  )}
-                >
-                  {p.priceUGX ? ugx(p.priceUGX) : 'Free'}
-                  <span className={cn('text-[14px] font-medium', top ? 'text-white/85' : 'text-muted')}>
-                    {p.priceUGX ? ' / term' : ''}
-                  </span>
-                </p>
-                <ul className="mt-4 flex-1 space-y-2 text-[14px]">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <CheckCircle2
-                        className={cn('mt-0.5 size-4 shrink-0', top ? 'text-orange' : 'text-ok')}
-                        aria-hidden
-                      />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/register?type=SCHOOL_ADMIN"
-                  className={cn(
-                    btn,
-                    'mt-6',
-                    top
-                      ? 'bg-orange text-on-orange hover:bg-orange-hover'
-                      : 'bg-white text-navy ring-1 ring-[#e3e8ee] hover:bg-white/70',
-                  )}
-                >
-                  {p.priceUGX ? `Choose ${p.name}` : 'Start free'}
-                </Link>
-              </div>
+                id={p.code}
+                name={p.name}
+                {...schoolPlanCopy(p.code)}
+                priceUGX={p.priceUGX}
+                periodDays={p.periodDays}
+                main={main}
+                badge={main ? 'Recommended' : undefined}
+                action={
+                  <Link href="/register?type=SCHOOL_ADMIN" className={priceButton(main)}>
+                    {p.priceUGX ? `Choose ${p.name}` : 'Start free'}
+                  </Link>
+                }
+              />
             );
           })}
         </div>

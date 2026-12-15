@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  ArrowRight,
-  BadgeCheck,
   BookOpen,
   Building2,
   Check,
@@ -15,7 +13,6 @@ import {
   Phone,
   PlayCircle,
   RefreshCw,
-  Rocket,
   ScrollText,
   Sparkles,
   Trophy,
@@ -31,8 +28,9 @@ import {
   type SchoolPlanFeatures,
 } from '@edu/shared';
 import { FillBar, RollNumber } from '@/components/dashboard/animated';
+import { PLAN_ORDER as ORDER, PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
 import { Button } from '@/components/ui/button';
-import { date, ugx } from '@/lib/format';
+import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Kind } from './types';
 
@@ -44,7 +42,6 @@ export interface Plan {
   features: string[];
 }
 
-const ORDER: ListingPlanCode[] = ['FREE', 'STANDARD', 'FEATURED'];
 const ICON: Record<keyof SchoolPlanFeatures, LucideIcon> = {
   contact: Phone,
   fees: Wallet,
@@ -58,20 +55,11 @@ const ICON: Record<keyof SchoolPlanFeatures, LucideIcon> = {
   flier: FileText,
   map: MapPin,
 };
-const LOOK: Record<ListingPlanCode, { icon: LucideIcon; line: string }> = {
-  FREE: { icon: BadgeCheck, line: 'Be found by parents' },
-  STANDARD: { icon: Rocket, line: 'Make it easy to choose you' },
-  FEATURED: { icon: Sparkles, line: 'Stand at the top of the search' },
+const INSTITUTION_LINE: Record<ListingPlanCode, string> = {
+  FREE: 'Be found by students.',
+  STANDARD: 'Make it easy to choose you.',
+  FEATURED: 'Stand at the top of matching searches.',
 };
-
-/** What a plan adds to the one below it. */
-function added(code: ListingPlanCode) {
-  const below = ORDER[ORDER.indexOf(code) - 1];
-  const mine = SCHOOL_PLAN_FEATURES[code];
-  return SCHOOL_PLAN_ROWS.filter((r) =>
-    below ? mine[r.key] !== SCHOOL_PLAN_FEATURES[below][r.key] : mine[r.key],
-  ).map((r) => ({ icon: ICON[r.key], text: r.key === 'photos' ? `${mine.photos} photos` : r.label }));
-}
 
 /** The running term: days left as a bar that empties. Paid plans only. */
 export function TermCard({
@@ -135,8 +123,8 @@ export function TermCard({
 }
 
 /**
- * The three plans (owner, 2026-12-15: "advanced designs"): each card shows only what it adds to the plan below it.
- * Premium is the dark one, with a light running round its edge.
+ * The plans as price cards (owner's reference, 2026-12-15). The highlighted one is the next step up from the school's
+ * own plan; a Premium school sees its own plan highlighted.
  */
 export function PlanCards({
   kind,
@@ -154,132 +142,50 @@ export function PlanCards({
   onBuy: (code: string) => void;
 }) {
   const reduce = useReducedMotion();
+  const at = plans.findIndex((p) => p.code === current);
+  const main = plans[Math.min(at + 1, plans.length - 1)]?.code;
   return (
     <div className="grid items-stretch gap-4 lg:grid-cols-3">
       {plans.map((p, i) => {
-        const top = p.code === 'FEATURED';
         const isCurrent = p.code === current;
-        const look = LOOK[p.code];
-        const below = ORDER[ORDER.indexOf(p.code) - 1];
-        const rows: { icon: LucideIcon; text: string }[] =
+        const copy =
           kind === 'school'
-            ? [
-                ...(top ? [{ icon: Sparkles, text: 'Featured placement in matching searches' }] : []),
-                ...added(p.code),
-              ]
-            : p.features.map((text) => ({ icon: Check, text }));
-        const faint = top ? 'text-white/85' : 'text-muted';
+            ? schoolPlanCopy(p.code)
+            : { line: INSTITUTION_LINE[p.code], title: 'What’s included', items: p.features };
         return (
-          <motion.section
+          <motion.div
             key={p.code}
-            aria-labelledby={`plan-${p.code}`}
             initial={reduce ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.09, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-            className={cn(
-              'relative isolate flex overflow-hidden rounded-[24px] p-[2px]',
-              top ? 'bg-[#1c5a37]' : isCurrent ? 'bg-navy' : 'dark-track bg-[#e1e7ed]',
-            )}
           >
-            {top && (
-              <span
-                aria-hidden
-                className="absolute top-1/2 left-1/2 -z-10 -mt-[600px] -ml-[600px] size-[1200px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_60%,#f39c32_85%,#ffe3a3_94%,transparent_100%)] [animation-duration:6s] motion-reduce:animate-none"
-              />
-            )}
-            <div
-              className={cn(
-                'flex w-full flex-col rounded-[22px] p-5 md:p-6',
-                top ? 'on-green bg-hero text-white' : 'bg-white text-ink',
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <span
-                  aria-hidden
-                  className={cn(
-                    'relative grid size-12 place-items-center overflow-hidden rounded-[14px]',
-                    top
-                      ? 'plan-shine bg-orange text-on-orange'
-                      : p.code === 'STANDARD'
-                        ? 'bg-navy text-white'
-                        : 'bg-[#e6f4ea] text-[#14532d]',
-                  )}
-                >
-                  <look.icon className="size-6" />
-                </span>
-                {isCurrent && (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-bold text-[#14532d]',
-                      top ? 'bg-[#ffffff]' : 'bg-[#dff3e6]',
-                    )}
+            <PriceCard
+              id={p.code}
+              as="h2"
+              name={p.name}
+              {...copy}
+              priceUGX={p.priceUGX}
+              periodDays={p.periodDays}
+              main={p.code === main}
+              badge={isCurrent ? 'Your plan' : undefined}
+              action={
+                p.priceUGX > 0 ? (
+                  <button
+                    type="button"
+                    className={priceButton(p.code === main)}
+                    disabled={disabled || Boolean(busy)}
+                    onClick={() => onBuy(p.code)}
                   >
-                    <Check className="size-3.5" strokeWidth={3} aria-hidden /> Your plan
-                  </span>
-                )}
-              </div>
-              <h2
-                id={`plan-${p.code}`}
-                className={cn('mt-4 text-[18px] font-bold', top ? 'text-white' : 'text-ink')}
-              >
-                {p.name}
-              </h2>
-              <p className={cn('text-[13px]', faint)}>{look.line}</p>
-              <p className="mt-4 text-[28px] leading-none font-bold tracking-[-0.02em] tabular-nums">
-                {p.priceUGX ? ugx(p.priceUGX) : 'Free'}
-              </p>
-              <p className={cn('mt-1.5 text-[12.5px] tabular-nums', faint)}>
-                {p.priceUGX
-                  ? `per term, about ${ugx(Math.round(p.priceUGX / p.periodDays))} a day`
-                  : 'for as long as you like'}
-              </p>
-
-              <p className="mt-5 text-[13px] font-semibold">
-                {kind === 'school' && below ? `Everything in ${PLAN_NAMES[below]}, plus` : 'You get'}
-              </p>
-              <ul className="mt-2.5 mb-6 grid gap-2">
-                {rows.map((r) => (
-                  <li key={r.text} className="flex items-center gap-2.5 text-[13.5px]">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'grid size-7 shrink-0 place-items-center rounded-[9px]',
-                        top ? 'bg-white/[0.12] text-[#ffc46e]' : 'bg-[#e6f4ea] text-[#14532d]',
-                      )}
-                    >
-                      <r.icon className="size-4" />
-                    </span>
-                    {r.text}
-                  </li>
-                ))}
-              </ul>
-
-              {p.priceUGX > 0 ? (
-                <Button
-                  className="group mt-auto w-full"
-                  variant={top ? 'primary' : 'navy'}
-                  disabled={disabled || Boolean(busy)}
-                  onClick={() => onBuy(p.code)}
-                >
-                  {busy === p.code ? (
-                    'Opening payment…'
-                  ) : (
-                    <>
-                      {isCurrent ? 'Renew for another term' : `Choose ${p.name}`}
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                        aria-hidden
-                      />
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <p className="mt-auto flex min-h-11 items-center text-[13px] text-muted">
-                  {isCurrent ? 'This is your plan now.' : 'You go back to this when a paid term ends.'}
-                </p>
-              )}
-            </div>
-          </motion.section>
+                    {busy === p.code ? 'Opening payment…' : isCurrent ? 'Renew' : `Choose ${p.name}`}
+                  </button>
+                ) : (
+                  <p className="flex min-h-12 items-center text-[14px] text-muted">
+                    {isCurrent ? 'This is your plan now.' : 'You go back to this when a paid term ends.'}
+                  </p>
+                )
+              }
+            />
+          </motion.div>
         );
       })}
     </div>

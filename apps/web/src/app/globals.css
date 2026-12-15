@@ -1540,23 +1540,6 @@ body:has(.profile-page) {
 }
 /* A light runs over a won medal and the Premium icon now and then. */
 .week-medal.is-won::after,
-.plan-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: week-shine 5s ease-in-out 1s infinite;
-}
-@keyframes week-shine {
-  0%,
-  70% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
-}
 .dash-dark .week-medal:not(.is-won) {
   background: rgb(255 255 255 / 0.1);
   color: #cfcfcf;
@@ -1564,6 +1547,121 @@ body:has(.profile-page) {
 /* Empty part of a progress bar in dark mode. */
 .dash-dark .dark-track {
   background: rgb(255 255 255 / 0.14);
+}
+
+/* Dashboard home (components/portal/insights.tsx, overview.tsx). */
+.dash-dark {
+  --chart-axis: #a9b4bf;
+}
+.stat-trend {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  display: block;
+  height: 40px;
+}
+.metric-tab {
+  background: rgb(16 24 40 / 0.035);
+  box-shadow: inset 0 0 0 2px transparent;
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+.metric-tab:hover {
+  background: rgb(16 24 40 / 0.06);
+}
+.metric-tab.is-on {
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+.metric-icon {
+  color: var(--tone);
+}
+.dash-dark .metric-tab {
+  background: rgb(255 255 255 / 0.05);
+}
+.dash-dark .metric-tab.is-on {
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+/* Calendar days: the greener, the more page views. */
+.day-cell {
+  color: #1c2733;
+  background: #e6ebf0;
+  transition: box-shadow 0.15s;
+}
+.dash-dark .day-cell[data-level='0'] {
+  background: rgb(255 255 255 / 0.08);
+  color: #e6ebf0;
+}
+.day-cell[data-level='1'] {
+  background: #d0f0dc;
+}
+.day-cell[data-level='2'] {
+  background: #96dcb1;
+}
+.day-cell[data-level='3'] {
+  background: #4fbf7f;
+  color: #06251a;
+}
+.day-cell[data-level='4'] {
+  background: #15703a;
+  color: #ffffff;
+}
+/* In the dark the order turns round: quiet days sink into the card, busy days light up. */
+.dash-dark .day-cell[data-level='1'] {
+  background: #173d28;
+  color: #ffffff;
+}
+.dash-dark .day-cell[data-level='2'] {
+  background: #1f6a41;
+  color: #ffffff;
+}
+.dash-dark .day-cell[data-level='3'] {
+  background: #3fae72;
+}
+.dash-dark .day-cell[data-level='4'] {
+  background: #86e5ae;
+  color: #06251a;
+}
+button.day-cell:hover {
+  box-shadow: 0 0 0 2px #9fb3a7;
+}
+button.day-cell[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #f39c32;
+}
+
+/* Price cards (components/plans/price-card.tsx): a thin line round a plan, a thick green edge round the main one. */
+.price-line {
+  background: #dde4ea;
+}
+.price-edge {
+  background: linear-gradient(160deg, #2fb366 0%, #14532d 60%, #0f3f22 100%);
+  box-shadow: 0 24px 48px -30px rgb(20 83 45 / 0.55);
+}
+.price-btn {
+  background: #eaf6ee;
+  box-shadow: inset 0 0 0 1.5px #14532d;
+  transition: background-color 0.15s;
+}
+.price-btn:hover:not(:disabled) {
+  background: #d5eddd;
+}
+.price-btn-main {
+  background: linear-gradient(160deg, #1c7a42 0%, #14532d 70%);
+  transition: filter 0.15s;
+}
+.price-btn-main:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.dash-dark .price-line {
+  background: rgb(255 255 255 / 0.14);
+}
+.dash-dark .price-btn {
+  background: rgb(90 200 140 / 0.12);
+  box-shadow: inset 0 0 0 1.5px rgb(120 220 165 / 0.6);
+}
+.dash-dark .price-btn:hover:not(:disabled) {
+  background: rgb(90 200 140 / 0.22);
 }
 
 /* Plans side by side (components/portal/plan-cards.tsx): the school's own plan as a green column. */
@@ -1636,7 +1734,6 @@ body:has(.profile-page) {
 @media (prefers-reduced-motion: reduce) {
   .week-flame.is-lit svg,
   .week-medal.is-won::after,
-  .plan-shine::after,
   .lead-dot {
     animation: none;
   }

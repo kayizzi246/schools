@@ -772,7 +772,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Compare shows one card per item (photo, price with a bar and the gap to the lowest, facts, ticked facilities) instead of a table. On laptops (from 1024px) the cards share their rows with CSS subgrid and the photo gives up height first, so three schools fit a 1366×650 window without scrolling. Below that the same cards are a swipe carousel with name tabs.
 - "Lowest" and "Top rated" are marked only when one item wins alone. The "Only differences" switch hides rows where all items are the same. The old "Highlight" button is gone.
 - Compare details (same day): fees are drawn as a range on one scale for all cards; ties are tagged "Joint lowest". White facts differ between the items, plain ones are the same, green is the best (fastest replies) or a facility only one of them has. Facilities show "7 of 13" with a meter and their own icons; pointing at a fact or facility lights it up in every card.
-- The home tiles keep their strong colours; the section behind them is off-white (#f8f7f3), the same as the profile pages (was light green; owner).
+- The home tiles keep their strong colours; the section behind them is off-white (#f8f7f3), the same as the profile pages (was light green; owner). "Top schools" below it has the same off-white.
 
 ## 2026-12-15 · Compare, Key features and the top bands restyled (owner)
 

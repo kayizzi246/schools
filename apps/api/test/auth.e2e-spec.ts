@@ -195,7 +195,7 @@ describe('Auth flow (e2e)', () => {
 
   it('Google: hidden until configured; ID token checks', async () => {
     const res = await request(app.getHttpServer()).get('/auth/providers').expect(200);
-    expect(res.body).toEqual({ google: false });
+    expect(res.body).toEqual({ google: false, sms: true, pass: true });
     await request(app.getHttpServer()).get('/auth/google').expect(404);
 
     const tok = (claims: Record<string, unknown>) =>

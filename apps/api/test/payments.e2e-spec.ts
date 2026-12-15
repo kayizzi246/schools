@@ -4,19 +4,20 @@ import request from 'supertest';
 import type TestAgent from 'supertest/lib/agent';
 import { MockPesapalClient, PesapalClient } from '../src/payments/pesapal.client';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { createTestApp, FakeSms, loginAs, randomPhone } from './helpers';
+import { createTestApp, FakeSms, FakeWhatsApp, loginAs, randomPhone } from './helpers';
 
 /** Phase 5: Pesapal (mocked) — orders, idempotent IPN, amount checks, library + earnings, plans, expiry. */
 describe('Payments (e2e)', () => {
   let app: INestApplication;
   let sms: FakeSms;
+  let whatsapp: FakeWhatsApp;
   let prisma: PrismaService;
   let pesapal: MockPesapalClient;
   const SCHOOL_OWNER = '+256700000003';
   const SUPER = '+256700000010';
 
   beforeAll(async () => {
-    ({ app, sms } = await createTestApp());
+    ({ app, sms, whatsapp } = await createTestApp());
     prisma = app.get(PrismaService);
     pesapal = app.get(PesapalClient) as MockPesapalClient;
   });
@@ -199,7 +200,7 @@ describe('Payments (e2e)', () => {
     await learner.post('/subscriptions').send({ kind: 'school', planCode: 'STANDARD' }).expect(403);
 
     const admin = await loginAs(app, sms, SUPER);
-    // Only one term left, ending in 2 days → both reminders (email 7d, SMS 3d) go out once.
+    // Only one term left, ending in 2 days → both reminders (7 and 3 days) go out once, by WhatsApp.
     await prisma.subscription.update({
       where: { id: second.subscriptionId! },
       data: { status: 'CANCELLED' },
@@ -208,13 +209,14 @@ describe('Payments (e2e)', () => {
       where: { id: first.subscriptionId! },
       data: { endsAt: new Date(Date.now() + 2 * 864e5), reminder7SentAt: null, reminder3SentAt: null },
     });
-    const smsBefore = sms.sent.filter((s) => s.to === SCHOOL_OWNER && /expires/.test(s.message)).length;
+    const reminders = () =>
+      whatsapp.sent.filter((m) => m.to === SCHOOL_OWNER && /plan ends on/.test(m.preview)).length;
+    const before = reminders();
     const r1 = await admin.post('/admin/jobs/subscriptions/run').expect(201);
     expect(r1.body.reminders3).toBeGreaterThanOrEqual(1);
     await admin.post('/admin/jobs/subscriptions/run').expect(201);
-    expect(sms.sent.filter((s) => s.to === SCHOOL_OWNER && /expires/.test(s.message)).length).toBe(
-      smsBefore + 1,
-    );
+    expect(reminders()).toBe(before + 2);
+    expect(sms.sent.some((s) => s.to === SCHOOL_OWNER && /expires on/.test(s.message))).toBe(false);
 
     // Term over → EXPIRED, school back on Free.
     await prisma.subscription.update({

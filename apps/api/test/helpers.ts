@@ -5,7 +5,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { NotificationService } from '../src/notifications/notification.service';
 import { PrismaService } from '../src/prisma/prisma.service';
-import type { SmsProvider } from '../src/notifications/providers';
+import type { SmsProvider, WhatsAppMessage, WhatsAppProvider } from '../src/notifications/providers';
 
 export class FakeSms implements SmsProvider {
   sent: { to: string; message: string }[] = [];
@@ -19,6 +19,17 @@ export class FakeSms implements SmsProvider {
   }
 }
 
+/** Keeps WhatsApp alerts; `down = true` makes every delivery fail for good, so the SMS fallback runs. */
+export class FakeWhatsApp implements WhatsAppProvider {
+  sent: (WhatsAppMessage & { to: string })[] = [];
+  down = false;
+  async send(to: string, message: WhatsAppMessage) {
+    if (this.down) return { ok: false, retryable: false, error: 'number not on WhatsApp' };
+    this.sent.push({ to, ...message });
+    return { ok: true };
+  }
+}
+
 export async function createTestApp() {
   const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = configureApp(mod.createNestApplication());
@@ -26,8 +37,10 @@ export async function createTestApp() {
   const sms = new FakeSms();
   const notifications = app.get(NotificationService);
   notifications.sms = sms;
+  const whatsapp = new FakeWhatsApp();
+  notifications.whatsapp = whatsapp;
   notifications.email = { send: async () => ({ ok: true }) };
-  return { app, sms };
+  return { app, sms, whatsapp };
 }
 
 export const randomPhone = () => `+25670${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`;

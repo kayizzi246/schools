@@ -1,15 +1,16 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { createTestApp, FakeSms, loginAs } from './helpers';
+import { createTestApp, FakeSms, FakeWhatsApp, loginAs } from './helpers';
 
 /** F1 + F3: parent sends an enquiry; school replies; statuses follow the allowed transitions; ownership is enforced. */
 describe('Enquiries (e2e)', () => {
   let app: INestApplication;
   let sms: FakeSms;
+  let whatsapp: FakeWhatsApp;
   let prisma: PrismaService;
 
   beforeAll(async () => {
-    ({ app, sms } = await createTestApp());
+    ({ app, sms, whatsapp } = await createTestApp());
     prisma = app.get(PrismaService);
   });
   afterAll(() => app.close());
@@ -23,12 +24,17 @@ describe('Enquiries (e2e)', () => {
       .expect(201);
     const id: string = sent.body.id;
 
-    // The school owner gets an SMS alert.
+    // The lead goes to the school by WhatsApp (its own number, else the owner's), not also by SMS.
     const owner = await prisma.membership.findFirstOrThrow({
       where: { schoolId: lakeview.id, role: 'OWNER' },
       include: { user: true },
     });
-    expect(sms.sent.some((m) => m.to === owner.user.phone && /enquiry/i.test(m.message))).toBe(true);
+    const alertTo = lakeview.whatsapp || owner.user.phone;
+    const leads = () => whatsapp.sent.filter((m) => m.to === alertTo && m.template === 'lead_alert');
+    const alertSms = () => sms.sent.filter((m) => m.to === alertTo && /new enquiry/i.test(m.message));
+    expect(leads()).toHaveLength(1);
+    expect(leads()[0]!.params).toContain('Do you have places for next term?');
+    expect(alertSms()).toHaveLength(0);
 
     const school = await loginAs(app, sms, '+256700000003');
     const inbox = await school.get('/enquiries/inbox/school').expect(200);
@@ -48,6 +54,27 @@ describe('Enquiries (e2e)', () => {
     const inst = await loginAs(app, sms, '+256700000005');
     await inst.get(`/enquiries/${id}`).expect(403);
     await parent.patch(`/enquiries/${id}/status`).send({ status: 'CLOSED' }).expect(403);
+  });
+
+  it('a lead that WhatsApp cannot deliver goes by SMS instead', async () => {
+    const lakeview = await prisma.school.findFirstOrThrow({
+      where: { name: 'Lakeview Nursery School' },
+      include: { memberships: { where: { role: 'OWNER' }, include: { user: true } } },
+    });
+    const alertTo = lakeview.whatsapp || lakeview.memberships[0]!.user.phone;
+    const alertSms = () => sms.sent.filter((m) => m.to === alertTo && /new enquiry/i.test(m.message)).length;
+    const before = alertSms();
+    const parent = await loginAs(app, sms, '+256700000002');
+    whatsapp.down = true;
+    try {
+      await parent
+        .post('/enquiries')
+        .send({ schoolId: lakeview.id, classLabel: 'Baby Class', message: 'Is there school transport?' })
+        .expect(201);
+    } finally {
+      whatsapp.down = false;
+    }
+    expect(alertSms()).toBe(before + 1);
   });
 
   it('rejects enquiries to unverified schools and invalid bodies', async () => {

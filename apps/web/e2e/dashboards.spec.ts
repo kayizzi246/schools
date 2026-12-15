@@ -107,3 +107,23 @@ test('a lead moves to the next step with one tap', async ({ page }) => {
   await next.first().click();
   await expect.poll(count).toBe(before + 1);
 });
+
+test('dashboard home: activity by number and days, and a day in the calendar', async ({ page }) => {
+  await login(page, '+256700000003');
+  await page.goto('/dashboard/school');
+  const activity = page.getByRole('region', { name: 'Activity' });
+  await expect(activity.getByRole('button', { name: /^Page views/ })).toHaveAttribute('aria-pressed', 'true');
+  await activity.getByRole('button', { name: /^Leads/ }).click();
+  await activity.getByRole('button', { name: '7 days' }).click();
+  await expect(activity.getByRole('table', { name: 'Leads per day, last 7 days' })).toBeAttached();
+  await expect(activity.getByRole('table').getByRole('row')).toHaveCount(8);
+
+  const calendar = page.getByRole('region', { name: 'Day by day' });
+  const days = calendar.getByRole('list', { name: 'Last 30 days' }).getByRole('button');
+  await expect(days).toHaveCount(30);
+  await days.first().click();
+  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  // "16 November, Monday: 0 page views, 0 leads" → the panel beside it says "Monday 16 November".
+  const [, date, weekday] = /^(\d+\s+\w+), (\w+):/.exec((await days.first().textContent())!)!;
+  await expect(calendar.getByText(`${weekday} ${date}`, { exact: true })).toBeVisible();
+});

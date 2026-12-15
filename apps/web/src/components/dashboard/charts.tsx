@@ -8,10 +8,9 @@ import {
   BarChart as RBarChart,
   CartesianGrid,
   Cell,
-  Line,
-  LineChart as RLineChart,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -250,82 +249,89 @@ export function AreaChart({
   );
 }
 
-/**
- * Two (or more) smooth lines with no fill, in the owner's reference style (2026-12-14): light horizontal grid, month or
- * day names under it, no number axis, and a soft grey band under the hovered point. Each line has its own hidden scale,
- * so a small series (leads) still shows its shape next to a large one (page views); the tooltip gives the real numbers.
- */
-export function TrendLines({
-  labels,
-  series,
+/** One number per day as a smooth, softly filled line with its own scale and the average as a dashed line. */
+export function MetricArea({
+  data,
+  name,
+  color,
   label,
-  height = 280,
-  format = fmt,
+  height = 270,
 }: {
-  labels: string[];
-  series: { name: string; color: string; values: number[] }[];
+  data: { label: string; value: number }[];
+  name: string;
+  color: string;
   label: string;
   height?: number;
-  format?: Num;
 }) {
-  const data = labels.map((l, i) => ({
-    label: l,
-    ...Object.fromEntries(series.map((s, k) => [`s${k}`, s.values[i] ?? 0])),
-  }));
+  const id = useId().replace(/:/g, '');
+  const total = data.reduce((a, d) => a + d.value, 0);
+  const tick = { fontSize: 12, fill: 'var(--chart-axis, #5b6774)' };
   return (
     <figure>
       <div aria-hidden style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <RLineChart
+          <RAreaChart
             accessibilityLayer={false}
             data={data}
-            margin={{ top: 12, right: 12, bottom: 0, left: 12 }}
+            margin={{ top: 10, right: 10, bottom: 0, left: -18 }}
           >
-            <CartesianGrid vertical={false} stroke="#e7eaf0" />
+            <defs>
+              <linearGradient id={`metric-${id}`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor={color} stopOpacity={0.32} />
+                <stop offset="1" stopColor={color} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="#8a97a5" strokeOpacity={0.22} strokeDasharray="4 4" />
             <XAxis
               dataKey="label"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 13, fill: '#5b6774' }}
-              tickMargin={14}
-              minTickGap={18}
+              tick={tick}
+              tickMargin={12}
+              minTickGap={22}
             />
-            {series.map((s, k) => (
-              <YAxis key={s.name} yAxisId={k} hide domain={[0, (max: number) => Math.max(1, max * 1.15)]} />
-            ))}
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={tick}
+              allowDecimals={false}
+              domain={[0, data.some((d) => d.value > 4) ? 'auto' : 4]}
+              width={48}
+            />
+            {total > 0 && (
+              <ReferenceLine
+                y={total / data.length}
+                stroke={color}
+                strokeOpacity={0.55}
+                strokeDasharray="2 5"
+              />
+            )}
             <Tooltip
-              cursor={{ stroke: '#dfe3ea', strokeOpacity: 0.7, strokeWidth: 44 }}
+              cursor={{ stroke: color, strokeOpacity: 0.35, strokeWidth: 2 }}
               content={(p) => (
                 <ChartTooltip
                   active={p.active}
                   payload={p.payload as readonly TipEntry[]}
                   label={p.label}
-                  format={format}
+                  format={fmt}
                 />
               )}
             />
-            {series.map((s, k) => (
-              <Line
-                key={s.name}
-                yAxisId={k}
-                type="monotone"
-                dataKey={`s${k}`}
-                name={s.name}
-                stroke={s.color}
-                strokeWidth={2.75}
-                dot={false}
-                activeDot={{ r: 6, strokeWidth: 3, stroke: '#fff', fill: s.color }}
-                animationDuration={900}
-              />
-            ))}
-          </RLineChart>
+            <Area
+              type="monotone"
+              dataKey="value"
+              name={name}
+              stroke={color}
+              strokeWidth={3}
+              strokeLinecap="round"
+              fill={`url(#metric-${id})`}
+              activeDot={{ r: 6, strokeWidth: 3, stroke: '#fff', fill: color }}
+              animationDuration={900}
+            />
+          </RAreaChart>
         </ResponsiveContainer>
       </div>
-      <SrTable
-        caption={label}
-        head={['Day', ...series.map((s) => s.name)]}
-        rows={labels.map((l, i) => [l, ...series.map((sr) => format(sr.values[i] ?? 0))])}
-      />
+      <SrTable caption={label} head={['Day', name]} rows={data.map((d) => [d.label, fmt(d.value)])} />
     </figure>
   );
 }

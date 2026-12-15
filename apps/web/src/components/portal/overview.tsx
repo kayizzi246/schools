@@ -1,12 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
   BadgeCheck,
   CheckCircle2,
-  ChevronLeft,
   ChevronRight,
   Clock,
   CreditCard,
@@ -19,24 +17,16 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
-import { RollNumber } from '@/components/dashboard/animated';
-import {
-  BarChart,
-  Empty,
-  Meter,
-  Loading,
-  LoadError,
-  PageHeader,
-  Panel,
-  TrendLines,
-} from '@/components/dashboard/ui';
+import { FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
+import { BarChart, Empty, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { cn } from '@/lib/utils';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
-import { EMPTY, date, label, responseTime } from '@/lib/format';
+import { EMPTY, ago, date, label, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { UpgradeCard, type PlanRow } from './sales';
 import { ProfileForm } from './profile-form';
+import { ActivityCard, DayCalendar, LeadJourney } from './insights';
 import { WeekHub } from './week-hub';
 import { base, type Kind, type Overview } from './types';
 
@@ -62,12 +52,18 @@ function StatCard({
   icon: Icon,
   label,
   value,
+  note,
+  trend,
   href,
 }: {
   tone: keyof typeof TONES;
   icon: LucideIcon;
   label: string;
   value: React.ReactNode;
+  /** What the number covers, e.g. "Last 30 days". */
+  note: string;
+  /** One value per day: drawn as a soft line along the bottom. */
+  trend?: number[];
   href?: string;
 }) {
   const t = TONES[tone];
@@ -90,9 +86,18 @@ function StatCard({
       <span className="mt-1.5 block text-[23px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">
         {value}
       </span>
+      <span className={cn('stat-label mt-2 block text-[12px]', t.text)}>{note}</span>
+      {trend && trend.some(Boolean) && (
+        <span aria-hidden className={cn('stat-label stat-trend', t.text)}>
+          <TrendLine values={trend} />
+        </span>
+      )}
     </>
   );
-  const cls = cn('stat-card block rounded-[18px] p-4 md:p-5', t.card);
+  const cls = cn(
+    'stat-card relative isolate block h-full overflow-hidden rounded-[18px] p-4 pb-11 md:p-5 md:pb-12',
+    t.card,
+  );
   return href ? (
     <Link href={href} data-tone={tone} className={cn(cls, 'transition-transform hover:-translate-y-0.5')}>
       {inner}
@@ -101,6 +106,27 @@ function StatCard({
     <div data-tone={tone} className={cls}>
       {inner}
     </div>
+  );
+}
+
+/** The days as one filled line across the card. Decorative: the number is in the card. */
+function TrendLine({ values }: { values: number[] }) {
+  const top = Math.max(1, ...values);
+  const points = values
+    .map((v, i) => `${(i / Math.max(1, values.length - 1)) * 100},${30 - (v / top) * 26}`)
+    .join(' ');
+  return (
+    <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="size-full">
+      <polygon points={`0,32 ${points} 100,32`} fill="currentColor" opacity="0.14" />
+      <polyline
+        points={points}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }
 
@@ -120,116 +146,6 @@ const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('');
-
-/** Day by day, newest first, 7 rows a page (reference: the orders table with a green amount pill). */
-function DailyTable({ days }: { days: Overview['series'] }) {
-  const PER = 7;
-  const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(days.length / PER));
-  const rows = days.slice(page * PER, page * PER + PER);
-  const th = 'px-4 py-4 text-[13.5px] font-semibold text-ink';
-  const day = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    });
-  return (
-    <section aria-labelledby="daily-title">
-      <h2 id="daily-title" className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink">
-        Day by day
-      </h2>
-      <div className="mt-4 overflow-x-auto" tabIndex={0} aria-label="Day by day, scrolls sideways">
-        <table className="w-full min-w-[620px] text-left text-[14px] tabular-nums">
-          <thead>
-            <tr className="dash-card">
-              <th scope="col" className={cn(th, 'rounded-l-[16px] pl-5')}>
-                Day
-              </th>
-              <th scope="col" className={cn(th, 'text-center')}>
-                Page views
-              </th>
-              <th scope="col" className={cn(th, 'text-center')}>
-                Leads
-              </th>
-              <th scope="col" className={cn(th, 'text-center')}>
-                Saved
-              </th>
-              <th scope="col" className={cn(th, 'rounded-r-[16px] pr-5 text-center')}>
-                Leads per 100 views
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((d) => {
-              const rate = d.views ? Math.round((d.enquiries / d.views) * 1000) / 10 : 0;
-              return (
-                <tr key={d.date} className="transition-colors hover:bg-[#f7f8fb]">
-                  <th scope="row" className="px-4 py-4 pl-5 font-semibold whitespace-nowrap text-ink">
-                    {day(d.date)}
-                  </th>
-                  <td className="px-4 py-4 text-center text-ink">{d.views.toLocaleString()}</td>
-                  <td className="px-4 py-4 text-center font-semibold text-ink">{d.enquiries}</td>
-                  <td className="px-4 py-4 text-center text-ink">{d.shortlists}</td>
-                  <td className="px-4 py-4 pr-5 text-center">
-                    <span
-                      className={cn(
-                        'inline-flex min-w-20 justify-center rounded-full px-3 py-1 text-[12.5px] font-bold',
-                        d.enquiries ? 'bg-[#dcf5e6] text-[#13703a]' : 'bg-[#eef1f4] text-muted',
-                      )}
-                    >
-                      {rate}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {pages > 1 && (
-        <nav aria-label="Day by day pages" className="mt-4 flex items-center justify-end gap-2">
-          <span className="mr-2 text-[14px] text-ink tabular-nums">
-            {page * PER + 1}–{Math.min(days.length, page * PER + PER)} of {days.length} days
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-            disabled={page === 0}
-            aria-label="Previous page"
-            className="grid size-10 cursor-pointer place-items-center rounded-[10px] bg-white text-ink ring-1 ring-[#e1e6eb] disabled:cursor-default disabled:opacity-40"
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          {Array.from({ length: pages }, (_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setPage(i)}
-              aria-current={i === page ? 'page' : undefined}
-              className={cn(
-                'grid size-10 cursor-pointer place-items-center rounded-[10px] text-[14px] font-semibold',
-                i === page ? 'bg-[#3b5bdb] text-white' : 'bg-white text-ink ring-1 ring-[#e1e6eb]',
-              )}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
-            disabled={page === pages - 1}
-            aria-label="Next page"
-            className="grid size-10 cursor-pointer place-items-center rounded-[10px] bg-white text-ink ring-1 ring-[#e1e6eb] disabled:cursor-default disabled:opacity-40"
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
-        </nav>
-      )}
-    </section>
-  );
-}
 
 /**
  * Portal home, task first (owner, 2026-12-11): new leads with one-tap WhatsApp replies, what to do next to get
@@ -259,12 +175,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;
   const waiting = kpis.newEnquiries;
 
-  const views = data.series.map((d) => d.views);
-  const dayLabel = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
-  const new30 = data.series.reduce((a, d) => a + d.enquiries, 0);
-  const days = [...data.series].reverse(); // newest first in the table
+  const term = plans.data?.find((p) => p.code === data.subscription?.code)?.periodDays;
+  const left = data.subscription
+    ? Math.max(0, Math.ceil((new Date(data.subscription.endsAt).getTime() - Date.now()) / 864e5))
+    : null;
 
   return (
     <div className="space-y-7 md:space-y-9">
@@ -338,6 +252,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 icon={Eye}
                 label="Page views"
                 value={<RollNumber value={kpis.views30d} />}
+                note="Last 30 days"
+                trend={data.series.map((d) => d.views)}
                 href={`${b}/analytics`}
               />
               <StatCard
@@ -345,6 +261,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 icon={Inbox}
                 label="Leads"
                 value={<RollNumber value={kpis.enquiries30d} />}
+                note="Last 30 days"
+                trend={data.series.map((d) => d.enquiries)}
                 href={`${b}/enquiries`}
               />
               <StatCard
@@ -352,154 +270,139 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 icon={Heart}
                 label="Saved"
                 value={<RollNumber value={kpis.shortlisted} />}
+                note="By parents, in all"
+                trend={data.series.map((d) => d.shortlists)}
               />
               <StatCard
                 tone="green"
                 icon={Star}
-                label={`Rating · ${kpis.reviewCount} reviews`}
-                value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
+                label="Rating"
+                note={`From ${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
+                value={
+                  kpis.reviewCount ? (
+                    <>
+                      {kpis.rating.toFixed(1)} <span className="text-[14px] font-medium">of 5</span>
+                    </>
+                  ) : (
+                    EMPTY
+                  )
+                }
               />
             </div>
-            <p className="mt-2 text-[12.5px] text-muted">Last 30 days.</p>
           </section>
 
-          {/* ── Statistic: page views and leads as two smooth lines ── */}
-          <section aria-labelledby="stat-title" className="dash-card rounded-[22px] p-5 md:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="stat-title" className="text-[19px] md:text-[20px] font-bold text-ink">
-                Statistic
-              </h2>
+          {/* ── Activity: one number at a time, for 7, 14 or 30 days ── */}
+          {data.series.length > 1 ? (
+            <ActivityCard days={data.series} />
+          ) : (
+            <Empty>
+              Daily numbers come with the Standard and Premium plans.{' '}
               <Link
-                href={`${b}/analytics`}
-                className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink hover:underline"
+                href={`${b}/plans`}
+                className="font-semibold text-navy underline-offset-2 hover:underline"
               >
-                Last 30 days <ChevronRight className="size-4" aria-hidden />
+                See plans
               </Link>
-            </div>
-            {views.length > 1 ? (
-              <>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[15px] font-bold text-ink">Visitors and leads</p>
-                  <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-ink">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#3d5ef0]" aria-hidden /> Page views
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-[#16b981]" aria-hidden /> Leads{' '}
-                      <span className="text-muted tabular-nums">({new30})</span>
-                    </span>
-                  </p>
-                </div>
-                <div className="mt-4">
-                  <TrendLines
-                    label="Page views and leads per day, last 30 days"
-                    height={290}
-                    labels={data.series.map((d) => dayLabel(d.date))}
-                    series={[
-                      { name: 'Page views', color: '#3d5ef0', values: views },
-                      { name: 'Leads', color: '#16b981', values: data.series.map((d) => d.enquiries) },
-                    ]}
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="mt-4">
-                <Empty>
-                  Daily numbers come with the Standard and Premium plans.{' '}
-                  <Link
-                    href={`${b}/plans`}
-                    className="font-semibold text-navy underline-offset-2 hover:underline"
-                  >
-                    See plans
-                  </Link>
-                </Empty>
-              </div>
-            )}
-          </section>
+            </Empty>
+          )}
         </div>
 
         {/* ── Latest leads as people cards (reference: "Top Drivers") ── */}
-        <section aria-labelledby="leads-title" className="min-w-0">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="leads-title" className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink">
-              Latest leads
-            </h2>
-            <Link
-              href={`${b}/enquiries`}
-              className="grid size-10 place-items-center rounded-full text-ink hover:bg-[#f2f4f7]"
-              aria-label="All leads"
-            >
-              <ChevronRight className="size-5" aria-hidden />
-            </Link>
-          </div>
-          {data.recentEnquiries.length === 0 ? (
-            <div className="mt-4">
-              <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
+        <div className="min-w-0 space-y-5">
+          <section aria-labelledby="leads-title">
+            <div className="flex items-center justify-between gap-3">
+              <h2
+                id="leads-title"
+                className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink"
+              >
+                Latest leads
+              </h2>
+              <Link
+                href={`${b}/enquiries`}
+                className="-my-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[#f2f4f7]"
+                aria-label="All leads"
+              >
+                <ChevronRight className="size-5" aria-hidden />
+              </Link>
             </div>
-          ) : (
-            <ul className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-1" aria-label="Latest leads">
-              {data.recentEnquiries.slice(0, 6).map((e, i) => (
-                <li key={e.id}>
-                  <Link
-                    href={`${b}/enquiries/${e.id}`}
-                    className="dash-card flex items-center gap-4 rounded-[18px] p-4 transition-transform hover:-translate-y-0.5"
-                  >
-                    <span
-                      className={cn(
-                        'grid size-14 shrink-0 place-items-center rounded-[14px] text-[15.5px] font-bold text-white',
-                        AVATAR[i % AVATAR.length],
-                      )}
-                      aria-hidden
+            {data.recentEnquiries.length === 0 ? (
+              <div className="mt-4">
+                <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
+              </div>
+            ) : (
+              <ul
+                className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-1"
+                aria-label="Latest leads"
+              >
+                {data.recentEnquiries.slice(0, 4).map((e, i) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`${b}/enquiries/${e.id}`}
+                      className="dash-card flex items-center gap-4 rounded-[18px] p-4 transition-transform hover:-translate-y-0.5"
                     >
-                      {initials(e.name)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold text-ink">{e.name}</span>
-                      <span className="block truncate text-[13px] text-muted tabular-nums">{e.phone}</span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="block text-[13px] text-muted">
-                        {e.about ? (
-                          <>
-                            For <strong className="font-semibold text-ink">{e.about}</strong>
-                          </>
-                        ) : (
-                          'Message'
+                      <span
+                        className={cn(
+                          'grid size-14 shrink-0 place-items-center rounded-[14px] text-[15.5px] font-bold text-white',
+                          AVATAR[i % AVATAR.length],
                         )}
+                        aria-hidden
+                      >
+                        {initials(e.name)}
                       </span>
-                      <span className="mt-1 inline-flex items-center gap-1.5">
-                        {e.status === 'NEW' && (
-                          <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[12px] font-bold text-[#8a4b00]">
-                            New
-                          </span>
-                        )}
-                        <span className="text-[12.5px] text-muted">{date(e.createdAt)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold text-ink">{e.name}</span>
+                        <span className="block truncate text-[13px] text-muted">{e.message}</span>
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-[13px] text-muted">
+                          {e.about ? (
+                            <>
+                              For <strong className="font-semibold text-ink">{e.about}</strong>
+                            </>
+                          ) : (
+                            'Message'
+                          )}
+                        </span>
+                        <span className="mt-1 inline-flex items-center gap-1.5">
+                          {e.status === 'NEW' && (
+                            <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[12px] font-bold text-[#8a4b00]">
+                              New
+                            </span>
+                          )}
+                          <span className="text-[12.5px] text-muted">{ago(e.createdAt)}</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <LeadJourney pipeline={data.pipeline} base={b} />
+        </div>
       </div>
 
       <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
-      {/* ── Daily activity table (reference: orders table) ── */}
-      {days.length > 0 && <DailyTable days={days} />}
+      {data.series.length > 0 && <DayCalendar days={data.series} />}
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ── Profile strength ── */}
         <Panel title="Get more parents">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[14.5px] font-semibold text-ink">Profile complete</p>
-            <p className="text-[14px] font-semibold text-ink tabular-nums">
-              {strength.score}% <span className="font-normal text-muted">done</span>
+          <div className="flex items-center gap-5">
+            <Rings size={112} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
+              <span className="text-[23px] leading-none font-bold text-ink tabular-nums">
+                <RollNumber value={strength.score} />%
+              </span>
+            </Rings>
+            <p className="text-[14px] leading-relaxed text-muted">
+              <strong className="block text-[16px] font-bold text-ink">
+                {strength.score >= 100 ? 'Your profile is complete' : 'Your profile'}
+              </strong>
+              {strength.tips.length === 0
+                ? 'Parents see everything they look for.'
+                : `${strength.tips.length} ${strength.tips.length === 1 ? 'thing' : 'things'} left to add.`}
             </p>
-          </div>
-          <div className="mt-2.5">
-            <Meter value={strength.score} label="Profile complete" />
           </div>
           {strength.tips.length > 0 ? (
             <ol className="-mx-2 mt-4 space-y-1">
@@ -509,7 +412,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     href={tipHref(t, b)}
                     className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[14px] font-medium text-ink hover:bg-[#f6f7f9]"
                   >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[12.5px] font-bold text-[#2f5fe0]">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[12.5px] font-bold text-ink">
                       {i + 1}
                     </span>
                     <span className="flex-1">{t}</span>
@@ -529,64 +432,76 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </Panel>
 
         {/* ── Plan and lead alerts ── */}
-        <Panel title="Your plan">
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-full bg-warn-bg text-warn">
+        <section
+          aria-labelledby="plan-title"
+          className="on-green bg-hero flex min-w-0 flex-col rounded-[20px] p-5 text-white md:p-7"
+        >
+          <h2 id="plan-title" className="text-[16px] leading-tight font-bold text-white md:text-[17px]">
+            Your plan
+          </h2>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-white/15 text-[#ffc46e]">
               {listing.planCode === 'FREE' ? (
-                <CreditCard className="size-5" aria-hidden />
+                <CreditCard className="size-6" aria-hidden />
               ) : (
-                <Sparkles className="size-5" aria-hidden />
+                <Sparkles className="size-6" aria-hidden />
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[14.5px] font-semibold text-ink">
+              <p className="text-[21px] leading-tight font-bold">
                 {data.subscription?.plan ??
                   (kind === 'school'
                     ? PLAN_NAMES[listing.planCode as ListingPlanCode]
                     : label(listing.planCode))}
               </p>
-              <p className="text-[12.5px] text-muted">
+              <p className="mt-1 text-[13px] text-white/90">
                 {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
               </p>
             </div>
             {listing.planCode !== 'FEATURED' && (
               <Link
                 href={`${b}/plans`}
-                className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[13.5px] font-bold text-on-orange hover:bg-orange-hover"
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-5 text-[14px] font-bold text-on-orange hover:bg-orange-hover"
               >
                 Upgrade
               </Link>
             )}
           </div>
-          <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[13px]">
+          {left !== null && term && (
+            <div className="mt-5">
+              <FillBar
+                value={(left / term) * 100}
+                className="bg-[linear-gradient(90deg,#f39c32,#ffd27a)]"
+                track="bg-white/20"
+              />
+              <p className="mt-2 text-[13px] text-white/90">
+                <strong className="font-bold tabular-nums">{left}</strong> {left === 1 ? 'day' : 'days'} left
+              </p>
+            </div>
+          )}
+          <div className="mt-auto flex items-center gap-3 pt-6 text-[13.5px]">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
               <WhatsAppIcon />
             </span>
             {listing.whatsapp ? (
-              <p className="text-muted">
+              <p className="text-white/90">
                 New leads go to WhatsApp{' '}
-                <strong className="font-semibold text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
-                <Link
-                  href={`${b}/profile`}
-                  className="font-semibold text-navy underline-offset-2 hover:underline"
-                >
+                <strong className="font-semibold text-white tabular-nums">{listing.whatsapp}</strong>.{' '}
+                <Link href={`${b}/profile`} className="font-semibold text-white underline underline-offset-2">
                   Change
                 </Link>
               </p>
             ) : (
-              <p className="text-muted">
+              <p className="text-white/90">
                 Get every new lead on WhatsApp.{' '}
-                <Link
-                  href={`${b}/profile`}
-                  className="font-semibold text-navy underline-offset-2 hover:underline"
-                >
+                <Link href={`${b}/profile`} className="font-semibold text-white underline underline-offset-2">
                   Add your WhatsApp number
                 </Link>{' '}
                 (until then alerts go to the owner&apos;s phone).
               </p>
             )}
           </div>
-        </Panel>
+        </section>
       </div>
 
       {kind === 'institution' && data.topProgrammes.length > 0 && (

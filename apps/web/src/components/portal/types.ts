@@ -192,6 +192,8 @@ export interface Overview {
     createdAt: string;
   }[];
   subscription: { plan: string; code: string; endsAt: string } | null;
+  /** All leads by status. */
+  pipeline: Record<string, number>;
   topProgrammes: { name: string; enquiries: number }[];
 }
 

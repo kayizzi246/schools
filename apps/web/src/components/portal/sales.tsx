@@ -311,8 +311,10 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
             href={buyHref(kind, to)}
             className="inline-flex min-h-12 items-center gap-2 rounded-[12px] bg-orange px-5 text-[14px] font-bold text-on-orange shadow-lg shadow-black/20 hover:bg-orange-hover"
           >
-            Upgrade to {planName(kind, to)}
-            {target && <span className="whitespace-nowrap">· {ugx(target.priceUGX)}</span>}
+            <span>
+              Upgrade to {planName(kind, to)}
+              {target && <span className="whitespace-nowrap"> · {ugx(target.priceUGX)}</span>}
+            </span>
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         ) : (

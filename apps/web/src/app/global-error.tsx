@@ -1,5 +1,6 @@
 'use client';
 
+import { GeistSans } from 'geist/font/sans';
 import { useEffect } from 'react';
 import { reportClientError } from '@/lib/report-error';
 
@@ -15,7 +16,12 @@ export default function GlobalError({
   return (
     <html lang="en-UG">
       <body
-        style={{ fontFamily: 'system-ui, sans-serif', padding: 32, textAlign: 'center', color: '#1c2733' }}
+        style={{
+          fontFamily: `${GeistSans.style.fontFamily}, system-ui, sans-serif`,
+          padding: 32,
+          textAlign: 'center',
+          color: '#1c2733',
+        }}
       >
         <h1>Something went wrong</h1>
         <p>Please try again in a moment.</p>

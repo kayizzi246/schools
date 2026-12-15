@@ -81,7 +81,7 @@ export default function PurchasesPage() {
                       </a>
                     )}
                   </Td>
-                  <Td className="font-mono text-xs">{o.merchantRef}</Td>
+                  <Td className="text-xs tabular-nums">{o.merchantRef}</Td>
                 </tr>
               ))}
             </tbody>

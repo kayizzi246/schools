@@ -280,7 +280,7 @@ export function ProviderEarningsPage() {
                         <Badge status={p.status}>{label(p.status)}</Badge>
                         {p.reason && <p className="mt-1 text-xs text-muted">{p.reason}</p>}
                       </Td>
-                      <Td className="font-mono text-xs">{p.reference ?? EMPTY}</Td>
+                      <Td className="text-xs tabular-nums">{p.reference ?? EMPTY}</Td>
                     </tr>
                   ))}
                 </tbody>

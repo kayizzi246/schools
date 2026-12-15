@@ -990,7 +990,7 @@ export function AdminPayouts() {
                 </Td>
                 <Td>
                   <Badge status={p.status}>{label(p.status)}</Badge>
-                  {p.reference && <p className="mt-1 font-mono text-xs">{p.reference}</p>}
+                  {p.reference && <p className="mt-1 text-xs tabular-nums">{p.reference}</p>}
                   {p.reason && <p className="mt-1 text-xs text-muted">{p.reason}</p>}
                 </Td>
                 <Td>
@@ -1199,7 +1199,7 @@ export function AdminAudit() {
                   </Td>
                   <Td>
                     <strong>{r.action.replace(/_/g, ' ')}</strong> · {r.entity}
-                    <p className="font-mono text-xs text-muted">{r.entityId}</p>
+                    <p className="text-xs tabular-nums text-muted">{r.entityId}</p>
                     {r.reason && <p className="text-xs">“{r.reason}”</p>}
                   </Td>
                   <Td>

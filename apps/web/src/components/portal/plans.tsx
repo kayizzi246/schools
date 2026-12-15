@@ -211,7 +211,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
               {history.data.items.map((o) => (
                 <tr key={o.id}>
                   <Td>{date(o.paidAt ?? o.createdAt)}</Td>
-                  <Td className="font-mono text-xs">{o.merchantRef}</Td>
+                  <Td className="text-xs tabular-nums">{o.merchantRef}</Td>
                   <Td>{o.plan ?? EMPTY}</Td>
                   <Td>{ugx(o.totalUGX)}</Td>
                   <Td>

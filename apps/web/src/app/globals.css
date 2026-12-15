@@ -6,6 +6,8 @@
   /* Geist everywhere, headings included (owner, 2026-12-15). */
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Keyboard hints and codes (<kbd>, <code>) too. */
+  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -1307,4 +1309,9 @@ body:has(.profile-page) {
 .dash-dark .dd-option[aria-selected='true'],
 .dash-dark .dd-tick {
   color: #8fe0ae;
+}
+
+/* Maps: Leaflet sets Helvetica on its own labels and pop-ups. The doubled class wins whatever order the CSS loads in. */
+.leaflet-container.leaflet-container {
+  font-family: var(--font-sans);
 }

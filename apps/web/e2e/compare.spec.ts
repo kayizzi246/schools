@@ -20,12 +20,13 @@ const school = (id: string, name: string, rows: Record<string, unknown>) => ({
     District: 'Wakiso',
     Students: 420,
     Founded: 1998,
-    'Usually replies in': 45,
+    'Usually replies in': 2880,
     ...rows,
   },
 });
 const schools = [
   school('a', 'Heritage Nursery School', {
+    'Usually replies in': 300,
     'Fees from (per term)': 380000,
     'Highest fees (per term)': 380000,
     Religion: 'Non-denominational',
@@ -60,10 +61,25 @@ const schools = [
   school('c', 'Lakeview Nursery School', {
     'Fees from (per term)': 1480000,
     'Highest fees (per term)': 1480000,
+    Religion: 'Seventh-day Adventist',
     Curriculum: ['UNEB', 'CAMBRIDGE'],
     Rating: 0,
     Reviews: 0,
-    Facilities: ['Science labs', 'Computer lab', 'Library', 'Swimming pool', 'Sports field', 'Sick bay'],
+    Facilities: [
+      'Science labs',
+      'Computer lab',
+      'Library',
+      'Swimming pool',
+      'Sports field',
+      'Sick bay',
+      'School bus',
+      'Chapel / mosque',
+      'Music room',
+      'Classrooms',
+      'Dormitories',
+      'Kitchen & dining',
+      'School farm',
+    ],
   }),
 ];
 
@@ -120,6 +136,11 @@ test('best values are marked, and only the differences can be shown', async ({ p
   await expect(cols.nth(0)).toContainText('Lowest');
   await expect(cols.nth(1)).toContainText('Top rated');
   await expect(cols.nth(1)).toContainText('540,000 more than the lowest');
+  await expect(cols.nth(0)).toContainText('(fastest)');
+  await expect(cols.nth(2)).toContainText('13 of 13');
+  await expect(cols.nth(2).getByRole('listitem').filter({ hasText: 'School farm' })).toContainText(
+    'only here',
+  );
   await expect(cols.nth(0)).toContainText('District');
   await dialog.getByRole('switch').click();
   await expect(cols.nth(0)).not.toContainText('District');

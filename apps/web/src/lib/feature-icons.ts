@@ -21,8 +21,8 @@ import {
 
 /** An icon for a facility or feature, picked from words in its name; a tick when nothing matches. */
 const FEATURE_ICONS: [RegExp, LucideIcon][] = [
-  [/science|lab(?!.*computer)/i, FlaskConical],
-  [/computer|ict|wi-?fi|internet/i, Monitor],
+  [/computer|\bict\b|wi-?fi|internet/i, Monitor], // before the labs: "Computer lab"
+  [/science|lab/i, FlaskConical],
   [/library|book/i, LibraryBig],
   [/pool|swim/i, Waves],
   [/sport|field|gym|pitch/i, Goal],

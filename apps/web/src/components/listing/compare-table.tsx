@@ -1,41 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  ArrowRight,
-  Award,
-  BedDouble,
-  BookOpen,
-  Building2,
-  CalendarDays,
-  Church,
-  CircleDot,
-  ClipboardCheck,
-  Clock,
-  GraduationCap,
-  Landmark,
-  Laptop,
-  MapPin,
-  Plus,
-  Scale,
-  ShieldCheck,
-  Star,
-  Tag,
-  Timer,
-  Trash2,
-  TrendingUp,
-  Users,
-  Wallet,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowRight, Check, Minus, Plus, Scale, Star, Trash2, X, Zap } from 'lucide-react';
 import { useAccess } from '@/components/access/access-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ApiError, api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
-import { featureIcon } from '@/lib/feature-icons';
 import { EMPTY, label, labels, responseTime, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -150,20 +122,6 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
         >
           Compare<span className="max-sm:sr-only"> side by side</span>
         </h2>
-        {ready && cols!.length > 1 && (
-          <p className="mr-2 flex shrink-0 items-center gap-3 text-[12px] text-muted max-lg:hidden">
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="size-3 rounded-[4px] bg-white ring-1 ring-[#b9c4ce]" /> Different
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="size-3 rounded-[4px] bg-page ring-1 ring-[#e3e8ee]" /> The same
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="size-3 rounded-[4px] bg-ok-bg ring-1 ring-[#a9d8b9]" /> Best, or
-              only here
-            </span>
-          </p>
-        )}
         {ready && cols!.length > 1 && (
           <button
             type="button"
@@ -320,7 +278,7 @@ function Cards({
   // Photo (takes the space that is left), price, fact rows, facilities, button.
   const rest = `auto repeat(${factRows.length + (facilities.length ? 1 : 0)}, auto) auto`;
   const rows = {
-    '--rows': `minmax(92px, 1fr) ${rest}`,
+    '--rows': `minmax(80px, 1fr) ${rest}`,
     '--rows-lg': `minmax(92px, 210px) ${rest}`,
   } as React.CSSProperties;
 
@@ -345,7 +303,7 @@ function Cards({
               aria-label={`Show ${c.name}`}
               onClick={() => go(i)}
               className={cn(
-                'min-h-11 min-w-0 flex-1 rounded-[10px] px-2 text-[12.5px] leading-tight transition-colors',
+                'min-h-11 min-w-0 flex-1 rounded-full px-3 text-[12.5px] leading-tight transition-colors',
                 i === at ? 'bg-navy text-white' : 'bg-page text-ink',
               )}
             >
@@ -372,7 +330,7 @@ function Cards({
         }}
         style={rows}
         className={cn(
-          'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:px-5 sm:pb-5',
+          'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto bg-[#eef3f0] p-3 [scrollbar-width:none] lg:p-4',
           'lg:grid lg:snap-none lg:[grid-template-rows:var(--rows-lg)] lg:gap-x-3 lg:gap-y-0 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:thin]',
           cols.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2',
         )}
@@ -389,12 +347,12 @@ function Cards({
               key={c.id}
               data-testid="compare-col"
               className={cn(
-                'grid shrink-0 snap-center [grid-template-rows:var(--rows)] content-start overflow-x-hidden overflow-y-auto rounded-[18px] bg-page [scrollbar-width:none]',
+                'grid shrink-0 snap-center [grid-template-rows:var(--rows)] content-start overflow-x-hidden overflow-y-auto rounded-[26px] bg-white [scrollbar-width:none]',
                 cols.length > 1 ? 'w-[88%] max-w-[400px]' : 'w-full',
                 'lg:row-span-full lg:w-auto lg:max-w-none lg:grid-rows-subgrid lg:overflow-hidden',
               )}
             >
-              <div className="relative isolate flex min-h-[92px] flex-col justify-end overflow-hidden px-3.5 py-3 text-white">
+              <div className="relative isolate m-1.5 mb-0 flex min-h-[74px] lg:min-h-[86px] flex-col justify-end overflow-hidden rounded-[20px] px-3.5 py-3 text-white">
                 <div className="absolute inset-0 -z-10 bg-navy">
                   {c.imageUrl && <ImageOrPlaceholder src={c.imageUrl} alt="" />}
                   <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/50 to-black/15" />
@@ -405,7 +363,7 @@ function Cards({
                   onClick={() => toggleCompare({ id: c.id, name: c.name, category })}
                   className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full"
                 >
-                  <span className="grid size-8 place-items-center rounded-full bg-black/55 hover:bg-black/80">
+                  <span className="grid size-8 place-items-center rounded-full bg-black/45 backdrop-blur-md transition-colors hover:bg-black/75">
                     <X className="size-4" aria-hidden />
                   </span>
                 </button>
@@ -425,39 +383,41 @@ function Cards({
                 </p>
               </div>
 
-              <div className="px-3.5 pt-3 pb-1.5">
+              <div className="px-4 pt-3 pb-1.5 roomy:pt-4 roomy:pb-3">
                 {priceKey && (
                   <>
-                    <p className="flex min-h-5 items-center justify-between gap-2 text-[12px] text-muted">
+                    <p className="flex min-h-5 items-center justify-between gap-2 text-[12.5px] text-muted">
                       {priceKey}
                       {lowest !== null && price === lowest ? (
                         <Badge>{shared ? 'Joint lowest' : 'Lowest'}</Badge>
                       ) : (
                         lowest !== null &&
                         price !== null && (
-                          <span className="whitespace-nowrap">
-                            <span aria-hidden>+ {ugx(price - lowest)}</span>
+                          <span className="whitespace-nowrap tabular-nums">
+                            <span aria-hidden>+{ugx(price - lowest).replace(/^UGX\s*/, '')}</span>
                             <span className="sr-only">{ugx(price - lowest)} more than the lowest</span>
                           </span>
                         )
                       )}
                     </p>
-                    <p className="text-[19px] leading-snug font-bold text-ink tabular-nums">
+                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-[25px] leading-[1.2] font-[600] tracking-[-0.03em] text-ink tabular-nums">
                       {show(priceKey, price)}
                       {price !== null && top !== null && top > price && (
-                        <span className="text-[12.5px] font-normal text-muted"> to {ugx(top)}</span>
+                        <span className="text-[13px] font-normal tracking-normal text-muted">
+                          to {ugx(top).replace(/^UGX\s*/, '')}
+                        </span>
                       )}
                     </p>
                     {/* From the lowest to the highest fee, on one scale for all the cards; one price is a dot. */}
-                    <div aria-hidden className="relative mt-1.5 h-1.5 rounded-full bg-[#dde4ea]">
+                    <div aria-hidden className="relative mt-2 h-1 rounded-full bg-[#e6ece8]">
                       {price !== null && top !== null && maxPrice > 0 && (
                         <span
                           className={cn(
-                            'absolute -inset-y-[3px] min-w-3 origin-left rounded-full ring-2 ring-page transition-transform duration-500 ease-out motion-reduce:transition-none starting:scale-x-0',
-                            price === lowest ? 'bg-[#2a7a4f]' : 'bg-orange',
+                            'absolute -inset-y-[2px] min-w-2 origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none starting:scale-x-0',
+                            price === lowest ? 'bg-[#22a35a]' : 'bg-[#24352b]',
                           )}
                           style={{
-                            left: `min(${(price / maxPrice) * 100}%, 100% - 12px)`,
+                            left: `min(${(price / maxPrice) * 100}%, 100% - 8px)`,
                             width: `${((top - price) / maxPrice) * 100}%`,
                           }}
                         />
@@ -467,48 +427,50 @@ function Cards({
                 )}
               </div>
 
+              {/* Facts: plain label and value. What all of them share is grey, so the differences stand out. */}
               {factRows.map((row) => (
                 <dl
                   key={row[0]}
                   className={cn(
-                    'grid gap-1 px-2.5 pt-1 lg:gap-1.5 lg:pt-1.5',
+                    'grid gap-x-1 px-2 roomy:py-0.5',
                     !isLong(row[0]!) && (perRow === 3 ? 'grid-cols-3' : 'grid-cols-2'),
                   )}
                 >
                   {row.map((k) => {
                     const v = show(k, c.rows[k] ?? null);
                     const top1 = k === repliesKey && fastest === i;
-                    const Icon = top1 ? Award : iconFor(k);
+                    const same = cols.length > 1 && !differs(k);
                     return (
                       <div
                         key={k}
                         onMouseEnter={() => setHover(k)}
                         className={cn(
-                          'min-w-0 rounded-[10px] px-2 py-1 ring-1 transition-shadow',
-                          top1 ? 'bg-ok-bg' : (cols.length === 1 || differs(k)) && 'bg-white',
-                          hover === k ? 'ring-[#2a7a4f]' : 'ring-transparent',
+                          'min-w-0 rounded-[12px] px-2 py-1 transition-colors',
+                          hover === k && 'bg-[#eef3f0]',
                         )}
                       >
-                        <dt className="flex items-center gap-1 text-[11px] leading-tight text-muted">
-                          <Icon
-                            className={cn('size-3.5 shrink-0', top1 ? 'text-ok' : 'text-orange-text')}
-                            aria-hidden
-                          />
-                          <span className="truncate" title={k}>
-                            {k === repliesKey ? 'Replies' : k}
-                          </span>
+                        <dt className="truncate text-[11.5px] leading-tight text-muted" title={k}>
+                          {k === repliesKey ? 'Replies' : k}
                         </dt>
                         <dd
                           className={cn(
-                            'mt-0.5 text-[12.5px] leading-[1.25] break-words',
-                            v === EMPTY
-                              ? 'text-muted'
-                              : top1
-                                ? 'font-semibold text-ok'
-                                : 'font-medium text-ink',
+                            'mt-0.5 text-[13.5px] leading-[1.25] tracking-[-0.01em] break-words',
+                            top1
+                              ? 'font-[600] text-ok'
+                              : same || v === EMPTY
+                                ? 'text-muted'
+                                : 'font-[600] text-ink',
                           )}
                         >
-                          {v}
+                          {top1 && (
+                            <Zap className="mr-0.5 -mt-0.5 inline size-3.5 fill-current" aria-hidden />
+                          )}
+                          {v.split(' · ').map((part, n) => (
+                            <Fragment key={n}>
+                              {n > 0 && ' · '}
+                              <span className={cn(part.length < 12 && 'whitespace-nowrap')}>{part}</span>
+                            </Fragment>
+                          ))}
                           {top1 && <span className="sr-only"> (fastest)</span>}
                         </dd>
                       </div>
@@ -518,51 +480,50 @@ function Cards({
               ))}
 
               {facilities.length > 0 && (
-                <div className="px-3.5 pt-2.5">
-                  <div className="flex min-h-5 items-center gap-2 text-[12px] text-muted">
-                    <p className="whitespace-nowrap">
-                      Facilities{' '}
-                      <span className="font-semibold text-ink">
-                        {has.length} of {allFacilities.length}
-                      </span>
-                    </p>
-                    {/* One block for each facility any of them has. */}
-                    <span aria-hidden className="flex h-1.5 min-w-0 flex-1 gap-[2px]">
-                      {allFacilities.map((f, n) => (
-                        <span
-                          key={f}
-                          className={cn(
-                            'flex-1 rounded-full',
-                            n < has.length ? 'bg-[#2a7a4f]' : 'bg-[#dde4ea]',
-                          )}
-                        />
-                      ))}
+                <div className="px-4 pt-2 roomy:pt-4">
+                  <p className="flex min-h-5 items-center gap-2 text-[13.5px] font-[600] text-ink">
+                    Facilities
+                    <span className="text-[12.5px] font-normal text-muted tabular-nums">
+                      {has.length} of {allFacilities.length}
                     </span>
-                    {best === i && <Badge>Most</Badge>}
-                  </div>
-                  <ul className="mt-1 -ml-1 grid grid-cols-2 gap-x-1 xl:grid-cols-[repeat(3,auto)]">
+                    {best === i && (
+                      <span className="ml-auto">
+                        <Badge>Most</Badge>
+                      </span>
+                    )}
+                  </p>
+                  <ul className="mt-1 -ml-1 grid grid-cols-2 gap-x-1 xl:grid-cols-[repeat(3,auto)] roomy:mt-1.5 roomy:gap-y-0.5">
                     {facilities.map((f) => {
                       const yes = has.includes(f);
                       const only = yes && cols.length > 1 && countWith(f) === 1;
-                      const Icon = featureIcon(f);
                       return (
                         <li
                           key={f}
                           onMouseEnter={() => setHover(f)}
                           className={cn(
-                            'flex min-w-0 items-center gap-1 rounded-[6px] px-1 text-[12px] leading-[1.5] ring-1',
-                            only ? 'bg-ok-bg font-medium text-ok' : yes ? 'text-ink' : 'text-muted',
-                            hover === f ? 'ring-[#2a7a4f]' : 'ring-transparent',
+                            'flex min-w-0 items-center gap-1 rounded-full px-1 py-px text-[12.5px] leading-[1.5] tracking-[-0.015em] transition-colors',
+                            only ? 'font-medium text-ink' : yes ? 'text-ink' : 'text-muted',
+                            hover === f && 'bg-[#eef3f0]',
                           )}
                         >
-                          <Icon
-                            className={cn('size-3.5 shrink-0', yes ? 'text-ok' : 'opacity-50')}
-                            aria-hidden
-                          />
                           <span
-                            className={cn('truncate', !yes && 'line-through decoration-[#b9c4ce]')}
-                            title={f}
+                            aria-hidden
+                            className={cn(
+                              'grid size-4 shrink-0 place-items-center rounded-full',
+                              only
+                                ? 'bg-[#1d7a45] text-white'
+                                : yes
+                                  ? 'bg-[#d9f2e2] text-[#1d6b37]'
+                                  : 'text-[#9aa6b1]',
+                            )}
                           >
+                            {yes ? (
+                              <Check className="size-2.5" strokeWidth={3.5} />
+                            ) : (
+                              <Minus className="size-2.5" strokeWidth={3} />
+                            )}
+                          </span>
+                          <span className="truncate" title={f}>
                             {f}
                           </span>
                           <span className="sr-only">
@@ -575,12 +536,12 @@ function Cards({
                 </div>
               )}
 
-              <div className="sticky bottom-0 self-end bg-page px-3.5 pt-2 pb-3">
+              <div className="sticky bottom-0 self-end bg-white px-3 pt-2 pb-3 roomy:pt-4">
                 <Link
                   href={href}
                   onClick={onClose}
                   aria-label={`View ${c.name}`}
-                  className={cn(buttonVariants({ variant: 'navy' }), 'w-full')}
+                  className={cn(buttonVariants({ variant: 'navy' }), 'w-full rounded-full')}
                 >
                   View {category === 'institutions' ? 'profile' : NOUN[category]}
                   <ArrowRight className="size-4" aria-hidden />
@@ -609,7 +570,7 @@ function AddAnother({ category, onClose }: { category: CompareCategory; onClose:
     <Link
       href={SEARCH[category]}
       onClick={onClose}
-      className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[18px] border border-dashed border-[#8a96a3] px-4 text-[14px] font-medium text-navy hover:bg-page"
+      className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[26px] border border-dashed border-[#8a96a3] px-4 text-[14px] font-medium text-navy hover:bg-white"
     >
       <Plus className="size-4" aria-hidden /> Add another {NOUN[category]}
     </Link>
@@ -618,32 +579,8 @@ function AddAnother({ category, onClose }: { category: CompareCategory; onClose:
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="-my-1 rounded-full bg-ok-bg px-2 py-px text-[11.5px] font-semibold whitespace-nowrap text-ok">
+    <span className="-my-1 rounded-full bg-[#d9f2e2] px-2.5 py-0.5 text-[11.5px] leading-4 font-semibold whitespace-nowrap text-ok">
       {children}
     </span>
   );
-}
-
-const ICONS: [RegExp, LucideIcon][] = [
-  [/fees|tuition|price/i, Wallet],
-  [/rating|reviews/i, Star],
-  [/replies/i, Clock],
-  [/boarding|hostel/i, BedDouble],
-  [/level|class|award/i, GraduationCap],
-  [/curriculum|subject|programmes|pages/i, BookOpen],
-  [/district/i, MapPin],
-  [/facilit/i, Building2],
-  [/founded|intake/i, CalendarDays],
-  [/gender|students/i, Users],
-  [/religion/i, Church],
-  [/accredited/i, ShieldCheck],
-  [/duration/i, Timer],
-  [/entry/i, ClipboardCheck],
-  [/mode/i, Laptop],
-  [/institution|provider/i, Landmark],
-  [/sales/i, TrendingUp],
-  [/type/i, Tag],
-];
-function iconFor(key: string): LucideIcon {
-  return ICONS.find(([re]) => re.test(key))?.[1] ?? CircleDot;
 }

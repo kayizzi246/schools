@@ -29,7 +29,7 @@ export function CompareModal({ open, onClose }: { open: boolean; onClose: () => 
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="mx-0 mt-auto mb-0 max-h-none w-full max-w-none overflow-hidden rounded-t-[22px] bg-white p-0 text-ink backdrop:bg-[#0a0a0a]/45 backdrop:backdrop-blur-[3px] open:animate-[review-pop_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:open:animate-none lg:m-auto lg:w-[min(1200px,calc(100vw-32px))] lg:rounded-[22px]"
+      className="mx-0 mt-auto mb-0 max-h-none w-full max-w-none overflow-hidden rounded-t-[22px] bg-white p-0 text-ink backdrop:bg-[#0a0a0a]/45 backdrop:backdrop-blur-[3px] open:animate-[review-pop_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:open:animate-none lg:m-auto lg:w-[min(1280px,calc(100vw-32px))] lg:rounded-[22px]"
     >
       <div className="flex max-h-[min(780px,96dvh)] flex-col lg:max-h-[calc(100dvh-16px)]">
         {open && <CompareTable onClose={onClose} />}

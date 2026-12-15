@@ -2,7 +2,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRouter } from 'next/navigation';
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Loader2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   AWARD_LEVELS,
@@ -19,7 +19,8 @@ import {
 } from '@edu/shared';
 import { searchHref } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
-import { FILTERS, type FilterDef } from './filter-config';
+import { FILTERS } from './filter-config';
+import { FilterDialog, keysOf, type Extra } from './filter-dialog';
 import { PanelSelect, type Opt } from './panel-select';
 import { RollingHint } from './rolling-hint';
 import type { Lists } from './lists';
@@ -75,10 +76,10 @@ const IN_BAR: Record<At, string> = {
 };
 /** The same dropdown in the Filters dialog: only while it is not in the bar. */
 const IN_DIALOG: Record<At, string> = {
-  md: 'hidden',
-  lg: 'hidden md:max-lg:flex',
-  xl: 'hidden md:max-xl:flex',
-  '2xl': 'hidden md:max-2xl:flex',
+  md: 'hidden md:hidden',
+  lg: 'hidden md:flex lg:hidden',
+  xl: 'hidden md:flex xl:hidden',
+  '2xl': 'hidden md:flex 2xl:hidden',
 };
 /** The dialog's dropdown section: shown while any of the category's dropdowns is out of the bar. */
 const DIALOG_GRID: Record<At, string> = {
@@ -106,12 +107,6 @@ const box =
   'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[15px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
   'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[17px] font-normal text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
-const chip =
-  'inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 px-3.5 text-[14px] font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none';
-
-/** Advanced filters (only in the dialog): every filter of the category that is not a bar dropdown. */
-type Extra = Exclude<FilterDef, { kind: 'radius' }>;
-const keysOf = (f: Extra) => (f.kind === 'range' ? f.keys : [f.key]);
 
 export function SearchPanel({
   category,
@@ -128,7 +123,13 @@ export function SearchPanel({
 }) {
   const router = useRouter();
   const id = useId();
-  const [pending, start] = useTransition();
+  // Shown until the page comes back with the new search.
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setTimeout(() => setPending(false), 15_000); // the spinner never stays on by mistake
+    return () => window.clearTimeout(t);
+  }, [pending]);
   const fields = FIELDS[category];
   const extras = FILTERS[category].filter(
     (f): f is Extra => f.kind !== 'radius' && !fields.some((b) => keysOf(f as Extra).includes(b.key)),
@@ -151,6 +152,20 @@ export function SearchPanel({
   const [q, setQ] = useState(params.q ?? '');
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>(extrasFromParams);
+  // The name last searched for, so results that arrive while someone is still typing do not undo their letters.
+  const [sentQ, setSentQ] = useState(params.q ?? '');
+  // A new search (from here, a removed chip, Back): the boxes follow the address.
+  const seen = JSON.stringify(params);
+  const [lastSeen, setLastSeen] = useState(seen);
+  if (lastSeen !== seen) {
+    setLastSeen(seen);
+    setPending(false);
+    setValues(initial);
+    if ((params.q ?? '') !== sentQ.trim()) {
+      setQ(params.q ?? '');
+      setSentQ(params.q ?? '');
+    }
+  }
   const dirty = Object.values(values).some(Boolean) || q.trim() !== '';
   const activeExtras = extras.filter((f) => keysOf(f).some((k) => params[k])).length;
   // Dropdowns not in the bar at md–2xl count too, so the badge says what the dialog holds at that width.
@@ -158,14 +173,35 @@ export function SearchPanel({
     fields.filter((f) => ORDER.indexOf(f.at) >= ORDER.indexOf(at) && values[f.key]).length;
   const lastAt = fields.reduce<At>((m, f) => (ORDER.indexOf(f.at) > ORDER.indexOf(m) ? f.at : m), 'md');
 
-  const go = (next: Record<string, string>, query: string, more: Record<string, string> = {}) => {
+  const go = (
+    next: Record<string, string>,
+    query: string,
+    more: Record<string, string> = {},
+    typing = false,
+  ) => {
     const rest = Object.fromEntries(Object.entries(keep).filter(([k]) => !fields.some((f) => f.key === k)));
     const href = searchHref(
       { ...rest, ...more, ...next, q: query.trim() || undefined, page: undefined },
       category,
     );
-    start(() => router.push(href));
+    setPending(href !== window.location.pathname + window.location.search);
+    setSentQ(query);
+    // While typing, one step in the history, and the page does not jump.
+    if (typing) router.replace(href, { scroll: false });
+    else router.push(href);
   };
+
+  // Searches by itself a moment after the last letter (owner, 2026-12-15), from two letters on; also when emptied.
+  const searchTyped = useRef(() => {});
+  useEffect(() => {
+    searchTyped.current = () => go(values, q, {}, true);
+  });
+  useEffect(() => {
+    const text = q.trim();
+    if (text === sentQ.trim() || text.length === 1) return;
+    const t = window.setTimeout(() => searchTyped.current(), 450);
+    return () => window.clearTimeout(t);
+  }, [q, sentQ]);
 
   const optsOf = (f: Extra): Opt[] =>
     f.kind === 'multi' || f.kind === 'single'
@@ -273,6 +309,7 @@ export function SearchPanel({
           open={open}
           onOpenChange={(v) => {
             if (v) setDraft(extrasFromParams());
+            else setValues(initial); // closed without "Show results": nothing changes
             setOpen(v);
           }}
         >
@@ -298,141 +335,45 @@ export function SearchPanel({
               <span className="hidden 2xl:inline">{badge(activeExtras)}</span>
             </button>
           </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-            <Dialog.Content
-              aria-describedby={undefined}
-              className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-[18px] bg-white data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[86dvh] md:w-[min(640px,calc(100vw-32px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[16px] md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:zoom-in-95"
-            >
-              <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-                <Dialog.Title className="text-[18px] font-extrabold text-ink">Filters</Dialog.Title>
-                <Dialog.Close
-                  aria-label="Close"
-                  className="grid size-11 cursor-pointer place-items-center rounded-[9px] text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
-                >
-                  <X className="size-5" aria-hidden />
-                </Dialog.Close>
-              </div>
-
-              <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
-                {/* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */}
-                <div className={cn('grid gap-4 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
-                  {fields.map((f) => (
-                    <PanelSelect
-                      key={f.key}
-                      label={f.label}
-                      any={f.any}
-                      options={optionsOf(f)}
-                      value={values[f.key] ?? ''}
-                      onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
-                      className={cn('w-full', IN_DIALOG[f.at])}
-                    />
-                  ))}
-                </div>
-
-                {extras.map((f) => (
-                  <fieldset key={keysOf(f).join('-')}>
-                    <legend className="mb-2.5 text-[14px] font-bold text-ink">{f.label}</legend>
-                    {f.kind === 'range' ? (
-                      <div className="flex items-center gap-2">
-                        {f.keys.map((k, i) => (
-                          <label key={k} className="min-w-0 flex-1">
-                            <span className="sr-only">
-                              {f.label}: {f.placeholder[i]}
-                            </span>
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min={0}
-                              step={f.step}
-                              placeholder={f.placeholder[i]}
-                              value={draft[k] ?? ''}
-                              onChange={(e) =>
-                                setDraft((s) => ({ ...s, [k]: e.target.value.replace(/\D/g, '') }))
-                              }
-                              className={cn(
-                                box,
-                                'font-semibold placeholder:font-medium placeholder:text-muted',
-                              )}
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    ) : f.kind === 'bool' ? (
-                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-semibold text-ink">
-                        <input
-                          type="checkbox"
-                          checked={draft[f.key] === 'true'}
-                          onChange={(e) =>
-                            setDraft((s) => ({ ...s, [f.key]: e.target.checked ? 'true' : '' }))
-                          }
-                          className="size-5 accent-[#14532d]"
-                        />
-                        Yes, only these
-                      </label>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {optsOf(f).map((opt) => {
-                          const cur = (draft[f.key] ?? '').split(',').filter(Boolean);
-                          const on = cur.includes(opt.value);
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              aria-pressed={on}
-                              onClick={() =>
-                                setDraft((s) => ({
-                                  ...s,
-                                  [f.key]:
-                                    f.kind === 'single'
-                                      ? on
-                                        ? ''
-                                        : opt.value
-                                      : (on ? cur.filter((v) => v !== opt.value) : [...cur, opt.value]).join(
-                                          ',',
-                                        ),
-                                }))
-                              }
-                              className={cn(
-                                chip,
-                                on
-                                  ? 'border-navy bg-navy text-white'
-                                  : 'border-[#cdd6df] bg-white text-ink hover:border-navy/50',
-                              )}
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </fieldset>
+          <FilterDialog
+            open={open}
+            category={category}
+            view={params.view}
+            extras={extras}
+            draft={draft}
+            setDraft={setDraft}
+            optionsOf={optsOf}
+            query={{
+              ...params,
+              ...values,
+              ...draft,
+              q: q.trim(),
+              category,
+              page: undefined,
+              display: undefined,
+            }}
+            basics={
+              /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
+              <div className={cn('grid gap-4 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
+                {fields.map((f) => (
+                  <PanelSelect
+                    key={f.key}
+                    label={f.label}
+                    any={f.any}
+                    options={optionsOf(f)}
+                    value={values[f.key] ?? ''}
+                    onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
+                    className={cn('w-full', IN_DIALOG[f.at])}
+                  />
                 ))}
               </div>
-
-              <div className="flex gap-2 border-t border-line px-5 py-3.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
-                    setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
-                  }}
-                  className="inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-[15px] font-bold text-navy underline-offset-4 hover:underline"
-                >
-                  Clear all
-                </button>
-                <button
-                  type="button"
-                  onClick={apply}
-                  data-testid="filters-apply"
-                  className="ml-auto inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-orange px-6 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
-                >
-                  {pending && <Loader2 className="size-[18px] animate-spin" aria-hidden />}
-                  Show results
-                </button>
-              </div>
-            </Dialog.Content>
-          </Dialog.Portal>
+            }
+            onClear={() => {
+              setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
+              setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
+            }}
+            onApply={apply}
+          />
         </Dialog.Root>
 
         <button

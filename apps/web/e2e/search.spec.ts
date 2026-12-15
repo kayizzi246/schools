@@ -18,7 +18,7 @@ const money = (t: string) => Number(t.replace(/[^\d]/g, ''));
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1200) < 768;
 
 async function cards(page: Page) {
-  await expect(page.getByTestId('result-count')).toBeAttached();
+  await expect(page.locator('#main').getByTestId('result-count')).toBeAttached();
   return page.getByTestId('result-card');
 }
 
@@ -169,7 +169,7 @@ test('AT-09 compare: max 3, same category, 3 columns', async ({ page }) => {
 
 test('AT-10 nonsense query shows the empty state with suggestions', async ({ page }) => {
   await page.goto('/schools?q=zzqxw');
-  const empty = page.getByTestId('empty-state');
+  const empty = page.locator('#main').getByTestId('empty-state');
   await expect(empty).toBeVisible();
   await expect(empty).toContainText(/No results/i);
   await expect(empty.getByRole('link').first()).toBeVisible();
@@ -212,4 +212,71 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await page.waitForLoadState('networkidle');
   await choose(page, 'Gender', 'Girls');
   await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
+});
+
+test('Filters: live count, sliders, chosen chips, and a close without applying changes nothing', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'phones have no Filters button');
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const panel = page.getByTestId('search-panel');
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  const show = dialog.getByRole('button', { name: /^Show \d+ schools?$/ });
+  await panel.getByTestId('filters-button').click();
+
+  const fees = dialog.getByRole('group', { name: 'Fees per term (UGX)' });
+  await fees.getByRole('button', { name: 'Under 500,000' }).click();
+  await expect(fees.getByLabel('Max')).toHaveValue('500,000');
+  await expect(dialog.getByRole('list', { name: 'Chosen filters' })).toContainText('Up to UGX 500,000');
+  // The slider is the same value: one step up.
+  await fees.getByRole('slider', { name: /highest/ }).press('ArrowRight');
+  await expect(fees.getByLabel('Max')).toHaveValue('550,000');
+
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/schools$/);
+  await panel.getByTestId('filters-button').click();
+  await expect(fees.getByLabel('Max')).toHaveValue('');
+
+  await fees.getByRole('button', { name: '500,000 to 1M' }).click();
+  await expect(show).toBeVisible();
+  await expect
+    .poll(async () => {
+      const api = await (
+        await page.request.get(`${API}/search?category=schools&feesMin=500000&feesMax=1000000&preview=1`)
+      ).json();
+      return (await show.innerText()) === `Show ${api.total} ${api.total === 1 ? 'school' : 'schools'}`;
+    })
+    .toBe(true);
+  await show.click();
+  await expect(page).toHaveURL(/feesMin=500000/);
+  await expect(page).toHaveURL(/feesMax=1000000/);
+  await expect(dialog).toBeHidden();
+});
+
+test('a name search on the same page always finishes', async ({ page }) => {
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const panel = page.getByTestId('search-panel');
+  for (const word of ['Primary', 'College', 'Nursery']) {
+    await panel.getByLabel('Name').fill(word);
+    await panel.getByRole('button', { name: /^search$/i }).click();
+    await expect(page).toHaveURL(new RegExp(`q=${word}`));
+    await expect(panel.getByRole('button', { name: /^search$/i })).toBeEnabled();
+  }
+});
+
+test('searches while typing, keeps the letters and the focus', async ({ page }) => {
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const name = page.getByTestId('search-panel').getByLabel('Name');
+  await name.pressSequentially('lak', { delay: 80 });
+  await expect(page).toHaveURL(/\/schools\?q=lak$/);
+  for (const t of await (await cards(page)).locator('h3').allInnerTexts()) expect(t).toMatch(/lak/i);
+  await expect(name).toBeFocused();
+  await name.pressSequentially('eview', { delay: 80 });
+  await expect(page).toHaveURL(/\/schools\?q=lakeview$/);
+  await expect(name).toHaveValue('lakeview');
+  await name.fill('');
+  await expect(page).toHaveURL(/\/schools$/);
 });

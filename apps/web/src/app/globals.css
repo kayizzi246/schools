@@ -130,6 +130,123 @@
 /* Compare: more air where the screen is tall enough for it. */
 @custom-variant roomy (@media (min-height: 740px) and (min-width: 1280px));
 
+/* Home notification, New Year 2027: fireworks whose rays fly out, twinkling dust, a gold year that rolls 6 to 7. */
+@keyframes ny-ray {
+  0% {
+    stroke-dashoffset: 0.3;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes ny-dust {
+  50% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+}
+@keyframes ny-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes ny-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+.ny-burst line {
+  stroke-dasharray: 0.3 2;
+  stroke-dashoffset: 0.3;
+  animation: ny-ray 3.8s cubic-bezier(0.16, 0.8, 0.3, 1) infinite backwards;
+}
+.ny-dust {
+  animation: ny-dust 2.4s ease-in-out infinite;
+}
+.ny-year {
+  background: linear-gradient(100deg, #ffc857 0%, #ffe9b0 25%, #ffc857 50%, #ffe9b0 75%, #ffc857 100%) 0 0 /
+    200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: ny-shine 6s linear infinite;
+}
+.ny-roll {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-1em);
+  color: #ffd77f;
+  animation: ny-roll 900ms cubic-bezier(0.6, 0, 0.2, 1) 900ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-burst line,
+  .ny-dust,
+  .ny-year,
+  .ny-roll {
+    animation: none;
+  }
+  .ny-burst line {
+    stroke-dasharray: none;
+    opacity: 0.45;
+  }
+}
+
+/* Filters: two range inputs on one track. Only the handles take the pointer, so both can be dragged. */
+.range-two input {
+  position: absolute;
+  inset: 0 -14px;
+  width: calc(100% + 28px);
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  outline: none;
+}
+.range-two input::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.range-two input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 3px 8px rgb(15 63 34 / 0.25);
+  cursor: grab;
+  pointer-events: auto;
+}
+.range-two input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 3px 8px rgb(15 63 34 / 0.25);
+  cursor: grab;
+  pointer-events: auto;
+}
+.range-two input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 0 0 7px rgb(42 122 79 / 0.3);
+}
+.range-two input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-navy),
+    0 0 0 7px rgb(42 122 79 / 0.3);
+}
+
 /* Search pages: a wider page so the one-row search bar and the result rows have room (owner, 2026-12-12). */
 @utility container-wide {
   @apply mx-auto w-full max-w-[1600px] px-4 md:px-6 xl:px-8;
@@ -458,6 +575,13 @@
 
 /* Dashboard look (2026-12-10, owner's dashboard reference): soft grey fields that turn white with a green glow on
    focus, taller and rounder; dropdowns with room for their arrow. Only inside the dashboard's main area. */
+/* Smaller text in the dashboard (owner, 2026-12-15). */
+.dash-main {
+  --text-sm: 0.8125rem; /* 13px */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem; /* 14px */
+  --text-base--line-height: 1.375rem;
+}
 .dash-main {
   --field-accent: #2a7a4f;
   --field-ring: rgb(42 122 79 / 0.16);
@@ -477,6 +601,13 @@
   font-weight: 500;
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
 }
+@media (min-width: 768px) {
+  .dash-main input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  .dash-main select,
+  .dash-main textarea {
+    font-size: 14px;
+  }
+}
 .dash-main :is(input, select, textarea):hover:not(:focus, [aria-invalid='true']) {
   border-color: #9aa6b2;
 }
@@ -486,7 +617,7 @@
 }
 .dash-main label.mb-1\.5,
 .dash-main legend {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-ink);
 }
@@ -930,13 +1061,17 @@ a.dash-card:hover,
   color: #2a7a4f;
 }
 
-/* Dashboard headings and buttons (2026-12-10, owner's request): every heading in weight 900; buttons get a soft
+/* Dashboard headings and buttons (2026-12-10, owner's request): buttons get a soft
    gradient, a light top edge, a coloured shadow and a small lift on hover. Text on orange stays #094a0b. */
-/* Owner, 2026-12-14 (later): every dashboard heading in weight 900. Outside the Tailwind layers, so it wins over a
+/* The page's main heading in weight 900. Outside the Tailwind layers, so it wins over a
    heading's own weight class. */
 .dash-shell :is(h1, h2, h3, h4, h5, h6) {
   font-weight: 900;
   letter-spacing: -0.01em;
+}
+/* Only the page's main heading is extra heavy (owner, 2026-12-15); the smaller ones are normal bold. */
+.dash-shell :is(h2, h3, h4, h5, h6) {
+  font-weight: 600;
 }
 .dash-shell .btn:not(.btn-link) {
   border-radius: 12px;
@@ -1142,8 +1277,8 @@ body:has(.profile-page) {
   min-height: 46px;
   align-items: center;
   gap: 0.6rem;
-  border: 1.5px solid #d5dce3;
-  border-radius: 11px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
   background: #fff;
   padding: 0 0.9rem;
   color: var(--color-ink);
@@ -1159,16 +1294,20 @@ body:has(.profile-page) {
 .dd-trigger:has(> svg:first-child) {
   padding-left: 2.5rem;
 }
-.dd-trigger:hover:not(:disabled) {
-  border-color: #b9c3cd;
+.dash-main .dd-trigger {
+  border: 1.5px solid #d5dce3;
+  border-radius: 11px;
 }
-.dd-trigger:focus-visible,
-.dd-trigger[data-open] {
+.dash-main .dd-trigger:hover:not(:disabled) {
+  border-color: #9aa6b2;
+}
+.dd-trigger.dd-trigger:focus-visible,
+.dd-trigger.dd-trigger[data-open] {
   outline: none;
   border-color: var(--field-accent);
   box-shadow: 0 0 0 4px var(--field-ring);
 }
-.dd-trigger[aria-invalid='true'] {
+.dd-trigger.dd-trigger[aria-invalid='true'] {
   border-color: var(--color-bad);
 }
 .dd-trigger:disabled {
@@ -1185,11 +1324,33 @@ body:has(.profile-page) {
 .dd-trigger[data-open] .dd-chevron {
   color: var(--field-accent);
 }
+/* Lower box for table rows and photo cards. */
+.dd-compact {
+  min-height: 44px;
+  font-size: 14px;
+}
+/* Round and bold, for the search bars. */
+.dd-pill {
+  min-height: 48px;
+  border: 2px solid var(--field-border);
+  border-radius: 999px;
+  padding-inline: 1.1rem;
+  font-weight: 800;
+  color: #111111;
+  box-shadow: none;
+}
+.dd-pill .dd-placeholder {
+  color: inherit;
+  font-weight: inherit;
+}
 .dd-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: fixed;
+  inset: auto;
   z-index: 60;
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink);
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid #e3e8ee;
   border-radius: 14px;
@@ -1199,12 +1360,13 @@ body:has(.profile-page) {
     0 4px 10px -4px rgb(16 24 40 / 0.08);
   animation: dd-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
+.dd-panel:popover-open {
+  display: flex;
+}
 .dd-down {
-  top: calc(100% + 6px);
   transform-origin: top;
 }
 .dd-up {
-  bottom: calc(100% + 6px);
   transform-origin: bottom;
 }
 @keyframes dd-in {
@@ -1246,7 +1408,10 @@ body:has(.profile-page) {
   outline: none;
 }
 .dd-list {
-  max-height: 264px;
+  min-height: 0;
+  max-height: 280px;
+  margin: 0;
+  list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.35rem;
@@ -1276,6 +1441,24 @@ body:has(.profile-page) {
 .dd-tick {
   color: #1d6b37;
 }
+.dd-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #5b6774;
+}
+.dd-option[aria-selected='true'] .dd-icon {
+  color: #1d6b37;
+}
+.dash-dark .dd-icon {
+  color: #a8a8a8;
+}
+@media (min-width: 768px) {
+  .dash-main .dd-trigger,
+  .dash-main .dd-option {
+    font-size: 14px;
+  }
+}
 .dd-empty {
   padding: 0.75rem;
   color: #5b6774;
@@ -1287,13 +1470,13 @@ body:has(.profile-page) {
   }
 }
 /* Dashboard dark mode. */
-.dash-dark .dd-trigger {
+.dash-dark .dd-trigger.dd-trigger {
   border-color: rgb(255 255 255 / 0.12);
   background: #111111;
   color: #ededed;
   box-shadow: none;
 }
-.dash-dark .dd-trigger:hover:not(:disabled) {
+.dash-dark .dd-trigger.dd-trigger:hover:not(:disabled) {
   border-color: rgb(255 255 255 / 0.22);
 }
 .dash-dark .dd-placeholder,

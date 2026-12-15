@@ -59,10 +59,43 @@ function Bar() {
   );
 }
 
+/**
+ * Next 15.5 sometimes misses that the data of the next page has arrived (when the server answers fast) and stays on
+ * the old page for good: a search, a removed filter or a link that seems to do nothing. Any React update makes it look
+ * again, so this makes a few tiny ones each time page data (?_rsc=) has finished loading.
+ * Remove it when a newer Next version passes e2e "a name search on the same page always finishes" without it.
+ */
+function NavNudge() {
+  const [, nudge] = useState(0);
+  useEffect(() => {
+    if (typeof PerformanceObserver === 'undefined') return;
+    const timers = new Set<number>();
+    const seen = new PerformanceObserver((list) => {
+      if (!list.getEntries().some((e) => e.name.includes('_rsc='))) return;
+      for (const ms of [0, 60, 200, 500, 1200]) {
+        const t = window.setTimeout(() => {
+          timers.delete(t);
+          nudge((n) => n + 1);
+        }, ms);
+        timers.add(t);
+      }
+    });
+    seen.observe({ type: 'resource' });
+    return () => {
+      seen.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+  return null;
+}
+
 export function NavProgress() {
   return (
-    <Suspense fallback={null}>
-      <Bar />
-    </Suspense>
+    <>
+      <NavNudge />
+      <Suspense fallback={null}>
+        <Bar />
+      </Suspense>
+    </>
   );
 }

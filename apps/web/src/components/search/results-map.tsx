@@ -56,7 +56,7 @@ export default function ResultsMap({
         const a = document.createElement('a');
         a.href = href;
         a.textContent = r.name;
-        a.style.fontWeight = '400';
+        a.style.fontWeight = '600';
         div.append(a, document.createElement('br'), document.createTextNode(price));
         L.marker([r.lat, r.lng], { icon, title: r.name }).addTo(map).bindPopup(div);
       }

@@ -41,7 +41,7 @@ export function RecentlyViewed() {
               </span>
               <span className="min-w-0">
                 <span className="block text-[12px] font-semibold text-orange-text">{it.kind}</span>
-                <span className="line-clamp-2 text-[14px] leading-snug font-normal text-ink">{it.name}</span>
+                <span className="line-clamp-2 text-[14px] leading-snug font-[600] text-ink">{it.name}</span>
                 <span className="block text-[12px] text-muted">{ago(it.at)}</span>
               </span>
             </Link>

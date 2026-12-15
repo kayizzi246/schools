@@ -58,9 +58,9 @@ export function Directory() {
   return (
     <nav
       aria-labelledby="directory"
-      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] p-3 text-left text-white sm:p-4"
+      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] px-3 py-4 text-left text-white sm:p-4"
     >
-      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+      <div className="mb-4 flex items-center justify-between gap-2 px-1 sm:mb-3">
         <h2
           id="directory"
           className="text-[15px] font-extrabold whitespace-nowrap min-[380px]:text-[16px] text-white md:text-[17px]"
@@ -80,18 +80,20 @@ export function Directory() {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-2.5 sm:gap-2 xl:grid-cols-4">
         {shown.map(({ label, group, href, Icon }) => (
           <li key={label} className="min-w-0">
             <Link
               href={href}
-              className="group flex h-full min-h-12 items-center gap-2.5 rounded-[12px] border border-white/10 bg-white/[.06] px-2.5 py-2 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
+              className="group flex h-full min-h-[70px] items-center gap-2.5 rounded-[12px] border border-white/10 bg-white/[.06] px-2.5 py-2 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-white text-navy sm:size-9">
+              <span className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-white text-navy">
                 <Icon className="size-[18px]" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-bold text-white">{label}</span>
+                <span className="block truncate text-[13.5px] font-bold sm:text-[13px] text-white">
+                  {label}
+                </span>
                 <span className="block truncate text-[11.5px] text-white/80 max-sm:hidden">{group}</span>
               </span>
               <ChevronRight

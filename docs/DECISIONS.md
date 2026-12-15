@@ -779,3 +779,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Compare cards (replaces the colours and meter described above): white cards without boxes inside, a large fee, plain label + value facts. Facts all the items share are grey; differences are dark and semi-bold; green marks the best. Facilities are a tick or a dash, with a solid tick when only one item has it.
 - Key features on profiles: plain one-colour lists in named groups (Learning, Sport and activities, Living and care, Also here) from 6 features up; a shorter list has no groups. Groups are picked from words in the name (`listing-layout.tsx`).
 - `bg-hero` is a grainy gradient, deep blue-green to leaf green. Home lists the top 10 of each category (was 5).
+
+## 2026-12-15 · Dashboard redesign and a simpler home page (owner)
+
+- **Your week** (dashboard home): three goals (answer every parent, reply within 2 days, complete the profile) as rings, a weekly reply streak, this week against last week, and milestones. All numbers come from real enquiries, views and reviews (`apps/api/src/manage/momentum.ts`, returned as `week` by the overview endpoint). Nothing is stored, so there is no new table.
+- **Plans & payments**: days left in the term, one card per plan (each lists only what it adds), and one comparison table from `SCHOOL_PLAN_FEATURES`.
+- **Leads**: the four steps (New, Replied, Visit booked, Admitted) are the filters. Each card shows how long the parent has waited and one button for the next step.
+- **Photos**: a photo wall with a large cover. Tap a photo to change its caption, facility, place or cover; drag works with a mouse. Video and flier share one Premium card while locked.
+- **Home**: the crowded blocks (carousels, chat card) were replaced by four plain tiles and one animated 2027 panel. It counts down to New Year from the real date and makes no offers. The panel is for this season: remove or change `components/home/promo-2027.tsx` after the first-term intake.
+- All animations stop when the device asks for reduced motion.
+- Charts are hidden from the keyboard order (`accessibilityLayer={false}`): the same numbers are in the day-by-day table.

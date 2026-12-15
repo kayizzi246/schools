@@ -5,8 +5,11 @@ import type { InstitutionResult, MaterialResult, SchoolResult, SearchResult } fr
 import { ExploreBlocks, type HomeBursary } from '@/components/home/explore-blocks';
 import { serverApi } from '@/lib/server-api';
 
-/** Home shows the top 5 of each list; "See all" opens the full ranking (owner, 2026-12-12). */
-const TOP = 5;
+/** Home shows the top 10 of each list; "See all" opens the full ranking (owner, 2026-12-15; was 5). */
+const TOP = 10;
+
+/** "parents love in 2027": already next year (owner, 2026-12-15); after 2027 it follows the calendar. */
+const HEADING_YEAR = Math.max(2027, new Date().getFullYear());
 
 /** Top-rated lists for the home comparison table: ranked by reviews only, Featured never included. */
 async function topRanked(): Promise<RankedTab[]> {
@@ -70,7 +73,7 @@ export default async function HomePage() {
           bursaries={bursaries}
         />
 
-        <TopRanked tabs={ranked} year={new Date().getFullYear()} />
+        <TopRanked tabs={ranked} year={HEADING_YEAR} />
         <HomeCta />
       </div>
     </>

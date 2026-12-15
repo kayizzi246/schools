@@ -164,7 +164,7 @@ export function ListingRow({
           )}
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="text-[16px] leading-tight font-[800] break-words text-[#0f2418] max-xl:line-clamp-2">
+          <h3 className="text-[16px] leading-tight font-normal break-words text-[#0f2418] max-xl:line-clamp-2">
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>

@@ -268,7 +268,7 @@ function SavedContent({ onClose }: { onClose: () => void }) {
                           <Link
                             href={v.href}
                             onClick={onClose}
-                            className="block text-[15px] leading-snug font-bold break-words text-navy hover:underline"
+                            className="block text-[15px] leading-snug font-normal break-words text-navy hover:underline"
                           >
                             {v.name}
                           </Link>

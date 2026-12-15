@@ -294,7 +294,7 @@ export function SimilarStrip({
                 )}
               </div>
               <div className="p-3">
-                <p className="truncate font-bold text-ink group-hover:text-navy">{x.name}</p>
+                <p className="truncate font-normal text-ink group-hover:text-navy">{x.name}</p>
                 <p className="mt-0.5 font-bold text-navy tabular-nums">{x.price}</p>
                 <p className="mt-0.5 truncate text-[13px] text-muted">{x.sub}</p>
               </div>

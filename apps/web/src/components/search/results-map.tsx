@@ -49,14 +49,14 @@ export default function ResultsMap({
               : '';
         const icon = L.divIcon({
           className: '',
-          html: `<div style="background:${r.featured ? '#f39c32' : '#14532d'};color:${r.featured ? '#14532d' : '#fff'};border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font:700 12px Inter">${r.rating ? r.rating.toFixed(1) : '•'}</div>`,
+          html: `<div style="background:${r.featured ? '#f39c32' : '#14532d'};color:${r.featured ? '#14532d' : '#fff'};border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font:700 12px var(--font-sans)">${r.rating ? r.rating.toFixed(1) : '•'}</div>`,
           iconSize: [28, 28],
         });
         const div = document.createElement('div');
         const a = document.createElement('a');
         a.href = href;
         a.textContent = r.name;
-        a.style.fontWeight = '700';
+        a.style.fontWeight = '400';
         div.append(a, document.createElement('br'), document.createTextNode(price));
         L.marker([r.lat, r.lng], { icon, title: r.name }).addTo(map).bindPopup(div);
       }

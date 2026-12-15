@@ -162,7 +162,7 @@ export function CompareBar() {
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">
                   {n + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink" title={it.name}>
+                <span className="min-w-0 flex-1 truncate text-sm font-normal text-ink" title={it.name}>
                   {it.name}
                 </span>
                 <button

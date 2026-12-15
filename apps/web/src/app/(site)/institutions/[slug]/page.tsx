@@ -246,7 +246,7 @@ export default async function InstitutionPage({ params }: Props) {
                     <tbody>
                       {i.programmes.map((p) => (
                         <tr key={p.id} className="border-b border-line last:border-0 hover:bg-[#fafbfd]">
-                          <th scope="row" className="px-3 py-3 font-semibold">
+                          <th scope="row" className="px-3 py-3 font-normal">
                             <Link href={`/programmes/${p.slug}`} className="text-navy hover:underline">
                               {p.name}
                             </Link>

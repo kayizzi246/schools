@@ -188,7 +188,7 @@ export function CompareTable() {
                 <Link
                   href={`${HREF[category!]}${c.slug}`}
                   className={cn(
-                    'mt-2 line-clamp-2 leading-snug font-bold hover:underline',
+                    'mt-2 line-clamp-2 leading-snug font-normal hover:underline',
                     i === hi ? 'text-[17px] text-navy' : 'text-[15px] text-ink',
                   )}
                 >
@@ -334,7 +334,7 @@ function Carousel({ cols, keys, category }: { cols: Column[]; keys: string[]; ca
               </span>
               <Link
                 href={`${HREF[category]}${c.slug}`}
-                className="min-w-0 flex-1 text-[16px] leading-snug font-[800] text-[#0f2418] hover:underline"
+                className="min-w-0 flex-1 text-[16px] leading-snug font-normal text-[#0f2418] hover:underline"
               >
                 {c.name}
               </Link>

@@ -2,35 +2,22 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import {
-  ArrowDown,
-  ArrowUp,
-  FileText,
-  Building2,
-  ImagePlus,
-  Rocket,
-  Star,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { FileText, ImagePlus, Rocket, Upload } from 'lucide-react';
 import { UPLOAD_KINDS, label } from '@edu/shared';
 import { SelectField, TextField } from '@/components/dashboard/fields';
-import { ConfirmButton, Empty, Loading, PageHeader, Panel, Toast } from '@/components/dashboard/ui';
+import { ConfirmButton, Loading, PageHeader, Panel, Toast } from '@/components/dashboard/ui';
 import { FormAlert } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ApiError, api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { MB, uploadFile } from '@/lib/upload';
 import { useApi } from '@/lib/use-api';
-import { featureIcon } from '@/lib/feature-icons';
-import { cn } from '@/lib/utils';
 import { NeedsListing } from './pages';
-import { PlanGate, UpgradeCard } from './plan-lock';
+import { UpgradeCard } from './plan-lock';
 import { nextPlan } from './sales';
+import { PhotoGallery, type UploadState } from './photo-gallery';
 import { SchoolVideo } from './school-video';
-import { base, type Kind, type Photo } from './types';
+import { base, type Kind } from './types';
 import { useListing } from './use-listing';
 
 const msg = (e: unknown) =>
@@ -41,9 +28,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const [drag, setDrag] = useState(false);
-  const [dragId, setDragId] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState<UploadState | null>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const [doc, setDoc] = useState({ name: '', kind: 'REGISTRATION_CERTIFICATE' });
   const brochureInput = useRef<HTMLInputElement>(null);
@@ -56,6 +41,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const photos = [...data.photos].sort((a, b) => a.sortOrder - b.sortOrder);
   const room = data.photoLimit - photos.length;
   const rule = UPLOAD_KINDS.photo;
+  const locked = data.kind === 'school' && !data.planFeatures.video && !data.planFeatures.flier;
 
   const upload = async (files: FileList | File[]) => {
     setErr(null);
@@ -64,7 +50,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
     if (!list.length)
       return setErr(room <= 0 ? `Your plan allows ${data.photoLimit} photos.` : 'Choose image files.');
     let done = 0;
-    for (const f of list) {
+    for (const [i, f] of list.entries()) {
       if (!(rule.types as readonly string[]).includes(f.type)) {
         setErr(`${f.name}: use JPG, PNG or WebP`);
         continue;
@@ -74,9 +60,9 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         continue;
       }
       try {
-        setBusy(`Uploading ${f.name}…`);
-        const key = await uploadFile(`/manage/${kind}/uploads`, 'photo', f, (p) =>
-          setBusy(`Uploading ${f.name}… ${p}%`),
+        setUploading({ n: i + 1, of: list.length, pct: 0 });
+        const key = await uploadFile(`/manage/${kind}/uploads`, 'photo', f, (pct) =>
+          setUploading({ n: i + 1, of: list.length, pct }),
         );
         await api(`/manage/${kind}/photos`, { method: 'POST', json: { key } });
         done++;
@@ -84,7 +70,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         setErr(`${f.name}: ${msg(e)}`);
       }
     }
-    setBusy(null);
+    setUploading(null);
     if (done) setOk(`${done} photo${done > 1 ? 's' : ''} added. Smaller versions are being prepared.`);
     await reload();
   };
@@ -101,20 +87,6 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
       await reload();
     }
   };
-  const move = (i: number, d: -1 | 1) => {
-    const ids = photos.map((p) => p.id);
-    const j = i + d;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j]!, ids[i]!];
-    void saveOrder(ids);
-  };
-  const drop = (target: Photo) => {
-    if (!dragId || dragId === target.id) return;
-    const ids = photos.map((p) => p.id).filter((x) => x !== dragId);
-    ids.splice(ids.indexOf(target.id), 0, dragId);
-    setDragId(null);
-    void saveOrder(ids);
-  };
   const act = async (fn: () => Promise<unknown>, success?: string) => {
     setErr(null);
     setOk(null);
@@ -128,7 +100,6 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   };
 
   const uploadDoc = async (file: File) => {
-    if (!doc.name.trim()) return setErr('Give the document a name first');
     const r = UPLOAD_KINDS.document;
     if (!(r.types as readonly string[]).includes(file.type) || file.size > r.maxMB * MB)
       return setErr(`Documents: PDF, JPG or PNG under ${r.maxMB} MB`);
@@ -140,7 +111,11 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         );
         await api(`/manage/${kind}/documents`, {
           method: 'POST',
-          json: { key, name: doc.name, docKind: doc.kind },
+          json: {
+            key,
+            name: (doc.name.trim() || file.name.replace(/\.[a-z]+$/i, '') || label(doc.kind)).slice(0, 120),
+            docKind: doc.kind,
+          },
         });
         setDoc({ ...doc, name: '' });
       },
@@ -203,6 +178,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
           <input
             ref={logoInput}
             type="file"
+            aria-label="Choose a logo"
             accept={UPLOAD_KINDS.logo.types.join(',')}
             className="sr-only"
             tabIndex={-1}
@@ -225,234 +201,117 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
           />
         </Panel>
 
-        <Panel title="Photos">
-          {room <= 0 && data.planCode !== 'FEATURED' ? (
-            <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add more photos">
+        <Panel
+          title="Photos"
+          actions={
+            <span className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[13px] font-bold text-[#14532d] tabular-nums">
+              {photos.length} of {data.photoLimit}
+            </span>
+          }
+        >
+          <PhotoGallery
+            kind={kind}
+            photos={photos}
+            limit={data.photoLimit}
+            facilities={lists.data?.facilities ?? []}
+            accept={rule.types}
+            maxMB={rule.maxMB}
+            uploading={uploading}
+            onUpload={(files) => void upload(files)}
+            onOrder={(ids) => void saveOrder(ids)}
+            act={act}
+          />
+          {room <= 0 && data.planCode !== 'FEATURED' && (
+            <UpgradeCard
+              kind={kind}
+              to={nextPlan(kind, data.planCode) ?? 'FEATURED'}
+              title="Add more photos"
+              className="mt-4"
+            >
               Your plan has room for {data.photoLimit} photos and all are used. Upgrade to add more.
             </UpgradeCard>
-          ) : (
-            <div
-              onDragOver={(e) => {
-                if (e.dataTransfer.types.includes('Files')) {
-                  e.preventDefault();
-                  setDrag(true);
-                }
-              }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => {
-                if (!e.dataTransfer.files.length) return;
-                e.preventDefault();
-                setDrag(false);
-                void upload(e.dataTransfer.files);
-              }}
-              className={cn(
-                'flex flex-col items-center gap-2 rounded-[14px] border-2 border-dashed p-6 text-center',
-                drag ? 'border-orange bg-warn-bg/40' : 'border-line bg-page',
-              )}
-            >
-              <ImagePlus className="size-8 text-muted" aria-hidden />
-              <p className="font-semibold">Drag photos here</p>
-              <p className="text-sm text-muted">
-                JPG, PNG or WebP up to {rule.maxMB} MB. Classrooms, labs, dormitories, sports. Real photos
-                work best.
-              </p>
-              <input
-                ref={input}
-                type="file"
-                accept={rule.types.join(',')}
-                multiple
-                className="sr-only"
-                id="photo-input"
-                onChange={(e) => e.target.files && void upload(e.target.files)}
-                disabled={room <= 0 || Boolean(busy)}
-              />
-              <Button onClick={() => input.current?.click()} disabled={room <= 0 || Boolean(busy)}>
-                <Upload className="size-4" aria-hidden /> Choose photos
-              </Button>
-            </div>
-          )}
-
-          {photos.length === 0 ? (
-            <div className="mt-4">
-              <Empty>No photos yet.</Empty>
-            </div>
-          ) : (
-            <ol
-              className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-              aria-label="Photos in display order"
-            >
-              {photos.map((p, i) => (
-                <li
-                  key={p.id}
-                  draggable
-                  onDragStart={() => setDragId(p.id)}
-                  onDragOver={(e) => dragId && e.preventDefault()}
-                  onDrop={() => drop(p)}
-                  className={cn(
-                    'overflow-hidden rounded-[14px] border bg-white',
-                    dragId === p.id ? 'border-orange opacity-60' : 'border-line',
-                  )}
-                >
-                  <div className="relative aspect-[4/3] bg-page">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs, already resized */}
-                    <img
-                      src={p.thumb}
-                      alt={p.caption ?? `Photo ${i + 1}`}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                    {p.isCover && (
-                      <Badge tone="amber" className="absolute top-2 left-2">
-                        Cover
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="space-y-3 p-3.5">
-                    <CaptionField kind={kind} photo={p} onError={setErr} />
-                    {kind === 'school' && (
-                      <FacilityField photo={p} facilities={lists.data?.facilities ?? []} onError={setErr} />
-                    )}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-9 px-0"
-                        aria-label="Move earlier"
-                        disabled={i === 0}
-                        onClick={() => move(i, -1)}
-                      >
-                        <ArrowUp className="size-4" aria-hidden />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-9 px-0"
-                        aria-label="Move later"
-                        disabled={i === photos.length - 1}
-                        onClick={() => move(i, 1)}
-                      >
-                        <ArrowDown className="size-4" aria-hidden />
-                      </Button>
-                      {!p.isCover && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            void act(
-                              () => api(`/manage/${kind}/photos/${p.id}/cover`, { method: 'POST' }),
-                              'Cover photo changed',
-                            )
-                          }
-                        >
-                          <Star className="size-4" aria-hidden /> Make cover
-                        </Button>
-                      )}
-                      <ConfirmButton
-                        variant="danger"
-                        confirmLabel="Delete"
-                        onConfirm={() =>
-                          act(
-                            () => api(`/manage/${kind}/photos/${p.id}`, { method: 'DELETE' }),
-                            'Photo deleted',
-                          )
-                        }
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                        <span className="sr-only">Delete photo</span>
-                      </ConfirmButton>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
           )}
         </Panel>
 
-        {data.kind === 'school' && (
+        {/* Flier and video come with the same plan: one card instead of two locked panels. */}
+        {locked && (
+          <UpgradeCard to="FEATURED" title="Show a video of your school and share your flier">
+            Parents play your video on your school page and download your flier from it.
+          </UpgradeCard>
+        )}
+
+        {data.kind === 'school' && !locked && (
           <Panel title="Flier / school profile">
-            <PlanGate
-              plan={data.planCode}
-              feature="flier"
-              title="Share your flier with parents"
-              text="Upload a flier or prospectus that parents can download from your page."
-            >
-              <p className="mb-3 text-sm text-muted">
-                Your flier, prospectus or school profile (PDF or picture). Parents can download it from your
-                school page.
-              </p>
-              {data.profileDoc && (
-                <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
-                  <FileText className="size-5 text-muted" aria-hidden />
-                  <a
-                    href={data.profileDoc.url}
-                    target="_blank"
-                    rel="noopener"
-                    className="font-semibold text-navy hover:underline"
+            <p className="mb-3 text-sm text-muted">
+              Your flier, prospectus or school profile (PDF or picture). Parents can download it from your
+              school page.
+            </p>
+            {data.profileDoc && (
+              <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
+                <FileText className="size-5 text-muted" aria-hidden />
+                <a
+                  href={data.profileDoc.url}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-navy hover:underline"
+                >
+                  {data.profileDoc.name}
+                </a>
+                <span className="ml-auto">
+                  <ConfirmButton
+                    variant="danger"
+                    confirmLabel="Remove"
+                    onConfirm={() =>
+                      act(
+                        () => api('/manage/school/profile-doc', { method: 'DELETE' }),
+                        'School profile removed',
+                      )
+                    }
                   >
-                    {data.profileDoc.name}
-                  </a>
-                  <span className="ml-auto">
-                    <ConfirmButton
-                      variant="danger"
-                      confirmLabel="Remove"
-                      onConfirm={() =>
-                        act(
-                          () => api('/manage/school/profile-doc', { method: 'DELETE' }),
-                          'School profile removed',
-                        )
-                      }
-                    >
-                      Remove
-                    </ConfirmButton>
-                  </span>
-                </div>
-              )}
-              <input
-                ref={brochureInput}
-                type="file"
-                accept={UPLOAD_KINDS.brochure.types.join(',')}
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  if (
-                    !(UPLOAD_KINDS.brochure.types as readonly string[]).includes(file.type) ||
-                    file.size > UPLOAD_KINDS.brochure.maxMB * MB
-                  )
-                    return setErr(`Flier: a PDF or picture under ${UPLOAD_KINDS.brochure.maxMB} MB`);
-                  setBusy(`Uploading ${file.name}…`);
-                  void act(async () => {
-                    const key = await uploadFile('/manage/school/uploads', 'brochure', file, (p) =>
-                      setBusy(`Uploading ${file.name}… ${p}%`),
-                    );
-                    await api('/manage/school/profile-doc', {
-                      method: 'PUT',
-                      json: {
-                        key,
-                        name: file.name.replace(/\.(pdf|jpe?g|png|webp)$/i, '') || 'School flier',
-                      },
-                    });
-                  }, 'Flier uploaded. Parents can download it now.').finally(() => setBusy(null));
-                }}
-              />
-              <Button variant="navy" onClick={() => brochureInput.current?.click()} disabled={Boolean(busy)}>
-                <Upload className="size-4" aria-hidden /> {data.profileDoc ? 'Replace flier' : 'Upload flier'}
-              </Button>
-            </PlanGate>
+                    Remove
+                  </ConfirmButton>
+                </span>
+              </div>
+            )}
+            <input
+              ref={brochureInput}
+              type="file"
+              aria-label="Choose a flier"
+              accept={UPLOAD_KINDS.brochure.types.join(',')}
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (
+                  !(UPLOAD_KINDS.brochure.types as readonly string[]).includes(file.type) ||
+                  file.size > UPLOAD_KINDS.brochure.maxMB * MB
+                )
+                  return setErr(`Flier: a PDF or picture under ${UPLOAD_KINDS.brochure.maxMB} MB`);
+                setBusy(`Uploading ${file.name}…`);
+                void act(async () => {
+                  const key = await uploadFile('/manage/school/uploads', 'brochure', file, (p) =>
+                    setBusy(`Uploading ${file.name}… ${p}%`),
+                  );
+                  await api('/manage/school/profile-doc', {
+                    method: 'PUT',
+                    json: {
+                      key,
+                      name: file.name.replace(/\.(pdf|jpe?g|png|webp)$/i, '') || 'School flier',
+                    },
+                  });
+                }, 'Flier uploaded. Parents can download it now.').finally(() => setBusy(null));
+              }}
+            />
+            <Button variant="navy" onClick={() => brochureInput.current?.click()} disabled={Boolean(busy)}>
+              <Upload className="size-4" aria-hidden /> {data.profileDoc ? 'Replace flier' : 'Upload flier'}
+            </Button>
           </Panel>
         )}
 
-        {data.kind === 'school' && (
+        {data.kind === 'school' && !locked && (
           <Panel title="School video">
-            <PlanGate
-              plan={data.planCode}
-              feature="video"
-              title="Show a video of your school"
-              text="Upload a video or paste a link. Parents play it on your school page."
-            >
-              <SchoolVideo data={data} reload={reload} act={act} />
-            </PlanGate>
+            <SchoolVideo data={data} reload={reload} act={act} />
           </Panel>
         )}
 
@@ -498,7 +357,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
           )}
           <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
             <TextField
-              label="Document name"
+              label="Document name (optional)"
               value={doc.name}
               onChange={(v) => setDoc({ ...doc, name: v })}
               placeholder="e.g. Ministry registration 2019"
@@ -516,10 +375,15 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
               <input
                 ref={docInput}
                 type="file"
+                aria-label="Choose a document"
                 accept={UPLOAD_KINDS.document.types.join(',')}
                 className="sr-only"
                 id="doc-input"
-                onChange={(e) => e.target.files?.[0] && void uploadDoc(e.target.files[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void uploadDoc(file);
+                }}
               />
               <Button variant="navy" onClick={() => docInput.current?.click()} disabled={Boolean(busy)}>
                 <Upload className="size-4" aria-hidden /> Upload document
@@ -529,79 +393,5 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         </Panel>
       </div>
     </>
-  );
-}
-
-function CaptionField({ kind, photo, onError }: { kind: Kind; photo: Photo; onError: (m: string) => void }) {
-  const [value, setValue] = useState(photo.caption ?? '');
-  const [saved, setSaved] = useState(false);
-  const save = async () => {
-    if ((photo.caption ?? '') === value.trim()) return;
-    try {
-      await api(`/manage/${kind}/photos/${photo.id}`, {
-        method: 'PATCH',
-        json: { caption: value.trim() || null },
-      });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1500);
-    } catch (e) {
-      onError(msg(e));
-    }
-  };
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12.5px]">
-        <label htmlFor={`cap-${photo.id}`} className="font-semibold text-ink">
-          Caption
-        </label>
-        <span role="status" className={saved ? 'font-semibold text-ok' : 'text-muted tabular-nums'}>
-          {saved ? 'Saved' : value ? `${value.length}/120` : 'Optional'}
-        </span>
-      </div>
-      <Input
-        id={`cap-${photo.id}`}
-        value={value}
-        maxLength={120}
-        placeholder="e.g. Our science lab"
-        onChange={(e) => setValue(e.target.value)}
-        onBlur={() => void save()}
-      />
-    </div>
-  );
-}
-
-/** Schools: which facility a photo shows, so it appears under "School facilities" on the school page. */
-function FacilityField({
-  photo,
-  facilities,
-  onError,
-}: {
-  photo: Photo;
-  facilities: { slug: string; name: string }[];
-  onError: (m: string) => void;
-}) {
-  const [value, setValue] = useState(photo.facilitySlug ?? '');
-  const change = async (v: string) => {
-    setValue(v);
-    try {
-      await api(`/manage/school/photos/${photo.id}`, {
-        method: 'PATCH',
-        json: { facilitySlug: v || null },
-      });
-    } catch (e) {
-      setValue(photo.facilitySlug ?? '');
-      onError(msg(e));
-    }
-  };
-  return (
-    <SelectField
-      label="Facility in this photo"
-      compact
-      icon={Building2}
-      value={value}
-      onChange={(v) => void change(v)}
-      placeholder="Not a facility"
-      options={facilities.map((f) => ({ value: f.slug, label: f.name, icon: featureIcon(f.name) }))}
-    />
   );
 }

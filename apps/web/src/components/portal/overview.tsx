@@ -19,7 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
-import { CountUp } from '@/components/motion/count-up';
+import { RollNumber } from '@/components/dashboard/animated';
 import {
   BarChart,
   Empty,
@@ -37,6 +37,7 @@ import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { UpgradeCard, type PlanRow } from './sales';
 import { ProfileForm } from './profile-form';
+import { WeekHub } from './week-hub';
 import { base, type Kind, type Overview } from './types';
 
 /** Where each profile-strength tip is fixed (the tips come from `profileStrength` in @edu/shared). */
@@ -103,14 +104,14 @@ function StatCard({
   );
 }
 
-/** Colours for the lead avatars (initials on a solid tile), taking turns. */
+/** Colours for the lead avatars (white initials on a solid tile, 4.5:1 or more), taking turns. */
 const AVATAR = [
-  'bg-[#4c6ef5]',
-  'bg-[#ef4459]',
-  'bg-[#f59331]',
-  'bg-[#22a559]',
-  'bg-[#8b5cf6]',
-  'bg-[#0d9488]',
+  'bg-[#3b5bdb]',
+  'bg-[#c92a3f]',
+  'bg-[#b45309]',
+  'bg-[#15803d]',
+  'bg-[#7c3aed]',
+  'bg-[#0f766e]',
 ];
 const initials = (name: string) =>
   name
@@ -209,7 +210,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
               aria-current={i === page ? 'page' : undefined}
               className={cn(
                 'grid size-10 cursor-pointer place-items-center rounded-[10px] text-[14px] font-semibold',
-                i === page ? 'bg-[#4c6ef5] text-white' : 'bg-white text-ink ring-1 ring-[#e1e6eb]',
+                i === page ? 'bg-[#3b5bdb] text-white' : 'bg-white text-ink ring-1 ring-[#e1e6eb]',
               )}
             >
               {i + 1}
@@ -305,7 +306,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             <Inbox className="size-[18px]" aria-hidden />
             {waiting ? (
               <>
-                Answer <CountUp value={waiting} /> new {waiting === 1 ? 'lead' : 'leads'}
+                Answer {waiting.toLocaleString()} new {waiting === 1 ? 'lead' : 'leads'}
               </>
             ) : (
               'All leads'
@@ -322,7 +323,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         onChange={reload}
         quietWhenLive
       />
-      <UpgradeCard kind={kind} data={data} plans={plans.data} />
+      <WeekHub kind={kind} week={data.week} />
 
       <div className="grid gap-7 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)] 2xl:gap-8">
         <div className="min-w-0 space-y-7">
@@ -336,28 +337,27 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 tone="blue"
                 icon={Eye}
                 label="Page views"
-                value={<CountUp value={kpis.views30d} />}
+                value={<RollNumber value={kpis.views30d} />}
                 href={`${b}/analytics`}
               />
               <StatCard
                 tone="pink"
                 icon={Inbox}
                 label="Leads"
-                value={<CountUp value={kpis.enquiries30d} />}
+                value={<RollNumber value={kpis.enquiries30d} />}
                 href={`${b}/enquiries`}
               />
               <StatCard
                 tone="orange"
                 icon={Heart}
                 label="Saved"
-                value={<CountUp value={kpis.shortlisted} />}
+                value={<RollNumber value={kpis.shortlisted} />}
               />
               <StatCard
                 tone="green"
                 icon={Star}
                 label={`Rating · ${kpis.reviewCount} reviews`}
                 value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
-                href={`${b}/reviews`}
               />
             </div>
             <p className="mt-2 text-[12.5px] text-muted">Last 30 days.</p>
@@ -483,6 +483,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           )}
         </section>
       </div>
+
+      <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
       {/* ── Daily activity table (reference: orders table) ── */}
       {days.length > 0 && <DailyTable days={days} />}

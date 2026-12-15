@@ -138,7 +138,25 @@ export interface InstitutionData extends Base {
 }
 export type ListingData = SchoolData | InstitutionData;
 
+/** "Your week" on the dashboard home (apps/api/src/manage/momentum.ts). */
+export interface Week {
+  views: number;
+  viewsBefore: number;
+  leads: number;
+  leadsBefore: number;
+  bestWeek: boolean;
+  goals: Record<'answered' | 'fast' | 'profile', { done: number; total: number }>;
+  streak: number;
+  milestones: {
+    key: 'views' | 'leads' | 'reviews';
+    value: number;
+    reached: number | null;
+    next: number | null;
+  }[];
+}
+
 export interface Overview {
+  week: Week;
   listing: {
     id: string;
     name: string;

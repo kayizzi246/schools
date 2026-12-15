@@ -1246,28 +1246,6 @@ body:has(.profile-page) {
   color: #92e6b2;
 }
 
-/* Home chat card: the three "typing" dots bounce one after the other (components/home/chat-thread.tsx). */
-@keyframes chat-dot {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.5;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-.chat-dot {
-  animation: chat-dot 0.9s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-dot {
-    animation: none;
-  }
-}
-
 /* Dropdown (components/dashboard/dropdown.tsx): a field-looking button and a floating panel with search,
    a highlighted row that follows the keyboard and a tick on the chosen row. */
 .dd-trigger {
@@ -1510,4 +1488,200 @@ body:has(.profile-page) {
 /* Maps: Leaflet sets Helvetica on its own labels and pop-ups. The doubled class wins whatever order the CSS loads in. */
 .leaflet-container.leaflet-container {
   font-family: var(--font-sans);
+}
+
+/* "Your week" on the dashboard home (components/portal/week-hub.tsx): the streak flame and the milestone medals. */
+.week-flame {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.85);
+}
+.week-flame.is-lit {
+  background: radial-gradient(circle at 50% 65%, #ffd27a 0%, #f39c32 55%, #e2711d 100%);
+  color: #4a1d00;
+  box-shadow: 0 0 22px rgb(243 156 50 / 0.55);
+}
+.week-flame.is-lit svg {
+  transform-origin: 50% 90%;
+  animation: week-flame 1.6s ease-in-out infinite;
+}
+@keyframes week-flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  35% {
+    transform: scale(1.08, 1.14) rotate(2deg);
+  }
+  70% {
+    transform: scale(0.97, 1.04) rotate(-1deg);
+  }
+}
+.week-medal {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9edf2;
+  color: #5b6774;
+}
+.week-medal.is-won {
+  background: linear-gradient(140deg, #ffe3a3 0%, #f7b548 55%, #e08a1e 100%);
+  color: #5a2f00;
+}
+/* A light runs over a won medal and the Premium icon now and then. */
+.week-medal.is-won::after,
+.plan-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: week-shine 5s ease-in-out 1s infinite;
+}
+@keyframes week-shine {
+  0%,
+  70% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.dash-dark .week-medal:not(.is-won) {
+  background: rgb(255 255 255 / 0.1);
+  color: #cfcfcf;
+}
+/* Empty part of a progress bar in dark mode. */
+.dash-dark .dark-track {
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* Plans side by side (components/portal/plan-cards.tsx): the school's own plan as a green column. */
+.plan-col {
+  background: #e4f4ea;
+}
+.plan-row:nth-child(odd) > :not(.plan-col) {
+  background: rgb(16 24 40 / 0.025);
+}
+.dash-dark .plan-col {
+  background: rgb(90 200 140 / 0.14);
+}
+.dash-dark .plan-row:nth-child(odd) > :not(.plan-col) {
+  background: rgb(255 255 255 / 0.04);
+}
+
+/* Lead cards (components/portal/lead-card.tsx): a soft lift, and a pulsing dot on unread ones. */
+.lead-card {
+  box-shadow:
+    0 0 0 1px rgb(16 24 40 / 0.06),
+    0 10px 26px -18px rgb(16 24 40 / 0.25);
+  transition: box-shadow 0.2s;
+}
+.lead-card:hover {
+  box-shadow:
+    0 0 0 1px #b9d6c4,
+    0 16px 32px -18px rgb(16 24 40 / 0.32);
+}
+.dash-dark .lead-card {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.lead-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #fff;
+  border-radius: 999px;
+  background: #f39c32;
+  animation: lead-dot 2s ease-out infinite;
+}
+@keyframes lead-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(243 156 50 / 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgb(243 156 50 / 0);
+  }
+}
+
+/* The "Add photos" tile (components/portal/photo-gallery.tsx). */
+.add-photo {
+  background: #fff;
+  border: 2px dashed #c3ced8;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.add-photo:hover:not(:disabled),
+.add-photo.is-over {
+  border-color: #f39c32;
+  background: #fff8ee;
+}
+.dash-dark .add-photo {
+  background: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-flame.is-lit svg,
+  .week-medal.is-won::after,
+  .plan-shine::after,
+  .lead-dot {
+    animation: none;
+  }
+}
+
+/* 2027 promo on the home page (components/home/promo-2027.tsx): the road moves under a school bus that drives past. */
+.promo-road {
+  background: repeating-linear-gradient(90deg, #f7d98b 0 26px, transparent 26px 52px);
+  opacity: 0.7;
+}
+.promo-bus {
+  width: 100%;
+  animation: promo-bus 16s linear infinite;
+}
+.promo-bus-body {
+  animation: promo-bump 0.55s ease-in-out infinite;
+}
+.promo-wheel {
+  animation: promo-wheel 0.9s linear infinite;
+}
+@keyframes promo-bus {
+  from {
+    transform: translateX(-130px);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes promo-bump {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes promo-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-bus,
+  .promo-bus-body,
+  .promo-wheel {
+    animation: none;
+  }
+  .promo-bus {
+    transform: translateX(24px);
+  }
 }

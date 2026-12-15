@@ -523,7 +523,10 @@ export class PublicService {
         id: s.id,
         slug: s.slug,
         name: s.name,
-        imageUrl: s.photos[0] ? publicUrl(s.photos[0].key) : null,
+        // The 800 px version: the original upload can be several MB.
+        imageUrl: s.photos[0]
+          ? publicUrl((s.photos[0].variants as Record<string, string> | null)?.md ?? s.photos[0].key)
+          : null,
         rows: {
           'Fees from (per term)': s.minFeeUGX,
           'Highest fees (per term)': s.fees.at(-1)?.tuitionUGX ?? null,

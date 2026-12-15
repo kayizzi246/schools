@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   BedDouble,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Building2,
   CalendarDays,
+  Check,
   Church,
   CircleDot,
   ClipboardCheck,
@@ -17,20 +17,23 @@ import {
   Landmark,
   Laptop,
   MapPin,
+  Minus,
+  Plus,
+  Scale,
   ShieldCheck,
   Star,
   Tag,
   Timer,
+  Trash2,
   TrendingUp,
   Users,
   Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { useAccess } from '@/components/access/access-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ApiError, api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
 import { EMPTY, label, labels, responseTime, ugx } from '@/lib/format';
@@ -46,10 +49,18 @@ interface Column {
 }
 
 const HREF: Record<CompareCategory, string> = {
-  schools: '/schools/',
-  programmes: '/programmes/',
-  institutions: '/institutions/',
-  materials: '/materials/',
+  schools: '/schools',
+  programmes: '/programmes',
+  institutions: '/institutions',
+  materials: '/materials',
+};
+/** Programmes are found on the universities search page. */
+const SEARCH: Record<CompareCategory, string> = { ...HREF, programmes: '/institutions' };
+const NOUN: Record<CompareCategory, string> = {
+  schools: 'school',
+  programmes: 'programme',
+  institutions: 'university or college',
+  materials: 'material',
 };
 
 function show(key: string, v: Value): string {
@@ -58,7 +69,6 @@ function show(key: string, v: Value): string {
   if (Array.isArray(v)) return labels(v);
   if (typeof v === 'number') {
     if (/fees|tuition|price/i.test(key)) return v === 0 && /price/i.test(key) ? 'Free' : ugx(v);
-    if (/rating/i.test(key)) return `${v.toFixed(1)} ★`;
     if (/replies/i.test(key)) return responseTime(v) ?? EMPTY;
     if (!Number.isFinite(v)) return EMPTY;
     if (/founded|year/i.test(key)) return String(v);
@@ -67,14 +77,28 @@ function show(key: string, v: Value): string {
   return /^[A-Z_]+$/.test(v) ? label(v) : v;
 }
 
-export function CompareTable() {
+const num = (v: Value | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const list = (v: Value | undefined) => (Array.isArray(v) ? v : []);
+/** The value only one column has at the top (or bottom); null when two share it or there is nothing to compare. */
+function winner(values: (number | null)[], pick: 'min' | 'max'): number | null {
+  const known = values.filter((v): v is number => v !== null);
+  if (known.length < 2) return null;
+  const best = Math[pick](...known);
+  return known.filter((v) => v === best).length === 1 ? values.indexOf(best) : null;
+}
+
+/**
+ * Compare: one card per item with its photo, price against the others, facts and ticked facilities. On laptops the
+ * cards stand side by side with their rows lined up (subgrid) and the photo gives up height first, so everything
+ * fits one screen. On phones and tablets the same cards are a swipe carousel with name tabs.
+ */
+export function CompareTable({ onClose }: { onClose: () => void }) {
   const items = useCompare();
   const [cols, setCols] = useState<Column[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
+  const [onlyDiff, setOnlyDiff] = useState(false);
   const { unlocked, requirePass } = useAccess();
-  // Which column stands out (the first by default).
-  const [main, setMain] = useState(0);
   const category = items[0]?.category;
   const ids = items.map((i) => i.id).join(',');
 
@@ -84,7 +108,11 @@ export function CompareTable() {
     setError(null);
     setLocked(false);
     api<Column[]>(`/compare?category=${category}&ids=${ids}`)
-      .then((r) => live && setCols(r))
+      .then((r) => {
+        // In the order they were picked.
+        const order = ids.split(',');
+        if (live) setCols([...r].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
+      })
       .catch((e: unknown) => {
         if (!live) return;
         if (e instanceof ApiError && e.status === 402) setLocked(true);
@@ -96,277 +124,408 @@ export function CompareTable() {
     // `unlocked`: load again once a pass is bought.
   }, [category, ids, unlocked]);
 
-  if (!items.length) {
-    return (
-      <Card className="p-8 text-center">
-        <p className="text-lg font-semibold">Nothing to compare yet</p>
-        <p className="mt-1 text-muted">
-          Search and press “+ Compare” on up to 3 schools, programmes or materials.
-        </p>
-        <Link href="/schools" className={buttonVariants({ className: 'mt-4' })}>
-          Start searching
-        </Link>
-      </Card>
-    );
-  }
-  if (locked)
-    return (
-      <Card className="p-8 text-center">
-        <p className="text-lg font-semibold">Compare needs a pass</p>
-        <p className="mt-1 text-muted">A day, week or month pass opens Compare and every full profile.</p>
-        <Button className="mt-4" onClick={() => requirePass(() => setLocked(false))}>
-          Get a pass
-        </Button>
-      </Card>
-    );
-  if (error)
-    return (
-      <p role="alert" className="text-bad">
-        {error}
-      </p>
-    );
-  if (!cols) return <p className="text-muted">Loading…</p>;
-
-  const keys = [...new Set(cols.flatMap((c) => Object.keys(c.rows)))];
-  const hi = Math.min(main, cols.length - 1);
-  const line = 'border-t border-[#e3e8ee]'; // drawn on purpose here (the flat rule only hides border-line)
-  const at = (row: number, col: number) => ({ gridRow: row, gridColumn: col });
+  const ready = Boolean(items.length && cols?.length && !locked && !error);
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          <span className="sm:hidden">Swipe to see each one.</span>
-          <span className="max-sm:hidden">Tap “Highlight” to make a column stand out.</span>
-        </p>
+    <>
+      <header className="flex shrink-0 items-center gap-1.5 px-3 pt-3 pb-2 sm:gap-2 sm:px-5">
+        <Scale className="size-5 shrink-0 text-navy max-sm:hidden" aria-hidden />
+        <h2
+          id="compare-modal-title"
+          tabIndex={-1}
+          className="min-w-0 flex-1 truncate text-[18px] font-[800] outline-none"
+        >
+          Compare<span className="max-sm:sr-only"> side by side</span>
+        </h2>
+        {ready && cols!.length > 1 && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={onlyDiff}
+            onClick={() => setOnlyDiff((v) => !v)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[13px] font-medium text-ink hover:bg-page sm:px-3"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'relative h-5 w-9 shrink-0 rounded-full transition-colors',
+                onlyDiff ? 'bg-navy' : 'bg-[#8a96a3]',
+              )}
+            >
+              <span
+                className={cn(
+                  'absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform motion-reduce:transition-none',
+                  onlyDiff && 'translate-x-4',
+                )}
+              />
+            </span>
+            <span>
+              <span className="max-sm:sr-only">Only </span>
+              <span className="max-sm:capitalize">differences</span>
+            </span>
+          </button>
+        )}
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={clearCompare}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium text-ink hover:bg-page sm:px-3"
+          >
+            <Trash2 className="size-4" aria-hidden />
+            <span className="max-sm:sr-only">Clear all</span>
+          </button>
+        )}
         <button
           type="button"
-          onClick={clearCompare}
-          className="min-h-11 shrink-0 px-2 font-semibold whitespace-nowrap text-navy underline"
+          onClick={onClose}
+          aria-label="Close compare"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-page hover:text-ink"
         >
-          Clear all
+          <X className="size-5" aria-hidden />
         </button>
-      </div>
-      <Carousel cols={cols} keys={keys} category={category!} />
+      </header>
 
-      {/* The highlighted column rises above and below the card, so the scroller keeps room for it. */}
-      <div tabIndex={0} className="overflow-x-auto py-7 max-sm:hidden" data-testid="compare-table">
-        <div
-          role="table"
-          aria-label="Comparison"
-          className="relative grid rounded-[26px] bg-white"
-          style={{
-            gridTemplateColumns: `minmax(140px,220px) repeat(${cols.length}, minmax(170px,1fr))`,
-            minWidth: 150 + cols.length * 180,
-          }}
+      {!items.length ? (
+        <Note
+          title="Nothing to compare yet"
+          text="Search and press “+ Compare” on up to 3 schools, programmes or materials."
         >
-          <div
-            aria-hidden
-            className="pointer-events-none -my-7 rounded-[24px] border border-[#b9dfc6] bg-[#e7f5ec]"
-            style={{ gridColumn: hi + 2, gridRow: `1 / span ${keys.length + 1}` }}
-          />
+          <Link href="/schools" onClick={onClose} className={buttonVariants()}>
+            Start searching
+          </Link>
+        </Note>
+      ) : locked ? (
+        <Note
+          title="Compare needs a pass"
+          text="A day, week or month pass opens Compare and every full profile."
+        >
+          <Button onClick={() => requirePass(() => setLocked(false))}>Get a pass</Button>
+        </Note>
+      ) : error ? (
+        <p role="alert" className="px-5 py-12 text-center text-bad">
+          {error}
+        </p>
+      ) : !cols ? (
+        <p role="status" className="px-5 py-12 text-center text-muted">
+          Loading…
+        </p>
+      ) : (
+        <Cards cols={cols} category={category!} onlyDiff={onlyDiff && cols.length > 1} onClose={onClose} />
+      )}
+    </>
+  );
+}
 
-          <div role="row" className="contents">
-            <div
-              role="columnheader"
-              className="sticky left-0 z-20 flex items-end rounded-tl-[26px] bg-white px-4 pt-6 pb-4 sm:px-6"
-              style={at(1, 1)}
-            >
-              <span className="text-[15px] font-bold text-ink">What matters</span>
-            </div>
-            {cols.map((c, i) => (
-              <div
-                key={c.id}
-                role="columnheader"
-                data-testid="compare-col"
-                className="relative z-10 flex flex-col items-center px-4 pt-6 pb-4 text-center"
-                style={at(1, i + 2)}
-              >
-                <span className="grid size-14 place-items-center overflow-hidden rounded-[14px] bg-white">
-                  <ImageOrPlaceholder src={c.imageUrl} alt="" />
-                </span>
-                <Link
-                  href={`${HREF[category!]}${c.slug}`}
-                  className={cn(
-                    'mt-2 line-clamp-2 leading-snug font-normal hover:underline',
-                    i === hi ? 'text-[17px] text-navy' : 'text-[15px] text-ink',
-                  )}
-                >
-                  {c.name}
-                </Link>
-                <div className="mt-1 flex items-center gap-1">
-                  {i !== hi && (
-                    <button
-                      type="button"
-                      onClick={() => setMain(i)}
-                      className="min-h-9 rounded-full px-3 text-xs font-semibold text-orange-text hover:bg-orange/10"
-                    >
-                      Highlight
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${c.name}`}
-                    className="grid size-9 place-items-center rounded-full text-muted hover:bg-page hover:text-bad"
-                    onClick={() => toggleCompare({ id: c.id, name: c.name, category: category! })}
-                  >
-                    <X className="size-4" aria-hidden />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {keys.map((k, r) => {
-            const Icon = iconFor(k);
-            const last = r === keys.length - 1;
-            return (
-              <div key={k} role="row" className="contents">
-                <div
-                  role="rowheader"
-                  className={cn(
-                    line,
-                    'sticky left-0 z-20 flex items-start gap-2.5 bg-white px-4 py-4 sm:px-6',
-                    last && 'rounded-bl-[26px]',
-                  )}
-                  style={at(r + 2, 1)}
-                >
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff1de] text-orange-text">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="pt-0.5 text-[13.5px] leading-snug font-semibold text-ink">{k}</span>
-                </div>
-                {cols.map((c, i) => (
-                  <div
-                    key={c.id}
-                    role="cell"
-                    className={cn(
-                      i === hi ? 'border-t border-[#c9e6d3]' : line,
-                      'relative z-10 px-4 py-4 text-center text-[13.5px] leading-relaxed',
-                      i === hi ? 'font-medium text-ink' : 'text-muted',
-                      last && i === cols.length - 1 && i !== hi && 'rounded-br-[26px]',
-                    )}
-                    style={at(r + 2, i + 2)}
-                  >
-                    {show(k, c.rows[k] ?? null)}
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+function Note({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 pt-8 pb-12 text-center">
+      <p className="text-lg font-semibold">{title}</p>
+      <p className="mt-1 mb-4 text-muted">{text}</p>
+      {children}
     </div>
   );
 }
 
-/**
- * Phones: one card per item in a swipe carousel (scroll snap), with arrows and dots. Each card lists every row
- * of the comparison for that item, so nothing needs sideways scrolling inside a card.
- */
-function Carousel({ cols, keys, category }: { cols: Column[]; keys: string[]; category: CompareCategory }) {
+function Cards({
+  cols,
+  category,
+  onlyDiff,
+  onClose,
+}: {
+  cols: Column[];
+  category: CompareCategory;
+  onlyDiff: boolean;
+  onClose: () => void;
+}) {
   const track = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
+
+  const keys = [...new Set(cols.flatMap((c) => Object.keys(c.rows)))];
+  const priceKey = keys.find((k) => /fees|tuition|price/i.test(k) && !/highest/i.test(k));
+  const topKey = keys.find((k) => /highest/i.test(k));
+  const prices = cols.map((c) => (priceKey ? num(c.rows[priceKey]) : null));
+  const tops = cols.map((c, i) => (topKey ? num(c.rows[topKey]) : null) ?? prices[i] ?? null);
+  const maxPrice = Math.max(0, ...tops.map((v) => v ?? 0));
+  const cheapest = winner(prices, 'min');
+  const lowest = cheapest === null ? null : prices[cheapest]!;
+  const topRated = winner(
+    cols.map((c) => num(c.rows.Rating) || null),
+    'max',
+  );
+
+  // Everything without its own place on the card is a fact; facts nobody filled in are left out.
+  const differs = (k: string) => new Set(cols.map((c) => show(k, c.rows[k] ?? null))).size > 1;
+  const facts = keys.filter(
+    (k) =>
+      k !== priceKey &&
+      k !== topKey &&
+      !['Rating', 'Reviews', 'Facilities'].includes(k) &&
+      cols.some((c) => show(k, c.rows[k] ?? null) !== EMPTY) &&
+      (!onlyDiff || differs(k)),
+  );
+  const isLong = (k: string) => /entry/i.test(k);
+  const short = facts.filter((k) => !isLong(k));
+  const factRows: string[][] = [];
+  for (let i = 0; i < short.length; i += 2) factRows.push(short.slice(i, i + 2));
+  factRows.push(...facts.filter(isLong).map((k) => [k]));
+
+  const facilities = [...new Set(cols.flatMap((c) => list(c.rows.Facilities)))]
+    .sort()
+    .filter((f) => !onlyDiff || !cols.every((c) => list(c.rows.Facilities).includes(f)));
+
+  // Photo (takes the space that is left), price, fact rows, facilities, button.
+  const rest = `auto repeat(${factRows.length + (facilities.length ? 1 : 0)}, auto) auto`;
+  const rows = {
+    '--rows': `minmax(92px, 1fr) ${rest}`,
+    '--rows-lg': `minmax(92px, 210px) ${rest}`,
+  } as React.CSSProperties;
+
   const go = (i: number) => {
     const t = track.current;
     const el = t?.children[i] as HTMLElement | undefined;
     if (!t || !el) return;
-    // Only sideways: scrollIntoView would also scroll the pop-up down to the card.
+    // Only sideways: scrollIntoView would also move the pop-up.
     t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
   };
+
   return (
-    <div className="sm:hidden" aria-roledescription="carousel" aria-label="Comparison">
+    <>
+      {/* Phones and tablets: name tabs that follow the swipe. */}
       {cols.length > 1 && (
-        <div className="mb-3 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            aria-label="Previous"
-            disabled={at <= 0}
-            onClick={() => go(at - 1)}
-            className="grid size-10 place-items-center rounded-full bg-white text-navy ring-1 ring-[#d9e2dc] disabled:opacity-40"
-          >
-            <ChevronLeft className="size-5" aria-hidden />
-          </button>
-          <span className="flex gap-1.5" aria-hidden>
-            {cols.map((c, i) => (
-              <span
-                key={c.id}
-                className={cn(
-                  'h-2 rounded-full transition-all',
-                  i === at ? 'w-5 bg-navy' : 'w-2 bg-[#c9d3cc]',
-                )}
-              />
-            ))}
-          </span>
-          <span className="sr-only" aria-live="polite">
-            {at + 1} of {cols.length}
-          </span>
-          <button
-            type="button"
-            aria-label="Next"
-            disabled={at >= cols.length - 1}
-            onClick={() => go(at + 1)}
-            className="grid size-10 place-items-center rounded-full bg-white text-navy ring-1 ring-[#d9e2dc] disabled:opacity-40"
-          >
-            <ChevronRight className="size-5" aria-hidden />
-          </button>
+        <div role="group" aria-label="Go to" className="flex shrink-0 gap-1.5 px-3 pb-2.5 sm:px-5 lg:hidden">
+          {cols.map((c, i) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-current={i === at}
+              aria-label={`Show ${c.name}`}
+              onClick={() => go(i)}
+              className={cn(
+                'min-h-11 min-w-0 flex-1 rounded-[10px] px-2 text-[12.5px] leading-tight transition-colors',
+                i === at ? 'bg-navy text-white' : 'bg-page text-ink',
+              )}
+            >
+              <span className="line-clamp-2">{c.name}</span>
+            </button>
+          ))}
         </div>
       )}
       <ul
         ref={track}
+        aria-label="Comparison"
+        tabIndex={0}
         onScroll={(e) => {
           const t = e.currentTarget;
-          const w = (t.firstElementChild as HTMLElement | null)?.offsetWidth ?? t.clientWidth;
-          setAt(Math.round(t.scrollLeft / (w + 12)));
+          const mid = t.scrollLeft + t.clientWidth / 2;
+          const gaps = [...t.children].slice(0, cols.length).map((x) => {
+            const el = x as HTMLElement;
+            return Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+          });
+          // At either end the first / last card counts, also when two fit on a tablet.
+          const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+          setAt(t.scrollLeft <= 2 ? 0 : end ? cols.length - 1 : gaps.indexOf(Math.min(...gaps)));
         }}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]"
+        style={rows}
+        className={cn(
+          'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 [scrollbar-width:none] sm:px-5 sm:pb-5',
+          'lg:grid lg:snap-none lg:[grid-template-rows:var(--rows-lg)] lg:gap-x-3 lg:gap-y-0 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:thin]',
+          cols.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2',
+        )}
       >
-        {cols.map((c, i) => (
-          <li
-            key={c.id}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${cols.length}: ${c.name}`}
-            className="w-[86%] shrink-0 snap-center rounded-[18px] bg-white p-4 ring-1 ring-[#e3e8ee]"
-          >
-            <div className="flex items-center gap-3">
-              <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[12px] bg-page">
-                <ImageOrPlaceholder src={c.imageUrl} alt="" />
-              </span>
-              <Link
-                href={`${HREF[category]}${c.slug}`}
-                className="min-w-0 flex-1 text-[16px] leading-snug font-normal text-[#0f2418] hover:underline"
-              >
-                {c.name}
-              </Link>
-              <button
-                type="button"
-                aria-label={`Remove ${c.name}`}
-                className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-page hover:text-bad"
-                onClick={() => toggleCompare({ id: c.id, name: c.name, category })}
-              >
-                <X className="size-4" aria-hidden />
-              </button>
-            </div>
-            <dl className="mt-3 divide-y divide-[#eef1f4]">
-              {keys.map((k) => {
-                const Icon = iconFor(k);
-                return (
-                  <div key={k} className="flex items-start gap-2.5 py-2.5">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff1de] text-orange-text">
-                      <Icon className="size-4" aria-hidden />
-                    </span>
-                    <dt className="w-[42%] shrink-0 pt-0.5 text-[13px] font-semibold text-ink">{k}</dt>
-                    <dd className="min-w-0 flex-1 pt-0.5 text-right text-[13.5px] text-ink">
-                      {show(k, c.rows[k] ?? null)}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
+        {cols.map((c, i) => {
+          const price = prices[i] ?? null;
+          const top = tops[i] ?? null;
+          const rating = num(c.rows.Rating);
+          const reviews = num(c.rows.Reviews);
+          const href = `${HREF[category]}/${c.slug}`;
+          const has = list(c.rows.Facilities);
+          return (
+            <li
+              key={c.id}
+              data-testid="compare-col"
+              className={cn(
+                'grid shrink-0 snap-center [grid-template-rows:var(--rows)] content-start overflow-x-hidden overflow-y-auto rounded-[18px] bg-page [scrollbar-width:none]',
+                cols.length > 1 ? 'w-[88%] max-w-[400px]' : 'w-full',
+                'lg:row-span-full lg:w-auto lg:max-w-none lg:grid-rows-subgrid lg:overflow-hidden',
+              )}
+            >
+              <div className="relative isolate flex min-h-[92px] flex-col justify-end overflow-hidden px-3.5 py-3 text-white">
+                <div className="absolute inset-0 -z-10 bg-navy">
+                  {c.imageUrl && <ImageOrPlaceholder src={c.imageUrl} alt="" />}
+                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/50 to-black/15" />
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Remove ${c.name}`}
+                  onClick={() => toggleCompare({ id: c.id, name: c.name, category })}
+                  className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full"
+                >
+                  <span className="grid size-8 place-items-center rounded-full bg-black/55 hover:bg-black/80">
+                    <X className="size-4" aria-hidden />
+                  </span>
+                </button>
+                <h3 className="pr-9 text-[17px] leading-tight font-[600] text-white">
+                  <Link href={href} onClick={onClose} className="line-clamp-2 hover:underline">
+                    {c.name}
+                  </Link>
+                </h3>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-white">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="size-3.5 fill-[#ffc46e] text-[#ffc46e]" aria-hidden />
+                    {rating
+                      ? `${rating.toFixed(1)}${reviews ? ` (${reviews} review${reviews === 1 ? '' : 's'})` : ''}`
+                      : 'No reviews yet'}
+                  </span>
+                  {topRated === i && <Badge>Top rated</Badge>}
+                </p>
+              </div>
+
+              <div className="px-3.5 pt-3 pb-1.5">
+                {priceKey && (
+                  <>
+                    <p className="flex min-h-5 items-center justify-between gap-2 text-[12px] text-muted">
+                      {priceKey}
+                      {cheapest === i ? (
+                        <Badge>Lowest</Badge>
+                      ) : (
+                        lowest !== null &&
+                        price !== null && (
+                          <span className="whitespace-nowrap">
+                            <span aria-hidden>+ {ugx(price - lowest)}</span>
+                            <span className="sr-only">{ugx(price - lowest)} more than the lowest</span>
+                          </span>
+                        )
+                      )}
+                    </p>
+                    <p className="text-[19px] leading-snug font-bold text-ink tabular-nums">
+                      {show(priceKey, price)}
+                      {price !== null && top !== null && top > price && (
+                        <span className="text-[12.5px] font-normal text-muted"> to {ugx(top)}</span>
+                      )}
+                    </p>
+                    {/* Where the price range sits against the dearest one. */}
+                    <div
+                      aria-hidden
+                      className="relative mt-1 h-1.5 overflow-hidden rounded-full bg-[#dde4ea]"
+                    >
+                      {price !== null && top !== null && maxPrice > 0 && (
+                        <span
+                          className={cn(
+                            'absolute inset-y-0 left-0 rounded-full',
+                            cheapest === i ? 'bg-[#2a7a4f]' : 'bg-orange',
+                          )}
+                          style={{ width: `${Math.max(3, (price / maxPrice) * 100)}%` }}
+                        />
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {factRows.map((pair) => (
+                <dl
+                  key={pair[0]}
+                  className={cn(
+                    'grid gap-x-3 px-3.5 py-1 [@media(max-height:760px)]:py-0.5',
+                    pair.length > 1 && 'grid-cols-2',
+                  )}
+                >
+                  {pair.map((k) => {
+                    const Icon = iconFor(k);
+                    const v = show(k, c.rows[k] ?? null);
+                    return (
+                      <div key={k} className="flex min-w-0 gap-2">
+                        <Icon className="mt-0.5 size-4 shrink-0 text-orange-text" aria-hidden />
+                        <div className="min-w-0">
+                          <dt className="text-[11.5px] leading-tight text-muted">{k}</dt>
+                          <dd
+                            className={cn(
+                              'text-[13px] leading-snug break-words',
+                              v === EMPTY ? 'text-muted' : 'font-medium text-ink',
+                            )}
+                          >
+                            {v}
+                          </dd>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </dl>
+              ))}
+
+              {facilities.length > 0 && (
+                <div className="px-3.5 pt-1.5">
+                  <p className="text-[11.5px] text-muted">Facilities ({has.length})</p>
+                  <ul className="mt-0.5 grid grid-cols-2 gap-x-2 xl:grid-cols-[repeat(3,auto)]">
+                    {facilities.map((f) => {
+                      const yes = has.includes(f);
+                      const Icon = yes ? Check : Minus;
+                      return (
+                        <li
+                          key={f}
+                          className={cn(
+                            'flex min-w-0 items-center gap-1 text-[12px] leading-[1.5]',
+                            yes ? 'text-ink' : 'text-muted',
+                          )}
+                        >
+                          <Icon className={cn('size-3.5 shrink-0', yes && 'text-ok')} aria-hidden />
+                          <span className="truncate" title={f}>
+                            {f}
+                          </span>
+                          <span className="sr-only">{yes ? ': yes' : ': no'}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+
+              <div className="sticky bottom-0 self-end bg-page px-3.5 pt-2 pb-3">
+                <Link
+                  href={href}
+                  onClick={onClose}
+                  aria-label={`View ${c.name}`}
+                  className={cn(buttonVariants({ variant: 'navy' }), 'w-full')}
+                >
+                  View {category === 'institutions' ? 'profile' : NOUN[category]}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+        {cols.length === 1 && (
+          <li className="row-span-full hidden lg:block">
+            <AddAnother category={category} onClose={onClose} />
           </li>
-        ))}
+        )}
       </ul>
-    </div>
+      {cols.length === 1 && (
+        <div className="shrink-0 px-3 pb-3 sm:px-5 lg:hidden">
+          <AddAnother category={category} onClose={onClose} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function AddAnother({ category, onClose }: { category: CompareCategory; onClose: () => void }) {
+  return (
+    <Link
+      href={SEARCH[category]}
+      onClick={onClose}
+      className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[18px] border border-dashed border-[#8a96a3] px-4 text-[14px] font-medium text-navy hover:bg-page"
+    >
+      <Plus className="size-4" aria-hidden /> Add another {NOUN[category]}
+    </Link>
+  );
+}
+
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-full bg-ok-bg px-2 py-px text-[11.5px] font-semibold whitespace-nowrap text-ok">
+      {children}
+    </span>
   );
 }
 

@@ -766,3 +766,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 ## 2026-12-15 — Geist replaces Inter
 
 - The whole site uses Geist Sans (npm package `geist`, variable font, hosted by us, so the build no longer downloads from Google Fonts). The root layout sets `--font-geist-sans`; `globals.css` points the body, display and heading stacks at it. Emails keep their own font list.
+
+## 2026-12-15 — Compare redesigned as cards
+
+- Compare shows one card per item (photo, price with a bar and the gap to the lowest, facts, ticked facilities) instead of a table. On laptops (from 1024px) the cards share their rows with CSS subgrid and the photo gives up height first, so three schools fit a 1366×650 window without scrolling. Below that the same cards are a swipe carousel with name tabs.
+- "Lowest" and "Top rated" are marked only when one item wins alone. The "Only differences" switch hides rows where all items are the same. The old "Highlight" button is gone.

@@ -773,3 +773,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - "Lowest" and "Top rated" are marked only when one item wins alone. The "Only differences" switch hides rows where all items are the same. The old "Highlight" button is gone.
 - Compare details (same day): fees are drawn as a range on one scale for all cards; ties are tagged "Joint lowest". White facts differ between the items, plain ones are the same, green is the best (fastest replies) or a facility only one of them has. Facilities show "7 of 13" with a meter and their own icons; pointing at a fact or facility lights it up in every card.
 - The home tiles keep their strong colours; the section behind them is light green (#eaf6ee).
+
+## 2026-12-15 · Compare, Key features and the top bands restyled (owner)
+
+- Compare cards (replaces the colours and meter described above): white cards without boxes inside, a large fee, plain label + value facts. Facts all the items share are grey; differences are dark and semi-bold; green marks the best. Facilities are a tick or a dash, with a solid tick when only one item has it.
+- Key features on profiles: plain one-colour lists in named groups (Learning, Sport and activities, Living and care, Also here) from 6 features up; a shorter list has no groups. Groups are picked from words in the name (`listing-layout.tsx`).
+- `bg-hero` is a grainy gradient, deep blue-green to leaf green. Home lists the top 10 of each category (was 5).

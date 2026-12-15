@@ -92,7 +92,7 @@ export function ListingHead({
 export type Fact = { label: string; value: React.ReactNode; icon?: LucideIcon };
 
 /**
- * Colours for facts and features (owner, 2026-12-14: "styled", "different colours"): a pale card, a solid icon tile
+ * Colours for facts (owner, 2026-12-14: "styled", "different colours"): a pale card, a solid icon tile
  * and a label in the same family; they take turns so neighbours differ. Label text is 7:1+ on its card.
  */
 const PALETTE = [
@@ -161,36 +161,69 @@ export function Part({
   );
 }
 
-/** "Key features": short bullet points in two columns. */
+/** What a parent asks about, in this order. Anything that matches none goes under "Also here". */
+const FEATURE_GROUPS: [string, RegExp][] = [
+  [
+    'Sport and activities',
+    /pool|swim|sport|field|gym|pitch|music|band|choir|farm|garden|\bart\b|drama|club/i,
+  ],
+  [
+    'Living and care',
+    /dorm|hostel|board|accommodation|kitchen|dining|meal|canteen|sick|clinic|health|nurse|bus\b|transport|chapel|mosque|church|prayer|security/i,
+  ],
+  [
+    'Learning',
+    /\blab|science|computer|\bict\b|wi-?fi|internet|library|book|class|online|distance|evening|weekend/i,
+  ],
+];
+const GROUP_ORDER = ['Learning', 'Sport and activities', 'Living and care', 'Also here'];
+const groupOf = (t: string) => FEATURE_GROUPS.find(([, re]) => re.test(t))?.[0] ?? 'Also here';
 
-/** Features as a grid of coloured cards, each with its own solid icon tile (owner, 2026-12-12 "advanced", 2026-12-14 "styled"). */
-export function KeyFeatures({ items }: { items: string[] }) {
-  if (!items.length) return null;
+function FeatureList({ items, className }: { items: string[]; className?: string }) {
   return (
-    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 md:grid-cols-3">
-      {items.map((t, i) => {
+    <ul className={className}>
+      {items.map((t) => {
         const Icon = featureIcon(t);
         return (
-          <li
-            key={t}
-            className={cn(
-              'flex min-h-12 items-center gap-2.5 rounded-[14px] px-2.5 py-2 transition-transform hover:-translate-y-0.5 sm:min-h-14 sm:gap-3 sm:px-3 sm:py-2.5',
-              tone(i).card,
-            )}
-          >
-            <span
-              className={cn(
-                'grid size-9 shrink-0 place-items-center rounded-[10px] text-white shadow-sm',
-                tone(i).tile,
-              )}
-            >
-              <Icon className="size-[18px]" aria-hidden />
-            </span>
-            <span className="min-w-0 text-[14.5px] leading-snug font-bold text-ink">{t}</span>
+          <li key={t} className="flex min-h-10 items-center gap-3 text-[16px] leading-snug text-ink">
+            <Icon className="size-[22px] shrink-0 text-navy" strokeWidth={1.75} aria-hidden />
+            <span className="min-w-0 break-words">{t}</span>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Features as plain lists, one colour, sorted into named groups so a parent finds what they look for (owner,
+ * 2026-12-15: "something very clear"; was coloured cards). A short list stays one list without group names.
+ */
+export function KeyFeatures({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  const groups = GROUP_ORDER.map((name) => ({
+    name,
+    items: items.filter((t) => groupOf(t) === name),
+  })).filter((g) => g.items.length);
+  if (items.length < 6 || groups.length < 2)
+    return (
+      <FeatureList
+        items={items}
+        className="grid gap-x-6 rounded-[18px] bg-[#f3f6f4] px-5 py-3 min-[480px]:grid-cols-2 md:grid-cols-3"
+      />
+    );
+  return (
+    <div className={cn('grid gap-2.5 sm:gap-3', groups.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}>
+      {groups.map((g) => (
+        <div key={g.name} className="rounded-[18px] bg-[#f3f6f4] px-5 pt-4 pb-3">
+          <h3 className="mb-1.5 text-[14px] font-[600] text-muted">{g.name}</h3>
+          <FeatureList
+            items={g.items}
+            className={cn(groups.length === 3 && 'max-md:min-[480px]:grid max-md:min-[480px]:grid-cols-2')}
+          />
+        </div>
+      ))}
+    </div>
   );
 }
 

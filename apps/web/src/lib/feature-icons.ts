@@ -22,7 +22,7 @@ import {
 /** An icon for a facility or feature, picked from words in its name; a tick when nothing matches. */
 const FEATURE_ICONS: [RegExp, LucideIcon][] = [
   [/computer|\bict\b|wi-?fi|internet/i, Monitor], // before the labs: "Computer lab"
-  [/science|lab/i, FlaskConical],
+  [/science|\blab/i, FlaskConical], // whole word: "available" has "lab" in it
   [/library|book/i, LibraryBig],
   [/pool|swim/i, Waves],
   [/sport|field|gym|pitch/i, Goal],

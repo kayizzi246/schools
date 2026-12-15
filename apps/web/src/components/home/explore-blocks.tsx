@@ -22,32 +22,32 @@ export type HomeBursary = {
 };
 
 /**
- * One light, plain colour per tile, no gradient (owner, 2026-12-15: lighter than the strong colours before): pale yellow, sky blue, pink
- * and orange, with deep text in the same family (all 7:1 or better).
+ * One strong, plain colour per tile, no gradient (owner, 2026-12-14: "use strong colours like yellow"): yellow, sky blue, pink and orange,
+ * with deep text in the same family (all 7:1 or better on the lightest stop).
  */
 type Tone = { bg: string; ink: string; pill: string };
 const TONE: Record<'blue' | 'purple' | 'orange' | 'teal', Tone> = {
   // Schools
   blue: {
-    bg: 'bg-[#fef5cf] ring-[#f3e3a0]',
+    bg: 'bg-[#facc15] ring-[#eab308]/40',
     ink: 'text-[#422006]',
     pill: 'text-[#422006] ring-[#ca8a04]/40 hover:bg-[#422006] hover:text-white',
   },
   // Past papers
   purple: {
-    bg: 'bg-[#fdeaf4] ring-[#f6cfe2]',
+    bg: 'bg-[#f472b6] ring-[#ec4899]/40',
     ink: 'text-[#500724]',
     pill: 'text-[#500724] ring-[#db2777]/40 hover:bg-[#500724] hover:text-white',
   },
   // Universities
   orange: {
-    bg: 'bg-[#e1f3fd] ring-[#bfe2f5]',
+    bg: 'bg-[#38bdf8] ring-[#0ea5e9]/40',
     ink: 'text-[#082f49]',
     pill: 'text-[#082f49] ring-[#0284c7]/40 hover:bg-[#082f49] hover:text-white',
   },
   // Bursaries
   teal: {
-    bg: 'bg-[#ffeedd] ring-[#f9d6b5]',
+    bg: 'bg-[#fb923c] ring-[#f97316]/40',
     ink: 'text-[#431407]',
     pill: 'text-[#431407] ring-[#ea580c]/40 hover:bg-[#431407] hover:text-white',
   },
@@ -102,92 +102,95 @@ export function ExploreBlocks({
   }));
 
   return (
-    <section aria-labelledby="explore-title" className="container-page py-12 md:py-20">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2
-          id="explore-title"
-          className="text-[24px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[32px]"
-        >
-          Everything for school in one place
-        </h2>
-        <p className="mt-3 text-[15px] text-muted max-md:hidden md:text-[16.5px]">
-          Find a school, ask questions, compare fees, get help with fees and buy study materials, all checked
-          by our team.
-        </p>
-      </div>
+    // A light green band, so the strong tiles stand on colour instead of white (owner, 2026-12-15).
+    <section aria-labelledby="explore-title" className="bg-[#eaf6ee] py-12 md:py-20">
+      <div className="container-page">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2
+            id="explore-title"
+            className="text-[24px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[32px]"
+          >
+            Everything for school in one place
+          </h2>
+          <p className="mt-3 text-[15px] text-muted max-md:hidden md:text-[16.5px]">
+            Find a school, ask questions, compare fees, get help with fees and buy study materials, all
+            checked by our team.
+          </p>
+        </div>
 
-      {/*
+        {/*
         Owner's grid (2026-12-14, "Grid Three"): a tall tile on the left (schools), two wide tiles stacked in the middle
         (universities, past papers), and on the right a taller tile over a short one (chat card, bursaries).
         Tablets: schools and universities side by side, past papers full width, then the chat card and bursaries.
         Phones: one column.
       */}
-      <div className="mt-6 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
-        <Tile
-          tone={TONE.blue}
-          href="/schools"
-          title="Schools"
-          sub="Nursery, primary and secondary, with real fees."
-          links={[
-            [Baby, 'Nursery', '/schools/nursery'],
-            [School, 'Primary', '/schools/primary'],
-            [Building2, 'Secondary', '/schools/secondary'],
-          ]}
-          className="xl:row-span-2"
-        >
-          <ListingCarousel label="Schools" items={schoolItems} perView={1} fill />
-        </Tile>
-
-        <Tile
-          tone={TONE.orange}
-          href="/institutions"
-          title="Universities & colleges"
-          sub="Programmes, tuition and intakes."
-          links={[
-            [GraduationCap, 'Universities', '/universities'],
-            [Building2, 'Colleges', '/colleges'],
-            [School, 'Vocational', '/vocational'],
-          ]}
-          className="xl:col-start-2 xl:row-start-1"
-        >
-          <ListingCarousel label="Universities and colleges" items={institutionItems} />
-        </Tile>
-
-        <Tile
-          tone={TONE.purple}
-          href="/materials"
-          title="Past papers & notes"
-          sub="Study materials from verified teachers."
-          links={[
-            [BookOpen, 'Past papers', '/materials/past-papers'],
-            [BookOpen, 'Notes', '/materials/notes'],
-          ]}
-          className="md:col-span-2 xl:col-span-1 xl:col-start-2 xl:row-start-2"
-        >
-          <ListingCarousel label="Study materials" items={materialItems} />
-        </Tile>
-
-        <div className="flex min-w-0 flex-col gap-3 md:col-span-2 md:grid md:grid-cols-2 md:gap-4 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:flex">
-          <ChatCard
-            image={schools[1]?.imageUrl ?? schools[0]?.imageUrl ?? null}
-            className="flex-1 max-md:hidden"
-          />
+        <div className="mt-6 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-[1fr_1.45fr_0.78fr]">
           <Tile
-            tone={TONE.teal}
-            href="/bursaries"
-            title="Bursaries"
-            sub={
-              bursaries.length
-                ? `${bursaries.length} open now: help with school fees.`
-                : 'Help with school fees, from verified schools.'
-            }
+            tone={TONE.blue}
+            href="/schools"
+            title="Schools"
+            sub="Nursery, primary and secondary, with real fees."
             links={[
-              [Baby, 'Nursery', '/bursaries?level=NURSERY'],
-              [School, 'Primary', '/bursaries?level=PRIMARY'],
-              [Building2, 'Secondary', '/bursaries?level=SECONDARY'],
-              [GraduationCap, 'University', '/bursaries?level=TERTIARY'],
+              [Baby, 'Nursery', '/schools/nursery'],
+              [School, 'Primary', '/schools/primary'],
+              [Building2, 'Secondary', '/schools/secondary'],
             ]}
-          />
+            className="xl:row-span-2"
+          >
+            <ListingCarousel label="Schools" items={schoolItems} perView={1} fill />
+          </Tile>
+
+          <Tile
+            tone={TONE.orange}
+            href="/institutions"
+            title="Universities & colleges"
+            sub="Programmes, tuition and intakes."
+            links={[
+              [GraduationCap, 'Universities', '/universities'],
+              [Building2, 'Colleges', '/colleges'],
+              [School, 'Vocational', '/vocational'],
+            ]}
+            className="xl:col-start-2 xl:row-start-1"
+          >
+            <ListingCarousel label="Universities and colleges" items={institutionItems} />
+          </Tile>
+
+          <Tile
+            tone={TONE.purple}
+            href="/materials"
+            title="Past papers & notes"
+            sub="Study materials from verified teachers."
+            links={[
+              [BookOpen, 'Past papers', '/materials/past-papers'],
+              [BookOpen, 'Notes', '/materials/notes'],
+            ]}
+            className="md:col-span-2 xl:col-span-1 xl:col-start-2 xl:row-start-2"
+          >
+            <ListingCarousel label="Study materials" items={materialItems} />
+          </Tile>
+
+          <div className="flex min-w-0 flex-col gap-3 md:col-span-2 md:grid md:grid-cols-2 md:gap-4 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:flex">
+            <ChatCard
+              image={schools[1]?.imageUrl ?? schools[0]?.imageUrl ?? null}
+              className="flex-1 max-md:hidden"
+            />
+            <Tile
+              tone={TONE.teal}
+              href="/bursaries"
+              title="Bursaries"
+              sub={
+                bursaries.length
+                  ? `${bursaries.length} open now: help with school fees.`
+                  : 'Help with school fees, from verified schools.'
+              }
+              links={[
+                [Baby, 'Nursery', '/bursaries?level=NURSERY'],
+                [School, 'Primary', '/bursaries?level=PRIMARY'],
+                [Building2, 'Secondary', '/bursaries?level=SECONDARY'],
+                [GraduationCap, 'University', '/bursaries?level=TERTIARY'],
+              ]}
+            />
+          </div>
         </div>
       </div>
     </section>

@@ -2,65 +2,104 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ArrowRight, Sparkles, X } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-// Bumped 2026-12-10 so everyone sees the bar again after the redesign (closing it hides it until the next bump).
-const KEY = 'announce:list-free:closed:2';
+/** [left %, top %, size px, colour, delay s, small screens too]: kept to the sides, away from the words. */
+const BURSTS: [number, number, number, string, number, boolean][] = [
+  [4, 46, 58, '#ffd27a', 0, true],
+  [11, 62, 40, '#7ee2a8', 1.3, false],
+  [17, 36, 48, '#ff9d5c', 2.4, false],
+  [96, 50, 58, '#ffd27a', 0.8, true],
+  [89, 34, 42, '#ff9d5c', 2, false],
+  [83, 62, 48, '#7ee2a8', 3, false],
+];
+const RAYS = Array.from({ length: 12 }, (_, i) => i * 30);
+/** [left %, top %, delay s]: gold dust that twinkles. */
+const DUST = [
+  [2, 24, 0.2],
+  [9, 78, 1.1],
+  [17, 20, 0.6],
+  [25, 70, 1.8],
+  [31, 26, 2.3],
+  [69, 76, 0.9],
+  [75, 22, 1.5],
+  [83, 80, 0.4],
+  [91, 18, 2.1],
+  [98, 74, 1.3],
+] as const;
 
 /**
- * Strip above the header in a green-to-orange gradient (owner's reference, 2026-12-14): an outlined "Free listing"
- * pill with a sparkle, the message in white and an underlined "List now" with an arrow; the whole line is one link.
- * The middle (where the text sits) stays dark enough for white text. Dismissible. Keep the message true (no invented
- * offers). Shown on the home page only.
+ * Strip above the header in a New Year 2027 style (owner, 2026-12-15): small fireworks and gold dust on deep green, and
+ * a gold year whose last number rolls from 6 to 7. The whole line is one link. It always stays: there is no close
+ * button. Keep the message true (no invented offers). Home page only (owner, 2026-12-14). Still with reduced motion.
  */
 export function AnnouncementBar() {
-  const path = usePathname();
-  const [closed, setClosed] = useState(false);
-  useEffect(() => {
-    try {
-      setClosed(localStorage.getItem(KEY) === '1');
-    } catch {
-      /* private mode: just show it */
-    }
-  }, []);
-  // Home page only (owner, 2026-12-14).
-  if (closed || path !== '/') return null;
+  if (usePathname() !== '/') return null;
   return (
-    <div className="relative bg-[linear-gradient(90deg,#0f3f22_0%,#17592f_30%,#5f5a1f_62%,#c76b12_85%,#f39c32_100%)] text-white">
-      <div className="container-page flex min-h-11 items-center justify-center py-1.5 pr-12 pl-10">
-        <Link
-          href="/register?type=SCHOOL_ADMIN"
-          className="group inline-flex min-h-9 min-w-0 items-center gap-2.5 text-[13.5px] [text-shadow:0_1px_2px_rgb(0_0_0/0.25)] sm:gap-3 sm:text-[14.5px]"
-        >
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/90 px-2.5 py-1 font-bold">
-            Free listing <Sparkles className="size-3.5" aria-hidden />
-          </span>
-          <span className="min-w-0 truncate font-medium">
-            <span className="sm:hidden">List your school today</span>
-            <span className="hidden sm:inline">List your school, verified within 2 working days</span>
-          </span>
-          <span className="hidden shrink-0 items-center gap-1 font-bold underline underline-offset-4 sm:inline-flex">
-            List now
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </span>
-        </Link>
+    <div className="relative isolate overflow-hidden bg-[linear-gradient(90deg,#0b3a22_0%,#06251a_30%,#06251a_70%,#0b3a22_100%)] text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        {DUST.map(([left, top, delay]) => (
+          <span
+            key={left}
+            className="ny-dust absolute size-[3px] rounded-full bg-[#ffd27a]"
+            style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
+          />
+        ))}
+        {BURSTS.map(([left, top, size, colour, delay, phone]) => (
+          <svg
+            key={left}
+            viewBox="-24 -24 48 48"
+            className={`ny-burst absolute -translate-x-1/2 -translate-y-1/2 ${phone ? '' : 'max-xl:hidden'}`}
+            style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, color: colour }}
+          >
+            {RAYS.map((deg) => (
+              <line
+                key={deg}
+                x1="0"
+                y1="-4"
+                x2="0"
+                y2={deg % 60 ? -17 : -23}
+                pathLength={1}
+                transform={`rotate(${deg})`}
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                style={{ animationDelay: `${delay}s` }}
+              />
+            ))}
+          </svg>
+        ))}
       </div>
-      <button
-        type="button"
-        onClick={() => {
-          setClosed(true);
-          try {
-            localStorage.setItem(KEY, '1');
-          } catch {
-            /* ignore */
-          }
-        }}
-        className="absolute top-1/2 right-2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-white hover:bg-black/15 sm:right-4"
-        aria-label="Close announcement"
+
+      <Link
+        href="/register?type=SCHOOL_ADMIN"
+        className="group container-page flex min-h-14 items-center justify-center gap-2.5 py-1.5 text-[14px] focus-visible:-outline-offset-4 sm:gap-4 sm:text-[15.5px]"
       >
-        <X className="size-5" strokeWidth={2.5} aria-hidden />
-      </button>
+        <span className="shrink-0 text-[25px] leading-none font-[800] tracking-[-0.03em] tabular-nums sm:text-[30px]">
+          <span className="sr-only">2027: </span>
+          <span aria-hidden className="inline-flex h-[1em] overflow-hidden">
+            <span className="ny-year">202</span>
+            <span className="ny-roll">
+              <span>6</span>
+              <span>7</span>
+            </span>
+          </span>
+        </span>
+        <span className="min-w-0 leading-tight">
+          <span className="sm:hidden">New year, new students. List your school free</span>
+          <span className="max-sm:hidden">
+            <span className="font-[600]">New year, new students.</span> List your school free
+            <span className="max-lg:hidden">, verified within 2 working days</span>
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange py-1.5 pr-2.5 pl-3.5 text-[14px] font-[600] text-on-orange transition-colors group-hover:bg-orange-hover max-sm:size-9 max-sm:justify-center max-sm:p-0">
+          <span className="max-sm:sr-only">List now</span>
+          <ArrowRight
+            className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+            aria-hidden
+          />
+        </span>
+      </Link>
     </div>
   );
 }

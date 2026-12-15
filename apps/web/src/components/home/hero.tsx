@@ -12,7 +12,7 @@ export function Hero() {
       <HeroIcons />
       <div className="container-page pt-16 pb-20 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
         <div className="mx-auto text-center">
-          <h1 className="text-[26px] leading-[1.12] font-[900] text-white sm:text-[32px] lg:text-[40px] xl:text-[46px]">
+          <h1 className="text-[30px] leading-[1.12] font-[900] text-white sm:text-[32px] lg:text-[40px] xl:text-[46px]">
             Find the{' '}
             <span className="relative inline-block whitespace-nowrap text-[#6ee7a0]">
               right school

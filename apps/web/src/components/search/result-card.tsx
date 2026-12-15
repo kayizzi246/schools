@@ -169,7 +169,8 @@ export function ListingRow({
               {result.name}
             </ResultLink>
           </h3>
-          <p className="mt-0.5 flex items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden xl:flex-wrap">
+          {/* relative: keeps the hidden "stars from" text inside the clipped line, or it widens the page on phones. */}
+          <p className="relative mt-0.5 flex items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden xl:flex-wrap">
             {result.featured ? (
               <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[11px] font-bold text-warn xl:hidden">
                 Featured

@@ -466,6 +466,15 @@ function DashCommand({
   );
 }
 
+/** A title in front of a name. */
+const TITLE = /^(dr|prof|mr|mrs|ms|miss|rev|fr|sr|eng|hon|hajji|hajjat)\.?\s+/i;
+
+/** "Sarah", or "Dr. Ruth" when the name starts with a title. */
+function firstName(name: string) {
+  const [first = '', second] = name.trim().split(/\s+/);
+  return second && TITLE.test(name.trim()) ? `${first} ${second}` : first;
+}
+
 /** "Good morning" / "Good afternoon" / "Good evening" by the time in Kampala. */
 function greeting() {
   const h = Number(
@@ -509,6 +518,7 @@ function useCollapsed() {
 
 function initials(name: string) {
   return name
+    .replace(TITLE, '')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -879,7 +889,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {user && (
                 <div className="hidden min-w-0 items-baseline gap-4 xl:flex">
                   <p className="text-[18px] leading-normal font-semibold whitespace-nowrap text-ink 2xl:text-[19px]">
-                    {greeting()}, <span className="font-bold">{user.name.split(/\s+/)[0]}</span>{' '}
+                    {greeting()}, <span className="font-bold">{firstName(user.name)}</span>{' '}
                     <span aria-hidden>👋</span>
                   </p>
                   {portal && leads?.counts.NEW ? (

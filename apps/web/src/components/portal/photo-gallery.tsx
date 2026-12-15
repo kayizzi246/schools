@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ApiError, api } from '@/lib/api';
 import { featureIcon } from '@/lib/feature-icons';
 import { cn } from '@/lib/utils';
-import type { Kind, Photo } from './types';
+import { people, type Kind, type Photo } from './types';
 
 const msg = (e: unknown) =>
   e instanceof ApiError || e instanceof Error ? e.message : 'Something went wrong';
@@ -357,7 +357,8 @@ function PhotoEditor({
             )}
             {photo.isCover ? (
               <p className="flex items-center gap-2 text-[13px] font-semibold text-ok">
-                <Star className="size-4 fill-current" aria-hidden /> Cover photo: parents see it first
+                <Star className="size-4 fill-current" aria-hidden /> Cover photo: {people(kind).many} see it
+                first
               </p>
             ) : (
               <Button

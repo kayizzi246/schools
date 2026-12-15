@@ -74,6 +74,29 @@ export const SCHOOL_PLAN_FEATURES: Record<ListingPlanCode, SchoolPlanFeatures> =
   },
 };
 
+/** Photos a university or college can show. Institutions keep their own limits (docs/OPEN_QUESTIONS.md). */
+export const INSTITUTION_PHOTO_LIMIT: Record<ListingPlanCode, number> = {
+  FREE: 3,
+  STANDARD: 20,
+  FEATURED: 40,
+};
+
+/** What each plan adds for a university or college: only what the API really switches on. */
+export const INSTITUTION_PLAN_ADDS: Record<ListingPlanCode, string[]> = {
+  FREE: [
+    'Contact info',
+    'Programmes and tuition',
+    'Campuses',
+    `Up to ${INSTITUTION_PHOTO_LIMIT.FREE} photos`,
+  ],
+  STANDARD: [
+    `Up to ${INSTITUTION_PHOTO_LIMIT.STANDARD} photos`,
+    'Visitors and leads, day by day',
+    'Logins for your team',
+  ],
+  FEATURED: ['Featured placement in matching searches', `Up to ${INSTITUTION_PHOTO_LIMIT.FEATURED} photos`],
+};
+
 /** Rows of the plan comparison table, in the owner's order. */
 export const SCHOOL_PLAN_ROWS: { key: keyof SchoolPlanFeatures; label: string }[] = [
   { key: 'contact', label: 'Contact info' },

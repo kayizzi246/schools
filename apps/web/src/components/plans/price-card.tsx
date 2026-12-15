@@ -1,5 +1,11 @@
 import { Check } from 'lucide-react';
-import { PLAN_NAMES, SCHOOL_PLAN_FEATURES, SCHOOL_PLAN_ROWS, type ListingPlanCode } from '@edu/shared';
+import {
+  INSTITUTION_PLAN_ADDS,
+  PLAN_NAMES,
+  SCHOOL_PLAN_FEATURES,
+  SCHOOL_PLAN_ROWS,
+  type ListingPlanCode,
+} from '@edu/shared';
 import { ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +28,21 @@ export function schoolPlanCopy(code: ListingPlanCode) {
     line: SCHOOL_LINE[code],
     title: below ? `Everything in ${PLAN_NAMES[below]}, plus` : 'What’s included',
     items: code === 'FEATURED' ? ['Featured placement in matching searches', ...added] : added,
+  };
+}
+
+const INSTITUTION_LINE: Record<ListingPlanCode, string> = {
+  FREE: 'Be found by students, with your programmes and tuition.',
+  STANDARD: 'Show more of your campus and see who visits your page.',
+  FEATURED: 'Stand at the top of matching searches.',
+};
+/** The same for a university or college. */
+export function institutionPlanCopy(code: ListingPlanCode) {
+  const below = PLAN_ORDER[PLAN_ORDER.indexOf(code) - 1];
+  return {
+    line: INSTITUTION_LINE[code],
+    title: below ? `Everything in ${PLAN_NAMES[below]}, plus` : 'What’s included',
+    items: INSTITUTION_PLAN_ADDS[code],
   };
 }
 

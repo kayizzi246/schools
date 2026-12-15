@@ -103,7 +103,9 @@ export function StaffPage({ kind }: { kind: Kind }) {
             <p className="text-sm text-muted">Ask the owner of this account to add staff.</p>
           ) : data.planCode === 'FREE' ? (
             <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add your team">
-              Give teachers or the bursar their own login to answer parents.
+              {kind === 'school'
+                ? 'Give teachers or the bursar their own login to answer parents.'
+                : 'Give the admissions office their own logins to answer students.'}
             </UpgradeCard>
           ) : (
             <form onSubmit={invite} className="space-y-3" noValidate>

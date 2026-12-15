@@ -35,7 +35,7 @@ Answer these before the phase listed. Until then the default in brackets is used
 
 ## Raised 2026-12-14 (school plans)
 
-- Institutions share the plan prices (Basic / Standard / Premium) but keep their old photo limits (3 / 20 / 40) and features. Should universities and colleges get their own plan table?
+- Institutions share the plan prices (Basic / Standard / Premium) but keep their old photo limits (3 / 20 / 40) and features. Should universities and colleges get their own plan table? (2026-12-15: the cards now list only what institutions really get: photos, visitor numbers and team logins from Standard, Featured on Premium.)
 - Basic schools: the map on the school page is hidden, but the school still appears in "near me" search and on the search map. Confirm.
 - Video is a YouTube / Facebook / Vimeo link, not an uploaded file (saves storage and data for parents). Confirm, or should schools upload video files?
 - Online applications have no document upload yet (birth certificate, report card). Needed?

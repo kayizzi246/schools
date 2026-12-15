@@ -194,7 +194,7 @@ export function LeadJourney({ pipeline, base }: { pipeline: Record<string, numbe
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /** The last 30 days as a calendar: the greener, the more visitors. Tap a day for its numbers. */
-export function DayCalendar({ days }: { days: Day[] }) {
+export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
   const reduce = useReducedMotion();
   const [at, setAt] = useState(days.length - 1);
   const day = days[at] ?? days[days.length - 1]!;
@@ -268,7 +268,7 @@ export function DayCalendar({ days }: { days: Day[] }) {
             ))}
           </ul>
           <p aria-hidden className="mt-3 flex items-center gap-2 text-[12.5px] text-muted">
-            <span className="size-2.5 rounded-full bg-orange" /> A parent wrote to you that day
+            <span className="size-2.5 rounded-full bg-orange" /> A {writer} wrote to you that day
           </p>
         </div>
 

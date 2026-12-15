@@ -77,11 +77,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
         title="Plans & payments"
         intro={
           <>
-            You are on the{' '}
-            <strong>
-              {kind === 'school' ? (PLAN_NAMES[current as ListingPlanCode] ?? current) : label(current)}
-            </strong>{' '}
-            plan
+            You are on the <strong>{PLAN_NAMES[current as ListingPlanCode] ?? current}</strong> plan
             {overview.data.subscription ? ` until ${date(overview.data.subscription.endsAt)}` : ''}. Prices
             are per term (about 4 months). Pay with MTN MoMo, Airtel Money or card.
           </>
@@ -111,14 +107,13 @@ export function PlansPage({ kind }: { kind: Kind }) {
         onBuy={(code) => void buy(code)}
       />
       <p className="mt-3 text-sm text-muted">
-        {kind === 'school' ? 'Premium includes “Featured”: it ' : '“Featured” '}places you at the top of
-        matching searches (max 3 per page, always labelled “Featured”). It never shows you for searches you
-        don’t match.
+        Premium includes “Featured”: it places you at the top of matching searches (max 3 per page, always
+        labelled “Featured”). It never shows you for searches you don’t match.
       </p>
       <PaymentModal
         checkout={checkout}
         title={checkout ? `Pay for ${checkout.plan}` : 'Payment'}
-        doneText="Your plan is active now (or starts when your current term ends). Your school page shows the new features."
+        doneText="Your plan is active now (or starts when your current term ends). Your page shows the new features."
         onClose={() => setCheckout(null)}
         onPaid={() => {
           void overview.reload();

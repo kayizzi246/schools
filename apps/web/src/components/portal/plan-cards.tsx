@@ -28,7 +28,13 @@ import {
   type SchoolPlanFeatures,
 } from '@edu/shared';
 import { FillBar, RollNumber } from '@/components/dashboard/animated';
-import { PLAN_ORDER as ORDER, PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
+import {
+  PLAN_ORDER as ORDER,
+  PriceCard,
+  priceButton,
+  schoolPlanCopy,
+  institutionPlanCopy,
+} from '@/components/plans/price-card';
 import { Button } from '@/components/ui/button';
 import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -55,12 +61,6 @@ const ICON: Record<keyof SchoolPlanFeatures, LucideIcon> = {
   flier: FileText,
   map: MapPin,
 };
-const INSTITUTION_LINE: Record<ListingPlanCode, string> = {
-  FREE: 'Be found by students.',
-  STANDARD: 'Make it easy to choose you.',
-  FEATURED: 'Stand at the top of matching searches.',
-};
-
 /** The running term: days left as a bar that empties. Paid plans only. */
 export function TermCard({
   name,
@@ -148,10 +148,7 @@ export function PlanCards({
     <div className="grid items-stretch gap-4 lg:grid-cols-3">
       {plans.map((p, i) => {
         const isCurrent = p.code === current;
-        const copy =
-          kind === 'school'
-            ? schoolPlanCopy(p.code)
-            : { line: INSTITUTION_LINE[p.code], title: 'What’s included', items: p.features };
+        const copy = kind === 'school' ? schoolPlanCopy(p.code) : institutionPlanCopy(p.code);
         return (
           <motion.div
             key={p.code}

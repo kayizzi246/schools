@@ -17,7 +17,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react';
 import { Confetti, FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
 import { cn } from '@/lib/utils';
-import { base, type Kind, type Week } from './types';
+import { base, people, type Kind, type Week } from './types';
 
 const ratio = (g: { done: number; total: number }) => (g.total ? g.done / g.total : 1);
 
@@ -38,14 +38,14 @@ function Delta({ now, before }: { now: number; before: number }) {
 }
 
 /** The most useful true thing to say about this week. */
-function headline(w: Week) {
+function headline(w: Week, who: ReturnType<typeof people>) {
   const open = w.goals.answered.total - w.goals.answered.done;
   if (w.bestWeek) return `Your best week so far: ${w.views.toLocaleString()} page views.`;
-  if (open > 0) return `${open} ${open === 1 ? 'parent is' : 'parents are'} waiting for your reply.`;
+  if (open > 0) return `${open} ${open === 1 ? `${who.one} is` : `${who.many} are`} waiting for your reply.`;
   if (w.viewsBefore > 0 && w.views > w.viewsBefore)
-    return `More parents saw you: ${w.views.toLocaleString()} page views in 7 days.`;
-  if (w.goals.profile.done < 100) return 'Every parent has an answer. Next, finish your profile.';
-  return 'Every parent has an answer. Well done.';
+    return `More ${who.many} saw you: ${w.views.toLocaleString()} page views in 7 days.`;
+  if (w.goals.profile.done < 100) return `Every ${who.one} has an answer. Next, finish your profile.`;
+  return `Every ${who.one} has an answer. Well done.`;
 }
 
 const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; one: string; many: string }> =
@@ -67,7 +67,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   const goals = [
     {
       color: '#ffb454',
-      title: 'Answer every parent',
+      title: `Answer every ${people(kind).one}`,
       text: answered.total ? `${answered.done} of ${answered.total} answered` : 'No one is waiting',
       value: ratio(answered),
       href: `${b}/enquiries${answered.done < answered.total ? '?status=NEW' : ''}`,
@@ -127,7 +127,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
               Your week
             </h2>
             <p className="mt-1 text-[20px] leading-tight font-bold tracking-[-0.01em] text-balance md:text-[23px]">
-              {headline(week)}
+              {headline(week, people(kind))}
             </p>
             <ul className="mt-4 grid gap-1.5" aria-label="Goals">
               {goals.map((g, i) => {

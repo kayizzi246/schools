@@ -21,14 +21,14 @@ import { FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
 import { BarChart, Empty, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { cn } from '@/lib/utils';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
-import { EMPTY, ago, date, label, responseTime } from '@/lib/format';
+import { EMPTY, ago, date, responseTime } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { UpgradeCard, type PlanRow } from './sales';
 import { ProfileForm } from './profile-form';
 import { ActivityCard, DayCalendar, LeadJourney } from './insights';
 import { WeekHub } from './week-hub';
-import { base, type Kind, type Overview } from './types';
+import { base, people, type Kind, type Overview } from './types';
 
 /** Where each profile-strength tip is fixed (the tips come from `profileStrength` in @edu/shared). */
 function tipHref(tip: string, b: string) {
@@ -270,7 +270,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 icon={Heart}
                 label="Saved"
                 value={<RollNumber value={kpis.shortlisted} />}
-                note="By parents, in all"
+                note={`By ${people(kind).many}, in all`}
                 trend={data.series.map((d) => d.shortlists)}
               />
               <StatCard
@@ -327,7 +327,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             </div>
             {data.recentEnquiries.length === 0 ? (
               <div className="mt-4">
-                <Empty>No leads yet. Schools with photos and fees get the most messages.</Empty>
+                <Empty>No leads yet. A complete profile with photos and fees gets more.</Empty>
               </div>
             ) : (
               <ul
@@ -353,8 +353,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                         <span className="block truncate text-[15px] font-semibold text-ink">{e.name}</span>
                         <span className="block truncate text-[13px] text-muted">{e.message}</span>
                       </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block text-[13px] text-muted">
+                      <span className="max-w-[46%] shrink-0 text-right">
+                        <span className="block truncate text-[13px] text-muted">
                           {e.about ? (
                             <>
                               For <strong className="font-semibold text-ink">{e.about}</strong>
@@ -384,11 +384,11 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
       <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
-      {data.series.length > 0 && <DayCalendar days={data.series} />}
+      {data.series.length > 0 && <DayCalendar days={data.series} writer={people(kind).one} />}
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ── Profile strength ── */}
-        <Panel title="Get more parents">
+        <Panel title={`Get more ${people(kind).many}`}>
           <div className="flex items-center gap-5">
             <Rings size={112} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
               <span className="text-[23px] leading-none font-bold text-ink tabular-nums">
@@ -400,7 +400,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 {strength.score >= 100 ? 'Your profile is complete' : 'Your profile'}
               </strong>
               {strength.tips.length === 0
-                ? 'Parents see everything they look for.'
+                ? `${people(kind).Many} see everything they look for.`
                 : `${strength.tips.length} ${strength.tips.length === 1 ? 'thing' : 'things'} left to add.`}
             </p>
           </div>
@@ -449,13 +449,14 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[21px] leading-tight font-bold">
-                {data.subscription?.plan ??
-                  (kind === 'school'
-                    ? PLAN_NAMES[listing.planCode as ListingPlanCode]
-                    : label(listing.planCode))}
+                {data.subscription?.plan ?? PLAN_NAMES[listing.planCode as ListingPlanCode]}
               </p>
               <p className="mt-1 text-[13px] text-white/90">
-                {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
+                {data.subscription
+                  ? `Until ${date(data.subscription.endsAt)}`
+                  : listing.planCode === 'FREE'
+                    ? 'Listing is free forever'
+                    : 'Active'}
               </p>
             </div>
             {listing.planCode !== 'FEATURED' && (

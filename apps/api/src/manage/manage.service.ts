@@ -15,6 +15,7 @@ import {
   parseCsv,
   planFor,
   schoolPlan,
+  INSTITUTION_PHOTO_LIMIT,
   profileStrength,
   programmeSchema,
   slugify,
@@ -49,7 +50,6 @@ type Tx = Prisma.TransactionClient;
 type DocKind = 'REGISTRATION_CERTIFICATE' | 'LICENCE' | 'ACCREDITATION' | 'OTHER';
 
 /** Institution photo limits per plan (unchanged); schools follow the school plans (Basic 2, Standard 5, Premium 20). */
-export const INSTITUTION_PHOTO_LIMIT: Record<PlanCode, number> = { FREE: 3, STANDARD: 20, FEATURED: 40 };
 export const photoLimit = (kind: Kind, plan: PlanCode) =>
   kind === 'school' ? schoolPlan(plan).photos : INSTITUTION_PHOTO_LIMIT[plan];
 const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);

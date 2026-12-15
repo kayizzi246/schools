@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, FileEdit } from 'lucide-react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import type { Kind } from './types';
+import { people, type Kind } from './types';
 
 /** Banner telling the owner where their listing stands and what to do next. */
 export function ListingStatus({
@@ -39,7 +39,7 @@ export function ListingStatus({
         <div className={`${box} border-line bg-white`}>
           <FileEdit className="mt-0.5 size-5 text-navy" aria-hidden />
           <div className="flex-1">
-            <p className="font-semibold">Draft: not visible to parents yet</p>
+            <p className="font-semibold">Draft: not visible to {people(kind).many} yet</p>
             <p className="text-sm text-muted">
               Complete your profile, add photos{kind === 'school' ? ' and fees' : ' and programmes'}, then
               submit for verification.
@@ -92,8 +92,8 @@ export function ListingStatus({
         <div className={`${box} border-info/30 bg-info-bg text-info`}>
           <Clock className="mt-0.5 size-5" aria-hidden />
           <p>
-            Some changes (fees, programmes or documents) are waiting for review. Parents still see the current
-            version until they are approved.
+            Some changes (fees, programmes or documents) are waiting for review. {people(kind).Many} still see
+            the current version until they are approved.
           </p>
         </div>
       )}

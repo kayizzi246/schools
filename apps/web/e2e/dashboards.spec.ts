@@ -127,3 +127,15 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
   const [, date, weekday] = /^(\d+\s+\w+), (\w+):/.exec((await days.first().textContent())!)!;
   await expect(calendar.getByText(`${weekday} ${date}`, { exact: true })).toBeVisible();
 });
+
+test('a university reads about students, and its plans list only what it really gets', async ({ page }) => {
+  await login(page, '+256700000005');
+  await page.goto('/dashboard/institution');
+  await expect(page.getByRole('heading', { name: 'Get more students' })).toBeVisible();
+  await expect(page.getByText('Answer every student')).toBeVisible();
+  await page.goto('/dashboard/institution/plans');
+  const premium = page.getByRole('region', { name: 'Premium' });
+  await expect(premium.getByText('Up to 40 photos')).toBeVisible();
+  await expect(page.getByText('UNEB results')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('FEATURED');
+});

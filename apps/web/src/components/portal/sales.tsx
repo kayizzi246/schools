@@ -7,13 +7,14 @@ import {
   PLAN_NAMES,
   SCHOOL_PLAN_ROWS,
   schoolPlan,
+  INSTITUTION_PLAN_ADDS,
   type ListingPlanCode,
   type SchoolPlanFeatures,
 } from '@edu/shared';
 import { ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
-import { base, type Kind, type Overview } from './types';
+import { base, people, type Kind, type Overview } from './types';
 
 /**
  * Selling plans from the dashboard (owner, 2026-12-14: "add features that can increase sales, and not lose any
@@ -77,13 +78,12 @@ export function useSales(kind: Kind | null) {
 }
 export type Sales = ReturnType<typeof useSales>;
 
-const planName = (kind: Kind, code: string) =>
-  kind === 'school' ? (PLAN_NAMES[code as ListingPlanCode] ?? code) : code === 'FEATURED' ? 'Featured' : code;
+const planName = (code: string) => PLAN_NAMES[code as ListingPlanCode] ?? code;
 
-/** The plan a listing should move to next (Basic → Standard → Premium; institutions go straight to Featured). */
+/** The plan a listing should move to next (Basic → Standard → Premium). */
 export function nextPlan(kind: Kind, current: string): ListingPlanCode | null {
   if (current === 'FEATURED') return null;
-  return kind === 'school' && current === 'FREE' ? 'STANDARD' : 'FEATURED';
+  return current === 'FREE' ? 'STANDARD' : 'FEATURED';
 }
 
 /** Small "Upgrade" button for the top bar (all dashboard pages), hidden on the top plan. */
@@ -127,7 +127,9 @@ function alertsFor(sales: Sales, now: number): Alert[] {
       ? gains('FREE', current as ListingPlanCode)
           .slice(0, 3)
           .join(', ')
-      : 'your Featured place at the top of searches';
+      : current === 'STANDARD'
+        ? 'all your photos'
+        : 'you at the top of searches';
 
   // 1. Plan ends within 14 days.
   if (sub) {
@@ -138,7 +140,7 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         tone: left <= 3 ? 'bad' : 'warn',
         icon: Clock,
         title: `Your ${sub.plan} plan ends in ${left} ${left === 1 ? 'day' : 'days'}`,
-        text: `Renew now so parents keep seeing ${keep}. The new term starts when this one ends, so you lose nothing by paying early.`,
+        text: `Renew now so ${people(kind).many} keep seeing ${keep}. The new term starts when this one ends, so you lose nothing by paying early.`,
         cta: 'Renew now',
         href: buyHref(kind, sub.code),
       });
@@ -158,7 +160,9 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         text:
           kind === 'school'
             ? `Parents no longer see ${gains('FREE', code).slice(0, 3).join(', ')} on your page.`
-            : 'You are no longer shown at the top of matching searches.',
+            : code === 'FEATURED'
+              ? 'You are no longer shown at the top of matching searches.'
+              : 'Your page shows fewer photos, and the day-by-day numbers are hidden.',
         cta: `Renew ${last.plan}`,
         href: buyHref(kind, code),
       });
@@ -259,7 +263,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
   const to = nextPlan(kind, current);
   if (!to) return null;
   const target = plans?.find((p) => p.code === to);
-  const premium = kind === 'school' && to === 'STANDARD' ? plans?.find((p) => p.code === 'FEATURED') : null;
+  const premium = to === 'STANDARD' ? plans?.find((p) => p.code === 'FEATURED') : null;
   const views = data.series.reduce((a, d) => a + d.views, 0);
   const leads = data.series.reduce((a, d) => a + d.enquiries, 0);
   const missing =
@@ -268,7 +272,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
           ...gains(current as ListingPlanCode, to),
           ...(to === 'FEATURED' ? ['Featured: top of matching searches'] : []),
         ]
-      : ['Featured: top of matching searches', 'Always labelled and only shown when you match'];
+      : INSTITUTION_PLAN_ADDS[to];
   const live = data.listing.status === 'VERIFIED';
   const perDay = target && target.periodDays ? Math.round(target.priceUGX / target.periodDays) : null;
 
@@ -286,14 +290,13 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
       </p>
       <h2 id="up-title" className="mt-2 text-[19px] leading-tight font-bold text-white md:text-[23px]">
         {views > 0
-          ? `${views.toLocaleString()} parents saw your page this month`
-          : 'Get more parents to contact you'}
-        {leads > 0 && views > 0 ? `, ${leads} got in touch` : ''}.
+          ? `Your page had ${views.toLocaleString()} ${views === 1 ? 'view' : 'views'}${leads > 0 ? ` and ${leads.toLocaleString()} ${leads === 1 ? 'message' : 'messages'}` : ''} in 30 days.`
+          : `Get more ${people(kind).many} to contact you.`}
       </h2>
       <p className="mt-2 max-w-2xl text-[13.5px] text-white/90">
         {kind === 'school'
-          ? `On ${planName(kind, current)} they cannot see everything. Move to ${planName(kind, to)} and they also get:`
-          : 'Be the first institution parents and students see when they search for what you offer:'}
+          ? `On ${planName(current)} they cannot see everything. Move to ${planName(to)} and they also get:`
+          : `Move to ${planName(to)} and you also get:`}
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {missing.map((m) => (
@@ -312,7 +315,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
             className="inline-flex min-h-12 items-center gap-2 rounded-[12px] bg-orange px-5 text-[14px] font-bold text-on-orange shadow-lg shadow-black/20 hover:bg-orange-hover"
           >
             <span>
-              Upgrade to {planName(kind, to)}
+              Upgrade to {planName(to)}
               {target && <span className="whitespace-nowrap"> · {ugx(target.priceUGX)}</span>}
             </span>
             <ArrowRight className="size-4" aria-hidden />

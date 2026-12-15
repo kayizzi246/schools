@@ -23,7 +23,7 @@ import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { LeadCard, STEPS } from './lead-card';
-import { base, type Kind } from './types';
+import { base, people, type Kind } from './types';
 
 /** One colour per step; the dark text on each is 4.5:1 or more. */
 const STAGE: Record<string, { icon: LucideIcon; tone: string; text: string }> = {
@@ -122,11 +122,12 @@ export function PortalInbox({ kind }: { kind: Kind }) {
         title="Leads"
         intro={
           <>
-            Parents who messaged you. New ones also come to your{' '}
+            {people(kind).Many} who messaged you. New ones also come to your{' '}
             <span className="inline-flex items-center gap-1 align-[-2px] font-semibold text-ok">
               <WhatsAppIcon /> WhatsApp
             </span>
-            . Reply fast: parents pick the school that answers first.
+            . Reply fast: {people(kind).many} pick the {kind === 'school' ? 'school' : 'place'} that answers
+            first.
           </>
         }
       />

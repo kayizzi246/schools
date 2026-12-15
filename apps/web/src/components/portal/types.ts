@@ -197,4 +197,10 @@ export interface Overview {
   topProgrammes: { name: string; enquiries: number }[];
 }
 
+/** Who writes to this listing: parents to a school, students to a university or college. */
+export const people = (kind: Kind) =>
+  kind === 'school'
+    ? { one: 'parent', many: 'parents', Many: 'Parents' }
+    : { one: 'student', many: 'students', Many: 'Students' };
+
 export const base = (kind: Kind) => `/dashboard/${kind}`;

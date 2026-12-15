@@ -23,8 +23,9 @@ export function minutes(sec: number | null | undefined) {
 export function responseTime(mins: number | null | undefined) {
   if (mins === null || mins === undefined) return null;
   if (mins < 60) return 'within an hour';
-  if (mins < 60 * 24) return `within ${Math.round(mins / 60)} hours`;
-  return `within ${Math.round(mins / 1440)} days`;
+  const n = Math.round(mins < 60 * 24 ? mins / 60 : mins / 1440);
+  const unit = mins < 60 * 24 ? 'hour' : 'day';
+  return `within ${n} ${unit}${n === 1 ? '' : 's'}`;
 }
 
 export function date(

@@ -42,6 +42,7 @@ import { StatsService } from '../stats/stats.service';
 import { ScanService } from '../storage/scan.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
+import { momentum, STREAK_WEEKS, weekStart } from './momentum';
 
 export type Kind = 'school' | 'institution';
 type Tx = Prisma.TransactionClient;
@@ -573,7 +574,9 @@ export class ManageService {
         })
       : [];
     const fullAnalytics = l.planCode !== 'FREE';
+    const week = await this.week(kind, id, strength.score, l.reviewCount);
     return {
+      week,
       listing: l,
       kpis: {
         newEnquiries,
@@ -610,6 +613,37 @@ export class ManageService {
         enquiries: t._count._all,
       })),
     };
+  }
+
+  /** Weekly goals, reply streak and milestones for the dashboard home (see momentum.ts). */
+  private async week(kind: Kind, id: string, profileScore: number, reviews: number) {
+    const now = new Date();
+    const where = this.where(kind, id);
+    const [days, leads, allViews, allLeads] = await Promise.all([
+      this.stats.series(TARGET[kind], [id], 84),
+      this.prisma.enquiry.findMany({
+        where: {
+          ...where,
+          OR: [
+            { createdAt: { gte: new Date(weekStart(now).getTime() - STREAK_WEEKS * 7 * 864e5) } },
+            { status: 'NEW' },
+          ],
+        },
+        select: { createdAt: true, firstResponseAt: true, status: true },
+      }),
+      this.prisma.dailyStat.aggregate({
+        where: { targetType: TARGET[kind], targetId: id },
+        _sum: { views: true },
+      }),
+      this.prisma.enquiry.count({ where }),
+    ]);
+    return momentum({
+      now,
+      views: days.map((d) => d.views),
+      leads,
+      profileScore,
+      totals: { views: allViews._sum.views ?? 0, leads: allLeads, reviews },
+    });
   }
 
   async strength(kind: Kind, id: string) {

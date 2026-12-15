@@ -177,6 +177,10 @@ export const LABELS: Record<string, string> = {
   IN_REVIEW: 'In review',
   PUBLISHED: 'Published',
   REMOVED: 'Removed',
+  REGISTRATION_CERTIFICATE: 'Registration certificate',
+  LICENCE: 'Licence',
+  ACCREDITATION: 'Accreditation',
+  PAID: 'Paid',
 };
 export const label = (v: string): string => LABELS[v] ?? v;
 

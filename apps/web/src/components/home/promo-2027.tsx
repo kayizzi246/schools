@@ -25,7 +25,7 @@ export function Promo2027() {
   useEffect(() => setDays(Math.ceil((NEW_YEAR - Date.now()) / 864e5)), []);
 
   return (
-    <div className="on-green relative isolate mt-5 overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-6">
+    <div className="on-green relative isolate mt-3 overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-4">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         {BURSTS.map(([left, top, size, colour, delay]) => (
           <svg
@@ -53,7 +53,7 @@ export function Promo2027() {
         ))}
       </div>
 
-      <div className="flex flex-col gap-2 px-5 pt-8 pb-24 md:flex-row md:items-center md:justify-between md:gap-10 md:px-12 md:pt-12 md:pb-28">
+      <div className="flex flex-col gap-2 px-5 pt-6 pb-20 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:pt-8 md:pb-20">
         <div className="md:max-w-[520px]">
           <h3 className="text-[26px] text-white leading-[1.1] font-[900] tracking-[-0.02em] text-balance md:text-[38px]">
             Start 2027 at the right school

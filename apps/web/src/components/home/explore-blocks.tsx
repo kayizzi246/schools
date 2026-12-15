@@ -41,8 +41,8 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
  */
 export function ExploreBlocks() {
   return (
-    // A light green band, so the strong tiles stand on colour instead of white (owner, 2026-12-15).
-    <section aria-labelledby="explore-title" className="bg-[#eaf6ee] py-12 md:py-20">
+    // An off-white band behind the strong tiles, the same as on the profile pages (owner, 2026-12-15).
+    <section aria-labelledby="explore-title" className="bg-[#f8f7f3] py-8 md:py-12">
       <div className="container-page">
         <h2
           id="explore-title"
@@ -51,14 +51,14 @@ export function ExploreBlocks() {
           What are you looking for?
         </h2>
         {/* Narrower than the page (owner, 2026-12-15). */}
-        <div className="mx-auto max-w-[1080px]">
-          <ul className="mt-7 grid grid-cols-2 gap-3 md:mt-10 md:gap-4 lg:grid-cols-4">
+        <div className="mx-auto max-w-[1200px]">
+          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-7 md:gap-4 lg:grid-cols-4">
             {TILES.map((t) => (
               <li key={t.href}>
                 <Link
                   href={t.href}
                   className={cn(
-                    'group relative isolate flex h-full min-h-[168px] flex-col overflow-hidden rounded-[24px] p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[210px] md:p-5',
+                    'group relative isolate flex h-full min-h-[168px] flex-col overflow-hidden rounded-[24px] p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[190px] md:p-5',
                     t.tone,
                   )}
                 >

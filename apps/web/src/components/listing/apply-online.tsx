@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ClipboardList, X } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
+import { Dropdown } from '@/components/dashboard/dropdown';
 import { Button } from '@/components/ui/button';
-import { FieldError, Input, Label, Select, Textarea } from '@/components/ui/input';
+import { FieldError, Input, Label, Textarea } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -58,10 +59,8 @@ export function ApplyOnline({
     if (user && !f.parentName) setF((x) => ({ ...x, parentName: user.name }));
   }, [user, f.parentName]);
 
-  const set =
-    (k: keyof typeof f) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -179,21 +178,27 @@ export function ApplyOnline({
                     <Label htmlFor="ap-class" required>
                       Class
                     </Label>
-                    <Select id="ap-class" value={f.classLabel} onChange={set('classLabel')} required>
-                      {classOptions.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </Select>
+                    <Dropdown
+                      id="ap-class"
+                      value={f.classLabel}
+                      onChange={(v) => setF({ ...f, classLabel: v })}
+                      options={classOptions.map((c) => ({ value: c, label: c }))}
+                    />
                     <FieldError>{fieldErrors.classLabel}</FieldError>
                   </div>
                   {boardingType === 'BOTH' && (
                     <div>
                       <Label htmlFor="ap-boarding">Day or boarding</Label>
-                      <Select id="ap-boarding" value={f.boarding} onChange={set('boarding')}>
-                        <option value="">Not sure yet</option>
-                        <option value="DAY">Day</option>
-                        <option value="BOARDING">Boarding</option>
-                      </Select>
+                      <Dropdown
+                        id="ap-boarding"
+                        value={f.boarding}
+                        onChange={(v) => setF({ ...f, boarding: v })}
+                        placeholder="Not sure yet"
+                        options={[
+                          { value: 'DAY', label: 'Day' },
+                          { value: 'BOARDING', label: 'Boarding' },
+                        ]}
+                      />
                     </div>
                   )}
                   <div>
@@ -210,11 +215,16 @@ export function ApplyOnline({
                   </div>
                   <div>
                     <Label htmlFor="ap-gender">Boy or girl</Label>
-                    <Select id="ap-gender" value={f.childGender} onChange={set('childGender')}>
-                      <option value="">Choose…</option>
-                      <option value="MALE">Boy</option>
-                      <option value="FEMALE">Girl</option>
-                    </Select>
+                    <Dropdown
+                      id="ap-gender"
+                      value={f.childGender}
+                      onChange={(v) => setF({ ...f, childGender: v })}
+                      placeholder="Choose…"
+                      options={[
+                        { value: 'MALE', label: 'Boy' },
+                        { value: 'FEMALE', label: 'Girl' },
+                      ]}
+                    />
                   </div>
                 </div>
                 <div>

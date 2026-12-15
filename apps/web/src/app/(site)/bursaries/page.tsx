@@ -22,6 +22,7 @@ import { coverText } from '@/lib/bursary';
 import { date } from '@/lib/format';
 import { flatten, getLists } from '@/lib/search-data';
 import { serverApi } from '@/lib/server-api';
+import { DropdownInput } from '@/components/dashboard/dropdown';
 import { cn } from '@/lib/utils';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -181,34 +182,32 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <label htmlFor="bursary-district" className={fieldLabel}>
                   District
                 </label>
-                <select
+                <DropdownInput
+                  key={`d-${p.district}`}
                   id="bursary-district"
                   name="district"
-                  defaultValue={p.district ?? ''}
-                  className={cn(box, 'field-select cursor-pointer pr-10')}
-                >
-                  <option value="">All districts</option>
-                  {lists.districts.map((d) => (
-                    <option key={d.slug} value={d.slug}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                  defaultValue={p.district}
+                  placeholder="All districts"
+                  className="dd-pill"
+                  options={lists.districts.map((d) => ({ value: d.slug, label: d.name }))}
+                />
               </div>
               <div className="md:flex md:w-[190px] md:flex-col md:gap-1.5">
                 <label htmlFor="bursary-cover" className={fieldLabel}>
                   Covers
                 </label>
-                <select
+                <DropdownInput
+                  key={`c-${p.cover}`}
                   id="bursary-cover"
                   name="cover"
-                  defaultValue={p.cover ?? ''}
-                  className={cn(box, 'field-select cursor-pointer pr-10')}
-                >
-                  <option value="">Any cover</option>
-                  <option value="FULL">Full fees</option>
-                  <option value="PARTIAL">Part of fees</option>
-                </select>
+                  defaultValue={p.cover}
+                  placeholder="Any cover"
+                  className="dd-pill"
+                  options={[
+                    { value: 'FULL', label: 'Full fees' },
+                    { value: 'PARTIAL', label: 'Part of fees' },
+                  ]}
+                />
               </div>
             </div>
             <button

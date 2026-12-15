@@ -1,18 +1,28 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { BedDouble, Plus, Sun, Trash2 } from 'lucide-react';
 import { CLASS_LABELS, feesSchema, formatUGX, type SchoolLevel } from '@edu/shared';
 import { Loading, PageHeader, Panel, TableBox, Td, Th, Toast } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
-import { Input, Select } from '@/components/ui/input';
+import { Dropdown } from '@/components/dashboard/dropdown';
+import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { NeedsListing } from './pages';
 import type { FeeRow } from './types';
 import { useListing } from './use-listing';
 
 const thisYear = new Date().getFullYear();
+const BOARDING = [
+  { value: 'DAY', label: 'Day', icon: Sun },
+  { value: 'BOARDING', label: 'Boarding', icon: BedDouble },
+];
+/** 850000 → 850,000 while typing. */
+const grouped = (v: string | number | null | undefined) => {
+  const d = String(v ?? '').replace(/\D/g, '');
+  return d ? Number(d).toLocaleString('en-US') : '';
+};
 
 /** Fees per class and per term. On a verified school the new fees wait for review; parents see the old ones until then. */
 export function SchoolFees() {
@@ -106,16 +116,18 @@ export function SchoolFees() {
             <label htmlFor="fee-year" className="sr-only">
               Year
             </label>
-            <Select
-              id="fee-year"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className="min-h-9 w-28"
-            >
-              {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </Select>
+            <span className="w-28">
+              <Dropdown
+                id="fee-year"
+                compact
+                value={String(year)}
+                onChange={(v) => setYear(Number(v))}
+                options={[thisYear - 1, thisYear, thisYear + 1].map((y) => ({
+                  value: String(y),
+                  label: String(y),
+                }))}
+              />
+            </span>
           </span>
         }
         actions={
@@ -153,21 +165,19 @@ export function SchoolFees() {
                     />
                   </Td>
                   <Td>
-                    <Select
+                    <Dropdown
                       aria-label={`Day or boarding, row ${i + 1}`}
+                      compact
                       value={r.boardingType}
-                      onChange={(e) => update(i, { boardingType: e.target.value as 'DAY' | 'BOARDING' })}
-                      className="min-h-9"
-                    >
-                      <option value="DAY">Day</option>
-                      <option value="BOARDING">Boarding</option>
-                    </Select>
+                      onChange={(v) => update(i, { boardingType: v as 'DAY' | 'BOARDING' })}
+                      options={BOARDING}
+                    />
                   </Td>
                   <Td>
                     <Input
                       aria-label={`Tuition, ${r.classLabel} ${r.boardingType.toLowerCase()}`}
                       inputMode="numeric"
-                      value={r.tuitionUGX ?? ''}
+                      value={grouped(r.tuitionUGX)}
                       onChange={(e) => update(i, { tuitionUGX: e.target.value })}
                       aria-invalid={Boolean(tErr) || undefined}
                       className="min-h-9"
@@ -182,7 +192,7 @@ export function SchoolFees() {
                     <Input
                       aria-label={`Requirements, ${r.classLabel}`}
                       inputMode="numeric"
-                      value={r.requirementsUGX ?? ''}
+                      value={grouped(r.requirementsUGX)}
                       onChange={(e) => update(i, { requirementsUGX: e.target.value })}
                       className="min-h-9"
                     />

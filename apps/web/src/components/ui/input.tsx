@@ -3,7 +3,7 @@ import { AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Text fields, dropdowns and text areas. A soft glow and accent border on focus (the glow replaces the focus
+ * Text fields and text areas (dropdowns: components/dashboard/dropdown.tsx). A soft glow and accent border on focus (the glow replaces the focus
  * outline, so focus is still clearly visible), a darker border on hover, a red border when aria-invalid.
  * Accent colours come from --field-accent / --field-ring (globals.css), which dashboard dark mode swaps.
  */
@@ -22,13 +22,6 @@ export const Textarea = React.forwardRef<
   <textarea ref={ref} className={cn(base, 'py-2.5 leading-relaxed', className)} {...props} />
 ));
 Textarea.displayName = 'Textarea';
-
-export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className, ...props }, ref) => (
-    <select ref={ref} className={cn(base, 'field-select cursor-pointer pr-9', className)} {...props} />
-  ),
-);
-Select.displayName = 'Select';
 
 /** Field label; `required` adds a red star (hidden from screen readers, which read the field's own required). */
 export function Label({

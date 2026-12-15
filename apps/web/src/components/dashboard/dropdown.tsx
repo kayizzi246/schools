@@ -1,18 +1,20 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type Opt = { value: string; label: string };
+type Opt = { value: string; label: string; icon?: LucideIcon };
+type Place = { left: number; width: number; top?: number; bottom?: number; maxHeight: number };
 
 /** Lists longer than this get a search box at the top of the panel. */
 const SEARCH_FROM = 8;
 
 /**
- * Dropdown for dashboard forms (replaces the browser's own select): a field-looking button that opens a floating
- * panel with an optional search box, a tick on the chosen row and a highlighted row that follows the keyboard.
- * ARIA: button (aria-haspopup=listbox) + listbox/option; arrows, Home/End, Enter, Escape, Tab and type-ahead work.
+ * Dropdown for forms (replaces the browser's own select): a field-looking button that opens a floating panel with an
+ * optional search box, icons, a tick on the chosen row and a highlighted row that follows the keyboard.
+ * The panel is a popover in the browser's top layer, so tables, cards and dialogs never cut it off.
+ * ARIA: select-only combobox + listbox/option; arrows, Home/End, Enter, Escape, Tab and type-ahead work.
  */
 export function Dropdown({
   id,
@@ -23,6 +25,9 @@ export function Dropdown({
   icon: Icon,
   invalid,
   disabled,
+  compact,
+  className,
+  'aria-label': ariaLabel,
 }: {
   id?: string;
   value: string;
@@ -32,17 +37,23 @@ export function Dropdown({
   icon?: LucideIcon;
   invalid?: boolean;
   disabled?: boolean;
+  /** Lower box, for table rows and cards. */
+  compact?: boolean;
+  className?: string;
+  /** When there is no <label> for `id`. */
+  'aria-label'?: string;
 }) {
   const autoId = useId();
   const listId = `${id ?? autoId}-list`;
   const [open, setOpen] = useState(false);
-  const [up, setUp] = useState(false);
+  const [place, setPlace] = useState<Place | null>(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const typed = useRef({ text: '', at: 0 });
 
   const all = useMemo<Opt[]>(
@@ -59,11 +70,35 @@ export function Dropdown({
     return hits.sort((a, b) => starts(a) - starts(b));
   }, [all, query]);
   const current = options.find((o) => o.value === value);
+  const Lead = current?.icon ?? Icon;
 
+  /** Under the field, or above it when there is more room there; never outside the screen. */
+  function measure() {
+    const el = button.current;
+    if (!el) return;
+    // Wide screens draw the page zoomed (globals.css): screen pixels → the panel's own pixels.
+    const box = el.getBoundingClientRect();
+    const zoom = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+    const r = {
+      left: box.left / zoom,
+      top: box.top / zoom,
+      bottom: box.bottom / zoom,
+      width: box.width / zoom,
+    };
+    const screen = { w: window.innerWidth / zoom, h: window.innerHeight / zoom };
+    const below = screen.h - r.bottom;
+    const up = below < 300 && r.top > below;
+    const width = Math.min(Math.max(r.width, 190), screen.w - 16);
+    setPlace({
+      left: Math.max(8, Math.min(r.left, screen.w - width - 8)),
+      width,
+      ...(up ? { bottom: screen.h - r.top + 6 } : { top: r.bottom + 6 }),
+      maxHeight: Math.max(140, Math.min(330, (up ? r.top : below) - 14)),
+    });
+  }
   function openPanel() {
     if (disabled) return;
-    const r = button.current?.getBoundingClientRect();
-    setUp(Boolean(r && window.innerHeight - r.bottom < 300 && r.top > window.innerHeight - r.bottom));
+    measure();
     setQuery('');
     setActive(
       Math.max(
@@ -93,6 +128,32 @@ export function Dropdown({
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
 
+  // Into the top layer, and along with the field when the page or a table scrolls.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = panel.current;
+    // Browsers without popovers still get a fixed panel.
+    if (el && typeof el.showPopover === 'function' && !el.matches(':popover-open')) el.showPopover();
+    const move = (e: Event) => {
+      if (!(e.target instanceof Node) || !el?.contains(e.target)) measure();
+    };
+    // Escape closes the list only, not the dialog the form is in.
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    window.addEventListener('scroll', move, true);
+    window.addEventListener('resize', move);
+    window.addEventListener('keydown', onEsc, true);
+    return () => {
+      window.removeEventListener('scroll', move, true);
+      window.removeEventListener('resize', move);
+      window.removeEventListener('keydown', onEsc, true);
+    };
+  }, [open]);
+
   // Focus: the search box if there is one, else the list.
   useEffect(() => {
     if (open) (searchable ? search.current : list.current)?.focus({ preventScroll: true });
@@ -113,7 +174,6 @@ export function Dropdown({
     else if (e.key === 'PageDown') setActive((a) => Math.min(last, a + 6));
     else if (e.key === 'PageUp') setActive((a) => Math.max(0, a - 6));
     else if (e.key === 'Enter') pick(shown[active]);
-    else if (e.key === 'Escape') close();
     else if (e.key === 'Tab') {
       setOpen(false);
       return;
@@ -135,6 +195,8 @@ export function Dropdown({
         ref={button}
         id={id}
         type="button"
+        role="combobox"
+        aria-label={ariaLabel}
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -148,10 +210,10 @@ export function Dropdown({
             openPanel();
           }
         }}
-        className={cn('dd-trigger', Icon && 'pl-10')}
+        className={cn('dd-trigger', compact && 'dd-compact', className)}
       >
-        {Icon && (
-          <Icon
+        {Lead && (
+          <Lead
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-[#8a96a3] transition-colors group-focus-within/field:text-[var(--field-accent)]"
           />
@@ -168,8 +230,13 @@ export function Dropdown({
         />
       </button>
 
-      {open && (
-        <div className={cn('dd-panel', up ? 'dd-up' : 'dd-down')}>
+      {open && place && (
+        <div
+          ref={panel}
+          popover="manual"
+          className={cn('dd-panel', place.bottom === undefined ? 'dd-down' : 'dd-up')}
+          style={{ ...place, top: place.top ?? 'auto', bottom: place.bottom ?? 'auto' }}
+        >
           {searchable && (
             <div className="dd-search">
               <Search aria-hidden className="size-4 shrink-0 opacity-60" />
@@ -195,7 +262,8 @@ export function Dropdown({
             id={listId}
             role="listbox"
             tabIndex={searchable ? -1 : 0}
-            aria-labelledby={id}
+            aria-labelledby={ariaLabel ? undefined : id}
+            aria-label={ariaLabel}
             aria-activedescendant={!searchable && shown[active] ? `${listId}-${active}` : undefined}
             onKeyDown={searchable ? undefined : onListKey}
             className="dd-list"
@@ -216,6 +284,7 @@ export function Dropdown({
                   onClick={() => pick(o)}
                   className="dd-option"
                 >
+                  {o.icon && <o.icon aria-hidden className="dd-icon" />}
                   <span className="min-w-0 flex-1 truncate">{o.label}</span>
                   {selected && o.value !== '' && <Check aria-hidden className="dd-tick size-4 shrink-0" />}
                 </li>
@@ -225,5 +294,23 @@ export function Dropdown({
         </div>
       )}
     </div>
+  );
+}
+
+/** The same dropdown in a plain GET form (bursary search): keeps its own value and sends it under `name`. */
+export function DropdownInput({
+  name,
+  defaultValue = '',
+  ...rest
+}: { name: string; defaultValue?: string } & Omit<
+  React.ComponentProps<typeof Dropdown>,
+  'value' | 'onChange'
+>) {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <>
+      <input type="hidden" name={name} value={value} />
+      <Dropdown {...rest} value={value} onChange={setValue} />
+    </>
   );
 }

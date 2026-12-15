@@ -83,10 +83,10 @@ function StatCard({
         </span>
         {href && <ChevronRight className={cn('stat-label size-5 shrink-0', t.text)} aria-hidden />}
       </span>
-      <span className={cn('stat-label mt-3 block text-[14.5px] leading-snug font-semibold', t.text)}>
+      <span className={cn('stat-label mt-3 block text-[13.5px] leading-snug font-semibold', t.text)}>
         {label}
       </span>
-      <span className="mt-1.5 block text-[30px] leading-none font-[900] tracking-[-0.02em] text-ink tabular-nums">
+      <span className="mt-1.5 block text-[23px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums">
         {value}
       </span>
     </>
@@ -126,7 +126,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(days.length / PER));
   const rows = days.slice(page * PER, page * PER + PER);
-  const th = 'px-4 py-4 text-[14.5px] font-semibold text-ink';
+  const th = 'px-4 py-4 text-[13.5px] font-semibold text-ink';
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', {
       weekday: 'short',
@@ -136,11 +136,11 @@ function DailyTable({ days }: { days: Overview['series'] }) {
     });
   return (
     <section aria-labelledby="daily-title">
-      <h2 id="daily-title" className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink">
+      <h2 id="daily-title" className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink">
         Day by day
       </h2>
       <div className="mt-4 overflow-x-auto" tabIndex={0} aria-label="Day by day, scrolls sideways">
-        <table className="w-full min-w-[620px] text-left text-[15px] tabular-nums">
+        <table className="w-full min-w-[620px] text-left text-[14px] tabular-nums">
           <thead>
             <tr className="dash-card">
               <th scope="col" className={cn(th, 'rounded-l-[16px] pl-5')}>
@@ -174,7 +174,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
                   <td className="px-4 py-4 pr-5 text-center">
                     <span
                       className={cn(
-                        'inline-flex min-w-20 justify-center rounded-full px-3 py-1 text-[13px] font-bold',
+                        'inline-flex min-w-20 justify-center rounded-full px-3 py-1 text-[12.5px] font-bold',
                         d.enquiries ? 'bg-[#dcf5e6] text-[#13703a]' : 'bg-[#eef1f4] text-muted',
                       )}
                     >
@@ -189,7 +189,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
       </div>
       {pages > 1 && (
         <nav aria-label="Day by day pages" className="mt-4 flex items-center justify-end gap-2">
-          <span className="mr-2 text-[15px] text-ink tabular-nums">
+          <span className="mr-2 text-[14px] text-ink tabular-nums">
             {page * PER + 1}–{Math.min(days.length, page * PER + PER)} of {days.length} days
           </span>
           <button
@@ -208,7 +208,7 @@ function DailyTable({ days }: { days: Overview['series'] }) {
               onClick={() => setPage(i)}
               aria-current={i === page ? 'page' : undefined}
               className={cn(
-                'grid size-10 cursor-pointer place-items-center rounded-[10px] text-[15px] font-semibold',
+                'grid size-10 cursor-pointer place-items-center rounded-[10px] text-[14px] font-semibold',
                 i === page ? 'bg-[#4c6ef5] text-white' : 'bg-white text-ink ring-1 ring-[#e1e6eb]',
               )}
             >
@@ -270,10 +270,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       {/* ── Status line and the two main actions (the greeting sits in the top bar) ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight font-[900] tracking-[-0.02em] text-ink xl:sr-only">
+          <h1 className="text-[20px] leading-tight font-[900] tracking-[-0.02em] text-ink xl:sr-only">
             Dashboard
           </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted xl:mt-0">
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted xl:mt-0">
             <strong className="font-semibold text-ink">{listing.name}</strong>
             {live ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-ok">
@@ -293,14 +293,14 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           {live && (
             <Link
               href={publicHref}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold text-ink hover:bg-[#f2f4f7]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-[14px] font-semibold text-ink hover:bg-[#f2f4f7]"
             >
               <ExternalLink className="size-[18px]" aria-hidden /> See your page
             </Link>
           )}
           <Link
             href={`${b}/enquiries${waiting ? '?status=NEW' : ''}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[15px] font-bold text-on-orange hover:bg-orange-hover"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[14px] font-bold text-on-orange hover:bg-orange-hover"
           >
             <Inbox className="size-[18px]" aria-hidden />
             {waiting ? (
@@ -328,7 +328,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <div className="min-w-0 space-y-7">
           {/* ── Overview: four soft colour cards (reference: "Knowledge base") ── */}
           <section aria-labelledby="ov-title">
-            <h2 id="ov-title" className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink">
+            <h2 id="ov-title" className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink">
               Overview
             </h2>
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -360,18 +360,18 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 href={`${b}/reviews`}
               />
             </div>
-            <p className="mt-2 text-[13px] text-muted">Last 30 days.</p>
+            <p className="mt-2 text-[12.5px] text-muted">Last 30 days.</p>
           </section>
 
           {/* ── Statistic: page views and leads as two smooth lines ── */}
           <section aria-labelledby="stat-title" className="dash-card rounded-[22px] p-5 md:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="stat-title" className="text-[24px] md:text-[26px] font-[900] text-ink">
+              <h2 id="stat-title" className="text-[19px] md:text-[20px] font-bold text-ink">
                 Statistic
               </h2>
               <Link
                 href={`${b}/analytics`}
-                className="inline-flex items-center gap-1 text-[15px] font-semibold text-ink hover:underline"
+                className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink hover:underline"
               >
                 Last 30 days <ChevronRight className="size-4" aria-hidden />
               </Link>
@@ -379,8 +379,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             {views.length > 1 ? (
               <>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[17px] font-[900] text-ink">Visitors and leads</p>
-                  <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] text-ink">
+                  <p className="text-[15px] font-bold text-ink">Visitors and leads</p>
+                  <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-ink">
                     <span className="inline-flex items-center gap-2">
                       <span className="size-2.5 rounded-full bg-[#3d5ef0]" aria-hidden /> Page views
                     </span>
@@ -421,10 +421,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {/* ── Latest leads as people cards (reference: "Top Drivers") ── */}
         <section aria-labelledby="leads-title" className="min-w-0">
           <div className="flex items-center justify-between gap-3">
-            <h2
-              id="leads-title"
-              className="text-[26px] md:text-[29px] font-[900] tracking-[-0.01em] text-ink"
-            >
+            <h2 id="leads-title" className="text-[20px] md:text-[21px] font-bold tracking-[-0.01em] text-ink">
               Latest leads
             </h2>
             <Link
@@ -449,7 +446,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   >
                     <span
                       className={cn(
-                        'grid size-14 shrink-0 place-items-center rounded-[14px] text-[18px] font-[900] text-white',
+                        'grid size-14 shrink-0 place-items-center rounded-[14px] text-[15.5px] font-bold text-white',
                         AVATAR[i % AVATAR.length],
                       )}
                       aria-hidden
@@ -457,11 +454,11 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                       {initials(e.name)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[17px] font-semibold text-ink">{e.name}</span>
-                      <span className="block truncate text-[14px] text-muted tabular-nums">{e.phone}</span>
+                      <span className="block truncate text-[15px] font-semibold text-ink">{e.name}</span>
+                      <span className="block truncate text-[13px] text-muted tabular-nums">{e.phone}</span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="block text-[14px] text-muted">
+                      <span className="block text-[13px] text-muted">
                         {e.about ? (
                           <>
                             For <strong className="font-semibold text-ink">{e.about}</strong>
@@ -476,7 +473,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                             New
                           </span>
                         )}
-                        <span className="text-[13px] text-muted">{date(e.createdAt)}</span>
+                        <span className="text-[12.5px] text-muted">{date(e.createdAt)}</span>
                       </span>
                     </span>
                   </Link>
@@ -494,8 +491,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {/* ── Profile strength ── */}
         <Panel title="Get more parents">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[16px] font-semibold text-ink">Profile complete</p>
-            <p className="text-[15px] font-semibold text-ink tabular-nums">
+            <p className="text-[14.5px] font-semibold text-ink">Profile complete</p>
+            <p className="text-[14px] font-semibold text-ink tabular-nums">
               {strength.score}% <span className="font-normal text-muted">done</span>
             </p>
           </div>
@@ -508,9 +505,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 <li key={t}>
                   <Link
                     href={tipHref(t, b)}
-                    className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15px] font-medium text-ink hover:bg-[#f6f7f9]"
+                    className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[14px] font-medium text-ink hover:bg-[#f6f7f9]"
                   >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[13px] font-bold text-[#2f5fe0]">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#edf2fe] text-[12.5px] font-bold text-[#2f5fe0]">
                       {i + 1}
                     </span>
                     <span className="flex-1">{t}</span>
@@ -523,7 +520,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               ))}
             </ol>
           ) : (
-            <p className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
+            <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ok">
               <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
             </p>
           )}
@@ -540,26 +537,26 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[16px] font-semibold text-ink">
+              <p className="text-[14.5px] font-semibold text-ink">
                 {data.subscription?.plan ??
                   (kind === 'school'
                     ? PLAN_NAMES[listing.planCode as ListingPlanCode]
                     : label(listing.planCode))}
               </p>
-              <p className="text-[13.5px] text-muted">
+              <p className="text-[12.5px] text-muted">
                 {data.subscription ? `Until ${date(data.subscription.endsAt)}` : 'Listing is free forever'}
               </p>
             </div>
             {listing.planCode !== 'FEATURED' && (
               <Link
                 href={`${b}/plans`}
-                className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-orange px-4 text-[13.5px] font-bold text-on-orange hover:bg-orange-hover"
               >
                 Upgrade
               </Link>
             )}
           </div>
-          <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[14px]">
+          <div className="mt-5 flex items-start gap-3 border-t border-[#eef1f4] pt-4 text-[13px]">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
               <WhatsAppIcon />
             </span>

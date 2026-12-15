@@ -95,7 +95,7 @@ export function UpgradeButton({ sales }: { sales: Sales }) {
   return (
     <Link
       href={`${base(kind)}/plans`}
-      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-orange px-3.5 text-[14px] font-bold text-on-orange shadow-sm transition-colors hover:bg-orange-hover max-sm:px-3"
+      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-orange px-3.5 text-[13px] font-bold text-on-orange shadow-sm transition-colors hover:bg-orange-hover max-sm:px-3"
     >
       <Rocket className="size-4" aria-hidden />
       <span className="max-sm:hidden">Upgrade</span>
@@ -226,12 +226,12 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
             <a.icon className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 basis-60">
-            <p className="text-[15px] font-bold text-ink">{a.title}</p>
-            <p className="mt-0.5 text-[13.5px] text-muted">{a.text}</p>
+            <p className="text-[14px] font-bold text-ink">{a.title}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted">{a.text}</p>
           </div>
           <Link
             href={a.href}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-orange px-4 text-[14.5px] font-bold text-on-orange hover:bg-orange-hover"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-orange px-4 text-[13.5px] font-bold text-on-orange hover:bg-orange-hover"
           >
             {a.cta} <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -284,13 +284,13 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
       <p className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.1em] text-orange uppercase">
         <Rocket className="size-3.5" aria-hidden /> Grow your admissions
       </p>
-      <h2 id="up-title" className="mt-2 text-[24px] leading-tight font-[900] text-white md:text-[30px]">
+      <h2 id="up-title" className="mt-2 text-[19px] leading-tight font-bold text-white md:text-[23px]">
         {views > 0
           ? `${views.toLocaleString()} parents saw your page this month`
           : 'Get more parents to contact you'}
         {leads > 0 && views > 0 ? `, ${leads} got in touch` : ''}.
       </h2>
-      <p className="mt-2 max-w-2xl text-[14.5px] text-white/90">
+      <p className="mt-2 max-w-2xl text-[13.5px] text-white/90">
         {kind === 'school'
           ? `On ${planName(kind, current)} they cannot see everything. Move to ${planName(kind, to)} and they also get:`
           : 'Be the first institution parents and students see when they search for what you offer:'}
@@ -299,7 +299,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
         {missing.map((m) => (
           <li
             key={m}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[13.5px] font-semibold text-white ring-1 ring-white/15"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15"
           >
             <Lock className="size-3.5 text-orange" aria-hidden /> {m}
           </li>
@@ -309,34 +309,34 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
         {live ? (
           <Link
             href={buyHref(kind, to)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-[12px] bg-orange px-5 text-[15.5px] font-bold text-on-orange shadow-lg shadow-black/20 hover:bg-orange-hover"
+            className="inline-flex min-h-12 items-center gap-2 rounded-[12px] bg-orange px-5 text-[14px] font-bold text-on-orange shadow-lg shadow-black/20 hover:bg-orange-hover"
           >
             Upgrade to {planName(kind, to)}
             {target && <span className="whitespace-nowrap">· {ugx(target.priceUGX)}</span>}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         ) : (
-          <p className="rounded-[12px] bg-white/10 px-4 py-3 text-[14px] text-white">
+          <p className="rounded-[12px] bg-white/10 px-4 py-3 text-[13px] text-white">
             You can upgrade as soon as your listing is verified.
           </p>
         )}
         {premium && live && (
           <Link
             href={buyHref(kind, 'FEATURED')}
-            className="inline-flex min-h-12 items-center rounded-[12px] px-4 text-[15px] font-bold text-white ring-1 ring-white/40 hover:bg-white/10"
+            className="inline-flex min-h-12 items-center rounded-[12px] px-4 text-[14px] font-bold text-white ring-1 ring-white/40 hover:bg-white/10"
           >
             Go Premium · {ugx(premium.priceUGX)}
           </Link>
         )}
         <Link
           href={`${base(kind)}/plans`}
-          className="inline-flex min-h-12 items-center px-2 text-[14.5px] font-semibold text-white underline underline-offset-4 hover:no-underline"
+          className="inline-flex min-h-12 items-center px-2 text-[13.5px] font-semibold text-white underline underline-offset-4 hover:no-underline"
         >
           Compare plans
         </Link>
       </div>
       {perDay !== null && (
-        <p className="mt-3 text-[13px] text-white/85">
+        <p className="mt-3 text-[12.5px] text-white/85">
           Per term (about 4 months): that is about {ugx(perDay)} a day. Pay with MTN MoMo, Airtel Money or
           card.
         </p>

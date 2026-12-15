@@ -679,13 +679,13 @@ function ChangeView({ c }: { c: ChangeItem }) {
       {isFees ? (
         <div className="grid gap-4 xl:grid-cols-2">
           <div>
-            <h3 className="mb-2 text-[17px] font-semibold">
+            <h3 className="mb-2 text-[15px] font-semibold">
               Live now {before.year ? `(${String(before.year)})` : ''}
             </h3>
             <FeesTable rows={(before.fees as never[]) ?? []} />
           </div>
           <div>
-            <h3 className="mb-2 text-[17px] font-semibold">
+            <h3 className="mb-2 text-[15px] font-semibold">
               Proposed {after.year ? `(${String(after.year)})` : ''}
             </h3>
             <FeesTable rows={(after.fees as never[]) ?? []} />
@@ -830,7 +830,7 @@ function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string })
   };
   return (
     <section className="rounded-[14px] border border-line bg-white p-5" aria-labelledby="owner-title">
-      <h2 id="owner-title" className="text-[18px] font-semibold">
+      <h2 id="owner-title" className="text-[15.5px] font-semibold">
         Owner account
       </h2>
       <p className="mt-1 text-sm text-muted">

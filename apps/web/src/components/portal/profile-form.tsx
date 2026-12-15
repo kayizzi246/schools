@@ -35,6 +35,7 @@ import {
   SCHOOL_OWNERSHIPS,
   institutionProfileSchema,
   label,
+  schoolPlan,
   schoolProfileSchema,
 } from '@edu/shared';
 import {
@@ -52,7 +53,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
-import { PlanLock } from './plan-lock';
+import { PlanGate } from './plan-lock';
 import type { Kind } from './types';
 
 const Picker = dynamic(() => import('./location-picker'), {
@@ -432,38 +433,40 @@ export function ProfileForm({
           title="Subjects and combinations"
           description="What learners can study here. Type a subject and press Enter, or tap a suggestion."
         >
-          {plan && (
-            <PlanLock plan={plan} feature="subjects">
-              Your subjects and combinations are saved, but parents see them only on this plan.
-            </PlanLock>
-          )}
-          <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
-            <TagField
-              label="O-Level subjects"
-              value={f.subjectsOLevel as string}
-              onChange={set('subjectsOLevel')}
-              error={errors.subjectsOLevel}
-              className="md:col-span-2"
-              placeholder="e.g. Chemistry"
-              suggestions={SUGGEST.subjectsOLevel}
-            />
-            <TagField
-              label="A-Level combinations"
-              value={f.combinationsALevel as string}
-              onChange={set('combinationsALevel')}
-              error={errors.combinationsALevel}
-              placeholder="e.g. PCM"
-              suggestions={SUGGEST.combinationsALevel}
-            />
-            <TagField
-              label="Vocational subjects"
-              value={f.vocationalSubjects as string}
-              onChange={set('vocationalSubjects')}
-              error={errors.vocationalSubjects}
-              placeholder="e.g. Carpentry"
-              suggestions={SUGGEST.vocationalSubjects}
-            />
-          </div>
+          <PlanGate
+            plan={plan ?? 'FEATURED'}
+            feature="subjects"
+            title="Show your subjects and combinations"
+            text="Parents see what learners can study at your school. What you saved before stays saved."
+          >
+            <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
+              <TagField
+                label="O-Level subjects"
+                value={f.subjectsOLevel as string}
+                onChange={set('subjectsOLevel')}
+                error={errors.subjectsOLevel}
+                className="md:col-span-2"
+                placeholder="e.g. Chemistry"
+                suggestions={SUGGEST.subjectsOLevel}
+              />
+              <TagField
+                label="A-Level combinations"
+                value={f.combinationsALevel as string}
+                onChange={set('combinationsALevel')}
+                error={errors.combinationsALevel}
+                placeholder="e.g. PCM"
+                suggestions={SUGGEST.combinationsALevel}
+              />
+              <TagField
+                label="Vocational subjects"
+                value={f.vocationalSubjects as string}
+                onChange={set('vocationalSubjects')}
+                error={errors.vocationalSubjects}
+                placeholder="e.g. Carpentry"
+                suggestions={SUGGEST.vocationalSubjects}
+              />
+            </div>
+          </PlanGate>
         </FormSection>
       )}
 
@@ -476,12 +479,20 @@ export function ProfileForm({
       >
         {kind === 'school' && plan && (
           <>
-            <PlanLock plan={plan} feature="chat">
-              Parents see the “Chat on WhatsApp” button only on this plan.
-            </PlanLock>
-            <PlanLock plan={plan} feature="map">
-              Your location is used for “near me” search, but the map on your page shows only on this plan.
-            </PlanLock>
+            <PlanGate
+              plan={plan}
+              feature="chat"
+              compact
+              title="WhatsApp chat button"
+              text="Parents chat with you in one tap from your page."
+            />
+            <PlanGate
+              plan={plan}
+              feature="map"
+              compact
+              title="Map on your school page"
+              text="Pin your school below anyway: it puts you in “near me” searches on every plan."
+            />
           </>
         )}
         <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
@@ -495,17 +506,19 @@ export function ProfileForm({
             error={errors.phone}
             placeholder="07XX XXX XXX"
           />
-          <TextField
-            label="WhatsApp number"
-            icon={MessageCircle}
-            type="tel"
-            inputMode="tel"
-            value={f.whatsapp}
-            onChange={set('whatsapp')}
-            error={errors.whatsapp}
-            placeholder="07XX XXX XXX"
-            hint="Parents see a “Chat on WhatsApp” button. Leave empty if you don't use WhatsApp."
-          />
+          {(kind !== 'school' || !plan || schoolPlan(plan).chat) && (
+            <TextField
+              label="WhatsApp number"
+              icon={MessageCircle}
+              type="tel"
+              inputMode="tel"
+              value={f.whatsapp}
+              onChange={set('whatsapp')}
+              error={errors.whatsapp}
+              placeholder="07XX XXX XXX"
+              hint="Parents see a “Chat on WhatsApp” button. Leave empty if you don't use WhatsApp."
+            />
+          )}
           <TextField
             label="Email"
             type="email"
@@ -579,7 +592,7 @@ export function ProfileForm({
       </FormSection>
 
       <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[18px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
-        <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold" aria-live="polite">
+        <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold" aria-live="polite">
           {dirty ? (
             <>
               <span aria-hidden className="size-2.5 shrink-0 animate-pulse rounded-full bg-orange" />

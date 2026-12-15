@@ -18,7 +18,7 @@ import { ApiError, api } from '@/lib/api';
 import { MB, uploadFile } from '@/lib/upload';
 import { NeedsListing } from './pages';
 import type { Activity, ExamResult, Person } from './types';
-import { PlanLock } from './plan-lock';
+import { PlanGate } from './plan-lock';
 import { useListing } from './use-listing';
 
 type Errors = Record<string, string>;
@@ -398,70 +398,72 @@ export function SchoolResults() {
         title="UNEB performance"
         intro="Your results for the last years: how many candidates sat, and how many got first grades (Division 1 / principal passes). Parents see the two latest years for each exam."
       />
-      {data && (
-        <PlanLock plan={data.planCode} feature="results">
-          Your UNEB results are saved, but parents see them only on this plan.
-        </PlanLock>
-      )}
-      <Panel>
-        <FormAlert>{ed.error}</FormAlert>
-        {items.length === 0 && <Empty>No results yet.</Empty>}
-        <ul className="space-y-3">
-          {items.map((r, i) => (
-            <li
-              key={i}
-              className="grid items-end gap-3 rounded-[14px] border border-line p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
+      <PlanGate
+        plan={data?.planCode ?? 'FEATURED'}
+        feature="results"
+        title="Show your UNEB results"
+        text="Good results bring parents. Show the two latest years for each exam on your page."
+      >
+        <Panel>
+          <FormAlert>{ed.error}</FormAlert>
+          {items.length === 0 && <Empty>No results yet.</Empty>}
+          <ul className="space-y-3">
+            {items.map((r, i) => (
+              <li
+                key={i}
+                className="grid items-end gap-3 rounded-[14px] border border-line p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
+              >
+                <SelectField
+                  label="Exam"
+                  value={r.exam}
+                  onChange={(v) => update(i, { exam: v as ExamResult['exam'] })}
+                  options={EXAM_KINDS.map((x) => ({ value: x, label: label(x) }))}
+                />
+                <TextField
+                  label="Year"
+                  inputMode="numeric"
+                  value={r.year}
+                  onChange={(v) => update(i, { year: v })}
+                  error={e[`items.${i}.year`]}
+                />
+                <TextField
+                  label="Candidates"
+                  inputMode="numeric"
+                  value={r.candidates}
+                  onChange={(v) => update(i, { candidates: v })}
+                  error={e[`items.${i}.candidates`]}
+                />
+                <TextField
+                  label="First grades"
+                  inputMode="numeric"
+                  value={r.firstGrades}
+                  onChange={(v) => update(i, { firstGrades: v })}
+                  error={e[`items.${i}.firstGrades`]}
+                />
+                <Button variant="outline" onClick={() => setItems(items.filter((_, j) => j !== i))}>
+                  <Trash2 className="size-4" aria-hidden /> <span className="sm:sr-only">Remove</span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() =>
+                setItems([...items, { exam: defaultExam, year: year - 1, candidates: '', firstGrades: '' }])
+              }
             >
-              <SelectField
-                label="Exam"
-                value={r.exam}
-                onChange={(v) => update(i, { exam: v as ExamResult['exam'] })}
-                options={EXAM_KINDS.map((x) => ({ value: x, label: label(x) }))}
-              />
-              <TextField
-                label="Year"
-                inputMode="numeric"
-                value={r.year}
-                onChange={(v) => update(i, { year: v })}
-                error={e[`items.${i}.year`]}
-              />
-              <TextField
-                label="Candidates"
-                inputMode="numeric"
-                value={r.candidates}
-                onChange={(v) => update(i, { candidates: v })}
-                error={e[`items.${i}.candidates`]}
-              />
-              <TextField
-                label="First grades"
-                inputMode="numeric"
-                value={r.firstGrades}
-                onChange={(v) => update(i, { firstGrades: v })}
-                error={e[`items.${i}.firstGrades`]}
-              />
-              <Button variant="outline" onClick={() => setItems(items.filter((_, j) => j !== i))}>
-                <Trash2 className="size-4" aria-hidden /> <span className="sm:sr-only">Remove</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              setItems([...items, { exam: defaultExam, year: year - 1, candidates: '', firstGrades: '' }])
-            }
-          >
-            <Plus className="size-4" aria-hidden /> Add a year
-          </Button>
-          <Button onClick={() => void save()} disabled={ed.pending}>
-            {ed.pending ? 'Saving…' : 'Save results'}
-          </Button>
-        </div>
-        <div className="mt-3">
-          <Toast>{ed.done}</Toast>
-        </div>
-      </Panel>
+              <Plus className="size-4" aria-hidden /> Add a year
+            </Button>
+            <Button onClick={() => void save()} disabled={ed.pending}>
+              {ed.pending ? 'Saving…' : 'Save results'}
+            </Button>
+          </div>
+          <div className="mt-3">
+            <Toast>{ed.done}</Toast>
+          </div>
+        </Panel>
+      </PlanGate>
     </>
   );
 }

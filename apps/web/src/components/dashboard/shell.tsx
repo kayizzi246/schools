@@ -238,7 +238,7 @@ function activeHref(items: Item[], pathname: string) {
 }
 
 const navRow =
-  'group relative flex min-h-12 items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffc46e]';
+  'group relative flex min-h-12 items-center gap-3.5 rounded-[12px] px-3.5 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffc46e]';
 
 /**
  * Sidebar links on the dark green sidebar (shadcn/ui sidebar pattern, owner 2026-12-14): roomy rows with an icon; the
@@ -343,7 +343,7 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(23rem,calc(100vw-2rem))] p-0">
         <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-[15px] font-semibold">Notifications</p>
+          <p className="text-[14px] font-semibold">Notifications</p>
           {notes?.unread ? (
             <span className="rounded-full bg-[#eaf5ee] px-2 py-0.5 text-[12px] font-semibold text-navy">
               {notes.unread} new
@@ -363,14 +363,14 @@ function NotificationsBell({ notes }: { notes: Notes | undefined }) {
                   )}
                 />
                 <span className="min-w-0">
-                  <span className="block text-[14px] font-semibold">{n.title}</span>
-                  <span className="line-clamp-2 block text-[13px] text-muted">{n.body}</span>
+                  <span className="block text-[13px] font-semibold">{n.title}</span>
+                  <span className="line-clamp-2 block text-[12.5px] text-muted">{n.body}</span>
                 </span>
               </Link>
             </DropdownMenuItem>
           ))}
           {notes && notes.items.length === 0 && (
-            <p className="px-3 py-6 text-center text-[14px] text-muted">Nothing yet</p>
+            <p className="px-3 py-6 text-center text-[13px] text-muted">Nothing yet</p>
           )}
         </div>
         <DropdownMenuSeparator className="mx-0 my-0" />
@@ -389,7 +389,7 @@ function SearchButton({ onOpen, compact }: { onOpen: () => void; compact?: boole
       type="button"
       onClick={onOpen}
       className={cn(
-        'flex h-10 cursor-pointer items-center gap-2.5 rounded-[11px] border border-[#e1e6eb] bg-white px-3 text-[14px] text-muted transition-colors hover:border-[#c9d3dc] hover:text-ink',
+        'flex h-10 cursor-pointer items-center gap-2.5 rounded-[11px] border border-[#e1e6eb] bg-white px-3 text-[13px] text-muted transition-colors hover:border-[#c9d3dc] hover:text-ink',
         compact ? 'w-full' : 'w-[min(360px,32vw)]',
       )}
     >
@@ -524,16 +524,16 @@ function ProfileMenu({ name, sub, onLogout }: { name: string; sub: string; onLog
         className="cursor-pointer rounded-full ring-2 ring-[#e6f4ea] transition-shadow hover:ring-[#cfe9d8] focus-visible:ring-4 focus-visible:outline-none"
       >
         <Avatar>
-          <AvatarFallback className="bg-navy text-[14px] text-white">{initials(name)}</AvatarFallback>
+          <AvatarFallback className="bg-navy text-[13px] text-white">{initials(name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex items-center gap-3">
           <Avatar className="size-9">
-            <AvatarFallback className="bg-navy text-[13px] text-white">{initials(name)}</AvatarFallback>
+            <AvatarFallback className="bg-navy text-[12.5px] text-white">{initials(name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0">
-            <span className="block truncate text-[14px] font-semibold">{name}</span>
+            <span className="block truncate text-[13px] font-semibold">{name}</span>
             <span className="block truncate text-[12px] font-normal text-muted">{sub}</span>
           </span>
         </DropdownMenuLabel>
@@ -606,7 +606,7 @@ function SectionSwitch({
   );
   const text = !collapsed && (
     <span className="min-w-0 flex-1 text-left">
-      <span className="block truncate text-[14px] font-bold text-white">{title}</span>
+      <span className="block truncate text-[13px] font-bold text-white">{title}</span>
       <span className="block truncate text-[12px] text-white/85">{ROLE_LABEL[role] ?? role}</span>
     </span>
   );
@@ -645,7 +645,7 @@ function SectionSwitch({
   );
 }
 
-const groupHead = 'px-3.5 pt-8 pb-2 text-[15px] font-medium text-white/85';
+const groupHead = 'px-3.5 pt-8 pb-2 text-[14px] font-medium text-white/85';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { dark, toggle } = useDashTheme();
@@ -770,15 +770,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <Avatar className="size-11">
-              <AvatarFallback className="bg-orange text-[15px] text-on-orange">
+              <AvatarFallback className="bg-orange text-[14px] text-on-orange">
                 {initials(user.name)}
               </AvatarFallback>
             </Avatar>
             {!small && (
               <>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15.5px] font-semibold text-white">{user.name}</span>
-                  <span className="block truncate text-[13px] text-white/85">{user.email ?? user.phone}</span>
+                  <span className="block truncate text-[14px] font-semibold text-white">{user.name}</span>
+                  <span className="block truncate text-[12.5px] text-white/85">
+                    {user.email ?? user.phone}
+                  </span>
                 </span>
                 <Link
                   href="/dashboard/settings"
@@ -816,7 +818,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {collapsed ? (
               <Link
                 href="/"
-                className="mx-auto mt-1 mb-8 grid size-11 place-items-center rounded-[12px] bg-white/10 text-[15px] font-black text-white"
+                className="mx-auto mt-1 mb-8 grid size-11 place-items-center rounded-[12px] bg-white/10 text-[14px] font-bold text-white"
                 aria-label="Home"
               >
                 <span className="whitespace-nowrap">
@@ -824,7 +826,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </span>
               </Link>
             ) : (
-              <Logo className="mt-2 mb-8 block px-3.5 text-[21px]" />
+              <Logo className="mt-2 mb-8 block px-3.5 text-[17px]" />
             )}
             {/* Runs to the sidebar's right edge (-mr / pr), so the active pill can meet the white page panel. */}
             <nav
@@ -879,14 +881,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </button>
               {user && (
                 <div className="hidden min-w-0 items-baseline gap-4 xl:flex">
-                  <p className="text-[22px] leading-normal font-semibold whitespace-nowrap text-ink 2xl:text-[25px]">
-                    {greeting()}, <span className="font-[800]">{user.name.split(/\s+/)[0]}</span>{' '}
+                  <p className="text-[18px] leading-normal font-semibold whitespace-nowrap text-ink 2xl:text-[19px]">
+                    {greeting()}, <span className="font-bold">{user.name.split(/\s+/)[0]}</span>{' '}
                     <span aria-hidden>👋</span>
                   </p>
                   {portal && leads?.counts.NEW ? (
                     <Link
                       href={`/dashboard/${portal}/enquiries?status=NEW`}
-                      className="shrink-0 text-[15px] text-muted hover:underline"
+                      className="shrink-0 text-[14px] text-muted hover:underline"
                     >
                       you have{' '}
                       <span className="font-semibold text-[#2a7a4f]">

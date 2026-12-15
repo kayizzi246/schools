@@ -64,16 +64,16 @@ export function PageHeader({
   return (
     <div className="dash-rule mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-[#e3e8ee] pb-5">
       <div className="min-w-0">
-        <h1 className="text-[30px] leading-tight font-[900] tracking-[-0.02em] text-ink md:text-[38px]">
+        <h1 className="text-[23px] leading-tight font-[900] tracking-[-0.02em] text-ink md:text-[28px]">
           {title}
         </h1>
         {home && greet && (
-          <p className="mt-1.5 text-[15px] text-muted">
+          <p className="mt-1.5 text-[14px] text-muted">
             {greet}
             {first ? `, ${first}` : ''} · {today}
           </p>
         )}
-        {intro && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">{intro}</p>}
+        {intro && <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted">{intro}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -111,7 +111,7 @@ export function Kpi({
   const body = (
     <>
       <span className="flex items-start justify-between gap-2">
-        <span className="min-w-0 text-[14px] leading-snug font-medium text-muted md:text-[16px]">
+        <span className="min-w-0 text-[13px] leading-snug font-medium text-muted md:text-[14.5px]">
           {label}
         </span>
         {href && (
@@ -121,10 +121,10 @@ export function Kpi({
           />
         )}
       </span>
-      <span className="mt-3 block text-[26px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:mt-4 md:text-[34px]">
+      <span className="mt-3 block text-[20px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:mt-4 md:text-[26px]">
         {value}
       </span>
-      {hint && <span className="mt-2 block text-[13px] text-muted">{hint}</span>}
+      {hint && <span className="mt-2 block text-[12.5px] text-muted">{hint}</span>}
       {trend && trend.length > 1 && (
         <span className="mt-auto block pt-4">
           <Sparkline data={trend} />
@@ -187,9 +187,9 @@ export function Panel({
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
             <div className="min-w-0">
               {title && (
-                <h2 className="text-[19px] leading-tight font-[900] text-ink md:text-[21px]">{title}</h2>
+                <h2 className="text-[16px] leading-tight font-bold text-ink md:text-[17px]">{title}</h2>
               )}
-              {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
+              {subtitle && <p className="mt-1 text-[12.5px] text-muted">{subtitle}</p>}
             </div>
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
@@ -204,7 +204,7 @@ export function Panel({
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
     <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[12px] ring-1 ring-[#e6eaef]">
-      <table className="w-full text-left text-[14px]" style={{ minWidth }}>
+      <table className="w-full text-left text-[13px]" style={{ minWidth }}>
         {children}
       </table>
     </div>
@@ -268,7 +268,7 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[14.5px] text-muted">
+    <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[13.5px] text-muted">
       <span className="grid size-12 place-items-center rounded-[14px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
         <Inbox className="size-6" aria-hidden />
       </span>
@@ -330,7 +330,7 @@ export function Tabs({
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3.5 text-[14px] font-semibold whitespace-nowrap transition-colors',
+                  'inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
                   on ? 'bg-navy text-white' : 'text-ink/80 hover:bg-page hover:text-ink',
                 )}
               >

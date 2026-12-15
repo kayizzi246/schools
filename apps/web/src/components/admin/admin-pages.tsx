@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Download, Plus, Search, X } from 'lucide-react';
 import { ROLES } from '@edu/shared';
 import { useAuth } from '@/components/auth-provider';
+import { Dropdown } from '@/components/dashboard/dropdown';
 import { SelectField, TextField, Toggle } from '@/components/dashboard/fields';
 import {
   BarChart,
@@ -281,21 +282,15 @@ export function AdminUsers() {
                     {u.email && <p className="text-xs text-muted">{u.email}</p>}
                   </Td>
                   <Td>
-                    <label className="sr-only" htmlFor={`role-${u.id}`}>
-                      Role for {u.name}
-                    </label>
-                    <select
-                      id={`role-${u.id}`}
-                      value={u.role}
-                      onChange={(e) => void update(u, { role: e.target.value })}
-                      className="min-h-10 rounded-[9px] border border-line bg-white px-2 text-sm"
-                    >
-                      {ROLES.map((r) => (
-                        <option key={r} value={r}>
-                          {label(r)}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="w-48">
+                      <Dropdown
+                        aria-label={`Role for ${u.name}`}
+                        compact
+                        value={u.role}
+                        onChange={(v) => void (v !== u.role && update(u, { role: v }))}
+                        options={ROLES.map((r) => ({ value: r, label: label(r) }))}
+                      />
+                    </div>
                   </Td>
                   <Td>
                     <Badge status={u.status}>{label(u.status)}</Badge>

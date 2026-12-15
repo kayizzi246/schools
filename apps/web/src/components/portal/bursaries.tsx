@@ -146,7 +146,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
                   <li key={b.id} className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-[17px] font-bold text-ink">{b.title}</h3>
+                        <h3 className="text-[15px] font-bold text-ink">{b.title}</h3>
                         <Badge status={b.status}>{STATUS_TEXT[b.status]}</Badge>
                       </div>
                       <p className="mt-0.5 text-sm text-muted">

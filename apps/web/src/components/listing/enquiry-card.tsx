@@ -8,9 +8,10 @@ import { useEffect, useState } from 'react';
 import { maskPhone, normalizeUgPhone } from '@edu/shared';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
+import { Dropdown } from '@/components/dashboard/dropdown';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
-import { FieldError, Input, Label, Select, Textarea } from '@/components/ui/input';
+import { FieldError, Input, Label, Textarea } from '@/components/ui/input';
 import { ApiError, api } from '@/lib/api';
 import { responseTime } from '@/lib/format';
 import { ShortlistButton } from './shortlist-button';
@@ -49,10 +50,8 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
     if (user && !form.name) setForm((f) => ({ ...f, name: user.name }));
   }, [user, form.name]);
 
-  const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: e.target.value });
 
   async function sendEnquiry() {
     const body = {
@@ -203,11 +202,12 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
             {target.classOptions.length > 0 && (
               <div>
                 <Label htmlFor="enq-class">{target.kind === 'school' ? 'Class' : 'Programme'}</Label>
-                <Select id="enq-class" value={form.classLabel} onChange={set('classLabel')}>
-                  {target.classOptions.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </Select>
+                <Dropdown
+                  id="enq-class"
+                  value={form.classLabel}
+                  onChange={(v) => setForm({ ...form, classLabel: v })}
+                  options={target.classOptions.map((c) => ({ value: c, label: c }))}
+                />
               </div>
             )}
             <div>

@@ -120,6 +120,10 @@ export interface SchoolData extends Base {
   profileDoc: { name: string; url: string } | null;
   /** Premium: a YouTube / Facebook / Vimeo link */
   videoUrl: string | null;
+  /** ... or a video they uploaded, once it is compressed */
+  videoFile: { url: string; poster: string | null } | null;
+  videoProcessing: boolean;
+  videoError: string | null;
   planFeatures: import('@edu/shared').SchoolPlanFeatures;
   personnel: Person[];
   activities: Activity[];

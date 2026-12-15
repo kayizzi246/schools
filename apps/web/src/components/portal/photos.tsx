@@ -2,7 +2,17 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, FileText, ImagePlus, Star, Trash2, Upload } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  FileText,
+  Building2,
+  ImagePlus,
+  Rocket,
+  Star,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { UPLOAD_KINDS, label } from '@edu/shared';
 import { SelectField, TextField } from '@/components/dashboard/fields';
 import { ConfirmButton, Empty, Loading, PageHeader, Panel, Toast } from '@/components/dashboard/ui';
@@ -14,9 +24,12 @@ import { ApiError, api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { MB, uploadFile } from '@/lib/upload';
 import { useApi } from '@/lib/use-api';
+import { featureIcon } from '@/lib/feature-icons';
 import { cn } from '@/lib/utils';
 import { NeedsListing } from './pages';
-import { PlanLock } from './plan-lock';
+import { PlanGate, UpgradeCard } from './plan-lock';
+import { nextPlan } from './sales';
+import { SchoolVideo } from './school-video';
 import { base, type Kind, type Photo } from './types';
 import { useListing } from './use-listing';
 
@@ -33,7 +46,6 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const input = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
   const [doc, setDoc] = useState({ name: '', kind: 'REGISTRATION_CERTIFICATE' });
-  const [video, setVideo] = useState<string | null>(null);
   const brochureInput = useRef<HTMLInputElement>(null);
   const logoInput = useRef<HTMLInputElement>(null);
   const lists = useApi<{ facilities: { slug: string; name: string }[] }>('/lists');
@@ -143,9 +155,9 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         title="Photos & documents"
         intro={`${photos.length} of ${data.photoLimit} photos on your plan. The first photo is the cover in search results.`}
         actions={
-          data.planCode !== 'FEATURED' ? (
+          room > 0 && data.planCode !== 'FEATURED' ? (
             <Link href={`${base(kind)}/plans`} className={buttonVariants({ variant: 'outline' })}>
-              Get more photos
+              <Rocket className="size-4" aria-hidden /> Upgrade for more photos
             </Link>
           ) : null
         }
@@ -214,45 +226,51 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         </Panel>
 
         <Panel title="Photos">
-          <div
-            onDragOver={(e) => {
-              if (e.dataTransfer.types.includes('Files')) {
+          {room <= 0 && data.planCode !== 'FEATURED' ? (
+            <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add more photos">
+              Your plan has room for {data.photoLimit} photos and all are used. Upgrade to add more.
+            </UpgradeCard>
+          ) : (
+            <div
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes('Files')) {
+                  e.preventDefault();
+                  setDrag(true);
+                }
+              }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => {
+                if (!e.dataTransfer.files.length) return;
                 e.preventDefault();
-                setDrag(true);
-              }
-            }}
-            onDragLeave={() => setDrag(false)}
-            onDrop={(e) => {
-              if (!e.dataTransfer.files.length) return;
-              e.preventDefault();
-              setDrag(false);
-              void upload(e.dataTransfer.files);
-            }}
-            className={cn(
-              'flex flex-col items-center gap-2 rounded-[14px] border-2 border-dashed p-6 text-center',
-              drag ? 'border-orange bg-warn-bg/40' : 'border-line bg-page',
-            )}
-          >
-            <ImagePlus className="size-8 text-muted" aria-hidden />
-            <p className="font-semibold">Drag photos here</p>
-            <p className="text-sm text-muted">
-              JPG, PNG or WebP up to {rule.maxMB} MB. Classrooms, labs, dormitories, sports. Real photos work
-              best.
-            </p>
-            <input
-              ref={input}
-              type="file"
-              accept={rule.types.join(',')}
-              multiple
-              className="sr-only"
-              id="photo-input"
-              onChange={(e) => e.target.files && void upload(e.target.files)}
-              disabled={room <= 0 || Boolean(busy)}
-            />
-            <Button onClick={() => input.current?.click()} disabled={room <= 0 || Boolean(busy)}>
-              <Upload className="size-4" aria-hidden /> Choose photos
-            </Button>
-          </div>
+                setDrag(false);
+                void upload(e.dataTransfer.files);
+              }}
+              className={cn(
+                'flex flex-col items-center gap-2 rounded-[14px] border-2 border-dashed p-6 text-center',
+                drag ? 'border-orange bg-warn-bg/40' : 'border-line bg-page',
+              )}
+            >
+              <ImagePlus className="size-8 text-muted" aria-hidden />
+              <p className="font-semibold">Drag photos here</p>
+              <p className="text-sm text-muted">
+                JPG, PNG or WebP up to {rule.maxMB} MB. Classrooms, labs, dormitories, sports. Real photos
+                work best.
+              </p>
+              <input
+                ref={input}
+                type="file"
+                accept={rule.types.join(',')}
+                multiple
+                className="sr-only"
+                id="photo-input"
+                onChange={(e) => e.target.files && void upload(e.target.files)}
+                disabled={room <= 0 || Boolean(busy)}
+              />
+              <Button onClick={() => input.current?.click()} disabled={room <= 0 || Boolean(busy)}>
+                <Upload className="size-4" aria-hidden /> Choose photos
+              </Button>
+            </div>
+          )}
 
           {photos.length === 0 ? (
             <div className="mt-4">
@@ -289,12 +307,12 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
                       </Badge>
                     )}
                   </div>
-                  <div className="space-y-2 p-3">
+                  <div className="space-y-3 p-3.5">
                     <CaptionField kind={kind} photo={p} onError={setErr} />
                     {kind === 'school' && (
                       <FacilityField photo={p} facilities={lists.data?.facilities ?? []} onError={setErr} />
                     )}
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       <Button
                         variant="outline"
                         size="sm"
@@ -352,125 +370,89 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
 
         {data.kind === 'school' && (
           <Panel title="Flier / school profile">
-            <PlanLock plan={data.planCode} feature="flier">
-              Upload a flier or prospectus that parents can download from your page.
-            </PlanLock>
-            <p className="mb-3 text-sm text-muted">
-              Your flier, prospectus or school profile (PDF or picture). Parents can download it from your
-              school page.
-            </p>
-            {data.profileDoc && (
-              <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
-                <FileText className="size-5 text-muted" aria-hidden />
-                <a
-                  href={data.profileDoc.url}
-                  target="_blank"
-                  rel="noopener"
-                  className="font-semibold text-navy hover:underline"
-                >
-                  {data.profileDoc.name}
-                </a>
-                <span className="ml-auto">
-                  <ConfirmButton
-                    variant="danger"
-                    confirmLabel="Remove"
-                    onConfirm={() =>
-                      act(
-                        () => api('/manage/school/profile-doc', { method: 'DELETE' }),
-                        'School profile removed',
-                      )
-                    }
-                  >
-                    Remove
-                  </ConfirmButton>
-                </span>
-              </div>
-            )}
-            <input
-              ref={brochureInput}
-              type="file"
-              accept={UPLOAD_KINDS.brochure.types.join(',')}
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                if (
-                  !(UPLOAD_KINDS.brochure.types as readonly string[]).includes(file.type) ||
-                  file.size > UPLOAD_KINDS.brochure.maxMB * MB
-                )
-                  return setErr(`Flier: a PDF or picture under ${UPLOAD_KINDS.brochure.maxMB} MB`);
-                setBusy(`Uploading ${file.name}…`);
-                void act(async () => {
-                  const key = await uploadFile('/manage/school/uploads', 'brochure', file, (p) =>
-                    setBusy(`Uploading ${file.name}… ${p}%`),
-                  );
-                  await api('/manage/school/profile-doc', {
-                    method: 'PUT',
-                    json: { key, name: file.name.replace(/\.(pdf|jpe?g|png|webp)$/i, '') || 'School flier' },
-                  });
-                }, 'Flier uploaded. Parents can download it now.').finally(() => setBusy(null));
-              }}
-            />
-            <Button
-              variant="navy"
-              onClick={() => brochureInput.current?.click()}
-              disabled={Boolean(busy) || !data.planFeatures.flier}
+            <PlanGate
+              plan={data.planCode}
+              feature="flier"
+              title="Share your flier with parents"
+              text="Upload a flier or prospectus that parents can download from your page."
             >
-              <Upload className="size-4" aria-hidden /> {data.profileDoc ? 'Replace flier' : 'Upload flier'}
-            </Button>
+              <p className="mb-3 text-sm text-muted">
+                Your flier, prospectus or school profile (PDF or picture). Parents can download it from your
+                school page.
+              </p>
+              {data.profileDoc && (
+                <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
+                  <FileText className="size-5 text-muted" aria-hidden />
+                  <a
+                    href={data.profileDoc.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold text-navy hover:underline"
+                  >
+                    {data.profileDoc.name}
+                  </a>
+                  <span className="ml-auto">
+                    <ConfirmButton
+                      variant="danger"
+                      confirmLabel="Remove"
+                      onConfirm={() =>
+                        act(
+                          () => api('/manage/school/profile-doc', { method: 'DELETE' }),
+                          'School profile removed',
+                        )
+                      }
+                    >
+                      Remove
+                    </ConfirmButton>
+                  </span>
+                </div>
+              )}
+              <input
+                ref={brochureInput}
+                type="file"
+                accept={UPLOAD_KINDS.brochure.types.join(',')}
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (
+                    !(UPLOAD_KINDS.brochure.types as readonly string[]).includes(file.type) ||
+                    file.size > UPLOAD_KINDS.brochure.maxMB * MB
+                  )
+                    return setErr(`Flier: a PDF or picture under ${UPLOAD_KINDS.brochure.maxMB} MB`);
+                  setBusy(`Uploading ${file.name}…`);
+                  void act(async () => {
+                    const key = await uploadFile('/manage/school/uploads', 'brochure', file, (p) =>
+                      setBusy(`Uploading ${file.name}… ${p}%`),
+                    );
+                    await api('/manage/school/profile-doc', {
+                      method: 'PUT',
+                      json: {
+                        key,
+                        name: file.name.replace(/\.(pdf|jpe?g|png|webp)$/i, '') || 'School flier',
+                      },
+                    });
+                  }, 'Flier uploaded. Parents can download it now.').finally(() => setBusy(null));
+                }}
+              />
+              <Button variant="navy" onClick={() => brochureInput.current?.click()} disabled={Boolean(busy)}>
+                <Upload className="size-4" aria-hidden /> {data.profileDoc ? 'Replace flier' : 'Upload flier'}
+              </Button>
+            </PlanGate>
           </Panel>
         )}
 
         {data.kind === 'school' && (
           <Panel title="School video">
-            <PlanLock plan={data.planCode} feature="video">
-              Show a video of your school on your page.
-            </PlanLock>
-            <p className="mb-3 text-sm text-muted">
-              Paste a link to your video on YouTube, Facebook or Vimeo. Parents can play it on your school
-              page.
-            </p>
-            <form
-              className="flex flex-wrap items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const url = (video ?? data.videoUrl ?? '').trim();
-                void act(
-                  () => api('/manage/school/video', { method: 'PUT', json: { url: url || null } }),
-                  url ? 'Video saved. It now plays on your school page.' : 'Video removed',
-                ).then(() => setVideo(null));
-              }}
+            <PlanGate
+              plan={data.planCode}
+              feature="video"
+              title="Show a video of your school"
+              text="Upload a video or paste a link. Parents play it on your school page."
             >
-              <label className="min-w-0 flex-1 basis-64">
-                <span className="mb-1.5 block text-sm font-semibold text-ink">Video link</span>
-                <Input
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://www.youtube.com/watch?v=…"
-                  value={video ?? data.videoUrl ?? ''}
-                  onChange={(e) => setVideo(e.target.value)}
-                  disabled={!data.planFeatures.video}
-                />
-              </label>
-              <Button type="submit" variant="navy" disabled={!data.planFeatures.video || video === null}>
-                Save video
-              </Button>
-              {data.videoUrl && (
-                <ConfirmButton
-                  variant="danger"
-                  confirmLabel="Remove"
-                  onConfirm={() =>
-                    act(
-                      () => api('/manage/school/video', { method: 'PUT', json: { url: null } }),
-                      'Video removed',
-                    )
-                  }
-                >
-                  Remove
-                </ConfirmButton>
-              )}
-            </form>
+              <SchoolVideo data={data} reload={reload} act={act} />
+            </PlanGate>
           </Panel>
         )}
 
@@ -567,20 +549,23 @@ function CaptionField({ kind, photo, onError }: { kind: Kind; photo: Photo; onEr
     }
   };
   return (
-    <div className="relative">
-      <label htmlFor={`cap-${photo.id}`} className="sr-only">
-        Caption
-      </label>
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12.5px]">
+        <label htmlFor={`cap-${photo.id}`} className="font-semibold text-ink">
+          Caption
+        </label>
+        <span role="status" className={saved ? 'font-semibold text-ok' : 'text-muted tabular-nums'}>
+          {saved ? 'Saved' : value ? `${value.length}/120` : 'Optional'}
+        </span>
+      </div>
       <Input
         id={`cap-${photo.id}`}
         value={value}
         maxLength={120}
-        placeholder="Caption (optional)"
+        placeholder="e.g. Our science lab"
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => void save()}
-        className="min-h-9 text-sm"
       />
-      {saved && <span className="absolute top-2 right-2 text-xs text-ok">Saved</span>}
     </div>
   );
 }
@@ -609,23 +594,14 @@ function FacilityField({
     }
   };
   return (
-    <div>
-      <label htmlFor={`fac-${photo.id}`} className="sr-only">
-        Facility shown
-      </label>
-      <select
-        id={`fac-${photo.id}`}
-        value={value}
-        onChange={(e) => void change(e.target.value)}
-        className="min-h-9 w-full rounded-[9px] border border-line bg-white px-2 text-sm"
-      >
-        <option value="">Facility shown: none</option>
-        {facilities.map((f) => (
-          <option key={f.slug} value={f.slug}>
-            {f.name}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SelectField
+      label="Facility in this photo"
+      compact
+      icon={Building2}
+      value={value}
+      onChange={(v) => void change(v)}
+      placeholder="Not a facility"
+      options={facilities.map((f) => ({ value: f.slug, label: f.name, icon: featureIcon(f.name) }))}
+    />
   );
 }

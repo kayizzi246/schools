@@ -1,49 +1,91 @@
+'use client';
+
 import Link from 'next/link';
-import { Lock } from 'lucide-react';
+import { Lock, Rocket } from 'lucide-react';
 import { PLAN_NAMES, planFor, schoolPlan, type ListingPlanCode, type SchoolPlanFeatures } from '@edu/shared';
 import { cn } from '@/lib/utils';
+import type { Kind } from './types';
 
 type Feature = Exclude<keyof SchoolPlanFeatures, 'photos'>;
 
 /**
- * A short note on a school dashboard section that the school's plan does not show to parents (owner's subscription
- * model, 2026-12-14). Schools can still fill the section in; it appears on their page when they upgrade.
- * Renders nothing when the plan includes the feature.
+ * Stands in for a feature the plan does not include: what it is, which plan has it, and an Upgrade button that opens
+ * the payment for that plan straight away (?buy=CODE). `compact` is one row, for a single field.
  */
-export function PlanLock({
-  plan,
-  feature,
+export function UpgradeCard({
+  kind = 'school',
+  to,
+  title,
   children,
+  compact,
   className,
 }: {
-  plan: ListingPlanCode;
-  feature: Feature;
-  /** One sentence: what parents don't see yet, or what the school cannot do yet. */
+  kind?: Kind;
+  to: ListingPlanCode;
+  title: string;
+  /** One sentence: what the school gets. */
   children: React.ReactNode;
+  compact?: boolean;
   className?: string;
 }) {
-  if (schoolPlan(plan)[feature]) return null;
-  const need = PLAN_NAMES[planFor(feature)];
+  const name = kind === 'school' ? PLAN_NAMES[to] : to === 'FEATURED' ? 'Featured' : PLAN_NAMES[to];
   return (
     <div
+      data-testid="upgrade-card"
       className={cn(
-        'mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[#f1d3a8] bg-[#fdf0df] px-3.5 py-2.5 text-[14px] text-[#8a4b00]',
+        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[16px] bg-[#fdf0df] px-4 text-ink',
+        compact ? 'py-3' : 'py-5 sm:px-5',
         className,
       )}
     >
-      <Lock className="size-4 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1">
-        <strong>
-          {need} plan{need === 'Standard' ? ' and up' : ''}.
-        </strong>{' '}
-        {children} You are on {PLAN_NAMES[plan]}.
-      </p>
-      <Link
-        href="/dashboard/school/plans"
-        className="inline-flex min-h-9 items-center rounded-[9px] bg-orange px-3 text-[13.5px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+      <span
+        aria-hidden
+        className={cn(
+          'grid shrink-0 place-items-center rounded-[12px] bg-white text-[#8a4b00]',
+          compact ? 'size-9' : 'size-11',
+        )}
       >
-        Upgrade
+        <Lock className={compact ? 'size-4' : 'size-5'} />
+      </span>
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-[13.5px] font-semibold">{title}</p>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-[#6b4a1e]">{children}</p>
+      </div>
+      <Link
+        href={`/dashboard/${kind}/plans?buy=${to}`}
+        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[13px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none max-sm:w-full max-sm:justify-center"
+      >
+        <Rocket className="size-4" aria-hidden /> Upgrade to {name}
       </Link>
     </div>
+  );
+}
+
+/**
+ * A school feature that comes with a plan (owner, 2026-12-15: "hide features, upgrade button everywhere"): the feature
+ * when the plan has it, otherwise only the upgrade card. What the school saved before stays saved.
+ */
+export function PlanGate({
+  plan,
+  feature,
+  title,
+  text,
+  compact,
+  className,
+  children,
+}: {
+  plan: ListingPlanCode;
+  feature: Feature;
+  title: string;
+  text: React.ReactNode;
+  compact?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  if (schoolPlan(plan)[feature]) return <>{children}</>;
+  return (
+    <UpgradeCard to={planFor(feature)} title={title} compact={compact} className={className}>
+      {text}
+    </UpgradeCard>
   );
 }

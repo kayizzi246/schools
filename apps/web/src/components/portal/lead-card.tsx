@@ -41,7 +41,7 @@ export function LeadCard({
         <span
           aria-hidden
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full text-[14px] font-bold',
+            'grid size-11 shrink-0 place-items-center rounded-full text-[13px] font-bold',
             fresh ? 'bg-navy text-white' : 'bg-page text-navy',
           )}
         >
@@ -51,15 +51,15 @@ export function LeadCard({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
               href={href}
-              className="text-[15.5px] font-bold text-ink after:absolute after:inset-0 after:content-[''] hover:text-navy"
+              className="text-[14px] font-bold text-ink after:absolute after:inset-0 after:content-[''] hover:text-navy"
             >
               {lead.name}
             </Link>
-            {lead.about && <span className="text-[13.5px] font-semibold text-navy">· {lead.about}</span>}
+            {lead.about && <span className="text-[12.5px] font-semibold text-navy">· {lead.about}</span>}
             {lead.unread && <span className="sr-only">(unread)</span>}
           </p>
-          <p className="mt-0.5 line-clamp-2 text-[14px] text-ink/80">{lead.message}</p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+          <p className="mt-0.5 line-clamp-2 text-[13px] text-ink/80">{lead.message}</p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-muted">
             <Badge status={lead.status}>{fresh ? 'New' : label(lead.status)}</Badge>
             <span>{ago(lead.at)}</span>
             <span className="tabular-nums">{lead.phone}</span>
@@ -81,7 +81,7 @@ export function LeadCard({
         <Link
           href={href}
           aria-label={`Open the conversation with ${lead.name}`}
-          className="inline-flex min-h-10 items-center gap-1 rounded-[10px] border border-line px-3 text-[13.5px] font-semibold text-navy hover:bg-page"
+          className="inline-flex min-h-10 items-center gap-1 rounded-[10px] border border-line px-3 text-[12.5px] font-semibold text-navy hover:bg-page"
         >
           Open <ChevronRight className="size-4" aria-hidden />
         </Link>

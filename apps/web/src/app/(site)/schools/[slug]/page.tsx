@@ -87,6 +87,7 @@ interface School {
   whatsapp: string | null;
   /** Plan features (owner's subscription model): video link, online applications, WhatsApp chat */
   videoUrl: string | null;
+  videoFile?: { url: string; poster: string | null } | null;
   canApply: boolean;
   canChat: boolean;
   studentsCount: number | null;
@@ -278,7 +279,22 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </Part>
             )}
 
-            {video && (
+            {s.videoFile && (
+              <Part id="video" title="Video">
+                {/* Loads only when played, to save the visitor's data. */}
+                <video
+                  src={s.videoFile.url}
+                  poster={s.videoFile.poster ?? undefined}
+                  controls
+                  playsInline
+                  preload="none"
+                  aria-label={`Video of ${s.name}`}
+                  className="aspect-video w-full rounded-[14px] bg-black"
+                />
+              </Part>
+            )}
+
+            {!s.videoFile && video && (
               <Part id="video" title="Video">
                 <div className="aspect-video overflow-hidden rounded-[14px] bg-navy-deep">
                   <iframe

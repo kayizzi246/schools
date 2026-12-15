@@ -52,7 +52,7 @@ export function WhatsAppReply({
       }}
       className={cn(
         'inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#25d366] font-bold text-[#06371b] transition-[background-color,transform] duration-200 hover:bg-[#1ebe5b] focus-visible:ring-4 focus-visible:ring-[#25d366]/40 focus-visible:outline-none active:scale-[.97]',
-        size === 'sm' ? 'min-h-10 px-3 text-[13.5px]' : 'min-h-11 px-4 text-[14.5px]',
+        size === 'sm' ? 'min-h-10 px-3 text-[12.5px]' : 'min-h-11 px-4 text-[13.5px]',
         className,
       )}
     >

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { UserPlus } from 'lucide-react';
 import { maskPhone } from '@edu/shared';
@@ -18,11 +17,13 @@ import {
 } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import { NeedsListing } from './pages';
-import { base, type Kind } from './types';
+import { type Kind } from './types';
+import { UpgradeCard } from './plan-lock';
+import { nextPlan } from './sales';
 import { useListing } from './use-listing';
 
 export function StaffPage({ kind }: { kind: Kind }) {
@@ -101,12 +102,9 @@ export function StaffPage({ kind }: { kind: Kind }) {
           {!isOwner ? (
             <p className="text-sm text-muted">Ask the owner of this account to add staff.</p>
           ) : data.planCode === 'FREE' ? (
-            <div className="space-y-3 text-sm">
-              <p>Staff accounts come with the Standard plan.</p>
-              <Link href={`${base(kind)}/plans`} className={buttonVariants({ size: 'sm' })}>
-                See plans
-              </Link>
-            </div>
+            <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add your team">
+              Give teachers or the bursar their own login to answer parents.
+            </UpgradeCard>
           ) : (
             <form onSubmit={invite} className="space-y-3" noValidate>
               <FormAlert>{saveError}</FormAlert>

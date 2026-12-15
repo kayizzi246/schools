@@ -36,7 +36,7 @@ type TipProps = { active?: boolean; payload?: readonly TipEntry[]; label?: unkno
 function ChartTooltip({ active, payload, label, format }: TipProps & { format: Num }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-[150px] rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[12.5px] text-white shadow-lg">
+    <div className="min-w-[150px] rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[12px] text-white shadow-lg">
       {label !== undefined && <p className="mb-1 font-bold">{String(label)}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center justify-between gap-4">
@@ -173,7 +173,7 @@ export function AreaChart({
   }));
   return (
     <figure>
-      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] font-semibold text-ink">
+      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] font-semibold text-ink">
         {series.map((s) => (
           <span key={s.name} className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
@@ -394,11 +394,11 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         <span className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <span className="text-[26px] leading-none font-bold text-ink tabular-nums">{format(total)}</span>
+          <span className="text-[20px] leading-none font-bold text-ink tabular-nums">{format(total)}</span>
           <span className="mt-1 text-[12px] text-muted">{centerLabel}</span>
         </span>
       </div>
-      <ul className="min-w-[150px] flex-1 space-y-2.5 text-[14px]" aria-hidden>
+      <ul className="min-w-[150px] flex-1 space-y-2.5 text-[13px]" aria-hidden>
         {data.map((d) => (
           <li key={d.name} className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 text-ink">

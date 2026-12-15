@@ -71,7 +71,7 @@ export function TextField({
           {suffix && (
             <span
               aria-hidden
-              className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px] font-medium text-muted"
+              className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[12.5px] font-medium text-muted"
             >
               {suffix}
             </span>
@@ -107,8 +107,10 @@ export function SelectField({
   placeholder,
   className,
   icon: Icon,
+  compact,
 }: {
   label: string;
+  compact?: boolean;
   icon?: LucideIcon;
   value: string | null | undefined;
   onChange: (v: string) => void;
@@ -130,6 +132,7 @@ export function SelectField({
           placeholder={placeholder}
           icon={Icon}
           invalid={Boolean(error)}
+          compact={compact}
         />
       </div>
       <FieldError>{error}</FieldError>
@@ -181,7 +184,7 @@ export function CheckGroup({
         )}
       </legend>
       {bulk && (
-        <div className="float-right mb-2 flex min-h-7 gap-1 text-[12.5px] font-semibold">
+        <div className="float-right mb-2 flex min-h-7 gap-1 text-[12px] font-semibold">
           <button
             type="button"
             className="rounded-md px-2 py-0.5 text-[var(--field-accent)] hover:bg-[var(--field-pick)] disabled:opacity-40"
@@ -391,7 +394,7 @@ export function TagField({
           {left.length > 8 && (
             <button
               type="button"
-              className="px-1.5 text-[12.5px] font-semibold text-[var(--field-accent)] hover:underline"
+              className="px-1.5 text-[12px] font-semibold text-[var(--field-accent)] hover:underline"
               onClick={() => setMore(!more)}
               aria-expanded={more}
             >
@@ -456,10 +459,10 @@ export function FormSection({
             {step !== undefined && (
               <p className="text-[11.5px] font-bold tracking-[0.08em] text-muted uppercase">Step {step}</p>
             )}
-            <h2 id={hid} className="text-[20px] leading-tight font-[900] text-ink md:text-[23px]">
+            <h2 id={hid} className="text-[17px] leading-tight font-bold text-ink md:text-[18px]">
               {title}
             </h2>
-            {description && <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{description}</p>}
+            {description && <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{description}</p>}
           </div>
         </header>
         <div className="min-w-0 space-y-5">{children}</div>
@@ -478,7 +481,7 @@ export function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px]">
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[13px]">
       <input
         type="checkbox"
         role="switch"

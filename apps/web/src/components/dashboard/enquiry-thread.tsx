@@ -136,7 +136,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
               <li key={m.id} className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-[14px] px-4 py-3',
+                    'max-w-[85%] rounded-[12px] px-4 py-3',
                     mine ? 'bg-navy text-white' : 'border border-line bg-page',
                   )}
                 >

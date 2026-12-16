@@ -63,7 +63,7 @@ export function AdminOverview() {
   const isSuper = user?.role === 'SUPER_ADMIN';
   return (
     <>
-      <PageHeader title="Admin overview" />
+      <PageHeader title="Admin overview" welcome />
       <div className="space-y-5">
         <KpiGrid>
           <Kpi label="Waiting for review" value={kpis.waiting} href="/dashboard/admin/queue" />

@@ -404,8 +404,8 @@
    inside the scope, and the few hard-coded light colours get dark twins. Text stays at 4.5:1 or better. */
 .dash-dark {
   color-scheme: dark;
-  --dash-panel: #111111;
-  --color-card: #181818;
+  --dash-panel: #0d1a1a;
+  --color-card: #0e1b1b;
   --color-ink: #ededed;
   --color-muted: #a8a8a8;
   --color-line: rgb(255 255 255 / 0.1);
@@ -424,21 +424,14 @@
   --color-bad: #ff9a90;
   color: var(--color-ink);
 }
-/* Deepest green: the shell (near-black with green glow in light mode) and its phone drawer, then dark green panels
-   and cards. */
-.dash-dark,
-.dash-dark .bg-\[\#100e0f\] {
-  background-color: #0a0a0a;
-  background-image: none;
-}
 .dash-dark .bg-white {
   background-color: var(--dash-panel);
 }
 .dash-dark main .bg-white {
-  background-color: #181818;
+  background-color: #0e1b1b;
 }
 .dash-dark .bg-white\/95 {
-  background-color: rgb(17 17 17 / 0.95);
+  background-color: rgb(13 26 26 / 0.95);
 }
 .dash-dark .text-navy,
 .dash-dark .text-\[\#2a7a4f\],
@@ -473,11 +466,7 @@
 .dash-dark main input:not([type='checkbox']):not([type='radio']),
 .dash-dark main select,
 .dash-dark main textarea {
-  background-color: #111111;
-}
-/* Dashboard number cards (Kpi): the same dark green as the other cards. */
-.dash-dark [data-kpi] {
-  background-color: #181818;
+  background-color: #0d1a1a;
 }
 .dash-dark .field-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -836,89 +825,9 @@
   backdrop-filter: blur(10px);
 }
 .dash-dark .save-bar {
-  background-color: rgb(15 15 15 / 0.92);
+  background-color: rgb(10 22 22 / 0.92);
 }
 
-/* Cards and panels (dashboard redesign): a hairline edge and a soft shadow, a faint rule under the header. Uses a
-   shadow, not a border, so the flat-look rule above does not hide it. */
-.dash-card {
-  box-shadow:
-    0 0 0 1px rgb(16 24 40 / 0.035),
-    0 1px 2px rgb(16 24 40 / 0.03),
-    0 10px 30px -16px rgb(16 24 40 / 0.14);
-}
-a.dash-card:hover,
-.dash-card:is(a):hover {
-  box-shadow:
-    0 0 0 1px #c9d3dc,
-    0 10px 24px -12px rgb(16 24 40 / 0.18);
-}
-/* Owner's reference (2026-12-14, "make the dashboard look like this"): the page on a white panel with round corners
-   beside the green sidebar; the active menu row is a pill in the panel's colour that runs into it, with two small
-   inward curves above and below (the shadows of two transparent squares), so row and panel read as one shape.
-   Cards on the panel are light grey, as in the reference. */
-.dash-frame {
-  background-color: var(--dash-frame, #ffffff);
-}
-.dash-dark {
-  --dash-frame: #0f0f0f;
-}
-.nav-merge::before,
-.nav-merge::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  width: 24px;
-  height: 24px;
-  pointer-events: none;
-}
-.nav-merge::before {
-  top: -24px;
-  border-bottom-right-radius: 24px;
-  box-shadow: 8px 8px 0 8px var(--dash-frame, #ffffff);
-}
-.nav-merge::after {
-  bottom: -24px;
-  border-top-right-radius: 24px;
-  box-shadow: 8px -8px 0 8px var(--dash-frame, #ffffff);
-}
-.dash-shell:not(.dash-dark) .dash-card {
-  background-color: #f7f8fb;
-}
-.dash-dark .dash-frame .dash-top {
-  background-color: rgb(15 15 15 / 0.85);
-}
-/* Dashboard sidebar and its phone drawer: black (owner, 2026-12-14 "make the side bar black"), a faint light at the
-   top. Dark mode is black too (neutral greys instead of greens). */
-.dash-side {
-  background-color: #0a0a0a;
-  background-image:
-    radial-gradient(120% 45% at 0% 0%, rgb(255 255 255 / 0.07) 0%, transparent 60%),
-    linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
-}
-.dash-dark .dash-side {
-  background-color: #111111;
-  background-image: none;
-  box-shadow: 1px 0 0 rgb(255 255 255 / 0.08);
-}
-/* Spotlight on number cards (Aceternity-style): a soft glow under the pointer. */
-.spotlight::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(61 109 242 / 0.09),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.spotlight:hover::before {
-  opacity: 1;
-}
 .dash-card-head {
   border-bottom: 1px solid #eef1f4;
 }
@@ -946,17 +855,11 @@ a.dash-card:hover,
   background: #dff3f1;
   color: #0f5f59;
 }
-.dash-dark .dash-card {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
-}
 .dash-dark .hover\:bg-\[\#f6f7f9\]:hover {
   background-color: rgb(255 255 255 / 0.05);
 }
-.dash-dark .dash-top {
-  background-color: rgb(10 10 10 / 0.85);
-}
 .dash-dark .bg-white\/90 {
-  background-color: rgb(17 17 17 / 0.9);
+  background-color: rgb(13 26 26 / 0.9);
 }
 .dash-dark .border-\[\#e3e8ee\],
 .dash-dark .border-\[\#e6eaef\],
@@ -1009,7 +912,7 @@ a.dash-card:hover,
   border-color: rgb(255 255 255 / 0.12);
 }
 .dash-dark .dash-main :is(input, select, textarea):is(:hover, :focus) {
-  background-color: #181818;
+  background-color: #0e1b1b;
 }
 /* Dashboard table rows: a soft highlight on hover. */
 .dash-table tbody tr {
@@ -1061,100 +964,6 @@ a.dash-card:hover,
   color: #2a7a4f;
 }
 
-/* Dashboard headings and buttons (2026-12-10, owner's request): buttons get a soft
-   gradient, a light top edge, a coloured shadow and a small lift on hover. Text on orange stays #094a0b. */
-/* The page's main heading in weight 900. Outside the Tailwind layers, so it wins over a
-   heading's own weight class. */
-.dash-shell :is(h1, h2, h3, h4, h5, h6) {
-  font-weight: 900;
-  letter-spacing: -0.01em;
-}
-/* Only the page's main heading is extra heavy (owner, 2026-12-15); the smaller ones are normal bold. */
-.dash-shell :is(h2, h3, h4, h5, h6) {
-  font-weight: 600;
-}
-.dash-shell .btn:not(.btn-link) {
-  border-radius: 12px;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    filter 0.15s ease;
-}
-.dash-shell .btn:not(.btn-link):hover {
-  transform: translateY(-1px);
-}
-.dash-shell .btn:not(.btn-link):active {
-  transform: translateY(0) scale(0.98);
-}
-.dash-shell .btn-primary {
-  border: 1px solid #e38a1f;
-  background-image: linear-gradient(180deg, #f8b25a 0%, #f39c32 100%);
-}
-.dash-shell .btn-primary:hover {
-  filter: brightness(1.03);
-}
-.dash-shell .btn-navy {
-  border: 1px solid #0f3f22;
-  background-image: linear-gradient(180deg, #1f6b41 0%, #14532d 100%);
-}
-.dash-shell .btn-navy:hover {
-  background-image: linear-gradient(180deg, #237549 0%, #175c33 100%);
-}
-.dash-shell .btn-outline {
-  border-color: #dfe4ea;
-  background-image: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
-}
-.dash-shell .btn-outline:hover {
-  border-color: #2a7a4f;
-  color: #14532d;
-}
-.dash-shell .btn-ghost:hover {
-  background-color: rgb(42 122 79 / 0.08);
-  color: #14532d;
-}
-.dash-shell .btn-danger {
-  border: 1px solid #8f1f16;
-  background-image: linear-gradient(180deg, #bf3428 0%, #a3261b 100%);
-}
-.dash-shell .btn-danger:hover {
-  opacity: 1;
-  filter: brightness(1.05);
-}
-.dash-shell .btn:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 5px rgb(42 122 79 / 0.45);
-}
-.dash-dark .btn-outline {
-  border-color: rgb(255 255 255 / 0.14);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0.03) 100%);
-}
-.dash-dark .btn-outline:hover {
-  border-color: #5fc48a;
-  color: #fff;
-}
-.dash-dark .btn-ghost:hover {
-  background-color: rgb(255 255 255 / 0.08);
-  color: #fff;
-}
-.dash-dark .btn:focus-visible {
-  box-shadow:
-    0 0 0 2px #181818,
-    0 0 0 5px rgb(95 196 138 / 0.6);
-}
-@media (prefers-reduced-motion: reduce) {
-  .dash-shell .btn:not(.btn-link):is(:hover, :active) {
-    transform: none;
-  }
-}
-.dash-shell .btn.btn-sm {
-  border-radius: 10px;
-}
 /* Inputs inside dashboard tables keep a readable width on phones (the table scrolls sideways in its box). */
 .dash-table td :is(input:not([type='checkbox'], [type='radio']), textarea) {
   min-width: 9.5rem;
@@ -1218,32 +1027,6 @@ body {
 .profile-page,
 body:has(.profile-page) {
   background-color: #f8f7f3;
-}
-
-/* Dashboard number cards in dark mode: a tinted dark card instead of the pastel one, labels in a light tint. */
-.dash-dark .stat-card[data-tone='blue'] {
-  background-color: rgb(76 110 245 / 0.16);
-}
-.dash-dark .stat-card[data-tone='pink'] {
-  background-color: rgb(239 68 89 / 0.16);
-}
-.dash-dark .stat-card[data-tone='orange'] {
-  background-color: rgb(245 147 49 / 0.16);
-}
-.dash-dark .stat-card[data-tone='green'] {
-  background-color: rgb(34 165 89 / 0.16);
-}
-.dash-dark .stat-card[data-tone='blue'] .stat-label {
-  color: #b3c3ff;
-}
-.dash-dark .stat-card[data-tone='pink'] .stat-label {
-  color: #ffb0b9;
-}
-.dash-dark .stat-card[data-tone='orange'] .stat-label {
-  color: #ffc888;
-}
-.dash-dark .stat-card[data-tone='green'] .stat-label {
-  color: #92e6b2;
 }
 
 /* Dropdown (components/dashboard/dropdown.tsx): a field-looking button and a floating panel with search,
@@ -1450,7 +1233,7 @@ body:has(.profile-page) {
 /* Dashboard dark mode. */
 .dash-dark .dd-trigger.dd-trigger {
   border-color: rgb(255 255 255 / 0.12);
-  background: #111111;
+  background: #0d1a1a;
   color: #ededed;
   box-shadow: none;
 }
@@ -1467,11 +1250,11 @@ body:has(.profile-page) {
 }
 .dash-dark .dd-panel {
   border-color: rgb(255 255 255 / 0.1);
-  background: #181818;
+  background: #0e1b1b;
   box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.7);
 }
 .dash-dark .dd-search {
-  background: #111111;
+  background: #0d1a1a;
   color: #ededed;
 }
 .dash-dark .dd-option {
@@ -1552,13 +1335,6 @@ body:has(.profile-page) {
 /* Dashboard home (components/portal/insights.tsx, overview.tsx). */
 .dash-dark {
   --chart-axis: #a9b4bf;
-}
-.stat-trend {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: -1;
-  display: block;
-  height: 40px;
 }
 .metric-tab {
   background: rgb(16 24 40 / 0.035);
@@ -1678,18 +1454,7 @@ button.day-cell[aria-pressed='true'] {
   background: rgb(255 255 255 / 0.04);
 }
 
-/* Lead cards (components/portal/lead-card.tsx): a soft lift, and a pulsing dot on unread ones. */
-.lead-card {
-  box-shadow:
-    0 0 0 1px rgb(16 24 40 / 0.06),
-    0 10px 26px -18px rgb(16 24 40 / 0.25);
-  transition: box-shadow 0.2s;
-}
-.lead-card:hover {
-  box-shadow:
-    0 0 0 1px #b9d6c4,
-    0 16px 32px -18px rgb(16 24 40 / 0.32);
-}
+/* Lead cards (components/portal/lead-card.tsx): a pulsing dot on unread ones. */
 .dash-dark .lead-card {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
 }

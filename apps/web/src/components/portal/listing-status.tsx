@@ -32,7 +32,7 @@ export function ListingStatus({
     if (ok) onChange();
   };
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${slug}`;
-  const box = 'flex flex-wrap items-start gap-3 rounded-[14px] border p-4';
+  const box = 'flex flex-wrap items-start gap-3 rounded-[12px] border p-4';
   return (
     <div className="space-y-2">
       {status === 'DRAFT' && (

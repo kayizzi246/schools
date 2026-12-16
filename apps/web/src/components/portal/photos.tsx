@@ -144,7 +144,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
 
         <Panel title="Logo">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[16px] border border-line bg-white p-1.5">
+            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[12px] border border-line bg-white p-1.5">
               {data.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
                 <img src={data.logoUrl} alt="Your logo" className="h-full w-full object-contain" />

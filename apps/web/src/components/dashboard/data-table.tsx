@@ -83,7 +83,7 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[14px] ring-1 ring-[#e6eaef]">
+      <div className="overflow-hidden rounded-[12px] ring-1 ring-[#e6eaef]">
         <Table style={{ minWidth }}>
           <TableHeader className="bg-[#f7f9fa]">
             {table.getHeaderGroups().map((hg) => (

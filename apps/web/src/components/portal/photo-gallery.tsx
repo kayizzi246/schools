@@ -124,7 +124,7 @@ export function PhotoGallery({
               onDragOver={(e) => dragId && e.preventDefault()}
               onDrop={() => drop(p.id)}
               onClick={() => setOpenId(p.id)}
-              className="group relative block aspect-[4/3] h-full w-full cursor-pointer overflow-hidden rounded-[16px] bg-[#e6ebf0] focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none"
+              className="group relative block aspect-[4/3] h-full w-full cursor-pointer overflow-hidden rounded-[12px] bg-[#e6ebf0] focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs, already resized */}
               <img
@@ -159,7 +159,7 @@ export function PhotoGallery({
               disabled={Boolean(uploading)}
               onClick={() => input.current?.click()}
               className={cn(
-                'add-photo group relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[16px] p-3 text-center focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default',
+                'add-photo group relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[12px] p-3 text-center focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default',
                 photos.length === 0 ? 'min-h-[220px]' : 'aspect-[4/3] h-full',
                 over && 'is-over',
               )}
@@ -303,7 +303,7 @@ function PhotoEditor({
           }}
         >
           <div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#e6ebf0]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[12px] bg-[#e6ebf0]">
               {/* eslint-disable-next-line @next/next/no-img-element -- storage URL, already resized */}
               <img src={photo.url} alt={photo.caption ?? ''} className="size-full object-cover" />
             </div>

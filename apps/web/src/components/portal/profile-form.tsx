@@ -575,7 +575,7 @@ export function ProfileForm({
               {locating ? 'Finding you…' : 'Use my current location'}
             </Button>
           </div>
-          <div className="isolate overflow-hidden rounded-[14px]">
+          <div className="isolate overflow-hidden rounded-[12px]">
             <Picker
               lat={f.lat}
               lng={f.lng}
@@ -591,7 +591,7 @@ export function ProfileForm({
         </div>
       </FormSection>
 
-      <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[18px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
+      <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[12px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
         <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold" aria-live="polite">
           {dirty ? (
             <>

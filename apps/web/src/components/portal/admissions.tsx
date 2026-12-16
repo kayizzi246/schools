@@ -66,7 +66,7 @@ export function SchoolAdmissions() {
         {items.length === 0 && <Empty>No admissions information yet.</Empty>}
         <div className="space-y-4">
           {items.map((a, i) => (
-            <fieldset key={i} className="grid gap-3 rounded-[14px] border border-line p-4 md:grid-cols-4">
+            <fieldset key={i} className="grid gap-3 rounded-[12px] border border-line p-4 md:grid-cols-4">
               <legend className="px-1 text-sm font-semibold">{a.classLabel || `Class ${i + 1}`}</legend>
               <TextField
                 label="Class"

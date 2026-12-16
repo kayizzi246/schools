@@ -32,11 +32,6 @@ const NEXT: Partial<Record<string, { to: EnquiryStatus; text: string }>> = {
   VISIT_BOOKED: { to: 'ADMITTED', text: 'Admitted' },
 };
 
-/** White letters on these are 4.5:1 or more. The same name always gets the same colour. */
-const AVATAR = ['#3b5bdb', '#0f766e', '#7c3aed', '#b45309', '#15803d', '#be185d'];
-const colour = (name: string) =>
-  AVATAR[[...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR.length];
-
 /** "5 hours", "3 days": how long a parent has waited. */
 function waited(iso: string) {
   const h = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 36e5));
@@ -91,13 +86,12 @@ export function LeadCard({
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.04 }}
-      className="lead-card relative flex flex-col rounded-[18px] bg-white p-4 md:p-5"
+      className="lead-card relative flex flex-col rounded-[12px] bg-white p-4 md:p-5"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden
-          className="relative grid size-12 shrink-0 place-items-center rounded-[14px] text-[14px] font-bold text-white"
-          style={{ background: colour(lead.name) }}
+          className="dash-tint relative grid size-11 shrink-0 place-items-center rounded-full text-[14px] font-medium"
         >
           {initials(lead.name) || '?'}
           {lead.unread && <span className="lead-dot" />}
@@ -106,7 +100,7 @@ export function LeadCard({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
               href={href}
-              className="text-[15px] font-bold text-ink after:absolute after:inset-0 after:rounded-[18px] after:content-['']"
+              className="text-[15px] font-bold text-ink after:absolute after:inset-0 after:rounded-[12px] after:content-['']"
             >
               {lead.name}
             </Link>

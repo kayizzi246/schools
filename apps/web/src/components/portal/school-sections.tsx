@@ -79,7 +79,7 @@ export function SchoolPersonnel() {
         {items.length === 0 && <Empty>No one added yet.</Empty>}
         <ul className="space-y-4">
           {items.map((p, i) => (
-            <li key={i} className="grid gap-4 rounded-[14px] border border-line p-4 md:grid-cols-[120px_1fr]">
+            <li key={i} className="grid gap-4 rounded-[12px] border border-line p-4 md:grid-cols-[120px_1fr]">
               <PersonPhoto
                 person={p}
                 onUploaded={(photoKey, photoUrl) => update(i, { photoKey, photoUrl })}
@@ -412,7 +412,7 @@ export function SchoolResults() {
             {items.map((r, i) => (
               <li
                 key={i}
-                className="grid items-end gap-3 rounded-[14px] border border-line p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
+                className="grid items-end gap-3 rounded-[12px] border border-line p-3 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]"
               >
                 <SelectField
                   label="Exam"

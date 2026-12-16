@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, Clock, CreditCard, Lock, Rocket, Sparkles, X } from 'lucide-react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { AlertTriangle, ArrowRight, Clock, CreditCard, Rocket, X } from 'lucide-react';
 import {
   PLAN_NAMES,
   SCHOOL_PLAN_ROWS,
@@ -77,6 +77,12 @@ export function useSales(kind: Kind | null) {
   };
 }
 export type Sales = ReturnType<typeof useSales>;
+/** The shell's copy, for the home page: its reminders sit under the welcome band instead of at the very top. */
+export const SalesContext = createContext<Sales | null>(null);
+export function HomeAlerts() {
+  const sales = useContext(SalesContext);
+  return sales ? <PlanAlerts sales={sales} /> : null;
+}
 
 const planName = (code: string) => PLAN_NAMES[code as ListingPlanCode] ?? code;
 
@@ -95,12 +101,74 @@ export function UpgradeButton({ sales }: { sales: Sales }) {
   return (
     <Link
       href={`${base(kind)}/plans`}
-      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-orange px-3.5 text-[13px] font-bold text-on-orange shadow-sm transition-colors hover:bg-orange-hover max-sm:px-3"
+      className="dash-tint inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[14.5px] font-medium whitespace-nowrap transition-colors max-md:hidden"
     >
-      <Rocket className="size-4" aria-hidden />
-      <span className="max-sm:hidden">Upgrade</span>
-      <span className="sm:hidden">Plans</span>
+      <Rocket className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      Upgrade
     </Link>
+  );
+}
+
+/** What moving up adds, as a short list for a sentence. */
+const adds = (kind: Kind, from: string, to: ListingPlanCode) =>
+  kind === 'school'
+    ? [
+        ...gains(from as ListingPlanCode, to),
+        ...(to === 'FEATURED' ? ['a Featured place in matching searches'] : []),
+      ]
+    : INSTITUTION_PLAN_ADDS[to];
+
+const PROMO = 'dash-promo-hidden';
+
+/** Card at the bottom of the sidebar: the next plan. Can be closed; it comes back after 7 days. */
+export function SidebarPromo({ sales, onNavigate }: { sales: Sales; onNavigate?: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      setShow(Date.now() - Number(localStorage.getItem(PROMO) ?? 0) > 7 * DAY);
+    } catch {
+      setShow(true);
+    }
+  }, []);
+  const { kind, overview, plans } = sales;
+  if (!show || !kind || !overview) return null;
+  const to = nextPlan(kind, overview.listing.planCode);
+  if (!to) return null;
+  const price = plans?.find((p) => p.code === to)?.priceUGX;
+  const hide = () => {
+    setShow(false);
+    try {
+      localStorage.setItem(PROMO, String(Date.now()));
+    } catch {
+      /* private mode */
+    }
+  };
+  return (
+    <section aria-label={`${planName(to)} plan`} className="dash-promo relative rounded-[10px] p-3">
+      <button
+        type="button"
+        onClick={hide}
+        className="dash-raise absolute top-1 right-1 grid size-9 cursor-pointer place-items-center rounded-[8px]"
+        aria-label="Hide for a week"
+        title="Hide for a week"
+      >
+        <X className="size-4" aria-hidden />
+      </button>
+      <p className="pr-9 text-[14.5px] leading-snug font-medium text-ink">
+        Show {people(kind).many} more with {planName(to)}
+      </p>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink">
+        {adds(kind, overview.listing.planCode, to).slice(0, 3).join(', ')}
+        {price ? `. ${ugx(price)} a term.` : '.'}
+      </p>
+      <Link
+        href={`${base(kind)}/plans`}
+        onClick={onNavigate}
+        className="dash-raise mt-3 flex min-h-10 items-center justify-center rounded-[8px] text-[14.5px] font-medium"
+      >
+        See plans
+      </Link>
+    </section>
   );
 }
 
@@ -220,12 +288,9 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
     }
   };
   return (
-    <div className="mb-5 space-y-2.5" role="region" aria-label="Plan reminders">
+    <div className="plan-alerts mb-5 space-y-2.5" role="region" aria-label="Plan reminders">
       {list.map((a) => (
-        <div
-          key={a.id}
-          className="dash-card flex flex-wrap items-center gap-3 rounded-[16px] bg-card p-3.5 pr-2 md:p-4"
-        >
+        <div key={a.id} className="dash-card flex flex-wrap items-center gap-3 p-3.5 pr-2 md:p-4">
           <span className={cn('grid size-10 shrink-0 place-items-center rounded-[12px]', TONE[a.tone])}>
             <a.icon className="size-5" aria-hidden />
           </span>
@@ -235,7 +300,7 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
           </div>
           <Link
             href={a.href}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-orange px-4 text-[13.5px] font-bold text-on-orange hover:bg-orange-hover"
+            className="inline-flex min-h-11 items-center gap-1.5 dash-cta rounded-[8px] px-4 text-[14px] font-medium"
           >
             {a.cta} <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -255,97 +320,55 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
 }
 
 /**
- * The upgrade card on the dashboard home: how many parents saw the page in 30 days, what they cannot see on the
- * current plan (or what Featured adds), the price per term and per day, and a button that opens the payment.
+ * The upgrade strip on the dashboard home: how many people saw the page in 30 days, what the next plan adds, the
+ * price per term and per day, a button that opens the payment, and one to compare all plans.
  */
 export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview; plans?: PlanRow[] }) {
   const current = data.listing.planCode;
   const to = nextPlan(kind, current);
   if (!to) return null;
   const target = plans?.find((p) => p.code === to);
-  const premium = to === 'STANDARD' ? plans?.find((p) => p.code === 'FEATURED') : null;
   const views = data.series.reduce((a, d) => a + d.views, 0);
-  const leads = data.series.reduce((a, d) => a + d.enquiries, 0);
-  const missing =
-    kind === 'school'
-      ? [
-          ...gains(current as ListingPlanCode, to),
-          ...(to === 'FEATURED' ? ['Featured: top of matching searches'] : []),
-        ]
-      : INSTITUTION_PLAN_ADDS[to];
   const live = data.listing.status === 'VERIFIED';
   const perDay = target && target.periodDays ? Math.round(target.priceUGX / target.periodDays) : null;
 
   return (
     <section
       aria-labelledby="up-title"
-      className="on-green relative overflow-hidden rounded-[22px] bg-[#0f3f22] bg-[radial-gradient(120%_90%_at_100%_0%,#2a7a4f_0%,transparent_55%)] p-5 text-white md:p-7"
+      className="dash-strip flex flex-wrap items-center gap-x-5 gap-y-4 p-4 md:px-5"
     >
-      <Sparkles
-        aria-hidden
-        className="pointer-events-none absolute -top-4 -right-4 size-32 text-white/[.06]"
-      />
-      <p className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.1em] text-orange uppercase">
-        <Rocket className="size-3.5" aria-hidden /> Grow your admissions
-      </p>
-      <h2 id="up-title" className="mt-2 text-[19px] leading-tight font-bold text-white md:text-[23px]">
-        {views > 0
-          ? `Your page had ${views.toLocaleString()} ${views === 1 ? 'view' : 'views'}${leads > 0 ? ` and ${leads.toLocaleString()} ${leads === 1 ? 'message' : 'messages'}` : ''} in 30 days.`
-          : `Get more ${people(kind).many} to contact you.`}
-      </h2>
-      <p className="mt-2 max-w-2xl text-[13.5px] text-white/90">
-        {kind === 'school'
-          ? `On ${planName(current)} they cannot see everything. Move to ${planName(to)} and they also get:`
-          : `Move to ${planName(to)} and you also get:`}
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {missing.map((m) => (
-          <li
-            key={m}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15"
-          >
-            <Lock className="size-3.5 text-orange" aria-hidden /> {m}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        {live ? (
+      <span className="dash-cta grid size-11 shrink-0 place-items-center rounded-[10px]">
+        <Rocket className="size-6" strokeWidth={1.75} aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1 basis-72">
+        <h2 id="up-title" className="text-[16px] leading-snug text-white">
+          {views > 0
+            ? `Your page had ${views.toLocaleString()} ${views === 1 ? 'view' : 'views'} in 30 days. Show ${people(kind).many} more.`
+            : `Get more ${people(kind).many} to contact you`}
+        </h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-white/90">
+          {planName(to)} adds: {adds(kind, current, to).join(', ')}.
+          {perDay !== null && ` About ${ugx(perDay)} a day.`}
+          {!live && ' You can upgrade as soon as your listing is verified.'}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {live && (
           <Link
             href={buyHref(kind, to)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-[12px] bg-orange px-5 text-[14px] font-bold text-on-orange shadow-lg shadow-black/20 hover:bg-orange-hover"
+            className="dash-cta inline-flex min-h-11 items-center rounded-[8px] px-4 text-[14.5px] font-medium"
           >
-            <span>
-              Upgrade to {planName(to)}
-              {target && <span className="whitespace-nowrap"> · {ugx(target.priceUGX)}</span>}
-            </span>
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        ) : (
-          <p className="rounded-[12px] bg-white/10 px-4 py-3 text-[13px] text-white">
-            You can upgrade as soon as your listing is verified.
-          </p>
-        )}
-        {premium && live && (
-          <Link
-            href={buyHref(kind, 'FEATURED')}
-            className="inline-flex min-h-12 items-center rounded-[12px] px-4 text-[14px] font-bold text-white ring-1 ring-white/40 hover:bg-white/10"
-          >
-            Go Premium · {ugx(premium.priceUGX)}
+            Upgrade to {planName(to)}
+            {target && <span className="whitespace-nowrap">&nbsp;· {ugx(target.priceUGX)}</span>}
           </Link>
         )}
         <Link
           href={`${base(kind)}/plans`}
-          className="inline-flex min-h-12 items-center px-2 text-[13.5px] font-semibold text-white underline underline-offset-4 hover:no-underline"
+          className="dash-band-btn inline-flex min-h-11 items-center rounded-[8px] px-4 text-[14.5px] font-medium"
         >
           Compare plans
         </Link>
       </div>
-      {perDay !== null && (
-        <p className="mt-3 text-[12.5px] text-white/85">
-          Per term (about 4 months): that is about {ugx(perDay)} a day. Pay with MTN MoMo, Airtel Money or
-          card.
-        </p>
-      )}
     </section>
   );
 }

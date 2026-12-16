@@ -18,7 +18,7 @@ export function NeedsListing({
 }) {
   if (error?.status === 404)
     return (
-      <p className="rounded-[14px] border border-line bg-white p-6">
+      <p className="rounded-[12px] border border-line bg-white p-6">
         First,{' '}
         <Link href={base(kind)} className="font-semibold text-navy underline">
           create your {kind} listing

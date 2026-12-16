@@ -68,6 +68,7 @@ export function ProviderOverviewPage() {
     <>
       <PageHeader
         title="Overview"
+        welcome
         actions={
           <Link href="/dashboard/provider/materials/new" className={buttonVariants()}>
             <Plus className="size-4" aria-hidden /> Upload material

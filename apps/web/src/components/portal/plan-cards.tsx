@@ -80,10 +80,10 @@ export function TermCard({
   return (
     <section
       aria-label="Your plan now"
-      className="dash-card mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[18px] p-4 md:p-5"
+      className="dash-card mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[12px] p-4 md:p-5"
     >
       <span
-        className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-navy text-white"
+        className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-navy text-white"
         aria-hidden
       >
         <Clock className="size-6" />

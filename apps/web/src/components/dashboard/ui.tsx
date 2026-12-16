@@ -3,165 +3,145 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Inbox, Loader2, type LucideIcon } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AlertTriangle, Inbox, Loader2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
 import type { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { Sparkline } from './charts';
 
 // Charts live in ./charts (Recharts); re-exported so pages keep importing them from here.
 export { AreaChart, BarChart, DonutChart, Sparkline } from './charts';
 
 /** The first two parts of a dashboard address: the section's home (e.g. /dashboard/school). */
-const sectionRoot = (path: string) => {
+export const sectionRoot = (path: string) => {
   const parts = path.split('/').filter(Boolean);
   const sections = ['school', 'institution', 'provider', 'admin'];
   return parts[1] && sections.includes(parts[1]) ? `/dashboard/${parts[1]}` : '/dashboard';
 };
 
-/** "Good morning" by the time in Kampala (set after the page loads, so server and browser agree). */
-function useGreeting() {
-  const [text, setText] = useState('');
+/** Today's date in Kampala (set after the page loads, so server and browser agree). */
+function useToday() {
+  const [today, setToday] = useState('');
   useEffect(() => {
-    const h = Number(
-      new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Kampala' }).format(
-        new Date(),
-      ),
+    setToday(
+      new Date().toLocaleDateString('en-GB', {
+        timeZone: 'Africa/Kampala',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
     );
-    const today = new Date().toLocaleDateString('en-GB', {
-      timeZone: 'Africa/Kampala',
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    setText(`${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}|${today}`);
   }, []);
-  const [greet, today] = text.split('|');
-  return { greet: greet ?? '', today: today ?? '' };
+  return today;
+}
+
+/** A title in front of a name. */
+const TITLE = /^(dr|prof|mr|mrs|ms|miss|rev|fr|sr|eng|hon|hajji|hajjat)\.?\s+/i;
+
+/** "Sarah", or "Dr. Ruth" when the name starts with a title. */
+function firstName(name: string) {
+  const [first = '', second] = name.trim().split(/\s+/);
+  return second && TITLE.test(name.trim()) ? `${first} ${second}` : first;
 }
 
 /**
- * Page header (owner's reference, 2026-12-14): a big bold title with the page's actions on the right and a thin rule
- * under it. On a section's home page a short greeting and today's date sit under the title.
+ * Page header (owner's reference, 2026-12-16). On a section's home page: the deep green band, with "Welcome, Sarah"
+ * when `welcome` is set, and the next block over its lower edge. On every other page: a plain title with the page's
+ * actions on the right.
  */
 export function PageHeader({
   title,
   intro,
   actions,
+  welcome,
 }: {
   title: string;
   intro?: React.ReactNode;
   actions?: React.ReactNode;
+  welcome?: boolean;
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const home = pathname === sectionRoot(pathname);
-  const { greet, today } = useGreeting();
-  const first = user?.name.split(' ')[0];
+  const today = useToday();
+  // The name comes from the browser only: after mounting, so server and browser draw the same first page.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const sub = intro ?? (home && welcome ? today : null);
   return (
-    <div className="dash-rule mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-[#e3e8ee] pb-5">
-      <div className="min-w-0">
-        <h1 className="text-[23px] leading-tight font-[900] tracking-[-0.02em] text-ink md:text-[28px]">
-          {title}
-        </h1>
-        {home && greet && (
-          <p className="mt-1.5 text-[14px] text-muted">
-            {greet}
-            {first ? `, ${first}` : ''} · {today}
-          </p>
-        )}
-        {intro && <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-muted">{intro}</p>}
+    <div className={cn(home ? 'dash-band' : 'mb-6')}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1
+            className={cn('text-[24px] leading-tight md:text-[26px]', home ? 'text-white' : 'text-ink')}
+            style={home ? { fontWeight: 400 } : undefined}
+          >
+            {!welcome ? title : ready && user ? `Welcome, ${firstName(user.name)}` : 'Welcome'}
+          </h1>
+          {sub && (
+            <div
+              className={cn(
+                'mt-1.5 max-w-3xl text-[14px] leading-relaxed',
+                home ? 'min-h-6 text-white/90' : 'text-muted',
+              )}
+            >
+              {sub}
+            </div>
+          )}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-/** Number cards in a row: two per row on phones, four on wide screens. */
+/** The number bar: one card split into cells by hairlines. Two cells per row on phones, four on wide screens. */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{children}</div>;
+  return <div className="dash-card dash-cells grid-cols-2 xl:grid-cols-4">{children}</div>;
 }
 
-/**
- * Number card (owner's reference): the label in grey, a big bold number, and a wide trend line under it when there
- * are numbers per day. `icon` and `tone` are accepted for older pages and not shown.
- */
+/** One cell of the number bar: icon and label on the left, the number on the right. */
 export function Kpi({
   label,
   value,
   hint,
   href,
-  trend,
+  icon: Icon,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: string;
   href?: string;
   icon?: LucideIcon;
-  tone?: string;
-  /** Numbers for the trend line (e.g. one per day). */
-  trend?: number[];
 }) {
   const cls =
-    'dash-card spotlight group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] bg-white px-4 py-4 transition-[box-shadow,transform] md:px-6 md:py-5';
-  const reduce = useReducedMotion();
+    'flex min-h-[74px] min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3.5 md:px-6';
   const body = (
     <>
-      <span className="flex items-start justify-between gap-2">
-        <span className="min-w-0 text-[13px] leading-snug font-medium text-muted md:text-[14.5px]">
-          {label}
+      <span className="flex min-w-0 items-center gap-3">
+        {Icon && <Icon className="size-5 shrink-0 text-ink max-sm:hidden" strokeWidth={1.75} aria-hidden />}
+        <span className="min-w-0">
+          <span className="block text-[14px] leading-snug text-ink md:text-[15px]">{label}</span>
+          {hint && <span className="block text-[12.5px] leading-snug text-muted">{hint}</span>}
         </span>
-        {href && (
-          <ArrowUpRight
-            className="size-4 shrink-0 text-muted transition-[transform,color] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink md:size-5"
-            aria-hidden
-          />
-        )}
       </span>
-      <span className="mt-3 block text-[20px] leading-none font-bold tracking-[-0.02em] text-ink tabular-nums md:mt-4 md:text-[26px]">
+      <span className="text-[21px] leading-none font-medium text-ink tabular-nums md:text-[24px]">
         {value}
       </span>
-      {hint && <span className="mt-2 block text-[12.5px] text-muted">{hint}</span>}
-      {trend && trend.length > 1 && (
-        <span className="mt-auto block pt-4">
-          <Sparkline data={trend} />
-        </span>
-      )}
     </>
   );
-  return (
-    <motion.div
-      className="h-full"
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-    >
-      {href ? (
-        <Link href={href} className={cls} data-kpi onMouseMove={spot}>
-          {body}
-        </Link>
-      ) : (
-        <div className={cls} data-kpi onMouseMove={spot}>
-          {body}
-        </div>
-      )}
-    </motion.div>
+  return href ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
-}
-
-/** Spotlight (Aceternity-style): a soft glow that follows the pointer across a card (CSS reads --mx / --my). */
-function spot(e: React.MouseEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
 }
 
 /**
- * A card (owner's reference): white, very rounded, no edge, a soft shadow. Its title is quiet: grey, medium weight;
- * links or filters sit on the right of it. `icon` is accepted for older pages and not shown.
+ * A card: white, a hairline edge, 12px corners. Title on the left, links or filters on the right of it. `icon` is accepted for older pages and not shown.
  */
 export function Panel({
   title,
@@ -182,13 +162,11 @@ export function Panel({
   const head = title || actions;
   return (
     <section id={id} className="min-w-0">
-      <div className="dash-card h-full overflow-hidden rounded-[20px] bg-card">
+      <div className="dash-card h-full overflow-hidden">
         {head && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
             <div className="min-w-0">
-              {title && (
-                <h2 className="text-[16px] leading-tight font-bold text-ink md:text-[17px]">{title}</h2>
-              )}
+              {title && <h2 className="text-[17px] leading-tight text-ink md:text-[19px]">{title}</h2>}
               {subtitle && <p className="mt-1 text-[12.5px] text-muted">{subtitle}</p>}
             </div>
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
@@ -214,7 +192,7 @@ export const Th = ({ children, className }: { children?: React.ReactNode; classN
   <th
     scope="col"
     className={cn(
-      'border-b border-line bg-[#f6f8fa] px-4 py-3 text-[11.5px] font-bold tracking-[0.06em] whitespace-nowrap text-muted uppercase',
+      'border-b border-line bg-[#f6f8fa] px-4 py-3 text-[13px] font-medium whitespace-nowrap text-muted',
       className,
     )}
   >
@@ -236,15 +214,22 @@ export const Td = ({
 );
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
+  const pathname = usePathname();
   return (
-    <div role="status" className="space-y-4 py-2">
+    <>
+      {/* The home pages start on the green band: show it at once, so the page does not jump. */}
+      {pathname === sectionRoot(pathname) && <PageHeader title="" welcome />}
+      <LoadingBoxes label={label} />
+    </>
+  );
+}
+
+function LoadingBoxes({ label }: { label: string }) {
+  return (
+    <div role="status" className="space-y-4">
       <span className="sr-only">{label}</span>
-      <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4" aria-hidden>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[118px] animate-pulse rounded-[16px] bg-white/80" />
-        ))}
-      </div>
-      <div className="h-64 animate-pulse rounded-[16px] bg-white/80" aria-hidden />
+      <div className="dash-card h-[74px] animate-pulse" aria-hidden />
+      <div className="dash-soft h-64 animate-pulse rounded-[12px]" aria-hidden />
       <p className="flex items-center gap-2 text-sm text-muted" aria-hidden>
         <Loader2 className="size-4 animate-spin" /> {label}
       </p>
@@ -254,7 +239,7 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 
 export function LoadError({ error, retry }: { error: ApiError | null; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[16px] bg-bad-bg p-4 text-bad">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[12px] bg-bad-bg p-4 text-bad">
       <AlertTriangle className="size-5" aria-hidden />
       <span>{error?.message ?? 'Could not load this page.'}</span>
       {retry && (
@@ -268,8 +253,8 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[13.5px] text-muted">
-      <span className="grid size-12 place-items-center rounded-[14px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
+    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[13.5px] text-muted">
+      <span className="grid size-12 place-items-center rounded-[12px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
         <Inbox className="size-6" aria-hidden />
       </span>
       <p className="max-w-md">{children}</p>
@@ -319,9 +304,9 @@ export function Tabs({
   return (
     <nav
       aria-label="Filter"
-      className="-mx-3 mb-5 overflow-x-auto px-3 [scrollbar-width:none] md:mx-0 md:px-0"
+      className="-mx-3 mb-5 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
     >
-      <ul className="dash-card inline-flex min-w-max gap-1 rounded-[14px] bg-white p-1.5">
+      <ul className="dash-card inline-flex min-w-max gap-1 p-1.5">
         {items.map((t) => {
           const on = t.key === active;
           return (
@@ -330,8 +315,8 @@ export function Tabs({
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
-                  on ? 'bg-navy text-white' : 'text-ink/80 hover:bg-page hover:text-ink',
+                  'inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                  on ? 'dash-tint' : 'dash-row',
                 )}
               >
                 {t.label}
@@ -339,7 +324,7 @@ export function Tabs({
                   <span
                     className={cn(
                       'min-w-6 rounded-full px-1.5 py-px text-center text-[12px] font-bold tabular-nums',
-                      on ? 'bg-white/20 text-white' : 'bg-[#eceff3] text-muted',
+                      on ? 'bg-navy text-white' : 'bg-[#eceff3] text-muted',
                     )}
                   >
                     {t.count}

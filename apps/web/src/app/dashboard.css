@@ -1,0 +1,272 @@
+/* Dashboard look (owner, 2026-12-16): the structure and feel of the hosting.com customer dashboard. White page, a top
+   bar over the full width, a light sidebar, a deep green welcome band with the number bar over its edge, and flat cards
+   with a hairline edge. Type: Host Grotesk (free, OFL), the closest match to their Aeonik (a paid font); text 400,
+   titles, menu and buttons 500, the one main button of a block 700.
+   Loaded by app/dashboard/layout.tsx only, which also sets --font-dash. */
+
+/* On the body, so menus, pop-ups and the phone drawer (they open outside .dash-shell) get the same type. */
+body:has(.dash-shell) {
+  --font-sans: var(--font-dash), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+  --color-ink: #0a1616;
+  --color-muted: #5c6666;
+  letter-spacing: -0.006em;
+}
+body:has(.dash-shell) :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  font-weight: 500;
+}
+body:has(.dash-shell) :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
+}
+body:has(.dash-shell) p {
+  letter-spacing: inherit;
+}
+/* Fields and choices: the weights written out in globals.css, in this type. */
+.dash-main :is(label.mb-1\.5, legend, .seg-option, .tag-chip, .tag-suggest),
+.dash-main .seg-option:has(:checked),
+.dash-main .dd-option[aria-selected='true'] {
+  font-weight: 500;
+}
+.dash-main :is(input, select, textarea):is(input, select, textarea) {
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+.dash-shell,
+.dash-drawer {
+  --dash-soft: #f6f6f6;
+  --dash-edge: #e4e4e7;
+  --dash-page: #ffffff;
+  --dash-tint: #effaf1;
+  --dash-tint-text: #14532d;
+  background-color: var(--dash-page);
+  color: var(--color-ink);
+}
+.dash-shell.dash-dark,
+.dash-drawer.dash-dark {
+  --dash-soft: #162222;
+  --dash-edge: #243131;
+  --dash-page: #0a1616;
+  --dash-tint: #0d3527;
+  --dash-tint-text: #c9f5d8;
+  background-color: var(--dash-page);
+}
+
+/* Top bar and sidebar. */
+.dash-bar {
+  border-bottom: 1px solid var(--dash-edge);
+  background-color: var(--dash-page);
+}
+.dash-side {
+  border-right: 1px solid var(--dash-edge);
+  background-color: var(--dash-page);
+}
+.dash-soft {
+  background-color: var(--dash-soft);
+}
+.dash-promo {
+  border: 1px solid var(--dash-edge);
+  background-color: var(--dash-soft);
+}
+.dash-raise {
+  background-color: var(--dash-page);
+  color: var(--color-ink);
+  transition: background-color 0.15s;
+}
+.dash-raise:hover {
+  background-color: var(--dash-edge);
+}
+/* Soft green pill in the top bar (section, Upgrade) and initials of people. */
+.dash-tint {
+  background-color: var(--dash-tint);
+  color: var(--dash-tint-text);
+}
+a.dash-tint:hover,
+button.dash-tint:hover {
+  background-color: color-mix(in srgb, var(--dash-tint) 88%, #2a7a4f);
+}
+.dash-row {
+  color: var(--color-ink);
+  transition: background-color 0.15s;
+}
+.dash-row:hover,
+.dash-row[aria-current='page'] {
+  background-color: var(--dash-soft);
+}
+.dash-handle {
+  border: 1px solid var(--dash-edge);
+  background-color: var(--dash-page);
+  color: var(--color-ink);
+}
+.dash-handle:hover {
+  background-color: var(--dash-soft);
+}
+
+/* The main action: our orange running into gold (text #094a0b, 4.9:1 or better). */
+.dash-cta {
+  background-color: #f39c32;
+  background-image: linear-gradient(100deg, #f39c32 0%, #f7b03f 50%, #ffd062 100%);
+  color: #094a0b;
+  transition: filter 0.15s;
+}
+.dash-cta:hover {
+  filter: brightness(1.05) saturate(1.05);
+}
+
+/* Welcome band: runs to both edges of the page panel; the block after it sits over its lower edge. */
+.dash-band {
+  position: relative;
+  isolation: isolate;
+  padding: 2.25rem 0 4.75rem;
+  margin-bottom: -2.75rem;
+  color: #ffffff;
+}
+.dash-band::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background-color: #0f3a2b;
+  /* Sized to the panel, not to the 100vw overhang. */
+  background-image: linear-gradient(
+    100deg,
+    #0c4430 0%,
+    #0c4430 34%,
+    #0f4332 46%,
+    #11322a 60%,
+    #122622 70%,
+    #122622 100%
+  );
+}
+.dash-band :is(h1, p) {
+  color: #ffffff;
+}
+.dash-band + * {
+  position: relative;
+}
+.dash-band-btn {
+  background-color: var(--dash-page);
+  color: var(--color-ink);
+}
+.dash-band-btn:hover {
+  background-color: var(--dash-soft);
+}
+
+/* Cards: white, a hairline edge, no shadow. An edge made of shadow, so the flat-look rule does not hide it. */
+.dash-card,
+.lead-card {
+  border-radius: 12px;
+  background-color: var(--dash-page, #ffffff);
+  box-shadow: 0 0 0 1px var(--dash-edge, #e4e4e7);
+}
+a.dash-card:hover {
+  background-color: var(--dash-soft);
+}
+/* Cells with a hairline between them (number bar, milestones). */
+.dash-cells {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  background-color: var(--dash-edge);
+}
+.dash-cells > * {
+  background-color: var(--dash-page);
+}
+.dash-cells > a:hover {
+  background-color: var(--dash-soft);
+}
+.dash-lines > * + * {
+  border-top: 1px solid var(--dash-edge);
+}
+/* The recommended card: a green to gold edge. */
+.dash-glow {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--dash-page), var(--dash-page)) padding-box,
+    linear-gradient(100deg, #2fb574 0%, #9cc04b 50%, #f7b03f 100%) border-box;
+  box-shadow: 0 6px 16px -8px rgb(10 22 22 / 0.18);
+}
+/* The deep green strip (plan upgrade). */
+.dash-strip {
+  border-radius: 12px;
+  background-color: #0d493a;
+  color: #ffffff;
+}
+
+/* Buttons: flat, 8px corners, weight 500; the main one in the orange gradient. */
+.dash-shell .btn:not(.btn-link) {
+  border-radius: 8px;
+  font-weight: 500;
+  letter-spacing: inherit;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    filter 0.15s;
+}
+.dash-shell .btn-primary {
+  background-image: linear-gradient(100deg, #f39c32 0%, #f7b03f 50%, #ffd062 100%);
+}
+.dash-shell .btn-primary:hover {
+  filter: brightness(1.05);
+}
+.dash-shell .btn-outline {
+  border-color: var(--dash-edge);
+  background-color: var(--dash-page);
+}
+.dash-shell .btn-outline:hover,
+.dash-shell .btn-ghost:hover {
+  border-color: var(--dash-edge);
+  background-color: var(--dash-soft);
+  color: var(--color-ink);
+}
+.dash-shell .btn:focus-visible {
+  outline: 3px solid #2a7a4f;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.dash-shell.dash-dark .btn:focus-visible {
+  outline-color: #5fc48a;
+}
+.dash-card.is-on {
+  background-color: var(--dash-tint);
+  box-shadow: 0 0 0 2px #2a7a4f;
+}
+
+/* Dark mode: menus (they open outside the shell) and the light green and grey bits inside cards. */
+.dash-dark[role='menu'] {
+  border-color: #243131;
+  background-color: #0e1b1b;
+}
+.dash-dark[role='menu'] [role='menuitem'][data-highlighted] {
+  background-color: #1a2828;
+}
+.dash-dark[role='menu'] [role='separator'] {
+  background-color: #243131;
+}
+.dash-dark main :is(.bg-\[\#e6f4ea\], .bg-\[\#dff3e6\]) {
+  background-color: #0d3527;
+  color: #c9f5d8;
+}
+.dash-dark main .bg-\[\#fdf0df\] {
+  background-color: rgb(243 156 50 / 0.15);
+  color: #ffc678;
+}
+.dash-dark main .bg-\[\#fbe3e1\] {
+  background-color: rgb(255 110 100 / 0.14);
+  color: #ff9a90;
+}
+.dash-dark main :is(.ring-\[\#dfe5ea\], .ring-\[\#e1e6eb\], .ring-\[\#e6eaef\]) {
+  --tw-ring-color: #243131;
+}
+.dash-dark main :is(.bg-\[\#f2f4f7\], .bg-\[\#f2f5f3\], .bg-\[\#f7f9fa\]) {
+  background-color: #162222;
+}

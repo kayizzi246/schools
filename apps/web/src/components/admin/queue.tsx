@@ -829,7 +829,7 @@ function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string })
     if (r) setDone(`${r.owner.name} now manages this ${kind}.`);
   };
   return (
-    <section className="rounded-[14px] border border-line bg-white p-5" aria-labelledby="owner-title">
+    <section className="rounded-[12px] border border-line bg-white p-5" aria-labelledby="owner-title">
       <h2 id="owner-title" className="text-[15.5px] font-semibold">
         Owner account
       </h2>

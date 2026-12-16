@@ -25,18 +25,12 @@ import { cn } from '@/lib/utils';
 import { LeadCard, STEPS } from './lead-card';
 import { base, people, type Kind } from './types';
 
-/** One colour per step; the dark text on each is 4.5:1 or more. */
-const STAGE: Record<string, { icon: LucideIcon; tone: string; text: string }> = {
-  NEW: { icon: Inbox, tone: 'orange', text: 'text-[#9a4a00]' },
-  REPLIED: { icon: MessageCircleReply, tone: 'blue', text: 'text-[#2741b8]' },
-  VISIT_BOOKED: { icon: CalendarCheck, tone: 'pink', text: 'text-[#b4162b]' },
-  ADMITTED: { icon: GraduationCap, tone: 'green', text: 'text-[#13703a]' },
-};
-const BG: Record<string, string> = {
-  orange: 'bg-[#ffe6cc]',
-  blue: 'bg-[#dfe6ff]',
-  pink: 'bg-[#ffdde2]',
-  green: 'bg-[#d6f5e2]',
+/** One icon and bar colour per step (the same colours as on the home page). */
+const STAGE: Record<string, { icon: LucideIcon; bar: string }> = {
+  NEW: { icon: Inbox, bar: 'bg-[#f59331]' },
+  REPLIED: { icon: MessageCircleReply, bar: 'bg-[#8cc152]' },
+  VISIT_BOOKED: { icon: CalendarCheck, bar: 'bg-[#0f766e]' },
+  ADMITTED: { icon: GraduationCap, bar: 'bg-[#22a559]' },
 };
 
 /** The way from first message to admission: four cards with counts that also filter the list. */
@@ -64,23 +58,21 @@ function Pipeline({
               href={hrefOf(on ? '' : s)}
               scroll={false}
               aria-current={on ? 'page' : undefined}
-              data-tone={t.tone}
-              className={cn(
-                'stat-card relative block overflow-hidden rounded-[18px] p-4 transition-[transform,box-shadow] hover:-translate-y-0.5',
-                BG[t.tone],
-                on && 'shadow-[inset_0_0_0_2.5px_#14532d]',
-              )}
+              className={cn('dash-card block p-4 transition-colors', on && 'is-on')}
             >
-              <span className={cn('stat-label flex items-center gap-2 text-[13px] font-semibold', t.text)}>
-                <t.icon className="size-[18px] shrink-0" aria-hidden />
+              <span className={'flex items-center gap-2.5 text-[14.5px] text-ink'}>
+                <t.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
                 <span className="truncate">{label(s)}</span>
               </span>
               <span className="mt-2 block text-[26px] leading-none font-bold text-ink tabular-nums">
                 <RollNumber value={n} />
               </span>
-              <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-black/[0.08]">
+              <span
+                aria-hidden
+                className="mt-3 block h-1.5 overflow-hidden rounded-full bg-[#e9ecec] dark-track"
+              >
                 <motion.span
-                  className={cn('stat-label block h-full rounded-full bg-current', t.text)}
+                  className={cn('block h-full rounded-full', t.bar)}
                   initial={reduce ? false : { width: 0 }}
                   animate={{ width: `${(n / most) * 100}%` }}
                   transition={{ duration: 0.8, delay: i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}

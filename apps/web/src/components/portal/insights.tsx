@@ -22,9 +22,9 @@ const METRICS: {
   icon: LucideIcon;
   color: string;
 }[] = [
-  { key: 'views', name: 'Page views', one: 'page view', many: 'page views', icon: Eye, color: '#3d5ef0' },
-  { key: 'enquiries', name: 'Leads', one: 'lead', many: 'leads', icon: Inbox, color: '#e0364c' },
-  { key: 'shortlists', name: 'Saved', one: 'save', many: 'saves', icon: Heart, color: '#e8811a' },
+  { key: 'views', name: 'Page views', one: 'page view', many: 'page views', icon: Eye, color: '#1f7a4a' },
+  { key: 'enquiries', name: 'Leads', one: 'lead', many: 'leads', icon: Inbox, color: '#d97b0b' },
+  { key: 'shortlists', name: 'Saved', one: 'save', many: 'saves', icon: Heart, color: '#0f766e' },
 ];
 const RANGES = [7, 14, 30];
 
@@ -48,9 +48,9 @@ export function ActivityCard({ days }: { days: Day[] }) {
   const diff = earlier === null ? 0 : total - earlier;
 
   return (
-    <section aria-labelledby="stat-title" className="dash-card rounded-[22px] p-4 md:p-6">
+    <section aria-labelledby="stat-title" className="dash-card p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="stat-title" className="text-[19px] font-bold text-ink md:text-[20px]">
+        <h2 id="stat-title" className="text-[17px] text-ink md:text-[19px]">
           Activity
         </h2>
         <div role="group" aria-label="Days shown" className="dark-track flex rounded-full bg-[#e9edf2] p-1">
@@ -80,7 +80,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
               type="button"
               aria-pressed={on}
               onClick={() => setMetric(x.key)}
-              className={cn('metric-tab cursor-pointer rounded-[16px] p-3 text-left md:p-4', on && 'is-on')}
+              className={cn('metric-tab cursor-pointer rounded-[12px] p-3 text-left md:p-4', on && 'is-on')}
               style={{ '--tone': x.color } as React.CSSProperties}
             >
               <span className="flex items-center gap-2 text-[12.5px] font-semibold text-ink md:text-[13.5px]">
@@ -146,8 +146,8 @@ export function ActivityCard({ days }: { days: Day[] }) {
 
 const STEP_BAR: Record<string, string> = {
   NEW: 'bg-[#f59331]',
-  REPLIED: 'bg-[#4c6ef5]',
-  VISIT_BOOKED: 'bg-[#ef4459]',
+  REPLIED: 'bg-[#8cc152]',
+  VISIT_BOOKED: 'bg-[#0f766e]',
   ADMITTED: 'bg-[#22a559]',
 };
 
@@ -155,8 +155,8 @@ const STEP_BAR: Record<string, string> = {
 export function LeadJourney({ pipeline, base }: { pipeline: Record<string, number>; base: string }) {
   const total = Object.values(pipeline).reduce((a, n) => a + n, 0);
   return (
-    <section aria-labelledby="journey-title" className="dash-card rounded-[22px] p-4 md:p-5">
-      <h2 id="journey-title" className="px-1 text-[17px] font-bold text-ink">
+    <section aria-labelledby="journey-title" className="dash-card p-4 md:p-5">
+      <h2 id="journey-title" className="px-1 text-[17px] text-ink md:text-[19px]">
         From message to admission
       </h2>
       <ul className="mt-3 space-y-0.5">
@@ -208,9 +208,9 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
   const top = perDay.reduce((a, d) => (d.avg > a.avg ? d : a));
 
   return (
-    <section aria-labelledby="daily-title" className="dash-card rounded-[22px] p-4 md:p-6">
+    <section aria-labelledby="daily-title" className="dash-card p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h2 id="daily-title" className="text-[19px] font-bold text-ink md:text-[20px]">
+        <h2 id="daily-title" className="text-[17px] text-ink md:text-[19px]">
           Day by day
         </h2>
         <p aria-hidden className="flex items-center gap-1.5 text-[12.5px] text-muted">
@@ -247,7 +247,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
                   aria-pressed={i === at}
                   data-level={level(d.views)}
                   onClick={() => setAt(i)}
-                  className="day-cell relative flex h-12 w-full cursor-pointer flex-col items-center justify-center rounded-[10px] md:h-16 md:rounded-[14px]"
+                  className="day-cell relative flex h-12 w-full cursor-pointer flex-col items-center justify-center rounded-[10px] md:h-16 md:rounded-[12px]"
                 >
                   <span className="text-[13px] leading-none font-bold tabular-nums md:text-[15px]">
                     {fmt(d.date, { day: 'numeric' })}

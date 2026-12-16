@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { BookOpen, Heart, MailOpen, MessageSquare, Search } from 'lucide-react';
 import {
   Kpi,
   KpiGrid,
@@ -37,6 +37,7 @@ export default function LearnerHome() {
     <>
       <PageHeader
         title="Overview"
+        welcome
         intro="Your saved schools, messages and learning materials in one place."
         actions={
           <Link href="/schools" className={buttonVariants()}>
@@ -51,10 +52,20 @@ export default function LearnerHome() {
       ) : (
         <div className="space-y-5">
           <KpiGrid>
-            <Kpi label="Saved" value={data.kpis.shortlisted} href="/#saved" />
-            <Kpi label="Open enquiries" value={data.kpis.openEnquiries} href="/dashboard/enquiries" />
-            <Kpi label="New replies" value={data.kpis.newReplies} href="/dashboard/enquiries" />
-            <Kpi label="My Library" value={data.kpis.library} href="/dashboard/library" />
+            <Kpi icon={Heart} label="Saved" value={data.kpis.shortlisted} href="/#saved" />
+            <Kpi
+              icon={MessageSquare}
+              label="Open enquiries"
+              value={data.kpis.openEnquiries}
+              href="/dashboard/enquiries"
+            />
+            <Kpi
+              icon={MailOpen}
+              label="New replies"
+              value={data.kpis.newReplies}
+              href="/dashboard/enquiries"
+            />
+            <Kpi icon={BookOpen} label="My Library" value={data.kpis.library} href="/dashboard/library" />
           </KpiGrid>
           <Panel
             title="Recent messages"

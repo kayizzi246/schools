@@ -52,7 +52,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Design system (from the approved prototype)
 
-- Font: **Geist** only (body, headings, navigation, hero text, titles, logo; weights 400–900) via the `geist` npm package, CSS variable `--font-geist-sans` (owner, 2026-12-15; was Inter). The dashboards use **Host Grotesk** (free twin of Aeonik; owner, 2026-12-16): text 400, titles / menu / buttons 500, the one main button of a block 700
+- Font: **Geist** for headings (h1–h6, hero, titles) and the logo, via the `geist` npm package (`--font-geist-sans`); **Host Grotesk** for all other text on the whole site (`--font-host`, file in `apps/web/src/app/fonts`) (owner, 2026-12-16). The dashboards use Host Grotesk for headings too (free twin of Aeonik; owner, 2026-12-16): text 400, titles / menu / buttons 500, the one main button of a block 700
 - Colours:
   - deep forest green `#14532d` (header, primary dark buttons, links, headings), green-deep `#0f3f22` (footer,
     dark cards, active nav). No black surfaces, except the top band (hero) of each page that has one (home, search/category pages, bursaries, For schools, How it works): a grainy gradient from deep blue-green #052a1b (left) to leaf green #395f2e (right) (`bg-hero` utility; owner, 2026-12-15). Everything under the top band stays light (owner, 2026-12-12). Dashboards follow the hosting.com look (owner, 2026-12-16): white top bar and sidebar, deep green welcome band, flat cards with a hairline edge, orange-to-gold main buttons; dark mode is deep green-black (#0a1616). Styles in `apps/web/src/app/dashboard.css`. (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces

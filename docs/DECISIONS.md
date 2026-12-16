@@ -796,7 +796,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 ## 2026-12-16 · Dashboard in the look of the hosting.com customer area (owner)
 
 - **Structure**: a top bar over the full width (logo, section, Upgrade, search, help, notifications, theme, account), a light sidebar with one main button, menu groups that open in place, a plan card at the bottom (closing it hides it for 7 days) and a round handle to collapse it. Home pages start on a deep green welcome band with the number bar over its edge.
-- **Font**: the reference uses Aeonik, a paid font (CoType), so its files are not used. Host Grotesk (SIL Open Font License, file and licence in `apps/web/src/app/fonts`) is the closest free match. To switch to Aeonik after buying a web licence: replace the file in `app/dashboard/layout.tsx`. The public site keeps Geist.
+- **Font**: the reference uses Aeonik, a paid font (CoType), so its files are not used. Host Grotesk (SIL Open Font License, file and licence in `apps/web/src/app/fonts`) is the closest free match. To switch to Aeonik after buying a web licence: replace the file in `app/layout.tsx`. The public site uses it too (same day, owner) for all text except headings and the logo, which stay Geist.
 - **Colours** stay ours: forest green and orange, not the mint and lime of the reference.
-- `dashboard.css` is loaded by the dashboard layout only. It sets the font on the body while a dashboard is open, because menus and pop-ups open outside the shell.
+- `dashboard.css` is loaded by the dashboard layout only. It sets the type on the body while a dashboard is open, because menus and pop-ups open outside the shell.
 - Replaces the black sidebar with the white page panel (2026-12-14) and the pastel number cards (2026-12-15).

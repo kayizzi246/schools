@@ -2,14 +2,11 @@
    bar over the full width, a light sidebar, a deep green welcome band with the number bar over its edge, and flat cards
    with a hairline edge. Type: Host Grotesk (free, OFL), the closest match to their Aeonik (a paid font); text 400,
    titles, menu and buttons 500, the one main button of a block 700.
-   Loaded by app/dashboard/layout.tsx only, which also sets --font-dash. */
+   Loaded by app/dashboard/layout.tsx only. */
 
 /* On the body, so menus, pop-ups and the phone drawer (they open outside .dash-shell) get the same type. */
 body:has(.dash-shell) {
-  --font-sans: var(--font-dash), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sans);
-  --font-heading: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-heading: var(--font-sans); /* headings too; on the public site they are Geist */
   --font-weight-medium: 500;
   --font-weight-semibold: 500;
   --font-weight-bold: 500;

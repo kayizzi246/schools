@@ -20,7 +20,7 @@ import { ResultLink } from './result-link';
  * never looks like a ranking. All rows have the same height on desktop.
  */
 export const RANK_COLS =
-  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
+  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(176px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
 /**
  * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
  * scrolls sideways: logo + name across the full width (Featured or the rank in the small line under it), key facts,
@@ -30,7 +30,7 @@ const CARD_SM =
   "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
-  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(150px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(150px,0.9fr)_232px]';
+  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(176px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
 
 /** A column after the name: a thin line on its left (desktop). */
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
@@ -234,7 +234,7 @@ export function ListingRow({
       {/* Price */}
       <div className={cn('gap-0.5 max-xl:[grid-area:price]', col)}>
         <p className="text-[12px] text-muted max-xl:sr-only">{d.priceLabel}</p>
-        <p data-testid={d.priceTestId} className="max-xl:whitespace-nowrap">
+        <p data-testid={d.priceTestId} className="whitespace-nowrap">
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>

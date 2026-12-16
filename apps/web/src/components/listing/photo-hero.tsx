@@ -112,7 +112,7 @@ export function PhotoHero({
           className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-6"
         >
           <div className="flex items-center gap-3">
-            <Dialog.Title className="min-w-0 flex-1 truncate font-display text-[16px] font-bold">
+            <Dialog.Title className="min-w-0 flex-1 truncate font-heading text-[16px] font-bold">
               {name}
             </Dialog.Title>
             <span className="text-sm text-white/85 tabular-nums" aria-live="polite">

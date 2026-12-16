@@ -158,7 +158,7 @@ export default async function ProgrammePage({ params }: Props) {
         <PriceBox label="Tuition" unit="per semester" value={ugx(p.tuitionPerSemesterUGX)} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 pb-2">
-            <p className="font-display text-[16px] font-bold text-ink">{p.name}</p>
+            <p className="font-heading text-[16px] font-bold text-ink">{p.name}</p>
             <Stars value={inst.avgRating} count={inst.reviewCount} />
           </div>
           <p className="mt-2 flex items-start gap-2 text-[14px] text-ink/80">

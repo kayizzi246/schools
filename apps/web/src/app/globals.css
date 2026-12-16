@@ -2,12 +2,12 @@
 @import 'tw-animate-css';
 
 @theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Geist everywhere, headings included (owner, 2026-12-15). */
-  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Headings and the logo in Geist, everything else in Host Grotesk, as in the dashboards (owner, 2026-12-16). */
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
-  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-host), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -91,7 +91,7 @@
   h6 {
     @apply font-heading;
   }
-  /* Navigation uses the display stack (Geist), like the headings. */
+  /* Navigation uses the display stack (Host Grotesk), like the text. */
   nav {
     @apply font-display;
   }

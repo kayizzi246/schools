@@ -318,7 +318,7 @@ export function GoodToKnow({
 }) {
   return (
     <div className="rounded-[12px] border border-line bg-white p-4">
-      <h2 className="font-display text-base font-bold text-ink">Good to know</h2>
+      <h2 className="font-heading text-base font-bold text-ink">Good to know</h2>
       <ul className="mt-3 space-y-2.5 text-sm">
         {items.map(({ icon: Icon, tone, text }, i) => (
           <li key={i} className="flex gap-2">

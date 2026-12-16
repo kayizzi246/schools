@@ -119,7 +119,7 @@ const SOCIALS = [
   },
 ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 const link = 'inline-flex min-h-8 items-center text-[13px] text-white/85 transition-colors hover:text-white';
-const heading = 'mb-2.5 font-display text-[12px] font-extrabold tracking-[0.12em] text-white uppercase';
+const heading = 'mb-2.5 font-heading text-[12px] font-extrabold tracking-[0.12em] text-white uppercase';
 
 /**
  * One group of links. Phones: a row that opens on tap (the full footer would be very long), with 44px links.
@@ -137,7 +137,7 @@ function Links({ g }: { g: Group }) {
     <>
       <details className="group border-b border-white/10 md:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-          <h2 className="font-display text-[12.5px] font-extrabold tracking-[0.12em] text-white uppercase">
+          <h2 className="font-heading text-[12.5px] font-extrabold tracking-[0.12em] text-white uppercase">
             {g.title}
           </h2>
           <ChevronDown
@@ -171,12 +171,12 @@ export function SiteFooter() {
           aria-labelledby="footer-cta"
           className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-6 py-10 text-center max-md:hidden md:py-12"
         >
-          <p className="font-display text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
+          <p className="font-heading text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected
           </p>
           <h2
             id="footer-cta"
-            className="mx-auto mt-3 max-w-xl font-display text-[24px] leading-tight font-extrabold text-white md:text-[30px]"
+            className="mx-auto mt-3 max-w-xl font-heading text-[24px] leading-tight font-extrabold text-white md:text-[30px]"
           >
             Save schools, compare them and get replies from admissions
           </h2>
@@ -252,7 +252,7 @@ export function SiteFooter() {
         </div>
 
         <div className="grid gap-4 py-8 md:gap-8 md:py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
-          <p className="font-display text-[15px] font-extrabold text-white">
+          <p className="font-heading text-[15px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; providers</span>
           </p>
           <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-6 md:gap-y-6 md:border-0">

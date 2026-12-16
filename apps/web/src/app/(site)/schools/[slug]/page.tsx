@@ -59,6 +59,7 @@ import { initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
+import { BRAND } from '@/lib/brand';
 
 // Profiles open with a parent / student pass, so this route is rendered per visitor.
 export const dynamic = 'force-dynamic';
@@ -425,7 +426,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 <a
                   href={waLink(
                     wa,
-                    `Hello ${s.name}, I found you on Education Listing and would like to ask about admissions.`,
+                    `Hello ${s.name}, I found you on ${BRAND} and would like to ask about admissions.`,
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

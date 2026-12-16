@@ -1,4 +1,4 @@
-# Education Listing Platform (Uganda)
+# Schools Port UG (education listing platform, Uganda)
 
 ## What we are building
 
@@ -63,7 +63,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
   - badges: green `#dff3e6`/`#1d6b37` (Verified, Live, Admitted), amber `#fdf0df`/`#8a4b00` (New, Pending, Featured),
     purple `#e7e2fb`/`#4b2fa3` (Replied), blue `#e3ebf8`/`#22488f` (In review), red `#fbe3e1`/`#a3261b` (Rejected)
 - Radius: cards 14px, buttons 9px, chips 999px. Buttons min height 44px (touch targets).
-- Logo text: "EDUCATION" white + "LISTING" orange (placeholder brand: `[BRAND NAME]`).
+- Name: **Schools Port UG** (owner, 2026-12-16; before: Education Listing), in code `BRAND` from `apps/web/src/lib/brand.ts`. Logo text: "SCHOOLS" white (green on white) + "PORT UG" orange, always with the spaces: "SCHOOLSPORT" reads as "schools sport".
 - Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, search pages show three filter dropdowns above the list (owner, 2026-12-10).
 - Accessibility: real <button>/<a>/<label>, visible focus rings, text contrast ≥ 4.5:1.
 

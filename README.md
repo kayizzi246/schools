@@ -1,4 +1,4 @@
-# Education Listing Platform (Uganda)
+# Schools Port UG
 
 Find schools, universities, colleges and learning materials in Uganda. All listings are verified.
 

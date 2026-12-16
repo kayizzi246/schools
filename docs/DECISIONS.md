@@ -829,3 +829,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - The contact person's phone number is not copied to the public page. They add a public number in the dashboard, which is needed before submitting anyway.
 - On computers their page is drawn on the green side while they answer (`LivePage`, a portal into `#auth-live`).
 - Answers stay in `sessionStorage`; the password is never stored. Google sign-ups still finish on the short form at /register/google.
+
+## 2026-12-16 · The site is called Schools Port UG (owner; was Education Listing)
+
+- The web app takes the name from `apps/web/src/lib/brand.ts`, emails from `renderEmail`. `NEXT_PUBLIC_BRAND_NAME` (web build), `BRAND_NAME` and `EMAIL_FROM` (API) win when they are set, so a server that still holds the old name there must be changed too.
+- The logo keeps its spaces, because "SCHOOLSPORT" reads as "schools sport". The installed app is called "Schools Port" (12 characters fit under an icon).
+- The domain, database and Docker names did not change.

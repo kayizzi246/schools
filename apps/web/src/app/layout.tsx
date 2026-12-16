@@ -6,6 +6,7 @@ import { AccessProvider } from '@/components/access/access-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 import { NavProgress } from '@/components/layout/nav-progress';
+import { BRAND } from '@/lib/brand';
 
 // Geist for headings and the logo; Host Grotesk for all other text and for the dashboards (owner, 2026-12-16).
 // globals.css reads both variables.
@@ -17,7 +18,6 @@ const hostGrotesk = localFont({
 });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
-const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Education Listing';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

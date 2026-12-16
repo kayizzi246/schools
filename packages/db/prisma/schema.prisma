@@ -1,4 +1,4 @@
-// Education Listing Platform — database schema
+// Schools Port UG — database schema
 // Money: integer UGX. Time: UTC. Locations: PostGIS geography columns generated from lat/lng (see migration SQL).
 
 generator client {

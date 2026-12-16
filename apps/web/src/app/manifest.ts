@@ -1,11 +1,10 @@
 import type { MetadataRoute } from 'next';
-
-const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Education Listing';
+import { BRAND } from '@/lib/brand';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${BRAND}: Schools, universities & study materials`,
-    short_name: BRAND.length > 12 ? 'EduListing' : BRAND,
+    short_name: BRAND.length > 12 ? 'Schools Port' : BRAND,
     description:
       'Find and compare verified schools, universities, colleges and learning materials across Uganda.',
     start_url: '/?source=pwa',

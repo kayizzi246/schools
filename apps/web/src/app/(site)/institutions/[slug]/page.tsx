@@ -44,6 +44,7 @@ import { duration, initials, label, labels, responseTime, ugx } from '@/lib/form
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
+import { BRAND } from '@/lib/brand';
 
 // Profiles open with a parent / student pass, so they are rendered per visitor.
 export const dynamic = 'force-dynamic';
@@ -364,7 +365,7 @@ export default async function InstitutionPage({ params }: Props) {
               <a
                 href={waLink(
                   i.whatsapp,
-                  `Hello ${i.name}, I found you on Education Listing and would like to ask about admissions.`,
+                  `Hello ${i.name}, I found you on ${BRAND} and would like to ask about admissions.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

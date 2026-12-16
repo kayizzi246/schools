@@ -54,7 +54,7 @@ REVALIDATE_SECRET=<long random>
 NEXT_PUBLIC_SITE_URL=https://YOUR-SITE.vercel.app
 NEXT_PUBLIC_API_URL=https://YOUR-SITE.vercel.app/backend
 API_INTERNAL_URL=https://YOUR-SITE.vercel.app/backend
-NEXT_PUBLIC_BRAND_NAME=Education Listing
+NEXT_PUBLIC_BRAND_NAME=Schools Port UG
 
 # API
 DATABASE_URL=<Neon pooled connection string>
@@ -81,7 +81,7 @@ SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=...
 SMTP_PASS=...
-EMAIL_FROM="Education Listing <no-reply@yourdomain>"
+EMAIL_FROM="Schools Port UG <no-reply@yourdomain>"
 ```
 
 Redeploy after changing variables. Check: `https://YOUR-SITE.vercel.app/backend/health`.

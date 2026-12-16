@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Education Listing';
+export { BRAND } from '@/lib/brand';
 export const SUPPORT_EMAIL = 'support@example.ug';
 
 export interface LegalSection {

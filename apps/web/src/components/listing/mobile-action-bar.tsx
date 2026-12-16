@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MessageCircle, Send } from 'lucide-react';
+import { BRAND } from '@/lib/brand';
 
 /**
  * Phones and tablets (below 1024px): once the user scrolls past the top of a profile, a bar pinned to the bottom of
@@ -41,7 +42,7 @@ export function MobileActionBar({
   }, [show]);
 
   const digits = whatsapp?.replace(/[^0-9]/g, '');
-  const text = `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`;
+  const text = `Hello ${name}, I found you on ${BRAND} and would like to ask about admissions.`;
 
   return (
     <>

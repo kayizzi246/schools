@@ -79,7 +79,7 @@ function Links() {
   );
 }
 
-/** Logo: a green mark with a cap, then the name (EDUCATION in green, LISTING in orange). */
+/** Logo: a green mark with a cap, then the name (SCHOOLS in green, PORT UG in orange). */
 function Brand() {
   return (
     <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 min-[360px]:gap-2">
@@ -87,7 +87,7 @@ function Brand() {
         <GraduationCap className="size-5" aria-hidden />
       </span>
       <span className="truncate font-heading text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[20px]">
-        EDUCATION<span className="text-orange-text">LISTING</span>
+        SCHOOLS <span className="text-orange-text">PORT UG</span>
       </span>
       <span className="sr-only">, home</span>
     </Link>

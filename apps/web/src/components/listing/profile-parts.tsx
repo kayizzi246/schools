@@ -1,6 +1,7 @@
 import { BadgeCheck, MessageCircle, Star, Wallet, type LucideIcon } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
+import { BRAND } from '@/lib/brand';
 
 /**
  * Shared parts of the profile pages (institution, programme, material), in the school profile's look.
@@ -338,7 +339,7 @@ export function GoodToKnow({
 export function WhatsAppButton({ number, name }: { number: string | null | undefined; name: string }) {
   if (!number) return null;
   const digits = number.replace(/[^0-9]/g, '');
-  const text = `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`;
+  const text = `Hello ${name}, I found you on ${BRAND} and would like to ask about admissions.`;
   return (
     <a
       href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`}

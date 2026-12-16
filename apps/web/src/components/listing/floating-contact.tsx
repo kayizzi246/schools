@@ -1,6 +1,7 @@
 import { Phone } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
+import { BRAND } from '@/lib/brand';
 
 /**
  * Phones and tablets (below 1024px): a bar pinned to the bottom of the screen with "Call" and "WhatsApp" side by
@@ -37,7 +38,7 @@ export function FloatingContact({
             <a
               href={waLink(
                 whatsapp,
-                `Hello ${name}, I found you on Education Listing and would like to ask about admissions.`,
+                `Hello ${name}, I found you on ${BRAND} and would like to ask about admissions.`,
               )}
               target="_blank"
               rel="noopener noreferrer"

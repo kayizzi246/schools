@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="auth-side min-h-dvh bg-white lg:grid lg:grid-cols-2">
       <div className="grid min-h-dvh px-5 pt-7 pb-6 sm:px-10 lg:px-14 lg:pt-14 xl:px-20 2xl:px-32">
         {/* One column, so the logo and the form share their left edge on every screen. */}
-        <div className="mx-auto flex min-h-full w-full max-w-[560px] flex-col lg:max-w-[700px]">
+        <div className="mx-auto flex min-h-full w-full max-w-[480px] flex-col">
           <Logo dark className="self-start text-[22px] md:text-[24px]" />
           <main className="flex flex-1 py-10 lg:items-center">
             <div className="w-full">{children}</div>

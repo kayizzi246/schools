@@ -244,7 +244,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
         {mode !== 'code' && sms && (
           <AltButton onClick={() => switchTo('code')}>
             <Smartphone className="size-5" aria-hidden />
-            Code by SMS
+            SMS code
           </AltButton>
         )}
         {mode !== 'email' && (

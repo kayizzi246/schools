@@ -343,7 +343,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
           <FormAlert>{error}</FormAlert>
 
           {step === 'role' && (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3">
               {ACCOUNT_TYPES.map((t) => (
                 <li key={t.role}>
                   <button

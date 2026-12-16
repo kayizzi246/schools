@@ -817,7 +817,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 ## 2026-12-16 · Login and sign-up in the look of the hosting.com login (owner)
 
-- All pages in `app/(auth)`: a white form side (`.auth-side`; it was green-black for a few hours) with a large light title and one full-width orange-to-gold button, and a green side (`auth-showcase.tsx`, desktop only) with a photo and two small cards. Replaces the white form and the "Find Schools And Compare Fees" poster.
+- All pages in `app/(auth)`: a white form side (`.auth-side`; it was green-black for a few hours) with a large extra-bold title (900) over a form at most 480px wide (owner, same day: it was light and 700px) and one full-width orange-to-gold button, and a green side (`auth-showcase.tsx`, desktop only) with a photo and two small cards. Replaces the white form and the "Find Schools And Compare Fees" poster.
 - The cards say what the site does and hold no invented numbers. The photo (`public/images/auth-pupils.webp`) is one of the Unsplash demo photos; change it for an own photo when there is one, about 1070 x 1000 px.
 - Log in with Google, an SMS code or email sits in one row under "Or"; only what is switched on is shown.
 

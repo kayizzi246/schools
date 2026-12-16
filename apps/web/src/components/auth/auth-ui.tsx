@@ -8,7 +8,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
       <h1
         id="auth-title"
         tabIndex={-1}
-        className="outline-none text-[38px] leading-[1.08] font-normal tracking-[-0.025em] text-ink md:text-[48px] xl:text-[54px]"
+        className="outline-none text-balance text-[34px] leading-[1.08] font-[900] tracking-[-0.025em] text-ink md:text-[42px]"
       >
         {title}
         {wave && (

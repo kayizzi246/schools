@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[38px] leading-[1.08] font-normal tracking-[-0.025em] md:text-[48px] xl:text-[54px]">
+      <h1 className="text-balance text-[34px] leading-[1.08] font-[900] tracking-[-0.025em] md:text-[42px]">
         Reset your password
       </h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">

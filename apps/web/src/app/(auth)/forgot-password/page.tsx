@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Mail, UserRound } from 'lucide-react';
 import { normalizeUgPhone } from '@edu/shared';
+import { FieldBox, isEmail, isPhone } from '@/components/auth/field-box';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
@@ -54,13 +56,15 @@ export default function ForgotPasswordPage() {
         </FormAlert>
         <div>
           <Label htmlFor="identifier">{sms ? 'Phone number or email' : 'Email'}</Label>
-          <Input
-            id="identifier"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            autoComplete="username"
-            required
-          />
+          <FieldBox icon={sms ? UserRound : Mail} ok={isEmail(identifier) || (sms && isPhone(identifier))}>
+            <Input
+              id="identifier"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              autoComplete="username"
+              required
+            />
+          </FieldBox>
         </div>
         <Button type="submit" variant="navy" className="w-full" disabled={pending}>
           {pending ? 'Sending…' : sms ? 'Send code' : 'Send link'}

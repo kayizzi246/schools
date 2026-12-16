@@ -33,7 +33,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-[9px] border border-[var(--field-border)] bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink hover:bg-page active:scale-[.98]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-[10px] border-[2.2px] border-[var(--field-border)] bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink hover:bg-page active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({

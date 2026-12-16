@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Phone } from 'lucide-react';
 import { homeFor, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading } from '@/components/auth/auth-ui';
+import { FieldBox, isPhone } from '@/components/auth/field-box';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -76,16 +78,18 @@ export function GoogleFinishForm() {
         <RoleChooser value={role} onChange={setRole} />
         <div>
           <Label htmlFor="phone">Phone number</Label>
-          <Input
-            id="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="07XX XXX XXX"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            aria-invalid={!!fieldErrors.phone}
-          />
+          <FieldBox icon={Phone} ok={isPhone(phone)}>
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="07XX XXX XXX"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              aria-invalid={!!fieldErrors.phone}
+            />
+          </FieldBox>
           <FieldError>{fieldErrors.phone}</FieldError>
         </div>
         <Button type="submit" variant="navy" className="w-full" disabled={pending || !who}>

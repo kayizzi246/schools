@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Mail, Smartphone } from 'lucide-react';
+import { Mail, Phone, Smartphone } from 'lucide-react';
 import { maskPhone, safeNextPath, type Role } from '@edu/shared';
 import {
   AltButton,
@@ -14,6 +14,7 @@ import {
   authLink,
   authSubmit,
 } from '@/components/auth/auth-ui';
+import { FieldBox, isEmail, isPhone } from '@/components/auth/field-box';
 import { PasswordInput } from '@/components/auth/password-input';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -103,20 +104,22 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
       <Label htmlFor="identifier" required>
         Phone number
       </Label>
-      <Input
-        id="identifier"
-        name="identifier"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="07XX XXX XXX"
-        value={identifier}
-        onChange={(e) => {
-          setIdentifier(e.target.value);
-          if (codeSentTo) setCodeSentTo(null);
-        }}
-        required
-      />
+      <FieldBox icon={Phone} ok={isPhone(identifier)}>
+        <Input
+          id="identifier"
+          name="identifier"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="07XX XXX XXX"
+          value={identifier}
+          onChange={(e) => {
+            setIdentifier(e.target.value);
+            if (codeSentTo) setCodeSentTo(null);
+          }}
+          required
+        />
+      </FieldBox>
     </div>
   );
   const passwordField = (
@@ -214,17 +217,19 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
               <Label htmlFor="identifier" required>
                 Email
               </Label>
-              <Input
-                id="identifier"
-                name="identifier"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                required
-              />
+              <FieldBox icon={Mail} ok={isEmail(identifier)}>
+                <Input
+                  id="identifier"
+                  name="identifier"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  required
+                />
+              </FieldBox>
             </div>
             {passwordField}
             {submitRow('Log in', 'Logging in…')}

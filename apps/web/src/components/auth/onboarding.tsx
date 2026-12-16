@@ -17,8 +17,12 @@ import {
   GraduationCap,
   House,
   Landmark,
+  Mail,
   MapPin,
+  Phone,
+  School,
   Sun,
+  UserRound,
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
@@ -44,6 +48,7 @@ import {
   authLink,
   authSubmit,
 } from '@/components/auth/auth-ui';
+import { FieldBox, isEmail, isPhone } from '@/components/auth/field-box';
 import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
 import { PasswordInput } from '@/components/auth/password-input';
 import { ACCOUNT_TYPES } from '@/components/auth/role-chooser';
@@ -387,15 +392,17 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
             <>
               <div>
                 <Label htmlFor="listing-name">{school ? 'School name' : 'Name'}</Label>
-                <Input
-                  id="listing-name"
-                  autoComplete="organization"
-                  maxLength={120}
-                  placeholder={school ? 'e.g. Hilltop Primary School' : 'e.g. Hilltop University'}
-                  value={f.listingName}
-                  onChange={(e) => change({ listingName: e.target.value })}
-                  aria-invalid={!!errors.listingName}
-                />
+                <FieldBox icon={school ? School : Landmark}>
+                  <Input
+                    id="listing-name"
+                    autoComplete="organization"
+                    maxLength={120}
+                    placeholder={school ? 'e.g. Hilltop Primary School' : 'e.g. Hilltop University'}
+                    value={f.listingName}
+                    onChange={(e) => change({ listingName: e.target.value })}
+                    aria-invalid={!!errors.listingName}
+                  />
+                </FieldBox>
                 <FieldError>{errors.listingName}</FieldError>
               </div>
               <div>
@@ -486,29 +493,33 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
             <>
               <div>
                 <Label htmlFor="name">Your full name</Label>
-                <Input
-                  id="name"
-                  autoComplete="name"
-                  maxLength={80}
-                  value={f.name}
-                  onChange={(e) => change({ name: e.target.value })}
-                  aria-invalid={!!errors.name}
-                />
+                <FieldBox icon={UserRound}>
+                  <Input
+                    id="name"
+                    autoComplete="name"
+                    maxLength={80}
+                    value={f.name}
+                    onChange={(e) => change({ name: e.target.value })}
+                    aria-invalid={!!errors.name}
+                  />
+                </FieldBox>
                 <FieldError>{errors.name}</FieldError>
               </div>
               <div>
                 <Label htmlFor="phone">Phone number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="07XX XXX XXX"
-                  value={f.phone}
-                  onChange={(e) => change({ phone: e.target.value })}
-                  aria-invalid={!!errors.phone}
-                  aria-describedby="phone-hint"
-                />
+                <FieldBox icon={Phone} ok={isPhone(f.phone)}>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="07XX XXX XXX"
+                    value={f.phone}
+                    onChange={(e) => change({ phone: e.target.value })}
+                    aria-invalid={!!errors.phone}
+                    aria-describedby="phone-hint"
+                  />
+                </FieldBox>
                 <p id="phone-hint" className="mt-1.5 text-[13px] text-muted">
                   You log in with this number.{sms && ' We send a code by SMS to confirm it.'}
                 </p>
@@ -551,16 +562,18 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
               </div>
               <div>
                 <Label htmlFor="email">Email (optional)</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={f.email}
-                  onChange={(e) => change({ email: e.target.value })}
-                  aria-invalid={!!errors.email}
-                  aria-describedby="email-hint"
-                />
+                <FieldBox icon={Mail} ok={isEmail(f.email)}>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={f.email}
+                    onChange={(e) => change({ email: e.target.value })}
+                    aria-invalid={!!errors.email}
+                    aria-describedby="email-hint"
+                  />
+                </FieldBox>
                 <p id="email-hint" className="mt-1.5 text-[13px] text-muted">
                   We can send a link here if you forget your password.
                 </p>

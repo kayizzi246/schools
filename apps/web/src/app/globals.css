@@ -307,13 +307,78 @@
 }
 
 /* Login and sign-up (owner, 2026-12-16): a white form side beside the green one. */
+/* Bold borders (owner). 2.2px, because wide screens draw the page at 95% and a border is rounded down to whole pixels. */
 .auth-side main input:not([type='checkbox'], [type='radio']),
 .auth-side main .dd-trigger {
-  min-height: 50px;
+  min-height: 54px;
+  border-width: 2.2px;
   font-size: 16px;
+  font-weight: 500;
+}
+.auth-side main input:not([type='checkbox'], [type='radio'])::placeholder {
+  font-weight: 400;
 }
 .auth-side main input:not([type='checkbox'], [type='radio']) {
   padding-left: 16px;
+}
+.auth-side main .dd-trigger:has(> svg:first-child) {
+  padding-left: 48px;
+}
+.auth-side main .dd-trigger > svg:first-child {
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  color: #5b6774;
+}
+.auth-field {
+  position: relative;
+}
+.auth-side main .auth-field input:not([type='checkbox'], [type='radio']) {
+  padding-left: 48px;
+}
+.auth-field:has(.auth-field-ok) input {
+  padding-right: 48px;
+}
+.auth-field-icon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  translate: 0 -50%;
+  color: #5b6774;
+  pointer-events: none;
+  transition: color 0.15s;
+}
+.auth-field:focus-within .auth-field-icon {
+  color: var(--field-accent);
+}
+.auth-field:has([aria-invalid='true']) .auth-field-icon {
+  color: var(--color-bad);
+}
+.auth-field-ok {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: #1d6b37;
+  color: #fff;
+  pointer-events: none;
+}
+/* Filled in by the browser: white like the other fields, not light blue. The colour can only be covered by a shadow. */
+.auth-side main input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: inset 0 0 0 100px #fff;
+}
+.auth-side main input:-webkit-autofill:focus {
+  box-shadow:
+    0 0 0 4px var(--field-ring),
+    inset 0 0 0 100px #fff;
 }
 /* The main button: orange into gold, as in the dashboards (text #094a0b, 4.9:1 or better). */
 .auth-side main .btn-navy {
@@ -334,7 +399,7 @@
   cursor: pointer;
   align-items: center;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px #8a97a5;
+  box-shadow: inset 0 0 0 2px #8a97a5;
   transition:
     background-color 0.15s,
     box-shadow 0.15s;
@@ -370,7 +435,7 @@
 .ob-choice:has(:checked) {
   background-color: #e6f4ea;
   color: #14532d;
-  box-shadow: inset 0 0 0 2px #14532d;
+  box-shadow: inset 0 0 0 2.5px #14532d;
 }
 .ob-choice:has(:focus-visible),
 .ob-role:focus-visible {

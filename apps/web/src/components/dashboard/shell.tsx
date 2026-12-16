@@ -819,8 +819,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {/* ── The page; on desktop it scrolls on its own ── */}
           <div ref={panel} className="dash-panel relative min-w-0 overflow-x-clip lg:overflow-y-auto">
             <DashCommand role={role} open={searching} setOpen={setSearching} />
-            <main id="main" className="dash-main px-3 pb-12 sm:px-5 md:px-8 xl:px-12 2xl:px-16">
-              <div className={cn('mx-auto max-w-[1500px]', !home && 'pt-6 md:pt-8')}>
+            <main id="main" className="dash-main px-3 pb-12 sm:px-5 lg:px-7">
+              <div className={cn('max-w-[1720px]', !home && 'pt-6 md:pt-8')}>
                 {!home && <PlanAlerts sales={sales} />}
                 <SalesContext value={sales}>{children}</SalesContext>
               </div>

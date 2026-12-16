@@ -306,57 +306,82 @@
   }
 }
 
-/* Login and sign-up (owner's reference, 2026-12-16): the same parts on deep green-black, like the dashboard's dark
-   mode. The colour tokens are swapped inside the scope; the rules below fill the gaps utilities leave. */
-.auth-dark {
-  color-scheme: dark;
-  --color-ink: #ffffff;
-  --color-muted: #b3c0bb;
-  --color-line: rgb(255 255 255 / 0.2);
-  --color-page: rgb(255 255 255 / 0.07);
-  --color-navy: #ffc46e;
-  --color-navy-deep: #ffd590;
-  --color-orange-text: #ffc46e;
-  --color-info-bg: rgb(243 156 50 / 0.14);
-  --color-bad: #ff9a90;
-  --color-bad-bg: rgb(255 120 110 / 0.14);
-  --color-ok: #7fe0a0;
-  --color-ok-bg: rgb(80 200 120 / 0.14);
-  --field-border: rgb(255 255 255 / 0.4);
-  --field-accent: #f7b03f;
-  --field-ring: rgb(247 176 63 / 0.22);
-  background-color: #0a1616;
-  color: var(--color-ink);
+/* Login and sign-up (owner, 2026-12-16): a white form side beside the green one. */
+.auth-side main input:not([type='checkbox'], [type='radio']),
+.auth-side main .dd-trigger {
+  min-height: 50px;
+  font-size: 16px;
 }
-.auth-dark main .bg-white {
-  background-color: #101f1e;
-}
-.auth-dark main input:not([type='checkbox'], [type='radio']) {
-  min-height: 48px;
-  padding-inline: 16px;
-}
-/* Saved passwords: browsers paint these fields pale blue; keep them dark with white text. */
-.auth-dark main input:autofill {
-  -webkit-text-fill-color: #ffffff;
-  caret-color: #ffffff;
-  box-shadow: inset 0 0 0 100px #1b302d;
-}
-.auth-dark main input:autofill:focus {
-  box-shadow:
-    inset 0 0 0 100px #1b302d,
-    0 0 0 4px var(--field-ring);
+.auth-side main input:not([type='checkbox'], [type='radio']) {
+  padding-left: 16px;
 }
 /* The main button: orange into gold, as in the dashboards (text #094a0b, 4.9:1 or better). */
-.auth-dark main .btn-navy {
-  min-height: 50px;
+.auth-side main .btn-navy {
+  min-height: 52px;
   border-radius: 9px;
   background-image: linear-gradient(100deg, #f39c32 0%, #f7b03f 50%, #ffd062 100%);
   color: #094a0b;
   font-size: 16px;
   font-weight: 700;
 }
-.auth-dark main .btn-navy:hover {
+.auth-side main .btn-navy:hover {
   filter: brightness(1.05);
+}
+/* Sign-up: who you are (opens the next screen at once), and answers to pick. */
+.ob-role,
+.ob-choice {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #8a97a5;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.ob-role {
+  width: 100%;
+  min-height: 84px;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.ob-choice {
+  min-height: 50px;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.ob-choice.has-icon {
+  min-height: 60px;
+  justify-content: flex-start;
+  padding-inline: 16px;
+  text-align: left;
+}
+.ob-role:hover,
+.ob-choice:hover {
+  background-color: #f3f7f4;
+}
+.ob-choice:has(:checked) {
+  background-color: #e6f4ea;
+  color: #14532d;
+  box-shadow: inset 0 0 0 2px #14532d;
+}
+.ob-choice:has(:focus-visible),
+.ob-role:focus-visible {
+  outline: 3px solid #f39c32;
+  outline-offset: 2px;
+}
+.ob-choice:not(:has(:checked)) .ob-tick {
+  visibility: hidden;
+}
+.auth-showcase:has(#auth-live > *) .auth-photo {
+  display: none;
 }
 /* The green side: light at the top, deep where the words are, so white text stays readable. */
 .auth-showcase {
@@ -1081,7 +1106,7 @@ body:has(.profile-page) {
   opacity: 0.7;
 }
 .dd-placeholder {
-  color: #7a8591;
+  color: #5b6774;
   font-weight: 400;
 }
 .dd-chevron {

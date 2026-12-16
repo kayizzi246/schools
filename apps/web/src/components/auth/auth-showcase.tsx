@@ -19,7 +19,7 @@ export function AuthShowcase({ className }: { className?: string }) {
       )}
     >
       {/* Narrower on low screens, so the words under it always fit. */}
-      <div className="relative w-[min(100%,540px,58vh)]">
+      <div className="auth-photo relative w-[min(100%,540px,58vh)]">
         <svg
           viewBox="0 0 510 477"
           role="img"
@@ -50,7 +50,7 @@ export function AuthShowcase({ className }: { className?: string }) {
           <p className="mt-1 text-[12.5px] text-white/85">side by side</p>
         </div>
       </div>
-      <div className="mt-9 w-[min(100%,440px)] text-white">
+      <div className="auth-photo mt-9 w-[min(100%,440px)] text-white">
         <h2 className="text-[20px] leading-snug font-semibold text-white">
           Find the right school without the long trips
         </h2>
@@ -61,6 +61,8 @@ export function AuthShowcase({ className }: { className?: string }) {
           Do you run a school? List it for free and let parents find you.
         </p>
       </div>
+      {/* Sign-up draws the page of a new school here; the photo and words make room (globals.css). */}
+      <div id="auth-live" className="flex w-full justify-center empty:hidden" />
     </aside>
   );
 }

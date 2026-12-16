@@ -32,6 +32,7 @@ const PUBLIC = [
   '/for-schools',
   '/login',
   '/register',
+  '/register?type=SCHOOL_ADMIN',
   '/offline',
   '/terms',
   '/privacy',

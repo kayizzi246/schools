@@ -5,7 +5,11 @@ import { cn } from '@/lib/utils';
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
     <div>
-      <h1 className="text-[38px] leading-[1.08] font-normal tracking-[-0.025em] text-ink md:text-[48px] xl:text-[54px]">
+      <h1
+        id="auth-title"
+        tabIndex={-1}
+        className="outline-none text-[38px] leading-[1.08] font-normal tracking-[-0.025em] text-ink md:text-[48px] xl:text-[54px]"
+      >
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -48,7 +52,7 @@ export function GoogleButton({
   );
 }
 
-/** Main submit button of the auth forms: full width (the orange to gold is in globals.css, .auth-dark). */
+/** Main submit button of the auth forms: full width (the orange to gold is in globals.css, .auth-side). */
 export const authSubmit = 'w-full';
 
 /** Underlined text link of the auth pages. */

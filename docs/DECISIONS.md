@@ -799,14 +799,17 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **Font**: the reference uses Aeonik, a paid font (CoType), so its files are not used. Host Grotesk (SIL Open Font License, file and licence in `apps/web/src/app/fonts`) is the closest free match. To switch to Aeonik after buying a web licence: replace the file in `app/layout.tsx`. The public site uses it too (same day, owner) for all text except headings and the logo, which stay Geist.
 - **Colours** stay ours: forest green and orange, not the mint and lime of the reference.
 - `dashboard.css` is loaded by the dashboard layout only. It sets the type on the body while a dashboard is open, because menus and pop-ups open outside the shell.
-- **Width** (same day): content is at most 1280px wide and starts next to the sidebar.
+- **Width** (same day): content is at most 1500px wide on screen and starts next to the sidebar (1280px was too narrow).
 - **"Your week"** (same day): on the hero green (`bg-hero`) with two slow lights and small gold specks (`WeekSky`, `.week-sky`); they stand still with reduced motion. Replaces the white card with the green to gold edge.
 - Replaces the black sidebar with the white page panel (2026-12-14) and the pastel number cards (2026-12-15).
 
-## 2026-12-16 · Gemini makes small logos and photos clearer (owner; replaces Replicate)
+## 2026-12-16 · Gemini makes photos and small logos clearer (owner; replaces Replicate)
 
 - `apps/api/src/media/image-ai.ts` calls the Gemini Interactions API with the "upscale" task (model `gemini-nano-banana-3`, the only one with it), to 2K. The task takes no prompt and keeps the composition and the shape. Off until `GEMINI_API_KEY` is set.
-- Logos under 512 px and photos with a longest side of 320 to 1199 px go to it, in a background job. The plain version shows at once. `store: false` is sent and EXIF is removed first.
+- Logos under 512 px and every listing photo of 320 px or more go to it, in a background job. The plain version shows at once (owner, same day: "all uploaded images"; before, only photos under 1200 px). About $0.05 per photo, also when the result is not used.
+- A blurry photo cannot be told from a sharp one by measuring it alone. So a large photo is sent at 1200 px, and the result is used only when it shows over 5% more edges than the upload (`moreDetail`). Sharp photos stay as they are. Very heavy noise can still hide that a result is better.
+- Without a key photos also get a little sharper: light sharpening of edges and WebP quality 82 (70 for the smallest size).
+- Not included: staff photos, because AI can change a face, and photos uploaded before the key was set. `store: false` is sent and EXIF is removed first.
 - The result is compared with the upload (shape and a 32x32 grey copy) and dropped if it differs too much. This does not catch small changes in faces or writing, so the plain sizes are kept (`plainSm/Md/Lg` in `Photo.variants`) and the school can tap "Use my own photo".
 - Busy or server errors are tried again by the queue (3 times); refusals are not.
 - **Open**: the Gemini API terms do not allow use in a site "directed towards or likely to be accessed by" people under 18. The owner must settle this before the key is set in production.
@@ -814,6 +817,14 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 ## 2026-12-16 · Login and sign-up in the look of the hosting.com login (owner)
 
-- All pages in `app/(auth)`: a green-black form side (#0a1616, tokens in `.auth-dark`) with a large light title and one full-width orange-to-gold button, and a green side (`auth-showcase.tsx`, desktop only) with a photo and two small cards. Replaces the white form and the "Find Schools And Compare Fees" poster.
+- All pages in `app/(auth)`: a white form side (`.auth-side`; it was green-black for a few hours) with a large light title and one full-width orange-to-gold button, and a green side (`auth-showcase.tsx`, desktop only) with a photo and two small cards. Replaces the white form and the "Find Schools And Compare Fees" poster.
 - The cards say what the site does and hold no invented numbers. The photo (`public/images/auth-pupils.webp`) is one of the Unsplash demo photos; change it for an own photo when there is one, about 1070 x 1000 px.
 - Log in with Google, an SMS code or email sits in one row under "Or"; only what is switched on is shown.
+
+## 2026-12-16 · Sign-up is an onboarding, not a form (owner)
+
+- `components/auth/onboarding.tsx`: one short question per screen. Parents: what they look for (opens that list at the end). Schools: name and district, levels and curriculum, day/boarding and gender. Institutions: name and district, type. Then the person, then the password. Links with `?type=` skip the first screen; with `?next=` parents skip "What are you looking for?".
+- Schools and institutions leave with a saved **draft** listing (the existing `POST /manage/:kind`, no API change). With SMS on it is saved after the code (`createKeptListing`). If saving fails, the dashboard asks for the details as before.
+- The contact person's phone number is not copied to the public page. They add a public number in the dashboard, which is needed before submitting anyway.
+- On computers their page is drawn on the green side while they answer (`LivePage`, a portal into `#auth-live`).
+- Answers stay in `sessionStorage`; the password is never stored. Google sign-ups still finish on the short form at /register/google.

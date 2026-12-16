@@ -21,13 +21,63 @@ test('wrong password shows an error and stays on the login page', async ({ page 
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('sign up: an empty form shows what is missing, and the log-in link keeps the way back', async ({
+const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
+const newPhone = () => `07${String(Date.now()).slice(-8)}`;
+
+test('a school signs up screen by screen and its page is saved as a draft', async ({ page }) => {
+  const providers = (await (await page.request.get(`${API}/auth/providers`)).json()) as { sms?: boolean };
+  test.skip(providers.sms !== false, 'needs SMS switched off (no code to type)');
+  const school = `Test Hill School ${Date.now()}`;
+  const next = page.getByRole('button', { name: 'Continue' });
+
+  await page.goto('/register');
+  await page.getByRole('button', { name: /^A school/ }).click();
+
+  // Nothing filled in: the mistakes show here, and the screen stays.
+  await expect(page.getByRole('heading', { name: 'What is your school called?' })).toBeVisible();
+  await next.click();
+  await expect(page.getByText('Pick a district', { exact: true }).last()).toBeVisible();
+  await page.getByLabel('School name').fill(school);
+  await page.getByRole('combobox', { name: /district/i }).click();
+  await page.getByRole('option', { name: 'Wakiso', exact: true }).click();
+  await next.click();
+
+  await next.click();
+  await expect(page.getByText('Pick at least one level')).toBeVisible();
+  await page.getByText('Primary', { exact: true }).first().click();
+  await next.click();
+
+  await page.getByText('Day & Boarding', { exact: true }).first().click();
+  await page.getByText('Mixed', { exact: true }).first().click();
+  // Back keeps the answers.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Primary' })).toBeChecked();
+  await next.click();
+  await next.click();
+
+  await page.getByLabel('Your full name').fill('Amina Test');
+  await page.getByLabel('Phone number').fill(newPhone());
+  await next.click();
+  await page.getByLabel('Password', { exact: true }).fill('Demo1234');
+  await page.getByRole('button', { name: 'Create my account' }).click();
+
+  await expect(page.getByRole('heading', { name: 'You are in, Amina' })).toBeVisible();
+  await expect(page.getByText(`${school} is saved as a draft`)).toBeVisible();
+  const saved = (await (await page.request.get(`${API}/manage/school`)).json()) as {
+    profile: { name: string; levels: string[]; boardingType: string; phone: string | null };
+  };
+  expect(saved.profile).toMatchObject({ name: school, levels: ['PRIMARY'], boardingType: 'BOTH' });
+  // The person's own number is not made public.
+  expect(saved.profile.phone).toBeFalsy();
+});
+
+test('sign up: a link that says who it is skips that screen, and log in keeps the way back', async ({
   page,
 }) => {
-  await page.goto('/register?next=%2Fschools');
-  await page.getByRole('button', { name: 'Sign up', exact: true }).click();
-  await expect(page.getByLabel(/^phone number\*?$/i)).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByLabel(/^password\*?$/i)).toHaveAttribute('aria-invalid', 'true');
+  await page.goto('/register?type=PROVIDER&phone=0772000111&next=%2Fschools');
+  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
+  await expect(page.getByLabel('Phone number')).toHaveValue('0772000111');
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);
   await page.getByRole('button', { name: /email/i }).click();

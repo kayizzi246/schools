@@ -7,6 +7,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { createKeptListing } from '@/lib/onboarding';
 import { homeFor } from '@/lib/roles';
 
 export function VerifyForm() {
@@ -24,7 +25,10 @@ export function VerifyForm() {
     const res = await run(() =>
       api<{ user: { role: Role } }>(path, { method: 'POST', json: { phone, code } }),
     );
-    if (res) window.location.href = safeNextPath(next) ?? homeFor(res.user.role);
+    if (!res) return;
+    // A school or institution that just signed up: save the page they described.
+    if (purpose === 'VERIFY_PHONE') await createKeptListing(phone);
+    window.location.href = safeNextPath(next) ?? homeFor(res.user.role);
   }
 
   async function resend() {

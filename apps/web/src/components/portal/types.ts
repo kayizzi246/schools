@@ -9,6 +9,10 @@ export interface Photo {
   sortOrder: number;
   /** Schools: the facility the photo shows. */
   facilitySlug?: string | null;
+  /** Shown in the version made clearer by AI. */
+  ai?: boolean;
+  /** The uploaded photo has few pixels, so it can look unclear on a computer. */
+  small?: boolean;
 }
 export interface Doc {
   id: string;

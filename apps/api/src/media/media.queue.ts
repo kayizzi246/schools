@@ -10,6 +10,7 @@ const VIDEO_QUEUE = 'video';
 export type LogoAiJob = { kind: 'school' | 'institution'; id: string; clean: string; original: string };
 type Job =
   | { name: 'photo'; id: string }
+  | { name: 'photo-ai'; id: string }
   | { name: 'material'; id: string }
   | { name: 'school-video'; id: string; key: string }
   | ({ name: 'logo-ai' } & LogoAiJob);
@@ -54,8 +55,12 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
     await this.videoQueue?.close();
   }
 
-  private run(job: Job) {
-    if (job.name === 'photo') return this.media.photoVariants(job.id);
+  private async run(job: Job): Promise<unknown> {
+    if (job.name === 'photo') {
+      if (await this.media.photoVariants(job.id)) await this.add({ name: 'photo-ai', id: job.id });
+      return;
+    }
+    if (job.name === 'photo-ai') return this.media.photoAi(job.id);
     if (job.name === 'school-video') return this.media.schoolVideo(job.id, job.key);
     if (job.name === 'logo-ai') return this.media.logoAi(job);
     return this.media.materialPreview(job.id);
@@ -86,7 +91,7 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
     return this.add({ name: 'school-video', id: schoolId, key });
   }
 
-  /** AI upscale of a small logo (only queued when REPLICATE_API_TOKEN is set). */
+  /** AI upscale of a small logo (only queued when GEMINI_API_KEY is set). */
   logoAi(job: LogoAiJob) {
     return this.add({ name: 'logo-ai', ...job });
   }

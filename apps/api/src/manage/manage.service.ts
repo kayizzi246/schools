@@ -36,7 +36,7 @@ import { OwnershipService } from '../auth/ownership.service';
 import { randomToken } from '../common/crypto';
 import type { RequestUser } from '../common/request-user';
 import { MediaQueue } from '../media/media.queue';
-import { MediaService } from '../media/media.service';
+import { MediaService, SMALL_PHOTO } from '../media/media.service';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
@@ -240,6 +240,8 @@ export class ManageService {
     id: string;
     key: string;
     variants: Prisma.JsonValue;
+    width?: number | null;
+    height?: number | null;
     caption: string | null;
     isCover: boolean;
     sortOrder: number;
@@ -254,6 +256,9 @@ export class ManageService {
       isCover: p.isCover,
       sortOrder: p.sortOrder,
       facilitySlug: p.facility?.slug ?? null,
+      /** Shown in the version made clearer by AI; the school can go back to its own. */
+      ai: Boolean(v.plainLg),
+      small: Boolean(p.width && p.height && Math.max(p.width, p.height) < SMALL_PHOTO),
     };
   }
 
@@ -1615,6 +1620,28 @@ export class ManageService {
     });
     await this.refreshScore(kind, id);
     this.revalidate(kind, await this.listing(kind, id));
+    return { ok: true };
+  }
+
+  /** Show the school's own photo again instead of the version made clearer by AI. */
+  async plainPhoto(user: RequestUser, kind: Kind, id: string, photoId: string) {
+    const p = await this.prisma.photo.findFirst({ where: { id: photoId, ...this.where(kind, id) } });
+    if (!p) throw new NotFoundException('Photo not found');
+    const { sm, md, lg, plainSm, plainMd, plainLg } = (p.variants ?? {}) as Record<string, string>;
+    if (!plainSm || !plainMd || !plainLg) return { ok: true };
+    await this.prisma.photo.update({
+      where: { id: photoId },
+      data: { variants: { sm: plainSm, md: plainMd, lg: plainLg } },
+    });
+    await this.audit.log({
+      actorId: user.id,
+      entity: ENTITY[kind],
+      entityId: id,
+      action: 'photo_use_original',
+      after: { photoId },
+    });
+    this.revalidate(kind, await this.listing(kind, id));
+    await Promise.all([sm, md, lg].map((k) => k && this.storage.remove('public', k)));
     return { ok: true };
   }
 

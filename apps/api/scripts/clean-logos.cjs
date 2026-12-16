@@ -1,8 +1,8 @@
 // Re-process the school and institution logos that were uploaded before logos were cleaned at upload (owner,
 // 2026-12-14: "the logos have to be very clear"). The same steps as MediaService.cleanLogo: trim the empty border,
 // enlarge to 512 px with Lanczos, sharpen lightly, save as a high-quality WebP. Logos already cleaned (key ends in
-// -clean.webp or -ai.webp) are skipped, so it is safe to run again. With REPLICATE_API_TOKEN set, small logos (under
-// 512 px after trimming) are first upscaled by AI (Real-ESRGAN, same as MediaService.aiUpscale; paid per image).
+// -clean.webp or -ai.webp) are skipped, so it is safe to run again. With GEMINI_API_KEY set, small logos (under
+// 512 px after trimming) are first upscaled by AI (Gemini, same as the API; paid per picture).
 //   node scripts/clean-logos.cjs [--dry-run]       (dev: pnpm --filter @edu/api clean-logos)
 const sharp = require('sharp');
 sharp.cache(false);
@@ -22,9 +22,6 @@ const s3 = new S3Client({
 });
 const BUCKET = env.S3_BUCKET_PUBLIC || 'edu-public';
 const LOGO = 512;
-const AI_MODEL =
-  env.LOGO_AI_MODEL ||
-  'nightmareai/real-esrgan:42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3a73abf41610695738c1d7b';
 
 async function isSmall(input) {
   try {
@@ -39,37 +36,13 @@ async function isSmall(input) {
   }
 }
 
-async function aiUpscale(input) {
-  const png = await sharp(input, { failOn: 'none' })
-    .rotate()
-    .flatten({ background: '#ffffff' })
-    .png()
-    .toBuffer();
-  const meta = await sharp(png).metadata();
-  const scale = Math.max(meta.width ?? 0, meta.height ?? 0) < 200 ? 4 : 2;
-  const [model, version] = AI_MODEL.split(':');
-  const url = version
-    ? 'https://api.replicate.com/v1/predictions'
-    : `https://api.replicate.com/v1/models/${model}/predictions`;
-  const auth = `Bearer ${env.REPLICATE_API_TOKEN}`;
-  let p = await (
-    await fetch(url, {
-      method: 'POST',
-      headers: { authorization: auth, 'content-type': 'application/json', prefer: 'wait=60' },
-      body: JSON.stringify({
-        ...(version ? { version } : {}),
-        input: { image: `data:image/png;base64,${png.toString('base64')}`, scale, face_enhance: false },
-      }),
-      signal: AbortSignal.timeout(90000),
-    })
-  ).json();
-  for (let i = 0; i < 30 && !['succeeded', 'failed', 'canceled'].includes(p.status) && p.urls?.get; i++) {
-    await new Promise((r) => setTimeout(r, 3000));
-    p = await (await fetch(p.urls.get, { headers: { authorization: auth } })).json();
-  }
-  const out = Array.isArray(p.output) ? p.output[0] : p.output;
-  if (p.status !== 'succeeded' || !out) throw new Error(`AI upscale ${p.status}: ${p.error ?? 'no output'}`);
-  return Buffer.from(await (await fetch(out)).arrayBuffer());
+/** The API's own upscaler, from the build (dev: run `pnpm --filter @edu/api build` first). */
+function aiUpscale(input) {
+  const { upscaleImage } = require('../dist/media/image-ai.js');
+  return upscaleImage(input, {
+    apiKey: env.GEMINI_API_KEY,
+    model: env.IMAGE_AI_MODEL || 'gemini-nano-banana-3',
+  });
 }
 
 async function cleanLogo(input) {
@@ -102,7 +75,7 @@ async function main() {
       })
     ).map((r) => ({ ...r, model: 'institution' })),
   ].filter((r) => !/-(clean|ai)\.webp$/.test(r.logoKey));
-  const ai = Boolean(env.REPLICATE_API_TOKEN);
+  const ai = Boolean(env.GEMINI_API_KEY);
   console.log(`${rows.length} logo(s) to clean${ai ? ', small ones with AI' : ''}${DRY ? ' (dry run)' : ''}`);
   let before = 0;
   let after = 0;
@@ -117,7 +90,9 @@ async function main() {
       }
       let src = input;
       if (useAi)
-        src = await aiUpscale(input).catch((e) => (console.warn(`  AI skipped: ${e.message}`), input));
+        src = await Promise.resolve()
+          .then(() => aiUpscale(input))
+          .catch((e) => (console.warn(`  AI skipped: ${e.message}`), input));
       const out = await cleanLogo(src);
       before += input.length;
       after += out.length;

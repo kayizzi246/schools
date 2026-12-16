@@ -307,6 +307,28 @@ function PhotoEditor({
               {/* eslint-disable-next-line @next/next/no-img-element -- storage URL, already resized */}
               <img src={photo.url} alt={photo.caption ?? ''} className="size-full object-cover" />
             </div>
+            {photo.ai ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-muted">
+                <span>This photo was small, so we made it clearer with AI.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    void act(() => api(`${url}/ai`, { method: 'DELETE' }), 'Your own photo is back')
+                  }
+                >
+                  Use my own photo
+                </Button>
+              </div>
+            ) : (
+              photo.small && (
+                <p className="mt-3 text-[13px] text-muted">
+                  This photo is small and can look unclear on a computer. If you have the original from the
+                  camera, upload that one instead.
+                </p>
+              )
+            )}
             {count > 1 && (
               <div className="mt-3 flex gap-2">
                 <Button

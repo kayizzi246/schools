@@ -447,6 +447,18 @@ export class ManageController {
     return this.manage.setCover(user, kind, id, photoId);
   }
 
+  /** Back to the school's own photo (undo the AI version). */
+  @Delete('photos/:photoId/ai')
+  async plainPhoto(
+    @CurrentUser() user: RequestUser,
+    @Param('kind') raw: string,
+    @Param('photoId') photoId: string,
+    @Query('id') qid?: string,
+  ) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.manage.plainPhoto(user, kind, id, photoId);
+  }
+
   @Delete('photos/:photoId')
   async deletePhoto(
     @CurrentUser() user: RequestUser,

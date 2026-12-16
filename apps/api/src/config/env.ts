@@ -67,13 +67,11 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
   /**
-   * AI upscaling for small logos (Real-ESRGAN on Replicate, billed per image). Empty token = off: logos still get the
-   * sharp clean-up. Model as "owner/name:version" (or "owner/name" for an official model).
+   * Make small logos and small listing photos clearer with Gemini (billed per picture, from the paid tier). Empty key =
+   * off: pictures still get the sharp clean-up. The model must support the "upscale" task.
    */
-  REPLICATE_API_TOKEN: z.string().default(''),
-  LOGO_AI_MODEL: z
-    .string()
-    .default('nightmareai/real-esrgan:42fed1c4974146d4d2414e2be2c5277c7fcf05fcc3a73abf41610695738c1d7b'),
+  GEMINI_API_KEY: z.string().default(''),
+  IMAGE_AI_MODEL: z.string().default('gemini-nano-banana-3'),
   /** Compress uploaded school videos (both are in the Docker image; on a dev machine: install ffmpeg or set the paths). */
   FFMPEG_PATH: z.string().default('ffmpeg'),
   FFPROBE_PATH: z.string().default('ffprobe'),

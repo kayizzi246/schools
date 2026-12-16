@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { env } from '../config/env';
+import { ImageAiSkipped } from './image-ai';
 import { MediaService } from './media.service';
 
 /** A logo mark on a white border, at a given size (PNG). */
@@ -22,48 +23,137 @@ describe('logo clean-up', () => {
   });
 });
 
-describe('AI upscaling (Replicate)', () => {
+/** What Gemini answers with a picture in it. */
+const answer = (picture: Buffer) =>
+  new Response(
+    JSON.stringify({
+      status: 'completed',
+      steps: [
+        { type: 'thought' },
+        { type: 'model_output', content: [{ type: 'image', data: picture.toString('base64') }] },
+      ],
+    }),
+  );
+
+describe('AI upscaling (Gemini)', () => {
   const realFetch = global.fetch;
-  const token = env.REPLICATE_API_TOKEN;
+  const key = env.GEMINI_API_KEY;
+  beforeEach(() => {
+    env.GEMINI_API_KEY = 'test-key';
+  });
   afterEach(() => {
     global.fetch = realFetch;
-    env.REPLICATE_API_TOKEN = token;
+    env.GEMINI_API_KEY = key;
   });
 
-  it('sends the logo and returns the upscaled picture', async () => {
-    env.REPLICATE_API_TOKEN = 'test-token';
+  it('sends only the picture, asks Google not to keep it, and returns the larger one', async () => {
     const big = await logoPng(256);
-    const calls: { url: string; body?: string }[] = [];
-    global.fetch = jest.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      calls.push({ url: String(url), body: init?.body as string | undefined });
-      if (String(url).includes('api.replicate.com'))
-        return new Response(JSON.stringify({ status: 'succeeded', output: 'https://files.example/out.png' }));
-      return new Response(new Uint8Array(big));
+    let sent: RequestInit | undefined;
+    global.fetch = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      sent = init;
+      return answer(big);
     }) as typeof fetch;
     const out = await MediaService.aiUpscale(await logoPng(64));
     expect(out.equals(big)).toBe(true);
-    const sent = JSON.parse(calls[0]!.body!) as { version: string; input: { image: string; scale: number } };
-    expect(sent.version).toMatch(/^[0-9a-f]{64}$/);
-    expect(sent.input.image.startsWith('data:image/png;base64,')).toBe(true);
-    expect(sent.input.scale).toBe(4);
+    expect((sent!.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
+    const body = JSON.parse(sent!.body as string);
+    expect(body).toMatchObject({
+      model: 'gemini-nano-banana-3',
+      store: false,
+      generation_config: { image_config: { task: 'upscale' } },
+    });
+    expect(body.input).toEqual([{ type: 'image', mime_type: 'image/png', data: expect.any(String) }]);
   });
 
-  it('fails clearly when the prediction fails (the sharp logo stays)', async () => {
-    env.REPLICATE_API_TOKEN = 'test-token';
-    global.fetch = jest.fn(
-      async () => new Response(JSON.stringify({ status: 'failed', error: 'out of credit' })),
-    ) as typeof fetch;
-    await expect(MediaService.aiUpscale(await logoPng(64))).rejects.toThrow('out of credit');
+  it('tries again later when Gemini is busy, not when it refuses', async () => {
+    const reply = (status: number) =>
+      (global.fetch = jest.fn(
+        async () => new Response(JSON.stringify({ error: { message: 'no luck' } }), { status }),
+      ) as typeof fetch);
+    const img = await logoPng(64);
+    reply(503);
+    const busy = await MediaService.aiUpscale(img).catch((e) => e);
+    expect(busy).not.toBeInstanceOf(ImageAiSkipped);
+    expect(busy.message).toContain('no luck');
+    reply(400);
+    await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
+    global.fetch = jest.fn(async () => new Response(JSON.stringify({ status: 'completed' }))) as typeof fetch;
+    await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
+  });
+
+  it('drops a result that is another picture or another shape', async () => {
+    const make = (width: number, height: number, background: string) =>
+      sharp({ create: { width, height, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const img = await make(60, 40, '#336699');
+    global.fetch = jest.fn(async () => answer(await make(600, 400, '#ffffff'))) as typeof fetch;
+    await expect(MediaService.aiUpscale(img)).rejects.toThrow('changed the picture');
+    global.fetch = jest.fn(async () => answer(await make(400, 400, '#336699'))) as typeof fetch;
+    await expect(MediaService.aiUpscale(img)).rejects.toThrow('changed the picture');
+  });
+
+  it('shows the clearer photo, keeps the plain sizes, and leaves good photos alone', async () => {
+    const photoOf = (width: number) =>
+      sharp({ create: { width, height: (width * 2) / 3, channels: 3, background: '#336699' } })
+        .jpeg()
+        .toBuffer();
+    const files = new Map<string, Buffer>([['p/a.jpg', await photoOf(600)]]);
+    const storage = {
+      getBuffer: jest.fn(async (_b: string, k: string) => files.get(k)!),
+      put: jest.fn(async (_b: string, k: string, body: Buffer) => (files.set(k, body), k)),
+      remove: jest.fn(async (_b: string, k: string) => void files.delete(k)),
+    };
+    const photo: Record<string, unknown> = { id: 'p1', key: 'p/a.jpg', school: { slug: 'lakeview' } };
+    const updateMany = jest.fn(async ({ data }: { data: object }) => {
+      Object.assign(photo, data);
+      return { count: 1 };
+    });
+    const prisma = {
+      photo: {
+        findUnique: jest.fn(async () => ({ ...photo })),
+        update: jest.fn(async ({ data }: { data: object }) => Object.assign(photo, data)),
+        updateMany,
+      },
+    };
+    const audit = { revalidate: jest.fn() };
+    const media = new MediaService(prisma as never, storage as never, audit as never);
+    const big = await photoOf(2400);
+    global.fetch = jest.fn(async () => answer(big)) as typeof fetch;
+
+    expect(await media.photoVariants('p1')).toBe(true);
+    await media.photoAi('p1');
+    expect(photo.variants).toEqual({
+      sm: 'p/a-ai-sm.webp',
+      md: 'p/a-ai-md.webp',
+      lg: 'p/a-ai-lg.webp',
+      plainSm: 'p/a-sm.webp',
+      plainMd: 'p/a-md.webp',
+      plainLg: 'p/a-lg.webp',
+    });
+    expect((await sharp(files.get('p/a-ai-lg.webp')!).metadata()).width).toBe(1600);
+    expect(audit.revalidate).toHaveBeenCalledWith(['school:lakeview', 'listings']);
+
+    // Done once only: a second run does not pay for it again.
+    await media.photoAi('p1');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    // Deleted while Gemini worked: no file stays behind.
+    photo.variants = { sm: 'p/a-sm.webp', md: 'p/a-md.webp', lg: 'p/a-lg.webp' };
+    updateMany.mockResolvedValueOnce({ count: 0 });
+    await media.photoAi('p1');
+    expect([...files.keys()].some((k) => k.includes('-ai-'))).toBe(false);
+
+    files.set('p/a.jpg', await photoOf(1800));
+    expect(await media.photoVariants('p1')).toBe(false);
+    files.set('p/a.jpg', await photoOf(600));
+    env.GEMINI_API_KEY = '';
+    expect(await media.photoVariants('p1')).toBe(false);
   });
 
   it('swaps the logo only if the school did not change it meanwhile', async () => {
-    env.REPLICATE_API_TOKEN = 'test-token';
     const big = await logoPng(1024);
-    global.fetch = jest.fn(async (url: string | URL | Request) =>
-      String(url).includes('api.replicate.com')
-        ? new Response(JSON.stringify({ status: 'succeeded', output: 'https://files.example/out.png' }))
-        : new Response(new Uint8Array(big)),
-    ) as typeof fetch;
+    global.fetch = jest.fn(async () => answer(big)) as typeof fetch;
     const files = new Map<string, Buffer>([['schools/s1/logo/a.png', await logoPng(64)]]);
     const storage = {
       getBuffer: jest.fn(async (_b: string, k: string) => files.get(k)!),

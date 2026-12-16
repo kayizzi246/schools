@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="5 December 2026"
+      updated="16 December 2026"
       intro={
         <p>
           This policy explains what personal data {BRAND} collects, why, and your rights under the Uganda Data
@@ -68,7 +68,8 @@ export default function PrivacyPage() {
               <li>The school or institution you send an enquiry to (your name, phone and message).</li>
               <li>
                 Service providers who work for us: Pesapal (payments), EgoSMS (SMS), Brevo (email), our
-                hosting and storage providers, Google Analytics (anonymised usage statistics).
+                hosting and storage providers, Google Analytics (anonymised usage statistics), Google Gemini
+                (makes small logos and photos on listings clearer).
               </li>
               <li>Authorities, only when the law requires it.</li>
             </ul>

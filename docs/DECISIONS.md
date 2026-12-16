@@ -754,7 +754,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Logos are cleaned at upload with sharp (`MediaService.logo`): trim the empty border, enlarge to 512 px with Lanczos,
   sharpen lightly, save as high-quality WebP (transparency kept). Old logos: `pnpm --filter @edu/api clean-logos`
   (prod: `node scripts/clean-logos.cjs` in the api container; `--dry-run` to preview).
-- AI upscaling (owner asked, 2026-12-14): small logos (under 512 px after trimming) are sent to Real-ESRGAN on Replicate in a background media job (`logo-ai`), then cleaned to 512 px WebP and swapped in only if the logo was not changed meanwhile. Off until `REPLICATE_API_TOKEN` is set; model in `LOGO_AI_MODEL`. Logos are flattened on white first (they are shown on white). Failure keeps the sharp-only logo.
+- AI upscaling (owner asked, 2026-12-14): small logos (under 512 px after trimming) are sent to Real-ESRGAN on Replicate in a background media job (`logo-ai`), then cleaned to 512 px WebP and swapped in only if the logo was not changed meanwhile. Off until `REPLICATE_API_TOKEN` is set; model in `LOGO_AI_MODEL`. Logos are flattened on white first (they are shown on white). Failure keeps the sharp-only logo. (Replaced by Gemini on 2026-12-16, see below.)
 - Videos are YouTube/Vimeo links in a lazy iframe, so the site hosts no video files to compress.
 - Dashboards: TanStack Table pinned to v8 (v9 renamed the whole API; shadcn's data table is written for v8).
 
@@ -799,4 +799,15 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **Font**: the reference uses Aeonik, a paid font (CoType), so its files are not used. Host Grotesk (SIL Open Font License, file and licence in `apps/web/src/app/fonts`) is the closest free match. To switch to Aeonik after buying a web licence: replace the file in `app/layout.tsx`. The public site uses it too (same day, owner) for all text except headings and the logo, which stay Geist.
 - **Colours** stay ours: forest green and orange, not the mint and lime of the reference.
 - `dashboard.css` is loaded by the dashboard layout only. It sets the type on the body while a dashboard is open, because menus and pop-ups open outside the shell.
+- **Width** (same day): content is at most 1280px wide and starts next to the sidebar.
+- **"Your week"** (same day): on the hero green (`bg-hero`) with two slow lights and small gold specks (`WeekSky`, `.week-sky`); they stand still with reduced motion. Replaces the white card with the green to gold edge.
 - Replaces the black sidebar with the white page panel (2026-12-14) and the pastel number cards (2026-12-15).
+
+## 2026-12-16 · Gemini makes small logos and photos clearer (owner; replaces Replicate)
+
+- `apps/api/src/media/image-ai.ts` calls the Gemini Interactions API with the "upscale" task (model `gemini-nano-banana-3`, the only one with it), to 2K. The task takes no prompt and keeps the composition and the shape. Off until `GEMINI_API_KEY` is set.
+- Logos under 512 px and photos with a longest side of 320 to 1199 px go to it, in a background job. The plain version shows at once. `store: false` is sent and EXIF is removed first.
+- The result is compared with the upload (shape and a 32x32 grey copy) and dropped if it differs too much. This does not catch small changes in faces or writing, so the plain sizes are kept (`plainSm/Md/Lg` in `Photo.variants`) and the school can tap "Use my own photo".
+- Busy or server errors are tried again by the queue (3 times); refusals are not.
+- **Open**: the Gemini API terms do not allow use in a site "directed towards or likely to be accessed by" people under 18. The owner must settle this before the key is set in production.
+- With `QUEUE_MODE=inline` (Vercel) the AI step runs inside the upload request and can time out; leave the key empty there.

@@ -10,10 +10,14 @@ import { AuditService } from '../audit/audit.service';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { ImageAiSkipped, upscaleImage } from './image-ai';
 import { compressVideo, probeVideo, VideoError, videoPoster } from './video';
 
 const VARIANTS = { sm: 400, md: 800, lg: 1600 } as const;
 const PREVIEW_PAGES = 3;
+/** Photos with a longest side under this go to the AI upscaler; under the minimum it would mostly be guessing. */
+export const SMALL_PHOTO = 1200;
+const PHOTO_AI_MIN = 320;
 
 /** Heavy media work, run by the media queue (never inside a request). */
 @Injectable()
@@ -25,28 +29,74 @@ export class MediaService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Resize a listing photo to WebP variants (sm/md/lg), strip EXIF (incl. GPS), keep orientation. */
-  async photoVariants(photoId: string) {
+  /**
+   * Resize a listing photo to WebP variants (sm/md/lg), strip EXIF (incl. GPS), keep orientation.
+   * Returns true when the photo is small and should go to the AI upscaler next.
+   */
+  async photoVariants(photoId: string): Promise<boolean> {
     const photo = await this.prisma.photo.findUnique({ where: { id: photoId } });
-    if (!photo) return;
+    if (!photo) return false;
     const original = await this.storage.getBuffer('public', photo.key);
-    const meta = await sharp(original).rotate().metadata();
+    const meta = await sharp(original).metadata();
+    const variants = await this.writeVariants(original, photo.key.replace(/\.[a-z0-9]+$/i, ''));
+    const { width, height } = meta.autoOrient;
+    await this.prisma.photo.update({ where: { id: photoId }, data: { variants, width, height } });
+    this.logger.log(`Photo ${photoId}: ${Object.keys(variants).length} variants`);
+    const longest = Math.max(width, height);
+    return MediaService.aiEnabled() && longest >= PHOTO_AI_MIN && longest < SMALL_PHOTO;
+  }
+
+  private async writeVariants(input: Buffer, base: string) {
     const variants: Record<string, string> = {};
     for (const [name, width] of Object.entries(VARIANTS)) {
-      const out = await sharp(original)
+      const out = await sharp(input)
         .rotate()
         .resize({ width, withoutEnlargement: true })
         .webp({ quality: name === 'sm' ? 70 : 78 })
         .toBuffer();
-      const key = photo.key.replace(/\.[a-z0-9]+$/i, '') + `-${name}.webp`;
-      await this.storage.put('public', key, out, 'image/webp');
-      variants[name] = key;
+      variants[name] = await this.storage.put('public', `${base}-${name}.webp`, out, 'image/webp');
     }
-    await this.prisma.photo.update({
+    return variants;
+  }
+
+  /**
+   * Make a small photo clearer with AI (owner, 2026-12-16). The photo is already on the page; the clearer sizes take
+   * its place when they are ready. The plain sizes stay in `variants` as plainSm/plainMd/plainLg, so the school can go
+   * back to its own photo and deleting the photo deletes every file.
+   */
+  async photoAi(photoId: string) {
+    const photo = await this.prisma.photo.findUnique({
       where: { id: photoId },
-      data: { variants, width: meta.width ?? null, height: meta.height ?? null },
+      include: { school: { select: { slug: true } }, institution: { select: { slug: true } } },
     });
-    this.logger.log(`Photo ${photoId}: ${Object.keys(variants).length} variants`);
+    const plain = (photo?.variants ?? {}) as Record<string, string>;
+    if (!photo || !plain.lg || plain.plainLg) return;
+    const input = await this.storage.getBuffer('public', photo.key);
+    const clear = await this.aiOrSkip(`photo ${photoId}`, input);
+    if (!clear) return;
+    const ai = await this.writeVariants(clear, photo.key.replace(/\.[a-z0-9]+$/i, '') + '-ai');
+    const moved = await this.prisma.photo.updateMany({
+      where: { id: photoId },
+      data: { variants: { ...ai, plainSm: plain.sm!, plainMd: plain.md!, plainLg: plain.lg } },
+    });
+    if (!moved.count) {
+      for (const key of Object.values(ai)) await this.storage.remove('public', key); // photo deleted meanwhile
+      return;
+    }
+    if (photo.school) this.audit.revalidate([`school:${photo.school.slug}`, 'listings']);
+    if (photo.institution) this.audit.revalidate([`institution:${photo.institution.slug}`, 'listings']);
+    this.logger.log(`Photo AI ${photoId}: ${photo.width}x${photo.height}, ${input.length} bytes in`);
+  }
+
+  /** The clearer picture, or null when Gemini will not do this one (trying again would not help). */
+  private async aiOrSkip(what: string, input: Buffer) {
+    try {
+      return await MediaService.aiUpscale(input);
+    } catch (e) {
+      if (!(e instanceof ImageAiSkipped)) throw e;
+      this.logger.warn(`AI skipped, ${what}: ${e.message}`);
+      return null;
+    }
   }
 
   /**
@@ -68,7 +118,7 @@ export class MediaService {
   }
 
   static aiEnabled() {
-    return Boolean(env.REPLICATE_API_TOKEN);
+    return Boolean(env.GEMINI_API_KEY);
   }
 
   /** Smaller than the 512 px we show logos at, after trimming the border: AI upscaling is worth it. */
@@ -148,14 +198,15 @@ export class MediaService {
   }
 
   /**
-   * AI upscale of a small logo (owner, 2026-12-14): Real-ESRGAN on Replicate, then the usual clean-up to a 512 px WebP.
+   * AI upscale of a small logo (owner, 2026-12-14): Gemini, then the usual clean-up to a 512 px WebP.
    * The new logo replaces the sharp-only one only if the school has not changed its logo meanwhile. Any failure keeps
    * the sharp-only logo (the job is retried by the queue a few times).
    */
   async logoAi(job: { kind: 'school' | 'institution'; id: string; clean: string; original: string }) {
     const input = await this.storage.getBuffer('public', job.original).catch(() => null);
     if (!input) return;
-    const upscaled = await MediaService.aiUpscale(input);
+    const upscaled = await this.aiOrSkip(`logo ${job.kind} ${job.id}`, input);
+    if (!upscaled) return this.storage.remove('public', job.original);
     const out = await MediaService.cleanLogo(upscaled);
     const key = job.clean.replace(/-clean\.webp$/, '') + '-ai.webp';
     await this.storage.put('public', key, out, 'image/webp');
@@ -178,60 +229,8 @@ export class MediaService {
     this.logger.log(`Logo AI ${job.kind} ${job.id}: ${input.length} → ${out.length} bytes`);
   }
 
-  /**
-   * Real-ESRGAN via the Replicate HTTP API. The logo is flattened on white (logos are shown on white) and sent as a
-   * data URL; 4× for tiny logos, 2× otherwise. Waits up to ~2 minutes.
-   */
-  static async aiUpscale(input: Buffer): Promise<Buffer> {
-    const png = await sharp(input, { failOn: 'none' })
-      .rotate()
-      .flatten({ background: '#ffffff' })
-      .png()
-      .toBuffer();
-    const meta = await sharp(png).metadata();
-    const longest = Math.max(meta.width ?? 0, meta.height ?? 0);
-    const scale = longest < 200 ? 4 : 2;
-    const [model, version] = env.LOGO_AI_MODEL.split(':');
-    const url = version
-      ? 'https://api.replicate.com/v1/predictions'
-      : `https://api.replicate.com/v1/models/${model}/predictions`;
-    const headers = {
-      authorization: `Bearer ${env.REPLICATE_API_TOKEN}`,
-      'content-type': 'application/json',
-      prefer: 'wait=60',
-    };
-    type Prediction = {
-      status: string;
-      output?: string | string[] | null;
-      error?: string | null;
-      urls?: { get?: string };
-    };
-    let p = (await (
-      await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          ...(version ? { version } : {}),
-          input: { image: `data:image/png;base64,${png.toString('base64')}`, scale, face_enhance: false },
-        }),
-        signal: AbortSignal.timeout(90_000),
-      })
-    ).json()) as Prediction;
-    for (let i = 0; i < 30 && !['succeeded', 'failed', 'canceled'].includes(p.status) && p.urls?.get; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      p = (await (
-        await fetch(p.urls.get, {
-          headers: { authorization: headers.authorization },
-          signal: AbortSignal.timeout(20_000),
-        })
-      ).json()) as Prediction;
-    }
-    const out = Array.isArray(p.output) ? p.output[0] : p.output;
-    if (p.status !== 'succeeded' || !out)
-      throw new Error(`AI upscale ${p.status}: ${p.error ?? 'no output'}`);
-    const res = await fetch(out, { signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(`AI upscale download ${res.status}`);
-    return Buffer.from(await res.arrayBuffer());
+  static aiUpscale(input: Buffer): Promise<Buffer> {
+    return upscaleImage(input, { apiKey: env.GEMINI_API_KEY, model: env.IMAGE_AI_MODEL });
   }
 
   /** The logo clean-up itself (exported for the one-off script that re-processes old logos). */

@@ -820,7 +820,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div ref={panel} className="dash-panel relative min-w-0 overflow-x-clip lg:overflow-y-auto">
             <DashCommand role={role} open={searching} setOpen={setSearching} />
             <main id="main" className="dash-main px-3 pb-12 sm:px-5 lg:px-7">
-              <div className={cn('max-w-[1280px]', !home && 'pt-6 md:pt-8')}>
+              {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
+              <div className={cn('max-w-[1580px]', !home && 'pt-6 md:pt-8')}>
                 {!home && <PlanAlerts sales={sales} />}
                 <SalesContext value={sales}>{children}</SalesContext>
               </div>

@@ -39,13 +39,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">Reset your password</h1>
-      <p className="mt-1 text-sm text-muted">
+      <h1 className="text-[38px] leading-[1.08] font-normal tracking-[-0.025em] md:text-[48px] xl:text-[54px]">
+        Reset your password
+      </h1>
+      <p className="mt-3 text-[16px] leading-relaxed text-muted">
         {sms
           ? 'Enter your phone number to get an SMS code, or your email to get a link.'
           : 'Enter the email on your account to get a reset link.'}
       </p>
-      <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form method="post" onSubmit={onSubmit} className="mt-8 space-y-5">
         <FormAlert>{local ?? error}</FormAlert>
         <FormAlert tone="success">
           {sent ? 'If an account exists for that email, we have sent a reset link. Check your inbox.' : null}

@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowRight, Mail, Smartphone } from 'lucide-react';
+import { Mail, Smartphone } from 'lucide-react';
 import { maskPhone, safeNextPath, type Role } from '@edu/shared';
 import {
   AltButton,
   AuthHeading,
   GoogleButton,
   OrDivider,
-  SwitchLink,
+  SwitchLine,
+  authLink,
   authSubmit,
 } from '@/components/auth/auth-ui';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -89,10 +90,19 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
     if (res) done(res.user.role);
   }
 
+  /** The only other way in gets a full sentence; side by side the names are short. */
+  const alone = !google && !sms;
+  const signUp = (
+    <SwitchLine text="New here?" href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}>
+      Create a free account
+    </SwitchLine>
+  );
   const urlError = GOOGLE_ERRORS[params.get('error') ?? ''];
   const phoneField = (
     <div>
-      <Label htmlFor="identifier">Phone number</Label>
+      <Label htmlFor="identifier" required>
+        Phone number
+      </Label>
       <Input
         id="identifier"
         name="identifier"
@@ -111,7 +121,9 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
   );
   const passwordField = (
     <div>
-      <Label htmlFor="password">Password</Label>
+      <Label htmlFor="password" required>
+        Password
+      </Label>
       <PasswordInput
         id="password"
         name="password"
@@ -123,18 +135,18 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
       />
     </div>
   );
-  /** Log in button with "Forgot your password?" on the same row. */
+  /** Log in button, then the ways out: a new account or a new password. */
   const submitRow = (label: string, busy: string) => (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+    <div className="pt-2">
       <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
-        {pending ? busy : label} <ArrowRight className="size-5" aria-hidden />
+        {pending ? busy : label}
       </Button>
-      <Link
-        href="/forgot-password"
-        className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline-offset-4 hover:text-navy hover:underline"
-      >
-        Forgot your password?
-      </Link>
+      <div className="mt-2">{signUp}</div>
+      <p className="text-center text-[15px]">
+        <Link href="/forgot-password" className={`${authLink} inline-flex min-h-11 items-center`}>
+          Forgot password?
+        </Link>
+      </p>
     </div>
   );
 
@@ -142,26 +154,20 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
     <div>
       <AuthHeading title="Log in" text="Welcome back. Log in with your phone number." />
 
-      <div className="mt-7 space-y-4">
+      <div className="mt-8 space-y-5 md:mt-12">
         <FormAlert>{error ?? urlError}</FormAlert>
         <FormAlert tone="success">{info}</FormAlert>
 
         {mode === 'phone' && (
-          <form method="post" onSubmit={onPasswordLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onPasswordLogin} className="space-y-5" noValidate>
             {phoneField}
             {passwordField}
             {submitRow('Log in', 'Logging in…')}
-            {sms && (
-              <AltButton onClick={() => switchTo('code')}>
-                <Smartphone className="size-5 text-navy" aria-hidden />
-                Get a login code by SMS
-              </AltButton>
-            )}
           </form>
         )}
 
         {mode === 'code' && (
-          <form method="post" onSubmit={onCodeLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onCodeLogin} className="space-y-5" noValidate>
             {phoneField}
             {codeSentTo && (
               <div>
@@ -197,19 +203,17 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
               disabled={pending || (!!codeSentTo && code.length !== 6)}
             >
               {codeSentTo ? (pending ? 'Checking…' : 'Log in') : pending ? 'Sending…' : 'Send me a code'}
-              <ArrowRight className="size-5" aria-hidden />
             </Button>
-            <AltButton onClick={() => switchTo('phone')}>
-              <Smartphone className="size-5 text-navy" aria-hidden />
-              Use my password instead
-            </AltButton>
+            {signUp}
           </form>
         )}
 
         {mode === 'email' && (
-          <form method="post" onSubmit={onPasswordLogin} className="space-y-4" noValidate>
+          <form method="post" onSubmit={onPasswordLogin} className="space-y-5" noValidate>
             <div>
-              <Label htmlFor="identifier">Email</Label>
+              <Label htmlFor="identifier" required>
+                Email
+              </Label>
               <Input
                 id="identifier"
                 name="identifier"
@@ -228,29 +232,28 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
         )}
       </div>
 
-      {google && (
-        <>
-          <OrDivider />
-          <GoogleButton next={next} />
-        </>
-      )}
-      <div className="mt-3">
-        {mode === 'email' ? (
+      <OrDivider />
+      <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
+        {google && <GoogleButton next={next} label="Google" />}
+        {mode !== 'phone' && (
           <AltButton onClick={() => switchTo('phone')}>
-            <Smartphone className="size-5 text-navy" aria-hidden />
-            Continue with phone number
+            <Smartphone className="size-5" aria-hidden />
+            {mode === 'code' ? 'Use my password' : alone ? 'Log in with phone number' : 'Phone number'}
           </AltButton>
-        ) : (
+        )}
+        {mode !== 'code' && sms && (
+          <AltButton onClick={() => switchTo('code')}>
+            <Smartphone className="size-5" aria-hidden />
+            Code by SMS
+          </AltButton>
+        )}
+        {mode !== 'email' && (
           <AltButton onClick={() => switchTo('email')}>
-            <Mail className="size-5 text-navy" aria-hidden />
-            Continue with email
+            <Mail className="size-5" aria-hidden />
+            {alone ? 'Log in with email' : 'Email'}
           </AltButton>
         )}
       </div>
-
-      <SwitchLink href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} tag="Free">
-        Create new account
-      </SwitchLink>
     </div>
   );
 }

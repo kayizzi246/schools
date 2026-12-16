@@ -37,7 +37,7 @@ export function RoleChooser({
             key={t.role}
             className={cn(
               'flex min-h-11 cursor-pointer gap-2.5 rounded-[12px] border-2 p-3 transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-orange',
-              value === t.role ? 'border-navy bg-info-bg/60' : 'border-line bg-white hover:border-navy/30',
+              value === t.role ? 'border-navy bg-info-bg' : 'border-line bg-white hover:border-navy/50',
             )}
           >
             <input

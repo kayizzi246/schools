@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { API_URL } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 export function AuthHeading({ title, text, wave = false }: { title: string; text: string; wave?: boolean }) {
   return (
     <div>
-      <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em] text-ink md:text-[28px]">
+      <h1 className="text-[38px] leading-[1.08] font-normal tracking-[-0.025em] text-ink md:text-[48px] xl:text-[54px]">
         {title}
         {wave && (
           <span className="ml-2 inline-block" aria-hidden>
@@ -12,7 +13,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
           </span>
         )}
       </h1>
-      <p className="mt-2 max-w-[380px] text-[15px] leading-relaxed text-muted">{text}</p>
+      <p className="mt-3 text-pretty text-[16px] leading-relaxed text-muted">{text}</p>
     </div>
   );
 }
@@ -28,7 +29,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink/25 hover:bg-page active:scale-[.98]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-[9px] border border-[var(--field-border)] bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink hover:bg-page active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({
@@ -47,31 +48,30 @@ export function GoogleButton({
   );
 }
 
-/** Main submit button of the auth forms: green, uppercase, with an arrow (owner's reference). */
-export const authSubmit = 'min-h-12 rounded-[9px] px-6 text-[15px] font-semibold tracking-[0.06em] uppercase';
+/** Main submit button of the auth forms: full width (the orange to gold is in globals.css, .auth-dark). */
+export const authSubmit = 'w-full';
 
-/** Full-width dark link to the other page (Create new account / Log in), with a small orange tag. */
-export function SwitchLink({
+/** Underlined text link of the auth pages. */
+export const authLink =
+  'font-semibold text-ink underline underline-offset-4 transition-colors hover:text-orange-text';
+
+/** "New here? Create an account": one line under the main button. */
+export function SwitchLine({
+  text,
   href,
   children,
-  tag,
 }: {
+  text: string;
   href: string;
   children: React.ReactNode;
-  tag?: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="relative mt-10 flex min-h-12 w-full items-center justify-center rounded-[9px] bg-[#0f3f22] px-4 text-[15px] font-semibold tracking-[0.06em] text-white uppercase transition-colors hover:bg-navy"
-    >
-      {children}
-      {tag && (
-        <span className="absolute -top-3 -right-2 rounded-full bg-orange px-2.5 py-0.5 text-[12px] font-bold tracking-normal text-on-orange normal-case">
-          {tag}
-        </span>
-      )}
-    </Link>
+    <p className="text-center text-[15px] text-ink">
+      {text}{' '}
+      <Link href={href} className={cn(authLink, 'inline-flex min-h-11 items-center')}>
+        {children}
+      </Link>
+    </p>
   );
 }
 

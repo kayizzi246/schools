@@ -811,3 +811,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Busy or server errors are tried again by the queue (3 times); refusals are not.
 - **Open**: the Gemini API terms do not allow use in a site "directed towards or likely to be accessed by" people under 18. The owner must settle this before the key is set in production.
 - With `QUEUE_MODE=inline` (Vercel) the AI step runs inside the upload request and can time out; leave the key empty there.
+
+## 2026-12-16 · Login and sign-up in the look of the hosting.com login (owner)
+
+- All pages in `app/(auth)`: a green-black form side (#0a1616, tokens in `.auth-dark`) with a large light title and one full-width orange-to-gold button, and a green side (`auth-showcase.tsx`, desktop only) with a photo and two small cards. Replaces the white form and the "Find Schools And Compare Fees" poster.
+- The cards say what the site does and hold no invented numbers. The photo (`public/images/auth-pupils.webp`) is one of the Unsplash demo photos; change it for an own photo when there is one, about 1070 x 1000 px.
+- Log in with Google, an SMS code or email sits in one row under "Or"; only what is switched on is shown.

@@ -1,11 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { homeFor, registerSchema, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
-import { AuthHeading, GoogleButton, OrDivider, SwitchLink, authSubmit } from '@/components/auth/auth-ui';
+import {
+  AuthHeading,
+  GoogleButton,
+  OrDivider,
+  SwitchLine,
+  authLink,
+  authSubmit,
+} from '@/components/auth/auth-ui';
 import { PasswordInput } from '@/components/auth/password-input';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -14,7 +20,7 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
 
 /** Sign up with a phone number (confirmed by SMS); Google is the alternative; email is optional and last. */
-export function RegisterForm({ google }: { google: boolean }) {
+export function RegisterForm({ google, sms = true }: { google: boolean; sms?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
@@ -65,13 +71,13 @@ export function RegisterForm({ google }: { google: boolean }) {
         title="Create account"
         text="Free for parents and students. Schools, colleges and teachers can list here too."
       />
-      <p className="mt-3 text-[14px] leading-relaxed text-muted">
+      <p className="mt-2 text-[14px] leading-relaxed text-muted">
         By signing up you agree to our{' '}
-        <Link href="/terms" className="font-semibold text-navy hover:underline">
+        <Link href="/terms" className={authLink}>
           Terms
         </Link>{' '}
         and{' '}
-        <Link href="/privacy" className="font-semibold text-navy hover:underline">
+        <Link href="/privacy" className={authLink}>
           Privacy Policy
         </Link>
         .
@@ -84,80 +90,95 @@ export function RegisterForm({ google }: { google: boolean }) {
         </div>
       )}
 
-      <form method="post" onSubmit={onSubmit} className={google ? 'space-y-4' : 'mt-7 space-y-4'} noValidate>
+      <form method="post" onSubmit={onSubmit} className={google ? 'space-y-5' : 'mt-8 space-y-5'} noValidate>
         <FormAlert>{error}</FormAlert>
         <RoleChooser value={role} onChange={setRole} />
-        <div>
-          <Label htmlFor="name">
-            {role === 'LEARNER' || role === 'PROVIDER' ? 'Your full name' : 'Contact person’s name'}
-          </Label>
-          <Input
-            id="name"
-            autoComplete="name"
-            value={form.name}
-            onChange={set('name')}
-            aria-invalid={!!errors.name}
-          />
-          <FieldError>{errors.name}</FieldError>
+        {/* Two columns where the form is wide enough. */}
+        <div className="grid gap-5 xl:grid-cols-2">
+          <div>
+            <Label htmlFor="name" required>
+              {role === 'LEARNER' || role === 'PROVIDER' ? 'Your full name' : 'Contact person’s name'}
+            </Label>
+            <Input
+              id="name"
+              required
+              autoComplete="name"
+              value={form.name}
+              onChange={set('name')}
+              aria-invalid={!!errors.name}
+            />
+            <FieldError>{errors.name}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor="phone" required>
+              Phone number
+            </Label>
+            <Input
+              id="phone"
+              required
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="07XX XXX XXX"
+              value={form.phone}
+              onChange={set('phone')}
+              aria-invalid={!!errors.phone}
+              aria-describedby={sms ? 'phone-hint' : undefined}
+            />
+            {sms && (
+              <p id="phone-hint" className="mt-1 text-xs text-muted">
+                We’ll send a code by SMS to confirm it.
+              </p>
+            )}
+            <FieldError>{errors.phone}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor="password" required>
+              Password
+            </Label>
+            <PasswordInput
+              id="password"
+              required
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              value={form.password}
+              onChange={set('password')}
+              aria-invalid={!!errors.password}
+              aria-describedby="pw-hint"
+            />
+            <p id="pw-hint" className="mt-1 text-xs text-muted">
+              At least 8 characters with a letter and a number.
+            </p>
+            <FieldError>{errors.password}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor="email">Email (optional)</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={set('email')}
+              aria-invalid={!!errors.email}
+            />
+            <FieldError>{errors.email}</FieldError>
+          </div>
         </div>
-        <div>
-          <Label htmlFor="phone">Phone number</Label>
-          <Input
-            id="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="07XX XXX XXX"
-            value={form.phone}
-            onChange={set('phone')}
-            aria-invalid={!!errors.phone}
-            aria-describedby="phone-hint"
-          />
-          <p id="phone-hint" className="mt-1 text-xs text-muted">
-            We’ll send a code by SMS to confirm it.
-          </p>
-          <FieldError>{errors.phone}</FieldError>
-        </div>
-        <div>
-          <Label htmlFor="password">Password</Label>
-          <PasswordInput
-            id="password"
-            autoComplete="new-password"
-            placeholder="At least 8 characters"
-            value={form.password}
-            onChange={set('password')}
-            aria-invalid={!!errors.password}
-            aria-describedby="pw-hint"
-          />
-          <p id="pw-hint" className="mt-1 text-xs text-muted">
-            At least 8 characters with a letter and a number.
-          </p>
-          <FieldError>{errors.password}</FieldError>
-        </div>
-        <div>
-          <Label htmlFor="email">Email (optional)</Label>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={set('email')}
-            aria-invalid={!!errors.email}
-          />
-          <FieldError>{errors.email}</FieldError>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="pt-2">
           <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
-            {pending ? 'Creating account…' : 'Sign up'} <ArrowRight className="size-5" aria-hidden />
+            {pending ? 'Creating account…' : 'Sign up'}
           </Button>
-          <p className="text-[14px] text-muted">One account per person.</p>
+          <div className="mt-2">
+            <SwitchLine
+              text="Already have an account?"
+              href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+            >
+              Log in
+            </SwitchLine>
+          </div>
         </div>
       </form>
-
-      <SwitchLink href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>
-        I already have an account
-      </SwitchLink>
     </div>
   );
 }

@@ -306,61 +306,66 @@
   }
 }
 
-/* Login and sign-up: the same parts, dark. The colour tokens are swapped inside the scope (navy becomes the
-   orange accent, so links and the main button glow orange); a few rules below fill the gaps utilities leave. */
+/* Login and sign-up (owner's reference, 2026-12-16): the same parts on deep green-black, like the dashboard's dark
+   mode. The colour tokens are swapped inside the scope; the rules below fill the gaps utilities leave. */
 .auth-dark {
   color-scheme: dark;
-  --color-ink: #f3f1f8;
-  --color-muted: #a49fb3;
-  --color-line: rgb(255 255 255 / 0.12);
-  --color-page: rgb(255 255 255 / 0.05);
-  --color-navy: #f39c32;
-  --color-navy-deep: #ffb054;
-  --color-orange-text: #f39c32;
+  --color-ink: #ffffff;
+  --color-muted: #b3c0bb;
+  --color-line: rgb(255 255 255 / 0.2);
+  --color-page: rgb(255 255 255 / 0.07);
+  --color-navy: #ffc46e;
+  --color-navy-deep: #ffd590;
+  --color-orange-text: #ffc46e;
   --color-info-bg: rgb(243 156 50 / 0.14);
-  --color-bad: #ff8f85;
-  --color-bad-bg: rgb(255 120 110 / 0.12);
-  --color-ok: #6fdc95;
-  --color-ok-bg: rgb(80 200 120 / 0.12);
-  --color-warn: #ffc06e;
-  --color-warn-bg: rgb(243 156 50 / 0.12);
+  --color-bad: #ff9a90;
+  --color-bad-bg: rgb(255 120 110 / 0.14);
+  --color-ok: #7fe0a0;
+  --color-ok-bg: rgb(80 200 120 / 0.14);
+  --field-border: rgb(255 255 255 / 0.4);
+  --field-accent: #f7b03f;
+  --field-ring: rgb(247 176 63 / 0.22);
+  background-color: #0a1616;
   color: var(--color-ink);
 }
-.auth-dark main input:not([type='checkbox']):not([type='radio']),
-.auth-dark main select,
-.auth-dark main textarea {
-  min-height: 48px;
-  border-radius: 12px;
-  background-color: #165233;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-.auth-dark main input:not([type='checkbox']):not([type='radio']):focus,
-.auth-dark main select:focus,
-.auth-dark main textarea:focus {
-  border-color: rgb(243 156 50 / 0.7);
-  box-shadow: 0 0 0 3px rgb(243 156 50 / 0.15);
-  outline: none;
-}
-.auth-dark main input[type='checkbox'] {
-  accent-color: #f39c32;
-}
 .auth-dark main .bg-white {
-  background-color: #165233;
+  background-color: #101f1e;
 }
-/* The main button: orange pill, dark text (white on orange is hard to read). */
-.auth-dark main .bg-navy.text-white {
+.auth-dark main input:not([type='checkbox'], [type='radio']) {
   min-height: 48px;
-  border-radius: 9999px;
-  color: #1a1206;
-  font-weight: 700;
-  transition:
-    background-color 150ms ease,
-    transform 160ms ease-out;
+  padding-inline: 16px;
 }
-.auth-dark main .bg-navy.text-white:active {
-  transform: scale(0.97);
+/* Saved passwords: browsers paint these fields pale blue; keep them dark with white text. */
+.auth-dark main input:autofill {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  box-shadow: inset 0 0 0 100px #1b302d;
+}
+.auth-dark main input:autofill:focus {
+  box-shadow:
+    inset 0 0 0 100px #1b302d,
+    0 0 0 4px var(--field-ring);
+}
+/* The main button: orange into gold, as in the dashboards (text #094a0b, 4.9:1 or better). */
+.auth-dark main .btn-navy {
+  min-height: 50px;
+  border-radius: 9px;
+  background-image: linear-gradient(100deg, #f39c32 0%, #f7b03f 50%, #ffd062 100%);
+  color: #094a0b;
+  font-size: 16px;
+  font-weight: 700;
+}
+.auth-dark main .btn-navy:hover {
+  filter: brightness(1.05);
+}
+/* The green side: light at the top, deep where the words are, so white text stays readable. */
+.auth-showcase {
+  background-color: #1c5a33;
+  background-image:
+    radial-gradient(75% 60% at 0% 0%, #c3da86 0%, rgb(195 218 134 / 0) 100%),
+    radial-gradient(70% 55% at 100% 0%, #b4bfc0 0%, rgb(180 191 192 / 0) 100%),
+    radial-gradient(90% 45% at 30% 108%, #0f3b1c 0%, rgb(15 59 28 / 0) 100%),
+    linear-gradient(160deg, #7fa85c 0%, #3f7d42 42%, #1f5f35 62%, #1c6a3b 100%);
 }
 
 /* Laptops and desktops: the whole page drawn 5% smaller (text, spacing, images), like a browser zoom-out, so

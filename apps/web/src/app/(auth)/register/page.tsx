@@ -11,7 +11,7 @@ export default async function RegisterPage() {
   }).catch(() => null);
   return (
     <Suspense>
-      <RegisterForm google={providers?.google ?? false} />
+      <RegisterForm google={providers?.google ?? false} sms={providers?.sms !== false} />
     </Suspense>
   );
 }

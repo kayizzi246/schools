@@ -34,14 +34,14 @@ export function VerifyForm() {
 
   return (
     <div className="w-full">
-      <h1 className="text-[26px] leading-tight font-bold md:text-[30px]">
+      <h1 className="text-[38px] leading-[1.08] font-normal tracking-[-0.025em] md:text-[48px] xl:text-[54px]">
         {purpose === 'NEW_DEVICE' ? 'Confirm it’s you' : 'Confirm your phone'}
       </h1>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-3 text-[16px] leading-relaxed text-muted">
         Enter the 6-digit code we sent by SMS to{' '}
         <strong className="text-ink">{phone ? maskPhone(phone) : 'your phone'}</strong>.
       </p>
-      <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form method="post" onSubmit={onSubmit} className="mt-8 space-y-5">
         <FormAlert>{error}</FormAlert>
         <FormAlert tone="success">{info}</FormAlert>
         <div>

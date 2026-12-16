@@ -182,15 +182,83 @@ a.dash-card:hover {
 .dash-lines > * + * {
   border-top: 1px solid var(--dash-edge);
 }
-/* The recommended card: a green to gold edge. */
-.dash-glow {
+/* "Your week": the hero green (bg-hero) with light drifting behind it. The colour tokens are swapped inside, so the
+   text, the inner card and the rows are right on green in light and dark mode. */
+.dash-week {
   position: relative;
-  border: 2px solid transparent;
+  isolation: isolate;
+  overflow: hidden;
   border-radius: 12px;
-  background:
-    linear-gradient(var(--dash-page), var(--dash-page)) padding-box,
-    linear-gradient(100deg, #2fb574 0%, #9cc04b 50%, #f7b03f 100%) border-box;
-  box-shadow: 0 6px 16px -8px rgb(10 22 22 / 0.18);
+  color: #ffffff;
+  --color-ink: #ffffff;
+  --color-muted: #d5e2d8;
+  --color-ok: #8df0b0;
+  --color-warn: #ffcf85;
+  --color-orange-text: #ffc46e;
+  --dash-soft: rgb(255 255 255 / 0.1);
+  --dash-edge: rgb(255 255 255 / 0.2);
+}
+.dash-week .dash-card {
+  background-color: rgb(4 32 20 / 0.45);
+}
+.week-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.week-sky i {
+  position: absolute;
+  top: -60%;
+  left: -8%;
+  width: 55%;
+  height: 190%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(64 190 120 / 0.3), transparent);
+  animation: week-drift 16s ease-in-out infinite alternate;
+}
+.week-sky i + i {
+  left: 50%;
+  background: radial-gradient(closest-side, rgb(214 178 70 / 0.22), transparent);
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+.week-sky b {
+  position: absolute;
+  top: 100%;
+  border-radius: 50%;
+  background-color: #ffd98a;
+  opacity: 0;
+  animation: week-rise 14s linear infinite;
+}
+@keyframes week-drift {
+  from {
+    transform: translate3d(-12%, -8%, 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(38%, 10%, 0) scale(1.15);
+  }
+}
+@keyframes week-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(24px, -420px, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-sky :is(i, b) {
+    animation: none;
+  }
 }
 /* The deep green strip (plan upgrade). */
 .dash-strip {

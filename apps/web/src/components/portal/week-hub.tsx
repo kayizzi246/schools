@@ -55,8 +55,31 @@ const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; o
     reviews: { icon: Star, one: 'review', many: 'reviews' },
   };
 
+/** Behind "Your week": two soft lights that drift and small gold specks that rise. Still with reduced motion. */
+function WeekSky() {
+  return (
+    <div aria-hidden className="week-sky">
+      <i />
+      <i />
+      {Array.from({ length: 14 }, (_, i) => (
+        <b
+          key={i}
+          style={{
+            left: `${(i * 37 + 5) % 100}%`,
+            width: 3 + (i % 3),
+            height: 3 + (i % 3),
+            animationDuration: `${11 + ((i * 5) % 9)}s`,
+            // A negative start, so the specks are already spread over the card when it opens.
+            animationDelay: `-${(i * 13) % 20}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
- * "Your week" on the dashboard home, in the recommended card (green to gold edge, one wide button for the next step):
+ * "Your week" on the dashboard home, on the green of the site's hero with slow moving light (one wide button for the next step):
  * three goals as rings, the reply streak, 7 days against the 7 before, and milestones. All from real numbers
  * (apps/api/src/manage/momentum.ts). A burst of paper the first time all three rings are full in a week.
  */
@@ -65,21 +88,21 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   const { answered, fast, profile } = week.goals;
   const goals = [
     {
-      color: '#f39c32',
+      color: '#ffb54d',
       title: `Answer every ${people(kind).one}`,
       text: answered.total ? `${answered.done} of ${answered.total} answered` : 'No one is waiting',
       value: ratio(answered),
       href: `${b}/enquiries${answered.done < answered.total ? '?status=NEW' : ''}`,
     },
     {
-      color: '#22a559',
+      color: '#5ee08f',
       title: 'Reply within 2 days',
       text: fast.total ? `${fast.done} of ${fast.total} in the last 30 days` : 'Nothing to reply to yet',
       value: ratio(fast),
       href: `${b}/enquiries`,
     },
     {
-      color: '#0f766e',
+      color: '#7fd8d2',
       title: 'Complete your profile',
       text: `${profile.done}% done`,
       value: ratio(profile),
@@ -120,7 +143,8 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   }, [allDone, kind]);
 
   return (
-    <section aria-labelledby="week-title" className="dash-glow overflow-hidden p-4 md:p-5">
+    <section aria-labelledby="week-title" className="dash-week bg-hero on-green p-4 md:p-5">
+      <WeekSky />
       {party && <Confetti />}
       <h2
         id="week-title"
@@ -172,7 +196,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
                   >
                     <Icon
                       className="size-[18px] shrink-0"
-                      style={{ color: ok ? '#22a559' : g.color }}
+                      style={{ color: ok ? '#5ee08f' : g.color }}
                       strokeWidth={2}
                       aria-hidden
                     />

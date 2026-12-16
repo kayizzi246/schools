@@ -82,7 +82,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: bool,
-  EMAIL_FROM: z.string().default('Schools Port UG <no-reply@example.ug>'),
+  EMAIL_FROM: z.string().default('SchoolsPortal UG <no-reply@example.ug>'),
   PESAPAL_ENV: z.enum(['mock', 'sandbox', 'live']).default('mock'),
   PESAPAL_CONSUMER_KEY: z.string().optional(),
   PESAPAL_CONSUMER_SECRET: z.string().optional(),

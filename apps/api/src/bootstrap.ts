@@ -18,7 +18,7 @@ export function configureApp(app: INestApplication) {
   app.enableShutdownHooks();
 
   const config = new DocumentBuilder()
-    .setTitle('Schools Port UG API')
+    .setTitle('SchoolsPortal UG API')
     .setVersion('1.0')
     .addCookieAuth('access_token')
     .build();

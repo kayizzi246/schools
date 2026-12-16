@@ -51,7 +51,7 @@ API_PUBLIC_URL=https://api.161.97.109.77.sslip.io
 COOKIE_DOMAIN=.161.97.109.77.sslip.io
 NEXT_PUBLIC_SITE_URL=https://161.97.109.77.sslip.io
 NEXT_PUBLIC_API_URL=https://api.161.97.109.77.sslip.io
-NEXT_PUBLIC_BRAND_NAME=Schools Port UG
+NEXT_PUBLIC_BRAND_NAME=SchoolsPortal UG
 API_INTERNAL_URL=https://api.161.97.109.77.sslip.io
 WEB_INTERNAL_URL=https://161.97.109.77.sslip.io
 JWT_ACCESS_SECRET=
@@ -63,7 +63,7 @@ S3_ACCESS_KEY=<openssl rand -hex 12>
 S3_SECRET_KEY=
 SMS_PROVIDER=console
 PESAPAL_ENV=mock
-EMAIL_FROM=Schools Port UG <no-reply@example.ug>
+EMAIL_FROM=SchoolsPortal UG <no-reply@example.ug>
 # first super admin (used once; you can delete these three after the first deploy)
 ADMIN_PHONE=07XXXXXXXX
 ADMIN_NAME=Your Name

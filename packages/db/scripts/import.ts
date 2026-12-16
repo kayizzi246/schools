@@ -231,7 +231,7 @@ export const SHEETS: Record<'Schools' | 'Institutions' | 'Programmes', Column[]>
 // ---------- template ----------
 async function writeTemplate(file: string) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Schools Port UG';
+  wb.creator = 'SchoolsPortal UG';
   const info = wb.addWorksheet('Read me');
   info.columns = [{ width: 110 }];
   [

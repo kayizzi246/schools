@@ -4,7 +4,7 @@ import { BRAND } from '@/lib/brand';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${BRAND}: Schools, universities & study materials`,
-    short_name: BRAND.length > 12 ? 'Schools Port' : BRAND,
+    short_name: BRAND.length > 12 ? 'SchoolsPortal' : BRAND,
     description:
       'Find and compare verified schools, universities, colleges and learning materials across Uganda.',
     start_url: '/?source=pwa',

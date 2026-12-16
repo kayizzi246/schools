@@ -70,7 +70,7 @@ registrar's panel). Create these records:
 1. Push the repository to GitHub. CI (`ci.yml`) runs on every push.
 2. Repository **Settings → Secrets and variables → Actions**:
    - **Variables:** `NEXT_PUBLIC_API_URL=https://api.example.ug`, `NEXT_PUBLIC_SITE_URL=https://example.ug`,
-     `NEXT_PUBLIC_BRAND_NAME=Schools Port UG`, plus `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_SENTRY_DSN` if used.
+     `NEXT_PUBLIC_BRAND_NAME=SchoolsPortal UG`, plus `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_SENTRY_DSN` if used.
      These are compiled into the browser bundle, so changing one needs a new image: re-run the Deploy workflow.
    - **Secrets:** `COOLIFY_WEBHOOK` and `COOLIFY_TOKEN` (step 4 below).
 3. Run **Actions → Deploy → Run workflow** once. It pushes `ghcr.io/<owner>/edu-api` and `ghcr.io/<owner>/edu-web`,
@@ -158,7 +158,7 @@ Then:
    - **DMARC:** `TXT _dmarc` → `v=DMARC1; p=none; rua=mailto:dmarc@example.ug`. Move to `p=quarantine` after
      2–4 clean weeks.
 3. In **SMTP & API → SMTP**, generate an SMTP key. Set `SMTP_USER` (your Brevo login) and `SMTP_PASS` (the key),
-   and set `EMAIL_FROM="Schools Port UG <no-reply@example.ug>"`.
+   and set `EMAIL_FROM="SchoolsPortal UG <no-reply@example.ug>"`.
 4. The free plan allows 300 emails a day. Watch the daily total in Brevo once traffic grows.
 
 ### Google sign-in (optional)

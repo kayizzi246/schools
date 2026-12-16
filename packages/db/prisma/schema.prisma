@@ -1,4 +1,4 @@
-// Schools Port UG — database schema
+// SchoolsPortal UG — database schema
 // Money: integer UGX. Time: UTC. Locations: PostGIS geography columns generated from lat/lng (see migration SQL).
 
 generator client {

@@ -67,7 +67,7 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
   /**
-   * Make small logos and small listing photos clearer with Gemini (billed per picture, from the paid tier). Empty key =
+   * Make all listing photos and small logos clearer with Gemini (billed per picture, from the paid tier). Empty key =
    * off: pictures still get the sharp clean-up. The model must support the "upscale" task.
    */
   GEMINI_API_KEY: z.string().default(''),

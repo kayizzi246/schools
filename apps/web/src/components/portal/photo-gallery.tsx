@@ -309,7 +309,7 @@ function PhotoEditor({
             </div>
             {photo.ai ? (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-muted">
-                <span>This photo was small, so we made it clearer with AI.</span>
+                <span>We made this photo clearer with AI.</span>
                 <Button
                   type="button"
                   variant="outline"

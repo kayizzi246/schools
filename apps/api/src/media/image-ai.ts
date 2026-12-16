@@ -18,11 +18,12 @@ type Interaction = {
  */
 export async function upscaleImage(
   input: Buffer,
-  { apiKey, model }: { apiKey: string; model: string },
+  { apiKey, model, maxSide }: { apiKey: string; model: string; maxSide?: number },
 ): Promise<Buffer> {
   // White behind transparent logos (logos are shown on white). PNG: no new compression marks to enlarge.
   const png = await sharp(input, { failOn: 'none' })
     .rotate()
+    .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
     .flatten({ background: '#ffffff' })
     .png()
     .toBuffer();
@@ -52,6 +53,34 @@ export async function upscaleImage(
   const out = Buffer.from(data, 'base64');
   if (!(await samePicture(png, out))) throw new ImageAiSkipped('Gemini changed the picture too much');
   return out;
+}
+
+/**
+ * Does `a` show clearly more detail than `b`, the same picture? Adds up the edges of a grey 800 px copy, cleaned of
+ * noise first, as noise looks like detail. Checked on the demo photos: the same photo blurred has 41 to 70% of the
+ * edges of the sharp one.
+ */
+export async function moreDetail(a: Buffer, b: Buffer): Promise<boolean> {
+  const [da, db] = await Promise.all([a, b].map(edges));
+  return da! > db! * 1.05;
+}
+
+async function edges(input: Buffer): Promise<number> {
+  const { data, info } = await sharp(input, { failOn: 'none' })
+    .rotate()
+    .resize(800, 800, { fit: 'inside' })
+    .flatten({ background: '#ffffff' })
+    .toColourspace('b-w')
+    .median(3)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width: w, height: h, channels: c } = info;
+  const at = (x: number, y: number) => data[(y * w + x) * c]!;
+  let sum = 0;
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++)
+      sum += Math.abs(4 * at(x, y) - at(x - 1, y) - at(x + 1, y) - at(x, y - 1) - at(x, y + 1));
+  return sum / (w * h);
 }
 
 /**

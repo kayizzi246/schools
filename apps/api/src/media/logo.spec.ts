@@ -1,6 +1,8 @@
 import sharp from 'sharp';
 import { env } from '../config/env';
-import { ImageAiSkipped } from './image-ai';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { ImageAiSkipped, moreDetail } from './image-ai';
 import { MediaService } from './media.service';
 
 /** A logo mark on a white border, at a given size (PNG). */
@@ -93,7 +95,7 @@ describe('AI upscaling (Gemini)', () => {
     await expect(MediaService.aiUpscale(img)).rejects.toThrow('changed the picture');
   });
 
-  it('shows the clearer photo, keeps the plain sizes, and leaves good photos alone', async () => {
+  it('shows the clearer photo, keeps the plain sizes, and leaves sharp photos alone', async () => {
     const photoOf = (width: number) =>
       sharp({ create: { width, height: (width * 2) / 3, channels: 3, background: '#336699' } })
         .jpeg()
@@ -144,11 +146,54 @@ describe('AI upscaling (Gemini)', () => {
     await media.photoAi('p1');
     expect([...files.keys()].some((k) => k.includes('-ai-'))).toBe(false);
 
-    files.set('p/a.jpg', await photoOf(1800));
+    // Every photo goes to the AI, also a large one. It is sent smaller, and a sharp one stays as the school sent it.
+    const sharpOne = readFileSync(path.join(__dirname, '../../scripts/demo-photos/pupils-outside.jpg'));
+    const blurred = await sharp(sharpOne).blur(3).jpeg().toBuffer();
+    let sentWidth = 0;
+    global.fetch = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const sent = Buffer.from(JSON.parse(init!.body as string).input[0].data, 'base64');
+      sentWidth = (await sharp(sent).metadata()).width;
+      return answer(sharpOne);
+    }) as typeof fetch;
+    files.set('p/a.jpg', await sharp(blurred).resize(2000).jpeg().toBuffer());
+    expect(await media.photoVariants('p1')).toBe(true);
+    await media.photoAi('p1');
+    expect(sentWidth).toBe(1200);
+    expect(photo.variants).toMatchObject({ lg: 'p/a-ai-lg.webp', plainLg: 'p/a-lg.webp' });
+
+    files.set('p/a.jpg', await sharp(sharpOne).resize(2000).jpeg().toBuffer());
+    await media.photoVariants('p1');
+    await media.photoAi('p1');
+    expect(photo.variants).toEqual({ sm: 'p/a-sm.webp', md: 'p/a-md.webp', lg: 'p/a-lg.webp' });
+
+    files.set('p/a.jpg', await photoOf(150));
     expect(await media.photoVariants('p1')).toBe(false);
     files.set('p/a.jpg', await photoOf(600));
     env.GEMINI_API_KEY = '';
     expect(await media.photoVariants('p1')).toBe(false);
+  });
+
+  it('tells the clearer of two copies of a photo, also when the other is dark and noisy', async () => {
+    const clear = readFileSync(path.join(__dirname, '../../scripts/demo-photos/classroom-chairs.jpg'));
+    const noise = await sharp({
+      create: {
+        width: 1200,
+        height: 800,
+        channels: 3,
+        background: '#808080',
+        noise: { type: 'gaussian', mean: 128, sigma: 12 },
+      },
+    })
+      .png()
+      .toBuffer();
+    const night = await sharp(clear)
+      .blur(2)
+      .composite([{ input: noise, blend: 'soft-light' }])
+      .jpeg()
+      .toBuffer();
+    expect(await moreDetail(clear, night)).toBe(true);
+    expect(await moreDetail(night, clear)).toBe(false);
+    expect(await moreDetail(clear, clear)).toBe(false);
   });
 
   it('swaps the logo only if the school did not change it meanwhile', async () => {

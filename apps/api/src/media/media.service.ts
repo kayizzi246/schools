@@ -10,13 +10,14 @@ import { AuditService } from '../audit/audit.service';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
-import { ImageAiSkipped, upscaleImage } from './image-ai';
+import { ImageAiSkipped, moreDetail, upscaleImage } from './image-ai';
 import { compressVideo, probeVideo, VideoError, videoPoster } from './video';
 
 const VARIANTS = { sm: 400, md: 800, lg: 1600 } as const;
 const PREVIEW_PAGES = 3;
-/** Photos with a longest side under this go to the AI upscaler; under the minimum it would mostly be guessing. */
+/** Longest side under this: too small for a large screen, so the AI version is always the better one. */
 export const SMALL_PHOTO = 1200;
+/** Under this the AI would mostly be guessing. */
 const PHOTO_AI_MIN = 320;
 
 /** Heavy media work, run by the media queue (never inside a request). */
@@ -31,7 +32,7 @@ export class MediaService {
 
   /**
    * Resize a listing photo to WebP variants (sm/md/lg), strip EXIF (incl. GPS), keep orientation.
-   * Returns true when the photo is small and should go to the AI upscaler next.
+   * Returns true when the photo should go to the AI next: every photo, unless the AI is off or the photo is tiny.
    */
   async photoVariants(photoId: string): Promise<boolean> {
     const photo = await this.prisma.photo.findUnique({ where: { id: photoId } });
@@ -42,17 +43,18 @@ export class MediaService {
     const { width, height } = meta.autoOrient;
     await this.prisma.photo.update({ where: { id: photoId }, data: { variants, width, height } });
     this.logger.log(`Photo ${photoId}: ${Object.keys(variants).length} variants`);
-    const longest = Math.max(width, height);
-    return MediaService.aiEnabled() && longest >= PHOTO_AI_MIN && longest < SMALL_PHOTO;
+    return MediaService.aiEnabled() && Math.max(width, height) >= PHOTO_AI_MIN;
   }
 
+  /** Edges are sharpened lightly, as resizing softens them; m1: 0 leaves flat areas alone, so noise is not sharpened. */
   private async writeVariants(input: Buffer, base: string) {
     const variants: Record<string, string> = {};
     for (const [name, width] of Object.entries(VARIANTS)) {
       const out = await sharp(input)
         .rotate()
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: name === 'sm' ? 70 : 78 })
+        .sharpen({ sigma: 0.8, m1: 0, m2: 1.5 })
+        .webp({ quality: name === 'sm' ? 70 : 82 })
         .toBuffer();
       variants[name] = await this.storage.put('public', `${base}-${name}.webp`, out, 'image/webp');
     }
@@ -60,8 +62,9 @@ export class MediaService {
   }
 
   /**
-   * Make a small photo clearer with AI (owner, 2026-12-16). The photo is already on the page; the clearer sizes take
-   * its place when they are ready. The plain sizes stay in `variants` as plainSm/plainMd/plainLg, so the school can go
+   * Make a photo clearer with AI (owner, 2026-12-16: all uploaded photos). The photo is already on the page; the
+   * clearer sizes take its place when they are ready. A large photo is sent smaller, which hides its blur, and the
+   * result is used only when it shows more than the school's own photo: a sharp photo stays as it is. The plain sizes stay in `variants` as plainSm/plainMd/plainLg, so the school can go
    * back to its own photo and deleting the photo deletes every file.
    */
   async photoAi(photoId: string) {
@@ -72,8 +75,13 @@ export class MediaService {
     const plain = (photo?.variants ?? {}) as Record<string, string>;
     if (!photo || !plain.lg || plain.plainLg) return;
     const input = await this.storage.getBuffer('public', photo.key);
-    const clear = await this.aiOrSkip(`photo ${photoId}`, input);
+    const clear = await this.aiOrSkip(`photo ${photoId}`, input, SMALL_PHOTO);
     if (!clear) return;
+    const large = Math.max(photo.width ?? 0, photo.height ?? 0) >= SMALL_PHOTO;
+    if (large && !(await moreDetail(clear, input))) {
+      this.logger.log(`Photo AI ${photoId}: already clear, the upload stays`);
+      return;
+    }
     const ai = await this.writeVariants(clear, photo.key.replace(/\.[a-z0-9]+$/i, '') + '-ai');
     const moved = await this.prisma.photo.updateMany({
       where: { id: photoId },
@@ -89,9 +97,9 @@ export class MediaService {
   }
 
   /** The clearer picture, or null when Gemini will not do this one (trying again would not help). */
-  private async aiOrSkip(what: string, input: Buffer) {
+  private async aiOrSkip(what: string, input: Buffer, maxSide?: number) {
     try {
-      return await MediaService.aiUpscale(input);
+      return await MediaService.aiUpscale(input, maxSide);
     } catch (e) {
       if (!(e instanceof ImageAiSkipped)) throw e;
       this.logger.warn(`AI skipped, ${what}: ${e.message}`);
@@ -229,8 +237,8 @@ export class MediaService {
     this.logger.log(`Logo AI ${job.kind} ${job.id}: ${input.length} → ${out.length} bytes`);
   }
 
-  static aiUpscale(input: Buffer): Promise<Buffer> {
-    return upscaleImage(input, { apiKey: env.GEMINI_API_KEY, model: env.IMAGE_AI_MODEL });
+  static aiUpscale(input: Buffer, maxSide?: number): Promise<Buffer> {
+    return upscaleImage(input, { apiKey: env.GEMINI_API_KEY, model: env.IMAGE_AI_MODEL, maxSide });
   }
 
   /** The logo clean-up itself (exported for the one-off script that re-processes old logos). */

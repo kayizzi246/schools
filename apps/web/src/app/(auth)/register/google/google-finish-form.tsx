@@ -7,6 +7,7 @@ import { Phone } from 'lucide-react';
 import { homeFor, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading } from '@/components/auth/auth-ui';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
+import { isVisitor } from '@/lib/onboarding';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,7 @@ export function GoogleFinishForm() {
       )}
       <form method="post" onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
         <FormAlert>{error}</FormAlert>
-        <RoleChooser value={role} onChange={setRole} />
+        {!isVisitor(next) && <RoleChooser value={role} onChange={setRole} />}
         <div>
           <Label htmlFor="phone">Phone number</Label>
           <FieldBox icon={Phone} ok={isPhone(phone)}>

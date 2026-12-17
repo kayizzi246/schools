@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Mail, Phone, Smartphone } from 'lucide-react';
+import { LockKeyhole, Mail, Phone, Smartphone } from 'lucide-react';
 import { maskPhone, safeNextPath, type Role } from '@edu/shared';
 import {
   AltButton,
@@ -30,12 +30,12 @@ const GOOGLE_ERRORS: Record<string, string> = {
   blocked: 'This account is suspended or locked. Contact support.',
 };
 
-/** Phone number first (password or SMS code), then Google, then email as the last option. */
+/** With SMS on: phone number and a code by SMS first (owner, 2026-12-17). Otherwise, and as other ways: password, Google, email. */
 export function LoginForm({ google, sms = true }: { google: boolean; sms?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
-  const [mode, setMode] = useState<Mode>('phone');
+  const [mode, setMode] = useState<Mode>(sms ? 'code' : 'phone');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -155,7 +155,14 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
 
   return (
     <div>
-      <AuthHeading title="Log in" text="Welcome back. Log in with your phone number." />
+      <AuthHeading
+        title="Log in"
+        text={
+          sms
+            ? 'Welcome back. Log in with a code by SMS, or with your email.'
+            : 'Welcome back. Log in with your phone number or email.'
+        }
+      />
 
       <div className="mt-8 space-y-5 md:mt-12">
         <FormAlert>{error ?? urlError}</FormAlert>
@@ -240,12 +247,6 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
       <OrDivider />
       <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
         {google && <GoogleButton next={next} label="Google" />}
-        {mode !== 'phone' && (
-          <AltButton onClick={() => switchTo('phone')}>
-            <Smartphone className="size-5" aria-hidden />
-            {mode === 'code' ? 'Use my password' : alone ? 'Log in with phone number' : 'Phone number'}
-          </AltButton>
-        )}
         {mode !== 'code' && sms && (
           <AltButton onClick={() => switchTo('code')}>
             <Smartphone className="size-5" aria-hidden />
@@ -256,6 +257,16 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
           <AltButton onClick={() => switchTo('email')}>
             <Mail className="size-5" aria-hidden />
             {alone ? 'Log in with email' : 'Email'}
+          </AltButton>
+        )}
+        {mode !== 'phone' && (
+          <AltButton onClick={() => switchTo('phone')}>
+            {alone ? (
+              <Phone className="size-5" aria-hidden />
+            ) : (
+              <LockKeyhole className="size-5" aria-hidden />
+            )}
+            {alone ? 'Log in with phone number' : 'Password'}
           </AltButton>
         )}
       </div>

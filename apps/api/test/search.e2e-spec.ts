@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { AccessService } from '../src/access/access.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp } from './helpers';
 
@@ -13,6 +14,8 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
   beforeAll(async () => {
     ({ app } = await createTestApp());
     prisma = app.get(PrismaService);
+    // These tests are about the full results, as someone with a pass sees them.
+    jest.spyOn(app.get(AccessService), 'canView').mockResolvedValue(true);
   });
   afterAll(() => app.close());
 
@@ -127,6 +130,13 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
       const r = await get(`category=schools&district=${d}`);
       for (const x of r.body.results as Result[]) expect(x.district.toLowerCase()).toBe(d);
     }
+  });
+
+  it('without a pass: 5 results and the number that is left', async () => {
+    jest.spyOn(app.get(AccessService), 'canView').mockResolvedValueOnce(false);
+    const r = await get('category=schools&page=2');
+    expect(r.body.results).toHaveLength(5);
+    expect(r.body.locked).toBe(r.body.total - 5);
   });
 
   it('AT-03 fees + boarding filter', async () => {

@@ -185,7 +185,7 @@ export function SiteFooter() {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              href="/register"
+              href="/register?next=/schools"
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-6 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
             >
               Create a free account <ArrowRight className="size-4" aria-hidden />

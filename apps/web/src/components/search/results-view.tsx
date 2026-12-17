@@ -9,11 +9,12 @@ import type { Lists } from './lists';
 import { LoadMore } from './load-more';
 import { ranks } from './result-card';
 import { RecentlyViewed } from './recently-viewed';
-import { ResultsTable, tableKind } from './results-table';
+import { ResultsTable, lockedName, tableKind } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
 import { SearchPanel } from './search-panel';
+import { UnlockMore } from './unlock-more';
 
 const TAB_LABEL: Record<Category, string> = {
   schools: 'Schools',
@@ -60,6 +61,7 @@ export function SearchResultsView({
   const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
   const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
   const noun = NOUN[category][data.total === 1 ? 0 : 1];
+  const lockedNoun = lockedName(tableKind(category, params.view), data.locked ?? 0);
   const instView =
     category === 'institutions' ? (params.view === 'programmes' ? 'programmes' : 'institutions') : null;
   const keep = Object.fromEntries(
@@ -140,15 +142,21 @@ export function SearchResultsView({
                       results={data.results}
                       numbers={numbers}
                     />
-                    <LoadMore
-                      category={category}
-                      lock={lock}
-                      kind={tableKind(category, params.view)}
-                      page={data.page}
-                      totalPages={totalPages}
-                    />
-                    {totalPages > 1 && (
-                      <Pagination params={params} page={data.page} totalPages={totalPages} />
+                    {data.locked ? (
+                      <UnlockMore locked={data.locked} total={data.total} noun={lockedNoun} />
+                    ) : (
+                      <>
+                        <LoadMore
+                          category={category}
+                          lock={lock}
+                          kind={tableKind(category, params.view)}
+                          page={data.page}
+                          totalPages={totalPages}
+                        />
+                        {totalPages > 1 && (
+                          <Pagination params={params} page={data.page} totalPages={totalPages} />
+                        )}
+                      </>
                     )}
                   </>
                 )}

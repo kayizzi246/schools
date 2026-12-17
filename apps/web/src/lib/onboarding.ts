@@ -12,14 +12,12 @@ export interface SignUp {
   boardingType: string;
   gender: string;
   type: string;
-  /** Parents: what they look for, to open the right search at the end. */
-  looking: string;
   /** The person. */
   name: string;
   phone: string;
   email: string;
 }
-export type StepId = 'role' | 'looking' | 'place' | 'levels' | 'days' | 'type' | 'you' | 'password';
+export type StepId = 'role' | 'place' | 'levels' | 'days' | 'type' | 'you' | 'password';
 
 export const EMPTY: SignUp = {
   role: '',
@@ -30,17 +28,19 @@ export const EMPTY: SignUp = {
   boardingType: '',
   gender: '',
   type: '',
-  looking: '',
   name: '',
   phone: '',
   email: '',
 };
 
-/** The screens for each kind of account. `direct`: the person came from a page and goes back to it. */
-export function stepsFor(role: SignUp['role'], direct = false): StepId[] {
+/** A parent or student who wants to save, buy or review something on a public page: no need to ask who they are. */
+export const isVisitor = (next: string | null) => Boolean(next && !/^\/(dashboard|admin)\b/.test(next));
+
+/** The screens for each kind of account. */
+export function stepsFor(role: SignUp['role']): StepId[] {
   if (role === 'SCHOOL_ADMIN') return ['role', 'place', 'levels', 'days', 'you', 'password'];
   if (role === 'INSTITUTION_ADMIN') return ['role', 'place', 'type', 'you', 'password'];
-  if (role === 'LEARNER' && !direct) return ['role', 'looking', 'you', 'password'];
+  if (role === 'LEARNER') return ['you', 'password'];
   return ['role', 'you', 'password'];
 }
 

@@ -224,6 +224,8 @@ export interface SearchResponse {
   pageSize: number;
   counts: Record<string, number>;
   results: SearchResult[];
+  /** Results this visitor does not get without a pass (only set when there are some). */
+  locked?: number;
   suggestions?: { didYouMean?: string; relaxFilter?: { key: string; count: number } };
   searchId?: string;
 }

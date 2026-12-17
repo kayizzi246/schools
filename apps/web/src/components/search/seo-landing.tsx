@@ -6,11 +6,12 @@ import { JsonLd } from '@/components/listing/json-ld';
 import { getLists } from '@/lib/search-data';
 import { searchHref, toCategory } from '@/lib/search-url';
 import { ranks } from './result-card';
-import { ResultsTable, tableKind } from './results-table';
+import { ResultsTable, lockedName, tableKind } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { SearchHero } from './search-hero';
 import { SearchPanel } from './search-panel';
 import { SearchSidebar } from './search-sidebar';
+import { UnlockMore } from './unlock-more';
 
 /**
  * Server-rendered landing page for SEO (district, level, course field, subject), laid out like the category search
@@ -82,7 +83,10 @@ export async function SeoLanding({
                   numbers={ranks(data.results, 1, data.results.length)}
                 />
               )}
-              {more && (
+              {data.locked && (
+                <UnlockMore locked={data.locked} total={data.total} noun={lockedName(kind, data.locked)} />
+              )}
+              {more && !data.locked && (
                 <div className="flex justify-center pt-2">
                   <Link
                     href={searchHref(start)}

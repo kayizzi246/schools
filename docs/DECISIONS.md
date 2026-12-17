@@ -866,3 +866,11 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - The model sharpens every edge a little, so a photo over 640 px changes only when the result shows over 32% more edges (`moreDetail`, was 5%). Test on 9 demo photos: all sharp ones stayed; of 27 blurred or enlarged copies 23 were improved.
 - Only with `QUEUE_MODE=redis`: on Vercel it is off. Whether the size of onnxruntime fits Vercel's limit was not tested.
 - The Docker build skips the graphics card files of onnxruntime (`ONNXRUNTIME_NODE_INSTALL=skip`) and removes its Windows and Mac files.
+
+## 2026-12-17 · Pass pop-up in two sides, SMS login first, no "Parent or student" in sign-up (owner)
+
+- View without a pass opens a wide pop-up: what a pass opens on the green of the page tops (`bg-hero`), and one thing to do on the white side. Step 1: the phone number (then the SMS code, or a password while SMS is off). Step 2: the pass, then Pesapal in the same window. The passes and prices did not change; "Best value" goes to the lowest price per day.
+- It shows only with `ACCESS_PASS_REQUIRED=true`. The compose default stays `false`: with it on and Pesapal not live, nobody could open a profile.
+- Login: with `SMS_ENABLED=true` the page starts with a code by SMS; email and password are the other ways. While SMS is off the SMS way is not shown, because no code could arrive.
+- Sign-up lists schools, institutions and teachers only. `/register?next=<public page>` (saving, buying, reviewing, the footer button) goes straight to a parent / student sign-up of two screens. Google sign-ups that pick nothing are parents / students.
+- **A few schools only** (owner, same day: "if not paid also show few"): `GET /search` gives a visitor without a pass the first 5 schools, institutions or programmes and `locked`, the number left; page 2 gives the same 5. The web shows "41 more schools · Unlock all 46" under them. The public `/search/top` list (home page) is also 5 then. Every other search shows its own first 5, and names still come up while typing. Google sees 5 per list too; the sitemap still holds every profile.

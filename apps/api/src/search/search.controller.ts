@@ -1,9 +1,10 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { searchParamsSchema, type SearchParams } from '@edu/shared';
+import { FREE_RESULTS, searchParamsSchema, type SearchParams, type SearchResponse } from '@edu/shared';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { AccessService } from '../access/access.service';
 import { randomToken } from '../common/crypto';
 import type { AppRequest } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
@@ -19,7 +20,10 @@ const topSchema = z.object({
 @ApiTags('search')
 @Controller('search')
 export class SearchController {
-  constructor(private readonly search: SearchService) {}
+  constructor(
+    private readonly search: SearchService,
+    private readonly access: AccessService,
+  ) {}
 
   /** Anonymous random session id for search analytics (no IP stored). */
   private sessionId(req: AppRequest, res: Response) {
@@ -37,21 +41,30 @@ export class SearchController {
     return sid;
   }
 
+  /** Without a pass: the first few schools or institutions, whatever page is asked for. Materials stay open. */
   @Get()
   @Throttle({ default: { limit: 60 * T, ttl: 60_000 } })
-  run(
+  async run(
     @Query(new ZodPipe(searchParamsSchema)) params: SearchParams,
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
-  ) {
-    return this.search.search(params, { userId: req.user?.id, sessionId: this.sessionId(req, res) });
+  ): Promise<SearchResponse> {
+    const meta = { userId: req.user?.id, sessionId: this.sessionId(req, res) };
+    if (params.category === 'materials' || (await this.access.canView(req.user)))
+      return this.search.search(params, meta);
+    const r = await this.search.search({ ...params, page: 1 }, meta);
+    const results = r.results.slice(0, FREE_RESULTS);
+    const locked = params.preview ? 0 : r.total - results.length;
+    return { ...r, results, ...(locked > 0 ? { locked } : {}) };
   }
 
   /** Top-rated verified listings for the home page table. Ranked by reviews only (no Featured), not logged. */
   @Get('top')
   @Header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
   top(@Query(new ZodPipe(topSchema)) q: z.infer<typeof topSchema>) {
-    return this.search.topRated(q.category, q.limit);
+    // The same answer for everyone (cached), so it must not be a way around the pass.
+    const few = env.ACCESS_PASS_REQUIRED && q.category !== 'materials';
+    return this.search.topRated(q.category, few ? Math.min(q.limit, FREE_RESULTS) : q.limit);
   }
 
   @Get('suggest')

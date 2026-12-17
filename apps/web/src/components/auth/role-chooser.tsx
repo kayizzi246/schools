@@ -1,11 +1,11 @@
 'use client';
 
-import { BookOpen, Building2, GraduationCap, School } from 'lucide-react';
+import { BookOpen, Building2, School } from 'lucide-react';
 import type { SelfRegisterRole } from '@edu/shared';
 import { cn } from '@/lib/utils';
 
+/** Parents and students are not here (owner, 2026-12-17): they come in through the pass pop-up, or from a page. */
 export const ACCOUNT_TYPES: { role: SelfRegisterRole; title: string; text: string; icon: typeof School }[] = [
-  { role: 'LEARNER', title: 'Parent or student', text: 'Search, compare, enquire', icon: GraduationCap },
   { role: 'SCHOOL_ADMIN', title: 'A school', text: 'Nursery, primary, secondary', icon: School },
   {
     role: 'INSTITUTION_ADMIN',
@@ -20,7 +20,7 @@ export function initialRole(type: string | null): SelfRegisterRole {
   return ACCOUNT_TYPES.find((t) => t.role === type)?.role ?? 'LEARNER';
 }
 
-/** Account type as four compact radio tiles (2 × 2). */
+/** Account type as compact radio tiles; nothing picked = parent or student. */
 export function RoleChooser({
   value,
   onChange,
@@ -30,7 +30,9 @@ export function RoleChooser({
 }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold">I am</legend>
+      <legend className="mb-2 text-sm font-semibold">
+        I work for <span className="font-normal text-muted">(parents and students: leave this empty)</span>
+      </legend>
       <div className="grid grid-cols-2 gap-2.5">
         {ACCOUNT_TYPES.map((t) => (
           <label

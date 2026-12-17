@@ -41,6 +41,15 @@ export function ResultsTable({
   );
 }
 
+/** "41 more schools" under the list of a visitor without a pass. */
+export const lockedName = (kind: TableKind, n: number) =>
+  ({
+    school: n === 1 ? 'school' : 'schools',
+    programme: n === 1 ? 'programme' : 'programmes',
+    institution: n === 1 ? 'university or college' : 'universities and colleges',
+    material: n === 1 ? 'material' : 'materials',
+  })[kind];
+
 export function tableKind(category: string, view: string | undefined): TableKind {
   return category === 'schools'
     ? 'school'

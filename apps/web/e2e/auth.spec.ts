@@ -1,9 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** With SMS on, the page starts with the SMS code; these tests use the password. */
+const withPassword = async (page: Page) => {
+  const other = page.getByRole('button', { name: 'Password', exact: true });
+  if (await other.isVisible()) await other.click();
+};
 
 /** The real login form (other specs log in through the API to stay under the 10/min login limit). */
 test('login form signs a user in and returns them to the page they came from', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'one form login per run is enough');
   await page.goto('/login?next=%2Fdashboard');
+  await withPassword(page);
   await page.getByLabel(/^phone number\*?$/i).fill('+256700000004');
   await page.getByLabel(/^password\*?$/i).fill('Demo1234');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
@@ -14,6 +21,7 @@ test('login form signs a user in and returns them to the page they came from', a
 test('wrong password shows an error and stays on the login page', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'one form login per run is enough');
   await page.goto('/login');
+  await withPassword(page);
   await page.getByLabel(/^phone number\*?$/i).fill('+256700000004');
   await page.getByLabel(/^password\*?$/i).fill('wrong-password');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
@@ -82,4 +90,18 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);
   await page.getByRole('button', { name: /email/i }).click();
   await expect(page.getByLabel(/^email\*?$/i)).toBeVisible();
+});
+
+test('sign up: no "Parent or student" in the list; a parent who comes from a page goes straight on', async ({
+  page,
+}) => {
+  await page.goto('/register');
+  await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /parent or student/i })).toHaveCount(0);
+  await page.goto('/register?next=%2Fschools');
+  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
+  // Pages of the dashboard belong to schools and teachers: ask.
+  await page.goto('/register?next=%2Fdashboard');
+  await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
 });

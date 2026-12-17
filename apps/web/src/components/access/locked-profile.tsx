@@ -37,7 +37,7 @@ export function LockedProfile({ teaser, back = '/search' }: { teaser: Teaser; ba
   return (
     <div className="container-page max-w-2xl py-6">
       <div className="overflow-hidden rounded-[22px] border border-line bg-white">
-        <div className="on-green flex items-center gap-4 bg-[#0f3f22] p-5 text-white">
+        <div className="on-green flex items-center gap-4 bg-hero p-5 text-white">
           {teaser.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- small remote logo, no layout shift
             <img

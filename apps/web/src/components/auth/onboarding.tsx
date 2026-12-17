@@ -13,7 +13,6 @@ import {
   Building2,
   Check,
   ChevronRight,
-  FileText,
   GraduationCap,
   House,
   Landmark,
@@ -62,6 +61,7 @@ import {
   createListing,
   keepListing,
   listingOf,
+  isVisitor,
   stepsFor,
   type SignUp,
   type StepId,
@@ -87,14 +87,6 @@ const ICONS: Record<string, LucideIcon> = {
 const opts = (list: readonly string[]) => list.map((v) => ({ value: v, label: label(v), icon: ICONS[v] }));
 const plain = (list: readonly string[]) => list.map((v) => ({ value: v, label: label(v) }));
 
-/** What a parent or student can look for, and the list it opens. */
-const LOOKING = [
-  { value: 'KINDERGARTEN', label: 'Nursery school', icon: Baby, href: '/schools/nursery' },
-  { value: 'PRIMARY', label: 'Primary school', icon: Backpack, href: '/schools/primary' },
-  { value: 'SECONDARY', label: 'Secondary school', icon: BookOpen, href: '/schools/secondary' },
-  { value: 'TERTIARY', label: 'University or college', icon: GraduationCap, href: '/institutions' },
-  { value: 'MATERIALS', label: 'Notes and past papers', icon: FileText, href: '/materials' },
-];
 const PASSWORD_RULES: [string, (p: string) => boolean][] = [
   ['8 characters', (p) => p.length >= 8],
   ['A letter', (p) => /[A-Za-z]/.test(p)],
@@ -113,23 +105,23 @@ function store(f: SignUp | null) {
 
 /**
  * Sign-up as an onboarding (owner, 2026-12-16: not a form): one short question per screen, other questions for
- * parents, schools, institutions and teachers. Schools and institutions leave with a saved draft of their page, which
+ * schools, institutions and teachers. Schools and institutions leave with a saved draft of their page, which
  * grows beside the questions while they answer. Answers stay in this browser tab; the password is never stored.
  */
 export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
-  const direct = Boolean(next);
   // Links such as "List your school" already say who it is.
-  const asked = ACCOUNT_TYPES.find((t) => t.role === params.get('type'))?.role ?? '';
+  const asked =
+    ACCOUNT_TYPES.find((t) => t.role === params.get('type'))?.role ?? (isVisitor(next) ? 'LEARNER' : '');
   const [f, setF] = useState<SignUp>({
     ...EMPTY,
     role: asked,
     phone: (params.get('phone') ?? '').slice(0, 20), // typed on the "For schools" page
   });
   const [password, setPassword] = useState('');
-  const [step, setStep] = useState<StepId>(asked ? stepsFor(asked, direct)[1]! : 'role');
+  const [step, setStep] = useState<StepId>(asked ? stepsFor(asked).find((s) => s !== 'role')! : 'role');
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState<{ home: string; saved: boolean } | null>(null);
@@ -138,7 +130,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const [moved, setMoved] = useState(false);
   const reduce = useReducedMotion();
   const lists = useApi<{ districts: { slug: string; name: string }[] }>('/lists');
-  const steps = stepsFor(f.role, direct);
+  const steps = stepsFor(f.role);
   const at = steps.indexOf(step);
   const school = f.role === 'SCHOOL_ADMIN';
   const hasPage = school || f.role === 'INSTITUTION_ADMIN';
@@ -199,9 +191,6 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     const bad: Errors = {};
     const { name, phone, email, password: secret } = registerSchema.shape;
     switch (id) {
-      case 'looking':
-        // May stay empty: "Skip this" leaves it so.
-        break;
       case 'place':
         if (!schoolProfileSchema.shape.name.safeParse(f.listingName).success)
           bad.listingName = school ? 'Enter the full name of the school' : 'Enter the full name';
@@ -260,8 +249,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     );
     if (!res) return;
     store(null);
-    const list = LOOKING.find((l) => l.value === f.looking)?.href;
-    const home = next ?? (f.role === 'LEARNER' && list ? list : homeFor(f.role as Role));
+    const home = next ?? homeFor(f.role as Role);
     if (res.user) {
       // SMS switched off: the account is ready and logged in.
       const listing = listingOf(f);
@@ -272,7 +260,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     } else if (res.phone) {
       keepListing(f);
       const q = new URLSearchParams({ phone: res.phone, purpose: 'VERIFY_PHONE' });
-      if (next || f.role === 'LEARNER') q.set('next', home);
+      if (next) q.set('next', home);
       router.push(`/verify?${q}`);
     }
   }
@@ -281,7 +269,6 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const first = f.name.trim().split(/\s+/)[0];
   const titles: Record<StepId, [string, string]> = {
     role: ['Welcome. Who are you?', 'We ask a few short questions and set things up for you. It is free.'],
-    looking: ['What are you looking for?', 'We open the right list for you at the end.'],
     place: school
       ? ['What is your school called?', 'Write the full name, the way parents know it.']
       : ['What is it called?', 'Write the full name, the way students know it.'],
@@ -309,13 +296,15 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
       {hasPage && step !== 'role' && <LivePage f={f} district={district} />}
       {step !== 'role' && (
         <div className="mb-8 flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => go(steps[at - 1]!, true)}
-            className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[15px] font-semibold text-ink hover:bg-page"
-          >
-            <ArrowLeft className="size-[18px]" aria-hidden /> Back
-          </button>
+          {at > 0 && (
+            <button
+              type="button"
+              onClick={() => go(steps[at - 1]!, true)}
+              className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[15px] font-semibold text-ink hover:bg-page"
+            >
+              <ArrowLeft className="size-[18px]" aria-hidden /> Back
+            </button>
+          )}
           <span aria-hidden className="flex flex-1 gap-1.5">
             {steps.map((s, i) => (
               <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
@@ -355,7 +344,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
                     type="button"
                     onClick={() => {
                       change({ role: t.role });
-                      go(stepsFor(t.role, direct)[1]!);
+                      go(stepsFor(t.role)[1]!);
                     }}
                     className="ob-role group"
                   >
@@ -374,18 +363,6 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
                 </li>
               ))}
             </ul>
-          )}
-
-          {step === 'looking' && (
-            <Choices
-              name="looking"
-              legend={title}
-              hideLegend
-              value={[f.looking]}
-              onChange={([v = '']) => change({ looking: v })}
-              options={LOOKING}
-              className="grid gap-2.5 sm:grid-cols-2"
-            />
           )}
 
           {step === 'place' && (
@@ -600,7 +577,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
           )}
           {step !== 'role' && step !== 'password' && (
             <Button type="submit" variant="navy" className={authSubmit}>
-              {step === 'looking' && !f.looking ? 'Skip this' : 'Continue'}
+              Continue
               <ArrowRight className="size-5" aria-hidden />
             </Button>
           )}
@@ -613,8 +590,13 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
           <GoogleButton next={next} label="Sign up with Google" />
         </>
       )}
-      {(step === 'role' || step === 'password') && (
+      {(at <= 0 || step === 'password') && (
         <div className="mt-5">
+          {step === 'role' && (
+            <SwitchLine text="Parent or student? You can search without an account." href="/schools">
+              Find a school
+            </SwitchLine>
+          )}
           <SwitchLine
             text="Already have an account?"
             href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}

@@ -305,13 +305,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
                             {/* Logo, title, provider */}
                             <div className="flex min-w-0 items-center gap-3 max-xl:[grid-area:name]">
-                              <div className="size-10 shrink-0 overflow-hidden rounded-[10px] bg-white ring-1 ring-[#e3e8ee] xl:size-11 xl:rounded-[12px]">
+                              <div className="size-16 shrink-0 overflow-hidden rounded-[12px] bg-white ring-1 ring-black/5 xl:size-[76px]">
                                 {b.provider?.logoUrl ? (
                                   // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
                                   <img
                                     src={b.provider.logoUrl}
                                     alt=""
-                                    className="h-full w-full object-contain p-1"
+                                    className="h-full w-full object-contain p-0.5"
                                   />
                                 ) : (
                                   <ImageOrPlaceholder

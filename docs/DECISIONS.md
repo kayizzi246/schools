@@ -841,3 +841,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - One large photo and two stacked beside it, as before; every 4.5 seconds each photo moves one place on (`photo-hero.tsx`, `.photo-tile` in globals.css). Arrows everywhere, swipe on phones, where one photo shows at a time.
 - It waits while someone points at it, uses the keyboard on it, has a photo open, or has scrolled past it. It has a pause button, and starts paused with reduced motion: moving content without a way to stop it fails WCAG 2.2.2.
 - Plain CSS transitions on position and size, not `transform`, so photos are cropped anew while they grow and never look stretched.
+
+## 2026-12-17 · Larger logos in the lists (owner: "show clear and well")
+
+- Result rows: 96px on desktop (was 72) and 76px on phones (was 64); bursaries 76 and 64px (was 44 and 40). The stored logos are 512px, so size was the limit: small lettering needs the pixels. The browser hint `-webkit-optimize-contrast` made no visible difference in a test.
+- On narrow phones the line under the name wraps (the rating was cut off) and "/ term" sits under the price.

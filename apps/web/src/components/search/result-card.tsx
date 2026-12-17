@@ -145,7 +145,7 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-16 shrink-0 overflow-hidden rounded-[14px] bg-white text-base shadow-[0_1px_3px_rgb(16_24_40/0.1)] ring-1 ring-black/5 xl:size-[72px] xl:rounded-[16px]',
+            'block size-[76px] shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-black/5 xl:size-24',
           )}
           tabIndex={-1}
           aria-hidden
@@ -170,7 +170,7 @@ export function ListingRow({
             </ResultLink>
           </h3>
           {/* relative: keeps the hidden "stars from" text inside the clipped line, or it widens the page on phones. */}
-          <p className="relative mt-0.5 flex items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden xl:flex-wrap">
+          <p className="relative mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden">
             {result.featured ? (
               <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[11px] font-bold text-warn xl:hidden">
                 Featured
@@ -238,7 +238,11 @@ export function ListingRow({
           <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>
-          {d.priceUnit && <span className="ml-1 text-[12px] text-muted">{d.priceUnit}</span>}
+          {d.priceUnit && (
+            <span className="ml-1 text-[12px] text-muted max-[420px]:ml-0 max-[420px]:block max-[420px]:leading-tight">
+              {d.priceUnit}
+            </span>
+          )}
         </p>
       </div>
 

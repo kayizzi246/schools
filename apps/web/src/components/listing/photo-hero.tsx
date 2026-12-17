@@ -1,32 +1,42 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { ChevronLeft, ChevronRight, Images, Pause, Play, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
+/** How long each picture stays in the large place. */
+const STAY_MS = 4500;
 
 type Photo = { url: string; thumb: string; caption: string | null };
 
 /**
- * Tall photo hero at the top of a profile: one large picture and up to four smaller ones beside it
- * (phones: one picture with a counter). Any picture opens a full-screen viewer with next / previous.
+ * The cover photos at the top of a profile: a carousel that keeps its grid (owner, 2026-12-16). One large picture and
+ * two stacked beside it; "next" moves every picture one place on, so the upper small one grows into the large one and
+ * the next one comes in from below. Phones: one picture at a time, with swipe. It moves by itself, waits while someone
+ * points at it, uses the keyboard on it or looks at a picture, and has a pause button (WCAG 2.2.2); with reduced motion
+ * it starts paused. Any picture opens a full-screen viewer. Places and movement: `.photo-tile` in globals.css.
  */
 export function PhotoHero({
   name,
   photos,
   className = 'mt-4',
-  cover,
 }: {
   name: string;
   photos: Photo[];
   className?: string;
-  /** A shorter strip as the cover at the top of a profile. */
-  cover?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
+  /** The picture in the large place. Counts on past the ends, so each tile keeps its key while it moves. */
+  const [first, setFirst] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [held, setHeld] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const count = photos.length;
+  const nth = (v: number) => ((v % count) + count) % count;
   const show = (i: number) => {
     setAt(i);
     setOpen(true);
@@ -34,74 +44,113 @@ export function PhotoHero({
   const step = useCallback((d: number) => setAt((i) => (i + d + count) % count), [count]);
   const alt = (i: number) => photos[i]?.caption ?? `${name}, photo ${i + 1} of ${count}`;
 
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+  }, []);
+  // `first` restarts the wait, so a picture chosen by hand stays its full time too.
+  useEffect(() => {
+    if (!playing || held || open || count < 2) return;
+    const timer = setInterval(() => {
+      const b = box.current?.getBoundingClientRect();
+      if (!document.hidden && b && b.bottom > 0 && b.top < window.innerHeight) setFirst((v) => v + 1);
+    }, STAY_MS);
+    return () => clearInterval(timer);
+  }, [playing, held, open, count, first]);
+
   if (count === 0)
     return (
       <div
         aria-hidden
         className={cn(
           className,
-          'grid place-items-center rounded-[20px] bg-navy font-display text-6xl font-extrabold text-white/25',
-          cover ? 'h-[160px] sm:h-[200px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]',
+          'grid h-[160px] place-items-center rounded-[20px] bg-navy font-display text-6xl font-extrabold text-white/25 sm:h-[200px]',
         )}
       >
         {initials(name)}
       </div>
     );
 
-  // Cover: one big picture and two stacked beside it; otherwise up to four beside it.
-  const side = photos.slice(1, cover ? 3 : 5);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
   };
+  const onTouchEnd = (e: TouchEvent) => {
+    const from = touch.current;
+    const to = e.changedTouches[0];
+    touch.current = null;
+    if (!from || !to || count < 2) return;
+    const dx = to.clientX - from.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(to.clientY - from.y))
+      setFirst((v) => v + (dx < 0 ? 1 : -1));
+  };
+  /** One picture waits on each side of the visible ones, ready to come in. */
+  const places = count === 1 ? [0] : [-1, 0, 1, 2, 3];
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <section aria-label="Photos" className={cn('relative', className)}>
+      <section
+        ref={box}
+        aria-label="Photos"
+        aria-roledescription="carousel"
+        className={cn('relative touch-pan-y', className)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
+        onBlur={() => setHeld(false)}
+        onTouchStart={(e) => {
+          const t = e.touches.length === 1 ? e.touches[0] : undefined;
+          touch.current = t ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={onTouchEnd}
+      >
         <div
-          className={cn(
-            'grid gap-2 overflow-hidden rounded-[20px]',
-            'grid-rows-[minmax(0,1fr)]',
-            cover ? 'h-[280px] sm:h-[380px] lg:h-[460px]' : 'h-[280px] sm:h-[380px] lg:h-[480px]',
-            side.length > 0 &&
-              (cover
-                ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
-                : 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'),
-          )}
+          data-count={Math.min(count, 3)}
+          className="photo-grid relative h-[280px] overflow-hidden rounded-[20px] sm:h-[380px] lg:h-[460px]"
         >
-          <HeroTile photo={photos[0]!} alt={alt(0)} onOpen={() => show(0)} eager />
-          {side.length > 0 && (
-            <div
-              className={cn(
-                'hidden min-h-0 gap-2 md:grid',
-                cover
-                  ? side.length > 1 && 'grid-rows-[minmax(0,1fr)_minmax(0,1fr)]'
-                  : side.length > 1 && 'grid-cols-2',
-                !cover && side.length > 2 && 'grid-rows-2',
-              )}
-            >
-              {side.map((p, i) => (
-                <HeroTile
-                  key={p.url}
-                  photo={p}
-                  alt={alt(i + 1)}
-                  onOpen={() => show(i + 1)}
-                  className={!cover && side.length === 3 && i === 0 ? 'row-span-2' : undefined}
-                />
-              ))}
-            </div>
-          )}
+          {places.map((place) => {
+            const i = nth(first + place);
+            return (
+              <HeroTile
+                key={first + place}
+                place={place}
+                photo={photos[i]!}
+                alt={alt(i)}
+                onOpen={() => show(i)}
+                eager={place === 0}
+              />
+            );
+          })}
         </div>
         {count > 1 && (
-          <button
-            type="button"
-            onClick={() => show(0)}
-            className="absolute right-3 bottom-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[14px] font-bold text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
-          >
-            <Images className="size-4" aria-hidden />
-            <span className="md:hidden">1 / {count}</span>
-            <span className="max-md:hidden">{cover ? `1 / ${count}` : `Show all ${count} photos`}</span>
-          </button>
+          <>
+            <GridBtn side="left" onClick={() => setFirst((v) => v - 1)} />
+            <GridBtn side="right" onClick={() => setFirst((v) => v + 1)} />
+            <div className="absolute right-3 bottom-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPlaying((v) => !v)}
+                aria-label={playing ? 'Stop the photos from moving' : 'Let the photos move'}
+                className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/95 text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
+              >
+                {playing ? (
+                  <Pause className="size-4 fill-current" aria-hidden />
+                ) : (
+                  <Play className="size-4 fill-current" aria-hidden />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => show(nth(first))}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[14px] font-bold text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
+              >
+                <Images className="size-4" aria-hidden />
+                <span className="sr-only">Show all photos, </span>
+                <span className="tabular-nums" aria-live={playing && !held ? 'off' : 'polite'}>
+                  {nth(first) + 1} / {count}
+                </span>
+              </button>
+            </div>
+          </>
         )}
       </section>
 
@@ -179,36 +228,54 @@ export function PhotoHero({
 
 function HeroTile({
   photo,
+  place,
   alt,
   onOpen,
   eager,
-  className,
 }: {
   photo: Photo;
+  /** 0 = large, 1 and 2 = beside it, -1 and 3 = waiting outside. */
+  place: number;
   alt: string;
   onOpen: () => void;
   eager?: boolean;
-  className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onOpen}
+      data-place={place}
       aria-label={`Open photo: ${alt}`}
-      className={cn(
-        'group relative block h-full min-h-0 w-full cursor-zoom-in overflow-hidden bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset',
-        className,
-      )}
+      className="photo-tile group cursor-zoom-in overflow-hidden bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- storage URL, already sized */}
       <img
         src={photo.url}
         alt=""
+        draggable={false}
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : undefined}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
       />
       <span aria-hidden className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
+    </button>
+  );
+}
+
+/** Arrow on the grid: white, so it shows on every photo. */
+function GridBtn({ side, onClick }: { side: 'left' | 'right'; onClick: () => void }) {
+  const Icon = side === 'left' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={side === 'left' ? 'Previous photo' : 'Next photo'}
+      className={cn(
+        'absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/95 text-navy transition-transform hover:bg-white active:scale-95 focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none',
+        side === 'left' ? 'left-3' : 'right-3',
+      )}
+    >
+      <Icon className="size-5" aria-hidden />
     </button>
   );
 }

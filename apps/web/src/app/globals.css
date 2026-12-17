@@ -306,6 +306,62 @@
   }
 }
 
+/* Profile photos (components/listing/photo-hero.tsx): a carousel that keeps its grid. Each picture has a place and
+   slides and grows into the next one. Phones: one picture, the others wait left and right. */
+.photo-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition-property: top, left, width, height, visibility;
+  transition-duration: 0.55s;
+  transition-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.photo-tile[data-place='-1'] {
+  left: calc(-100% - 8px);
+  visibility: hidden;
+}
+.photo-tile:is([data-place='1'], [data-place='2'], [data-place='3']) {
+  left: calc(100% + 8px);
+  visibility: hidden;
+}
+@media (min-width: 768px) {
+  .photo-grid:not([data-count='1']) {
+    --big: calc((100% - 8px) * 2 / 3);
+    --small: calc((100% - 8px) / 3);
+    --half: calc((100% - 8px) / 2);
+  }
+  .photo-grid:not([data-count='1']) .photo-tile {
+    width: var(--big);
+  }
+  .photo-tile[data-place='-1'] {
+    left: calc(-1 * var(--big) - 8px);
+  }
+  .photo-grid .photo-tile:is([data-place='1'], [data-place='2'], [data-place='3']) {
+    left: calc(var(--big) + 8px);
+    width: var(--small);
+  }
+  .photo-tile[data-place='1'] {
+    visibility: visible;
+  }
+  .photo-tile:is([data-place='2'], [data-place='3']) {
+    top: calc(100% + 8px);
+  }
+  .photo-grid[data-count='3'] .photo-tile:is([data-place='1'], [data-place='2'], [data-place='3']) {
+    height: var(--half);
+  }
+  .photo-grid[data-count='3'] .photo-tile[data-place='2'] {
+    top: calc(var(--half) + 8px);
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-tile {
+    transition: none;
+  }
+}
+
 /* Login and sign-up (owner, 2026-12-16): a white form side beside the green one. */
 /* Bold borders (owner). 2.2px, because wide screens draw the page at 95% and a border is rounded down to whole pixels. */
 .auth-side main input:not([type='checkbox'], [type='radio']),

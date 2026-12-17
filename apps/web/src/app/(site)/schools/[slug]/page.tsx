@@ -220,7 +220,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <BackButton fallback="/schools" label="Back to schools" />
-      <PhotoHero name={s.name} photos={s.photos} className="mt-3" cover />
+      <PhotoHero name={s.name} photos={s.photos} className="mt-3" />
       {!s.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.

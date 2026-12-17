@@ -162,7 +162,7 @@ export default async function InstitutionPage({ params }: Props) {
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
       <BackButton fallback="/institutions" label="Back to universities" />
-      <PhotoHero name={i.name} photos={i.photos} className="mt-3" cover />
+      <PhotoHero name={i.name} photos={i.photos} className="mt-3" />
       {!i.verified && (
         <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.

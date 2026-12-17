@@ -835,3 +835,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - The web app takes the name from `apps/web/src/lib/brand.ts`, emails from `renderEmail`. `NEXT_PUBLIC_BRAND_NAME` (web build), `BRAND_NAME` and `EMAIL_FROM` (API) win when they are set, so a server that still holds the old name there must be changed too.
 - "SchoolsPortal" is one word; in the logo the colour splits it. The installed app is called "SchoolsPortal". (It was "Schools Port UG" for a few minutes the same day.)
 - The domain, database and Docker names did not change.
+
+## 2026-12-16 · Profile photos: an automatic carousel that keeps its grid (owner)
+
+- One large photo and two stacked beside it, as before; every 4.5 seconds each photo moves one place on (`photo-hero.tsx`, `.photo-tile` in globals.css). Arrows everywhere, swipe on phones, where one photo shows at a time.
+- It waits while someone points at it, uses the keyboard on it, has a photo open, or has scrolled past it. It has a pause button, and starts paused with reduced motion: moving content without a way to stop it fails WCAG 2.2.2.
+- Plain CSS transitions on position and size, not `transform`, so photos are cropped anew while they grow and never look stretched.

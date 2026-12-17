@@ -1,8 +1,8 @@
 // Re-process the school and institution logos that were uploaded before logos were cleaned at upload (owner,
 // 2026-12-14: "the logos have to be very clear"). The same steps as MediaService.cleanLogo: trim the empty border,
 // enlarge to 512 px with Lanczos, sharpen lightly, save as a high-quality WebP. Logos already cleaned (key ends in
-// -clean.webp or -ai.webp) are skipped, so it is safe to run again. With GEMINI_API_KEY set, logos are
-// first made clearer by AI (Gemini, same as the API; paid per picture). Logos already cleaned: scripts/image-ai.cjs.
+// -clean.webp or -ai.webp) are skipped, so it is safe to run again. Logos are first made
+// clearer by AI, as in the API (IMAGE_AI=false: not). Logos already cleaned: scripts/image-ai.cjs.
 //   node scripts/clean-logos.cjs [--dry-run]       (dev: pnpm --filter @edu/api clean-logos)
 const sharp = require('sharp');
 sharp.cache(false);
@@ -26,10 +26,7 @@ const LOGO = 512;
 /** The API's own upscaler, from the build (dev: run `pnpm --filter @edu/api build` first). */
 function aiUpscale(input) {
   const { upscaleImage } = require('../dist/media/image-ai.js');
-  return upscaleImage(input, {
-    apiKey: env.GEMINI_API_KEY,
-    model: env.IMAGE_AI_MODEL || 'gemini-nano-banana-3',
-  });
+  return upscaleImage(input);
 }
 
 async function cleanLogo(input) {
@@ -62,7 +59,7 @@ async function main() {
       })
     ).map((r) => ({ ...r, model: 'institution' })),
   ].filter((r) => !/-(clean|ai)\.webp$/.test(r.logoKey));
-  const ai = Boolean(env.GEMINI_API_KEY);
+  const ai = env.IMAGE_AI !== 'false';
   console.log(`${rows.length} logo(s) to clean${ai ? ', with AI' : ''}${DRY ? ' (dry run)' : ''}`);
   let before = 0;
   let after = 0;

@@ -1,87 +1,74 @@
+import { fork } from 'node:child_process';
+import path from 'node:path';
 import sharp from 'sharp';
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+/** The result is a different picture: do not try again, it would come out the same. */
+export class ImageAiSkipped extends Error {}
+
+/** Longest side that goes into the model, which makes it 4 times larger. More takes much longer and shows no more. */
+export const AI_INPUT = 640;
+const SCRIPT = path.join(__dirname, '../../ai/upscale.cjs'); // the same from src/media and dist/media
+const TIMEOUT_MS = 10 * 60_000;
+
+type Raw = { pixels: Buffer; width: number; height: number };
 
 /**
- * Gemini will not do this picture (bad request, refused, or the result is a different picture): do not try again.
- * `setup` = it will do no picture at all until the key, the billing or the model name is put right.
+ * Make a picture larger and cleaner with Real-ESRGAN (owner, 2026-12-17: "i want free"; replaces Gemini): an open model
+ * that runs on our own server, so no key, no cost, and no picture leaves it. Used by the API and scripts/*.cjs.
  */
-export class ImageAiSkipped extends Error {
-  constructor(
-    message: string,
-    readonly setup = false,
-  ) {
-    super(message);
-  }
-}
-
-type Interaction = {
-  status?: string;
-  steps?: { type: string; content?: { type: string; data?: string }[] }[];
-  error?: { message?: string };
-};
-
-/**
- * Enlarge a small picture with Gemini's "upscale" task (owner, 2026-12-16): up to 2K, keeping the composition and the
- * shape. No prompt is sent: this task takes pictures only. `store: false` so Google keeps no copy in the project's
- * logs, and the picture is re-encoded first, which removes EXIF (GPS). Used by the API and scripts/clean-logos.cjs.
- */
-export async function upscaleImage(
-  input: Buffer,
-  { apiKey, model, maxSide }: { apiKey: string; model: string; maxSide?: number },
-): Promise<Buffer> {
-  // White behind transparent logos (logos are shown on white). PNG: no new compression marks to enlarge.
-  const png = await sharp(input, { failOn: 'none' })
+export async function upscaleImage(input: Buffer): Promise<Buffer> {
+  // White behind transparent logos (logos are shown on white).
+  const { data, info } = await sharp(input, { failOn: 'none' })
     .rotate()
-    .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: AI_INPUT, height: AI_INPUT, fit: 'inside', withoutEnlargement: true })
     .flatten({ background: '#ffffff' })
-    .png()
+    .toColourspace('srgb')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const raw = { width: info.width, height: info.height, channels: 3 as const };
+  const result = await runModel({ pixels: data, width: info.width, height: info.height });
+  const out = await sharp(result.pixels, {
+    raw: { width: result.width, height: result.height, channels: 3 },
+  })
+    .png({ compressionLevel: 3 })
     .toBuffer();
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json', 'api-revision': '2026-05-20' },
-    body: JSON.stringify({
-      model,
-      store: false,
-      input: [{ type: 'image', mime_type: 'image/png', data: png.toString('base64') }],
-      generation_config: { image_config: { task: 'upscale' } },
-      response_format: { type: 'image', image_size: '2K', mime_type: 'image/png' },
-    }),
-    signal: AbortSignal.timeout(180_000),
-  });
-  // Errors come wrapped in a list: [{ error }].
-  const json = (await res.json().catch(() => ({}))) as Interaction | Interaction[];
-  const body = (Array.isArray(json) ? json[0] : json) ?? {};
-  if (!res.ok) {
-    const text = `Gemini ${res.status}: ${body.error?.message?.slice(0, 300) ?? 'no details'}`;
-    // Busy or down: the queue tries again later. Anything else would fail the same way.
-    if (res.status === 429 || res.status >= 500) throw new Error(text);
-    throw new ImageAiSkipped(text, [401, 403, 404].includes(res.status) || /api key|billing/i.test(text));
-  }
-  const data = body.steps
-    ?.filter((s) => s.type === 'model_output')
-    .flatMap((s) => s.content ?? [])
-    .find((c) => c.type === 'image' && c.data)?.data;
-  if (!data) throw new ImageAiSkipped(`Gemini gave no picture (${body.status ?? 'no status'})`);
-  const out = Buffer.from(data, 'base64');
-  if (!(await samePicture(png, out))) throw new ImageAiSkipped('Gemini changed the picture too much');
+  if (!(await samePicture(await sharp(data, { raw }).png().toBuffer(), out)))
+    throw new ImageAiSkipped('the AI changed the picture too much');
   return out;
 }
 
+function runModel(input: Raw): Promise<Raw> {
+  return new Promise((resolve, reject) => {
+    const child = fork(SCRIPT, { serialization: 'advanced', execArgv: [] });
+    const done = (error?: Error, out?: Raw) => {
+      clearTimeout(timer);
+      child.kill('SIGKILL');
+      if (out) resolve(out);
+      else reject(error!);
+    };
+    const timer = setTimeout(() => done(new Error('the AI took too long')), TIMEOUT_MS);
+    child.once('message', (out: Raw) => done(undefined, out));
+    child.once('error', done);
+    child.once('exit', (code, signal) => done(new Error(`the AI stopped (${signal ?? code})`))); // no effect after a result
+    child.send(input, (e) => e && done(e));
+  });
+}
+
 /**
- * Does `a` show clearly more detail than `b`, the same picture? Adds up the edges of a grey 800 px copy, cleaned of
- * noise first, as noise looks like detail. Checked on the demo photos: the same photo blurred has 41 to 70% of the
- * edges of the sharp one.
+ * Does `a` show clearly more detail than `b`, the same picture? Adds up the edges of a grey 1200 px copy, cleaned
+ * of noise first, as noise looks like detail. The model sharpens every edge a little, so the limit is high: on 9 demo
+ * photos it gave 0.83 to 1.31 times the edges for the sharp originals and 1.35 to 2.16 for blurred copies, except one
+ * very blurred copy (1.16), which would stay as it is.
  */
 export async function moreDetail(a: Buffer, b: Buffer): Promise<boolean> {
   const [da, db] = await Promise.all([a, b].map(edges));
-  return da! > db! * 1.05;
+  return da! > db! * 1.32;
 }
 
 async function edges(input: Buffer): Promise<number> {
   const { data, info } = await sharp(input, { failOn: 'none' })
     .rotate()
-    .resize(800, 800, { fit: 'inside' })
+    .resize(1200, 1200, { fit: 'inside' })
     .flatten({ background: '#ffffff' })
     .toColourspace('b-w')
     .median(3)

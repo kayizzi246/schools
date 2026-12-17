@@ -6,7 +6,8 @@
 
 ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-bookworm-slim AS base
-ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
+# onnxruntime-node (image AI): do not fetch its graphics card files, hundreds of MB.
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true ONNXRUNTIME_NODE_INSTALL=skip
 RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo
@@ -37,7 +38,8 @@ RUN cd apps/api && npx tsc ../../packages/db/prisma/seed.ts --outDir dist-seed -
 
 # 3) Production dependencies only (prisma CLI is a runtime dependency of @edu/db for migrations).
 FROM manifests AS prod-deps
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --filter "@edu/api..."
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --filter "@edu/api..." \
+  && find node_modules/.pnpm -type d -path '*/onnxruntime-node/bin/*' \( -name darwin -o -name win32 \) -prune -exec rm -rf {} +
 
 # 4) Small runtime image, non-root.
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
@@ -51,6 +53,7 @@ COPY --from=build --chown=node:node /repo/packages/db/dist packages/db/dist
 COPY --from=build --chown=node:node /repo/apps/api/dist apps/api/dist
 COPY --from=build --chown=node:node /repo/apps/api/dist-seed apps/api/dist-seed
 COPY --chown=node:node apps/api/scripts apps/api/scripts
+COPY --chown=node:node apps/api/ai apps/api/ai
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 4000

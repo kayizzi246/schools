@@ -803,7 +803,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **"Your week"** (same day): on the hero green (`bg-hero`) with two slow lights and small gold specks (`WeekSky`, `.week-sky`); they stand still with reduced motion. Replaces the white card with the green to gold edge.
 - Replaces the black sidebar with the white page panel (2026-12-14) and the pastel number cards (2026-12-15).
 
-## 2026-12-16 · Gemini makes photos and small logos clearer (owner; replaces Replicate)
+## 2026-12-16 · Gemini makes photos and small logos clearer (owner; replaces Replicate; replaced 2026-12-17, see the end)
 
 - `apps/api/src/media/image-ai.ts` calls the Gemini Interactions API with the "upscale" task (model `gemini-nano-banana-3`, the only one with it), to 2K. The task takes no prompt and keeps the composition and the shape. Off until `GEMINI_API_KEY` is set.
 - Every logo (owner, 2026-12-17; before, only under 512 px) and every listing photo of 320 px or more go to it, in a background job. The plain version shows at once (owner, same day: "all uploaded images"; before, only photos under 1200 px). About $0.05 per photo, also when the result is not used.
@@ -856,3 +856,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 ## 2026-12-17 · Larger tiles and 2027 panel on the home page (owner)
 
 - The four tiles and the 2027 panel are 1480px wide at most (was 1200), with taller tiles and larger text, numbers and bus.
+
+## 2026-12-17 · Image AI is free and runs on our own server (owner: "i want free"; replaces Gemini)
+
+- Gemini has no free tier for pictures. Now: Real-ESRGAN `realesr-general-x4v3` (denoise 0.5), BSD-3-Clause, as a 4.9 MB ONNX file in `apps/api/ai`, run on the processor with `onnxruntime-node` (MIT). No key, no cost, and no picture leaves the server. This also settles the open point on Google's terms and users under 18.
+- It sharpens and removes noise; it does not invent what is not there. Unreadable words stay unreadable, and small lettering in a logo can get worse: the school's own picture stays saved and "Use my own photo / logo" stays.
+- Each picture gets its own process (`ai/upscale.cjs`, two threads, low priority): a crash or lack of memory does not stop SMS, email and the other jobs. Own queue `image-ai`, one at a time.
+- Pictures go in at 640 px at most and come out at up to 2560 px. More input takes longer and brought no more detail in a test.
+- The model sharpens every edge a little, so a photo over 640 px changes only when the result shows over 32% more edges (`moreDetail`, was 5%). Test on 9 demo photos: all sharp ones stayed; of 27 blurred or enlarged copies 23 were improved.
+- Only with `QUEUE_MODE=redis`: on Vercel it is off. Whether the size of onnxruntime fits Vercel's limit was not tested.
+- The Docker build skips the graphics card files of onnxruntime (`ONNXRUNTIME_NODE_INSTALL=skip`) and removes its Windows and Mac files.

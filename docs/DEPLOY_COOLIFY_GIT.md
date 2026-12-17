@@ -149,12 +149,14 @@ demo admin `+256700000010`):
 Later deploys skip it while the demo data exists. Before the real launch: remove `SEED_DEMO`, and wipe the demo
 data (ask for a clean-up step) before importing real schools (`pnpm db:import`, docs/IMPORT_GUIDE.md).
 
-## 7. Clearer pictures with AI (Gemini, optional)
+## 7. Clearer pictures with AI (free, on by default)
 
-Costs about $0.05 per picture. Google's terms do not allow the Gemini API in sites that people under 18 are likely to
-use: settle that with Google before you switch it on.
+A free model on your own server (`worker` container): no key, no cost per picture. It does one picture at a time, uses
+two processor cores and several hundred MB of memory while it works, and starts by itself after an upload.
 
-1. Make a key at aistudio.google.com in a project with billing on (this kind of picture has no free tier).
-2. Coolify → Environment variables → `GEMINI_API_KEY=<key>` → Save → **Redeploy** (a restart does not read new values).
-3. Coolify → Terminal → `api` container: `node scripts/image-ai.cjs`. It says WORKS, or what is wrong.
-4. Pictures uploaded earlier: `node scripts/image-ai.cjs --old --dry-run` counts them, without `--dry-run` it sends them.
+1. Try it: Coolify → Terminal → `api` container: `node scripts/image-ai.cjs`. It says WORKS and how many seconds it
+   took, or what is wrong.
+2. Pictures uploaded earlier: `node scripts/image-ai.cjs --old --dry-run` counts them, without `--dry-run` it sends them.
+3. Switch it off: environment variable `IMAGE_AI=false` → Save → **Redeploy**.
+
+`GEMINI_API_KEY` and `IMAGE_AI_MODEL` are no longer used: delete them in Coolify.

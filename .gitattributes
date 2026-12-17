@@ -4,3 +4,4 @@
 *.webp binary
 *.pdf binary
 *.xlsx binary
+*.onnx binary

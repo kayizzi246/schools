@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { env } from '../config/env';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ImageAiSkipped, moreDetail } from './image-ai';
+import { ImageAiSkipped, moreDetail, samePicture } from './image-ai';
 import { MediaService } from './media.service';
 
 /** A logo mark on a white border, at a given size (PNG). */
@@ -25,81 +25,56 @@ describe('logo clean-up', () => {
   });
 });
 
-/** What Gemini answers with a picture in it. */
-const answer = (picture: Buffer) =>
-  new Response(
-    JSON.stringify({
-      status: 'completed',
-      steps: [
-        { type: 'thought' },
-        { type: 'model_output', content: [{ type: 'image', data: picture.toString('base64') }] },
-      ],
-    }),
-  );
-
-describe('AI upscaling (Gemini)', () => {
-  const realFetch = global.fetch;
-  const key = env.GEMINI_API_KEY;
+describe('AI upscaling', () => {
+  jest.setTimeout(120_000); // real pictures, slow on a busy computer
+  const mode = env.QUEUE_MODE;
+  /** The model is slow: these tests put a picture in its place. One test below runs the real one. */
+  const answer = (picture: Buffer) => jest.spyOn(MediaService, 'aiUpscale').mockResolvedValue(picture);
   beforeEach(() => {
-    env.GEMINI_API_KEY = 'test-key';
+    env.QUEUE_MODE = 'redis';
   });
   afterEach(() => {
-    global.fetch = realFetch;
-    env.GEMINI_API_KEY = key;
+    jest.restoreAllMocks();
+    env.QUEUE_MODE = mode;
   });
 
-  it('sends only the picture, asks Google not to keep it, and returns the larger one', async () => {
-    const big = await logoPng(256);
-    let sent: RequestInit | undefined;
-    global.fetch = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-      sent = init;
-      return answer(big);
-    }) as typeof fetch;
-    const out = await MediaService.aiUpscale(await logoPng(64));
-    expect(out.equals(big)).toBe(true);
-    expect((sent!.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
-    const body = JSON.parse(sent!.body as string);
-    expect(body).toMatchObject({
-      model: 'gemini-nano-banana-3',
-      store: false,
-      generation_config: { image_config: { task: 'upscale' } },
-    });
-    expect(body.input).toEqual([{ type: 'image', mime_type: 'image/png', data: expect.any(String) }]);
+  it('runs the real model: 4 times larger, and more detail in a blurred photo', async () => {
+    const photo = readFileSync(path.join(__dirname, '../../scripts/demo-photos/classroom-chairs.jpg'));
+    const small = await sharp(await sharp(photo).resize(240).toBuffer())
+      .blur(0.8)
+      .jpeg()
+      .toBuffer();
+    const out = await MediaService.aiUpscale(small);
+    expect((await sharp(out).metadata()).width).toBe(960);
+    expect(await moreDetail(out, small)).toBe(true);
+    // A transparent logo gets a white background, as the logos are shown on white.
+    const clear = await sharp({ create: { width: 40, height: 40, channels: 4, background: '#00000000' } })
+      .png()
+      .toBuffer();
+    expect((await sharp(await MediaService.aiUpscale(clear)).stats()).channels[0]!.mean).toBeGreaterThan(245);
   });
 
-  it('tries again later when Gemini is busy, not when it refuses', async () => {
-    const reply = (status: number) =>
-      (global.fetch = jest.fn(
-        async () => new Response(JSON.stringify({ error: { message: 'no luck' } }), { status }),
-      ) as typeof fetch);
-    const img = await logoPng(64);
-    reply(503);
-    const busy = await MediaService.aiUpscale(img).catch((e) => e);
-    expect(busy).not.toBeInstanceOf(ImageAiSkipped);
-    expect(busy.message).toContain('no luck');
-    reply(400);
-    await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
-    // As Gemini really answers a wrong key (2026-12-17): the error is wrapped in a list.
-    const wrongKey = [{ error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }];
-    global.fetch = jest.fn(
-      async () => new Response(JSON.stringify(wrongKey), { status: 400 }),
-    ) as typeof fetch;
-    const wrong = await MediaService.aiUpscale(img).catch((e) => e);
-    expect(wrong).toMatchObject({ setup: true, message: expect.stringContaining('API key not valid') });
-    global.fetch = jest.fn(async () => new Response(JSON.stringify({ status: 'completed' }))) as typeof fetch;
-    await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
-  });
-
-  it('drops a result that is another picture or another shape', async () => {
+  it('knows a result that is another picture or another shape', async () => {
     const make = (width: number, height: number, background: string) =>
       sharp({ create: { width, height, channels: 3, background } })
         .png()
         .toBuffer();
     const img = await make(60, 40, '#336699');
-    global.fetch = jest.fn(async () => answer(await make(600, 400, '#ffffff'))) as typeof fetch;
-    await expect(MediaService.aiUpscale(img)).rejects.toThrow('changed the picture');
-    global.fetch = jest.fn(async () => answer(await make(400, 400, '#336699'))) as typeof fetch;
-    await expect(MediaService.aiUpscale(img)).rejects.toThrow('changed the picture');
+    expect(await samePicture(img, await make(600, 400, '#336699'))).toBe(true);
+    expect(await samePicture(img, await make(600, 400, '#ffffff'))).toBe(false);
+    expect(await samePicture(img, await make(400, 400, '#336699'))).toBe(false);
+  });
+
+  it('keeps the upload when the AI changed the picture, and tries again after a crash', async () => {
+    const storage = { getBuffer: async () => logoPng(64), remove: jest.fn(), put: jest.fn() };
+    const media = new MediaService({} as never, storage as never, {} as never);
+    const job = { kind: 'school' as const, id: 's1', clean: 'a-clean.webp', original: 'a.png' };
+    const ai = jest.spyOn(MediaService, 'aiUpscale');
+    ai.mockRejectedValueOnce(new Error('the AI stopped (SIGKILL)'));
+    await expect(media.logoAi(job)).rejects.toThrow('stopped'); // the queue runs it again
+    ai.mockRejectedValueOnce(new ImageAiSkipped('changed'));
+    await media.logoAi(job);
+    expect(storage.put).not.toHaveBeenCalled();
   });
 
   it('shows the clearer photo, keeps the plain sizes, and leaves sharp photos alone', async () => {
@@ -128,7 +103,7 @@ describe('AI upscaling (Gemini)', () => {
     const audit = { revalidate: jest.fn() };
     const media = new MediaService(prisma as never, storage as never, audit as never);
     const big = await photoOf(2400);
-    global.fetch = jest.fn(async () => answer(big)) as typeof fetch;
+    const ai = answer(big);
 
     expect(await media.photoVariants('p1')).toBe(true);
     await media.photoAi('p1');
@@ -143,29 +118,23 @@ describe('AI upscaling (Gemini)', () => {
     expect((await sharp(files.get('p/a-ai-lg.webp')!).metadata()).width).toBe(1600);
     expect(audit.revalidate).toHaveBeenCalledWith(['school:lakeview', 'listings']);
 
-    // Done once only: a second run does not pay for it again.
+    // Done once only: a second run does not do it again.
     await media.photoAi('p1');
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(ai).toHaveBeenCalledTimes(1);
 
-    // Deleted while Gemini worked: no file stays behind.
+    // Deleted while the AI worked: no file stays behind.
     photo.variants = { sm: 'p/a-sm.webp', md: 'p/a-md.webp', lg: 'p/a-lg.webp' };
     updateMany.mockResolvedValueOnce({ count: 0 });
     await media.photoAi('p1');
     expect([...files.keys()].some((k) => k.includes('-ai-'))).toBe(false);
 
-    // Every photo goes to the AI, also a large one. It is sent smaller, and a sharp one stays as the school sent it.
+    // Every photo goes to the AI, also a large one. A sharp one stays as the school sent it.
     const sharpOne = readFileSync(path.join(__dirname, '../../scripts/demo-photos/pupils-outside.jpg'));
     const blurred = await sharp(sharpOne).blur(3).jpeg().toBuffer();
-    let sentWidth = 0;
-    global.fetch = jest.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-      const sent = Buffer.from(JSON.parse(init!.body as string).input[0].data, 'base64');
-      sentWidth = (await sharp(sent).metadata()).width;
-      return answer(sharpOne);
-    }) as typeof fetch;
+    answer(sharpOne);
     files.set('p/a.jpg', await sharp(blurred).resize(2000).jpeg().toBuffer());
     expect(await media.photoVariants('p1')).toBe(true);
     await media.photoAi('p1');
-    expect(sentWidth).toBe(1200);
     expect(photo.variants).toMatchObject({ lg: 'p/a-ai-lg.webp', plainLg: 'p/a-lg.webp' });
 
     files.set('p/a.jpg', await sharp(sharpOne).resize(2000).jpeg().toBuffer());
@@ -176,7 +145,7 @@ describe('AI upscaling (Gemini)', () => {
     files.set('p/a.jpg', await photoOf(150));
     expect(await media.photoVariants('p1')).toBe(false);
     files.set('p/a.jpg', await photoOf(600));
-    env.GEMINI_API_KEY = '';
+    env.QUEUE_MODE = 'inline';
     expect(await media.photoVariants('p1')).toBe(false);
   });
 
@@ -215,7 +184,7 @@ describe('AI upscaling (Gemini)', () => {
     const { key, aiFrom } = await media.logo('s/a.png');
     expect({ key, aiFrom }).toEqual({ key: 's/a-clean.webp', aiFrom: 's/a.png' });
     const same = files.get('s/a.png')!;
-    global.fetch = jest.fn(async () => answer(same)) as typeof fetch;
+    answer(same);
     await media.logoAi({ kind: 'school', id: 's1', clean: key, original: aiFrom! });
     expect(updateMany).not.toHaveBeenCalled();
     expect([...files.keys()]).toEqual(['s/a-clean.webp']);
@@ -260,7 +229,7 @@ describe('AI upscaling (Gemini)', () => {
 
   it('swaps the logo only if the school did not change it meanwhile', async () => {
     const big = await logoPng(1024);
-    global.fetch = jest.fn(async () => answer(big)) as typeof fetch;
+    answer(big);
     const files = new Map<string, Buffer>([['schools/s1/logo/a.png', await logoPng(64)]]);
     const storage = {
       getBuffer: jest.fn(async (_b: string, k: string) => files.get(k)!),

@@ -10,12 +10,12 @@ import { AuditService } from '../audit/audit.service';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
-import { ImageAiSkipped, moreDetail, upscaleImage } from './image-ai';
+import { AI_INPUT, ImageAiSkipped, moreDetail, upscaleImage } from './image-ai';
 import { compressVideo, probeVideo, VideoError, videoPoster } from './video';
 
 const VARIANTS = { sm: 400, md: 800, lg: 1600 } as const;
 const PREVIEW_PAGES = 3;
-/** Longest side under this: too small for a large screen, so the AI version is always the better one. */
+/** Longest side under this: the dashboard says the photo is small for a computer screen. */
 export const SMALL_PHOTO = 1200;
 /** Under this the AI would mostly be guessing. */
 const PHOTO_AI_MIN = 320;
@@ -63,9 +63,10 @@ export class MediaService {
 
   /**
    * Make a photo clearer with AI (owner, 2026-12-16: all uploaded photos). The photo is already on the page; the
-   * clearer sizes take its place when they are ready. A large photo is sent smaller, which hides its blur, and the
-   * result is used only when it shows more than the school's own photo: a sharp photo stays as it is. The plain sizes stay in `variants` as plainSm/plainMd/plainLg, so the school can go
-   * back to its own photo and deleting the photo deletes every file.
+   * clearer sizes take its place when they are ready. A larger photo goes in smaller, which hides its blur, and the
+   * result is used only when it shows more than the school's own photo: a sharp photo stays as it is. The plain
+   * sizes stay in `variants` as plainSm/plainMd/plainLg, so the school can go back to its own photo and deleting the
+   * photo deletes every file.
    */
   async photoAi(photoId: string) {
     const photo = await this.prisma.photo.findUnique({
@@ -75,9 +76,9 @@ export class MediaService {
     const plain = (photo?.variants ?? {}) as Record<string, string>;
     if (!photo || !plain.lg || plain.plainLg) return;
     const input = await this.storage.getBuffer('public', photo.key);
-    const clear = await this.aiOrSkip(`photo ${photoId}`, input, SMALL_PHOTO);
+    const clear = await this.aiOrSkip(`photo ${photoId}`, input);
     if (!clear) return;
-    const large = Math.max(photo.width ?? 0, photo.height ?? 0) >= SMALL_PHOTO;
+    const large = Math.max(photo.width ?? 0, photo.height ?? 0) > AI_INPUT;
     if (large && !(await moreDetail(clear, input))) {
       this.logger.log(`Photo AI ${photoId}: already clear, the upload stays`);
       return;
@@ -96,14 +97,13 @@ export class MediaService {
     this.logger.log(`Photo AI ${photoId}: ${photo.width}x${photo.height}, ${input.length} bytes in`);
   }
 
-  /** The clearer picture, or null when Gemini will not do this one (trying again would not help). */
-  private async aiOrSkip(what: string, input: Buffer, maxSide?: number) {
+  /** The clearer picture, or null when the AI made another picture of it (trying again would not help). */
+  private async aiOrSkip(what: string, input: Buffer) {
     try {
-      return await MediaService.aiUpscale(input, maxSide);
+      return await MediaService.aiUpscale(input);
     } catch (e) {
       if (!(e instanceof ImageAiSkipped)) throw e;
-      if (e.setup) this.logger.error(`Image AI does not work, check GEMINI_API_KEY (${what}): ${e.message}`);
-      else this.logger.warn(`AI skipped, ${what}: ${e.message}`);
+      this.logger.warn(`AI skipped, ${what}: ${e.message}`);
       return null;
     }
   }
@@ -127,7 +127,7 @@ export class MediaService {
   }
 
   static aiEnabled() {
-    return Boolean(env.GEMINI_API_KEY);
+    return env.IMAGE_AI && env.QUEUE_MODE === 'redis'; // takes seconds to a minute: never inside a request
   }
 
   /** Smaller than the 512 px we keep logos at, after trimming the border: the AI version is always the better one. */
@@ -207,7 +207,7 @@ export class MediaService {
   }
 
   /**
-   * AI version of a logo (owner, 2026-12-14; every logo since 2026-12-17): Gemini, then the usual clean-up to a 512 px
+   * AI version of a logo (owner, 2026-12-14; every logo since 2026-12-17): the model, then the usual clean-up to a 512 px
    * WebP. A logo that was large enough changes only when the AI version shows more detail. The plain one is kept next to
    * it (-clean.webp), because AI can get small lettering wrong and the school must be able to go back.
    * The new logo replaces the sharp-only one only if the school has not changed its logo meanwhile. Any failure keeps
@@ -220,7 +220,7 @@ export class MediaService {
     const drop = async () => {
       if (job.original !== job.clean) await this.storage.remove('public', job.original);
     };
-    const upscaled = await this.aiOrSkip(`logo ${job.kind} ${job.id}`, input, SMALL_PHOTO);
+    const upscaled = await this.aiOrSkip(`logo ${job.kind} ${job.id}`, input);
     if (!upscaled) return drop();
     if (!(await MediaService.isSmallLogo(input)) && !(await moreDetail(upscaled, input))) {
       this.logger.log(`Logo AI ${job.kind} ${job.id}: already clear, the upload stays`);
@@ -283,8 +283,8 @@ export class MediaService {
     };
   }
 
-  static aiUpscale(input: Buffer, maxSide?: number): Promise<Buffer> {
-    return upscaleImage(input, { apiKey: env.GEMINI_API_KEY, model: env.IMAGE_AI_MODEL, maxSide });
+  static aiUpscale(input: Buffer): Promise<Buffer> {
+    return upscaleImage(input);
   }
 
   /** The logo clean-up itself (exported for the one-off script that re-processes old logos). */

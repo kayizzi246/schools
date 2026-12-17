@@ -7,6 +7,8 @@ import { MediaService } from './media.service';
 export const MEDIA_QUEUE = 'media';
 /** On its own, one at a time: compressing a video takes minutes and must not hold up photos or fill the server. */
 const VIDEO_QUEUE = 'video';
+/** The AI on photos and logos: one at a time as well, it uses two processor cores for up to a minute. */
+const AI_QUEUE = 'image-ai';
 export type LogoAiJob = { kind: 'school' | 'institution'; id: string; clean: string; original: string };
 type Job =
   | { name: 'photo'; id: string }
@@ -24,24 +26,23 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(MediaQueue.name);
   private queue?: Queue;
   private videoQueue?: Queue;
+  private aiQueue?: Queue;
   private workers: Worker[] = [];
 
   constructor(private readonly media: MediaService) {
     if (env.QUEUE_MODE !== 'redis') return;
     this.queue = new Queue(MEDIA_QUEUE, { connection: redisConnection() });
     this.videoQueue = new Queue(VIDEO_QUEUE, { connection: redisConnection() });
+    this.aiQueue = new Queue(AI_QUEUE, { connection: redisConnection() });
   }
 
   onModuleInit() {
-    this.logger.log(
-      MediaService.aiEnabled()
-        ? `Image AI on (${env.IMAGE_AI_MODEL})`
-        : 'Image AI off: GEMINI_API_KEY is empty',
-    );
+    this.logger.log(`Image AI ${MediaService.aiEnabled() ? 'on' : 'off'}`);
     if (env.QUEUE_MODE !== 'redis' || !(env.RUN_WORKER || process.env.WORKER_PROCESS === '1')) return;
     for (const [name, concurrency] of [
       [MEDIA_QUEUE, 2],
       [VIDEO_QUEUE, 1],
+      [AI_QUEUE, 1],
     ] as const) {
       const worker = new Worker(name, (job) => this.run(job.data as Job), {
         connection: redisConnection(),
@@ -58,6 +59,7 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
     await Promise.all(this.workers.map((w) => w.close()));
     await this.queue?.close();
     await this.videoQueue?.close();
+    await this.aiQueue?.close();
   }
 
   private async run(job: Job): Promise<unknown> {
@@ -72,7 +74,12 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
   }
 
   private async add(job: Job) {
-    const queue = job.name === 'school-video' ? this.videoQueue : this.queue;
+    const queue =
+      job.name === 'school-video'
+        ? this.videoQueue
+        : job.name === 'photo-ai' || job.name === 'logo-ai'
+          ? this.aiQueue
+          : this.queue;
     if (queue) {
       await queue.add(job.name, job, {
         attempts: 3,
@@ -106,7 +113,7 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
     return { photos: photos.length, logos: logos.length };
   }
 
-  /** AI version of a logo (only queued when GEMINI_API_KEY is set). */
+  /** AI version of a logo (only queued when the AI is on). */
   logoAi(job: LogoAiJob) {
     return this.add({ name: 'logo-ai', ...job });
   }

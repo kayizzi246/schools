@@ -115,6 +115,6 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Production (GHCR variant): `docker-compose.prod.yml` + `.env.prod.example`; step by step in docs/DEPLOY.md. In the api container: `node scripts/migrate.cjs`, `node scripts/s3-setup.cjs`
 - Restore test: `infra/scripts/restore-test.sh <backup.dmp>`
 - Bulk import: `pnpm db:import <file.xlsx> [--dry-run]` / `pnpm db:import-template` (docs/IMPORT_GUIDE.md)
-- Logos: cleaned at upload; logos and listing photos are made clearer by Gemini when `GEMINI_API_KEY` is set (API and worker env, paid per picture). Test the key: `pnpm --filter @edu/api image-ai`; pictures from before: `image-ai --old [--dry-run]` (prod: `node scripts/image-ai.cjs` in the api container). Old logos: `pnpm --filter @edu/api clean-logos [--dry-run]` (prod: `node scripts/clean-logos.cjs` in the api container)
+- Logos: cleaned at upload; logos and listing photos are made clearer by a free AI model on our own server (`apps/api/ai`, in the worker; off with `IMAGE_AI=false`). Test it: `pnpm --filter @edu/api image-ai`; pictures from before: `image-ai --old [--dry-run]` (prod: `node scripts/image-ai.cjs` in the api container). Old logos: `pnpm --filter @edu/api clean-logos [--dry-run]` (prod: `node scripts/clean-logos.cjs` in the api container)
 - Guide screenshots: `pnpm --filter @edu/web docs:screenshots` (API + web running) → docs/img
 - Demo logins: phones +256700000001…10, password `Demo1234` (see seed output)

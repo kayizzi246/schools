@@ -70,7 +70,7 @@ export function InfoTable({ rows }: { rows: [string, React.ReactNode][] }) {
         <div
           key={k}
           className={cn(
-            'grid grid-cols-[140px_minmax(0,1fr)] gap-3 border-line px-4 py-3 text-[14px]',
+            'grid grid-cols-[140px_minmax(0,1fr)] gap-3 border-line px-4 py-3 text-[15.5px]',
             i > 0 && 'border-t',
             i === 1 && 'sm:border-t-0',
             i % 2 === 1 && 'sm:border-l',
@@ -159,12 +159,12 @@ function ContactList({
               <c.icon className="size-[18px]" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11.5px] font-semibold tracking-wide text-muted uppercase">
+              <span className="block text-[13px] font-semibold tracking-wide text-muted uppercase">
                 {c.label}
               </span>
               <span
                 className={cn(
-                  'block truncate text-[14.5px] font-bold',
+                  'block truncate text-[16px] font-bold',
                   c.href ? 'text-navy group-hover:underline' : 'text-ink',
                 )}
                 title={c.value}
@@ -211,7 +211,7 @@ function SchoolFacts({ info }: { info: SchoolInfo }) {
     <>
       {/* Key facts */}
       <div className="bg-[#fafbfd] p-4">
-        <h3 className="mb-3 text-[12px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
+        <h3 className="mb-3 text-[13.5px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
         <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {shown.map(([Icon, k, v]) => (
             <div
@@ -220,8 +220,8 @@ function SchoolFacts({ info }: { info: SchoolInfo }) {
             >
               <Icon className="mt-0.5 size-[18px] shrink-0 text-navy/70" aria-hidden />
               <div className="min-w-0">
-                <dt className="text-[12px] text-muted">{k}</dt>
-                <dd className="text-[14px] leading-snug font-bold break-words text-ink">{v}</dd>
+                <dt className="text-[13.5px] text-muted">{k}</dt>
+                <dd className="text-[15.5px] leading-snug font-bold break-words text-ink">{v}</dd>
               </div>
             </div>
           ))}
@@ -235,8 +235,8 @@ function SchoolFacts({ info }: { info: SchoolInfo }) {
             <FileText className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-ink">School profile</p>
-            <p className="truncate text-[12.5px] text-muted">{info.profileDoc.name} · PDF</p>
+            <p className="text-[15.5px] font-bold text-ink">School profile</p>
+            <p className="truncate text-[14px] text-muted">{info.profileDoc.name} · PDF</p>
           </div>
           <a
             href={info.profileDoc.url}
@@ -310,11 +310,11 @@ export function FacilitiesGallery({
                 />
               </a>
               <div className="p-3">
-                <p className="inline-flex items-center gap-1.5 text-[14px] font-bold text-ink">
+                <p className="inline-flex items-center gap-1.5 text-[15.5px] font-bold text-ink">
                   <Check className="size-4 text-ok" aria-hidden />
                   {names.get(p.facilitySlug!) ?? label(p.facilitySlug!)}
                 </p>
-                {p.caption && <p className="mt-0.5 text-[13px] text-muted">{p.caption}</p>}
+                {p.caption && <p className="mt-0.5 text-[14.5px] text-muted">{p.caption}</p>}
               </div>
             </li>
           ))}
@@ -325,7 +325,7 @@ export function FacilitiesGallery({
           {rest.map((f) => (
             <li
               key={f.slug}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[14.5px] font-semibold text-ink"
             >
               <Check className="size-3.5 text-ok" aria-hidden />
               {f.name}
@@ -353,9 +353,9 @@ export function PersonnelGrid({ people }: { people: Person[] }) {
             )}
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-bold text-ink">{p.name}</p>
-            <p className="text-[13px] font-semibold text-orange-text">{p.title}</p>
-            {p.caption && <p className="mt-1 text-[13px] leading-snug text-muted">{p.caption}</p>}
+            <p className="text-[16.5px] font-bold text-ink">{p.name}</p>
+            <p className="text-[14.5px] font-semibold text-orange-text">{p.title}</p>
+            {p.caption && <p className="mt-1 text-[14.5px] leading-snug text-muted">{p.caption}</p>}
           </div>
         </li>
       ))}
@@ -372,13 +372,13 @@ export function SubjectsBlock({ rows }: { rows: { title: string; items: string[]
         .filter((r) => r.items.length)
         .map((r) => (
           <div key={r.title} className="grid gap-2 px-4 py-3 sm:grid-cols-[180px_minmax(0,1fr)]">
-            <p className="text-[14px] font-medium text-muted">
+            <p className="text-[15.5px] font-medium text-muted">
               {r.title}
-              {r.note && <span className="block text-[12px]">{r.note}</span>}
+              {r.note && <span className="block text-[13.5px]">{r.note}</span>}
             </p>
             <ul className="flex flex-wrap gap-1.5">
               {r.items.map((x) => (
-                <li key={x} className="rounded-full bg-page px-2.5 py-1 text-[13px] font-semibold text-ink">
+                <li key={x} className="rounded-full bg-page px-2.5 py-1 text-[14.5px] font-semibold text-ink">
                   {x}
                 </li>
               ))}
@@ -411,12 +411,12 @@ export function ResultsBlock({ results }: { results: ExamResult[] }) {
         const rows = results.filter((r) => r.exam === exam).sort((a, b) => b.year - a.year);
         return (
           <div key={exam} className={cn(box, 'overflow-hidden')}>
-            <p className="flex items-center gap-2 bg-[#f7f9fc] px-4 py-2.5 text-[14px] font-bold text-navy">
+            <p className="flex items-center gap-2 bg-[#f7f9fc] px-4 py-2.5 text-[15.5px] font-bold text-navy">
               {EXAM_NAME[exam]}
             </p>
-            <table className="w-full text-left text-[14px]">
+            <table className="w-full text-left text-[15.5px]">
               <thead>
-                <tr className="text-[12px] text-muted">
+                <tr className="text-[13.5px] text-muted">
                   <th scope="col" className="px-4 py-2 font-semibold">
                     Year
                   </th>
@@ -482,8 +482,8 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
     <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       {acts.length > 0 && (
         <div className={cn(box, 'overflow-hidden')}>
-          <table className="w-full text-left text-[14px]">
-            <thead className="bg-[#f7f9fc] text-[12px] text-muted">
+          <table className="w-full text-left text-[15.5px]">
+            <thead className="bg-[#f7f9fc] text-[13.5px] text-muted">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-semibold">
                   Activity
@@ -514,10 +514,13 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
       )}
       {games.length > 0 && (
         <div className={cn(box, 'p-4')}>
-          <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Games</p>
+          <p className="text-[13.5px] font-semibold tracking-wide text-muted uppercase">Games</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {games.map((g) => (
-              <li key={g.name} className="rounded-full bg-ok-bg px-3 py-1 text-[13px] font-semibold text-ok">
+              <li
+                key={g.name}
+                className="rounded-full bg-ok-bg px-3 py-1 text-[14.5px] font-semibold text-ok"
+              >
                 {g.name}
               </li>
             ))}

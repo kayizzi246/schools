@@ -296,7 +296,7 @@ export function PassDialog({
                 <button
                   type="button"
                   onClick={() => goBack(back)}
-                  className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold text-navy hover:underline"
+                  className="-ml-2 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15.5px] font-semibold text-navy hover:underline"
                 >
                   <ArrowLeft className="size-4" aria-hidden />
                   {signingIn ? 'Change number' : 'Back'}
@@ -314,7 +314,7 @@ export function PassDialog({
                 ref={heading}
                 tabIndex={-1}
                 className={cn(
-                  'text-[21px] leading-tight font-[800] tracking-tight outline-none',
+                  'text-[22.5px] leading-tight font-[800] tracking-tight outline-none',
                   step === 'done' && 'text-center',
                   step === 'mine' && 'mb-4 pr-14',
                 )}
@@ -328,13 +328,13 @@ export function PassDialog({
 
               {step === 'phone' && (
                 <form onSubmit={submitPhone} className="mt-2 space-y-4">
-                  <p className="text-[14.5px] leading-relaxed text-muted">
+                  <p className="text-[16px] leading-relaxed text-muted">
                     {mode === 'mine'
                       ? 'Use the number you paid with.'
                       : 'Next you choose a pass and pay, and every profile opens. Already have a pass? Use the same number.'}
                   </p>
                   <label className="block">
-                    <span className="mb-1.5 block text-[14px] font-semibold">Phone number</span>
+                    <span className="mb-1.5 block text-[15.5px] font-semibold">Phone number</span>
                     <FieldBox icon={Smartphone} ok={isPhone(phone)}>
                       <Input
                         type="tel"
@@ -343,7 +343,7 @@ export function PassDialog({
                         autoFocus
                         required
                         placeholder="0772 123 456"
-                        className="min-h-14 pl-12 text-[17px]"
+                        className="min-h-14 pl-12 text-[18.5px]"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                       />
@@ -354,7 +354,7 @@ export function PassDialog({
                     {sms ? 'Send me a code' : 'Continue'}
                   </Button>
                   {sms && (
-                    <p className="text-center text-[13px] text-muted">
+                    <p className="text-center text-[14.5px] text-muted">
                       We text you a one-time code. No password needed.
                     </p>
                   )}
@@ -363,14 +363,14 @@ export function PassDialog({
 
               {step === 'password' && (
                 <form onSubmit={signInWithPassword} className="mt-2 space-y-4">
-                  <p className="text-[14.5px] leading-relaxed text-muted">
+                  <p className="text-[16px] leading-relaxed text-muted">
                     For <strong className="text-ink">{phone}</strong>. New here? Choose a password now. You
                     use it with your number to open your pass again.
                   </p>
                   {/* Hidden, so the browser saves the password with the right phone number. */}
                   <input type="text" name="username" autoComplete="username" value={phone} readOnly hidden />
                   <div>
-                    <label htmlFor="pass-password" className="mb-1.5 block text-[14px] font-semibold">
+                    <label htmlFor="pass-password" className="mb-1.5 block text-[15.5px] font-semibold">
                       Password
                     </label>
                     <PasswordInput
@@ -378,12 +378,12 @@ export function PassDialog({
                       autoComplete="current-password"
                       autoFocus
                       required
-                      className="min-h-14 pl-12 text-[17px]"
+                      className="min-h-14 pl-12 text-[18.5px]"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       aria-describedby="pass-pw-hint"
                     />
-                    <p id="pass-pw-hint" className="mt-1.5 text-[13px] text-muted">
+                    <p id="pass-pw-hint" className="mt-1.5 text-[14.5px] text-muted">
                       New: at least 8 characters with a letter and a number.
                     </p>
                   </div>
@@ -396,11 +396,11 @@ export function PassDialog({
 
               {step === 'code' && (
                 <form onSubmit={verify} className="mt-2 space-y-4">
-                  <p className="text-[14.5px] text-muted">
+                  <p className="text-[16px] text-muted">
                     We sent a 6-digit code to <strong className="text-ink">{masked}</strong>.
                   </p>
                   <label className="block">
-                    <span className="mb-1.5 block text-[14px] font-semibold">Code</span>
+                    <span className="mb-1.5 block text-[15.5px] font-semibold">Code</span>
                     <Input
                       inputMode="numeric"
                       autoComplete="one-time-code"
@@ -408,7 +408,7 @@ export function PassDialog({
                       required
                       maxLength={6}
                       pattern="\d{6}"
-                      className="min-h-14 text-center text-[22px] font-bold tracking-[0.4em]"
+                      className="min-h-14 text-center text-[23.5px] font-bold tracking-[0.4em]"
                       value={code}
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     />
@@ -421,7 +421,7 @@ export function PassDialog({
                     type="button"
                     onClick={() => sendCode()}
                     disabled={busy}
-                    className="min-h-11 w-full text-[14px] font-semibold text-navy underline"
+                    className="min-h-11 w-full text-[15.5px] font-semibold text-navy underline"
                   >
                     Send a new code
                   </button>
@@ -430,7 +430,7 @@ export function PassDialog({
 
               {step === 'plans' && (
                 <div className="mt-1.5 space-y-4">
-                  <p className="text-[14.5px] text-muted">
+                  <p className="text-[16px] text-muted">
                     Every pass opens everything. Only the length differs.
                     {info?.accessUntil &&
                       ` A new pass starts when your current one ends (${when(info.accessUntil)}).`}
@@ -476,7 +476,7 @@ export function PassDialog({
               {step === 'done' && (
                 <div className="mt-4 space-y-5 text-center">
                   <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
-                  <p className="text-[15px]">
+                  <p className="text-[16.5px]">
                     Payment received. You can open every profile
                     {info?.active ? ` until ${when(info.accessUntil ?? info.active.endsAt)}` : ''}.
                   </p>
@@ -493,7 +493,7 @@ export function PassDialog({
               {step === 'failed' && (
                 <div className="mt-4 space-y-5 text-center">
                   <XCircle className="mx-auto size-14 text-bad" aria-hidden />
-                  <p className="text-[15px]">
+                  <p className="text-[16.5px]">
                     No money was taken. You can try again with another number or method.
                   </p>
                   <Button className={BIG} onClick={() => goBack('plans')}>
@@ -525,19 +525,19 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
       <div className={cn('rounded-[14px] p-4', info.active ? 'bg-ok-bg text-ok' : 'bg-page text-ink')}>
         {info.active ? (
           <>
-            <p className="flex items-center gap-2 text-[15px] font-bold">
+            <p className="flex items-center gap-2 text-[16.5px] font-bold">
               <CheckCircle2 className="size-5" aria-hidden /> {info.active.name} active
             </p>
-            <p className="mt-1 text-[14px]">
+            <p className="mt-1 text-[15.5px]">
               Open every profile until <strong>{when(info.accessUntil ?? info.active.endsAt)}</strong>.
             </p>
           </>
         ) : (
           <>
-            <p className="flex items-center gap-2 text-[15px] font-bold">
+            <p className="flex items-center gap-2 text-[16.5px] font-bold">
               <Clock className="size-5" aria-hidden /> No active pass
             </p>
-            <p className="mt-1 text-[14px] text-muted">
+            <p className="mt-1 text-[15.5px] text-muted">
               Search is free. A pass opens full profiles and Compare.
             </p>
           </>
@@ -548,17 +548,17 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
       </Button>
 
       <section aria-labelledby="pass-payments">
-        <h3 id="pass-payments" className="mb-2 text-[14px] font-bold">
+        <h3 id="pass-payments" className="mb-2 text-[15.5px] font-bold">
           Payments
         </h3>
         {info.payments.length === 0 ? (
-          <p className="text-[14px] text-muted">No payments yet.</p>
+          <p className="text-[15.5px] text-muted">No payments yet.</p>
         ) : (
           <ul className="divide-y divide-line rounded-[14px] border border-line">
             {info.payments.map((p) => {
               const s = STATUS[p.status];
               return (
-                <li key={p.id} className="flex items-start gap-3 px-3 py-2.5 text-[13px]">
+                <li key={p.id} className="flex items-start gap-3 px-3 py-2.5 text-[14.5px]">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink">
                       {p.name} · {ugx(p.totalUGX)}
@@ -568,7 +568,7 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
                       {p.method ? ` · ${p.method}` : ''}
                       {p.status === 'PAID' && p.endsAt ? ` · until ${when(p.endsAt)}` : ''}
                     </span>
-                    <span className="block text-[12px] text-muted">Ref {p.merchantRef}</span>
+                    <span className="block text-[13.5px] text-muted">Ref {p.merchantRef}</span>
                     {p.retryUrl && (
                       <a
                         href={p.retryUrl}

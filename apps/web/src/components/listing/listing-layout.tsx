@@ -58,17 +58,17 @@ export function ListingHead({
   return (
     <header>
       {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
-      <div className="mt-2 flex items-start gap-3">
+      <div className="mt-2 flex items-start gap-3 max-sm:flex-col">
         <div className="min-w-0 flex-1">
           <h1
             className={cn(
-              'text-[24px] leading-[1.15] break-words text-ink sm:text-[28px] md:text-[32px]',
+              'text-[25.5px] leading-[1.15] break-words text-ink sm:text-[30px] md:text-[34px]',
               titleWeight,
             )}
           >
             {title}
           </h1>
-          <p className="mt-1 flex items-center gap-1 text-[14px] text-muted">
+          <p className="mt-1 flex items-center gap-1 text-[15.5px] text-muted">
             <PlaceIcon className="size-4 shrink-0 text-orange" aria-hidden /> {place}
           </p>
         </div>
@@ -77,14 +77,14 @@ export function ListingHead({
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
         {price ? (
           <>
-            <span className="text-[24px] font-black text-ink tabular-nums md:text-[28px]">{price}</span>
-            <span className="text-[14px] text-muted">{priceNote}</span>
+            <span className="text-[25.5px] font-black text-ink tabular-nums md:text-[30px]">{price}</span>
+            <span className="text-[15.5px] text-muted">{priceNote}</span>
           </>
         ) : (
-          <span className="text-[16px] font-bold text-ink">Ask about fees</span>
+          <span className="text-[17.5px] font-bold text-ink">Ask about fees</span>
         )}
       </p>
-      {meta && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">{meta}</div>}
+      {meta && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] text-muted">{meta}</div>}
     </header>
   );
 }
@@ -119,7 +119,12 @@ export function FactRow({ facts, className }: { facts: Fact[]; className?: strin
             Icon && 'pl-[52px] sm:pl-[64px]',
           )}
         >
-          <dt className={cn('text-[11.5px] font-bold tracking-[0.06em] uppercase', tone(i).label)}>
+          <dt
+            className={cn(
+              'text-[13px] font-bold tracking-[0.06em] md:max-xl:text-[11.5px] md:max-xl:tracking-normal uppercase',
+              tone(i).label,
+            )}
+          >
             {Icon && (
               <span
                 className={cn(
@@ -132,7 +137,7 @@ export function FactRow({ facts, className }: { facts: Fact[]; className?: strin
             )}
             {label}
           </dt>
-          <dd className="mt-0.5 text-[15px] font-extrabold break-words text-ink">{value}</dd>
+          <dd className="mt-0.5 text-[16.5px] font-extrabold break-words text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -153,7 +158,7 @@ export function Part({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-5 md:mt-7', className)}>
-      <h2 id={`${id}-title`} className="mb-3 text-[18px] font-extrabold text-ink">
+      <h2 id={`${id}-title`} className="mb-3 text-[19.5px] font-extrabold text-ink">
         {title}
       </h2>
       {children}
@@ -185,7 +190,7 @@ function FeatureList({ items, className }: { items: string[]; className?: string
       {items.map((t) => {
         const Icon = featureIcon(t);
         return (
-          <li key={t} className="flex min-h-10 items-center gap-3 text-[16px] leading-snug text-ink">
+          <li key={t} className="flex min-h-10 items-center gap-3 text-[17.5px] leading-snug text-ink">
             <Icon className="size-[22px] shrink-0 text-navy" strokeWidth={1.75} aria-hidden />
             <span className="min-w-0 break-words">{t}</span>
           </li>
@@ -216,7 +221,7 @@ export function KeyFeatures({ items }: { items: string[] }) {
     <div className={cn('grid gap-2.5 sm:gap-3', groups.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}>
       {groups.map((g) => (
         <div key={g.name} className="rounded-[18px] bg-[#f3f6f4] px-5 pt-4 pb-3">
-          <h3 className="mb-1.5 text-[14px] font-[600] text-muted">{g.name}</h3>
+          <h3 className="mb-1.5 text-[15.5px] font-[600] text-muted">{g.name}</h3>
           <FeatureList
             items={g.items}
             className={cn(groups.length === 3 && 'max-md:min-[480px]:grid max-md:min-[480px]:grid-cols-2')}
@@ -253,7 +258,7 @@ export function Fold({
         <Icon className="size-[18px] shrink-0 text-navy" aria-hidden />
         <span className="flex-1">{title}</span>
         {count !== undefined && (
-          <span className="text-[13px] font-semibold text-muted tabular-nums">{count}</span>
+          <span className="text-[14.5px] font-semibold text-muted tabular-nums">{count}</span>
         )}
         <ChevronDown
           className="size-5 shrink-0 text-ink transition-transform group-open:rotate-180"
@@ -284,9 +289,9 @@ export function ContactCard({
     <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_8px_24px_-16px_rgba(15,63,34,.35)]">
       <div className="flex items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{heading}</p>
+          <p className="text-[12.5px] font-semibold tracking-[0.08em] text-muted uppercase">{heading}</p>
           <p className="mt-1 font-bold text-ink">{name}</p>
-          <p className="mt-0.5 text-[13px] text-muted">{place}</p>
+          <p className="mt-0.5 text-[14.5px] text-muted">{place}</p>
         </div>
         {logo}
       </div>
@@ -295,9 +300,9 @@ export function ContactCard({
   );
 }
 export const contactBtn =
-  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-orange px-3 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none';
+  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-orange px-3 text-[15.5px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none';
 export const contactBtnLight =
-  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] border border-white/60 px-3 text-[14px] font-bold text-white transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
+  'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] border border-white/60 px-3 text-[15.5px] font-bold text-white transition-colors hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 
 /** "Other … nearby": picture cards in a row that scrolls sideways. */
 export function SimilarStrip({
@@ -310,7 +315,7 @@ export function SimilarStrip({
   if (!items.length) return null;
   return (
     <section aria-labelledby="similar-title" className="mt-10">
-      <h2 id="similar-title" className="mb-3 text-[18px] font-extrabold text-ink">
+      <h2 id="similar-title" className="mb-3 text-[19.5px] font-extrabold text-ink">
         {title}
       </h2>
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
@@ -329,7 +334,7 @@ export function SimilarStrip({
               <div className="p-3">
                 <p className="truncate font-[600] text-ink group-hover:text-navy">{x.name}</p>
                 <p className="mt-0.5 font-bold text-navy tabular-nums">{x.price}</p>
-                <p className="mt-0.5 truncate text-[13px] text-muted">{x.sub}</p>
+                <p className="mt-0.5 truncate text-[14.5px] text-muted">{x.sub}</p>
               </div>
             </Link>
           </li>

@@ -74,7 +74,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <h1
-            className={cn('text-[24px] leading-tight md:text-[26px]', home ? 'text-white' : 'text-ink')}
+            className={cn('text-[25.5px] leading-tight md:text-[28px]', home ? 'text-white' : 'text-ink')}
             style={home ? { fontWeight: 400 } : undefined}
           >
             {!welcome ? title : ready && user ? `Welcome, ${firstName(user.name)}` : 'Welcome'}
@@ -82,7 +82,7 @@ export function PageHeader({
           {sub && (
             <div
               className={cn(
-                'mt-1.5 max-w-3xl text-[14px] leading-relaxed',
+                'mt-1.5 max-w-3xl text-[15.5px] leading-relaxed',
                 home ? 'min-h-6 text-white/90' : 'text-muted',
               )}
             >
@@ -122,11 +122,11 @@ export function Kpi({
       <span className="flex min-w-0 items-center gap-3">
         {Icon && <Icon className="size-5 shrink-0 text-ink max-sm:hidden" strokeWidth={1.75} aria-hidden />}
         <span className="min-w-0">
-          <span className="block text-[14px] leading-snug text-ink md:text-[15px]">{label}</span>
-          {hint && <span className="block text-[12.5px] leading-snug text-muted">{hint}</span>}
+          <span className="block text-[15.5px] leading-snug text-ink md:text-[16.5px]">{label}</span>
+          {hint && <span className="block text-[14px] leading-snug text-muted">{hint}</span>}
         </span>
       </span>
-      <span className="text-[21px] leading-none font-medium text-ink tabular-nums md:text-[24px]">
+      <span className="text-[22.5px] leading-none font-medium text-ink tabular-nums md:text-[25.5px]">
         {value}
       </span>
     </>
@@ -166,8 +166,8 @@ export function Panel({
         {head && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
             <div className="min-w-0">
-              {title && <h2 className="text-[17px] leading-tight text-ink md:text-[19px]">{title}</h2>}
-              {subtitle && <p className="mt-1 text-[12.5px] text-muted">{subtitle}</p>}
+              {title && <h2 className="text-[18.5px] leading-tight text-ink md:text-[20.5px]">{title}</h2>}
+              {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
             </div>
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
@@ -182,7 +182,7 @@ export function Panel({
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
   return (
     <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[12px] ring-1 ring-[#e6eaef]">
-      <table className="w-full text-left text-[13px]" style={{ minWidth }}>
+      <table className="w-full text-left text-[14.5px]" style={{ minWidth }}>
         {children}
       </table>
     </div>
@@ -192,7 +192,7 @@ export const Th = ({ children, className }: { children?: React.ReactNode; classN
   <th
     scope="col"
     className={cn(
-      'border-b border-line bg-[#f6f8fa] px-4 py-3 text-[13px] font-medium whitespace-nowrap text-muted',
+      'border-b border-line bg-[#f6f8fa] px-4 py-3 text-[14.5px] font-medium whitespace-nowrap text-muted',
       className,
     )}
   >
@@ -253,7 +253,7 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[13.5px] text-muted">
+    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[15px] text-muted">
       <span className="grid size-12 place-items-center rounded-[12px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
         <Inbox className="size-6" aria-hidden />
       </span>
@@ -315,7 +315,7 @@ export function Tabs({
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                  'inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3.5 text-[14.5px] font-semibold whitespace-nowrap transition-colors',
                   on ? 'dash-tint' : 'dash-row',
                 )}
               >
@@ -323,7 +323,7 @@ export function Tabs({
                 {t.count !== undefined && (
                   <span
                     className={cn(
-                      'min-w-6 rounded-full px-1.5 py-px text-center text-[12px] font-bold tabular-nums',
+                      'min-w-6 rounded-full px-1.5 py-px text-center text-[13.5px] font-bold tabular-nums',
                       on ? 'bg-navy text-white' : 'bg-[#eceff3] text-muted',
                     )}
                   >

@@ -238,7 +238,7 @@ function activeHref(items: Item[], pathname: string) {
 }
 
 const navRow =
-  'dash-row flex min-h-12 w-full items-center gap-3.5 rounded-[8px] px-3 text-[15.5px] font-medium';
+  'dash-row flex min-h-12 w-full items-center gap-3.5 rounded-[8px] px-3 text-[17px] font-medium';
 
 /**
  * Sidebar links (owner's reference, 2026-12-16): roomy rows with a thin icon, the active one on light grey. Items with
@@ -315,7 +315,7 @@ function NavList({
                         aria-current={
                           pathname === t.href || pathname.startsWith(`${t.href}/`) ? 'page' : undefined
                         }
-                        className="dash-row flex min-h-10 items-center rounded-[8px] px-3 text-[14.5px]"
+                        className="dash-row flex min-h-10 items-center rounded-[8px] px-3 text-[16px]"
                       >
                         {t.label}
                       </Link>
@@ -337,7 +337,7 @@ function NavList({
               {icon}
               <span className="min-w-0 flex-1 truncate">{i.label}</span>
               {i.badge ? (
-                <span className="min-w-6 rounded-full bg-orange px-2 py-0.5 text-center text-[12.5px] text-on-orange tabular-nums">
+                <span className="min-w-6 rounded-full bg-orange px-2 py-0.5 text-center text-[14px] text-on-orange tabular-nums">
                   {i.badge}
                   <span className="sr-only"> new</span>
                 </span>
@@ -358,7 +358,7 @@ function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: bo
         <span className="sr-only">Notifications</span>
         <Bell className="size-[21px]" strokeWidth={1.75} aria-hidden />
         {notes?.unread ? (
-          <span className="absolute top-0 right-0 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[11px] leading-[18px] text-on-orange">
+          <span className="absolute top-0 right-0 h-[18px] min-w-[18px] rounded-full bg-orange px-1 text-center text-[12.5px] leading-[18px] text-on-orange">
             {notes.unread}
             <span className="sr-only"> unread</span>
           </span>
@@ -369,9 +369,9 @@ function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: bo
         className={cn('w-[min(23rem,calc(100vw-2rem))] p-0', dark && 'dash-dark')}
       >
         <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-[14px] font-semibold">Notifications</p>
+          <p className="text-[15.5px] font-semibold">Notifications</p>
           {notes?.unread ? (
-            <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[12px] font-medium text-ok">
+            <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[13.5px] font-medium text-ok">
               {notes.unread} new
             </span>
           ) : null}
@@ -389,14 +389,14 @@ function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: bo
                   )}
                 />
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold">{n.title}</span>
-                  <span className="line-clamp-2 block text-[12.5px] text-muted">{n.body}</span>
+                  <span className="block text-[14.5px] font-semibold">{n.title}</span>
+                  <span className="line-clamp-2 block text-[14px] text-muted">{n.body}</span>
                 </span>
               </Link>
             </DropdownMenuItem>
           ))}
           {notes && notes.items.length === 0 && (
-            <p className="px-3 py-6 text-center text-[13px] text-muted">Nothing yet</p>
+            <p className="px-3 py-6 text-center text-[14.5px] text-muted">Nothing yet</p>
           )}
         </div>
         <DropdownMenuSeparator className="mx-0 my-0" />
@@ -533,14 +533,14 @@ function ProfileMenu({
     <DropdownMenu>
       <DropdownMenuTrigger className="ml-1 shrink-0 cursor-pointer rounded-full">
         <Avatar className="size-9">
-          <AvatarFallback className="dash-cta text-[14px] font-medium">{initials(name)}</AvatarFallback>
+          <AvatarFallback className="dash-cta text-[15.5px] font-medium">{initials(name)}</AvatarFallback>
         </Avatar>
         <span className="sr-only">Account menu for {name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-64', dark && 'dash-dark')}>
         <DropdownMenuLabel>
-          <span className="block truncate text-[14.5px] font-medium">{name}</span>
-          <span className="block truncate text-[13px] font-normal text-muted">{sub}</span>
+          <span className="block truncate text-[16px] font-medium">{name}</span>
+          <span className="block truncate text-[14.5px] font-normal text-muted">{sub}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
@@ -598,7 +598,7 @@ function SectionSwitch({
   className?: string;
 }) {
   const box = cn(
-    'dash-tint h-10 items-center gap-2.5 rounded-[8px] px-4 text-[15px] font-medium whitespace-nowrap',
+    'dash-tint h-10 items-center gap-2.5 rounded-[8px] px-4 text-[16.5px] font-medium whitespace-nowrap',
     className,
   );
   const inner = (
@@ -695,7 +695,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         onClick={onNavigate}
         aria-label={small ? action.label : undefined}
         title={small ? action.label : undefined}
-        className="dash-cta mb-5 flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[8px] px-3 text-[15.5px] font-medium"
+        className="dash-cta mb-5 flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[8px] px-3 text-[17px] font-medium"
       >
         <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
         {!small && action.label}
@@ -747,7 +747,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </a>
               </SheetContent>
             </Sheet>
-            <Logo dark={!dark} className="text-[15px] whitespace-nowrap sm:text-[18px] lg:mr-7" />
+            <Logo dark={!dark} className="text-[16.5px] whitespace-nowrap sm:text-[19.5px] lg:mr-7" />
             <SectionSwitch
               title={nav.title}
               role={role}

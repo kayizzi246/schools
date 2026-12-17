@@ -49,7 +49,7 @@ export function institutionPlanCopy(code: ListingPlanCode) {
 /** Button looks for the card: solid green on the highlighted plan, light green with an outline on the others. */
 export const priceButton = (main: boolean) =>
   cn(
-    'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[9px] px-4 text-[15px] font-bold focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default disabled:opacity-60',
+    'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[9px] px-4 text-[16.5px] font-bold focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default disabled:opacity-60',
     main ? 'price-btn-main text-white' : 'price-btn text-navy',
   );
 
@@ -94,20 +94,20 @@ export function PriceCard({
         )}
       >
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-          <Heading id={`plan-${id}`} className="text-[19px] leading-tight font-semibold text-ink">
+          <Heading id={`plan-${id}`} className="text-[20.5px] leading-tight font-semibold text-ink">
             {name}
           </Heading>
           {badge && (
-            <span className="rounded-full bg-[#dff3e6] px-2.5 py-1 text-[12px] leading-5 font-bold text-[#14532d]">
+            <span className="rounded-full bg-[#dff3e6] px-2.5 py-1 text-[13.5px] leading-5 font-bold text-[#14532d]">
               {badge}
             </span>
           )}
         </div>
-        <p className="mt-3 text-[14.5px] leading-relaxed text-muted md:min-h-[72px] xl:min-h-12">{line}</p>
-        <p className="mt-5 text-[34px] leading-none font-[800] tracking-[-0.03em] text-ink tabular-nums">
+        <p className="mt-3 text-[16px] leading-relaxed text-muted md:min-h-[72px] xl:min-h-12">{line}</p>
+        <p className="mt-5 text-[36px] leading-none font-[800] tracking-[-0.03em] text-ink tabular-nums">
           {priceUGX ? ugx(priceUGX) : 'Free'}
         </p>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-muted tabular-nums md:min-h-12">
+        <p className="mt-2.5 text-[15.5px] leading-relaxed text-muted tabular-nums md:min-h-12">
           {priceUGX ? (
             <>
               per term (about 4 months)
@@ -119,10 +119,10 @@ export function PriceCard({
           )}
         </p>
         <div className="mt-5">{action}</div>
-        <p className="mt-8 text-[13px] font-semibold tracking-[0.02em] text-ink uppercase">{title}</p>
+        <p className="mt-8 text-[14.5px] font-semibold tracking-[0.02em] text-ink uppercase">{title}</p>
         <ul className="mt-4 grid gap-3.5 pb-2">
           {items.map((t) => (
-            <li key={t} className="flex gap-3 text-[14.5px] leading-snug text-muted">
+            <li key={t} className="flex gap-3 text-[16px] leading-snug text-muted">
               <span
                 aria-hidden
                 className="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#15803d] text-[#ffffff]"

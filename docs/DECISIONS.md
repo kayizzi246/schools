@@ -889,3 +889,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Step 1 shows what you pay for (plans: Standard and Premium, the pressed one ticked), step 2 is Pesapal. The order is now made at "Pay", not when the pop-up opens, so only looking leaves no unpaid order behind.
 - A click outside does not close a payment pop-up; only the X and the Esc key do.
 - The heart on a school, institution or programme opens the pass pop-up like "View", and saves the item after paying. With the pass switched off it asks to log in, as before. Materials need no pass, so their heart only asks to log in. Removing a saved item is always possible.
+
+## 2026-12-17 · Larger text on the whole site; the API waits for the database (owner / incident)
+
+- All text is about 1.5px bigger (headings over 25px: 2px): the `--text-*` scale and every fixed `text-[..px]`, dashboards included. The tiny drawings on For schools keep their size. On phones the logo and the home title stay as they were, so they fit.
+- A deploy failed because the api container stopped right after its first start and came back by itself. The cause was not seen in a log; the likely one is the database being out of reach at that moment. `PrismaService` now tries 10 times, 2 seconds apart, before giving up.

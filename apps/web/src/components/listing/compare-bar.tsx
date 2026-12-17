@@ -114,7 +114,7 @@ export function CompareBar() {
           aria-expanded={false}
         >
           <Scale className="size-5 text-orange" aria-hidden />
-          <span className="text-[11px] leading-none font-bold">
+          <span className="text-[12.5px] leading-none font-bold">
             {count}/{MAX}
           </span>
         </button>
@@ -135,7 +135,7 @@ export function CompareBar() {
             <Scale className="size-[18px]" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] leading-tight font-bold">Compare</p>
+            <p className="text-[16.5px] leading-tight font-bold">Compare</p>
             <p className="truncate text-xs text-white/85">
               {items.length} of {MAX} {NOUN[category]}
             </p>
@@ -159,7 +159,7 @@ export function CompareBar() {
                 key={it.id}
                 className="flex items-center gap-3 rounded-[12px] border border-line bg-page/60 py-1.5 pr-1.5 pl-3"
               >
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-[11px] font-bold text-white">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-[12.5px] font-bold text-white">
                   {n + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-[600] text-ink" title={it.name}>

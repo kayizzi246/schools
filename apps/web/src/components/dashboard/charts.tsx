@@ -23,7 +23,7 @@ import {
  * visually hidden table, so screen readers get the numbers; the drawing is aria-hidden and takes no keyboard focus.
  */
 
-const AXIS = { fontSize: 11.5, fill: '#5b6774' };
+const AXIS = { fontSize: 13, fill: '#5b6774' };
 const fmt = (n: number) => n.toLocaleString();
 
 type Num = (n: number) => string;
@@ -35,7 +35,7 @@ type TipProps = { active?: boolean; payload?: readonly TipEntry[]; label?: unkno
 function ChartTooltip({ active, payload, label, format }: TipProps & { format: Num }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-[150px] rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[12px] text-white shadow-lg">
+    <div className="min-w-[150px] rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[13.5px] text-white shadow-lg">
       {label !== undefined && <p className="mb-1 font-bold">{String(label)}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center justify-between gap-4">
@@ -177,7 +177,7 @@ export function AreaChart({
   }));
   return (
     <figure>
-      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] font-semibold text-ink">
+      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] font-semibold text-ink">
         {series.map((s) => (
           <span key={s.name} className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
@@ -265,7 +265,7 @@ export function MetricArea({
 }) {
   const id = useId().replace(/:/g, '');
   const total = data.reduce((a, d) => a + d.value, 0);
-  const tick = { fontSize: 12, fill: 'var(--chart-axis, #5b6774)' };
+  const tick = { fontSize: 13.5, fill: 'var(--chart-axis, #5b6774)' };
   return (
     <figure>
       <div aria-hidden style={{ height }}>
@@ -418,11 +418,11 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         <span className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <span className="text-[20px] leading-none font-bold text-ink tabular-nums">{format(total)}</span>
-          <span className="mt-1 text-[12px] text-muted">{centerLabel}</span>
+          <span className="text-[21.5px] leading-none font-bold text-ink tabular-nums">{format(total)}</span>
+          <span className="mt-1 text-[13.5px] text-muted">{centerLabel}</span>
         </span>
       </div>
-      <ul className="min-w-[150px] flex-1 space-y-2.5 text-[13px]" aria-hidden>
+      <ul className="min-w-[150px] flex-1 space-y-2.5 text-[14.5px]" aria-hidden>
         {data.map((d) => (
           <li key={d.name} className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 text-ink">

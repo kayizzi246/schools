@@ -141,7 +141,7 @@ export function DataTable<T>({
       </div>
 
       {total > pageSize && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[14.5px] text-muted">
           <p aria-live="polite">
             {from}–{to} of {total}
           </p>

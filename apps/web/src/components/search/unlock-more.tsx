@@ -41,16 +41,16 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
         <div className="on-green w-full max-w-[520px] rounded-[20px] bg-hero p-5 text-center text-white shadow-[0_20px_50px_-18px_rgb(5_42_27/0.6)] sm:p-6">
           <h3
             id="unlock-more"
-            className="flex items-center justify-center gap-2 text-[19px] font-[800] text-white sm:text-[21px]"
+            className="flex items-center justify-center gap-2 text-[20.5px] font-[800] text-white sm:text-[22.5px]"
           >
             <Lock className="size-5 shrink-0 text-[#ffc46e]" aria-hidden />
             {n} more {noun}
           </h3>
-          <p className="mt-1.5 text-[14px] text-white/85">
+          <p className="mt-1.5 text-[15.5px] text-white/85">
             One pass opens the full list, every profile and Compare.
           </p>
           <Button
-            className="mt-4 min-h-12 w-full rounded-full text-[15px] sm:w-auto sm:px-8"
+            className="mt-4 min-h-12 w-full rounded-full text-[16.5px] sm:w-auto sm:px-8"
             onClick={() => requirePass(() => router.refresh())}
           >
             Unlock all {total.toLocaleString()}

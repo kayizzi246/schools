@@ -34,7 +34,8 @@ export function BursaryQuery({
       onBlur={() => setFocus(false)}
       placeholder="School or keyword"
       className={
-        className ?? 'w-full bg-transparent text-[16px] outline-none placeholder:text-muted md:text-[15px]'
+        className ??
+        'w-full bg-transparent text-[17.5px] outline-none placeholder:text-muted md:text-[16.5px]'
       }
     />
   );

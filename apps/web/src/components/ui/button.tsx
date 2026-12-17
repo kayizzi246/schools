@@ -3,7 +3,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'btn inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[14px] font-semibold transition-[background-color,border-color,box-shadow,transform,filter] duration-150 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 disabled:pointer-events-none disabled:opacity-50',
+  'btn inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[15.5px] font-semibold transition-[background-color,border-color,box-shadow,transform,filter] duration-150 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {

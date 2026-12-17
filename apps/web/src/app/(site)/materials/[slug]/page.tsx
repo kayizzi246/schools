@@ -234,10 +234,10 @@ export default async function MaterialPage({ params }: Props) {
         aside={
           <div id="buy" className={cn(anchorScroll, 'space-y-4')}>
             <div className="space-y-3 rounded-[14px] border border-line bg-white p-5">
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+              <p className="text-[12.5px] font-semibold tracking-[0.08em] text-muted uppercase">
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>
-              <p className="text-[30px] leading-none font-[900] text-ink tabular-nums">{price}</p>
+              <p className="text-[32px] leading-none font-[900] text-ink tabular-nums">{price}</p>
               <MaterialActions
                 id={m.id}
                 title={m.title}
@@ -269,7 +269,7 @@ export default async function MaterialPage({ params }: Props) {
 
       {m.more.length > 0 && (
         <section aria-labelledby="more-title" className="mt-10">
-          <h2 id="more-title" className="mb-3 text-[18px] font-extrabold text-ink">
+          <h2 id="more-title" className="mb-3 text-[19.5px] font-extrabold text-ink">
             More from {m.provider.displayName}
           </h2>
           <div className="space-y-3">

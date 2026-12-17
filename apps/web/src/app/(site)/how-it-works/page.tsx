@@ -161,10 +161,10 @@ function Timeline({ steps }: { steps: Step[] }) {
               className="absolute top-10 bottom-1 left-5 border-l-2 border-dashed border-orange/50"
             />
           )}
-          <span className="relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-orange/70 bg-white text-[13px] font-extrabold text-navy tabular-nums">
+          <span className="relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-orange/70 bg-white text-[14.5px] font-extrabold text-navy tabular-nums">
             {String(i + 1).padStart(2, '0')}
           </span>
-          <p className="flex gap-2.5 pt-2 text-[15px] leading-relaxed text-muted [&_b]:font-bold [&_b]:text-ink">
+          <p className="flex gap-2.5 pt-2 text-[16.5px] leading-relaxed text-muted [&_b]:font-bold [&_b]:text-ink">
             <Icon className="mt-1 size-4 shrink-0 text-orange" aria-hidden />
             <span>{text}</span>
           </p>
@@ -198,7 +198,10 @@ function Block({
     >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
-        <h2 id={`${id}-t`} className="mt-2 text-[24px] font-extrabold tracking-tight text-ink md:text-[28px]">
+        <h2
+          id={`${id}-t`}
+          className="mt-2 text-[25.5px] font-extrabold tracking-tight text-ink md:text-[30px]"
+        >
           {title}
         </h2>
       </div>
@@ -211,7 +214,7 @@ function Block({
 }
 
 const btn =
-  'inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold transition-colors';
+  'inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15.5px] font-bold transition-colors';
 
 export default function HowItWorksPage() {
   return (
@@ -220,14 +223,14 @@ export default function HowItWorksPage() {
       {/* Black and green top band (owner, 2026-12-12). */}
       <GlowBand>
         <header className="mx-auto max-w-2xl px-3 pt-12 pb-10 text-center md:pt-16">
-          <h1 className="text-[34px] leading-tight font-[900] tracking-tight text-white md:text-[44px]">
+          <h1 className="text-[36px] leading-tight font-[900] tracking-tight text-white md:text-[46px]">
             How It Works
           </h1>
-          <p className="mt-3 text-[15px] text-white/85 md:text-[16px]">
+          <p className="mt-3 text-[16.5px] text-white/85 md:text-[17.5px]">
             Find the school or course that fits your child, with verified listings, clear fees and easy
             comparisons.
           </p>
-          <nav aria-label="On this page" className="mt-6 flex flex-wrap justify-center gap-2 text-[13px]">
+          <nav aria-label="On this page" className="mt-6 flex flex-wrap justify-center gap-2 text-[14.5px]">
             {[
               ['#parents', 'Parents & students'],
               ['#schools', 'Schools & institutions'],
@@ -305,15 +308,15 @@ export default function HowItWorksPage() {
           aria-labelledby="promises-t"
           className="my-4 rounded-[24px] bg-[#f4f7f5] px-4 py-12 md:px-8 md:py-14"
         >
-          <h2 id="promises-t" className="text-center text-[22px] font-extrabold tracking-tight text-ink">
+          <h2 id="promises-t" className="text-center text-[23.5px] font-extrabold tracking-tight text-ink">
             What you can trust
           </h2>
           <ul className="mx-auto mt-6 grid max-w-4xl gap-3 sm:grid-cols-3">
             {PROMISES.map(({ Icon, title, body }) => (
               <li key={title} className="rounded-[14px] border border-line p-4">
                 <Icon className="size-5 text-orange" aria-hidden />
-                <p className="mt-2 text-[15px] font-bold text-ink">{title}</p>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{body}</p>
+                <p className="mt-2 text-[16.5px] font-bold text-ink">{title}</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted">{body}</p>
               </li>
             ))}
           </ul>
@@ -324,7 +327,7 @@ export default function HowItWorksPage() {
           <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
             Verified schools and easy comparisons
           </p>
-          <h2 className="mx-auto mt-3 max-w-md text-[26px] leading-tight font-extrabold tracking-tight text-ink md:text-[30px]">
+          <h2 className="mx-auto mt-3 max-w-md text-[28px] leading-tight font-extrabold tracking-tight text-ink md:text-[32px]">
             Your next school is just a search away!
           </h2>
           <Link href="/schools" className={`${btn} mt-6 bg-navy text-white hover:bg-navy-deep`}>

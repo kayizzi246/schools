@@ -8,7 +8,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
       <h1
         id="auth-title"
         tabIndex={-1}
-        className="outline-none text-balance text-[34px] leading-[1.08] font-[900] tracking-[-0.025em] text-ink md:text-[42px]"
+        className="outline-none text-balance text-[36px] leading-[1.08] font-[900] tracking-[-0.025em] text-ink md:text-[44px]"
       >
         {title}
         {wave && (
@@ -17,7 +17,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
           </span>
         )}
       </h1>
-      <p className="mt-3 text-pretty text-[16px] leading-relaxed text-muted">{text}</p>
+      <p className="mt-3 text-pretty text-[17.5px] leading-relaxed text-muted">{text}</p>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function OrDivider({ label = 'Or' }: { label?: string }) {
 }
 
 const alt =
-  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-[10px] border-[2.2px] border-[var(--field-border)] bg-transparent px-4 text-[15px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink hover:bg-page active:scale-[.98]';
+  'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-[10px] border-[2.2px] border-[var(--field-border)] bg-transparent px-4 text-[16.5px] font-semibold text-ink transition-[background-color,border-color,transform] duration-150 hover:border-ink hover:bg-page active:scale-[.98]';
 
 /** Sends the browser to the API, which hands over to Google and comes back logged in. */
 export function GoogleButton({
@@ -70,7 +70,7 @@ export function SwitchLine({
   children: React.ReactNode;
 }) {
   return (
-    <p className="text-center text-[15px] text-ink">
+    <p className="text-center text-[16.5px] text-ink">
       {text}{' '}
       <Link href={href} className={cn(authLink, 'inline-flex min-h-11 items-center')}>
         {children}

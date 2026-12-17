@@ -170,7 +170,7 @@ function ApplicationRow({
         onClick={() => setOpen((o) => !o)}
         className="flex w-full min-w-0 items-center gap-3 px-3.5 py-3 text-left hover:bg-page focus-visible:ring-4 focus-visible:ring-navy/20 focus-visible:outline-none md:px-4"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#dff3e6] text-[14px] font-bold text-[#1d6b37]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#dff3e6] text-[15.5px] font-bold text-[#1d6b37]">
           {a.childName.charAt(0).toUpperCase()}
         </span>
         <span className="min-w-0 flex-1">
@@ -178,7 +178,7 @@ function ApplicationRow({
             <span className="truncate font-bold text-ink">{a.childName}</span>
             <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>
           </span>
-          <span className="block truncate text-[12.5px] text-muted">
+          <span className="block truncate text-[14px] text-muted">
             {a.classLabel} · {a.parentName} · {ago(a.createdAt)}
           </span>
         </span>
@@ -189,7 +189,7 @@ function ApplicationRow({
       </button>
       {open && (
         <div className="border-t border-line px-3.5 py-4 md:px-4">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[14.5px] sm:grid-cols-2">
             {facts
               .filter(([, v]) => v)
               .map(([k, v]) => (
@@ -200,7 +200,7 @@ function ApplicationRow({
               ))}
           </dl>
           {a.note && (
-            <p className="mt-3 rounded-[9px] bg-page px-3 py-2 text-[13px] text-ink">
+            <p className="mt-3 rounded-[9px] bg-page px-3 py-2 text-[14.5px] text-ink">
               <span className="font-semibold">Note from the parent: </span>
               {a.note}
             </p>
@@ -208,7 +208,7 @@ function ApplicationRow({
           <div className="mt-4 flex flex-wrap gap-2">
             <a
               href={`tel:${a.parentPhone}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 text-[13px] font-semibold text-ink hover:bg-page"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 text-[14.5px] font-semibold text-ink hover:bg-page"
             >
               <Phone className="size-4" aria-hidden /> Call
             </a>
@@ -219,7 +219,7 @@ function ApplicationRow({
               )}
               target="_blank"
               rel="noopener"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 text-[13px] font-semibold text-[#128c4a] hover:bg-page"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 text-[14.5px] font-semibold text-[#128c4a] hover:bg-page"
             >
               <WhatsAppIcon /> WhatsApp
             </a>
@@ -251,7 +251,7 @@ function ApplicationRow({
             )}
           </div>
           {a.decidedAt && (
-            <p className="mt-2 text-[12.5px] text-muted">
+            <p className="mt-2 text-[14px] text-muted">
               {STATUS_LABEL[a.status]} on {date(a.decidedAt)}.
             </p>
           )}

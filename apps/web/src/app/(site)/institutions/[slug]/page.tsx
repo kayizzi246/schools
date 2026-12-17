@@ -234,7 +234,7 @@ export default async function InstitutionPage({ params }: Props) {
                 <div tabIndex={0} className="overflow-x-auto rounded-[16px] border border-line bg-white">
                   <table className="w-full min-w-[640px] text-left text-sm">
                     <thead className="bg-[#f6f8fb]">
-                      <tr className="border-b border-line text-[12.5px] text-muted">
+                      <tr className="border-b border-line text-[14px] text-muted">
                         {['Programme', 'Award', 'Duration', 'Study modes', 'Intakes', 'Per semester'].map(
                           (h) => (
                             <th key={h} scope="col" className="px-3 py-2.5 font-semibold">
@@ -277,7 +277,7 @@ export default async function InstitutionPage({ params }: Props) {
             {i.campuses.length > 0 && (
               <div className="mt-7">
                 <Fold id="campuses" title="Campuses" icon={Building} count={i.campuses.length}>
-                  <ul className="space-y-2 text-[14.5px]">
+                  <ul className="space-y-2 text-[16px]">
                     {i.campuses.map((c) => (
                       <li key={c.id} className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-ink">{c.name}</span>

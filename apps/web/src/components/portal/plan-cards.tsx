@@ -148,8 +148,8 @@ export function TermCard({
         <Clock className="size-6" />
       </span>
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-[14px] font-semibold text-ink">
-          <span className="text-[20px] font-bold tabular-nums">
+        <p className="text-[15.5px] font-semibold text-ink">
+          <span className="text-[21.5px] font-bold tabular-nums">
             <RollNumber value={left} />
           </span>{' '}
           {left === 1 ? 'day' : 'days'} left on {name}
@@ -165,7 +165,7 @@ export function TermCard({
             }
           />
         </div>
-        <p className="mt-1.5 text-[12.5px] text-muted">
+        <p className="mt-1.5 text-[14px] text-muted">
           Ends on {date(endsAt)}. A renewal starts after that day, so you lose nothing by paying early.
         </p>
       </div>
@@ -233,7 +233,7 @@ export function PlanCards({
                     {isCurrent ? 'Renew' : `Choose ${p.name}`}
                   </button>
                 ) : (
-                  <p className="flex min-h-12 items-center text-[14px] text-muted">
+                  <p className="flex min-h-12 items-center text-[15.5px] text-muted">
                     {isCurrent ? 'This is your plan now.' : 'You go back to this when a paid term ends.'}
                   </p>
                 )
@@ -264,7 +264,7 @@ export function PlanTable({ current }: { current: string }) {
       aria-label="Plans side by side, scrolls sideways"
       className="overflow-x-auto"
     >
-      <table className="w-full min-w-[440px] text-[13.5px] text-ink">
+      <table className="w-full min-w-[440px] text-[15px] text-ink">
         <caption className="sr-only">What each plan shows on your school page</caption>
         <thead>
           <tr>

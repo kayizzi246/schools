@@ -26,7 +26,7 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
           router.back();
         }
       }}
-      className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line bg-white px-3.5 text-[14px] font-semibold text-ink transition-colors hover:border-navy/35 hover:bg-page focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+      className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line bg-white px-3.5 text-[15.5px] font-semibold text-ink transition-colors hover:border-navy/35 hover:bg-page focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
     >
       <ArrowLeft className="size-4" aria-hidden /> {label}
     </Link>

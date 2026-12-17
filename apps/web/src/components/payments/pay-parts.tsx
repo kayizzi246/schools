@@ -17,7 +17,7 @@ export interface Checkout {
 }
 
 /** The one main button of a payment pop-up. */
-export const BIG = 'min-h-14 w-full rounded-full text-[16px]';
+export const BIG = 'min-h-14 w-full rounded-full text-[17.5px]';
 
 /** Pop-up with two sides from 1024px; a sheet from the bottom on phones. */
 export const TWO_SIDES =
@@ -46,14 +46,14 @@ export function PaySide({
         hideOnPhone ? 'hidden' : 'flex',
       )}
     >
-      <p className="inline-flex items-center gap-2 self-start rounded-full bg-white/12 px-3 py-1 text-[12px] font-semibold tracking-[0.08em] text-white uppercase">
+      <p className="inline-flex items-center gap-2 self-start rounded-full bg-white/12 px-3 py-1 text-[13.5px] font-semibold tracking-[0.08em] text-white uppercase">
         <span className="size-1.5 rounded-full bg-orange" aria-hidden />
         {pill}
       </p>
-      <p className="mt-2.5 font-heading text-[19px] leading-tight font-[800] tracking-tight text-white lg:mt-4 lg:text-[25px]">
+      <p className="mt-2.5 font-heading text-[20.5px] leading-tight font-[800] tracking-tight text-white lg:mt-4 lg:text-[27px]">
         {title}
       </p>
-      <p className="mt-1.5 hidden text-[14px] leading-relaxed text-white/85 lg:block">{line}</p>
+      <p className="mt-1.5 hidden text-[15.5px] leading-relaxed text-white/85 lg:block">{line}</p>
       <ul className="my-auto hidden gap-2.5 py-6 lg:grid">
         {items.map(({ icon: Icon, title: name, text }) => (
           <li
@@ -64,13 +64,13 @@ export function PaySide({
               <Icon className="size-5" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-[14px] font-bold">{name}</span>
-              {text && <span className="block text-[13.5px] leading-snug text-white/85">{text}</span>}
+              <span className="block text-[15.5px] font-bold">{name}</span>
+              {text && <span className="block text-[15px] leading-snug text-white/85">{text}</span>}
             </span>
           </li>
         ))}
       </ul>
-      <p className="hidden items-center gap-2 text-[13.5px] text-white/85 lg:flex">
+      <p className="hidden items-center gap-2 text-[15px] text-white/85 lg:flex">
         <ShieldCheck className="size-[18px] shrink-0 text-[#ffc46e]" aria-hidden />
         {foot}
       </p>
@@ -82,7 +82,7 @@ export function PaySide({
 export function StepBars({ step, text, className }: { step: 1 | 2; text: string; className?: string }) {
   return (
     <div className={cn('mb-5', className)}>
-      <p className="text-[13.5px] text-muted">
+      <p className="text-[15px] text-muted">
         Step {step} of 2 · {text}
       </p>
       <div className="mt-2 grid grid-cols-2 gap-1.5" aria-hidden>
@@ -132,19 +132,19 @@ export function ChoiceRow({
         <Check className="size-3.5" strokeWidth={3} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-snug font-bold">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16.5px] leading-snug font-bold">
           {name}
           {badge && (
-            <span className="rounded-full bg-navy px-2 py-0.5 text-[11.5px] font-semibold text-white">
+            <span className="rounded-full bg-navy px-2 py-0.5 text-[13px] font-semibold text-white">
               {badge}
             </span>
           )}
         </span>
-        <span className="block text-[13px] text-muted">{note}</span>
+        <span className="block text-[14.5px] text-muted">{note}</span>
       </span>
       <span className="text-right whitespace-nowrap tabular-nums">
-        <strong className="block text-[16px] font-[800]">{ugx(priceUGX)}</strong>
-        {under && <span className="block text-[12.5px] text-muted">{under}</span>}
+        <strong className="block text-[17.5px] font-[800]">{ugx(priceUGX)}</strong>
+        {under && <span className="block text-[14px] text-muted">{under}</span>}
       </span>
     </label>
   );
@@ -175,9 +175,9 @@ export function PayButton({
         )}
         Pay {priceUGX === undefined ? '' : ugx(priceUGX)}
       </Button>
-      <div className="space-y-3 text-center text-[13px] text-muted">
+      <div className="space-y-3 text-center text-[14.5px] text-muted">
         <p>Next: choose MoMo, Airtel Money or card, then approve on your phone.</p>
-        <p className="flex flex-wrap justify-center gap-1.5 text-[12px] font-bold">
+        <p className="flex flex-wrap justify-center gap-1.5 text-[13.5px] font-bold">
           <span className="rounded-[7px] bg-[#ffcb05] px-2.5 py-1 text-[#1c2733]">MTN MoMo</span>
           <span className="rounded-[7px] bg-[#d90000] px-2.5 py-1 text-white">Airtel Money</span>
           <span className="rounded-[7px] bg-navy px-2.5 py-1 text-white">Visa · Mastercard</span>
@@ -200,7 +200,7 @@ export function PesapalFrame({ url }: { url: string }) {
         title="Pesapal payment"
         className="h-[min(560px,62dvh)] w-full rounded-[14px] border border-line bg-white"
       />
-      <p role="status" className="flex items-center gap-2 text-[13px] text-muted">
+      <p role="status" className="flex items-center gap-2 text-[14.5px] text-muted">
         <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
         With Mobile Money, approve the prompt on your phone. This window updates by itself.
       </p>
@@ -208,7 +208,7 @@ export function PesapalFrame({ url }: { url: string }) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="block text-[13px] font-semibold text-navy underline"
+        className="block text-[14.5px] font-semibold text-navy underline"
       >
         Payment page not showing? Open it in a new tab
       </a>

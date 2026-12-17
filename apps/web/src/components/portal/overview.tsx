@@ -105,7 +105,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           live && (
             <Link
               href={publicHref}
-              className="dash-band-btn inline-flex min-h-12 items-center gap-2.5 rounded-[8px] px-4 text-[15.5px] font-medium"
+              className="dash-band-btn inline-flex min-h-12 items-center gap-2.5 rounded-[8px] px-4 text-[17px] font-medium"
             >
               <ExternalLink className="size-5" strokeWidth={1.75} aria-hidden /> See your page
             </Link>
@@ -175,21 +175,21 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                         className="dash-row flex min-h-[72px] items-center gap-4 px-4 py-3 md:px-5"
                       >
                         <span
-                          className="dash-tint grid size-10 shrink-0 place-items-center rounded-full text-[14px] font-medium"
+                          className="dash-tint grid size-10 shrink-0 place-items-center rounded-full text-[15.5px] font-medium"
                           aria-hidden
                         >
                           {initials(e.name) || '?'}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15.5px] font-medium text-ink">
+                          <span className="block truncate text-[17px] font-medium text-ink">
                             {e.name}
                             {e.about && <span className="font-normal text-muted"> · {e.about}</span>}
                           </span>
-                          <span className="block truncate text-[14px] text-muted">{e.message}</span>
+                          <span className="block truncate text-[15.5px] text-muted">{e.message}</span>
                         </span>
                         <span className="flex shrink-0 items-center gap-3">
                           {e.status === 'NEW' && <Badge tone="amber">New</Badge>}
-                          <span className="text-[13px] text-muted max-sm:hidden">{ago(e.createdAt)}</span>
+                          <span className="text-[14.5px] text-muted max-sm:hidden">{ago(e.createdAt)}</span>
                           <ChevronRight className="size-[18px] text-ink" aria-hidden />
                         </span>
                       </Link>
@@ -226,12 +226,12 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           <Panel title={`Get more ${people(kind).many}`}>
             <div className="flex items-center gap-5">
               <Rings size={112} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
-                <span className="text-[23px] leading-none font-bold text-ink tabular-nums">
+                <span className="text-[24.5px] leading-none font-bold text-ink tabular-nums">
                   <RollNumber value={strength.score} />%
                 </span>
               </Rings>
-              <p className="text-[14px] leading-relaxed text-muted">
-                <strong className="block text-[16px] font-bold text-ink">
+              <p className="text-[15.5px] leading-relaxed text-muted">
+                <strong className="block text-[17.5px] font-bold text-ink">
                   {strength.score >= 100 ? 'Your profile is complete' : 'Your profile'}
                 </strong>
                 {strength.tips.length === 0
@@ -245,9 +245,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   <li key={t}>
                     <Link
                       href={tipHref(t, b)}
-                      className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[14px] font-medium text-ink dash-row"
+                      className="group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15.5px] font-medium text-ink dash-row"
                     >
-                      <span className="grid size-8 shrink-0 place-items-center dash-soft rounded-full text-[13px] font-medium text-ink">
+                      <span className="grid size-8 shrink-0 place-items-center dash-soft rounded-full text-[14.5px] font-medium text-ink">
                         {i + 1}
                       </span>
                       <span className="flex-1">{t}</span>
@@ -260,7 +260,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 ))}
               </ol>
             ) : (
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ok">
+              <p className="mt-4 inline-flex items-center gap-1.5 text-[15.5px] font-semibold text-ok">
                 <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
               </p>
             )}
@@ -273,10 +273,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 <CreditCard className="size-5" strokeWidth={1.75} aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[17px] leading-tight font-medium text-ink">
+                <p className="text-[18.5px] leading-tight font-medium text-ink">
                   {data.subscription?.plan ?? PLAN_NAMES[listing.planCode as ListingPlanCode]}
                 </p>
-                <p className="mt-1 text-[14px] text-muted">
+                <p className="mt-1 text-[15.5px] text-muted">
                   {data.subscription
                     ? `Until ${date(data.subscription.endsAt)}`
                     : listing.planCode === 'FREE'
@@ -295,12 +295,12 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   className="bg-[linear-gradient(90deg,#f39c32,#ffd062)]"
                   track="bg-[#e9ecec] dark-track"
                 />
-                <p className="mt-2 text-[14px] text-muted">
+                <p className="mt-2 text-[15.5px] text-muted">
                   <strong className="text-ink tabular-nums">{left}</strong> {left === 1 ? 'day' : 'days'} left
                 </p>
               </div>
             )}
-            <p className="text-[14px] text-muted">New leads show here as soon as a parent writes.</p>
+            <p className="text-[15.5px] text-muted">New leads show here as soon as a parent writes.</p>
           </Panel>
         </div>
 

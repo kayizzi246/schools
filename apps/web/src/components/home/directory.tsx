@@ -63,12 +63,12 @@ export function Directory() {
       <div className="mb-4 flex items-center justify-between gap-2 px-1 sm:mb-3">
         <h2
           id="directory"
-          className="text-[15px] font-extrabold whitespace-nowrap min-[380px]:text-[16px] text-white md:text-[17px]"
+          className="text-[16.5px] font-extrabold whitespace-nowrap min-[380px]:text-[17.5px] text-white md:text-[18.5px]"
         >
           Browse the directory
         </h2>
         <div className="flex items-center gap-2">
-          <span className="text-[13px] whitespace-nowrap text-white/80 tabular-nums" aria-live="polite">
+          <span className="text-[14.5px] whitespace-nowrap text-white/80 tabular-nums" aria-live="polite">
             {page + 1} / {pages}
           </span>
           <button type="button" onClick={() => go(page - 1)} aria-label="Previous" className={arrow}>
@@ -91,10 +91,10 @@ export function Directory() {
                 <Icon className="size-[18px]" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-bold sm:text-[13px] text-white">
+                <span className="block truncate text-[14px] font-bold min-[390px]:text-[15px] sm:text-[14.5px] text-white">
                   {label}
                 </span>
-                <span className="block truncate text-[11.5px] text-white/80 max-sm:hidden">{group}</span>
+                <span className="block truncate text-[13px] text-white/80 max-sm:hidden">{group}</span>
               </span>
               <ChevronRight
                 className="size-4 shrink-0 text-white/70 transition-transform max-sm:hidden group-hover:translate-x-0.5 group-hover:text-white"

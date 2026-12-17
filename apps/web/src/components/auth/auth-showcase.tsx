@@ -39,25 +39,25 @@ export function AuthShowcase({ className }: { className?: string }) {
         </svg>
         <div className="absolute top-0 right-0 flex h-[9.6%] w-[41.2%] items-center gap-2.5 rounded-[10px] bg-[#0a2116] px-3 text-white">
           <BadgeCheck className="size-5 shrink-0 text-[#ffc46e]" aria-hidden />
-          <p className="truncate text-[13px] leading-tight font-medium">Checked by us</p>
+          <p className="truncate text-[14.5px] leading-tight font-medium">Checked by us</p>
         </div>
         <div className="absolute bottom-0 left-[3%] flex h-[41%] w-[33.2%] flex-col items-center justify-center rounded-[12px] bg-[#0a2116] px-2 text-center text-white">
           <span className="grid size-9 place-items-center rounded-full bg-white text-[#0a2116]">
             <Scale className="size-[18px]" aria-hidden />
           </span>
-          <p className="mt-3 text-[13px]">Compare</p>
+          <p className="mt-3 text-[14.5px]">Compare</p>
           <p className="text-[clamp(18px,1.5vw,25px)] leading-tight font-medium text-[#ffc46e]">3 schools</p>
-          <p className="mt-1 text-[12.5px] text-white/85">side by side</p>
+          <p className="mt-1 text-[14px] text-white/85">side by side</p>
         </div>
       </div>
       <div className="auth-photo mt-9 w-[min(100%,440px)] text-white">
-        <h2 className="text-[20px] leading-snug font-semibold text-white">
+        <h2 className="text-[21.5px] leading-snug font-semibold text-white">
           Find the right school without the long trips
         </h2>
-        <p className="mt-4 text-[16px] leading-relaxed text-pretty">
+        <p className="mt-4 text-[17.5px] leading-relaxed text-pretty">
           See fees, facilities and photos of verified schools, colleges and universities in Uganda.
         </p>
-        <p className="mt-2 text-[16px] leading-relaxed text-pretty">
+        <p className="mt-2 text-[17.5px] leading-relaxed text-pretty">
           Do you run a school? List it for free and let parents find you.
         </p>
       </div>

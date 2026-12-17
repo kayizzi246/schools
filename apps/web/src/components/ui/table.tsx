@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 export function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
     <div className="relative w-full overflow-x-auto" tabIndex={0}>
-      <table className={cn('w-full caption-bottom text-[14px]', className)} {...props} />
+      <table className={cn('w-full caption-bottom text-[15.5px]', className)} {...props} />
     </div>
   );
 }
@@ -19,7 +19,7 @@ export const TableRow = ({ className, ...p }: React.ComponentProps<'tr'>) => (
 export const TableHead = ({ className, ...p }: React.ComponentProps<'th'>) => (
   <th
     className={cn(
-      'h-11 px-4 text-left align-middle text-[12px] font-semibold tracking-[0.04em] whitespace-nowrap text-muted uppercase',
+      'h-11 px-4 text-left align-middle text-[13.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-muted uppercase',
       className,
     )}
     {...p}

@@ -300,7 +300,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
             <button
               type="button"
               onClick={() => go(steps[at - 1]!, true)}
-              className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[15px] font-semibold text-ink hover:bg-page"
+              className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[16.5px] font-semibold text-ink hover:bg-page"
             >
               <ArrowLeft className="size-[18px]" aria-hidden /> Back
             </button>
@@ -315,7 +315,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
               </span>
             ))}
           </span>
-          <span className="text-[13.5px] text-muted tabular-nums">
+          <span className="text-[15px] text-muted tabular-nums">
             <span className="sr-only">Step </span>
             {at + 1} of {steps.length}
           </span>
@@ -352,8 +352,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                       <t.icon className="size-[22px]" strokeWidth={1.75} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-semibold text-ink">{t.title}</span>
-                      <span className="block text-[13.5px] text-muted">{t.text}</span>
+                      <span className="block text-[17.5px] font-semibold text-ink">{t.title}</span>
+                      <span className="block text-[15px] text-muted">{t.text}</span>
                     </span>
                     <ChevronRight
                       className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
@@ -497,7 +497,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                     aria-describedby="phone-hint"
                   />
                 </FieldBox>
-                <p id="phone-hint" className="mt-1.5 text-[13px] text-muted">
+                <p id="phone-hint" className="mt-1.5 text-[14.5px] text-muted">
                   You log in with this number.{sms && ' We send a code by SMS to confirm it.'}
                 </p>
                 <FieldError>{errors.phone}</FieldError>
@@ -525,7 +525,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                     <li
                       key={rule}
                       className={cn(
-                        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium transition-colors',
+                        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[14.5px] font-medium transition-colors',
                         ok(password) ? 'bg-[#dff3e6] text-[#1d6b37]' : 'bg-page text-muted',
                       )}
                     >
@@ -552,13 +552,13 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                       aria-describedby="email-hint"
                     />
                   </FieldBox>
-                  <p id="email-hint" className="mt-1.5 text-[13px] text-muted">
+                  <p id="email-hint" className="mt-1.5 text-[14.5px] text-muted">
                     We can send a link here if you forget your password.
                   </p>
                   <FieldError>{errors.email ?? fieldErrors.email}</FieldError>
                 </div>
               )}
-              <p className="text-[14px] text-muted">
+              <p className="text-[15.5px] text-muted">
                 By creating an account you agree to our{' '}
                 <Link href="/terms" target="_blank" className={authLink}>
                   Terms

@@ -7,6 +7,7 @@ import {
   createSmsProvider,
   createWhatsAppProvider,
   EmailProvider,
+  emailReady,
   SmsProvider,
   SmtpEmailProvider,
   whatsappReady,
@@ -103,7 +104,7 @@ export class NotificationService implements OnModuleDestroy {
       const jobs: { channel: NotificationChannel; to: string }[] = [];
       if (env.SMS_ENABLED && wanted.includes('sms') && 'sms' in tpl && tpl.sms && phone)
         jobs.push({ channel: 'SMS', to: phone });
-      if (wanted.includes('email') && 'email' in tpl && tpl.email && email)
+      if (emailReady() && wanted.includes('email') && 'email' in tpl && tpl.email && email)
         jobs.push({ channel: 'EMAIL', to: email });
       if (wanted.includes('whatsapp') && 'whatsapp' in tpl && tpl.whatsapp && phone)
         jobs.push({ channel: 'WHATSAPP', to: phone });

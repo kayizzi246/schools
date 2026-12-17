@@ -14,7 +14,6 @@ import {
   Inbox,
   Star,
 } from 'lucide-react';
-import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
 import {
   BarChart,
@@ -301,28 +300,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </p>
               </div>
             )}
-            <div className="flex items-center gap-3 text-[14px]">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#06371b]">
-                <WhatsAppIcon />
-              </span>
-              {listing.whatsapp ? (
-                <p className="text-muted">
-                  New leads go to WhatsApp{' '}
-                  <strong className="text-ink tabular-nums">{listing.whatsapp}</strong>.{' '}
-                  <Link href={`${b}/profile`} className="font-medium text-ink underline underline-offset-4">
-                    Change
-                  </Link>
-                </p>
-              ) : (
-                <p className="text-muted">
-                  Get every new lead on WhatsApp.{' '}
-                  <Link href={`${b}/profile`} className="font-medium text-ink underline underline-offset-4">
-                    Add your WhatsApp number
-                  </Link>{' '}
-                  (until then alerts go to the owner&apos;s phone).
-                </p>
-              )}
-            </div>
+            <p className="text-[14px] text-muted">New leads show here as soon as a parent writes.</p>
           </Panel>
         </div>
 

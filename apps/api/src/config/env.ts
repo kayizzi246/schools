@@ -51,9 +51,9 @@ const schema = z.object({
     .default('true')
     .transform((v) => v === 'true' || v === '1'),
   SMS_PROVIDER: z.enum(['console', 'egosms']).default('console'),
-  EGOSMS_USERNAME: z.string().optional(),
-  EGOSMS_PASSWORD: z.string().optional(),
-  EGOSMS_SENDER_ID: z.string().optional(),
+  EGOSMS_USERNAME: z.string().trim().default(''),
+  EGOSMS_PASSWORD: z.string().trim().default(''),
+  EGOSMS_SENDER_ID: z.string().trim().default(''),
   EGOSMS_URL: z.string().default('https://comms.egosms.co/api/v1/json/'),
   /** WhatsApp alerts to school / institution teams: console (dev, prints to the log) or Meta WhatsApp Cloud API. */
   WHATSAPP_PROVIDER: z.enum(['console', 'cloud']).default('console'),
@@ -103,6 +103,16 @@ const schema = z.object({
 
 export type Env = z.infer<typeof schema>;
 
+/**
+ * EgoSMS without a username or password cannot send anything. With SMS "on", people would then wait for a code that
+ * never comes and nobody could log in, so SMS counts as off (passwords) until both are filled in.
+ */
+export function smsCanWork(
+  e: Pick<Env, 'SMS_ENABLED' | 'SMS_PROVIDER' | 'EGOSMS_USERNAME' | 'EGOSMS_PASSWORD'>,
+) {
+  return e.SMS_ENABLED && (e.SMS_PROVIDER !== 'egosms' || Boolean(e.EGOSMS_USERNAME && e.EGOSMS_PASSWORD));
+}
+
 function load(): Env {
   const parsed = schema.safeParse(process.env);
   if (!parsed.success) {
@@ -114,6 +124,10 @@ function load(): Env {
   }
   if (parsed.data.NODE_ENV === 'production' && parsed.data.THROTTLE_MULTIPLIER !== 1) {
     throw new Error('THROTTLE_MULTIPLIER must be 1 in production');
+  }
+  if (parsed.data.SMS_ENABLED && !smsCanWork(parsed.data)) {
+    console.warn('SMS is OFF: EGOSMS_USERNAME or EGOSMS_PASSWORD is empty. Sign-up and login use passwords.');
+    parsed.data.SMS_ENABLED = false;
   }
   return parsed.data;
 }

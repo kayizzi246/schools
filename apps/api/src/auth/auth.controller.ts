@@ -31,6 +31,7 @@ import {
 import type { User } from '@edu/db';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { emailReady } from '../notifications/providers';
 import { randomToken, safeEqual } from '../common/crypto';
 import { ZodPipe } from '../common/zod.pipe';
 import { env, throttleFactor } from '../config/env';
@@ -149,7 +150,12 @@ export class AuthController {
   /** Which sign-in methods are switched on (the web shows the Google button only when it works). */
   @Get('auth/providers')
   providers() {
-    return { google: this.google.enabled, sms: env.SMS_ENABLED, pass: env.ACCESS_PASS_REQUIRED };
+    return {
+      google: this.google.enabled,
+      sms: env.SMS_ENABLED,
+      email: emailReady(),
+      pass: env.ACCESS_PASS_REQUIRED,
+    };
   }
 
   @Post('auth/login/code/request')

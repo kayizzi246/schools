@@ -33,27 +33,17 @@ x-api-env: &api-env
   S3_BUCKET_PUBLIC: ${S3_BUCKET_PUBLIC:-edu-public}
   S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:-edu-private}
   S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
-  SMS_ENABLED: ${SMS_ENABLED:-false}
+  # On by itself once the EgoSMS username and password are filled in; without them passwords are used.
+  SMS_ENABLED: ${SMS_ENABLED:-true}
   ACCESS_PASS_REQUIRED: ${ACCESS_PASS_REQUIRED:-false}
-  SMS_PROVIDER: ${SMS_PROVIDER:-console}
+  SMS_PROVIDER: ${SMS_PROVIDER:-egosms}
   EGOSMS_USERNAME: ${EGOSMS_USERNAME:-}
   EGOSMS_PASSWORD: ${EGOSMS_PASSWORD:-}
   EGOSMS_SENDER_ID: ${EGOSMS_SENDER_ID:-}
-  WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-cloud}
-  WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
-  WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
-  WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v21.0}
-  WHATSAPP_LANG: ${WHATSAPP_LANG:-en}
+  # Email, WhatsApp and Google login are not used (owner, 2026-12-17: SMS only). To bring one back, add its
+  # variables here again: names in apps/api/.env.example.
   IMAGE_AI: ${IMAGE_AI:-true}
   NEW_DEVICE_OTP: ${NEW_DEVICE_OTP:-false}
-  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-  SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
-  SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_USER: ${SMTP_USER:-}
-  SMTP_PASS: ${SMTP_PASS:-}
-  SMTP_SECURE: ${SMTP_SECURE:-false}
-  EMAIL_FROM: ${EMAIL_FROM:-SchoolsPortal UG <no-reply@example.ug>}
   PESAPAL_ENV: ${PESAPAL_ENV:-sandbox}
   PESAPAL_CONSUMER_KEY: ${PESAPAL_CONSUMER_KEY:-}
   PESAPAL_CONSUMER_SECRET: ${PESAPAL_CONSUMER_SECRET:-}

@@ -41,6 +41,13 @@ export async function toggleSaved(targetType: SavedType, targetId: string): Prom
   return shortlisted;
 }
 
+/** Save an item right after signing in: asks for the list first, so something saved before is not removed again. */
+export async function ensureSaved(targetType: SavedType, targetId: string) {
+  loading = null;
+  await load();
+  if (!ids?.has(targetId)) await toggleSaved(targetType, targetId);
+}
+
 export function useIsSaved(targetId: string): boolean {
   const { user } = useAuth();
   useEffect(() => {

@@ -1,5 +1,7 @@
 import { routeChannels } from './notification.service';
-import { CloudWhatsAppProvider, EgoSmsProvider } from './providers';
+import { env } from '../config/env';
+import { smsCanWork } from '../config/env';
+import { CloudWhatsAppProvider, EgoSmsProvider, emailReady, whatsappReady } from './providers';
 import { TEMPLATES } from './templates';
 
 describe('SMS policy', () => {
@@ -15,6 +17,38 @@ describe('SMS policy', () => {
       'staff_invited',
       'subscription_expiring',
     ]);
+  });
+});
+
+describe('server without email and WhatsApp settings (owner, 2026-12-17: SMS only)', () => {
+  const was = { ...env };
+  afterEach(() => void Object.assign(env, was));
+
+  it('counts them as off in production, so alerts go by SMS and not into a log', () => {
+    Object.assign(env, { NODE_ENV: 'production', WHATSAPP_PROVIDER: 'console', SMTP_HOST: 'localhost' });
+    expect(whatsappReady()).toBe(false);
+    expect(emailReady()).toBe(false);
+    expect(
+      routeChannels(['sms', 'email', 'inApp'], { team: true, hasWhatsApp: true, ready: whatsappReady() }),
+    ).toContain('sms');
+    env.SMTP_HOST = 'smtp-relay.brevo.com';
+    expect(emailReady()).toBe(true);
+  });
+});
+
+describe('smsCanWork', () => {
+  const on = {
+    SMS_ENABLED: true,
+    SMS_PROVIDER: 'egosms' as const,
+    EGOSMS_USERNAME: 'u',
+    EGOSMS_PASSWORD: 'p',
+  };
+  it('needs a username and a password for EgoSMS', () => {
+    expect(smsCanWork(on)).toBe(true);
+    expect(smsCanWork({ ...on, EGOSMS_USERNAME: '' })).toBe(false);
+    expect(smsCanWork({ ...on, EGOSMS_PASSWORD: '' })).toBe(false);
+    expect(smsCanWork({ ...on, SMS_ENABLED: false })).toBe(false);
+    expect(smsCanWork({ ...on, SMS_PROVIDER: 'console', EGOSMS_USERNAME: '' })).toBe(true);
   });
 });
 

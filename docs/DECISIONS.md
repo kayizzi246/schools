@@ -874,3 +874,18 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Login: with `SMS_ENABLED=true` the page starts with a code by SMS; email and password are the other ways. While SMS is off the SMS way is not shown, because no code could arrive.
 - Sign-up lists schools, institutions and teachers only. `/register?next=<public page>` (saving, buying, reviewing, the footer button) goes straight to a parent / student sign-up of two screens. Google sign-ups that pick nothing are parents / students.
 - **A few schools only** (owner, same day: "if not paid also show few"): `GET /search` gives a visitor without a pass the first 5 schools, institutions or programmes and `locked`, the number left; page 2 gives the same 5. The web shows "41 more schools · Unlock all 46" under them. The public `/search/top` list (home page) is also 5 then. Every other search shows its own first 5, and names still come up while typing. Google sees 5 per list too; the sitemap still holds every profile.
+
+## 2026-12-17 · SMS only: email, WhatsApp and Google login are not used (owner)
+
+- Their variables are gone from `docker-compose.coolify.yml`, because Coolify does not let anyone delete a variable that the file names. The code stays; adding the variables to that file again brings a service back.
+- In production email counts as off without `SMTP_HOST`, and WhatsApp without a token. Nothing is queued for them, and school alerts that have an SMS text go by SMS. `/auth/providers` says `email`, so sign-up does not ask for an address and the password reset is by SMS only.
+- Notices without an SMS text (listing approved, receipts, application decisions) are in-app only. The SMS list is a business rule and did not change.
+- `/login` and `/register` are rendered on each visit (`force-dynamic`): as static pages they were built without the API and showed the wrong ways to log in for minutes after a deploy.
+- **SMS turns itself on.** In the Coolify stack `SMS_ENABLED` is `true` and `SMS_PROVIDER` `egosms` by default, but SMS counts as off while `EGOSMS_USERNAME` or `EGOSMS_PASSWORD` is empty (`smsCanWork`). Otherwise people would wait for a code that never comes and nobody could log in. `node scripts/sms-test.cjs 07XXXXXXXX` sends one SMS and prints what EgoSMS answers.
+
+## 2026-12-17 · Every payment pop-up looks the same (owner)
+
+- Materials and plans use the two-sided look of the pass pop-up. The shared parts are in `components/payments/pay-parts.tsx`; `payment-modal.tsx` (materials, plans) and `pass-dialog.tsx` both use them.
+- Step 1 shows what you pay for (plans: Standard and Premium, the pressed one ticked), step 2 is Pesapal. The order is now made at "Pay", not when the pop-up opens, so only looking leaves no unpaid order behind.
+- A click outside does not close a payment pop-up; only the X and the Esc key do.
+- The heart on a school, institution or programme opens the pass pop-up like "View", and saves the item after paying. With the pass switched off it asks to log in, as before. Materials need no pass, so their heart only asks to log in. Removing a saved item is always possible.

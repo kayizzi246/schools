@@ -67,8 +67,8 @@ export default function PrivacyPage() {
             <ul>
               <li>The school or institution you send an enquiry to (your name, phone and message).</li>
               <li>
-                Service providers who work for us: Pesapal (payments), EgoSMS (SMS), Brevo (email), our
-                hosting and storage providers, Google Analytics (anonymised usage statistics).
+                Service providers who work for us: Pesapal (payments), EgoSMS (SMS), our hosting and storage
+                providers, Google Analytics (anonymised usage statistics).
               </li>
               <li>Authorities, only when the law requires it.</li>
             </ul>

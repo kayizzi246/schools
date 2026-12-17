@@ -24,10 +24,7 @@ export default function PurchasesPage() {
   if (error || !data) return <LoadError error={error} retry={reload} />;
   return (
     <>
-      <PageHeader
-        title="Purchases"
-        intro="Paid materials stay in My Library for good. Receipts are also sent by email."
-      />
+      <PageHeader title="Purchases" intro="Paid materials stay in My Library for good." />
       <Panel>
         {data.length === 0 ? (
           <Empty>

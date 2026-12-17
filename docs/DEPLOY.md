@@ -144,8 +144,9 @@ Then:
 1. Create an account at egosms.co and top up credit.
 2. Request a **sender ID** (for example your brand name, at most 11 characters). Approval takes a few days. Until
    then messages come from the default sender.
-3. Set `EGOSMS_USERNAME`, `EGOSMS_PASSWORD`, `EGOSMS_SENDER_ID` and `SMS_PROVIDER=egosms`. Sign up with your own
-   phone to test the OTP.
+3. Set `EGOSMS_USERNAME`, `EGOSMS_PASSWORD`, `EGOSMS_SENDER_ID`, `SMS_PROVIDER=egosms` and `SMS_ENABLED=true`,
+   then redeploy. Test it in the api container: `node scripts/sms-test.cjs 07XXXXXXXX` sends one SMS and says what
+   is wrong when it does not work.
 
 ### Brevo (email) — domain authentication
 

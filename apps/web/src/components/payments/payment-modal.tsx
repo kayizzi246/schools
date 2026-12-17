@@ -1,157 +1,246 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, Loader2, Lock, X, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, CheckCircle2, X, XCircle, type LucideIcon } from 'lucide-react';
+import { FormAlert } from '@/components/forms';
 import { Button } from '@/components/ui/button';
-import { api } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { ugx } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import {
+  BIG,
+  ChoiceRow,
+  PayButton,
+  PaySide,
+  PesapalFrame,
+  StepBars,
+  TWO_SIDES,
+  usePaymentWatch,
+  type Checkout,
+} from './pay-parts';
 
-export interface Checkout {
-  redirectUrl: string;
-  merchantRef: string;
+/** One thing that can be paid for in the pop-up, with its own green side. */
+export interface PayOption {
+  code: string;
+  name: string;
+  badge?: string;
+  note: string;
+  priceUGX: number;
+  /** Small line under the price, e.g. the price per day. */
+  under?: string;
+  side: { title: string; line: string; items: { icon: LucideIcon; title: string; text?: string }[] };
 }
 
-type Step = 'pay' | 'done' | 'failed';
+type Step = 'choose' | 'pay' | 'done' | 'failed';
 
 /**
- * Every payment in a pop-up (owner, 2026-12-14): the Pesapal page (Mobile Money or card) opens in a frame inside
- * this window, never as a new page. The window checks the order every few seconds and as soon as the return page
- * inside the frame reports back (`edu-payment` message), then shows "Paid" or "Not paid".
+ * Every payment in a pop-up (owner, 2026-12-14), in the two-sided look of the pass pop-up (owner, 2026-12-17): first
+ * what you pay for, then Pesapal (Mobile Money or card) in a frame inside this window, never as a new page. The order
+ * is made when the person presses "Pay", so only looking leaves nothing behind.
  */
 export function PaymentModal({
-  checkout,
+  open,
+  pill,
   title,
+  stepName,
+  options,
+  initial,
+  promise,
   doneText,
+  order,
   onClose,
   onPaid,
 }: {
-  checkout: Checkout | null;
+  open: boolean;
+  /** Small label on the green side. */
+  pill: string;
   title: string;
+  /** Name of the first step: "Your plan", "Your order". */
+  stepName: string;
+  options: PayOption[];
+  /** The option that is ticked when the pop-up opens. */
+  initial?: string;
+  promise: string;
   /** What the person can do now, shown after a confirmed payment. */
   doneText: string;
+  order: (code: string) => Promise<Checkout>;
   onClose: () => void;
   onPaid?: () => void;
 }) {
-  const [step, setStep] = useState<Step>('pay');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [step, setStep] = useState<Step>('choose');
+  const [choice, setChoice] = useState<string | undefined>(initial);
+  const [checkout, setCheckout] = useState<Checkout | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!checkout) return;
-    setStep('pay');
-    let live = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const check = async () => {
-      try {
-        const r = await api<{ status: string }>(
-          `/payments/status?${new URLSearchParams({ OrderMerchantReference: checkout.merchantRef })}`,
-        );
-        if (!live) return;
-        if (r.status === 'COMPLETED') {
-          setStep('done');
-          onPaid?.();
-          return;
-        }
-        if (r.status === 'FAILED' || r.status === 'INVALID') return setStep('failed');
-      } catch {
-        /* try again on the next tick */
-      }
-      if (live) timer = setTimeout(() => void check(), 4000);
-    };
-    const onMessage = (e: MessageEvent<{ type?: string }>) => {
-      if (e.origin === window.location.origin && e.data?.type === 'edu-payment') {
-        clearTimeout(timer);
-        void check();
-      }
-    };
-    window.addEventListener('message', onMessage);
-    timer = setTimeout(() => void check(), 4000);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-      window.removeEventListener('message', onMessage);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only for a new checkout
-  }, [checkout?.merchantRef]);
+    setCheckout(null);
+    if (!open) return;
+    setStep('choose');
+    setChoice(initial);
+    setError(null);
+  }, [open, initial]);
+
+  // A new screen: move the focus to its title, so screen readers say where they are.
+  useEffect(() => {
+    if (open) heading.current?.focus({ preventScroll: true });
+  }, [step, open]);
+
+  usePaymentWatch(
+    open && step === 'pay' ? checkout : null,
+    () => {
+      setStep('done');
+      onPaid?.();
+    },
+    () => setStep('failed'),
+  );
+
+  const chosen = options.find((o) => o.code === choice) ?? options[0];
+  if (!chosen) return null;
+
+  const pay = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setCheckout(await order(chosen.code));
+      setStep('pay');
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not start the payment. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const back = () => {
+    setCheckout(null);
+    setStep('choose');
+  };
+  const titles: Record<Step, string> = {
+    choose: title,
+    pay: 'Pay with Mobile Money or card',
+    done: 'Payment received',
+    failed: 'The payment did not go through',
+  };
 
   return (
-    <Dialog.Root open={Boolean(checkout)} onOpenChange={(o) => !o && onClose()}>
+    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#05170f]/60 backdrop-blur-[6px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
-          tabIndex={-1}
-          // Focus the window itself, not the close button (no ring on X when it opens).
+          // Start at the title, not at the close button.
           onOpenAutoFocus={(e) => {
             e.preventDefault();
-            (e.currentTarget as HTMLElement).focus();
+            heading.current?.focus({ preventScroll: true });
           }}
-          onInteractOutside={(e) => step === 'pay' && e.preventDefault()}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[22px] bg-white text-ink shadow-[0_24px_60px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/5 focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-6 sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(560px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[22px]"
+          // A click outside does not close it (owner, 2026-12-17): only the X and the Esc key do.
+          onInteractOutside={(e) => e.preventDefault()}
+          className="fixed inset-x-0 bottom-0 z-50 overflow-hidden rounded-t-[26px] bg-white text-ink shadow-[0_30px_80px_rgb(5_42_27/0.35)] focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-6 motion-reduce:data-[state=open]:animate-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(500px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[26px] lg:w-[min(1080px,calc(100vw-64px))]"
         >
-          <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#fdf0df] text-[#b25a00]">
-              <CreditCard className="size-5" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <Dialog.Title className="truncate text-[17px] font-[900] text-ink">{title}</Dialog.Title>
-              <p className="flex items-center gap-1 text-[12.5px] text-muted">
-                <Lock className="size-3.5 text-ok" aria-hidden /> Secure payment by Pesapal · Mobile Money or
-                card
-              </p>
-            </div>
+          <div className={cn('relative flex max-h-[94dvh] flex-col', TWO_SIDES)}>
+            <PaySide
+              pill={pill}
+              {...chosen.side}
+              foot="Secure payment · Pesapal confirms it, then we open it for you"
+              hideOnPhone={step === 'pay'}
+            />
             <Dialog.Close
               aria-label="Close"
-              className="grid size-10 cursor-pointer place-items-center rounded-full bg-page text-muted transition-colors hover:bg-line hover:text-ink"
+              className="absolute top-3 right-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-page"
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
-          </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-            {checkout && step === 'pay' && (
-              <div className="space-y-3">
-                <iframe
-                  src={checkout.redirectUrl}
-                  title="Pesapal payment"
-                  className="h-[min(620px,68dvh)] w-full rounded-[12px] border border-line bg-white"
-                />
-                <p
-                  role="status"
-                  className="flex items-center gap-2 rounded-[10px] bg-page px-3 py-2.5 text-[13px] text-muted"
+
+            {/* key: each screen starts at its top. */}
+            <div
+              key={step}
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6 lg:py-8"
+            >
+              <div className="my-auto w-full">
+                {(step === 'pay' || step === 'failed') && (
+                  <button
+                    type="button"
+                    onClick={back}
+                    className="mb-1 -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold text-navy hover:underline"
+                  >
+                    <ArrowLeft className="size-4" aria-hidden /> Back
+                  </button>
+                )}
+                {step === 'choose' && <StepBars step={1} text={stepName} className="lg:pr-14" />}
+                {step === 'pay' && <StepBars step={2} text="Pay" className="mb-3" />}
+                <Dialog.Title
+                  ref={heading}
+                  tabIndex={-1}
+                  className={cn(
+                    'text-[21px] leading-tight font-[800]! tracking-tight text-ink outline-none',
+                    step === 'done' && 'text-center',
+                  )}
                 >
-                  <Loader2 className="size-4 shrink-0 animate-spin text-ok" aria-hidden />
-                  With Mobile Money, approve the prompt on your phone. This window updates by itself.
-                </p>
-                <a
-                  href={checkout.redirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-[13px] font-semibold text-navy underline"
-                >
-                  Payment page not showing? Open it in a new tab
-                </a>
+                  {titles[step]}
+                </Dialog.Title>
+
+                {step === 'choose' && (
+                  <div className="mt-4 space-y-4">
+                    <FormAlert>{error}</FormAlert>
+                    <fieldset className="grid gap-2.5">
+                      <legend className="sr-only">{stepName}</legend>
+                      {options.map((o) => (
+                        <ChoiceRow
+                          key={o.code}
+                          group="pay-option"
+                          value={o.code}
+                          checked={o.code === chosen.code}
+                          onChoose={() => setChoice(o.code)}
+                          name={o.name}
+                          badge={o.badge}
+                          note={o.note}
+                          priceUGX={o.priceUGX}
+                          under={o.under}
+                        />
+                      ))}
+                    </fieldset>
+                    <PayButton
+                      priceUGX={chosen.priceUGX}
+                      busy={busy}
+                      onPay={() => void pay()}
+                      promise={promise}
+                    />
+                  </div>
+                )}
+
+                {step === 'pay' && checkout && (
+                  <>
+                    <p className="mt-1 text-[14px] text-muted">
+                      {chosen.name} · <strong className="text-ink">{ugx(chosen.priceUGX)}</strong>
+                    </p>
+                    <PesapalFrame url={checkout.redirectUrl} />
+                  </>
+                )}
+
+                {step === 'done' && (
+                  <div className="mt-4 space-y-5 text-center">
+                    <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
+                    <p className="text-[15px]">{doneText}</p>
+                    <Button className={BIG} onClick={onClose}>
+                      Done
+                    </Button>
+                  </div>
+                )}
+
+                {step === 'failed' && (
+                  <div className="mt-4 space-y-5 text-center">
+                    <XCircle className="mx-auto size-14 text-bad" aria-hidden />
+                    <p className="text-[15px]">
+                      No money was taken. You can try again with another number or method.
+                    </p>
+                    <Button className={BIG} onClick={back}>
+                      Try again
+                    </Button>
+                  </div>
+                )}
               </div>
-            )}
-            {step === 'done' && (
-              <div className="space-y-4 py-6 text-center">
-                <CheckCircle2 className="mx-auto size-12 text-ok" aria-hidden />
-                <p className="text-[17px] font-bold">Payment received</p>
-                <p className="text-[14px] text-muted">{doneText}</p>
-                <Button variant="navy" onClick={onClose}>
-                  Done
-                </Button>
-              </div>
-            )}
-            {step === 'failed' && (
-              <div className="space-y-4 py-6 text-center">
-                <XCircle className="mx-auto size-12 text-bad" aria-hidden />
-                <p className="text-[17px] font-bold">The payment did not go through</p>
-                <p className="text-[14px] text-muted">
-                  Nothing was charged. You can close this and try again.
-                </p>
-                <Button variant="outline" onClick={onClose}>
-                  Close
-                </Button>
-              </div>
-            )}
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

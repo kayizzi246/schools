@@ -61,9 +61,12 @@ S3_ENDPOINT=https://files.161.97.109.77.sslip.io
 S3_PUBLIC_URL=https://files.161.97.109.77.sslip.io
 S3_ACCESS_KEY=<openssl rand -hex 12>
 S3_SECRET_KEY=
-SMS_PROVIDER=console
+SMS_ENABLED=true
+SMS_PROVIDER=egosms
+EGOSMS_USERNAME=
+EGOSMS_PASSWORD=
+EGOSMS_SENDER_ID=
 PESAPAL_ENV=mock
-EMAIL_FROM=SchoolsPortal UG <no-reply@example.ug>
 # first super admin (used once; you can delete these three after the first deploy)
 ADMIN_PHONE=07XXXXXXXX
 ADMIN_NAME=Your Name

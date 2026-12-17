@@ -3,11 +3,17 @@
 import { Heart } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
-import { toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
+import { ApiError } from '@/lib/api';
+import { ensureSaved, toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
 
+/**
+ * The heart. Without a pass it opens the same pop-up as "View" (owner, 2026-12-17) and saves the item right after.
+ * Materials need no pass, so there it only asks to log in. Taking something off the list is always possible.
+ */
 export function ShortlistButton({
   targetType,
   targetId,
@@ -23,19 +29,27 @@ export function ShortlistButton({
   const router = useRouter();
   const path = usePathname();
   const on = useIsSaved(targetId);
+  const { requirePass } = useAccess();
   const [busy, setBusy] = useState(false);
 
-  async function toggle() {
-    if (!user) {
-      router.push(`/login?next=${encodeURIComponent(path)}`);
-      return;
-    }
+  const toLogin = () => router.push(`/login?next=${encodeURIComponent(path)}`);
+
+  async function save(change: typeof toggleSaved | typeof ensureSaved) {
     setBusy(true);
     try {
-      await toggleSaved(targetType, targetId);
+      await change(targetType, targetId);
+    } catch (e) {
+      // The pass is switched off on the server and nobody is logged in: no pop-up came, so log in first.
+      if (e instanceof ApiError && e.status === 401) toLogin();
     } finally {
       setBusy(false);
     }
+  }
+
+  function press() {
+    if (on) return void save(toggleSaved);
+    if (targetType === 'MATERIAL') return user ? void save(toggleSaved) : toLogin();
+    requirePass(() => void save(ensureSaved));
   }
 
   return (
@@ -44,7 +58,7 @@ export function ShortlistButton({
       size={size}
       aria-pressed={on}
       disabled={busy || loading}
-      onClick={() => void toggle()}
+      onClick={press}
       className={className}
     >
       <Heart className={cn('size-4', on && 'fill-bad text-bad')} aria-hidden />

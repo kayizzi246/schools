@@ -14,6 +14,7 @@
     "pesapal:register-ipn": "node scripts/pesapal-register-ipn.mjs",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.cjs",
     "clean-logos": "node --env-file-if-exists=.env scripts/clean-logos.cjs",
+    "sms-test": "node --env-file-if-exists=.env scripts/sms-test.cjs",
     "image-ai": "node --env-file-if-exists=.env scripts/image-ai.cjs"
   },
   "dependencies": {

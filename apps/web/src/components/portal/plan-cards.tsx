@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BarChart3,
   BookOpen,
   Building2,
   Check,
@@ -16,11 +17,13 @@ import {
   ScrollText,
   Sparkles,
   Trophy,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
+  INSTITUTION_PHOTO_LIMIT,
   PLAN_NAMES,
   SCHOOL_PLAN_FEATURES,
   SCHOOL_PLAN_ROWS,
@@ -61,6 +64,62 @@ const ICON: Record<keyof SchoolPlanFeatures, LucideIcon> = {
   flier: FileText,
   map: MapPin,
 };
+
+/** What a paid feature does, in the payment pop-up. Only what the school page really shows. */
+const SCHOOL_TEXT: Partial<Record<keyof SchoolPlanFeatures, string>> = {
+  subjects: 'Parents see the subjects and combinations you offer.',
+  results: 'Your exam results on your school page.',
+  chat: 'A button that opens a WhatsApp chat with you.',
+  applications: 'Parents apply from your page. You answer in your dashboard.',
+  photos: 'Show your classrooms, grounds and events.',
+  video: 'Your YouTube, Facebook or Vimeo video on your page.',
+  flier: 'Parents download it from your page.',
+  map: 'Parents see where you are.',
+};
+const FEATURED_ITEM = {
+  icon: Sparkles,
+  title: 'Featured placement',
+  text: 'Near the top of matching searches, labelled “Featured”.',
+};
+
+/** The green side of the payment pop-up for one plan: what it adds to the plan below it. */
+export function planSide(kind: Kind, code: ListingPlanCode) {
+  const below = ORDER[ORDER.indexOf(code) - 1] ?? 'FREE';
+  const title = `${PLAN_NAMES[code]}: everything in ${PLAN_NAMES[below]}, plus`;
+  if (kind === 'school') {
+    const mine = SCHOOL_PLAN_FEATURES[code];
+    const added = SCHOOL_PLAN_ROWS.filter((r) => mine[r.key] !== SCHOOL_PLAN_FEATURES[below][r.key]).map(
+      (r) => ({
+        icon: ICON[r.key],
+        title: r.key === 'photos' ? `Up to ${mine.photos} photos` : r.label,
+        text: SCHOOL_TEXT[r.key],
+      }),
+    );
+    return {
+      title,
+      line: schoolPlanCopy(code).line,
+      items: code === 'FEATURED' ? [FEATURED_ITEM, ...added] : added,
+    };
+  }
+  const photos = {
+    icon: Images,
+    title: `Up to ${INSTITUTION_PHOTO_LIMIT[code]} photos`,
+    text: 'Show your campus, halls and labs.',
+  };
+  return {
+    title,
+    line: institutionPlanCopy(code).line,
+    items:
+      code === 'FEATURED'
+        ? [FEATURED_ITEM, photos]
+        : [
+            photos,
+            { icon: BarChart3, title: 'Visitors and leads', text: 'See them day by day in your dashboard.' },
+            { icon: Users, title: 'Logins for your team', text: 'Colleagues answer enquiries with you.' },
+          ],
+  };
+}
+
 /** The running term: days left as a bar that empties. Paid plans only. */
 export function TermCard({
   name,
@@ -130,14 +189,12 @@ export function PlanCards({
   kind,
   plans,
   current,
-  busy,
   disabled,
   onBuy,
 }: {
   kind: Kind;
   plans: Plan[];
   current: string;
-  busy: string | null;
   disabled: boolean;
   onBuy: (code: string) => void;
 }) {
@@ -170,10 +227,10 @@ export function PlanCards({
                   <button
                     type="button"
                     className={priceButton(p.code === main)}
-                    disabled={disabled || Boolean(busy)}
+                    disabled={disabled}
                     onClick={() => onBuy(p.code)}
                   >
-                    {busy === p.code ? 'Opening payment…' : isCurrent ? 'Renew' : `Choose ${p.name}`}
+                    {isCurrent ? 'Renew' : `Choose ${p.name}`}
                   </button>
                 ) : (
                   <p className="flex min-h-12 items-center text-[14px] text-muted">

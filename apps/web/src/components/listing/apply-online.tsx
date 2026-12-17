@@ -405,10 +405,8 @@ export function ApplyOnline({
                   {[
                     'The school reads your application.',
                     `It may call you on ${user?.phone ?? 'your phone'}.`,
-                    // Decisions go out by email only (no SMS), so do not promise one without an address.
-                    user?.email
-                      ? 'You get an email when it decides.'
-                      : 'You can also call the school to ask for its answer.',
+                    // Decisions are in-app only (no email or SMS), so do not promise a message.
+                    'You can also call the school to ask for its answer.',
                   ].map((t, i) => (
                     <li key={t} className="flex items-center gap-3">
                       <span

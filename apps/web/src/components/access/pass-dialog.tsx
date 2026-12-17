@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   Clock,
   GitCompareArrows,
   Loader2,
-  Lock,
   Phone,
-  ShieldCheck,
   Smartphone,
   Star,
   Wallet,
@@ -21,6 +18,17 @@ import { useAuth } from '@/components/auth-provider';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
 import { PasswordInput } from '@/components/auth/password-input';
 import { FormAlert } from '@/components/forms';
+import {
+  BIG,
+  ChoiceRow,
+  PayButton,
+  PaySide,
+  PesapalFrame,
+  StepBars,
+  TWO_SIDES,
+  usePaymentWatch,
+  type Checkout,
+} from '@/components/payments/pay-parts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,10 +44,6 @@ interface Plan {
   name: string;
   days: number;
   priceUGX: number;
-}
-interface Checkout {
-  merchantRef: string;
-  redirectUrl: string;
 }
 
 /** What a pass opens, on the green side. Only what the profiles really show. */
@@ -57,7 +61,6 @@ const BENEFITS = [
     text: 'Every school that fits, and 3 of them side by side.',
   },
 ];
-const BIG = 'min-h-14 w-full rounded-full text-[16px]';
 
 const when = (iso: string | null) =>
   iso
@@ -140,44 +143,11 @@ export function PassDialog({
       .catch((e: unknown) => setError(errorText(e)));
   }, [step, plans]);
 
-  // While Pesapal is open: ask our API every 4 s, and listen for the return page inside the frame.
-  useEffect(() => {
-    if (step !== 'pay' || !checkout) return;
-    let live = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const check = async () => {
-      try {
-        const r = await api<{ status: string }>(
-          `/payments/status?OrderMerchantReference=${encodeURIComponent(checkout.merchantRef)}`,
-        );
-        if (!live) return;
-        if (r.status === 'COMPLETED') return void paid();
-        if (r.status === 'FAILED' || r.status === 'INVALID') return setStep('failed');
-      } catch {
-        /* try again on the next tick */
-      }
-      if (live) timer = setTimeout(() => void check(), 4000);
-    };
-    const onMessage = (e: MessageEvent<{ type?: string }>) => {
-      if (e.origin === window.location.origin && e.data?.type === 'edu-payment') {
-        clearTimeout(timer);
-        void check();
-      }
-    };
-    window.addEventListener('message', onMessage);
-    timer = setTimeout(() => void check(), 4000);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-      window.removeEventListener('message', onMessage);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only for a new checkout
-  }, [step, checkout]);
-
-  const paid = async () => {
-    await refresh();
-    setStep('done');
-  };
+  usePaymentWatch(
+    step === 'pay' ? checkout : null,
+    () => void refresh().then(() => setStep('done')),
+    () => setStep('failed'),
+  );
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -286,10 +256,8 @@ export function PassDialog({
     <dialog
       ref={ref}
       aria-labelledby="pass-dialog-title"
+      // A click outside does not close it (owner, 2026-12-17): only the X and the Esc key do.
       onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current && step !== 'pay') onClose();
-      }}
       className={cn(
         'mx-0 mt-auto mb-0 max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-[26px] bg-white p-0 text-ink shadow-[0_30px_80px_rgb(5_42_27/0.35)] backdrop:bg-[#05170f]/60 backdrop:backdrop-blur-[6px] open:animate-[review-pop_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:open:animate-none sm:m-auto sm:w-[min(500px,calc(100vw-32px))] sm:rounded-[26px]',
         step !== 'mine' && 'lg:w-[min(1080px,calc(100vw-64px))]',
@@ -297,14 +265,17 @@ export function PassDialog({
     >
       {/* Content only while open, so the hidden form never sits on every page (labels, autofill). */}
       {mode && (
-        <div
-          className={cn(
-            'relative flex max-h-[94dvh] flex-col',
-            step !== 'mine' &&
-              'lg:grid lg:min-h-[min(620px,94dvh)] lg:grid-cols-[46fr_54fr] lg:grid-rows-[minmax(0,1fr)]',
+        <div className={cn('relative flex max-h-[94dvh] flex-col', step !== 'mine' && TWO_SIDES)}>
+          {step !== 'mine' && (
+            <PaySide
+              pill={`${BRAND} pass`}
+              title="Unlock everything in 2 steps"
+              line="Your phone number, then pay with MoMo, Airtel Money or card."
+              items={BENEFITS}
+              foot="Secure payment · Opens as soon as you have paid"
+              hideOnPhone={step === 'pay'}
+            />
           )}
-        >
-          {step !== 'mine' && <PassSide hideOnPhone={step === 'pay'} />}
 
           <button
             type="button"
@@ -332,20 +303,11 @@ export function PassDialog({
                 </button>
               )}
               {mode === 'gate' && step !== 'done' && (
-                <div className={cn('mb-5', !back && 'lg:pr-14', step === 'pay' && 'mb-3')}>
-                  <p className="text-[13.5px] text-muted">
-                    {signingIn ? 'Step 1 of 2 · Your number' : 'Step 2 of 2 · Pay'}
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-1.5" aria-hidden>
-                    <span className="h-1.5 rounded-full bg-navy" />
-                    <span
-                      className={cn(
-                        'h-1.5 rounded-full transition-colors',
-                        signingIn ? 'bg-line' : 'bg-navy',
-                      )}
-                    />
-                  </div>
-                </div>
+                <StepBars
+                  step={signingIn ? 1 : 2}
+                  text={signingIn ? 'Your number' : 'Pay'}
+                  className={cn(!back && 'lg:pr-14', step === 'pay' && 'mb-3')}
+                />
               )}
               <h2
                 id="pass-dialog-title"
@@ -479,90 +441,37 @@ export function PassDialog({
                     <fieldset className="grid gap-2.5">
                       <legend className="sr-only">Pass</legend>
                       {plans.map((p) => (
-                        <label
+                        <ChoiceRow
                           key={p.code}
-                          className="relative flex min-h-[72px] cursor-pointer items-center gap-3 rounded-[16px] border-2 border-line px-4 py-3 transition-colors hover:border-navy/40 has-checked:border-navy has-checked:bg-[#eff7f1] has-focus-visible:ring-4 has-focus-visible:ring-[#2a7a4f]/25"
-                        >
-                          <input
-                            type="radio"
-                            name="pass"
-                            value={p.code}
-                            checked={choice === p.code}
-                            onChange={() => setChoice(p.code)}
-                            className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                          />
-                          <span
-                            className="grid size-[22px] shrink-0 place-items-center rounded-full border-2 border-[#8a95a1] text-transparent peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white"
-                            aria-hidden
-                          >
-                            <Check className="size-3.5" strokeWidth={3} />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-bold">
-                              {p.name}
-                              {p.code === cheapest && plans.length > 1 && (
-                                <span className="rounded-full bg-navy px-2 py-0.5 text-[11.5px] font-semibold text-white">
-                                  Best value
-                                </span>
-                              )}
-                            </span>
-                            <span className="block text-[13px] text-muted">
+                          group="pass"
+                          value={p.code}
+                          checked={choice === p.code}
+                          onChoose={() => setChoice(p.code)}
+                          name={p.name}
+                          badge={p.code === cheapest && plans.length > 1 ? 'Best value' : undefined}
+                          note={
+                            <>
                               {p.days === 1 ? '24 hours' : `${p.days} days`}
                               <span className="max-sm:hidden"> of full access</span>
-                            </span>
-                          </span>
-                          <span className="text-right whitespace-nowrap tabular-nums">
-                            <strong className="block text-[16px] font-[800]">{ugx(p.priceUGX)}</strong>
-                            {p.days > 1 && (
-                              <span className="block text-[12.5px] text-muted">
-                                {ugx(Math.round(p.priceUGX / p.days))} a day
-                              </span>
-                            )}
-                          </span>
-                        </label>
+                            </>
+                          }
+                          priceUGX={p.priceUGX}
+                          under={p.days > 1 ? `${ugx(Math.round(p.priceUGX / p.days))} a day` : undefined}
+                        />
                       ))}
                     </fieldset>
                   )}
-                  <Button className={BIG} disabled={busy || !chosen} onClick={pay}>
-                    {spinner || <Lock className="size-[18px]" aria-hidden />}
-                    Pay {chosen ? ugx(chosen.priceUGX) : ''}
-                  </Button>
-                  <div className="space-y-3 text-center text-[13px] text-muted">
-                    <p>Next: choose MoMo, Airtel Money or card, then approve on your phone.</p>
-                    <p className="flex flex-wrap justify-center gap-1.5 text-[12px] font-bold">
-                      <span className="rounded-[7px] bg-[#ffcb05] px-2.5 py-1 text-[#1c2733]">MTN MoMo</span>
-                      <span className="rounded-[7px] bg-[#d90000] px-2.5 py-1 text-white">Airtel Money</span>
-                      <span className="rounded-[7px] bg-navy px-2.5 py-1 text-white">Visa · Mastercard</span>
-                    </p>
-                    <p className="flex items-center justify-center gap-1.5">
-                      <ShieldCheck className="size-4 shrink-0" aria-hidden />
-                      Secured by Pesapal · Never renews by itself
-                    </p>
-                  </div>
+                  <PayButton
+                    priceUGX={chosen?.priceUGX}
+                    busy={busy}
+                    disabled={!chosen}
+                    onPay={pay}
+                    promise="Never renews by itself"
+                  />
                 </div>
               )}
 
-              {step === 'pay' && checkout && (
-                <div className="mt-3 space-y-3">
-                  <iframe
-                    src={checkout.redirectUrl}
-                    title="Pesapal payment"
-                    className="h-[min(560px,62dvh)] w-full rounded-[14px] border border-line bg-white"
-                  />
-                  <p role="status" className="flex items-center gap-2 text-[13px] text-muted">
-                    <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
-                    With Mobile Money, approve the prompt on your phone. This window updates by itself.
-                  </p>
-                  <a
-                    href={checkout.redirectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[13px] font-semibold text-navy underline"
-                  >
-                    Payment page not showing? Open it in a new tab
-                  </a>
-                </div>
-              )}
+              {step === 'pay' && checkout && <PesapalFrame url={checkout.redirectUrl} />}
 
               {step === 'done' && (
                 <div className="mt-4 space-y-5 text-center">
@@ -599,49 +508,6 @@ export function PassDialog({
         </div>
       )}
     </dialog>
-  );
-}
-
-/** The green side: what a pass opens. On phones only the title, so the form stays in view. */
-function PassSide({ hideOnPhone }: { hideOnPhone: boolean }) {
-  return (
-    <div
-      className={cn(
-        'on-green shrink-0 flex-col bg-hero px-5 py-4 text-white sm:px-8 lg:flex lg:overflow-y-auto lg:p-9',
-        hideOnPhone ? 'hidden' : 'flex',
-      )}
-    >
-      <p className="inline-flex items-center gap-2 self-start rounded-full bg-white/12 px-3 py-1 text-[12px] font-semibold tracking-[0.08em] uppercase">
-        <span className="size-1.5 rounded-full bg-orange" aria-hidden />
-        {BRAND} pass
-      </p>
-      <p className="mt-2.5 font-heading text-[19px] leading-tight font-[800] tracking-tight lg:mt-4 lg:text-[25px]">
-        Unlock everything in 2 steps
-      </p>
-      <p className="mt-1.5 hidden text-[14px] leading-relaxed text-white/85 lg:block">
-        Your phone number, then pay with MoMo, Airtel Money or card.
-      </p>
-      <ul className="my-auto hidden gap-2.5 py-6 lg:grid">
-        {BENEFITS.map(({ icon: Icon, title, text }) => (
-          <li
-            key={title}
-            className="flex items-center gap-3.5 rounded-[16px] border border-white/10 bg-white/8 px-3.5 py-3"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-white/12 text-[#ffc46e]">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[14px] font-bold">{title}</span>
-              <span className="block text-[13.5px] leading-snug text-white/85">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="hidden items-center gap-2 text-[13.5px] text-white/85 lg:flex">
-        <ShieldCheck className="size-[18px] shrink-0 text-[#ffc46e]" aria-hidden />
-        Secure payment · Opens as soon as you have paid
-      </p>
-    </div>
   );
 }
 

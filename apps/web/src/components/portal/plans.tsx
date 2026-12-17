@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
-import { FormAlert } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
-import { ApiError, api } from '@/lib/api';
+import { api } from '@/lib/api';
 import { EMPTY, date, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
-import { PaymentModal, type Checkout } from '@/components/payments/payment-modal';
-import { PlanCards, PlanTable, TermCard, type Plan } from './plan-cards';
+import type { Checkout } from '@/components/payments/pay-parts';
+import { PaymentModal } from '@/components/payments/payment-modal';
+import { PlanCards, PlanTable, TermCard, planSide, type Plan } from './plan-cards';
 import type { Kind, Overview } from './types';
 
 interface Payments {
@@ -29,10 +29,8 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const plans = useApi<Plan[]>('/plans');
   const overview = useApi<Overview>(`/manage/${kind}/overview`);
   const history = useApi<Payments>(`/subscriptions/mine?kind=${kind}`);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [checkout, setCheckout] = useState<(Checkout & { plan: string }) | null>(null);
-  const buyRef = useRef<(code: string) => Promise<void>>(async () => undefined);
+  /** The plan that is ticked in the payment pop-up; null = closed. */
+  const [buying, setBuying] = useState<string | null>(null);
 
   // Coming from an "Upgrade" / "Renew" / "Finish payment" button (?buy=CODE): open the payment straight away.
   const ready = Boolean(plans.data && overview.data);
@@ -42,7 +40,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
     if (!code) return;
     window.history.replaceState(null, '', window.location.pathname);
     const plan = plans.data?.find((p) => p.code === code && p.priceUGX > 0);
-    if (plan && overview.data?.listing.status === 'VERIFIED') void buyRef.current(code);
+    if (plan && overview.data?.listing.status === 'VERIFIED') setBuying(code);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the data is in
 
   if ((plans.loading && !plans.data) || (overview.loading && !overview.data)) return <Loading />;
@@ -53,23 +51,6 @@ export function PlansPage({ kind }: { kind: Kind }) {
 
   const sub = overview.data.subscription;
   const subPlan = plans.data.find((p) => p.code === sub?.code);
-
-  const buy = (buyRef.current = async (code: string) => {
-    setError(null);
-    setBusy(code);
-    try {
-      const r = await api<Checkout>('/subscriptions', {
-        method: 'POST',
-        json: { kind, planCode: code },
-      });
-      // Pay in a pop-up, not on a new page (owner, 2026-12-14).
-      setCheckout({ ...r, plan: plans.data?.find((p) => p.code === code)?.name ?? code });
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not start the payment');
-    } finally {
-      setBusy(null);
-    }
-  });
 
   return (
     <>
@@ -83,7 +64,6 @@ export function PlansPage({ kind }: { kind: Kind }) {
           </>
         }
       />
-      <FormAlert>{error}</FormAlert>
       {!verified && (
         <p className="mb-4 rounded-[9px] bg-info-bg p-3 text-sm text-info">
           You can upgrade once your listing is verified.
@@ -94,27 +74,36 @@ export function PlansPage({ kind }: { kind: Kind }) {
           name={subPlan.name}
           endsAt={sub.endsAt}
           periodDays={subPlan.periodDays}
-          disabled={!verified || Boolean(busy)}
-          onRenew={() => void buy(subPlan.code)}
+          disabled={!verified}
+          onRenew={() => setBuying(subPlan.code)}
         />
       )}
-      <PlanCards
-        kind={kind}
-        plans={plans.data}
-        current={current}
-        busy={busy}
-        disabled={!verified}
-        onBuy={(code) => void buy(code)}
-      />
+      <PlanCards kind={kind} plans={plans.data} current={current} disabled={!verified} onBuy={setBuying} />
       <p className="mt-3 text-sm text-muted">
         Premium includes “Featured”: it places you at the top of matching searches (max 3 per page, always
         labelled “Featured”). It never shows you for searches you don’t match.
       </p>
       <PaymentModal
-        checkout={checkout}
-        title={checkout ? `Pay for ${checkout.plan}` : 'Payment'}
+        open={Boolean(buying)}
+        pill={kind === 'school' ? 'School plans' : 'Institution plans'}
+        title="Choose your plan"
+        stepName="Your plan"
+        options={plans.data
+          .filter((p) => p.priceUGX > 0)
+          .map((p) => ({
+            code: p.code,
+            name: p.name,
+            badge: p.code === current ? 'Your plan' : undefined,
+            note: '1 term (about 4 months)',
+            priceUGX: p.priceUGX,
+            under: `${ugx(Math.round(p.priceUGX / p.periodDays))} a day`,
+            side: planSide(kind, p.code),
+          }))}
+        initial={buying ?? undefined}
+        promise="Never renews by itself"
         doneText="Your plan is active now (or starts when your current term ends). Your page shows the new features."
-        onClose={() => setCheckout(null)}
+        order={(planCode) => api<Checkout>('/subscriptions', { method: 'POST', json: { kind, planCode } })}
+        onClose={() => setBuying(null)}
         onPaid={() => {
           void overview.reload();
           void history.reload();

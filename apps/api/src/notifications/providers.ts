@@ -40,7 +40,7 @@ export class EgoSmsProvider implements SmsProvider {
         {
           number: to.replace(/^\+/, ''),
           message,
-          senderid: (env.EGOSMS_SENDER_ID ?? '').slice(0, 11) || undefined,
+          senderid: env.EGOSMS_SENDER_ID.slice(0, 11) || undefined,
           priority: 0,
         },
       ],
@@ -178,9 +178,15 @@ export class CloudWhatsAppProvider implements WhatsAppProvider {
   }
 }
 
-/** WhatsApp can be used: always in development (console), in production only with a token and number id. */
+/** Email can be sent: always in development (Mailpit), in production only with a real mail server. */
+export function emailReady() {
+  return env.NODE_ENV !== 'production' || env.SMTP_HOST !== 'localhost';
+}
+
+/** WhatsApp can be used: in development (console), in production only with a token and number id. */
 export function whatsappReady() {
-  return env.WHATSAPP_PROVIDER === 'console' || Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
+  if (env.WHATSAPP_PROVIDER === 'console') return env.NODE_ENV !== 'production';
+  return Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
 }
 
 export function createWhatsAppProvider(): WhatsAppProvider {

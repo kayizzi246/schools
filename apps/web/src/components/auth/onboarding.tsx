@@ -108,7 +108,7 @@ function store(f: SignUp | null) {
  * schools, institutions and teachers. Schools and institutions leave with a saved draft of their page, which
  * grows beside the questions while they answer. Answers stay in this browser tab; the password is never stored.
  */
-export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
+export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolean; mail: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
@@ -244,7 +244,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     const res = await run(() =>
       api<{ phone?: string; user?: { role: Role } }>('/auth/register', {
         method: 'POST',
-        json: { name: f.name, phone: f.phone, email: f.email, password, role: f.role },
+        json: { name: f.name, phone: f.phone, email: mail ? f.email : '', password, role: f.role },
       }),
     );
     if (!res) return;
@@ -537,25 +537,27 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
                 </ul>
                 <FieldError>{errors.password ?? fieldErrors.password}</FieldError>
               </div>
-              <div>
-                <Label htmlFor="email">Email (optional)</Label>
-                <FieldBox icon={Mail} ok={isEmail(f.email)}>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={f.email}
-                    onChange={(e) => change({ email: e.target.value })}
-                    aria-invalid={!!errors.email}
-                    aria-describedby="email-hint"
-                  />
-                </FieldBox>
-                <p id="email-hint" className="mt-1.5 text-[13px] text-muted">
-                  We can send a link here if you forget your password.
-                </p>
-                <FieldError>{errors.email ?? fieldErrors.email}</FieldError>
-              </div>
+              {mail && (
+                <div>
+                  <Label htmlFor="email">Email (optional)</Label>
+                  <FieldBox icon={Mail} ok={isEmail(f.email)}>
+                    <Input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={f.email}
+                      onChange={(e) => change({ email: e.target.value })}
+                      aria-invalid={!!errors.email}
+                      aria-describedby="email-hint"
+                    />
+                  </FieldBox>
+                  <p id="email-hint" className="mt-1.5 text-[13px] text-muted">
+                    We can send a link here if you forget your password.
+                  </p>
+                  <FieldError>{errors.email ?? fieldErrors.email}</FieldError>
+                </div>
+              )}
               <p className="text-[14px] text-muted">
                 By creating an account you agree to our{' '}
                 <Link href="/terms" target="_blank" className={authLink}>

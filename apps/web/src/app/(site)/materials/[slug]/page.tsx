@@ -238,7 +238,13 @@ export default async function MaterialPage({ params }: Props) {
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>
               <p className="text-[30px] leading-none font-[900] text-ink tabular-nums">{price}</p>
-              <MaterialActions id={m.id} priceUGX={m.priceUGX} inLibrary={m.inLibrary} />
+              <MaterialActions
+                id={m.id}
+                title={m.title}
+                note={`${label(m.type)} · by ${m.provider.displayName}`}
+                priceUGX={m.priceUGX}
+                inLibrary={m.inLibrary}
+              />
               {m.previewUrl && (
                 <a
                   href={m.previewUrl}

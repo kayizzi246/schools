@@ -12,6 +12,7 @@ async function main() {
   console.log(`EGOSMS_USERNAME   ${env.EGOSMS_USERNAME || 'EMPTY'}`);
   console.log(`EGOSMS_PASSWORD   ${env.EGOSMS_PASSWORD ? 'filled in' : 'EMPTY'}`);
   console.log(`EGOSMS_SENDER_ID  ${env.EGOSMS_SENDER_ID || 'empty (default sender)'}`);
+  console.log(`EGOSMS_URL        ${env.EGOSMS_URL}`);
   const fail = (why) => {
     console.error(`DOES NOT WORK: ${why}`);
     process.exit(1);

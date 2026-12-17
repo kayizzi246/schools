@@ -25,7 +25,8 @@ export class ConsoleSmsProvider implements SmsProvider {
 }
 
 /**
- * EgoSMS (Pahappa) Comms API — POST https://comms.egosms.co/api/v1/json/ (developers.pahappa.com).
+ * EgoSMS (Pahappa) — POST EGOSMS_URL. Accounts live on one of two systems with the same request format: www.egosms.co
+ * (ours) or comms.egosms.co. The wrong one answers "Wrong Username or Password."
  * Body: { method: "SendSms", userdata: { username, password }, msgdata: [{ number, message, senderid, priority }] }.
  * Numbers without "+". Always HTTP 200; check body Status === "OK" (Cost, MsgFollowUpUniqueCode) or "Failed" (Message).
  */

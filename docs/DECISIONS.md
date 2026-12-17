@@ -61,7 +61,7 @@ Newest first. Each entry: date · decision · why.
   retried (per Pahappa docs). Every send is logged in `NotificationLog`; OTP codes are redacted in logs.
   `QUEUE_MODE=inline` runs jobs in-process (tests). The worker runs inside the API when `RUN_WORKER=true` (dev)
   or as `node dist/worker.js` (production).
-- **EgoSMS endpoint** is the Comms API `https://comms.egosms.co/api/v1/json/` (the old egosms.co URL is retired).
+- **EgoSMS endpoint** is the Comms API `https://comms.egosms.co/api/v1/json/` (changed on 2026-12-17: our account is on www.egosms.co).
 - **Dashboards are protected twice:** Next.js middleware (redirects by role, refreshes expired access tokens) and
   the API guards (the real security boundary).
 - **E2E tests** use a separate `edu_test` database that is migrated and seeded before each run.
@@ -894,3 +894,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 - All text is about 1.5px bigger (headings over 25px: 2px): the `--text-*` scale and every fixed `text-[..px]`, dashboards included. The tiny drawings on For schools keep their size. On phones the logo and the home title stay as they were, so they fit.
 - A deploy failed because the api container stopped right after its first start and came back by itself. The cause was not seen in a log; the likely one is the database being out of reach at that moment. `PrismaService` now tries 10 times, 2 seconds apart, before giving up.
+
+## 2026-12-17 · EgoSMS address: www.egosms.co
+
+- EgoSMS has two systems with the same request format and separate accounts. The owner's account is on `https://www.egosms.co/api/v1/json/`; `comms.egosms.co` (our default until now) answered "Wrong Username or Password." for the same login. Tested with a real SMS on 2026-12-17. `EGOSMS_URL` switches it.

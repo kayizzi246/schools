@@ -40,6 +40,7 @@ x-api-env: &api-env
   EGOSMS_USERNAME: ${EGOSMS_USERNAME:-}
   EGOSMS_PASSWORD: ${EGOSMS_PASSWORD:-}
   EGOSMS_SENDER_ID: ${EGOSMS_SENDER_ID:-}
+  EGOSMS_URL: ${EGOSMS_URL:-https://www.egosms.co/api/v1/json/}
   # Email, WhatsApp and Google login are not used (owner, 2026-12-17: SMS only). To bring one back, add its
   # variables here again: names in apps/api/.env.example.
   IMAGE_AI: ${IMAGE_AI:-true}

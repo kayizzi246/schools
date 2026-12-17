@@ -54,7 +54,7 @@ const schema = z.object({
   EGOSMS_USERNAME: z.string().trim().default(''),
   EGOSMS_PASSWORD: z.string().trim().default(''),
   EGOSMS_SENDER_ID: z.string().trim().default(''),
-  EGOSMS_URL: z.string().default('https://comms.egosms.co/api/v1/json/'),
+  EGOSMS_URL: z.string().default('https://www.egosms.co/api/v1/json/'),
   /** WhatsApp alerts to school / institution teams: console (dev, prints to the log) or Meta WhatsApp Cloud API. */
   WHATSAPP_PROVIDER: z.enum(['console', 'cloud']).default('console'),
   WHATSAPP_TOKEN: z.string().optional(),

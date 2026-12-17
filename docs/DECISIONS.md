@@ -852,3 +852,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - It "did not work" because `GEMINI_API_KEY` was not set, and nothing said so. Also, Gemini wraps errors in a list, which the code did not read, so a wrong key was logged as "no details". Now the API and worker log at start whether it is on, a wrong key or missing billing is logged as an error with Gemini's own words, and spaces or quotes around the key are removed.
 - `scripts/image-ai.cjs` (`pnpm --filter @edu/api image-ai`): tests the key with one demo photo; `--old [--dry-run]` queues the photos and logos from before the key was set.
 - A large logo changes only when the AI version shows more detail. The plain logo stays in storage (`-clean.webp` next to `-ai.webp`, no new column) and the school can tap "Use my own logo", because AI can get small lettering wrong.
+
+## 2026-12-17 · Larger tiles and 2027 panel on the home page (owner)
+
+- The four tiles and the 2027 panel are 1480px wide at most (was 1200), with taller tiles and larger text, numbers and bus.

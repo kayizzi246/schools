@@ -1721,7 +1721,7 @@ button.day-cell[aria-pressed='true'] {
 }
 @keyframes promo-bus {
   from {
-    transform: translateX(-130px);
+    transform: translateX(-180px);
   }
   to {
     transform: translateX(100%);

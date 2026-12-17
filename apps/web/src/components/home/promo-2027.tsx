@@ -25,7 +25,7 @@ export function Promo2027() {
   useEffect(() => setDays(Math.ceil((NEW_YEAR - Date.now()) / 864e5)), []);
 
   return (
-    <div className="on-green relative isolate mt-3 overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-4">
+    <div className="on-green relative isolate mt-3 flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-5 md:min-h-[380px] xl:min-h-[460px]">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         {BURSTS.map(([left, top, size, colour, delay]) => (
           <svg
@@ -53,18 +53,18 @@ export function Promo2027() {
         ))}
       </div>
 
-      <div className="flex flex-col gap-2 px-5 pt-6 pb-20 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:pt-8 md:pb-20">
-        <div className="md:max-w-[520px]">
-          <h3 className="text-[26px] text-white leading-[1.1] font-[900] tracking-[-0.02em] text-balance md:text-[38px]">
+      <div className="flex flex-1 flex-col gap-2 px-5 pt-6 pb-24 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:pt-10 md:pb-28 xl:px-16">
+        <div className="md:max-w-[520px] xl:max-w-[640px]">
+          <h3 className="text-[26px] text-white leading-[1.1] font-[900] tracking-[-0.02em] text-balance md:text-[42px] xl:text-[56px]">
             Start 2027 at the right school
           </h3>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/85 md:text-[17px]">
+          <p className="mt-3 text-[15px] leading-relaxed text-white/85 md:text-[18px] xl:mt-5 xl:text-[21px]">
             See real fees, read what parents say and ask the school before the new year begins.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-5 flex flex-wrap xl:mt-8 items-center gap-x-5 gap-y-3">
             <Link
               href="/schools"
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-orange px-6 text-[15px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
+              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-orange px-6 text-[15px] font-bold xl:min-h-14 xl:px-8 xl:text-[17px] text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
             >
               Find a school
               <ArrowRight
@@ -73,8 +73,8 @@ export function Promo2027() {
               />
             </Link>
             {days !== null && days > 0 && (
-              <p className="text-[15px] text-white/90">
-                <strong className="text-[20px] font-[800] tabular-nums">{days}</strong>{' '}
+              <p className="text-[15px] text-white/90 xl:text-[18px]">
+                <strong className="text-[20px] font-[800] xl:text-[26px] tabular-nums">{days}</strong>{' '}
                 {days === 1 ? 'day' : 'days'} to go
               </p>
             )}
@@ -82,7 +82,7 @@ export function Promo2027() {
         </div>
         <p
           aria-hidden
-          className="text-[92px] leading-none font-[900] tracking-[-0.05em] tabular-nums max-md:order-first md:text-[130px] lg:text-[170px]"
+          className="text-[100px] leading-none font-[900] tracking-[-0.05em] tabular-nums max-md:order-first md:text-[130px] lg:text-[190px] xl:text-[250px]"
         >
           <span className="inline-flex">
             {['2', '0', '2'].map((d, i) => (
@@ -105,11 +105,14 @@ export function Promo2027() {
       </div>
 
       {/* Road and school bus. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 overflow-hidden">
-        <div className="absolute inset-x-0 bottom-0 h-6 bg-[#03180f]" />
-        <div className="promo-road absolute inset-x-0 bottom-[11px] h-[2px]" />
-        <div className="promo-bus absolute bottom-[9px] left-0">
-          <svg viewBox="0 0 120 56" className="promo-bus-body h-[52px] w-[112px]">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 overflow-hidden">
+        <div className="absolute inset-x-0 bottom-0 h-6 xl:h-8 bg-[#03180f]" />
+        <div className="promo-road absolute inset-x-0 bottom-[11px] h-[2px] xl:bottom-[15px]" />
+        <div className="promo-bus absolute bottom-[9px] left-0 xl:bottom-[12px]">
+          <svg
+            viewBox="0 0 120 56"
+            className="promo-bus-body h-[52px] w-[112px] md:h-[66px] md:w-[142px] xl:h-[80px] xl:w-[172px]"
+          >
             <rect x="2" y="6" width="104" height="38" rx="8" fill="#f9b233" />
             <path d="M92 20h16a8 8 0 0 1 8 8v16H92z" fill="#f9b233" />
             <rect x="2" y="30" width="114" height="4" fill="#7a3d00" />

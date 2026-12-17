@@ -50,15 +50,15 @@ export function ExploreBlocks() {
         >
           What are you looking for?
         </h2>
-        {/* Narrower than the page (owner, 2026-12-15). */}
-        <div className="mx-auto max-w-[1200px]">
-          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-7 md:gap-4 lg:grid-cols-4">
+        {/* Larger since 2026-12-17 (owner: "make it bigger"); it was 1200px with lower tiles. */}
+        <div className="mx-auto max-w-[1480px]">
+          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:gap-5 lg:grid-cols-4">
             {TILES.map((t) => (
               <li key={t.href}>
                 <Link
                   href={t.href}
                   className={cn(
-                    'group relative isolate flex h-full min-h-[168px] flex-col overflow-hidden rounded-[24px] p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[190px] md:p-5',
+                    'group relative isolate flex h-full min-h-[180px] flex-col overflow-hidden rounded-[24px] p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[230px] md:p-6 xl:min-h-[260px] xl:p-7',
                     t.tone,
                   )}
                 >
@@ -66,18 +66,20 @@ export function ExploreBlocks() {
                   <t.icon
                     aria-hidden
                     strokeWidth={1.25}
-                    className="absolute -right-5 -bottom-6 -z-10 size-28 opacity-[0.14] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none md:-right-6 md:-bottom-8 md:size-36"
+                    className="absolute -right-5 -bottom-6 -z-10 size-28 opacity-[0.14] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none md:-right-6 md:-bottom-8 md:size-44 xl:size-52"
                   />
-                  <span className="grid size-11 place-items-center rounded-[14px] bg-white md:size-12 md:rounded-[16px]">
-                    <t.icon className="size-5 md:size-6" aria-hidden />
+                  <span className="grid size-11 place-items-center rounded-[14px] bg-white md:size-14 md:rounded-[18px] xl:size-16">
+                    <t.icon className="size-5 md:size-7 xl:size-8" aria-hidden />
                   </span>
-                  <span className="mt-auto block pt-5 text-[17px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[19px]">
+                  <span className="mt-auto block pt-5 text-[17px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[21px] xl:text-[25px]">
                     {t.title}
                   </span>
                   <span className="mt-1 flex items-end justify-between gap-2">
-                    <span className="text-[13px] leading-snug font-medium md:text-[14px]">{t.text}</span>
+                    <span className="text-[13px] leading-snug font-medium md:text-[15px] xl:text-[17px]">
+                      {t.text}
+                    </span>
                     <ArrowRight
-                      className="size-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none max-md:hidden"
+                      className="size-6 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none max-md:hidden"
                       aria-hidden
                     />
                   </span>

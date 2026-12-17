@@ -19,7 +19,7 @@ describe('logo clean-up', () => {
     expect(Math.max(meta.width!, meta.height!)).toBe(512);
   });
 
-  it('marks only small logos for AI upscaling', async () => {
+  it('knows which logos are small', async () => {
     expect(await MediaService.isSmallLogo(await logoPng(64))).toBe(true);
     expect(await MediaService.isSmallLogo(await logoPng(2000))).toBe(false);
   });
@@ -79,6 +79,13 @@ describe('AI upscaling (Gemini)', () => {
     expect(busy.message).toContain('no luck');
     reply(400);
     await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
+    // As Gemini really answers a wrong key (2026-12-17): the error is wrapped in a list.
+    const wrongKey = [{ error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } }];
+    global.fetch = jest.fn(
+      async () => new Response(JSON.stringify(wrongKey), { status: 400 }),
+    ) as typeof fetch;
+    const wrong = await MediaService.aiUpscale(img).catch((e) => e);
+    expect(wrong).toMatchObject({ setup: true, message: expect.stringContaining('API key not valid') });
     global.fetch = jest.fn(async () => new Response(JSON.stringify({ status: 'completed' }))) as typeof fetch;
     await expect(MediaService.aiUpscale(img)).rejects.toBeInstanceOf(ImageAiSkipped);
   });
@@ -194,6 +201,61 @@ describe('AI upscaling (Gemini)', () => {
     expect(await moreDetail(clear, night)).toBe(true);
     expect(await moreDetail(night, clear)).toBe(false);
     expect(await moreDetail(clear, clear)).toBe(false);
+  });
+
+  it('sends every logo to the AI, and keeps a large one when the AI shows no more than it', async () => {
+    const files = new Map<string, Buffer>([['s/a.png', await logoPng(2000)]]);
+    const storage = {
+      getBuffer: jest.fn(async (_b: string, k: string) => files.get(k)!),
+      put: jest.fn(async (_b: string, k: string, body: Buffer) => (files.set(k, body), k)),
+      remove: jest.fn(async (_b: string, k: string) => void files.delete(k)),
+    };
+    const updateMany = jest.fn();
+    const media = new MediaService({ school: { updateMany } } as never, storage as never, {} as never);
+    const { key, aiFrom } = await media.logo('s/a.png');
+    expect({ key, aiFrom }).toEqual({ key: 's/a-clean.webp', aiFrom: 's/a.png' });
+    const same = files.get('s/a.png')!;
+    global.fetch = jest.fn(async () => answer(same)) as typeof fetch;
+    await media.logoAi({ kind: 'school', id: 's1', clean: key, original: aiFrom! });
+    expect(updateMany).not.toHaveBeenCalled();
+    expect([...files.keys()]).toEqual(['s/a-clean.webp']);
+
+    // A logo from before the AI: the plain file is the only one, so it must stay.
+    await media.logoAi({ kind: 'school', id: 's1', clean: key, original: key });
+    expect([...files.keys()]).toEqual(['s/a-clean.webp']);
+  });
+
+  it('finds the pictures from before the AI, except those a school set back to its own', async () => {
+    const v = { sm: 'a', md: 'b', lg: 'c' };
+    const prisma = {
+      auditLog: {
+        findMany: async () => [
+          { action: 'photo_use_original', entityId: 's1', after: { photoId: 'own' } },
+          { action: 'logo_use_original', entityId: 's2', after: {} },
+        ],
+      },
+      photo: {
+        findMany: async () => [
+          { id: 'old', width: 2000, height: 1000, variants: v },
+          { id: 'own', width: 2000, height: 1000, variants: v },
+          { id: 'done', width: 2000, height: 1000, variants: { ...v, plainLg: 'd' } },
+          { id: 'tiny', width: 200, height: 100, variants: v },
+          { id: 'not-ready', width: null, height: null, variants: null },
+        ],
+      },
+      school: {
+        findMany: async () => [
+          { id: 's1', logoKey: 'x-clean.webp' },
+          { id: 's2', logoKey: 'y-clean.webp' },
+        ],
+      },
+      institution: { findMany: async () => [] },
+    };
+    const media = new MediaService(prisma as never, {} as never, {} as never);
+    expect(await media.aiOld()).toEqual({
+      photos: ['old'],
+      logos: [{ kind: 'school', id: 's1', clean: 'x-clean.webp', original: 'x-clean.webp' }],
+    });
   });
 
   it('swaps the logo only if the school did not change it meanwhile', async () => {

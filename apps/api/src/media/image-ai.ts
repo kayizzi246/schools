@@ -2,8 +2,18 @@ import sharp from 'sharp';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
-/** Gemini will not do this picture (bad request, refused, or the result is a different picture): do not try again. */
-export class ImageAiSkipped extends Error {}
+/**
+ * Gemini will not do this picture (bad request, refused, or the result is a different picture): do not try again.
+ * `setup` = it will do no picture at all until the key, the billing or the model name is put right.
+ */
+export class ImageAiSkipped extends Error {
+  constructor(
+    message: string,
+    readonly setup = false,
+  ) {
+    super(message);
+  }
+}
 
 type Interaction = {
   status?: string;
@@ -39,11 +49,14 @@ export async function upscaleImage(
     }),
     signal: AbortSignal.timeout(180_000),
   });
-  const body = (await res.json().catch(() => ({}))) as Interaction;
+  // Errors come wrapped in a list: [{ error }].
+  const json = (await res.json().catch(() => ({}))) as Interaction | Interaction[];
+  const body = (Array.isArray(json) ? json[0] : json) ?? {};
   if (!res.ok) {
     const text = `Gemini ${res.status}: ${body.error?.message?.slice(0, 300) ?? 'no details'}`;
     // Busy or down: the queue tries again later. Anything else would fail the same way.
-    throw res.status === 429 || res.status >= 500 ? new Error(text) : new ImageAiSkipped(text);
+    if (res.status === 429 || res.status >= 500) throw new Error(text);
+    throw new ImageAiSkipped(text, [401, 403, 404].includes(res.status) || /api key|billing/i.test(text));
   }
   const data = body.steps
     ?.filter((s) => s.type === 'model_output')

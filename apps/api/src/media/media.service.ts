@@ -102,7 +102,8 @@ export class MediaService {
       return await MediaService.aiUpscale(input, maxSide);
     } catch (e) {
       if (!(e instanceof ImageAiSkipped)) throw e;
-      this.logger.warn(`AI skipped, ${what}: ${e.message}`);
+      if (e.setup) this.logger.error(`Image AI does not work, check GEMINI_API_KEY (${what}): ${e.message}`);
+      else this.logger.warn(`AI skipped, ${what}: ${e.message}`);
       return null;
     }
   }
@@ -119,8 +120,8 @@ export class MediaService {
     const next = key.replace(/\.[a-z0-9]+$/i, '') + '-clean.webp';
     await this.storage.put('public', next, out, 'image/webp');
     this.logger.log(`Logo ${key}: ${original.length} → ${out.length} bytes`);
-    // Small logos also go to the AI upscaler (background job), which needs the original; otherwise drop it now.
-    const ai = MediaService.aiEnabled() && (await MediaService.isSmallLogo(original));
+    // Every logo also goes to the AI (background job; owner, 2026-12-17), which needs the original; else drop it now.
+    const ai = MediaService.aiEnabled();
     if (!ai && next !== key) await this.storage.remove('public', key);
     return { key: next, aiFrom: ai ? key : null };
   }
@@ -129,7 +130,7 @@ export class MediaService {
     return Boolean(env.GEMINI_API_KEY);
   }
 
-  /** Smaller than the 512 px we show logos at, after trimming the border: AI upscaling is worth it. */
+  /** Smaller than the 512 px we keep logos at, after trimming the border: the AI version is always the better one. */
   static async isSmallLogo(input: Buffer) {
     try {
       const t = await sharp(input, { failOn: 'none' })
@@ -206,15 +207,25 @@ export class MediaService {
   }
 
   /**
-   * AI upscale of a small logo (owner, 2026-12-14): Gemini, then the usual clean-up to a 512 px WebP.
+   * AI version of a logo (owner, 2026-12-14; every logo since 2026-12-17): Gemini, then the usual clean-up to a 512 px
+   * WebP. A logo that was large enough changes only when the AI version shows more detail. The plain one is kept next to
+   * it (-clean.webp), because AI can get small lettering wrong and the school must be able to go back.
    * The new logo replaces the sharp-only one only if the school has not changed its logo meanwhile. Any failure keeps
    * the sharp-only logo (the job is retried by the queue a few times).
    */
   async logoAi(job: { kind: 'school' | 'institution'; id: string; clean: string; original: string }) {
     const input = await this.storage.getBuffer('public', job.original).catch(() => null);
     if (!input) return;
-    const upscaled = await this.aiOrSkip(`logo ${job.kind} ${job.id}`, input);
-    if (!upscaled) return this.storage.remove('public', job.original);
+    // For logos from before, the plain version is all there is: never remove that one.
+    const drop = async () => {
+      if (job.original !== job.clean) await this.storage.remove('public', job.original);
+    };
+    const upscaled = await this.aiOrSkip(`logo ${job.kind} ${job.id}`, input, SMALL_PHOTO);
+    if (!upscaled) return drop();
+    if (!(await MediaService.isSmallLogo(input)) && !(await moreDetail(upscaled, input))) {
+      this.logger.log(`Logo AI ${job.kind} ${job.id}: already clear, the upload stays`);
+      return drop();
+    }
     const out = await MediaService.cleanLogo(upscaled);
     const key = job.clean.replace(/-clean\.webp$/, '') + '-ai.webp';
     await this.storage.put('public', key, out, 'image/webp');
@@ -223,7 +234,7 @@ export class MediaService {
       job.kind === 'school'
         ? await this.prisma.school.updateMany({ where, data: { logoKey: key } })
         : await this.prisma.institution.updateMany({ where, data: { logoKey: key } });
-    await this.storage.remove('public', job.original);
+    await drop();
     if (!moved.count) {
       await this.storage.remove('public', key); // logo replaced while we worked
       return;
@@ -233,8 +244,43 @@ export class MediaService {
         ? await this.prisma.school.findUnique({ where: { id: job.id }, select: { slug: true } })
         : await this.prisma.institution.findUnique({ where: { id: job.id }, select: { slug: true } });
     if (l) this.audit.revalidate([`${job.kind}:${l.slug}`, 'listings']);
-    // The sharp-only file stays a while for pages still cached with it; it is tiny.
     this.logger.log(`Logo AI ${job.kind} ${job.id}: ${input.length} → ${out.length} bytes`);
+  }
+
+  /**
+   * Pictures uploaded before the AI was switched on. Not the ones a school set back to its own version. Logos that were
+   * never cleaned up belong to scripts/clean-logos.cjs.
+   */
+  async aiOld() {
+    const undone = await this.prisma.auditLog.findMany({
+      where: { action: { in: ['photo_use_original', 'logo_use_original'] } },
+      select: { action: true, entityId: true, after: true },
+    });
+    const ownPhotos = new Set(undone.map((u) => (u.after as { photoId?: string } | null)?.photoId));
+    const ownLogos = new Set(undone.filter((u) => u.action === 'logo_use_original').map((u) => u.entityId));
+    const photos = (
+      await this.prisma.photo.findMany({ select: { id: true, width: true, height: true, variants: true } })
+    ).filter((p) => {
+      const v = (p.variants ?? {}) as Record<string, string>;
+      const longest = Math.max(p.width ?? 0, p.height ?? 0);
+      return v.lg && !v.plainLg && longest >= PHOTO_AI_MIN && !ownPhotos.has(p.id);
+    });
+    const where = { logoKey: { endsWith: '-clean.webp' } };
+    const select = { id: true, logoKey: true };
+    const logos = [
+      ...(await this.prisma.school.findMany({ where, select })).map((l) => ({
+        ...l,
+        kind: 'school' as const,
+      })),
+      ...(await this.prisma.institution.findMany({ where, select })).map((l) => ({
+        ...l,
+        kind: 'institution' as const,
+      })),
+    ].filter((l) => !ownLogos.has(l.id));
+    return {
+      photos: photos.map((p) => p.id),
+      logos: logos.map((l) => ({ kind: l.kind, id: l.id, clean: l.logoKey!, original: l.logoKey! })),
+    };
   }
 
   static aiUpscale(input: Buffer, maxSide?: number): Promise<Buffer> {

@@ -109,6 +109,10 @@ interface Base {
   planCode: 'FREE' | 'STANDARD' | 'FEATURED';
   photoLimit: number;
   logoUrl: string | null;
+  /** The logo is the version made clearer by AI. */
+  logoAi?: boolean;
+  /** The AI step is switched on: clearer versions of new pictures follow by themselves. */
+  imageAi?: boolean;
   photos: Photo[];
   documents: Doc[];
   staff: Staff[];

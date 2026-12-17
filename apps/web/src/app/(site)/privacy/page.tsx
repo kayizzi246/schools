@@ -69,7 +69,7 @@ export default function PrivacyPage() {
               <li>
                 Service providers who work for us: Pesapal (payments), EgoSMS (SMS), Brevo (email), our
                 hosting and storage providers, Google Analytics (anonymised usage statistics), Google Gemini
-                (makes photos and small logos on listings clearer).
+                (makes photos and logos on listings clearer).
               </li>
               <li>Authorities, only when the law requires it.</li>
             </ul>

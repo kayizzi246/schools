@@ -13,7 +13,8 @@
     "test:e2e": "jest --config test/jest-e2e.json --runInBand --passWithNoTests --forceExit",
     "pesapal:register-ipn": "node scripts/pesapal-register-ipn.mjs",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.cjs",
-    "clean-logos": "node --env-file-if-exists=.env scripts/clean-logos.cjs"
+    "clean-logos": "node --env-file-if-exists=.env scripts/clean-logos.cjs",
+    "image-ai": "node --env-file-if-exists=.env scripts/image-ai.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.717.0",

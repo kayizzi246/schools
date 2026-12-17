@@ -67,10 +67,13 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
   /**
-   * Make all listing photos and small logos clearer with Gemini (billed per picture, from the paid tier). Empty key =
+   * Make all listing photos and logos clearer with Gemini (billed per picture, from the paid tier). Empty key =
    * off: pictures still get the sharp clean-up. The model must support the "upscale" task.
    */
-  GEMINI_API_KEY: z.string().default(''),
+  GEMINI_API_KEY: z
+    .string()
+    .default('')
+    .transform((v) => v.trim().replace(/^["']|["']$/g, '')), // often pasted with a space or quotes
   IMAGE_AI_MODEL: z.string().default('gemini-nano-banana-3'),
   /** Compress uploaded school videos (both are in the Docker image; on a dev machine: install ffmpeg or set the paths). */
   FFMPEG_PATH: z.string().default('ffmpeg'),

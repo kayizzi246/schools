@@ -41,6 +41,10 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const photos = [...data.photos].sort((a, b) => a.sortOrder - b.sortOrder);
   const room = data.photoLimit - photos.length;
   const rule = UPLOAD_KINDS.photo;
+  /** The AI step runs after the upload, so say that the picture can still change. */
+  const later = data.imageAi
+    ? 'AI is now making it clearer. Look again in a few minutes.'
+    : 'Smaller versions are being prepared.';
   const locked = data.kind === 'school' && !data.planFeatures.video && !data.planFeatures.flier;
 
   const upload = async (files: FileList | File[]) => {
@@ -71,7 +75,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
       }
     }
     setUploading(null);
-    if (done) setOk(`${done} photo${done > 1 ? 's' : ''} added. Smaller versions are being prepared.`);
+    if (done) setOk(`${done} photo${done > 1 ? 's' : ''} added. ${later}`);
     await reload();
   };
 
@@ -173,6 +177,24 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
                   </ConfirmButton>
                 )}
               </div>
+              {data.logoAi && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+                  <span>We made this logo clearer with AI. Please check that the words are still right.</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      void act(
+                        () => api(`/manage/${kind}/logo/ai`, { method: 'DELETE' }),
+                        'Your own logo is back',
+                      )
+                    }
+                  >
+                    Use my own logo
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
           <input
@@ -191,12 +213,15 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
               if (file.size > UPLOAD_KINDS.logo.maxMB * MB)
                 return setErr(`Logo: the picture must be under ${UPLOAD_KINDS.logo.maxMB} MB`);
               setBusy(`Uploading ${file.name}…`);
-              void act(async () => {
-                const key = await uploadFile(`/manage/${kind}/uploads`, 'logo', file, (p) =>
-                  setBusy(`Uploading ${file.name}… ${p}%`),
-                );
-                await api(`/manage/${kind}/logo`, { method: 'PUT', json: { key } });
-              }, 'Logo saved').finally(() => setBusy(null));
+              void act(
+                async () => {
+                  const key = await uploadFile(`/manage/${kind}/uploads`, 'logo', file, (p) =>
+                    setBusy(`Uploading ${file.name}… ${p}%`),
+                  );
+                  await api(`/manage/${kind}/logo`, { method: 'PUT', json: { key } });
+                },
+                data.imageAi ? `Logo saved. ${later}` : 'Logo saved',
+              ).finally(() => setBusy(null));
             }}
           />
         </Panel>

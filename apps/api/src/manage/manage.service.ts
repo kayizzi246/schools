@@ -353,6 +353,8 @@ export class ManageService {
       videoProcessing: s.videoRawKey !== null,
       videoError: s.videoError,
       logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
+      logoAi: /-ai\.webp$/.test(s.logoKey ?? ''),
+      imageAi: MediaService.aiEnabled(),
       profile: {
         name: s.name,
         description: s.description,
@@ -452,6 +454,8 @@ export class ManageService {
       planCode: i.planCode,
       photoLimit: photoLimit('institution', i.planCode),
       logoUrl: i.logoKey ? publicUrl(i.logoKey) : null,
+      logoAi: /-ai\.webp$/.test(i.logoKey ?? ''),
+      imageAi: MediaService.aiEnabled(),
       profile: {
         name: i.name,
         shortName: i.shortName,
@@ -1075,7 +1079,11 @@ export class ManageService {
         : await this.prisma.institution.findUniqueOrThrow({ where: { id }, select: { logoKey: true } });
     if (kind === 'school') await this.prisma.school.update({ where: { id }, data: { logoKey: key } });
     else await this.prisma.institution.update({ where: { id }, data: { logoKey: key } });
-    if (before.logoKey && before.logoKey !== key) await this.storage.remove('public', before.logoKey);
+    if (before.logoKey && before.logoKey !== key) {
+      await this.storage.remove('public', before.logoKey);
+      const plain = before.logoKey.replace(/-ai\.webp$/, '-clean.webp');
+      if (plain !== before.logoKey) await this.storage.remove('public', plain);
+    }
     await this.audit.log({
       actorId: user.id,
       entity: kind === 'school' ? 'School' : 'Institution',
@@ -1086,6 +1094,31 @@ export class ManageService {
     });
     this.revalidate(kind, await this.listing(kind, id));
     if (key && aiFrom) await this.media.logoAi({ kind, id, clean: key, original: aiFrom });
+    return { ok: true };
+  }
+
+  /** Show the school's own logo again instead of the version made clearer by AI. */
+  async plainLogo(user: RequestUser, kind: Kind, id: string) {
+    const args = { where: { id }, select: { logoKey: true } };
+    const { logoKey } =
+      kind === 'school'
+        ? await this.prisma.school.findUniqueOrThrow(args)
+        : await this.prisma.institution.findUniqueOrThrow(args);
+    if (!logoKey?.endsWith('-ai.webp')) return { ok: true };
+    const plain = logoKey.replace(/-ai\.webp$/, '-clean.webp');
+    const kept = await this.storage.getBuffer('public', plain).catch(() => null);
+    if (!kept) throw new NotFoundException('Your own logo was not kept. Please upload it again.');
+    if (kind === 'school') await this.prisma.school.update({ where: { id }, data: { logoKey: plain } });
+    else await this.prisma.institution.update({ where: { id }, data: { logoKey: plain } });
+    await this.audit.log({
+      actorId: user.id,
+      entity: ENTITY[kind],
+      entityId: id,
+      action: 'logo_use_original',
+      after: { logoKey: plain },
+    });
+    this.revalidate(kind, await this.listing(kind, id));
+    await this.storage.remove('public', logoKey);
     return { ok: true };
   }
 

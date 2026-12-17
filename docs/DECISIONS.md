@@ -806,10 +806,10 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 ## 2026-12-16 · Gemini makes photos and small logos clearer (owner; replaces Replicate)
 
 - `apps/api/src/media/image-ai.ts` calls the Gemini Interactions API with the "upscale" task (model `gemini-nano-banana-3`, the only one with it), to 2K. The task takes no prompt and keeps the composition and the shape. Off until `GEMINI_API_KEY` is set.
-- Logos under 512 px and every listing photo of 320 px or more go to it, in a background job. The plain version shows at once (owner, same day: "all uploaded images"; before, only photos under 1200 px). About $0.05 per photo, also when the result is not used.
+- Every logo (owner, 2026-12-17; before, only under 512 px) and every listing photo of 320 px or more go to it, in a background job. The plain version shows at once (owner, same day: "all uploaded images"; before, only photos under 1200 px). About $0.05 per photo, also when the result is not used.
 - A blurry photo cannot be told from a sharp one by measuring it alone. So a large photo is sent at 1200 px, and the result is used only when it shows over 5% more edges than the upload (`moreDetail`). Sharp photos stay as they are. Very heavy noise can still hide that a result is better.
 - Without a key photos also get a little sharper: light sharpening of edges and WebP quality 82 (70 for the smallest size).
-- Not included: staff photos, because AI can change a face, and photos uploaded before the key was set. `store: false` is sent and EXIF is removed first.
+- Not included: staff photos, because AI can change a face. `store: false` is sent and EXIF is removed first.
 - The result is compared with the upload (shape and a 32x32 grey copy) and dropped if it differs too much. This does not catch small changes in faces or writing, so the plain sizes are kept (`plainSm/Md/Lg` in `Photo.variants`) and the school can tap "Use my own photo".
 - Busy or server errors are tried again by the queue (3 times); refusals are not.
 - **Open**: the Gemini API terms do not allow use in a site "directed towards or likely to be accessed by" people under 18. The owner must settle this before the key is set in production.
@@ -846,3 +846,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 - Result rows: 96px on desktop (was 72) and 76px on phones (was 64); bursaries 76 and 64px (was 44 and 40). The stored logos are 512px, so size was the limit: small lettering needs the pixels. The browser hint `-webkit-optimize-contrast` made no visible difference in a test.
 - On narrow phones the line under the name wraps (the rating was cut off) and "/ term" sits under the price.
+
+## 2026-12-17 · Image AI: every logo, a test command, and old pictures (owner)
+
+- It "did not work" because `GEMINI_API_KEY` was not set, and nothing said so. Also, Gemini wraps errors in a list, which the code did not read, so a wrong key was logged as "no details". Now the API and worker log at start whether it is on, a wrong key or missing billing is logged as an error with Gemini's own words, and spaces or quotes around the key are removed.
+- `scripts/image-ai.cjs` (`pnpm --filter @edu/api image-ai`): tests the key with one demo photo; `--old [--dry-run]` queues the photos and logos from before the key was set.
+- A large logo changes only when the AI version shows more detail. The plain logo stays in storage (`-clean.webp` next to `-ai.webp`, no new column) and the school can tap "Use my own logo", because AI can get small lettering wrong.

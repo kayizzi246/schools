@@ -33,6 +33,11 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
   }
 
   onModuleInit() {
+    this.logger.log(
+      MediaService.aiEnabled()
+        ? `Image AI on (${env.IMAGE_AI_MODEL})`
+        : 'Image AI off: GEMINI_API_KEY is empty',
+    );
     if (env.QUEUE_MODE !== 'redis' || !(env.RUN_WORKER || process.env.WORKER_PROCESS === '1')) return;
     for (const [name, concurrency] of [
       [MEDIA_QUEUE, 2],
@@ -91,7 +96,17 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
     return this.add({ name: 'school-video', id: schoolId, key });
   }
 
-  /** AI upscale of a small logo (only queued when GEMINI_API_KEY is set). */
+  /** Queue the AI step for pictures from before it was switched on (scripts/image-ai.cjs). Returns how many. */
+  async aiOld({ dryRun }: { dryRun: boolean }) {
+    const { photos, logos } = await this.media.aiOld();
+    if (!dryRun) {
+      for (const id of photos) await this.add({ name: 'photo-ai', id });
+      for (const logo of logos) await this.logoAi(logo);
+    }
+    return { photos: photos.length, logos: logos.length };
+  }
+
+  /** AI version of a logo (only queued when GEMINI_API_KEY is set). */
   logoAi(job: LogoAiJob) {
     return this.add({ name: 'logo-ai', ...job });
   }

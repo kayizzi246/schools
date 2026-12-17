@@ -1,8 +1,8 @@
 // Re-process the school and institution logos that were uploaded before logos were cleaned at upload (owner,
 // 2026-12-14: "the logos have to be very clear"). The same steps as MediaService.cleanLogo: trim the empty border,
 // enlarge to 512 px with Lanczos, sharpen lightly, save as a high-quality WebP. Logos already cleaned (key ends in
-// -clean.webp or -ai.webp) are skipped, so it is safe to run again. With GEMINI_API_KEY set, small logos (under
-// 512 px after trimming) are first upscaled by AI (Gemini, same as the API; paid per picture).
+// -clean.webp or -ai.webp) are skipped, so it is safe to run again. With GEMINI_API_KEY set, logos are
+// first made clearer by AI (Gemini, same as the API; paid per picture). Logos already cleaned: scripts/image-ai.cjs.
 //   node scripts/clean-logos.cjs [--dry-run]       (dev: pnpm --filter @edu/api clean-logos)
 const sharp = require('sharp');
 sharp.cache(false);
@@ -22,19 +22,6 @@ const s3 = new S3Client({
 });
 const BUCKET = env.S3_BUCKET_PUBLIC || 'edu-public';
 const LOGO = 512;
-
-async function isSmall(input) {
-  try {
-    const t = await sharp(input, { failOn: 'none' })
-      .rotate()
-      .trim({ threshold: 12 })
-      .toBuffer({ resolveWithObject: true });
-    return Math.max(t.info.width, t.info.height) < LOGO;
-  } catch {
-    const m = await sharp(input, { failOn: 'none' }).metadata();
-    return Math.max(m.width ?? 0, m.height ?? 0) < LOGO;
-  }
-}
 
 /** The API's own upscaler, from the build (dev: run `pnpm --filter @edu/api build` first). */
 function aiUpscale(input) {
@@ -76,14 +63,14 @@ async function main() {
     ).map((r) => ({ ...r, model: 'institution' })),
   ].filter((r) => !/-(clean|ai)\.webp$/.test(r.logoKey));
   const ai = Boolean(env.GEMINI_API_KEY);
-  console.log(`${rows.length} logo(s) to clean${ai ? ', small ones with AI' : ''}${DRY ? ' (dry run)' : ''}`);
+  console.log(`${rows.length} logo(s) to clean${ai ? ', with AI' : ''}${DRY ? ' (dry run)' : ''}`);
   let before = 0;
   let after = 0;
   for (const r of rows) {
     try {
       const obj = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: r.logoKey }));
       const input = Buffer.from(await obj.Body.transformToByteArray());
-      const useAi = ai && (await isSmall(input));
+      const useAi = ai;
       if (DRY) {
         console.log(`${r.model} ${r.id}: ${input.length} bytes${useAi ? ', AI upscale' : ''}`);
         continue;
@@ -101,6 +88,16 @@ async function main() {
       await s3.send(
         new PutObjectCommand({ Bucket: BUCKET, Key: next, Body: out, ContentType: 'image/webp' }),
       );
+      // The plain version stays next to the AI one, so the school can go back to it.
+      if (src !== input)
+        await s3.send(
+          new PutObjectCommand({
+            Bucket: BUCKET,
+            Key: next.replace(/-ai\.webp$/, '-clean.webp'),
+            Body: await cleanLogo(input),
+            ContentType: 'image/webp',
+          }),
+        );
       await prisma[r.model].update({ where: { id: r.id }, data: { logoKey: next } });
       await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: r.logoKey }));
     } catch (e) {

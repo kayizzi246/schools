@@ -268,6 +268,13 @@ export class ManageController {
     return this.manage.setLogo(user, kind, id, null);
   }
 
+  /** Back to the school's own logo (undo the AI version). */
+  @Delete('logo/ai')
+  async plainLogo(@CurrentUser() user: RequestUser, @Param('kind') raw: string, @Query('id') qid?: string) {
+    const { kind, id } = await this.ctx(user, raw, qid);
+    return this.manage.plainLogo(user, kind, id);
+  }
+
   @Put('profile-doc')
   async profileDoc(
     @CurrentUser() user: RequestUser,

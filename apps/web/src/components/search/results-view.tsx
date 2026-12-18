@@ -81,7 +81,7 @@ export function SearchResultsView({
 
       <div>
         {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
-        <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+        <div className="z-30 md:sticky md:top-[var(--header-offset)] border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
           <div className="container-wide">
             <SearchPanel
               key={section?.path ?? category}

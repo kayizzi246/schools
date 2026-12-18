@@ -70,6 +70,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 ## Business rules
 
 - Only VERIFIED listings and PUBLISHED materials appear in public search.
+- The SUPER_ADMIN can add schools (Admin → Add a school / Upload schools: form, or a PDF / Excel table); they are VERIFIED at once, with no owner (owner, 2026-12-18).
 - Without a pass a search shows the first 5 schools / institutions (`FREE_RESULTS`) and "Unlock all"; the API does not send the rest (owner, 2026-12-17). Materials stay open.
 - School / institution / programme profiles and Compare open only with an active parent pass (API answers 402 + teaser otherwise). Staff and the listing's own team need none. Pass prices are settings (default 2,000 / 5,000 / 10,000 UGX).
 - Any edit to fees, programmes or documents by a school/institution goes back to "Pending" for re-check (the live version stays visible until approved).

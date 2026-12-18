@@ -174,18 +174,26 @@ const EMPTY: Record<Kind, Form> = {
   },
 };
 
-/** School / institution profile editor. Also used to create the listing (mode="create"). */
+/**
+ * School / institution profile editor. Also used to create the listing (mode="create"), and by the super admin to
+ * add a school that is live at once (mode="admin": POST /admin/schools; the form empties for the next one).
+ */
 export function ProfileForm({
   kind,
   initial,
   mode,
   onSaved,
   plan,
+  extra,
+  extraPayload,
 }: {
   kind: Kind;
   initial?: Record<string, unknown>;
-  mode: 'create' | 'edit';
-  onSaved: () => void;
+  mode: 'create' | 'edit' | 'admin';
+  onSaved: (created?: { id: string; slug: string; name: string }) => void;
+  /** Admin: more fields above the save bar (fees), and what they add to the request. */
+  extra?: React.ReactNode;
+  extraPayload?: () => Record<string, unknown>;
   /** Schools: the current plan, to explain sections parents don't see yet. */
   plan?: 'FREE' | 'STANDARD' | 'FEATURED';
 }) {
@@ -193,12 +201,13 @@ export function ProfileForm({
     districts: { slug: string; name: string }[];
     facilities: { slug: string; name: string }[];
   }>('/lists');
-  const [saved, setSaved] = useState<Form>(() => {
-    const start = { ...EMPTY[kind], ...(initial ?? {}) } as Form;
+  const toForm = (init?: Record<string, unknown>) => {
+    const start = { ...EMPTY[kind], ...(init ?? {}) } as Form;
     for (const k of Object.keys(start)) if (start[k] === null && !['lat', 'lng'].includes(k)) start[k] = '';
     for (const k of LIST_FIELDS) if (Array.isArray(start[k])) start[k] = (start[k] as string[]).join(', ');
     return start;
-  });
+  };
+  const [saved, setSaved] = useState<Form>(() => toForm(initial));
   const [f, setF] = useState<Form>(saved);
   const dirty = JSON.stringify(f) !== JSON.stringify(saved);
   const [done, setDone] = useState<string | null>(null);
@@ -232,6 +241,22 @@ export function ProfileForm({
       return;
     }
     setClientErrors({});
+    if (mode === 'admin') {
+      const created = await run(() =>
+        api<{ id: string; slug: string }>('/admin/schools', {
+          method: 'POST',
+          json: { ...payload(), ...extraPayload?.() },
+        }),
+      );
+      if (created) {
+        const empty = toForm();
+        setSaved(empty);
+        setF(empty);
+        setDone(`${String(f.name)} is live. Add the next one.`);
+        onSaved({ ...created, name: String(f.name) });
+      }
+      return;
+    }
     const ok = await run(() =>
       api(mode === 'create' ? `/manage/${kind}` : `/manage/${kind}/profile`, {
         method: mode === 'create' ? 'POST' : 'PATCH',
@@ -591,6 +616,8 @@ export function ProfileForm({
         </div>
       </FormSection>
 
+      {extra}
+
       <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[12px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
         <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold" aria-live="polite">
           {dirty ? (
@@ -623,6 +650,8 @@ export function ProfileForm({
           <Button type="submit" disabled={pending || (mode === 'edit' && !dirty)}>
             {pending ? (
               'Saving…'
+            ) : mode === 'admin' ? (
+              'Add school (goes live)'
             ) : mode === 'create' ? (
               `Create ${name.toLowerCase()}`
             ) : (

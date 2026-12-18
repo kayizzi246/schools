@@ -949,3 +949,24 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   place / Near me; other boxes keep it.
 - Owner, same day: the **View** button opens the pass pop-up (also on the home list); the name and logo there still
   open the full list (`ResultLink popup`).
+
+## 2026-12-18 · Super admin adds schools (form, PDF / Excel upload); easier admin; faster codes and payments
+
+- Owner: the super admin can add schools. They go live at once (VERIFIED, no owner: an admin adding a school _is_
+  the check; a school can claim it later with Admin → assign owner). `POST /admin/schools` (form, optional day /
+  boarding fee) and `POST /admin/schools/upload/preview` + `/admin/schools/upload` (a PDF with a table, or .xlsx).
+  The file is read on the server (`admin/school-import.ts`; PDFs with `pdf2json`: words are grouped into lines by
+  height and into columns by the header's left edges; a line with nothing under District joins the row above). The
+  preview writes nothing; "Add" sends the same file again and the server reads it again, so no row from the browser
+  is trusted. The same name in the same district is never added twice. Scanned PDFs have no text: Excel instead.
+  The CLI import (`pnpm db:import`, PENDING) stays for big data moves.
+- Owner: easier admin: big shortcut buttons on Overview, plain words (Parent / student, Blocked, Review queue,
+  help lines), a shorter menu with Lists, Payouts, Reports, Search analytics and Audit log under "More", and Users as
+  cards that read well on a phone.
+- Owner: "SMS take longer to come": sign-in codes are sent from the API at once, not through the worker queue (the
+  worker also runs the image AI and could be busy). A failed instant send is queued for retry.
+- Owner: "make the payments very fast": the Pesapal token is kept ready (refreshed every 3.5 min, one request shared
+  by parallel payments), so checkout skips the log-in call; the pass pop-up and return page check every 1.5 s for the
+  first minute. Pesapal's own pages and the Mobile Money prompt set the rest of the time.
+- Owner: phones lose the Filters button on search pages (wider name box), and the name box floats at the top of the
+  screen once scrolled past.

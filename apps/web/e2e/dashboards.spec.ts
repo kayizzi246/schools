@@ -35,7 +35,7 @@ test('provider sees earnings and can start a material', async ({ page }) => {
 test('moderator works the queue but cannot open super-admin pages', async ({ page }) => {
   await login(page, '+256700000009');
   await page.goto('/dashboard/admin/queue');
-  await expect(page.getByRole('heading', { name: 'Verification queue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Review queue' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Payouts' })).toHaveCount(0);
   await page.goto('/dashboard/admin/payouts');
   await expect(

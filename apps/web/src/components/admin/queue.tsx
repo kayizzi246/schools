@@ -79,7 +79,7 @@ export function AdminQueue() {
   return (
     <>
       <PageHeader
-        title="Verification queue"
+        title="Review queue"
         intro="Oldest first. Nothing goes live until it is approved here."
         actions={
           <Button variant="outline" onClick={() => void reload()}>

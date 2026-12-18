@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Download, Plus, Search, X } from 'lucide-react';
+import { Download, ListChecks, Plus, Search, Upload, Users, X } from 'lucide-react';
 import { ROLES } from '@edu/shared';
 import { useAuth } from '@/components/auth-provider';
 import { Dropdown } from '@/components/dashboard/dropdown';
@@ -54,6 +54,69 @@ interface AdminOverviewData {
   recent: { id: string; actor: string; entity: string; action: string; createdAt: string }[];
 }
 
+/** Big buttons for the daily jobs, each with one plain line under it. */
+function Shortcuts({ waiting, isSuper }: { waiting: number; isSuper: boolean }) {
+  const items = [
+    ...(isSuper
+      ? [
+          {
+            href: '/dashboard/admin/schools/new',
+            icon: Plus,
+            title: 'Add a school',
+            help: 'Live on the site at once',
+          },
+          {
+            href: '/dashboard/admin/schools/upload',
+            icon: Upload,
+            title: 'Upload schools',
+            help: 'Many at once from a PDF or Excel table',
+          },
+        ]
+      : []),
+    {
+      href: '/dashboard/admin/queue',
+      icon: ListChecks,
+      title: 'Review queue',
+      help: waiting ? `${waiting} waiting for a yes or no` : 'Nothing waiting',
+      count: waiting,
+    },
+    ...(isSuper
+      ? [
+          {
+            href: '/dashboard/admin/users',
+            icon: Users,
+            title: 'Users',
+            help: 'Find people, change roles, block',
+          },
+        ]
+      : []),
+  ];
+  return (
+    <nav aria-label="Shortcuts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {items.map((i) => (
+        <Link
+          key={i.href}
+          href={i.href}
+          className="dash-card group flex min-h-[112px] flex-col gap-2 p-4 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none sm:p-5"
+        >
+          <span className="flex items-center justify-between">
+            <span className="grid size-11 place-items-center rounded-[12px] bg-[#e6f4e9] text-navy">
+              <i.icon className="size-[22px]" aria-hidden />
+            </span>
+            {'count' in i && i.count ? (
+              <span className="min-w-7 rounded-full bg-orange px-2 py-0.5 text-center text-[13px] font-bold text-on-orange">
+                {i.count}
+              </span>
+            ) : null}
+          </span>
+          <span className="text-[16px] font-medium text-ink group-hover:underline">{i.title}</span>
+          <span className="text-[13px] leading-snug text-muted">{i.help}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function AdminOverview() {
   const { user } = useAuth();
   const { data, error, loading, reload } = useApi<AdminOverviewData>('/admin/overview');
@@ -65,6 +128,7 @@ export function AdminOverview() {
     <>
       <PageHeader title="Admin overview" welcome />
       <div className="space-y-5">
+        <Shortcuts waiting={kpis.waiting} isSuper={isSuper} />
         <KpiGrid>
           <Kpi label="Waiting for review" value={kpis.waiting} href="/dashboard/admin/queue" />
           <Kpi label="Live schools" value={kpis.liveSchools.toLocaleString()} />
@@ -185,6 +249,34 @@ function Pager({
   );
 }
 
+/** Plain names for roles (owner, 2026-12-18): no LEARNER / SUSPENDED words on screen. */
+const ROLE_NAME: Record<string, string> = {
+  LEARNER: 'Parent / student',
+  SCHOOL_ADMIN: 'School owner',
+  SCHOOL_STAFF: 'School staff',
+  INSTITUTION_ADMIN: 'University / college owner',
+  INSTITUTION_STAFF: 'University / college staff',
+  PROVIDER: 'Seller (old)',
+  MODERATOR: 'Checker (moderator)',
+  SUPER_ADMIN: 'Super admin',
+};
+const ROLE_HELP: Record<string, string> = {
+  LEARNER: 'Searches, buys passes and e-learning',
+  SCHOOL_ADMIN: 'Runs one school page',
+  SCHOOL_STAFF: 'Helps on one school page',
+  INSTITUTION_ADMIN: 'Runs one university / college page',
+  INSTITUTION_STAFF: 'Helps on one university / college page',
+  PROVIDER: 'Selling is now done by the admin only',
+  MODERATOR: 'Checks new schools, materials and reviews',
+  SUPER_ADMIN: 'Can do everything',
+};
+/** Sellers are gone (only the admin sells e-learning): the role is only shown for people who still have it. */
+const roleOptions = (current?: string) =>
+  ROLES.filter((r) => r !== 'PROVIDER' || r === current).map((r) => ({
+    value: r,
+    label: ROLE_NAME[r] ?? label(r),
+  }));
+
 export function AdminUsers() {
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
@@ -215,7 +307,10 @@ export function AdminUsers() {
 
   return (
     <>
-      <PageHeader title="Users" />
+      <PageHeader
+        title="Users"
+        intro="Everyone with an account. Change what someone is (their role), or block them: blocked people cannot log in."
+      />
       <form
         className="mb-4 flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -233,7 +328,7 @@ export function AdminUsers() {
             setPage(1);
           }}
           placeholder="All roles"
-          options={ROLES.map((r) => ({ value: r, label: label(r) }))}
+          options={roleOptions()}
         />
         <SelectField
           label="Status"
@@ -245,7 +340,7 @@ export function AdminUsers() {
           placeholder="Any"
           options={[
             { value: 'ACTIVE', label: 'Active' },
-            { value: 'SUSPENDED', label: 'Suspended' },
+            { value: 'SUSPENDED', label: 'Blocked' },
           ]}
         />
         <Button type="submit" variant="navy">
@@ -260,65 +355,56 @@ export function AdminUsers() {
         <LoadError error={error} retry={reload} />
       ) : (
         <Panel title={`${data.total.toLocaleString()} users`}>
-          <TableBox minWidth={860}>
-            <thead>
-              <tr>
-                <Th>Name</Th>
-                <Th>Contact</Th>
-                <Th>Role</Th>
-                <Th>Status</Th>
-                <Th>Last login</Th>
-                <Th>
-                  <span className="sr-only">Actions</span>
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((u) => (
-                <tr key={u.id}>
-                  <Td className="font-semibold">{u.name}</Td>
-                  <Td>
-                    {u.phone} {u.isPhoneVerified && <Badge tone="green">Verified</Badge>}
-                    {u.email && <p className="text-xs text-muted">{u.email}</p>}
-                  </Td>
-                  <Td>
-                    <div className="w-48">
-                      <Dropdown
-                        aria-label={`Role for ${u.name}`}
-                        compact
-                        value={u.role}
-                        onChange={(v) => void (v !== u.role && update(u, { role: v }))}
-                        options={ROLES.map((r) => ({ value: r, label: label(r) }))}
-                      />
-                    </div>
-                  </Td>
-                  <Td>
-                    <Badge status={u.status}>{label(u.status)}</Badge>
-                  </Td>
-                  <Td>{u.lastLoginAt ? dateTime(u.lastLoginAt) : 'Never'}</Td>
-                  <Td>
-                    {u.status === 'ACTIVE' ? (
-                      <ConfirmButton
-                        variant="danger"
-                        confirmLabel="Suspend"
-                        onConfirm={() => update(u, { status: 'SUSPENDED' })}
-                      >
-                        Suspend
-                      </ConfirmButton>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => void update(u, { status: 'ACTIVE' })}
-                      >
-                        Reactivate
-                      </Button>
-                    )}
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </TableBox>
+          {/* One card per person: reads well on a phone, a row on wide screens. */}
+          <ul className="divide-y divide-line">
+            {data.items.map((u) => (
+              <li
+                key={u.id}
+                className="grid gap-3 py-4 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-5"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium text-ink">{u.name}</p>
+                  <p className="text-[13.5px] text-muted">
+                    {u.phone} {u.isPhoneVerified && <Badge tone="green">Phone checked</Badge>}
+                  </p>
+                  {u.email && <p className="truncate text-[13px] text-muted">{u.email}</p>}
+                </div>
+                <div>
+                  <Dropdown
+                    aria-label={`What ${u.name} is`}
+                    compact
+                    value={u.role}
+                    onChange={(v) => void (v !== u.role && update(u, { role: v }))}
+                    options={roleOptions(u.role)}
+                  />
+                  <p className="mt-1 text-[12px] text-muted">{ROLE_HELP[u.role] ?? ''}</p>
+                </div>
+                <div className="text-[13.5px]">
+                  <Badge tone={u.status === 'ACTIVE' ? 'green' : 'red'}>
+                    {u.status === 'ACTIVE' ? 'Active' : 'Blocked'}
+                  </Badge>
+                  <p className="mt-1 text-muted">
+                    Last in: {u.lastLoginAt ? dateTime(u.lastLoginAt) : 'never'}
+                  </p>
+                </div>
+                <div>
+                  {u.status === 'ACTIVE' ? (
+                    <ConfirmButton
+                      variant="danger"
+                      confirmLabel="Yes, block"
+                      onConfirm={() => update(u, { status: 'SUSPENDED' })}
+                    >
+                      Block
+                    </ConfirmButton>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => void update(u, { status: 'ACTIVE' })}>
+                      Unblock
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
           <Pager page={data.page} total={data.total} size={data.pageSize} onPage={setPage} />
         </Panel>
       )}

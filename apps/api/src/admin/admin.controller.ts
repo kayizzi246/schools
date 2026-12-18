@@ -1,11 +1,33 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { ROLES, decisionSchema, type DecisionInput } from '@edu/shared';
+import {
+  ROLES,
+  adminSchoolSchema,
+  decisionSchema,
+  type AdminSchoolInput,
+  type DecisionInput,
+} from '@edu/shared';
 import { z } from 'zod';
 import { Auth, CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
+import { AdminSchoolsService } from './admin-schools.service';
 import { AdminService } from './admin.service';
 import { ModerationService, type QueueFilter, type QueueKind } from './moderation.service';
 import { REPORTS, ReportsService } from './reports.service';
@@ -46,6 +68,29 @@ const payoutAction = z.object({
   reason: z.string().trim().min(5).max(500).optional(),
   reference: z.string().trim().min(3).max(80).optional(),
 });
+/** The uploaded table (kept in memory, never stored). */
+const tableUpload = FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
+interface Upload {
+  buffer: Buffer;
+  size: number;
+}
+const needFile = (f: Upload | undefined) => {
+  if (!f?.buffer?.length) throw new BadRequestException('Choose a PDF or Excel file');
+  return f.buffer;
+};
+const lineList = z
+  .string()
+  .max(10_000)
+  .optional()
+  .transform((v) =>
+    v
+      ? v
+          .split(',')
+          .map(Number)
+          .filter((n) => Number.isInteger(n) && n > 0)
+      : undefined,
+  );
+
 const day = (v: string | undefined, fallback: Date) =>
   v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00+03:00`) : fallback;
 
@@ -56,6 +101,7 @@ export class AdminController {
     private readonly admin: AdminService,
     private readonly moderation: ModerationService,
     private readonly reports: ReportsService,
+    private readonly schools: AdminSchoolsService,
   ) {}
 
   // ───── moderators and super admins ─────
@@ -90,6 +136,33 @@ export class AdminController {
   }
 
   // ───── super admin only ─────
+
+  /** Add one school; it is live at once (owner, 2026-12-18). */
+  @Post('schools')
+  @Auth('SUPER_ADMIN')
+  addSchool(@CurrentUser() user: RequestUser, @Body(new ZodPipe(adminSchoolSchema)) b: AdminSchoolInput) {
+    return this.schools.create(user, b);
+  }
+
+  /** Read a PDF / Excel table of schools and show what would be added. Writes nothing. */
+  @Post('schools/upload/preview')
+  @Auth('SUPER_ADMIN')
+  @UseInterceptors(tableUpload)
+  previewSchools(@UploadedFile() file?: Upload) {
+    return this.schools.preview(needFile(file));
+  }
+
+  /** Add the ready rows of the same file (optionally only some lines: "3,4,9"). */
+  @Post('schools/upload')
+  @Auth('SUPER_ADMIN')
+  @UseInterceptors(tableUpload)
+  uploadSchools(
+    @CurrentUser() user: RequestUser,
+    @UploadedFile() file?: Upload,
+    @Body('lines') lines?: string,
+  ) {
+    return this.schools.importFile(user, needFile(file), lineList.parse(lines));
+  }
 
   @Get('users')
   @Auth('SUPER_ADMIN')

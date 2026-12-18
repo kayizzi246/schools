@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Bell,
   BookOpen,
+  Ellipsis,
   Building2,
   ClipboardCheck,
   ClipboardList,
@@ -33,7 +34,6 @@ import {
   Moon,
   Music,
   Receipt,
-  ScrollText,
   Search,
   Settings,
   Star,
@@ -150,17 +150,34 @@ const PROVIDER: Item[] = [
   { href: '/dashboard/provider/profile', label: 'Provider profile', icon: Settings },
 ];
 const SUPER = ['SUPER_ADMIN'];
+/** Few items, daily tasks first; the rest under "More" (owner, 2026-12-18: make the super admin super easy). */
 const ADMIN: Item[] = [
   { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/admin/queue', label: 'Verification queue', icon: ListChecks },
+  { href: '/dashboard/admin/queue', label: 'Review queue', icon: ListChecks },
+  { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus, roles: SUPER, exact: true },
+  {
+    href: '/dashboard/admin/schools/upload',
+    label: 'Upload schools',
+    icon: Upload,
+    roles: SUPER,
+    exact: true,
+  },
   { href: '/dashboard/admin/users', label: 'Users', icon: Users, roles: SUPER },
-  { href: '/dashboard/admin/lists', label: 'Categories & lists', icon: ScrollText, roles: SUPER },
   { href: '/dashboard/admin/featured', label: 'Featured', icon: Star, roles: SUPER },
-  { href: '/dashboard/admin/plans', label: 'Plans & commission', icon: CreditCard, roles: SUPER },
-  { href: '/dashboard/admin/payouts', label: 'Payouts', icon: Wallet, roles: SUPER },
-  { href: '/dashboard/admin/reports', label: 'Reports', icon: FileText, roles: SUPER },
-  { href: '/dashboard/admin/search', label: 'Search analytics', icon: Search, roles: SUPER },
-  { href: '/dashboard/admin/audit', label: 'Audit log', icon: ScrollText, roles: SUPER },
+  { href: '/dashboard/admin/plans', label: 'Prices & plans', icon: CreditCard, roles: SUPER },
+  {
+    href: '/dashboard/admin/lists',
+    label: 'More',
+    icon: Ellipsis,
+    roles: SUPER,
+    sub: [
+      { href: '/dashboard/admin/lists', label: 'Categories & lists' },
+      { href: '/dashboard/admin/payouts', label: 'Payouts' },
+      { href: '/dashboard/admin/reports', label: 'Reports' },
+      { href: '/dashboard/admin/search', label: 'Search analytics' },
+      { href: '/dashboard/admin/audit', label: 'Audit log' },
+    ],
+  },
 ];
 
 function navFor(pathname: string, role: string, newLeads?: number): { title: string; items: Item[] } {

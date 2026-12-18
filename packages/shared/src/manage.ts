@@ -128,6 +128,20 @@ export const feesSchema = z.object({
 });
 export type FeesInput = z.infer<typeof feesSchema>;
 
+/**
+ * A school the super admin adds (one form, or one row of an uploaded PDF / Excel table). It goes live at once:
+ * no owner, status VERIFIED (owner, 2026-12-18). Fees are optional: one row per class, for one year.
+ */
+export const adminSchoolSchema = schoolProfileSchema.extend({
+  feeYear: z.coerce.number().int().min(2020).max(2100).optional(),
+  fees: z.array(feeRowSchema).max(60).default([]),
+});
+export type AdminSchoolInput = z.infer<typeof adminSchoolSchema>;
+/** Many at once, after the admin checked the upload preview. */
+export const adminSchoolsImportSchema = z.object({
+  schools: z.array(z.unknown()).min(1, 'Nothing to add').max(1000),
+});
+
 /** A bursary a school or institution offers; every save goes to a moderator before it is listed. */
 export const bursarySchema = z
   .object({

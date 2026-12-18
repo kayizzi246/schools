@@ -120,7 +120,7 @@ export class ManageService {
     this.audit.revalidate([`${kind}:${l.slug}`, 'listings']);
   }
 
-  private async uniqueSlug(kind: Kind, base: string) {
+  async uniqueSlug(kind: Kind, base: string) {
     const root = slugify(base).slice(0, 70) || kind;
     for (let i = 0; i < 50; i++) {
       const slug = i ? `${root}-${i + 1}` : root;
@@ -188,7 +188,7 @@ export class ManageService {
     return { id, slug };
   }
 
-  private schoolData(s: SchoolProfileInput, districtId: string) {
+  schoolData(s: SchoolProfileInput, districtId: string) {
     return {
       name: s.name,
       description: s.description,

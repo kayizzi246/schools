@@ -1,4 +1,10 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { env } from '../config/env';
 
 /**
@@ -49,9 +55,28 @@ export function mapStatus(
 }
 
 @Injectable()
-export class HttpPesapalClient extends PesapalClient {
+export class HttpPesapalClient extends PesapalClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('Pesapal');
   private token?: { value: string; until: number };
+  private pending?: Promise<string>;
+  private warmer?: ReturnType<typeof setInterval>;
+
+  /**
+   * A token is always ready, so "Pay" goes straight to the order request instead of logging in to Pesapal first
+   * (owner, 2026-12-18: "make the payments very fast"). Tokens last 5 minutes; a fresh one every 3.5.
+   */
+  onModuleInit() {
+    if (!env.PESAPAL_CONSUMER_KEY || !env.PESAPAL_CONSUMER_SECRET || env.NODE_ENV === 'test') return;
+    const warm = () =>
+      this.getToken(true).catch((e: Error) => this.logger.warn(`Token warm-up failed: ${e.message}`));
+    void warm();
+    this.warmer = setInterval(() => void warm(), 3.5 * 60_000);
+    this.warmer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.warmer);
+  }
 
   private get base() {
     return `${BASE[env.PESAPAL_ENV === 'live' ? 'live' : 'sandbox']}/api`;
@@ -72,8 +97,14 @@ export class HttpPesapalClient extends PesapalClient {
     return body;
   }
 
-  private async getToken(): Promise<string> {
-    if (this.token && this.token.until > Date.now() + 30_000) return this.token.value;
+  private async getToken(fresh = false): Promise<string> {
+    if (!fresh && this.token && this.token.until > Date.now() + 30_000) return this.token.value;
+    // Several payments at once share one token request.
+    this.pending ??= this.requestToken().finally(() => (this.pending = undefined));
+    return this.pending;
+  }
+
+  private async requestToken(): Promise<string> {
     if (!env.PESAPAL_CONSUMER_KEY || !env.PESAPAL_CONSUMER_SECRET)
       throw new ServiceUnavailableException('Payments are not configured');
     const r = await this.call<{ token: string; expiryDate: string }>(

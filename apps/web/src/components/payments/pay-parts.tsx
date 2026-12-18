@@ -230,6 +230,7 @@ export function usePaymentWatch(checkout: Checkout | null, onPaid: () => void, o
     if (!ref) return;
     let live = true;
     let timer: ReturnType<typeof setTimeout>;
+    let tick = 0;
     const check = async () => {
       try {
         const r = await api<{ status: string }>(
@@ -241,7 +242,9 @@ export function usePaymentWatch(checkout: Checkout | null, onPaid: () => void, o
       } catch {
         /* try again on the next tick */
       }
-      if (live) timer = setTimeout(() => void check(), 4000);
+      // Quick checks while the buyer approves on the phone, then slower (owner, 2026-12-18: payments very fast).
+      tick++;
+      if (live) timer = setTimeout(() => void check(), tick < 40 ? 1500 : 4000);
     };
     const onMessage = (e: MessageEvent<{ type?: string }>) => {
       if (e.origin === window.location.origin && e.data?.type === 'edu-payment') {
@@ -250,7 +253,7 @@ export function usePaymentWatch(checkout: Checkout | null, onPaid: () => void, o
       }
     };
     window.addEventListener('message', onMessage);
-    timer = setTimeout(() => void check(), 4000);
+    timer = setTimeout(() => void check(), 1500);
     return () => {
       live = false;
       clearTimeout(timer);

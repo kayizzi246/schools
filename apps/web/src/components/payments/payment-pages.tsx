@@ -51,7 +51,8 @@ export function PaymentReturn() {
         // Inside the pass pop-up's frame: tell the pop-up, which then checks the payment itself.
         if (window.parent !== window)
           window.parent.postMessage({ type: 'edu-payment', status: r.status }, window.location.origin);
-        if (r.status === 'PENDING' && ++tries.current < 40) timer = setTimeout(check, 3000);
+        if (r.status === 'PENDING' && ++tries.current < 80)
+          timer = setTimeout(check, tries.current < 40 ? 1500 : 3000);
         if (r.status === 'COMPLETED' && !reported.current) {
           reported.current = true;
           track('purchase', {
@@ -139,7 +140,7 @@ export function PaymentReturn() {
         <p className="text-sm text-muted">
           If you paid with Mobile Money, approve the prompt on your phone (enter your PIN). This page updates
           by itself.
-          {tries.current >= 40 && ' Still nothing? It can take a few minutes, so check “Purchases” later.'}
+          {tries.current >= 80 && ' Still nothing? It can take a few minutes, so check “Purchases” later.'}
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           {data.retryUrl && (

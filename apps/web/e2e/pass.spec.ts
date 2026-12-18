@@ -22,7 +22,7 @@ test('pass switched off: View and Compare open without a pop-up', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toHaveCount(0);
 });
 
-test('without a pass, View opens the pop-up at the phone step; a direct link shows the locked page', async ({
+test('without a pass, View opens the pop-up at the phone step; a direct link goes to the list', async ({
   page,
 }) => {
   test.skip(!(await passOn(page)), 'The parent pass is switched off');
@@ -42,9 +42,9 @@ test('without a pass, View opens the pop-up at the phone step; a direct link sho
   const r = (await (await page.request.get(`${API}/search?category=schools&pageSize=1`)).json()) as {
     results: { slug: string; name: string }[];
   };
+  // No locked page any more (owner, 2026-12-18): a direct link goes to the full list.
   await page.goto(`/schools/${r.results[0]!.slug}`);
-  await expect(page.getByRole('heading', { level: 1, name: r.results[0]!.name })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toBeVisible();
+  await expect(page).toHaveURL(/\/schools$/);
   await expect(page.getByText('Send message')).toHaveCount(0);
 });
 
@@ -82,4 +82,13 @@ test('a logged-in parent buys a pass inside the pop-up and lands on the profile'
   const mine = page.getByRole('dialog', { name: 'My pass' });
   await expect(mine.getByText(/day pass active/i)).toBeVisible();
   await expect(mine.getByText('Paid').first()).toBeVisible();
+});
+
+test('home page without a pass: View goes to the full list, not the pop-up', async ({ page }) => {
+  test.skip(!(await passOn(page)), 'The parent pass is switched off');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('result-card').first().getByRole('link', { name: /^view/i }).click();
+  await expect(page).toHaveURL(/\/schools\?sort=rating$/);
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toHaveCount(0);
 });

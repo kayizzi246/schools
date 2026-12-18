@@ -263,7 +263,6 @@ export function ListingRow({
           <ResultLink
             id={result.id}
             href={d.href}
-            popup
             className="flex min-h-11 items-center justify-center gap-0.5 bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             View <span className="sr-only">{result.name}</span>

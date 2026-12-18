@@ -131,12 +131,6 @@
 @custom-variant roomy (@media (min-height: 740px) and (min-width: 1280px));
 
 /* Home notification, New Year 2027: fireworks whose rays fly out, twinkling dust, a gold year that rolls 6 to 7. */
-@keyframes float-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
 @keyframes ny-ray {
   0% {
     stroke-dashoffset: 0.3;

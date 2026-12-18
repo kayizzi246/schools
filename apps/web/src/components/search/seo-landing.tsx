@@ -48,7 +48,7 @@ export async function SeoLanding({
     <SearchContextProvider searchId={data.searchId}>
       <SearchHero category={category} section={null} title={title} sub={intro} crumb />
 
-      <div className="z-30 md:sticky md:top-[var(--header-offset)] border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
         <div className="container-wide">
           <SearchPanel category={category} params={start} keep={keep} lists={lists} />
         </div>

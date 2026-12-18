@@ -41,7 +41,7 @@ const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label
  * The one search on every search page (owner, 2026-12-11; one row like a property site's search bar, 2026-12-12):
  * name box, the dropdowns (as many as fit), "Filters" for the rest and the advanced filters, then Search.
  * Phones keep all dropdowns in one row (no Filters button, owner 2026-12-12/18) that scrolls sideways, with the name box under it; the
- * name box floats at the top once scrolled past.
+ * whole bar sticks to the top on every screen (owner, 2026-12-18).
  */
 const FIELDS: Record<Category, Field[]> = {
   schools: [
@@ -158,24 +158,6 @@ export function SearchPanel({
   const [values, setValues] = useState<Record<string, string>>(initial);
   const [q, setQ] = useState(params.q ?? '');
   const [open, setOpen] = useState(false);
-  // Phones: once the name box scrolls away it floats at the top of the screen (owner, 2026-12-18).
-  const slot = useRef<HTMLDivElement>(null);
-  const [floating, setFloating] = useState(false);
-  useEffect(() => {
-    const el = slot.current;
-    if (!el) return;
-    const phone = window.matchMedia('(max-width: 767px)');
-    const io = new IntersectionObserver(([e]) =>
-      setFloating(phone.matches && !e!.isIntersecting && e!.boundingClientRect.top < 0),
-    );
-    io.observe(el);
-    const off = () => !phone.matches && setFloating(false);
-    phone.addEventListener('change', off);
-    return () => {
-      io.disconnect();
-      phone.removeEventListener('change', off);
-    };
-  }, []);
   const [draft, setDraft] = useState<Record<string, string>>(extrasFromParams);
   // The name last searched for, so results that arrive while someone is still typing do not undo their letters.
   const [sentQ, setSentQ] = useState(params.q ?? '');
@@ -304,7 +286,7 @@ export function SearchPanel({
         e.preventDefault();
         go(values, q);
       }}
-      className="py-3 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
+      className="pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
     >
       {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
       <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
@@ -330,154 +312,145 @@ export function SearchPanel({
         ))}
       </div>
 
-      {/* Phones: this slot keeps its place while the row inside floats. */}
-      <div ref={slot} className="mt-3 h-12 md:contents">
-        <div
-          className={cn(
-            'flex gap-2 md:contents',
-            floating &&
-              'fixed inset-x-2.5 top-[max(8px,env(safe-area-inset-top))] z-40 rounded-full bg-white p-1.5 shadow-[0_10px_28px_-8px_rgba(15,63,34,.45)] ring-1 ring-black/5 motion-safe:animate-[float-in_.2s_ease-out]',
-          )}
-        >
-          <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[200px] md:flex-[1_1_240px] md:flex-col md:gap-1.5">
-            <label
-              htmlFor={`${id}-q`}
-              className="max-md:sr-only md:text-[12px] md:leading-5 md:font-semibold md:text-ink"
-            >
-              {NAME_LABEL[category]}
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
-                aria-hidden
-              />
-              <input
-                id={`${id}-q`}
-                type="search"
-                name="q"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                autoComplete="off"
-                enterKeyHint="search"
-                className={cn(
-                  box,
-                  'pr-11 pl-11 text-[15px] font-extrabold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
-                )}
-              />
-              <RollingHint hints={HINTS[category]} show={q === ''} />
-              {q !== '' && (
-                <button
-                  type="button"
-                  aria-label="Clear text"
-                  onClick={() => setQ('')}
-                  className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
-                >
-                  <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <Dialog.Root
-            open={open}
-            onOpenChange={(v) => {
-              if (v) setDraft(extrasFromParams());
-              else setValues(initial); // closed without "Show results": nothing changes
-              setOpen(v);
-            }}
+      <div className="mt-2 flex gap-2 md:contents">
+        <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[200px] md:flex-[1_1_240px] md:flex-col md:gap-1.5">
+          <label
+            htmlFor={`${id}-q`}
+            className="max-md:sr-only md:text-[12px] md:leading-5 md:font-semibold md:text-ink"
           >
-            <Dialog.Trigger asChild>
-              <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
-                <SlidersHorizontal className="size-[18px]" aria-hidden />
-                <span className="md:max-lg:sr-only">Filters</span>
-                {/* One badge per width range, matching what the dialog holds there. */}
-                <span className="md:hidden">{badge(activeExtras)}</span>
-                {ORDER.slice(1).map((at, i) => (
-                  <span
-                    key={at}
-                    className={cn(
-                      'hidden',
-                      i === 0 && 'md:max-lg:inline',
-                      i === 1 && 'lg:max-xl:inline',
-                      i === 2 && 'xl:max-2xl:inline',
-                    )}
-                  >
-                    {badge(activeExtras + hiddenActive(at))}
-                  </span>
-                ))}
-                <span className="hidden 2xl:inline">{badge(activeExtras)}</span>
-              </button>
-            </Dialog.Trigger>
-            <FilterDialog
-              open={open}
-              category={category}
-              view={params.view}
-              extras={extras}
-              draft={draft}
-              setDraft={setDraft}
-              optionsOf={optsOf}
-              query={{
-                ...params,
-                ...values,
-                ...draft,
-                q: q.trim(),
-                category,
-                page: undefined,
-                display: undefined,
-              }}
-              basics={
-                /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
-                <div className={cn('grid gap-4 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
-                  {fields.map((f) => (
-                    <PanelSelect
-                      key={f.key}
-                      label={f.label}
-                      any={f.any}
-                      options={optionsOf(f)}
-                      value={values[f.key] ?? ''}
-                      onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
-                      className={cn('w-full', IN_DIALOG[f.at])}
-                    />
-                  ))}
-                </div>
-              }
-              onClear={() => {
-                setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
-                setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
-              }}
-              onApply={apply}
+            {NAME_LABEL[category]}
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
+              aria-hidden
             />
-          </Dialog.Root>
-
-          <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[15px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
-          >
-            {pending ? (
-              <Loader2 className="size-[18px] animate-spin" aria-hidden />
-            ) : (
-              <Search className="size-[18px]" aria-hidden />
+            <input
+              id={`${id}-q`}
+              type="search"
+              name="q"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              autoComplete="off"
+              enterKeyHint="search"
+              className={cn(
+                box,
+                'pr-11 pl-11 text-[15px] font-extrabold text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
+              )}
+            />
+            <RollingHint hints={HINTS[category]} show={q === ''} />
+            {q !== '' && (
+              <button
+                type="button"
+                aria-label="Clear text"
+                onClick={() => setQ('')}
+                className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+              >
+                <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
+              </button>
             )}
-            <span className="max-[419px]:sr-only">Search</span>
-          </button>
-          {dirty && (
-            <button
-              type="button"
-              title="Clear search"
-              onClick={() => {
-                const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
-                setValues(empty);
-                setQ('');
-                go(empty, '');
-              }}
-              className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
-            >
-              <RotateCcw className="size-4" aria-hidden />
-              <span className="sr-only">Clear search</span>
-            </button>
-          )}
+          </div>
         </div>
+
+        <Dialog.Root
+          open={open}
+          onOpenChange={(v) => {
+            if (v) setDraft(extrasFromParams());
+            else setValues(initial); // closed without "Show results": nothing changes
+            setOpen(v);
+          }}
+        >
+          <Dialog.Trigger asChild>
+            <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
+              <SlidersHorizontal className="size-[18px]" aria-hidden />
+              <span className="md:max-lg:sr-only">Filters</span>
+              {/* One badge per width range, matching what the dialog holds there. */}
+              <span className="md:hidden">{badge(activeExtras)}</span>
+              {ORDER.slice(1).map((at, i) => (
+                <span
+                  key={at}
+                  className={cn(
+                    'hidden',
+                    i === 0 && 'md:max-lg:inline',
+                    i === 1 && 'lg:max-xl:inline',
+                    i === 2 && 'xl:max-2xl:inline',
+                  )}
+                >
+                  {badge(activeExtras + hiddenActive(at))}
+                </span>
+              ))}
+              <span className="hidden 2xl:inline">{badge(activeExtras)}</span>
+            </button>
+          </Dialog.Trigger>
+          <FilterDialog
+            open={open}
+            category={category}
+            view={params.view}
+            extras={extras}
+            draft={draft}
+            setDraft={setDraft}
+            optionsOf={optsOf}
+            query={{
+              ...params,
+              ...values,
+              ...draft,
+              q: q.trim(),
+              category,
+              page: undefined,
+              display: undefined,
+            }}
+            basics={
+              /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
+              <div className={cn('grid gap-4 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
+                {fields.map((f) => (
+                  <PanelSelect
+                    key={f.key}
+                    label={f.label}
+                    any={f.any}
+                    options={optionsOf(f)}
+                    value={values[f.key] ?? ''}
+                    onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
+                    className={cn('w-full', IN_DIALOG[f.at])}
+                  />
+                ))}
+              </div>
+            }
+            onClear={() => {
+              setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
+              setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
+            }}
+            onApply={apply}
+          />
+        </Dialog.Root>
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[15px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
+        >
+          {pending ? (
+            <Loader2 className="size-[18px] animate-spin" aria-hidden />
+          ) : (
+            <Search className="size-[18px]" aria-hidden />
+          )}
+          <span className="max-[419px]:sr-only">Search</span>
+        </button>
+        {dirty && (
+          <button
+            type="button"
+            title="Clear search"
+            onClick={() => {
+              const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
+              setValues(empty);
+              setQ('');
+              go(empty, '');
+            }}
+            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
+          >
+            <RotateCcw className="size-4" aria-hidden />
+            <span className="sr-only">Clear search</span>
+          </button>
+        )}
       </div>
     </form>
   );

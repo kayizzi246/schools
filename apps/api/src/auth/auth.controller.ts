@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   NotFoundException,
   Patch,
@@ -149,6 +150,7 @@ export class AuthController {
 
   /** Which sign-in methods are switched on (the web shows the Google button only when it works). */
   @Get('auth/providers')
+  @Header('Cache-Control', 'public, max-age=300') // same for everyone; changes only with a redeploy
   providers() {
     return {
       google: this.google.enabled,

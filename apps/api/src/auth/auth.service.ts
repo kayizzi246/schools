@@ -180,7 +180,7 @@ export class AuthService {
   async loginWithCode(phone: string, code: string, deviceId: string) {
     const user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user || !user.isPhoneVerified) throw new UnauthorizedException('The code is not valid');
-    this.assertCanLogin(user);
+    this.assertCanLogin(user, { smsCode: true });
     await this.otp.verify(phone, 'LOGIN', code);
     await this.prisma.user.update({
       where: { id: user.id },
@@ -191,31 +191,33 @@ export class AuthService {
   }
 
   /**
-   * Pass pop-up, step 1: phone number only. Creates a parent / student account on first use (no password: a
-   * random one nobody knows) and sends an SMS code. Same answer for every number, so it cannot reveal accounts.
+   * Pass pop-up, step 1: phone number only. Sends an SMS code; the parent / student account is made in step 2,
+   * once the code proves the phone (so a script cannot fill the database with numbers). Same answer for every
+   * number, so it cannot reveal accounts.
    */
   async startPhoneSignIn(phone: string) {
     if (!env.SMS_ENABLED) throw new BadRequestException(NO_SMS);
-    let user = await this.prisma.user.findUnique({ where: { phone } });
-    if (!user)
-      user = await this.prisma.user.create({
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    if (user && user.status !== 'ACTIVE') return;
+    await this.sendOtp(phone, 'LOGIN');
+  }
+
+  /** Pass pop-up, step 2: the SMS code proves the phone, confirms it and logs in (any role). */
+  async finishPhoneSignIn(phone: string, code: string, deviceId: string) {
+    const found = await this.prisma.user.findUnique({ where: { phone } });
+    if (found) this.assertCanLogin(found, { smsCode: true });
+    await this.otp.verify(phone, 'LOGIN', code);
+    // First use of this number: make the parent / student account (no password: a random one nobody knows).
+    const user =
+      found ??
+      (await this.prisma.user.create({
         data: {
           phone,
           name: 'Parent',
           role: 'LEARNER',
           passwordHash: await this.hashPassword(randomToken(32)),
         },
-      });
-    if (user.status !== 'ACTIVE') return;
-    await this.sendOtp(phone, 'LOGIN');
-  }
-
-  /** Pass pop-up, step 2: the SMS code proves the phone, confirms it and logs in (any role). */
-  async finishPhoneSignIn(phone: string, code: string, deviceId: string) {
-    const user = await this.prisma.user.findUnique({ where: { phone } });
-    if (!user) throw new UnauthorizedException('The code is not valid');
-    this.assertCanLogin(user);
-    await this.otp.verify(phone, 'LOGIN', code);
+      }));
     const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: { isPhoneVerified: true, failedLoginCount: 0, lockedUntil: null },
@@ -312,8 +314,12 @@ export class AuthService {
     return this.afterSignUp(user);
   }
 
-  private assertCanLogin(user: User) {
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
+  /**
+   * The password lock-out does not apply to SMS-code logins: the code limits protect those, and otherwise anyone
+   * could keep a school locked out of both ways in by typing wrong passwords for its number.
+   */
+  private assertCanLogin(user: User, opts: { smsCode?: boolean } = {}) {
+    if (!opts.smsCode && user.lockedUntil && user.lockedUntil > new Date()) {
       const mins = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
       throw new ForbiddenException(
         `Too many failed attempts. Try again in ${mins} minute(s) or reset your password.`,

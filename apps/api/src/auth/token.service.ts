@@ -10,6 +10,12 @@ import { PrismaService } from '../prisma/prisma.service';
 const ACCESS_TTL_SEC = 15 * 60;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** Readable "has logged in on this browser" marker; the web's AuthProvider looks for it. */
+export const SIGNED_IN_COOKIE = 'sp_in';
+
+/** A refresh token used again this soon after its rotation is a parallel request, not a stolen token. */
+const REUSE_GRACE_MS = 30_000;
+
 @Injectable()
 export class TokenService {
   constructor(
@@ -59,6 +65,8 @@ export class TokenService {
     });
     if (!row) return null;
     if (row.revokedAt) {
+      // Just replaced by a parallel request (two tabs, prefetches): not theft. That request set the new cookie.
+      if (row.replacedBy && Date.now() - row.revokedAt.getTime() < REUSE_GRACE_MS) return null;
       await this.prisma.refreshToken.updateMany({
         where: { familyId: row.familyId, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -102,11 +110,15 @@ export class TokenService {
   setAuthCookies(res: Response, access: string, refresh: string) {
     res.cookie('access_token', access, { ...this.cookieBase(), maxAge: ACCESS_TTL_SEC * 1000 });
     res.cookie('refresh_token', refresh, { ...this.cookieBase(), maxAge: REFRESH_TTL_MS });
+    // Readable marker (no secret in it): pages ask the API "who am I?" only when it is there, so visitors who never
+    // logged in save two calls on every first page load.
+    res.cookie(SIGNED_IN_COOKIE, '1', { ...this.cookieBase(), httpOnly: false, maxAge: REFRESH_TTL_MS });
   }
 
   clearAuthCookies(res: Response) {
     res.clearCookie('access_token', this.cookieBase());
     res.clearCookie('refresh_token', this.cookieBase());
+    res.clearCookie(SIGNED_IN_COOKIE, { ...this.cookieBase(), httpOnly: false });
   }
 
   /** Long-lived random device id, used to detect logins from new devices. */

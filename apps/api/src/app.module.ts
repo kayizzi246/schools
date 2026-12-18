@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/client-ip.throttler.guard';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
 import { env, throttleFactor } from './config/env';
@@ -38,7 +39,10 @@ import { AccessModule } from './access/access.module';
         autoLogging: env.NODE_ENV !== 'test',
       },
     }),
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 * throttleFactor(84) }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ name: 'default', ttl: 60_000, limit: 120 * throttleFactor(84) }],
+      errorMessage: 'Too many tries. Please wait one minute and try again.',
+    }),
     PrismaModule,
     NotificationsModule,
     AuthModule,
@@ -61,6 +65,6 @@ import { AccessModule } from './access/access.module';
     AccessModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],
 })
 export class AppModule {}

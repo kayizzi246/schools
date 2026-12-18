@@ -6,9 +6,13 @@ import { PrismaService } from '../prisma/prisma.service';
 
 export const OTP_TTL_MS = 10 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;
-const MAX_SENDS_PER_WINDOW = 3;
+/** Codes per phone in 15 minutes, all purposes together (sign-up, login, reset...). */
+const MAX_SENDS_PER_WINDOW = 5;
 const SEND_WINDOW_MS = 15 * 60 * 1000;
 const MIN_GAP_MS = 30 * 1000;
+/** Wrong codes allowed per phone in 24 hours, over all its codes (stops slow guessing). */
+export const MAX_WRONG_PER_DAY = 15;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class OtpService {
@@ -20,9 +24,20 @@ export class OtpService {
 
   /** Create a code for a phone. Enforces per-phone send limits. Returns the plain code (to send by SMS). */
   async create(phone: string, purpose: OtpPurpose, opts: { longToken?: boolean; ttlMs?: number } = {}) {
+    // Whole-site cap per day: a script looping over phone numbers cannot empty the SMS balance.
+    const sentToday = await this.prisma.otpCode.count({
+      where: { createdAt: { gte: new Date(Date.now() - DAY_MS) } },
+    });
+    if (sentToday >= env.SMS_DAILY_CAP) {
+      throw new HttpException(
+        'We cannot send codes right now. Please try again later or log in with your password.',
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+    // Per phone, over every purpose (login, sign-up, reset...): one number cannot be flooded with SMS.
     const since = new Date(Date.now() - SEND_WINDOW_MS);
     const recent = await this.prisma.otpCode.findMany({
-      where: { phone, purpose, createdAt: { gte: since } },
+      where: { phone, createdAt: { gte: since } },
       orderBy: { createdAt: 'desc' },
     });
     if (recent.length >= MAX_SENDS_PER_WINDOW) {
@@ -31,7 +46,8 @@ export class OtpService {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
-    if (recent[0] && Date.now() - recent[0].createdAt.getTime() < MIN_GAP_MS) {
+    const lastSame = recent.find((r) => r.purpose === purpose);
+    if (lastSame && Date.now() - lastSame.createdAt.getTime() < MIN_GAP_MS) {
       throw new HttpException(
         'Please wait 30 seconds before requesting another code.',
         HttpStatus.TOO_MANY_REQUESTS,
@@ -64,6 +80,15 @@ export class OtpService {
       throw new BadRequestException('The code has expired. Request a new one.');
     if (row.attempts >= OTP_MAX_ATTEMPTS)
       throw new BadRequestException('Too many wrong attempts. Request a new code.');
+    const wrong = await this.prisma.otpCode.aggregate({
+      where: { phone, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
+      _sum: { attempts: true },
+    });
+    if ((wrong._sum.attempts ?? 0) >= MAX_WRONG_PER_DAY)
+      throw new HttpException(
+        'Too many wrong codes today. Please try again tomorrow or log in with your password.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     const ok = safeEqual(row.codeHash, this.hash(phone, purpose, code));
     if (!ok) {
       await this.prisma.otpCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });

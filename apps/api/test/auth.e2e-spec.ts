@@ -53,7 +53,15 @@ describe('Auth flow (e2e)', () => {
     const r1 = await agent.post('/auth/refresh').expect(200);
     expect(cookieNames(r1)).toContain('refresh_token');
 
-    // Re-using the rotated (old) refresh token revokes the whole family
+    // Re-used right after its rotation (two tabs, prefetches): refused, but the user stays logged in
+    await request(app.getHttpServer()).post('/auth/refresh').set('Cookie', oldRefresh).expect(401);
+    await agent.post('/auth/refresh').expect(200);
+
+    // Re-used later (stolen token): the whole family is revoked
+    await prisma.refreshToken.updateMany({
+      where: { user: { phone }, revokedAt: { not: null } },
+      data: { revokedAt: new Date(Date.now() - 60_000) },
+    });
     await request(app.getHttpServer()).post('/auth/refresh').set('Cookie', oldRefresh).expect(401);
     await agent.post('/auth/refresh').expect(401);
 
@@ -195,7 +203,7 @@ describe('Auth flow (e2e)', () => {
 
   it('Google: hidden until configured; ID token checks', async () => {
     const res = await request(app.getHttpServer()).get('/auth/providers').expect(200);
-    expect(res.body).toEqual({ google: false, sms: true, pass: true });
+    expect(res.body).toMatchObject({ google: false, sms: true, pass: true });
     await request(app.getHttpServer()).get('/auth/google').expect(404);
 
     const tok = (claims: Record<string, unknown>) =>

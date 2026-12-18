@@ -900,3 +900,25 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 ## 2026-12-17 · EgoSMS address: www.egosms.co
 
 - EgoSMS has two systems with the same request format and separate accounts. The owner's account is on `https://www.egosms.co/api/v1/json/`; `comms.egosms.co` (our default until now) answered "Wrong Username or Password." for the same login. Tested with a real SMS on 2026-12-17. `EGOSMS_URL` switches it.
+
+## 2026-12-18 · Security, speed and ease-of-use pass (three audits)
+
+- **Rate limits per visitor.** Behind Cloudflare → Coolify proxy → gateway, `req.ip` was a proxy, and the web
+  server's own calls all came from one container, so the whole site shared one bucket (60 searches a minute
+  site-wide → errors for everyone). `ClientIpThrottlerGuard` keys on `cf-connecting-ip`; the web server's calls send
+  `x-internal-key` (= `REVALIDATE_SECRET`, already shared) and `x-client-ip`. Someone who reaches the server without
+  Cloudflare can still fake `cf-connecting-ip`; the SMS daily cap below is the hard limit for what costs money.
+- **SMS:** at most `SMS_DAILY_CAP` codes (default 1,500) a day for the whole site; per phone 5 codes in 15 minutes
+  over all purposes (was 3 per purpose) and 15 wrong codes a day over all its codes. The pass pop-up makes the
+  parent account only after the code is right (was: at step 1, for any number typed).
+- **Logins:** the password lock-out no longer blocks SMS-code logins (anyone could keep a school locked out by typing
+  wrong passwords). A refresh token used again within 30 s of its rotation (two tabs, prefetches) is refused without
+  revoking the whole login family; later re-use still revokes it.
+- **Speed:** the API sets a readable `sp_in=1` marker with the login cookies; the web asks `/me` only when it is there
+  (or on /dashboard), so first visits skip `/me` + `/auth/refresh`. Users logged in before this change look logged out
+  on public pages until they log in once more. Preconnect to the API; CORS pre-checks cached a day; `/auth/providers`
+  cached 5 min; new uploads get `Cache-Control: immutable` (keys are never reused); `images.unoptimized` (next/image
+  is not used; the open resizer is gone); the pass pop-up's code loads when it opens.
+- **Ease of use:** pass price shown in the "Unlock all" box; District is the second filter on phones and the Filters
+  button shows on phones; help under the SMS code field; "Try again" reloads server data; friendly 429 text.
+- The API warns at start when production runs with test payments (`PESAPAL_ENV` not `live`).

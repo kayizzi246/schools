@@ -55,6 +55,8 @@ const schema = z.object({
   EGOSMS_PASSWORD: z.string().trim().default(''),
   EGOSMS_SENDER_ID: z.string().trim().default(''),
   EGOSMS_URL: z.string().default('https://www.egosms.co/api/v1/json/'),
+  /** Most SMS codes the whole site sends in 24 hours (protects the EgoSMS balance from scripts). */
+  SMS_DAILY_CAP: z.coerce.number().int().positive().default(1500),
   /** WhatsApp alerts to school / institution teams: console (dev, prints to the log) or Meta WhatsApp Cloud API. */
   WHATSAPP_PROVIDER: z.enum(['console', 'cloud']).default('console'),
   WHATSAPP_TOKEN: z.string().optional(),
@@ -128,6 +130,12 @@ function load(): Env {
   if (parsed.data.SMS_ENABLED && !smsCanWork(parsed.data)) {
     console.warn('SMS is OFF: EGOSMS_USERNAME or EGOSMS_PASSWORD is empty. Sign-up and login use passwords.');
     parsed.data.SMS_ENABLED = false;
+  }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.PESAPAL_ENV !== 'live') {
+    console.warn(
+      `PAYMENTS ARE TEST ONLY (PESAPAL_ENV=${parsed.data.PESAPAL_ENV}): passes and materials can be had without ` +
+        'paying. Set PESAPAL_ENV=live with the live keys before taking real payments.',
+    );
   }
   return parsed.data;
 }

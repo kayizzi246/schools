@@ -13,7 +13,8 @@ export function configureApp(app: INestApplication) {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cookieParser());
   app.use(csrfGuard);
-  app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: true });
+  // maxAge: the browser keeps the CORS pre-check for a day instead of repeating it before every POST.
+  app.enableCors({ origin: env.WEB_ORIGIN.split(','), credentials: true, maxAge: 86400 });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.enableShutdownHooks();
 

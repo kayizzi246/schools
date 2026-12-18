@@ -113,7 +113,14 @@ export class StorageService implements OnModuleInit {
 
   async put(b: Bucket, key: string, body: Buffer, contentType: string) {
     await this.s3.send(
-      new PutObjectCommand({ Bucket: this.bucket(b), Key: key, Body: body, ContentType: contentType }),
+      // Every file gets a new name (never overwritten), so browsers and Cloudflare may keep it for a year.
+      new PutObjectCommand({
+        Bucket: this.bucket(b),
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
     );
     return key;
   }

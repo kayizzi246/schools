@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
+  CreditCard,
   GitCompareArrows,
   Loader2,
   Phone,
@@ -520,73 +523,236 @@ const STATUS: Record<PassPayment['status'], { label: string; tone: 'green' | 'am
 
 function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
   if (!info) return <p className="text-muted">Loading…</p>;
+  const paid = info.payments.filter((p) => p.status === 'PAID');
+  const totalPaid = paid.reduce((n, p) => n + p.totalUGX, 0);
   return (
     <div className="space-y-4">
-      <div className={cn('rounded-[14px] p-4', info.active ? 'bg-ok-bg text-ok' : 'bg-page text-ink')}>
-        {info.active ? (
-          <>
-            <p className="flex items-center gap-2 text-[15px] font-bold">
-              <CheckCircle2 className="size-5" aria-hidden /> {info.active.name} active
-            </p>
-            <p className="mt-1 text-[14px]">
-              Open every profile until <strong>{when(info.accessUntil ?? info.active.endsAt)}</strong>.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="flex items-center gap-2 text-[15px] font-bold">
-              <Clock className="size-5" aria-hidden /> No active pass
-            </p>
-            <p className="mt-1 text-[14px] text-muted">
-              Search is free. A pass opens full profiles and Compare.
-            </p>
-          </>
-        )}
-      </div>
+      {info.active ? <PassTicket info={info} /> : <NoPass />}
+
       <Button className="w-full" onClick={onBuy}>
         {info.active ? 'Add more time' : 'Get a pass'}
       </Button>
+      {info.active && (
+        <p className="-mt-2 text-center text-[12.5px] text-muted">
+          Extra time starts when this pass ends, so you never lose a minute.
+        </p>
+      )}
 
       <section aria-labelledby="pass-payments">
-        <h3 id="pass-payments" className="mb-2 text-[14px] font-bold">
-          Payments
-        </h3>
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <h3 id="pass-payments" className="text-[14px] font-bold">
+            Payments
+          </h3>
+          {paid.length > 0 && (
+            <span className="text-[12.5px] text-muted">
+              {ugx(totalPaid)} paid · {paid.length} {paid.length === 1 ? 'payment' : 'payments'}
+            </span>
+          )}
+        </div>
         {info.payments.length === 0 ? (
-          <p className="text-[14px] text-muted">No payments yet.</p>
+          <p className="rounded-[14px] border border-dashed border-line px-3 py-4 text-center text-[14px] text-muted">
+            No payments yet.
+          </p>
         ) : (
           <ul className="divide-y divide-line rounded-[14px] border border-line">
-            {info.payments.map((p) => {
-              const s = STATUS[p.status];
-              return (
-                <li key={p.id} className="flex items-start gap-3 px-3 py-2.5 text-[13px]">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-ink">
-                      {p.name} · {ugx(p.totalUGX)}
-                    </span>
-                    <span className="block text-muted">
-                      {when(p.paidAt ?? p.createdAt)}
-                      {p.method ? ` · ${p.method}` : ''}
-                      {p.status === 'PAID' && p.endsAt ? ` · until ${when(p.endsAt)}` : ''}
-                    </span>
-                    <span className="block text-[12px] text-muted">Ref {p.merchantRef}</span>
-                    {p.retryUrl && (
-                      <a
-                        href={p.retryUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-navy underline"
-                      >
-                        Finish this payment
-                      </a>
-                    )}
-                  </span>
-                  <Badge tone={s.tone}>{s.label}</Badge>
-                </li>
-              );
-            })}
+            {info.payments.map((p) => (
+              <PaymentRow key={p.id} p={p} />
+            ))}
           </ul>
         )}
       </section>
     </div>
+  );
+}
+
+/** What a pass opens, shown on the pass card and the empty state. */
+const OPENS = ['Every school and university profile', 'Compare up to 3 side by side', 'Full lists, no limit'];
+
+/** The active pass as a ticket: plan, a live countdown, how much time is left, and when it started and ends. */
+function PassTicket({ info }: { info: PassInfo }) {
+  const active = info.active!;
+  const endIso = info.accessUntil ?? active.endsAt;
+  const end = Date.parse(endIso);
+  // The pass window began with the earliest paid pass that still runs (extra time chains on to the end).
+  const starts = info.payments
+    .filter((p) => p.status === 'PAID' && p.startsAt && p.endsAt && Date.parse(p.endsAt) > Date.now())
+    .map((p) => Date.parse(p.startsAt!));
+  const start = starts.length ? Math.min(...starts) : end - 24 * 3600_000;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const left = Math.max(0, end - now);
+  const share = end > start ? Math.min(1, left / (end - start)) : 0;
+  const soon = left < 3600_000;
+  const d = Math.floor(left / 86_400_000);
+  const h = Math.floor((left % 86_400_000) / 3_600_000);
+  const m = Math.floor((left % 3_600_000) / 60_000);
+  const sec = Math.floor((left % 60_000) / 1000);
+  const parts: [number, string][] =
+    d > 0
+      ? [
+          [d, 'days'],
+          [h, 'hrs'],
+          [m, 'min'],
+        ]
+      : [
+          [h, 'hrs'],
+          [m, 'min'],
+          [sec, 'sec'],
+        ];
+  return (
+    <div className="on-green relative overflow-hidden rounded-[18px] bg-hero p-5 text-white shadow-[0_18px_40px_-20px_rgb(5_42_27/0.7)]">
+      {/* Ticket notches */}
+      <span aria-hidden className="absolute top-[58%] -left-3 size-6 rounded-full bg-white" />
+      <span aria-hidden className="absolute top-[58%] -right-3 size-6 rounded-full bg-white" />
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11.5px] font-bold tracking-[0.14em] text-[#ffc46e] uppercase">Parent pass</p>
+          <p className="mt-1 text-[22px] leading-tight font-extrabold">{active.name}</p>
+        </div>
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold',
+            soon ? 'bg-[#fdf0df] text-[#8a4b00]' : 'bg-white/15 text-white',
+          )}
+        >
+          <span className="relative flex size-2">
+            <span
+              className={cn(
+                'absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:animate-none',
+                soon ? 'bg-orange' : 'bg-[#4ade80]',
+              )}
+            />
+            <span
+              className={cn('relative inline-flex size-2 rounded-full', soon ? 'bg-orange' : 'bg-[#4ade80]')}
+            />
+          </span>
+          {soon ? 'Ends soon' : 'Active'}
+        </span>
+      </div>
+
+      <div
+        className="mt-4 grid grid-cols-3 gap-2"
+        role="timer"
+        aria-label={`Time left: ${parts.map(([n, u]) => `${n} ${u}`).join(', ')}`}
+      >
+        {parts.map(([n, u]) => (
+          <div key={u} className="rounded-[12px] bg-white/10 px-2 py-2 text-center ring-1 ring-white/10">
+            <span className="block text-[24px] leading-none font-extrabold tabular-nums">
+              {String(n).padStart(2, '0')}
+            </span>
+            <span className="mt-1 block text-[11px] font-semibold tracking-wide text-white/85 uppercase">
+              {u}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4">
+        <div className="h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,#f39c32,#ffd062)] transition-[width] duration-1000"
+            style={{ width: `${Math.max(2, share * 100)}%` }}
+          />
+        </div>
+        <div className="mt-4 flex justify-between gap-3 border-t border-dashed border-white/25 pt-3 text-[12.5px]">
+          <span>
+            <span className="block text-white/85">Started</span>
+            <span className="font-semibold">{when(new Date(start).toISOString())}</span>
+          </span>
+          <span className="text-right">
+            <span className="block text-white/85">Ends</span>
+            <span className="font-semibold">{when(endIso)}</span>
+          </span>
+        </div>
+      </div>
+
+      <ul className="mt-3 space-y-1 text-[13px]">
+        {OPENS.map((t) => (
+          <li key={t} className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 shrink-0 text-[#ffc46e]" aria-hidden /> {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function NoPass() {
+  return (
+    <div className="rounded-[18px] border border-line bg-page p-5">
+      <p className="flex items-center gap-2 text-[15px] font-bold text-ink">
+        <Clock className="size-5 text-muted" aria-hidden /> No active pass
+      </p>
+      <p className="mt-1 text-[14px] text-muted">Search is free. A pass opens:</p>
+      <ul className="mt-2 space-y-1 text-[13.5px] text-ink">
+        {OPENS.map((t) => (
+          <li key={t} className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 shrink-0 text-ok" aria-hidden /> {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** One payment: plan and amount, how it was paid, dates, a copyable reference, and its status. */
+function PaymentRow({ p }: { p: PassPayment }) {
+  const s = STATUS[p.status];
+  const [copied, setCopied] = useState(false);
+  const card = /card|visa|master/i.test(p.method ?? '');
+  const Icon = card ? CreditCard : Smartphone;
+  return (
+    <li className="flex items-start gap-3 px-3 py-3 text-[13px]">
+      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-page text-navy">
+        <Icon className="size-[18px]" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="font-semibold text-ink">{p.name}</span>
+          <span className="font-bold text-ink tabular-nums">{ugx(p.totalUGX)}</span>
+        </span>
+        <span className="block text-muted">
+          {when(p.paidAt ?? p.createdAt)}
+          {p.method ? ` · ${p.method}` : ''}
+        </span>
+        {p.status === 'PAID' && p.endsAt && (
+          <span className="block text-muted">Open until {when(p.endsAt)}</span>
+        )}
+        <span className="mt-1 flex items-center gap-2">
+          <Badge tone={s.tone}>{s.label}</Badge>
+          <button
+            type="button"
+            onClick={() =>
+              void navigator.clipboard?.writeText(p.merchantRef).then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              })
+            }
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[7px] px-1.5 font-mono text-[11.5px] text-muted hover:bg-page hover:text-ink focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+            aria-label={`Copy reference ${p.merchantRef}`}
+          >
+            {p.merchantRef}
+            {copied ? (
+              <Check className="size-3.5 text-ok" aria-hidden />
+            ) : (
+              <Copy className="size-3.5" aria-hidden />
+            )}
+          </button>
+        </span>
+        {p.retryUrl && (
+          <a
+            href={p.retryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-block font-semibold text-navy underline"
+          >
+            Finish this payment
+          </a>
+        )}
+      </span>
+    </li>
   );
 }

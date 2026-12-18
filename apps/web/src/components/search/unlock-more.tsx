@@ -1,10 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useAccess } from '@/components/access/access-provider';
 import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { ugx } from '@/lib/format';
 
 /**
  * Under the few results a visitor without a pass gets (owner, 2026-12-17): grey rows and one button that opens the
@@ -14,6 +16,13 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
   const router = useRouter();
   const { ready, unlocked, requirePass } = useAccess();
   const asked = useRef(false);
+  // The cheapest pass, so the price is clear before anyone types a phone number.
+  const [from, setFrom] = useState<number | null>(null);
+  useEffect(() => {
+    api<{ priceUGX: number }[]>('/access/plans')
+      .then((plans) => setFrom(Math.min(...plans.map((x) => x.priceUGX))))
+      .catch(() => undefined);
+  }, []);
 
   // Paid meanwhile (on a profile, or the server saw an expired session): get the full list.
   useEffect(() => {
@@ -47,7 +56,9 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
             {n} more {noun}
           </h3>
           <p className="mt-1.5 text-[15.5px] text-white/85">
-            One pass opens the full list, every profile and Compare.
+            {from !== null && Number.isFinite(from)
+              ? `One pass from ${ugx(from)} opens the full list, every profile and Compare. You pay once; it does not renew by itself.`
+              : 'One pass opens the full list, every profile and Compare.'}
           </p>
           <Button
             className="mt-4 min-h-12 w-full rounded-full text-[16.5px] sm:w-auto sm:px-8"

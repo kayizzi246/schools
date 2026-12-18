@@ -2,6 +2,7 @@ import { jwtVerify } from 'jose';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Role } from '@edu/shared';
 import { canOpen, homeFor } from './lib/roles';
+import { internalHeaders } from './lib/internal-headers';
 
 const API = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 const secret = new TextEncoder().encode(process.env.JWT_ACCESS_SECRET ?? '');
@@ -26,7 +27,7 @@ export async function middleware(req: NextRequest) {
     try {
       const r = await fetch(`${API}/auth/refresh`, {
         method: 'POST',
-        headers: { cookie: req.headers.get('cookie') ?? '' },
+        headers: { cookie: req.headers.get('cookie') ?? '', ...internalHeaders(req.headers) },
       });
       if (r.ok) {
         setCookies = r.headers.getSetCookie();

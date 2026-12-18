@@ -1,5 +1,6 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers as requestHeaders } from 'next/headers';
+import { internalHeaders } from './internal-headers';
 
 /** Server-side API calls (RSC). Forwards the user's cookies so personalised data works when logged in. */
 const INTERNAL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -10,6 +11,9 @@ export async function serverApi<T>(
 ): Promise<T | null> {
   const { revalidate, tags, auth, ...rest } = init;
   const headers = new Headers(rest.headers);
+  // Cached calls must not read the request (that would make the page dynamic): they go without the visitor IP.
+  const extra = internalHeaders(auth ? await requestHeaders() : null);
+  for (const [k, v] of Object.entries(extra)) headers.set(k, v);
   if (auth) {
     const jar = await cookies();
     headers.set('cookie', jar.toString());
@@ -45,7 +49,10 @@ export type Gated<T> = { data: T; locked?: undefined } | { data?: undefined; loc
  */
 export async function serverProfile<T>(path: string): Promise<Gated<T> | null> {
   const jar = await cookies();
-  const res = await fetch(`${INTERNAL}${path}`, { headers: { cookie: jar.toString() }, cache: 'no-store' });
+  const res = await fetch(`${INTERNAL}${path}`, {
+    headers: { cookie: jar.toString(), ...internalHeaders(await requestHeaders()) },
+    cache: 'no-store',
+  });
   if (res.status === 404) return null;
   if (res.status === 402) {
     const body = (await res.json().catch(() => ({}))) as { teaser?: Teaser };

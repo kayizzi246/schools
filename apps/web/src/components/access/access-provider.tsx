@@ -3,7 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import { api } from '@/lib/api';
-import { PassDialog } from './pass-dialog';
+import dynamic from 'next/dynamic';
+
+// The pop-up's code (phone, SMS, plans, payment) downloads only when someone opens it, not on every page.
+const PassDialog = dynamic(() => import('./pass-dialog').then((m) => m.PassDialog), { ssr: false });
 
 export interface PassPayment {
   id: string;
@@ -145,19 +148,21 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   return (
     <AccessContext.Provider value={value}>
       {children}
-      <PassDialog
-        mode={dialog}
-        onClose={() => {
-          after.current = null;
-          setDialog(null);
-        }}
-        onUnlocked={() => {
-          const then = after.current;
-          after.current = null;
-          setDialog(null);
-          then?.();
-        }}
-      />
+      {dialog !== null && (
+        <PassDialog
+          mode={dialog}
+          onClose={() => {
+            after.current = null;
+            setDialog(null);
+          }}
+          onUnlocked={() => {
+            const then = after.current;
+            after.current = null;
+            setDialog(null);
+            then?.();
+          }}
+        />
+      )}
     </AccessContext.Provider>
   );
 }

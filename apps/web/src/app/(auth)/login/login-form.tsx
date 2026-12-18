@@ -193,17 +193,25 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
                   aria-describedby="code-hint"
                   required
                 />
-                <p id="code-hint" className="mt-1 text-xs text-muted">
-                  Sent to {maskPhone(codeSentTo)}.{' '}
-                  <button
-                    type="button"
-                    className="font-medium text-navy underline-offset-4 hover:underline"
-                    onClick={() => void sendCode()}
-                    disabled={pending}
+                <p id="code-hint" className="mt-1 text-sm text-muted">
+                  Sent to {maskPhone(codeSentTo)}. No SMS after 1 minute? Check the number, send a new code,
+                  or{' '}
+                  <Link
+                    href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}
+                    className="font-medium text-navy underline underline-offset-4"
                   >
-                    Send a new code
-                  </button>
+                    create a free account
+                  </Link>
+                  .
                 </p>
+                <button
+                  type="button"
+                  className="mt-2 inline-flex min-h-11 items-center rounded-[9px] border border-line bg-white px-4 text-sm font-medium text-navy"
+                  onClick={() => void sendCode()}
+                  disabled={pending}
+                >
+                  Send a new code
+                </button>
               </div>
             )}
             <Button

@@ -1,5 +1,6 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { internalHeaders } from './internal-headers';
 import type { SearchResponse } from '@edu/shared';
 import type { Lists } from '@/components/search/lists';
 import { serverApi } from './server-api';
@@ -13,7 +14,7 @@ export async function runSearch(params: Record<string, string | undefined>): Pro
   const jar = await cookies();
   const res = await fetch(`${INTERNAL}/search?${q}`, {
     cache: 'no-store',
-    headers: { cookie: jar.toString() },
+    headers: { cookie: jar.toString(), ...internalHeaders(await headers()) },
   });
   if (!res.ok) throw new Error(`Search failed: ${res.status}`);
   return (await res.json()) as SearchResponse;

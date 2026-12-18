@@ -38,11 +38,7 @@ const config: NextConfig = {
       { source: '/icons/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
     ];
   },
-  images: {
-    remotePatterns: [
-      { protocol: 'http', hostname: 'localhost' },
-      { protocol: 'https', hostname: '**' },
-    ],
-  },
+  // next/image is not used (photos are already resized to WebP at upload); no resizing service open to any host.
+  images: { unoptimized: true },
 };
 export default config;

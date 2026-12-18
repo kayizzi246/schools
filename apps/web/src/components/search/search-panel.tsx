@@ -39,16 +39,16 @@ const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label
 const FIELDS: Record<Category, Field[]> = {
   schools: [
     { key: 'level', label: 'Level', any: 'All levels', options: o(SCHOOL_LEVELS), at: 'md' },
+    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
     { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES), at: 'lg' },
     { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl' },
     { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS), at: '2xl' },
-    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
   ],
   institutions: [
     { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md' },
+    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
     { key: 'award', label: 'Award', any: 'All awards', options: o(AWARD_LEVELS), at: 'lg' },
     { key: 'mode', label: 'Study mode', any: 'All study modes', options: o(STUDY_MODES), at: 'xl' },
-    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
   ],
   materials: [
     { key: 'type', label: 'Type', any: 'All types', options: o(MATERIAL_TYPES), at: 'md' },
@@ -314,9 +314,9 @@ export function SearchPanel({
           }}
         >
           <Dialog.Trigger asChild>
-            <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
+            <button type="button" className={outlineBtn} data-testid="filters-button">
               <SlidersHorizontal className="size-[18px]" aria-hidden />
-              <span className="max-lg:sr-only">Filters</span>
+              <span className="md:max-lg:sr-only">Filters</span>
               {/* One badge per width range, matching what the dialog holds there. */}
               <span className="md:hidden">{badge(activeExtras)}</span>
               {ORDER.slice(1).map((at, i) => (

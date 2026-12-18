@@ -33,9 +33,21 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#14532d', width: 'device-width', initialScale: 1 };
 
+const API_ORIGIN = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_API_URL ?? '').origin;
+  } catch {
+    return null;
+  }
+})();
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-UG" className={`${GeistSans.variable} ${hostGrotesk.variable}`}>
+      <head>
+        {/* Open the connection to the API while the page is still loading (saves a round trip on mobile data). */}
+        {API_ORIGIN && <link rel="preconnect" href={API_ORIGIN} crossOrigin="use-credentials" />}
+      </head>
       <body>
         <a
           href="#main"

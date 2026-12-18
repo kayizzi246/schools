@@ -59,7 +59,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void reload();
+    // Visitors who never logged in here have no sp_in marker (set by the API with the login cookies): skip the
+    // /me + /auth/refresh round trips. Dashboards always check (the middleware has already let them in).
+    if (document.cookie.includes('sp_in=') || window.location.pathname.startsWith('/dashboard'))
+      void reload();
+    else setLoading(false);
   }, [reload]);
 
   const value = useMemo(() => ({ user, loading, reload, logout }), [user, loading, reload, logout]);

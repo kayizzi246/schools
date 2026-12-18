@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { startTransition, useEffect } from 'react';
 import { reportClientError } from '@/lib/report-error';
 
 /** Errors inside any page: friendly message, retry, and a report to the error tracker (if configured). */
@@ -12,6 +13,7 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
   useEffect(() => reportClientError(error, { digest: error.digest }), [error]);
   return (
     <div className="container-page py-16 text-center" role="alert">
@@ -22,7 +24,13 @@ export default function ErrorPage({
       <div className="mt-6 flex justify-center gap-3">
         <button
           type="button"
-          onClick={reset}
+          // refresh() fetches the page's data again from the server; reset() alone only re-draws the failed part.
+          onClick={() =>
+            startTransition(() => {
+              router.refresh();
+              reset();
+            })
+          }
           className="min-h-11 rounded-[9px] bg-orange px-5 font-semibold text-on-orange"
         >
           Try again

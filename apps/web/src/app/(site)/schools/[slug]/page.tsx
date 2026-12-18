@@ -161,7 +161,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     return (
       <SeoLanding
         title={`Schools in ${district.name}`}
-        intro={`Compare ${data.total} verified schools in ${district.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then send an enquiry.`}
+        intro={`Compare ${data.total} verified schools in ${district.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
         data={data}
         params={p}
         links={SCHOOL_LEVELS.map((l) => ({

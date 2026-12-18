@@ -50,7 +50,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
   return (
     <section aria-labelledby="stat-title" className="dash-card p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="stat-title" className="text-[18.5px] text-ink md:text-[20.5px]">
+        <h2 id="stat-title" className="text-[17px] text-ink md:text-[19px]">
           Activity
         </h2>
         <div role="group" aria-label="Days shown" className="dark-track flex rounded-full bg-[#e9edf2] p-1">
@@ -61,7 +61,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
               aria-pressed={range === r}
               onClick={() => setRange(r)}
               className={cn(
-                'min-h-9 cursor-pointer rounded-full px-3.5 text-[14.5px] font-semibold tabular-nums transition-colors',
+                'min-h-9 cursor-pointer rounded-full px-3.5 text-[13px] font-semibold tabular-nums transition-colors',
                 range === r ? 'bg-navy text-white' : 'text-ink',
               )}
             >
@@ -83,11 +83,11 @@ export function ActivityCard({ days }: { days: Day[] }) {
               className={cn('metric-tab cursor-pointer rounded-[12px] p-3 text-left md:p-4', on && 'is-on')}
               style={{ '--tone': x.color } as React.CSSProperties}
             >
-              <span className="flex items-center gap-2 text-[14px] font-semibold text-ink md:text-[15px]">
+              <span className="flex items-center gap-2 text-[12.5px] font-semibold text-ink md:text-[13.5px]">
                 <x.icon className="metric-icon size-[18px] shrink-0 max-sm:hidden" aria-hidden />
                 <span className="truncate">{x.name}</span>
               </span>
-              <span className="mt-1.5 block text-[23.5px] leading-none font-bold text-ink tabular-nums md:text-[28px]">
+              <span className="mt-1.5 block text-[22px] leading-none font-bold text-ink tabular-nums md:text-[26px]">
                 <RollNumber value={sum(shown, x.key)} />
               </span>
             </button>
@@ -97,7 +97,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
 
       <p
         aria-live="polite"
-        className="mt-4 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted"
+        className="mt-4 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-muted"
       >
         {total === 0 ? (
           `No ${m.many} in these ${range} days.`
@@ -156,7 +156,7 @@ export function LeadJourney({ pipeline, base }: { pipeline: Record<string, numbe
   const total = Object.values(pipeline).reduce((a, n) => a + n, 0);
   return (
     <section aria-labelledby="journey-title" className="dash-card p-4 md:p-5">
-      <h2 id="journey-title" className="px-1 text-[18.5px] text-ink md:text-[20.5px]">
+      <h2 id="journey-title" className="px-1 text-[17px] text-ink md:text-[19px]">
         From message to admission
       </h2>
       <ul className="mt-3 space-y-0.5">
@@ -166,7 +166,7 @@ export function LeadJourney({ pipeline, base }: { pipeline: Record<string, numbe
               href={`${base}/enquiries?status=${s}`}
               className="group block rounded-[12px] px-1 py-2.5 hover:bg-[#f2f4f7]"
             >
-              <span className="flex items-center justify-between gap-3 text-[15.5px]">
+              <span className="flex items-center justify-between gap-3 text-[14px]">
                 <span className="font-medium text-ink">{label(s)}</span>
                 <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
                   {(pipeline[s] ?? 0).toLocaleString()}
@@ -210,10 +210,10 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
   return (
     <section aria-labelledby="daily-title" className="dash-card p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h2 id="daily-title" className="text-[18.5px] text-ink md:text-[20.5px]">
+        <h2 id="daily-title" className="text-[17px] text-ink md:text-[19px]">
           Day by day
         </h2>
-        <p aria-hidden className="flex items-center gap-1.5 text-[14px] text-muted">
+        <p aria-hidden className="flex items-center gap-1.5 text-[12.5px] text-muted">
           Fewer visitors
           {[0, 1, 2, 3, 4].map((l) => (
             <span key={l} data-level={l} className="day-cell size-4 rounded-[5px]" />
@@ -226,7 +226,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
         <div className="min-w-0">
           <div
             aria-hidden
-            className="grid grid-cols-7 gap-1.5 pb-2 text-center text-[13.5px] font-semibold text-muted md:gap-2"
+            className="grid grid-cols-7 gap-1.5 pb-2 text-center text-[12px] font-semibold text-muted md:gap-2"
           >
             {WEEKDAYS.map((w) => (
               <span key={w}>{w.slice(0, 3)}</span>
@@ -249,14 +249,14 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
                   onClick={() => setAt(i)}
                   className="day-cell relative flex h-12 w-full cursor-pointer flex-col items-center justify-center rounded-[10px] md:h-16 md:rounded-[12px]"
                 >
-                  <span className="text-[14.5px] leading-none font-bold tabular-nums md:text-[16.5px]">
+                  <span className="text-[13px] leading-none font-bold tabular-nums md:text-[15px]">
                     {fmt(d.date, { day: 'numeric' })}
                   </span>
                   <span className="sr-only">
                     {` ${fmt(d.date, { month: 'long' })}, ${fmt(d.date, { weekday: 'long' })}: ${count(d.views, 'page view', 'page views')}, ${count(d.enquiries, 'lead', 'leads')}`}
                   </span>
                   {(i === 0 || d.date.endsWith('-01')) && (
-                    <span aria-hidden className="mt-1 text-[12.5px] leading-none font-medium">
+                    <span aria-hidden className="mt-1 text-[11px] leading-none font-medium">
                       {fmt(d.date, { month: 'short' })}
                     </span>
                   )}
@@ -267,32 +267,32 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
               </motion.li>
             ))}
           </ul>
-          <p aria-hidden className="mt-3 flex items-center gap-2 text-[14px] text-muted">
+          <p aria-hidden className="mt-3 flex items-center gap-2 text-[12.5px] text-muted">
             <span className="size-2.5 rounded-full bg-orange" /> A {writer} wrote to you that day
           </p>
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
           <div aria-live="polite">
-            <p className="text-[16.5px] font-bold text-ink">
+            <p className="text-[15px] font-bold text-ink">
               {fmt(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}
             </p>
             <dl className="mt-3 grid grid-cols-3 gap-2">
               {METRICS.map((m) => (
                 <div key={m.key} className="flex flex-col-reverse justify-end gap-1.5">
-                  <dt className="text-[14px] text-muted">{m.name}</dt>
-                  <dd className="text-[28px] leading-none font-bold text-ink tabular-nums">
+                  <dt className="text-[12.5px] text-muted">{m.name}</dt>
+                  <dd className="text-[26px] leading-none font-bold text-ink tabular-nums">
                     {day[m.key].toLocaleString()}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-[14.5px] text-muted">
+            <p className="mt-3 text-[13px] text-muted">
               Your usual day has {usual < 10 ? Math.round(usual * 10) / 10 : Math.round(usual)} page views.
             </p>
           </div>
           <div>
-            <p className="text-[16.5px] font-bold text-ink">
+            <p className="text-[15px] font-bold text-ink">
               {top.avg > 0 ? `${top.name} is your busiest day` : 'No visitors in these 30 days yet'}
             </p>
             <ul className="mt-3 flex h-28 items-end gap-2" aria-label="Average page views per weekday">
@@ -313,7 +313,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: 0.1 + i * 0.05, ease: [0.2, 0.8, 0.2, 1] }}
                   />
-                  <span aria-hidden className="text-[13.5px] text-muted">
+                  <span aria-hidden className="text-[12px] text-muted">
                     {d.name.slice(0, 1)}
                   </span>
                 </li>

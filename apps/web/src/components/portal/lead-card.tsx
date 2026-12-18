@@ -91,7 +91,7 @@ export function LeadCard({
       <div className="flex items-start gap-3">
         <span
           aria-hidden
-          className="dash-tint relative grid size-11 shrink-0 place-items-center rounded-full text-[15.5px] font-medium"
+          className="dash-tint relative grid size-11 shrink-0 place-items-center rounded-full text-[14px] font-medium"
         >
           {initials(lead.name) || '?'}
           {lead.unread && <span className="lead-dot" />}
@@ -100,25 +100,25 @@ export function LeadCard({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
               href={href}
-              className="text-[16.5px] font-bold text-ink after:absolute after:inset-0 after:rounded-[12px] after:content-['']"
+              className="text-[15px] font-bold text-ink after:absolute after:inset-0 after:rounded-[12px] after:content-['']"
             >
               {lead.name}
             </Link>
             {lead.about && (
-              <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 text-[13.5px] font-semibold text-[#14532d]">
+              <span className="rounded-full bg-[#e6f4ea] px-2.5 py-0.5 text-[12px] font-semibold text-[#14532d]">
                 {lead.about}
               </span>
             )}
             {lead.unread && <span className="sr-only">(unread)</span>}
           </p>
-          <p className="mt-0.5 text-[14px] text-muted">
+          <p className="mt-0.5 text-[12.5px] text-muted">
             <span className="tabular-nums">{lead.phone}</span> · {ago(lead.at)}
           </p>
         </div>
         {wait && (
           <span
             className={cn(
-              'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[13.5px] font-semibold',
+              'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold',
               wait.late ? 'bg-[#fbe3e1] text-[#a3261b]' : 'bg-[#fdf0df] text-[#8a4b00]',
             )}
           >
@@ -128,13 +128,13 @@ export function LeadCard({
           </span>
         )}
         {closed && (
-          <span className="shrink-0 rounded-full bg-[#eceff3] px-2.5 py-1 text-[13.5px] font-semibold text-muted">
+          <span className="shrink-0 rounded-full bg-[#eceff3] px-2.5 py-1 text-[12px] font-semibold text-muted">
             Closed
           </span>
         )}
       </div>
 
-      <p className="mt-3 line-clamp-3 text-[15.5px] leading-relaxed text-ink">{lead.message}</p>
+      <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-ink">{lead.message}</p>
 
       {!closed && (
         <div className="mt-4">
@@ -154,7 +154,7 @@ export function LeadCard({
                 </span>
                 <span
                   className={cn(
-                    'mt-1 block truncate text-[13.5px]',
+                    'mt-1 block truncate text-[12px]',
                     i === at ? 'font-semibold text-ink' : 'text-muted max-sm:invisible',
                   )}
                 >
@@ -167,7 +167,7 @@ export function LeadCard({
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-[14.5px] text-bad">
+        <p role="alert" className="mt-2 text-[13px] text-bad">
           {error}
         </p>
       )}
@@ -189,7 +189,7 @@ export function LeadCard({
             type="button"
             disabled={busy}
             onClick={() => void move(next.to)}
-            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#e6f4ea] px-3 text-[14px] font-bold text-[#14532d] transition-colors hover:bg-[#d3ecdb] disabled:cursor-default disabled:opacity-70 sm:flex-none"
+            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#e6f4ea] px-3 text-[12.5px] font-bold text-[#14532d] transition-colors hover:bg-[#d3ecdb] disabled:cursor-default disabled:opacity-70 sm:flex-none"
           >
             <Check className="size-4" strokeWidth={2.5} aria-hidden />
             {busy ? 'Saving…' : next.text}
@@ -198,7 +198,7 @@ export function LeadCard({
         ) : null}
         <Link
           href={href}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[14px] font-semibold text-ink ring-1 ring-[#dfe5ea] transition-colors hover:bg-page sm:flex-none"
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink ring-1 ring-[#dfe5ea] transition-colors hover:bg-page sm:flex-none"
         >
           <MessageSquareText className="size-4" aria-hidden /> Open
           <span className="sr-only"> the conversation with {lead.name}</span>

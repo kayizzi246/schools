@@ -47,24 +47,24 @@
   --radius-card: 14px;
   --radius-btn: 9px;
 
-  /* Type scale: all text about 1.5px bigger (owner, 2026-12-17). Laptops draw the page at 95%. */
-  --text-xs: 0.84375rem; /* 13.5px */
-  --text-xs--line-height: 1.25rem;
-  --text-sm: 0.96875rem; /* 15.5px */
-  --text-sm--line-height: 1.5rem;
-  --text-base: 1.09375rem; /* 17.5px */
-  --text-base--line-height: 1.75rem;
-  --text-lg: 1.21875rem; /* 19.5px */
-  --text-lg--line-height: 1.875rem;
-  --text-xl: 1.34375rem; /* 21.5px */
-  --text-xl--line-height: 2rem;
-  --text-2xl: 1.59375rem; /* 25.5px */
-  --text-2xl--line-height: 2.125rem;
-  --text-3xl: 2rem; /* 32px */
-  --text-3xl--line-height: 2.5rem;
-  --text-4xl: 2.375rem; /* 38px */
-  --text-4xl--line-height: 2.875rem;
-  --text-5xl: 2.875rem; /* 46px */
+  /* Type scale: one step bigger than before, to read like the reference sites (laptops draw the page at 95%). */
+  --text-xs: 0.75rem; /* 12px */
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem; /* 14px */
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem; /* 16px */
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.125rem; /* 18px */
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem; /* 20px */
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.5rem; /* 24px */
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem; /* 30px */
+  --text-3xl--line-height: 2.375rem;
+  --text-4xl: 2.25rem; /* 36px */
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 2.75rem; /* 44px */
   --text-5xl--line-height: 1.1;
 }
 
@@ -368,7 +368,7 @@
 .auth-side main .dd-trigger {
   min-height: 54px;
   border-width: 2.2px;
-  font-size: 17.5px;
+  font-size: 16px;
   font-weight: 500;
 }
 .auth-side main input:not([type='checkbox'], [type='radio'])::placeholder {
@@ -442,7 +442,7 @@
   border-radius: 9px;
   background-image: linear-gradient(100deg, #f39c32 0%, #f7b03f 50%, #ffd062 100%);
   color: #094a0b;
-  font-size: 17.5px;
+  font-size: 16px;
   font-weight: 700;
 }
 .auth-side main .btn-navy:hover {
@@ -473,7 +473,7 @@
   gap: 12px;
   padding: 8px 12px;
   text-align: center;
-  font-size: 16.5px;
+  font-size: 15px;
   line-height: 1.25;
   font-weight: 500;
   color: var(--color-ink);
@@ -547,7 +547,7 @@
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   select,
   textarea {
-    font-size: 17.5px;
+    font-size: 16px;
   }
 }
 
@@ -710,7 +710,7 @@
   width: 40px;
   height: 40px;
   line-height: 40px;
-  font-size: 21.5px;
+  font-size: 20px;
 }
 
 /* Dashboard look (2026-12-10, owner's dashboard reference): soft grey fields that turn white with a green glow on
@@ -737,7 +737,7 @@
   border-width: 1.5px;
   border-color: #d5dce3;
   background-color: #fff;
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 500;
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
 }
@@ -745,7 +745,7 @@
   .dash-main input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
   .dash-main select,
   .dash-main textarea {
-    font-size: 15.5px;
+    font-size: 14px;
   }
 }
 .dash-main :is(input, select, textarea):hover:not(:focus, [aria-invalid='true']) {
@@ -757,7 +757,7 @@
 }
 .dash-main label.mb-1\.5,
 .dash-main legend {
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-ink);
 }
@@ -793,7 +793,7 @@
   border: 1.5px solid var(--choice-border, #e1e6ec);
   background-color: var(--choice-bg, #ffffff);
   padding: 0.375rem 0.75rem 0.375rem 0.875rem;
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 500;
   transition:
     border-color 0.15s,
@@ -875,7 +875,7 @@
   gap: 0.5rem;
   border-radius: 10px;
   padding: 0.25rem 0.75rem;
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-muted);
   transition:
@@ -932,7 +932,7 @@
   border-radius: 999px;
   background-color: var(--field-pick-strong);
   padding: 0 4px 0 12px;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--chip-text, #1d6b37);
 }
@@ -951,7 +951,7 @@
   border-radius: 999px;
   border: 1.5px dashed var(--choice-border, #cfd6de);
   padding: 0 0.7rem;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--color-muted);
   transition:
@@ -1099,7 +1099,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--color-ink);
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -1149,7 +1149,7 @@ body {
   input:not([type='checkbox'], [type='radio'], [type='range']),
   select,
   textarea {
-    font-size: 17.5px;
+    font-size: 16px;
   }
 }
 
@@ -1194,7 +1194,7 @@ body:has(.profile-page) {
   background: #fff;
   padding: 0 0.9rem;
   color: var(--color-ink);
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 500;
   text-align: left;
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
@@ -1239,7 +1239,7 @@ body:has(.profile-page) {
 /* Lower box for table rows and photo cards. */
 .dd-compact {
   min-height: 44px;
-  font-size: 15.5px;
+  font-size: 14px;
 }
 /* Round and bold, for the search bars. */
 .dd-pill {
@@ -1316,7 +1316,7 @@ body:has(.profile-page) {
   box-shadow: none;
   padding: 0;
   color: inherit;
-  font-size: 15.5px;
+  font-size: 14px;
   outline: none;
 }
 .dd-list {
@@ -1337,7 +1337,7 @@ body:has(.profile-page) {
   border-radius: 9px;
   padding: 0.45rem 0.7rem;
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: 14.5px;
   cursor: pointer;
 }
 .dd-option[data-active] {
@@ -1368,13 +1368,13 @@ body:has(.profile-page) {
 @media (min-width: 768px) {
   .dash-main .dd-trigger,
   .dash-main .dd-option {
-    font-size: 15.5px;
+    font-size: 14px;
   }
 }
 .dd-empty {
   padding: 0.75rem;
   color: #5b6774;
-  font-size: 15.5px;
+  font-size: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
   .dd-panel {
@@ -1760,7 +1760,7 @@ button.day-cell[aria-pressed='true'] {
   border-radius: 12px;
   padding: 6px 10px;
   text-align: center;
-  font-size: 16px;
+  font-size: 14.5px;
   line-height: 1.25;
   font-weight: 600;
   color: #1c2733;

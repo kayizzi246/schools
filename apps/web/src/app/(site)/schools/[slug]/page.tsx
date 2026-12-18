@@ -452,7 +452,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
       {s.similar.length > 0 && (
         <section aria-labelledby="similar-title" className="mt-10">
-          <h2 id="similar-title" className="mb-3 text-[21.5px] font-[900] text-ink">
+          <h2 id="similar-title" className="mb-3 text-[20px] font-[900] text-ink">
             Similar schools in {s.district.name}
           </h2>
           {/* Same row cards as the schools list (owner, 2026-12-14). */}

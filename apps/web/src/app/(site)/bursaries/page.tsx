@@ -124,14 +124,14 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   href={link({ level: l, page: undefined })}
                   aria-current={on ? 'page' : undefined}
                   className={cn(
-                    'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[14px] font-semibold whitespace-nowrap transition-colors md:min-h-9 md:rounded-full md:px-4 md:text-[14.5px]',
+                    'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors md:min-h-9 md:rounded-full md:px-4 md:text-[13px]',
                     on ? 'bg-[#2a7a4f] text-white' : 'text-white/85 hover:bg-white/10 hover:text-white',
                   )}
                 >
                   {l ? label(l) : 'All levels'}
                   <span
                     className={cn(
-                      'rounded-full px-1.5 text-[12.5px] leading-[18px] tabular-nums',
+                      'rounded-full px-1.5 text-[11px] leading-[18px] tabular-nums',
                       on ? 'bg-white/20' : 'bg-white/10',
                     )}
                   >
@@ -141,10 +141,10 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               );
             })}
           </nav>
-          <h1 className="mt-3 text-[25.5px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[36px]">
+          <h1 className="mt-3 text-[24px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[34px]">
             {p.level ? `${label(p.level)} bursaries` : 'Bursaries & scholarships'}
           </h1>
-          <p className="mt-1 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16.5px]">
+          <p className="mt-1 max-w-2xl text-[13.5px] text-white/85 md:mx-auto md:text-[15px]">
             Help with school and university fees from verified schools, universities and colleges in Uganda.
           </p>
         </div>
@@ -212,7 +212,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             </div>
             <button
               type="submit"
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 text-[16.5px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 text-[15px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               <Search className="size-[18px]" aria-hidden /> Search
             </button>
@@ -242,7 +242,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 )}
                 <Link
                   href={link({ q: undefined, district: undefined, cover: undefined, page: undefined })}
-                  className="inline-flex min-h-10 items-center px-2 text-[15.5px] font-semibold text-navy hover:underline"
+                  className="inline-flex min-h-10 items-center px-2 text-[14px] font-semibold text-navy hover:underline"
                 >
                   Clear all
                 </Link>
@@ -298,7 +298,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                             )}
                           >
                             <div className="flex items-center justify-center max-xl:hidden">
-                              <span className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[14.5px] font-extrabold text-navy">
+                              <span className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[13px] font-extrabold text-navy">
                                 {from + i + 1}
                               </span>
                             </div>
@@ -322,11 +322,11 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <h3 className="text-[17.5px] leading-tight font-[600] break-words text-[#0f2418]">
+                                <h3 className="text-[16px] leading-tight font-[600] break-words text-[#0f2418]">
                                   {b.title}
                                 </h3>
                                 {b.provider && href && (
-                                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] text-muted">
+                                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted">
                                     <Link href={href} className="font-semibold text-navy hover:underline">
                                       {b.provider.name}
                                     </Link>
@@ -345,7 +345,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                             <div className={cn(col, 'max-xl:[grid-area:cover]')}>
                               <span
                                 className={cn(
-                                  'w-fit rounded-full px-2.5 py-1 text-[14px] font-bold whitespace-nowrap',
+                                  'w-fit rounded-full px-2.5 py-1 text-[12.5px] font-bold whitespace-nowrap',
                                   b.cover === 'FULL' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn',
                                 )}
                               >
@@ -359,19 +359,19 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 {b.levels.map((l) => (
                                   <li
                                     key={l}
-                                    className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[13px] leading-4 font-medium whitespace-nowrap text-ink"
+                                    className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[11.5px] leading-4 font-medium whitespace-nowrap text-ink"
                                   >
                                     {label(l)}
                                   </li>
                                 ))}
                                 {b.places && (
-                                  <li className="inline-flex items-center gap-1 rounded-full bg-[#fff1de] px-2 py-0.5 text-[13px] leading-4 font-semibold text-[#8a4b00]">
+                                  <li className="inline-flex items-center gap-1 rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-[#8a4b00]">
                                     <Users className="size-3" aria-hidden /> {b.places} places
                                   </li>
                                 )}
                                 <li
                                   className={cn(
-                                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] leading-4 font-semibold xl:hidden',
+                                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] leading-4 font-semibold xl:hidden',
                                     dl.soon ? 'bg-bad-bg text-bad' : 'bg-page text-ink',
                                   )}
                                 >
@@ -382,10 +382,10 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
                             {/* Deadline */}
                             <div className={cn(col, 'gap-0.5 max-xl:hidden')}>
-                              <p className="text-[13.5px] text-muted">{dl.label}</p>
+                              <p className="text-[12px] text-muted">{dl.label}</p>
                               <p
                                 className={cn(
-                                  'text-[16.5px] font-[800] tracking-[-0.01em] whitespace-nowrap',
+                                  'text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap',
                                   dl.soon ? 'text-bad' : 'text-[#0f2418]',
                                 )}
                               >
@@ -398,7 +398,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                               {href && (
                                 <Link
                                   href={href}
-                                  className="inline-flex min-h-11 items-center gap-1 rounded-[10px] bg-orange px-4 text-[15.5px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+                                  className="inline-flex min-h-11 items-center gap-1 rounded-[10px] bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
                                 >
                                   View {b.provider?.kind === 'school' ? 'school' : 'college'}
                                   <ChevronRight className="size-4" aria-hidden />
@@ -407,7 +407,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                               {href && b.provider?.kind !== 'school' && (
                                 <Link
                                   href={`${href}#enquiry`}
-                                  className="inline-flex min-h-11 items-center rounded-[10px] px-3 text-[15.5px] font-semibold text-navy ring-1 ring-[#d5dce3] hover:bg-page max-xl:hidden 2xl:inline-flex"
+                                  className="inline-flex min-h-11 items-center rounded-[10px] px-3 text-[14px] font-semibold text-navy ring-1 ring-[#d5dce3] hover:bg-page max-xl:hidden 2xl:inline-flex"
                                 >
                                   Ask
                                 </Link>
@@ -417,14 +417,14 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
                           {/* Who can apply and how: opens in place, no extra page. */}
                           <details className="group border-t border-[#eef1f4]">
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-[15px] font-semibold text-navy hover:bg-[#f7faf8] [&::-webkit-details-marker]:hidden">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-[13.5px] font-semibold text-navy hover:bg-[#f7faf8] [&::-webkit-details-marker]:hidden">
                               Who can apply and how
                               <ChevronDown
                                 className="size-4 transition-transform group-open:rotate-180"
                                 aria-hidden
                               />
                             </summary>
-                            <div className="grid gap-4 px-4 pb-4 text-[15.5px] md:grid-cols-2">
+                            <div className="grid gap-4 px-4 pb-4 text-[14px] md:grid-cols-2">
                               <div>
                                 <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
                                   Who can apply
@@ -480,13 +480,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
           >
             <div className="on-green rounded-[14px] bg-navy-deep p-5 text-white">
-              <p className="flex items-center gap-1.5 text-[12.5px] font-bold tracking-[0.12em] text-orange uppercase">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-orange uppercase">
                 <span className="size-1.5 rounded-full bg-orange" aria-hidden /> Good to know
               </p>
               <span className="mt-4 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
                 <ShieldCheck className="size-5 text-orange" aria-hidden />
               </span>
-              <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-white/90">
+              <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-white/90">
                 <li>Every bursary here is checked by our team, and only verified schools can list one.</li>
                 <li>Applying is free. Never pay anyone to “secure” a bursary.</li>
                 <li>Closed bursaries leave the list after their deadline.</li>
@@ -496,13 +496,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               <span className="grid size-10 place-items-center rounded-[10px] bg-[#e6f4ea] text-navy">
                 <School className="size-5" aria-hidden />
               </span>
-              <p className="mt-3 text-[17.5px] font-extrabold text-ink">Do you offer bursaries?</p>
-              <p className="mt-1 text-[15px] text-muted">
+              <p className="mt-3 text-[16px] font-extrabold text-ink">Do you offer bursaries?</p>
+              <p className="mt-1 text-[13.5px] text-muted">
                 Schools and universities add them in their dashboard under Bursaries.
               </p>
               <Link
                 href="/for-schools"
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15.5px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
               >
                 List your school free <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -519,7 +519,7 @@ function Chip({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[15.5px] font-medium text-ink ring-1 ring-[#d5dce3] hover:ring-navy/40"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium text-ink ring-1 ring-[#d5dce3] hover:ring-navy/40"
     >
       {children} <X className="size-3.5" aria-hidden />
       <span className="sr-only">Remove filter</span>
@@ -533,5 +533,5 @@ const COLS = 'xl:grid-cols-[44px_minmax(0,2.2fr)_128px_minmax(0,1.3fr)_minmax(17
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
 /** Search-bar field, the same box as the schools and universities search bar. */
 const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16.5px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
-const fieldLabel = 'max-md:sr-only md:text-[13.5px] md:leading-5 md:font-semibold md:text-ink';
+  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[15px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+const fieldLabel = 'max-md:sr-only md:text-[12px] md:leading-5 md:font-semibold md:text-ink';

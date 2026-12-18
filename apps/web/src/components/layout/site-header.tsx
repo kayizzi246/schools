@@ -61,7 +61,7 @@ function Links() {
               href={l.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative inline-flex h-9 items-center rounded-[8px] px-3 text-[15.5px] whitespace-nowrap transition-colors',
+                'relative inline-flex h-9 items-center rounded-[8px] px-3 text-[14px] whitespace-nowrap transition-colors',
                 on
                   ? 'bg-[#e6f4e9] font-extrabold text-navy'
                   : 'font-bold text-ink hover:bg-[#f1f7f3] hover:text-navy',
@@ -86,7 +86,7 @@ function Brand() {
       <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-navy text-white min-[360px]:size-9">
         <GraduationCap className="size-5" aria-hidden />
       </span>
-      <span className="truncate font-heading text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[21.5px]">
+      <span className="truncate font-heading text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[20px]">
         SCHOOLS<span className="text-orange-text">PORTAL UG</span>
       </span>
       <span className="sr-only">, home</span>

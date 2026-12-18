@@ -922,3 +922,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **Ease of use:** pass price shown in the "Unlock all" box; District is the second filter on phones and the Filters
   button shows on phones; help under the SMS code field; "Try again" reloads server data; friendly 429 text.
 - The API warns at start when production runs with test payments (`PESAPAL_ENV` not `live`).
+
+## 2026-12-18 · Text back to the normal size
+
+- Owner: "reduce the font sizes". The 2026-12-17 change (all text about 1.5px bigger, `f5268e1`) is undone for the
+  website: type scale back to a 16px base, fixed sizes and list column widths as before. Kept from it: the material /
+  listing title over the full width on phones.

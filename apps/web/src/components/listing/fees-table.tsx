@@ -52,7 +52,7 @@ export function FeesTable({
     cols.map((t) => [t, Math.min(...fees.filter((f) => f.boardingType === t).map((f) => f.tuitionUGX))]),
   ) as Record<string, number>;
   const money = (n: number) => (n * k).toLocaleString();
-  const th = 'px-4 py-3.5 text-[13.5px] font-extrabold tracking-[0.06em] text-white uppercase sm:px-5';
+  const th = 'px-4 py-3.5 text-[12px] font-extrabold tracking-[0.06em] text-white uppercase sm:px-5';
 
   return (
     <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_10px_30px_-18px_rgba(15,63,34,.45)] ring-1 ring-black/5">
@@ -68,7 +68,7 @@ export function FeesTable({
               aria-pressed={perYear === v}
               onClick={() => setPerYear(v as boolean)}
               className={cn(
-                'min-h-9 rounded-full px-4 text-[15px] font-bold transition-colors',
+                'min-h-9 rounded-full px-4 text-[13.5px] font-bold transition-colors',
                 perYear === v ? 'bg-orange text-on-orange shadow-sm' : 'text-muted hover:text-ink',
               )}
             >
@@ -76,8 +76,8 @@ export function FeesTable({
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[14px] text-muted">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[13px] font-bold text-white">
+        <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[11.5px] font-bold text-white">
             <BadgeCheck className="size-3.5" aria-hidden /> Lowest
           </span>
           cheapest class in each column
@@ -85,7 +85,7 @@ export function FeesTable({
       </div>
 
       <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
-        <table className="w-full min-w-[340px] text-left text-[15.5px] tabular-nums">
+        <table className="w-full min-w-[340px] text-left text-[14px] tabular-nums">
           <caption className="sr-only">
             School fees per class, {perYear ? 'per year (3 terms)' : 'per term'}, in UGX
           </caption>
@@ -116,7 +116,7 @@ export function FeesTable({
                   className={cn('transition-colors hover:bg-[#fff7ea]', i % 2 === 1 && 'bg-[#f8faf9]')}
                 >
                   <th scope="row" className="px-4 py-3 whitespace-nowrap sm:px-5">
-                    <span className="inline-flex min-w-12 justify-center rounded-full bg-[#dcfce7] px-3 py-1 text-[14.5px] font-extrabold text-[#14532d]">
+                    <span className="inline-flex min-w-12 justify-center rounded-full bg-[#dcfce7] px-3 py-1 text-[13px] font-extrabold text-[#14532d]">
                       {shortClass(c)}
                     </span>
                   </th>
@@ -128,7 +128,7 @@ export function FeesTable({
                           <>
                             <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                               {f.tuitionUGX === lowest[t] && classes.length > 1 && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12.5px] font-bold text-white">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[11px] font-bold text-white">
                                   <BadgeCheck className="size-3" aria-hidden /> Lowest
                                 </span>
                               )}
@@ -140,12 +140,12 @@ export function FeesTable({
                                     : TONE[t]!.chip,
                                 )}
                               >
-                                <span className="text-[12.5px] font-semibold">UGX</span>
+                                <span className="text-[11px] font-semibold">UGX</span>
                                 <span className="font-extrabold">{money(f.tuitionUGX)}</span>
                               </span>
                             </span>
                             {requirements && f.requirementsUGX ? (
-                              <span className="block text-[13.5px] whitespace-nowrap text-muted">
+                              <span className="block text-[12px] whitespace-nowrap text-muted">
                                 + {f.requirementsUGX.toLocaleString()} req.
                               </span>
                             ) : null}
@@ -170,7 +170,7 @@ export function FeesTable({
         </table>
       </div>
 
-      <div className="flex flex-col gap-2 bg-[#fff7ea] px-4 py-3.5 text-[14px] text-[#6b4a1f] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-2 bg-[#fff7ea] px-4 py-3.5 text-[12.5px] text-[#6b4a1f] sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p>
           {year ? `${year} fees. ` : ''}Amounts in UGX,{' '}
           {perYear ? 'per year (3 terms, estimate)' : 'per term'}, as given by the school.
@@ -178,7 +178,7 @@ export function FeesTable({
         </p>
         <p className="flex flex-wrap gap-1.5">
           {cols.map((t) => (
-            <span key={t} className={cn('rounded-full px-3 py-1 text-[14px] font-bold', TONE[t]!.pill)}>
+            <span key={t} className={cn('rounded-full px-3 py-1 text-[12.5px] font-bold', TONE[t]!.pill)}>
               {COL_LABEL[t]} from UGX {money(lowest[t]!)}
             </span>
           ))}

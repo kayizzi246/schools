@@ -19,7 +19,7 @@ type Draft = Record<string, string>;
 
 const focus = 'focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none';
 const chip = cn(
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[16.5px] transition-colors',
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] transition-colors',
   focus,
 );
 const on = 'bg-navy text-white';
@@ -195,7 +195,7 @@ export function FilterDialog({
         className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[24px] bg-white data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(720px,calc(100dvh-32px))] md:max-h-none md:w-[min(920px,calc(100vw-32px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[24px] md:data-[state=open]:zoom-in-95"
       >
         <div className="flex shrink-0 items-center gap-3 pt-3 pr-3 pb-2 pl-6">
-          <Dialog.Title tabIndex={-1} className="shrink-0 text-[21.5px] font-[700] text-ink outline-none">
+          <Dialog.Title tabIndex={-1} className="shrink-0 text-[20px] font-[700] text-ink outline-none">
             Filters
           </Dialog.Title>
           {/* What is chosen, in one line that scrolls sideways. */}
@@ -217,7 +217,7 @@ export function FilterDialog({
                     })
                   }
                   className={cn(
-                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#d9f2e2] pr-2.5 pl-3.5 text-[15px] whitespace-nowrap text-[#14532d] hover:bg-[#c5e9d2]',
+                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#d9f2e2] pr-2.5 pl-3.5 text-[13.5px] whitespace-nowrap text-[#14532d] hover:bg-[#c5e9d2]',
                     focus,
                   )}
                 >
@@ -249,14 +249,14 @@ export function FilterDialog({
                       aria-current={i === at ? 'true' : undefined}
                       onClick={() => jump(i)}
                       className={cn(
-                        'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[12px] px-3 text-left text-[16px] leading-tight transition-colors',
+                        'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[12px] px-3 text-left text-[14.5px] leading-tight transition-colors',
                         i === at ? 'bg-[#f0f4f2] font-[600] text-ink' : 'text-muted hover:text-ink',
                         focus,
                       )}
                     >
                       {s.label.replace(/ \(.*\)$/, '')}
                       {n > 0 && (
-                        <span className="grid min-w-5 place-items-center rounded-full bg-navy px-1.5 text-[13.5px] leading-5 font-[600] text-white">
+                        <span className="grid min-w-5 place-items-center rounded-full bg-navy px-1.5 text-[12px] leading-5 font-[600] text-white">
                           {n}
                           <span className="sr-only"> chosen</span>
                         </span>
@@ -285,7 +285,7 @@ export function FilterDialog({
             {sections.map((s) => (
               <section key={s.id} data-section role="group" aria-labelledby={`f-${s.id}`} className="min-w-0">
                 <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
-                  <h3 id={`f-${s.id}`} className="text-[18.5px] font-[600] text-ink">
+                  <h3 id={`f-${s.id}`} className="text-[17px] font-[600] text-ink">
                     {s.label}
                   </h3>
                   {chosenIn(s.filters) > 0 && (
@@ -294,7 +294,7 @@ export function FilterDialog({
                       aria-label={`Clear ${s.label}`}
                       onClick={() => clear(s.filters)}
                       className={cn(
-                        '-my-2 min-h-11 cursor-pointer rounded-full px-3 text-[15.5px] text-navy hover:underline',
+                        '-my-2 min-h-11 cursor-pointer rounded-full px-3 text-[14px] text-navy hover:underline',
                         focus,
                       )}
                     >
@@ -332,7 +332,7 @@ export function FilterDialog({
             type="button"
             onClick={onClear}
             className={cn(
-              'min-h-12 cursor-pointer rounded-full px-3 text-[16.5px] text-navy underline-offset-4 hover:underline',
+              'min-h-12 cursor-pointer rounded-full px-3 text-[15px] text-navy underline-offset-4 hover:underline',
               focus,
             )}
           >
@@ -341,7 +341,7 @@ export function FilterDialog({
           <button
             type="button"
             onClick={onApply}
-            className="min-h-12 cursor-pointer rounded-full bg-orange px-7 text-[17.5px] font-[600] text-on-orange tabular-nums transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+            className="min-h-12 cursor-pointer rounded-full bg-orange px-7 text-[16px] font-[600] text-on-orange tabular-nums transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
           >
             <span aria-live="polite">
               {count === null
@@ -373,7 +373,7 @@ function Switch({
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={cn(
-        'flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-[16px] bg-[#f0f4f2] px-4 text-left text-[17px] text-ink',
+        'flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-[16px] bg-[#f0f4f2] px-4 text-left text-[15.5px] text-ink',
         focus,
       )}
     >
@@ -528,7 +528,7 @@ function RangeFilter({ f, draft, set }: { f: Range; draft: Draft; set: (patch: D
       <div className="mt-2 grid grid-cols-2 gap-3">
         {f.keys.map((k, i) => (
           <label key={k} className="min-w-0">
-            <span className="mb-1 block text-[14.5px] text-muted">{i === 0 ? 'From' : 'To'}</span>
+            <span className="mb-1 block text-[13px] text-muted">{i === 0 ? 'From' : 'To'}</span>
             <input
               type="text"
               inputMode="numeric"
@@ -537,7 +537,7 @@ function RangeFilter({ f, draft, set }: { f: Range; draft: Draft; set: (patch: D
               value={grouped(draft[k] ?? '')}
               onChange={(e) => set({ [k]: e.target.value.replace(/\D/g, '').slice(0, 9) })}
               className={cn(
-                'h-12 w-full rounded-[14px] bg-[#f0f4f2] px-4 text-[17.5px] text-ink tabular-nums placeholder:text-muted',
+                'h-12 w-full rounded-[14px] bg-[#f0f4f2] px-4 text-[16px] text-ink tabular-nums placeholder:text-muted',
                 focus,
               )}
             />

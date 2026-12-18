@@ -20,7 +20,7 @@ import { ResultLink } from './result-link';
  * never looks like a ranking. All rows have the same height on desktop.
  */
 export const RANK_COLS =
-  'xl:grid-cols-[44px_minmax(0,2.2fr)_108px_minmax(0,1.4fr)_minmax(146px,0.7fr)_190px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(194px,0.9fr)_220px]';
+  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(176px,0.9fr)_176px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
 /**
  * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
  * scrolls sideways: logo + name across the full width (Featured or the rank in the small line under it), key facts,
@@ -30,7 +30,7 @@ const CARD_SM =
   "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
-  'xl:grid-cols-[minmax(0,2.2fr)_108px_minmax(0,1.4fr)_minmax(146px,0.7fr)_190px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(194px,0.9fr)_220px]';
+  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.5fr)_minmax(176px,0.9fr)_176px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
 
 /** A column after the name: a thin line on its left (desktop). */
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
@@ -68,7 +68,7 @@ export interface RowData {
 
 /** "4.7" and five stars on one line, the number of reviews under them. */
 function Rating({ value, count }: { value: number; count: number }) {
-  if (!count) return <p className="text-[14px] text-muted">No reviews yet</p>;
+  if (!count) return <p className="text-[12.5px] text-muted">No reviews yet</p>;
   const r = Math.round(value * 10) / 10;
   return (
     <div
@@ -77,7 +77,7 @@ function Rating({ value, count }: { value: number; count: number }) {
       className="flex flex-col items-center gap-0.5"
     >
       <span className="flex items-center gap-1.5">
-        <span className="text-[16.5px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
+        <span className="text-[15px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
         <span className="flex gap-px" aria-hidden>
           {Array.from({ length: 5 }, (_, i) => (
             <Star
@@ -87,7 +87,7 @@ function Rating({ value, count }: { value: number; count: number }) {
           ))}
         </span>
       </span>
-      <span className="text-[13.5px] font-semibold text-orange-text" aria-hidden>
+      <span className="text-[12px] font-semibold text-orange-text" aria-hidden>
         {count.toLocaleString()} {count === 1 ? 'review' : 'reviews'}
       </span>
     </div>
@@ -126,12 +126,12 @@ export function ListingRow({
       {/* Rank number, or Featured (plain, standard look: owner 2026-12-12) */}
       <div className={cn('flex items-center justify-center max-xl:hidden', !showLead && 'hidden')}>
         {result.featured ? (
-          <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 text-[12.5px] font-bold text-warn">
+          <span className="rounded-[6px] bg-warn-bg px-1.5 py-0.5 text-[11px] font-bold text-warn">
             Featured
           </span>
         ) : (
           <span
-            className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[14.5px] font-extrabold text-navy"
+            className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[13px] font-extrabold text-navy"
             aria-label={`Rank ${rank}`}
           >
             {rank}
@@ -164,15 +164,15 @@ export function ListingRow({
           )}
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="text-[17.5px] leading-tight font-[600] break-words text-[#0f2418] max-xl:line-clamp-2">
+          <h3 className="text-[16px] leading-tight font-[600] break-words text-[#0f2418] max-xl:line-clamp-2">
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>
           </h3>
           {/* relative: keeps the hidden "stars from" text inside the clipped line, or it widens the page on phones. */}
-          <p className="relative mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] whitespace-nowrap text-muted max-xl:overflow-hidden">
+          <p className="relative mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] whitespace-nowrap text-muted max-xl:overflow-hidden">
             {result.featured ? (
-              <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[12.5px] font-bold text-warn xl:hidden">
+              <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[11px] font-bold text-warn xl:hidden">
                 Featured
               </span>
             ) : (
@@ -215,14 +215,14 @@ export function ListingRow({
           {chips.slice(0, 4).map((c) => (
             <li
               key={c}
-              className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[13px] leading-4 font-medium whitespace-nowrap text-ink"
+              className="rounded-full bg-[#f1f7f3] px-2 py-0.5 text-[11.5px] leading-4 font-medium whitespace-nowrap text-ink"
             >
               {c}
             </li>
           ))}
           {more > 0 && (
             <li
-              className="rounded-full bg-[#fff1de] px-2 py-0.5 text-[13px] leading-4 font-semibold text-[#8a4b00]"
+              className="rounded-full bg-[#fff1de] px-2 py-0.5 text-[11.5px] leading-4 font-semibold text-[#8a4b00]"
               title={chips.slice(4).join(', ')}
             >
               +{more}
@@ -233,13 +233,13 @@ export function ListingRow({
 
       {/* Price */}
       <div className={cn('gap-0.5 max-xl:[grid-area:price]', col)}>
-        <p className="text-[13.5px] text-muted max-xl:sr-only">{d.priceLabel}</p>
+        <p className="text-[12px] text-muted max-xl:sr-only">{d.priceLabel}</p>
         <p data-testid={d.priceTestId} className="whitespace-nowrap">
-          <strong className="text-[16.5px] font-[800] tracking-[-0.01em] whitespace-nowrap max-[420px]:text-[15.5px] text-[#0f2418] tabular-nums">
+          <strong className="text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
           </strong>
           {d.priceUnit && (
-            <span className="ml-1 text-[13.5px] text-muted max-[420px]:ml-0 max-[420px]:block max-[420px]:leading-tight xl:max-2xl:ml-0 xl:max-2xl:block xl:max-2xl:leading-tight">
+            <span className="ml-1 text-[12px] text-muted max-[420px]:ml-0 max-[420px]:block max-[420px]:leading-tight">
               {d.priceUnit}
             </span>
           )}
@@ -257,7 +257,7 @@ export function ListingRow({
           <ResultLink
             id={result.id}
             href={d.href}
-            className="flex min-h-11 items-center justify-center gap-0.5 bg-orange px-4 text-[15.5px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+            className="flex min-h-11 items-center justify-center gap-0.5 bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             View <span className="sr-only">{result.name}</span>
             <ChevronRight className="size-4" aria-hidden />

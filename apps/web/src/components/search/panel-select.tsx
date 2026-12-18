@@ -101,7 +101,7 @@ export function PanelSelect({
               aria-haspopup="listbox"
               aria-labelledby={`${id}-label ${id}-value`}
               className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[18.5px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[17px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
                 chosen
                   ? 'border-navy text-navy'
                   : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
@@ -123,7 +123,7 @@ export function PanelSelect({
           </Dialog.Trigger>
           <span
             id={`${id}-label`}
-            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[13.5px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5 md:font-semibold"
+            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[12px] md:leading-5 md:font-semibold"
           >
             {label}
           </span>
@@ -140,7 +140,7 @@ export function PanelSelect({
             className="fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4"
           >
             <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2 pl-2">
-              <Dialog.Title className="text-[17.5px] font-extrabold text-ink">{label}</Dialog.Title>
+              <Dialog.Title className="text-[16px] font-extrabold text-ink">{label}</Dialog.Title>
               <Dialog.Close
                 aria-label="Close"
                 className="grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
@@ -170,7 +170,7 @@ export function PanelSelect({
                   }}
                   onKeyDown={onKey}
                   autoComplete="off"
-                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[17.5px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
                 />
               </div>
             )}
@@ -196,7 +196,7 @@ export function PanelSelect({
                     onClick={() => pick(o)}
                     onMouseMove={() => setActive(i)}
                     className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16.5px] font-semibold',
+                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
                       i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                       sel && 'font-extrabold text-navy',
                       !o.value && !sel && 'text-muted',
@@ -208,7 +208,7 @@ export function PanelSelect({
                 );
               })}
               {shown.length === 0 && (
-                <li role="presentation" className="px-3 py-3 text-[15.5px] text-muted">
+                <li role="presentation" className="px-3 py-3 text-[14px] text-muted">
                   No match for “{filter}”
                 </li>
               )}
@@ -228,7 +228,7 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[18.5px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[17px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
                 ? 'border-navy text-navy'
                 : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
@@ -250,7 +250,7 @@ export function PanelSelect({
         </Popover.Trigger>
         <span
           id={`${id}-label`}
-          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[13.5px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5 md:font-semibold"
+          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[12px] leading-4 font-bold text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[12px] md:leading-5 md:font-semibold"
         >
           {label}
         </span>
@@ -288,7 +288,7 @@ export function PanelSelect({
                 }}
                 onKeyDown={onKey}
                 autoComplete="off"
-                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16.5px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
+                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[15px] font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:border-navy/40 focus:outline-none"
               />
             </div>
           )}
@@ -314,7 +314,7 @@ export function PanelSelect({
                   onClick={() => pick(o)}
                   onMouseMove={() => setActive(i)}
                   className={cn(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16.5px] font-semibold',
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
                     i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                     sel && 'font-extrabold text-navy',
                     !o.value && !sel && 'text-muted',
@@ -326,7 +326,7 @@ export function PanelSelect({
               );
             })}
             {shown.length === 0 && (
-              <li role="presentation" className="px-3 py-3 text-[15.5px] text-muted">
+              <li role="presentation" className="px-3 py-3 text-[14px] text-muted">
                 No match for “{filter}”
               </li>
             )}

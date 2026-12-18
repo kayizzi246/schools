@@ -67,7 +67,7 @@ export async function SeoLanding({
                     <Link
                       key={l.href}
                       href={l.href}
-                      className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[15.5px] font-semibold text-navy shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_2px_6px_-3px_rgb(16_24_40/0.15)] transition-colors hover:bg-navy hover:text-white"
+                      className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[14px] font-semibold text-navy shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_2px_6px_-3px_rgb(16_24_40/0.15)] transition-colors hover:bg-navy hover:text-white"
                     >
                       {l.label}
                     </Link>

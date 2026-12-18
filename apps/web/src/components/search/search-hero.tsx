@@ -54,7 +54,7 @@ export function SearchHero({
               href={CATEGORY_PATH[c]}
               aria-current={c === category ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-10 min-w-0 items-center justify-center rounded-[10px] px-2 text-center text-[14px] leading-tight font-semibold transition-colors md:min-h-9 md:shrink-0 md:rounded-full md:px-4 md:text-[14.5px]',
+                'inline-flex min-h-10 min-w-0 items-center justify-center rounded-[10px] px-2 text-center text-[12.5px] leading-tight font-semibold transition-colors md:min-h-9 md:shrink-0 md:rounded-full md:px-4 md:text-[13px]',
                 c === category
                   ? 'bg-[#2a7a4f] text-white'
                   : 'text-white/85 hover:bg-white/10 hover:text-white',
@@ -65,7 +65,7 @@ export function SearchHero({
           ))}
         </nav>
         {crumb && title && (
-          <nav aria-label="Breadcrumb" className="mt-3 text-[14.5px] text-white/85">
+          <nav aria-label="Breadcrumb" className="mt-3 text-[13px] text-white/85">
             <Link href="/" className="hover:text-white hover:underline">
               Home
             </Link>{' '}
@@ -77,12 +77,12 @@ export function SearchHero({
           </nav>
         )}
         <h1
-          className="mt-3 text-[25.5px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[36px]"
+          className="mt-3 text-[24px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[34px]"
           data-testid="search-heading"
         >
           {title ?? section?.title ?? head.title}
         </h1>
-        <p className="mt-1 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16.5px]">
+        <p className="mt-1 max-w-2xl text-[13.5px] text-white/85 md:mx-auto md:text-[15px]">
           {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
       </div>

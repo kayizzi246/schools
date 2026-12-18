@@ -60,11 +60,11 @@ function Pipeline({
               aria-current={on ? 'page' : undefined}
               className={cn('dash-card block p-4 transition-colors', on && 'is-on')}
             >
-              <span className={'flex items-center gap-2.5 text-[16px] text-ink'}>
+              <span className={'flex items-center gap-2.5 text-[14.5px] text-ink'}>
                 <t.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
                 <span className="truncate">{label(s)}</span>
               </span>
-              <span className="mt-2 block text-[28px] leading-none font-bold text-ink tabular-nums">
+              <span className="mt-2 block text-[26px] leading-none font-bold text-ink tabular-nums">
                 <RollNumber value={n} />
               </span>
               <span
@@ -163,7 +163,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
               scroll={false}
               aria-current={status === s ? 'page' : undefined}
               className={cn(
-                'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14.5px] font-semibold transition-colors',
+                'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors',
                 status === s ? 'bg-navy text-white' : 'text-ink ring-1 ring-[#dfe5ea] hover:bg-page',
               )}
             >

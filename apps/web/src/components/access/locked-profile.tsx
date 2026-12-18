@@ -51,20 +51,20 @@ export function LockedProfile({ teaser, back = '/search' }: { teaser: Teaser; ba
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="text-[23.5px] leading-tight font-[800] text-white">{teaser.name}</h1>
+            <h1 className="text-[22px] leading-tight font-[800] text-white">{teaser.name}</h1>
             {teaser.district && (
-              <p className="mt-1 flex items-center gap-1 text-[15.5px] text-white/85">
+              <p className="mt-1 flex items-center gap-1 text-[14px] text-white/85">
                 <MapPin className="size-4" aria-hidden /> {teaser.district}
               </p>
             )}
           </div>
         </div>
         <div className="space-y-4 p-5">
-          <p className="flex items-start gap-2 text-[16.5px]">
+          <p className="flex items-start gap-2 text-[15px]">
             <Lock className="mt-0.5 size-5 shrink-0 text-orange-text" aria-hidden />
             <span>Get a pass to see {WHAT[teaser.kind]}. One pass opens every profile until it ends.</span>
           </p>
-          <ul className="grid gap-1.5 text-[15.5px] text-muted">
+          <ul className="grid gap-1.5 text-[14px] text-muted">
             {[
               'Day, week or month pass',
               'Pay with MTN / Airtel Mobile Money or card',

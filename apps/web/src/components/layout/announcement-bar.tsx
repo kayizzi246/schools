@@ -73,9 +73,9 @@ export function AnnouncementBar() {
 
       <Link
         href="/register?type=SCHOOL_ADMIN"
-        className="group container-page flex min-h-14 items-center justify-center gap-2.5 py-1.5 text-[15.5px] focus-visible:-outline-offset-4 sm:gap-4 sm:text-[17px]"
+        className="group container-page flex min-h-14 items-center justify-center gap-2.5 py-1.5 text-[14px] focus-visible:-outline-offset-4 sm:gap-4 sm:text-[15.5px]"
       >
-        <span className="shrink-0 text-[27px] leading-none font-[800] tracking-[-0.03em] tabular-nums sm:text-[32px]">
+        <span className="shrink-0 text-[25px] leading-none font-[800] tracking-[-0.03em] tabular-nums sm:text-[30px]">
           <span className="sr-only">2027: </span>
           <span aria-hidden className="inline-flex h-[1em] overflow-hidden">
             <span className="ny-year">202</span>
@@ -92,7 +92,7 @@ export function AnnouncementBar() {
             <span className="max-lg:hidden">, verified within 2 working days</span>
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange py-1.5 pr-2.5 pl-3.5 text-[15.5px] font-[600] text-on-orange transition-colors group-hover:bg-orange-hover max-sm:size-9 max-sm:justify-center max-sm:p-0">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange py-1.5 pr-2.5 pl-3.5 text-[14px] font-[600] text-on-orange transition-colors group-hover:bg-orange-hover max-sm:size-9 max-sm:justify-center max-sm:p-0">
           <span className="max-sm:sr-only">List now</span>
           <ArrowRight
             className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"

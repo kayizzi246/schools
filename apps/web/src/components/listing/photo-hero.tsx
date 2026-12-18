@@ -141,7 +141,7 @@ export function PhotoHero({
               <button
                 type="button"
                 onClick={() => show(nth(first))}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[15.5px] font-bold text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/95 px-4 text-[14px] font-bold text-navy hover:bg-white focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
               >
                 <Images className="size-4" aria-hidden />
                 <span className="sr-only">Show all photos, </span>
@@ -161,7 +161,7 @@ export function PhotoHero({
           className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-6"
         >
           <div className="flex items-center gap-3">
-            <Dialog.Title className="min-w-0 flex-1 truncate font-heading text-[17.5px] font-bold">
+            <Dialog.Title className="min-w-0 flex-1 truncate font-heading text-[16px] font-bold">
               {name}
             </Dialog.Title>
             <span className="text-sm text-white/85 tabular-nums" aria-live="polite">

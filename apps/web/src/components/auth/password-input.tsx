@@ -37,7 +37,7 @@ export const PasswordInput = forwardRef<
           {show ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
         </button>
       </FieldBox>
-      <p role="status" className="text-[14.5px] font-medium text-[#8a4b00]">
+      <p role="status" className="text-[13px] font-medium text-[#8a4b00]">
         {caps && (
           <span className="mt-1.5 flex items-center gap-1">
             <ArrowBigUp className="size-4" aria-hidden /> Caps Lock is on

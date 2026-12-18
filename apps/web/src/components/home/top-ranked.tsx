@@ -60,7 +60,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
                   aria-controls="tr-panel"
                   onClick={() => setActive(t.key)}
                   className={cn(
-                    'relative isolate inline-flex h-10 min-w-0 items-center sm:shrink-0 justify-center gap-1.5 rounded-full px-2 text-[14.5px] font-bold whitespace-nowrap transition-colors duration-200 active:scale-[.97] sm:h-11 sm:gap-2 sm:px-4 sm:text-[16.5px]',
+                    'relative isolate inline-flex h-10 min-w-0 items-center sm:shrink-0 justify-center gap-1.5 rounded-full px-2 text-[13px] font-bold whitespace-nowrap transition-colors duration-200 active:scale-[.97] sm:h-11 sm:gap-2 sm:px-4 sm:text-[15px]',
                     on ? 'text-white' : 'text-muted hover:text-navy',
                   )}
                 >
@@ -88,7 +88,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
           <h2
             id="top-ranked"
-            className="text-[23.5px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[29px] lg:text-[34px]"
+            className="text-[22px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[27px] lg:text-[32px]"
           >
             Top {tab.title}{' '}
             <span className="relative inline-block whitespace-nowrap text-navy">

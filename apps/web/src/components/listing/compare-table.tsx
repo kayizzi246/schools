@@ -118,7 +118,7 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
         <h2
           id="compare-modal-title"
           tabIndex={-1}
-          className="min-w-0 flex-1 truncate text-[19.5px] font-[800] outline-none"
+          className="min-w-0 flex-1 truncate text-[18px] font-[800] outline-none"
         >
           Compare<span className="max-sm:sr-only"> side by side</span>
         </h2>
@@ -128,7 +128,7 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
             role="switch"
             aria-checked={onlyDiff}
             onClick={() => setOnlyDiff((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[14.5px] font-medium text-ink hover:bg-page sm:px-3"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-[13px] font-medium text-ink hover:bg-page sm:px-3"
           >
             <span
               aria-hidden
@@ -154,7 +154,7 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={clearCompare}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-[14.5px] font-medium text-ink hover:bg-page sm:px-3"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium text-ink hover:bg-page sm:px-3"
           >
             <Trash2 className="size-4" aria-hidden />
             <span className="max-sm:sr-only">Clear all</span>
@@ -303,7 +303,7 @@ function Cards({
               aria-label={`Show ${c.name}`}
               onClick={() => go(i)}
               className={cn(
-                'min-h-11 min-w-0 flex-1 rounded-full px-3 text-[14px] leading-tight transition-colors',
+                'min-h-11 min-w-0 flex-1 rounded-full px-3 text-[12.5px] leading-tight transition-colors',
                 i === at ? 'bg-navy text-white' : 'bg-page text-ink',
               )}
             >
@@ -367,12 +367,12 @@ function Cards({
                     <X className="size-4" aria-hidden />
                   </span>
                 </button>
-                <h3 className="pr-9 text-[18.5px] leading-tight font-[600] text-white">
+                <h3 className="pr-9 text-[17px] leading-tight font-[600] text-white">
                   <Link href={href} onClick={onClose} className="line-clamp-2 hover:underline">
                     {c.name}
                   </Link>
                 </h3>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white">
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-white">
                   <span className="inline-flex items-center gap-1">
                     <Star className="size-3.5 fill-[#ffc46e] text-[#ffc46e]" aria-hidden />
                     {rating
@@ -386,7 +386,7 @@ function Cards({
               <div className="px-4 pt-3 pb-1.5 roomy:pt-4 roomy:pb-3">
                 {priceKey && (
                   <>
-                    <p className="flex min-h-5 items-center justify-between gap-2 text-[14px] text-muted">
+                    <p className="flex min-h-5 items-center justify-between gap-2 text-[12.5px] text-muted">
                       {priceKey}
                       {lowest !== null && price === lowest ? (
                         <Badge>{shared ? 'Joint lowest' : 'Lowest'}</Badge>
@@ -400,10 +400,10 @@ function Cards({
                         )
                       )}
                     </p>
-                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-[27px] leading-[1.2] font-[600] tracking-[-0.03em] text-ink tabular-nums">
+                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-[25px] leading-[1.2] font-[600] tracking-[-0.03em] text-ink tabular-nums">
                       {show(priceKey, price)}
                       {price !== null && top !== null && top > price && (
-                        <span className="text-[14.5px] font-normal tracking-normal text-muted">
+                        <span className="text-[13px] font-normal tracking-normal text-muted">
                           to {ugx(top).replace(/^UGX\s*/, '')}
                         </span>
                       )}
@@ -449,12 +449,12 @@ function Cards({
                           hover === k && 'bg-[#eef3f0]',
                         )}
                       >
-                        <dt className="truncate text-[13px] leading-tight text-muted" title={k}>
+                        <dt className="truncate text-[11.5px] leading-tight text-muted" title={k}>
                           {k === repliesKey ? 'Replies' : k}
                         </dt>
                         <dd
                           className={cn(
-                            'mt-0.5 text-[15px] leading-[1.25] tracking-[-0.01em] break-words',
+                            'mt-0.5 text-[13.5px] leading-[1.25] tracking-[-0.01em] break-words',
                             top1
                               ? 'font-[600] text-ok'
                               : same || v === EMPTY
@@ -481,9 +481,9 @@ function Cards({
 
               {facilities.length > 0 && (
                 <div className="px-4 pt-2 roomy:pt-4">
-                  <p className="flex min-h-5 items-center gap-2 text-[15px] font-[600] text-ink">
+                  <p className="flex min-h-5 items-center gap-2 text-[13.5px] font-[600] text-ink">
                     Facilities
-                    <span className="text-[14px] font-normal text-muted tabular-nums">
+                    <span className="text-[12.5px] font-normal text-muted tabular-nums">
                       {has.length} of {allFacilities.length}
                     </span>
                     {best === i && (
@@ -501,7 +501,7 @@ function Cards({
                           key={f}
                           onMouseEnter={() => setHover(f)}
                           className={cn(
-                            'flex min-w-0 items-center gap-1 rounded-full px-1 py-px text-[14px] leading-[1.5] tracking-[-0.015em] transition-colors',
+                            'flex min-w-0 items-center gap-1 rounded-full px-1 py-px text-[12.5px] leading-[1.5] tracking-[-0.015em] transition-colors',
                             only ? 'font-medium text-ink' : yes ? 'text-ink' : 'text-muted',
                             hover === f && 'bg-[#eef3f0]',
                           )}
@@ -570,7 +570,7 @@ function AddAnother({ category, onClose }: { category: CompareCategory; onClose:
     <Link
       href={SEARCH[category]}
       onClick={onClose}
-      className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[26px] border border-dashed border-[#8a96a3] px-4 text-[15.5px] font-medium text-navy hover:bg-white"
+      className="flex h-full min-h-14 items-center justify-center gap-2 rounded-[26px] border border-dashed border-[#8a96a3] px-4 text-[14px] font-medium text-navy hover:bg-white"
     >
       <Plus className="size-4" aria-hidden /> Add another {NOUN[category]}
     </Link>
@@ -579,7 +579,7 @@ function AddAnother({ category, onClose }: { category: CompareCategory; onClose:
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="-my-1 rounded-full bg-[#d9f2e2] px-2.5 py-0.5 text-[13px] leading-4 font-semibold whitespace-nowrap text-ok">
+    <span className="-my-1 rounded-full bg-[#d9f2e2] px-2.5 py-0.5 text-[11.5px] leading-4 font-semibold whitespace-nowrap text-ok">
       {children}
     </span>
   );

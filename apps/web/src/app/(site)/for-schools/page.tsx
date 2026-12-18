@@ -109,9 +109,9 @@ const STEPS: { Icon: LucideIcon; title: string; body: string }[] = [
 ];
 
 const btn =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[9px] px-5 text-[15.5px] font-bold transition-colors';
-const more = 'inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-bold text-ink hover:text-navy';
-const h2 = 'text-[28px] leading-[1.15] font-[900] tracking-[-0.01em] text-ink sm:text-[34px] lg:text-[40px]';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[9px] px-5 text-[14px] font-bold transition-colors';
+const more = 'inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-ink hover:text-navy';
+const h2 = 'text-[26px] leading-[1.15] font-[900] tracking-[-0.01em] text-ink sm:text-[32px] lg:text-[38px]';
 
 export default async function ForSchools() {
   const plans = (await serverApi<Plan[]>('/plans', { revalidate: 3600 }).catch(() => null)) ?? FALLBACK;
@@ -125,10 +125,10 @@ export default async function ForSchools() {
             <p className="text-xs font-bold tracking-[0.16em] text-[#ffc46e] uppercase">
               For schools, colleges and teachers
             </p>
-            <h1 className="mt-3 text-[34px] leading-[1.12] font-[900] tracking-[-0.015em] text-white sm:text-[46px] lg:text-[54px]">
+            <h1 className="mt-3 text-[32px] leading-[1.12] font-[900] tracking-[-0.015em] text-white sm:text-[44px] lg:text-[52px]">
               Bring <Swoosh>parents</Swoosh> to your school without hassle
             </h1>
-            <p className="mt-5 max-w-xl text-[16.5px] leading-relaxed text-white/85 sm:text-[18px]">
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/85 sm:text-[16.5px]">
               List your school, university or college for free. Parents compare your fees, facilities and
               reviews, then send their questions straight to your inbox.
             </p>
@@ -141,7 +141,7 @@ export default async function ForSchools() {
               </Link>
               <Link
                 href="/register?type=INSTITUTION_ADMIN"
-                className="inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-bold text-white hover:text-[#ffc46e]"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-white hover:text-[#ffc46e]"
               >
                 List an institution <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -158,10 +158,10 @@ export default async function ForSchools() {
                     i > 0 && 'sm:border-l sm:border-white/20 sm:pl-6',
                   )}
                 >
-                  <dt className="text-[32px] leading-none font-[900] tracking-tight text-white sm:text-[38px]">
+                  <dt className="text-[30px] leading-none font-[900] tracking-tight text-white sm:text-[36px]">
                     {value}
                   </dt>
-                  <dd className="text-[14px] leading-tight text-white/85">
+                  <dd className="text-[12.5px] leading-tight text-white/85">
                     {a}
                     <br />
                     {b}
@@ -194,7 +194,7 @@ export default async function ForSchools() {
       <section aria-label="Who can list" className="container-page py-4">
         <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-muted md:justify-between">
           {KINDS.map(({ Icon, label }) => (
-            <li key={label} className="flex items-center gap-2 text-[16.5px] font-[800] tracking-tight">
+            <li key={label} className="flex items-center gap-2 text-[15px] font-[800] tracking-tight">
               <Icon className="size-6" aria-hidden /> {label}
             </li>
           ))}
@@ -208,8 +208,8 @@ export default async function ForSchools() {
         </h2>
         <div className="mt-10 grid gap-5 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="relative overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:p-7">
-            <h3 className="text-[20.5px] font-[900] text-ink">Parents’ messages in one inbox</h3>
-            <p className="mt-2 max-w-[260px] text-[15.5px] leading-relaxed text-muted">
+            <h3 className="text-[19px] font-[900] text-ink">Parents’ messages in one inbox</h3>
+            <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-muted">
               Name, phone and question, sent straight to you from your listing.
             </p>
             <Link href="#how" className={`${more} mt-4`}>
@@ -218,8 +218,8 @@ export default async function ForSchools() {
           </div>
           <div className="relative grid items-center gap-5 overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-7">
             <div>
-              <h3 className="text-[20.5px] font-[900] text-ink">Statistics on your dashboard</h3>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
+              <h3 className="text-[19px] font-[900] text-ink">Statistics on your dashboard</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">
                 See how many parents view, save and message your listing, and what to improve.
               </p>
               <Link href="#plans" className={`${more} mt-4`}>
@@ -234,10 +234,10 @@ export default async function ForSchools() {
       {/* ── Tools: orange block on the left edge, four tools on the right ── */}
       <section className="grid items-center gap-10 py-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="rounded-r-[24px] bg-orange px-[max(1rem,calc((100vw-1390px)/2+2rem))] py-12 text-on-orange max-lg:mr-4 sm:py-16 lg:pr-12">
-          <h2 className="text-[30px] leading-[1.15] font-[900] tracking-[-0.01em] sm:text-[38px]">
+          <h2 className="text-[28px] leading-[1.15] font-[900] tracking-[-0.01em] sm:text-[36px]">
             Your Listing Comes With Useful Tools
           </h2>
-          <p className="mt-4 max-w-md text-[16px] leading-relaxed font-medium">
+          <p className="mt-4 max-w-md text-[14.5px] leading-relaxed font-medium">
             One page with your fees per term, levels, boarding, admissions, photos, location and reviews, and
             the tools to turn visits into new pupils.
           </p>
@@ -248,8 +248,8 @@ export default async function ForSchools() {
               <span className="grid size-10 place-items-center rounded-[10px] bg-[#100e0f] text-orange">
                 <Icon className="size-5" aria-hidden />
               </span>
-              <h3 className="mt-3 text-[18.5px] font-[900] text-ink">{title}</h3>
-              <p className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{body}</p>
+              <h3 className="mt-3 text-[17px] font-[900] text-ink">{title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{body}</p>
               <Link href={href} className={`${more} mt-1`}>
                 Learn more <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -264,7 +264,7 @@ export default async function ForSchools() {
           <h2 className={h2}>
             One dashboard, <Swoosh>every tool</Swoosh>
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[16.5px] leading-relaxed text-muted">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
             Edit your listing, answer parents, read reviews and change your plan, from a phone or a computer.
           </p>
           <div className="mx-auto mt-10 max-w-5xl text-left">
@@ -280,7 +280,7 @@ export default async function ForSchools() {
             <h2 className={h2}>
               Getting listed is <Swoosh>easy</Swoosh>
             </h2>
-            <p className="mt-4 max-w-md text-[16.5px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
               Three steps, and parents can find you in search.
             </p>
             <ol className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -294,16 +294,13 @@ export default async function ForSchools() {
                 >
                   <span className="flex items-center justify-between">
                     <Icon className="size-5" aria-hidden />
-                    <span className={cn('text-[13.5px] font-[900]', i === 0 ? '' : 'text-muted')}>
+                    <span className={cn('text-[12px] font-[900]', i === 0 ? '' : 'text-muted')}>
                       0{i + 1}
                     </span>
                   </span>
-                  <h3 className="mt-3 text-[16.5px] font-[900]">{title}</h3>
+                  <h3 className="mt-3 text-[15px] font-[900]">{title}</h3>
                   <p
-                    className={cn(
-                      'mt-1 text-[14.5px] leading-relaxed',
-                      i === 0 ? 'font-medium' : 'text-muted',
-                    )}
+                    className={cn('mt-1 text-[13px] leading-relaxed', i === 0 ? 'font-medium' : 'text-muted')}
                   >
                     {body}
                   </p>
@@ -344,7 +341,7 @@ export default async function ForSchools() {
               return (
                 <span
                   key={label as string}
-                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[11px] font-bold text-ink"
+                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[10px] font-bold text-ink"
                 >
                   <span className="grid size-8 place-items-center rounded-[9px] bg-[#100e0f] text-orange">
                     <I className="size-4" />
@@ -358,7 +355,7 @@ export default async function ForSchools() {
             <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[9px] font-bold text-[#8a4b00]">
               Featured
             </span>
-            <p className="mt-2 text-[12.5px] font-[800]">Your School Name</p>
+            <p className="mt-2 text-[11px] font-[800]">Your School Name</p>
             <p className="text-[9px] text-white/85">Shown when it matches the search</p>
           </div>
         </div>
@@ -366,7 +363,7 @@ export default async function ForSchools() {
           <h2 className={h2}>
             Be seen <Swoosh>first</Swoosh> by the right parents
           </h2>
-          <p className="mt-4 max-w-lg text-[16.5px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             With the Premium plan your school shows at the top of searches that match it: the right level,
             district and fees. At most three per page, never in searches you don&apos;t match, and always
             labelled &ldquo;Featured&rdquo; so parents can trust what they see.
@@ -388,7 +385,7 @@ export default async function ForSchools() {
           <h2 className={h2}>
             Start free, <Swoosh>grow</Swoosh> when you want
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-muted">
+          <p className="mx-auto mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">
             Prices per term in UGX. Pay with Mobile Money or card. Featured placement only shows when you
             match the parent&apos;s filters, and is always labelled.
           </p>
@@ -426,7 +423,7 @@ export default async function ForSchools() {
           <h2 className={cn(h2, 'mt-2')}>
             Sell your <Swoosh>notes</Swoosh> and lessons
           </h2>
-          <p className="mt-4 max-w-lg text-[16.5px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             Notes, past papers, revision guides and video lessons. Set your own price or share for free. You
             keep the sale price minus our commission and the payment fee, and ask for a payout to Mobile Money
             any time.
@@ -467,8 +464,8 @@ export default async function ForSchools() {
                     <I className="size-5" />
                   </span>
                   <span>
-                    <span className="block text-[14.5px] font-[900] text-ink">{t as string}</span>
-                    <span className="text-[13px] text-muted">{s as string}</span>
+                    <span className="block text-[13px] font-[900] text-ink">{t as string}</span>
+                    <span className="text-[11.5px] text-muted">{s as string}</span>
                   </span>
                 </div>
               );
@@ -483,7 +480,7 @@ export default async function ForSchools() {
           <h2 className={h2}>
             Put your school in <Swoosh>front</Swoosh> of parents
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-[16.5px] leading-relaxed text-muted">
+          <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
             Listing is free. Our team checks it, usually within 2 working days, and parents can start
             messaging you.
           </p>
@@ -503,7 +500,7 @@ export default async function ForSchools() {
               autoComplete="tel"
               maxLength={16}
               placeholder="Your phone number"
-              className="min-h-11 min-w-0 flex-1 rounded-[9px] px-3 text-[17.5px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-orange sm:text-[15.5px]"
+              className="min-h-11 min-w-0 flex-1 rounded-[9px] px-3 text-[16px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-orange sm:text-[14px]"
             />
             <button type="submit" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
               List for free
@@ -511,7 +508,7 @@ export default async function ForSchools() {
           </form>
           <Link
             href="/register?type=INSTITUTION_ADMIN"
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15.5px] font-bold text-navy hover:underline"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-navy hover:underline"
           >
             Listing a university or college? <ArrowRight className="size-4" aria-hidden />
           </Link>

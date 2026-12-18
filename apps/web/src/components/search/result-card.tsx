@@ -164,7 +164,13 @@ export function ListingRow({
           )}
         </ResultLink>
         <div className="min-w-0">
-          <h3 className="text-[16px] leading-tight font-[600] break-words text-[#0f2418] max-xl:line-clamp-2">
+          <h3
+            className={cn(
+              'leading-tight font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
+              // Material titles are long: a size smaller than schools' names (owner, 2026-12-18).
+              d.kindLabel === 'Material' ? 'text-[14.5px] md:text-[15px]' : 'text-[16px]',
+            )}
+          >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
               {result.name}
             </ResultLink>

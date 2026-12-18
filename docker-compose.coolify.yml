@@ -16,7 +16,8 @@ x-api-env: &api-env
   NODE_ENV: production
   PORT: '4000'
   WEB_ORIGIN: ${WEB_ORIGIN:?}
-  WEB_INTERNAL_URL: ${WEB_INTERNAL_URL:-http://web:3000}
+  # Server-to-server calls stay inside the stack: through Cloudflare they can be blocked (server IP) and are slower.
+  WEB_INTERNAL_URL: http://web:3000
   API_PUBLIC_URL: ${API_PUBLIC_URL:?}
   DATABASE_URL: postgresql://edu:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/edu?schema=public&connect_timeout=15
   REDIS_URL: redis://:${SERVICE_PASSWORD_REDIS}@redis:6379
@@ -202,7 +203,7 @@ services:
         NEXT_PUBLIC_SOCIAL_YOUTUBE: ${NEXT_PUBLIC_SOCIAL_YOUTUBE:-}
     restart: unless-stopped
     environment:
-      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+      API_INTERNAL_URL: http://api:4000 # inside the stack, never through Cloudflare
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
     expose: ['3000']

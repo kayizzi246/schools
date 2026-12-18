@@ -285,7 +285,9 @@ Newest first. Each entry: date · decision · why.
   the VPS; PostgreSQL (image `postgis/postgis:16-3.4`) and Redis are Coolify database resources (UI backups),
   reached through "Connect to Predefined Network". No ClamAV (shared server).
 - web ↔ api server-side calls use the public URLs (`API_INTERNAL_URL`, `WEB_INTERNAL_URL`), because service names
-  are not reliable on Coolify's predefined network.
+  are not reliable on Coolify's predefined network. **Replaced 2026-12-18:** with the whole stack on its own network
+  (predefined network off) the compose file fixes them to `http://api:4000` / `http://web:3000`. On the real domain
+  (schoolsportalug.com, behind Cloudflare) the web server's calls to the public API address made `/schools` fail.
 - Until a domain is bought: `*.161.97.109.77.sslip.io` names.
 - The GHCR Deploy workflow is now manual only; `docker-compose.prod.yml` + docs/DEPLOY.md remain the GHCR variant.
 - **Update, same day:** Postgres and Redis moved into the Coolify stack (Coolify magic variables

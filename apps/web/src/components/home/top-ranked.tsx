@@ -36,9 +36,9 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   return (
     <section className="bg-[#f8f7f3] pt-4 pb-12 md:pt-6 md:pb-20" aria-labelledby="top-ranked">
       <div className="container-page">
-        {/* A light runs round the border (a conic gradient spins behind a 1.5px gap; still with reduced motion).
+        {/* A light runs round the border (a conic gradient spins behind a 3px gap (owner, 2026-12-18: bigger, so the light shows); still with reduced motion).
             All three tabs share one row, also on a 360px phone. */}
-        <div className="relative isolate mx-auto w-full overflow-hidden rounded-full sm:w-fit sm:max-w-full bg-navy/15 p-[1.5px]">
+        <div className="relative isolate mx-auto w-full overflow-hidden rounded-full sm:w-fit sm:max-w-full bg-navy/15 p-[3px]">
           <span
             aria-hidden
             className="absolute top-1/2 left-1/2 -z-10 -mt-[350px] -ml-[350px] size-[700px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_50%,#14532d_72%,#f39c32_86%,transparent_100%)] [animation-duration:5s] motion-reduce:animate-none"

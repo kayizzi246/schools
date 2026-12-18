@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { searchHref } from '@/lib/search-url';
-import { ArrowRight, ArrowUpRight, ChevronDown, Mail } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Mail } from 'lucide-react';
 import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
+import { GetStartedButton } from './get-started-button';
 import { Logo } from './logo';
 
 type Group = { title: string; links: readonly (readonly [string, string])[] };
@@ -183,19 +184,8 @@ export function SiteFooter() {
           <p className="mx-auto mt-3 max-w-md text-[14px]">
             Create a free account to save schools and follow your messages in one place.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/register?next=/schools"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-6 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
-            >
-              Create a free account <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-6 font-display text-[14px] font-bold text-white hover:bg-white/10"
-            >
-              Log in
-            </Link>
+          <div className="mt-6 flex justify-center">
+            <GetStartedButton />
           </div>
         </section>
 

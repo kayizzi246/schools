@@ -157,7 +157,7 @@ export function ListingRow({
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-full w-full bg-white object-contain p-0.5 [image-rendering:-webkit-optimize-contrast]"
+              className="h-full w-full bg-white object-contain p-2 [image-rendering:-webkit-optimize-contrast] xl:p-2.5"
             />
           ) : (
             <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />

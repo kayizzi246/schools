@@ -59,7 +59,8 @@ export function ProfileLogo({
       <div
         className={cn(
           'size-24 shrink-0 overflow-hidden rounded-[16px] bg-white md:size-[104px]',
-          logo ? 'p-0.5' : 'shadow-[0_0_0_1px_rgb(16_24_40/0.06)]',
+          // A logo sits whole inside the box, with white space round it (never touching the rounded corners).
+          logo ? 'p-2.5 ring-1 ring-line md:p-3' : 'shadow-[0_0_0_1px_rgb(16_24_40/0.06)]',
         )}
       >
         {src ? (
@@ -89,7 +90,8 @@ export function ProfileLogo({
     <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-start">
       <div
         className={cn(
-          'overflow-hidden rounded-[20px] border border-line bg-white p-1.5',
+          'overflow-hidden rounded-[20px] border border-line bg-white',
+          logo ? 'p-3' : 'p-1.5',
           tall ? 'h-32 w-24 md:h-[150px] md:w-28' : 'size-24 md:size-28',
         )}
       >

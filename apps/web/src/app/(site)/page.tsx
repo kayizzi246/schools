@@ -3,6 +3,7 @@ import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
 import type { SearchResult } from '@edu/shared';
 import { ExploreBlocks } from '@/components/home/explore-blocks';
+import { SectionReveal } from '@/components/motion/section-reveal';
 import { serverApi } from '@/lib/server-api';
 
 /** Home shows the top 10 of each list; "See all" opens the full ranking (owner, 2026-12-15; was 5). */
@@ -59,9 +60,16 @@ export default async function HomePage() {
       <Hero />
 
       <div>
-        <ExploreBlocks />
-        <TopRanked tabs={ranked} year={HEADING_YEAR} />
-        <HomeCta />
+        {/* Each section fades and rises in as it scrolls into view (owner, 2026-12-18). */}
+        <SectionReveal>
+          <ExploreBlocks />
+        </SectionReveal>
+        <SectionReveal>
+          <TopRanked tabs={ranked} year={HEADING_YEAR} />
+        </SectionReveal>
+        <SectionReveal>
+          <HomeCta />
+        </SectionReveal>
       </div>
     </>
   );

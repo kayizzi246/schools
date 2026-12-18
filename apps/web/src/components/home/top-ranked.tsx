@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, GraduationCap, School, type LucideIcon } from 'lu
 import { motion, useReducedMotion } from 'motion/react';
 import type { SearchResult } from '@edu/shared';
 import { RankedHeader, RankScroll, ResultCard } from '@/components/search/result-card';
+import { LockedHrefProvider } from '@/components/search/result-link';
 import { cn } from '@/lib/utils';
 
 export interface RankedTab {
@@ -115,13 +116,16 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-8 space-y-3">
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />
-            <ol className="space-y-3">
-              {tab.results.map((r, i) => (
-                <li key={r.id} className={i >= 7 ? 'max-md:hidden' : undefined}>
-                  <ResultCard result={r} rank={i + 1} />
-                </li>
-              ))}
-            </ol>
+            {/* Without a pass, a school or university opens its full list instead of the locked profile. */}
+            <LockedHrefProvider value={tab.href}>
+              <ol className="space-y-3">
+                {tab.results.map((r, i) => (
+                  <li key={r.id} className={i >= 7 ? 'max-md:hidden' : undefined}>
+                    <ResultCard result={r} rank={i + 1} />
+                  </li>
+                ))}
+              </ol>
+            </LockedHrefProvider>
           </RankScroll>
           <div className="pt-3 text-center">
             <Link

@@ -928,3 +928,12 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Owner: "reduce the font sizes". The 2026-12-17 change (all text about 1.5px bigger, `f5268e1`) is undone for the
   website: type scale back to a 16px base, fixed sizes and list column widths as before. Kept from it: the material /
   listing title over the full width on phones.
+
+## 2026-12-18 · Home page: locked clicks open the full list; sections fade in
+
+- Owner: on the home page "Top … parents love" list, a visitor without a pass who clicks a school or university is
+  taken to that full list (`/schools?sort=rating`, `/institutions?view=institutions&sort=rating`) instead of the pass
+  pop-up. Home page only (`LockedHrefProvider` in `result-link.tsx`); elsewhere the pop-up opens as before. Only when
+  the pass is switched on (`ACCESS_PASS_REQUIRED=true`).
+- Owner: home page sections fade and rise in on scroll (`SectionReveal`, CSS only, off with reduce motion). The
+  calmer no-animation rule of 2026-12-12 still holds for the rest of the site.

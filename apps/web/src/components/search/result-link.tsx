@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchContext } from './search-context';
 import { useAccess } from '@/components/access/access-provider';
@@ -8,6 +9,13 @@ import { api } from '@/lib/api';
 
 /** Profiles that need a parent / student pass (materials have their own prices). */
 const GATED = /^\/(schools|institutions|programmes)\//;
+
+/**
+ * Where a click on a locked profile goes instead of the pass pop-up (owner, 2026-12-18: on the home page a visitor
+ * without a pass is taken to the full list of schools / universities). Not set elsewhere: the pop-up opens.
+ */
+const LockedHrefContext = createContext<string | null>(null);
+export const LockedHrefProvider = LockedHrefContext.Provider;
 
 /**
  * Link that records which result was clicked for this search (SearchLog.clickedId). Without a pass, a click on a
@@ -26,6 +34,7 @@ export function ResultLink({
   const { searchId } = useSearchContext();
   const { ready, unlocked, requirePass } = useAccess();
   const router = useRouter();
+  const lockedHref = useContext(LockedHrefContext);
   return (
     <Link
       href={href}
@@ -41,7 +50,8 @@ export function ResultLink({
         if (!ready || unlocked || !GATED.test(href) || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
           return;
         e.preventDefault();
-        requirePass(() => router.push(href));
+        if (lockedHref) router.push(lockedHref);
+        else requirePass(() => router.push(href));
       }}
       {...rest}
     >

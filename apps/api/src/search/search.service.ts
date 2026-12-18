@@ -16,6 +16,7 @@ import {
 } from '@edu/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { PlacesService } from './places.service';
 import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
 
@@ -54,6 +55,8 @@ interface Ctx {
   whereDistrictIds: string[] | null;
   /** Free-text place from ?where= when it is not a district (matched against address). */
   wherePlace: string | null;
+  /** That place on the map (OpenStreetMap): listings within its radius match too. */
+  placeArea: { lat: number; lng: number; radiusKm: number } | null;
 }
 
 type Row = Record<string, unknown> & { id: string; score?: number };
@@ -63,6 +66,7 @@ export class SearchService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly places: PlacesService,
   ) {}
 
   // ───────────── public entry points ─────────────
@@ -192,7 +196,16 @@ export class SearchService {
         if (!point && d[0].lat !== null && d[0].lng !== null) point = { lat: d[0].lat, lng: d[0].lng };
       } else wherePlace = p.where;
     }
-    return { p, point, radiusKm: p.radiusKm ?? null, whereDistrictIds, wherePlace };
+    // A place that is not a district ("Mengo"): look it up on the map, so the search covers that area only.
+    let placeArea: Ctx['placeArea'] = null;
+    if (wherePlace) {
+      const found = await this.places.first(wherePlace).catch(() => null);
+      if (found) {
+        placeArea = { lat: found.lat, lng: found.lng, radiusKm: p.radiusKm ?? found.radiusKm };
+        point ??= { lat: found.lat, lng: found.lng };
+      }
+    }
+    return { p, point, radiusKm: p.radiusKm ?? null, whereDistrictIds, wherePlace, placeArea };
   }
 
   private activeFilters(p: SearchParams) {
@@ -225,6 +238,14 @@ export class SearchService {
     const a = Prisma.raw(alias);
     // Bayesian average with m = 5 and prior 3.8, normalised to 0–1
     return sql`((${a}."reviewCount" * ${a}."avgRating" + 5 * 3.8) / (${a}."reviewCount" + 5) / 5.0)`;
+  }
+
+  /** A named place: within its radius on the map, or its name in the address (listings without a map pin). */
+  private placeSql(ctx: Ctx, t: Prisma.Sql) {
+    const byText = sql`${t}.address ILIKE ${`%${ctx.wherePlace}%`}`;
+    if (!ctx.placeArea) return byText;
+    const pt = this.pointSql(ctx.placeArea);
+    return sql`(ST_DWithin(${t}.location, ${pt}, ${ctx.placeArea.radiusKm * 1000}) OR ${byText})`;
   }
 
   private pointSql(pt: { lat: number; lng: number }) {
@@ -327,7 +348,7 @@ export class SearchService {
     }
     if (ctx.whereDistrictIds && !skip('where'))
       w.push(sql`s."districtId" IN (${join(ctx.whereDistrictIds)})`);
-    if (ctx.wherePlace && !skip('where')) w.push(sql`s.address ILIKE ${`%${ctx.wherePlace}%`}`);
+    if (ctx.wherePlace && !skip('where')) w.push(this.placeSql(ctx, sql`s`));
     if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
     if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
       w.push(sql`ST_DWithin(s.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);
@@ -442,7 +463,7 @@ export class SearchService {
       w.push(
         sql`(i."districtId" IN (${join(ctx.whereDistrictIds)}) OR EXISTS (SELECT 1 FROM "Campus" c WHERE c."institutionId" = i.id AND c."districtId" IN (${join(ctx.whereDistrictIds)})))`,
       );
-    if (ctx.wherePlace && !skip('where')) w.push(sql`i.address ILIKE ${`%${ctx.wherePlace}%`}`);
+    if (ctx.wherePlace && !skip('where')) w.push(this.placeSql(ctx, sql`i`));
     if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
     if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
       w.push(sql`ST_DWithin(i.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);

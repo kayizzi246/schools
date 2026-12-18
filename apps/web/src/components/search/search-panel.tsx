@@ -21,7 +21,13 @@ import { searchHref } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
-import { PanelSelect, type Opt } from './panel-select';
+import { PanelSelect, type Opt, type PlaceSearch } from './panel-select';
+
+/** Where the search is: the phone's location (lat/lng) or a place name. Kept when other boxes change. */
+const LOC_KEYS = ['lat', 'lng', 'radiusKm', 'where'] as const;
+const NO_LOC = { lat: '', lng: '', radiusKm: '', where: '' };
+/** "Near me" covers this many km round the phone. */
+const NEAR_ME_KM = '5';
 import { RollingHint } from './rolling-hint';
 import type { Lists } from './lists';
 
@@ -180,8 +186,9 @@ export function SearchPanel({
     typing = false,
   ) => {
     const rest = Object.fromEntries(Object.entries(keep).filter(([k]) => !fields.some((f) => f.key === k)));
+    const loc = Object.fromEntries(LOC_KEYS.map((k) => [k, params[k] ?? '']));
     const href = searchHref(
-      { ...rest, ...more, ...next, q: query.trim() || undefined, page: undefined },
+      { ...rest, ...loc, ...more, ...next, q: query.trim() || undefined, page: undefined },
       category,
     );
     setPending(href !== window.location.pathname + window.location.search);
@@ -202,6 +209,43 @@ export function SearchPanel({
     const t = window.setTimeout(() => searchTyped.current(), 450);
     return () => window.clearTimeout(t);
   }, [q, sentQ]);
+
+  // The District box also finds places on the map and the phone's location (owner, 2026-12-18).
+  const placeLabel = params.lat
+    ? 'Near me'
+    : params.where && !params.district
+      ? params.where.replace(/\b\w/g, (c) => c.toUpperCase())
+      : null;
+  const places: PlaceSearch = {
+    current: placeLabel,
+    nearMe: () => {
+      if (!navigator.geolocation) {
+        window.alert('This browser cannot share your location. Please pick a district or type a place.');
+        return;
+      }
+      setPending(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) =>
+          go({ ...values, district: '' }, q, {
+            ...NO_LOC,
+            lat: pos.coords.latitude.toFixed(5),
+            lng: pos.coords.longitude.toFixed(5),
+            radiusKm: NEAR_ME_KM,
+            sort: 'distance',
+          }),
+        () => {
+          setPending(false);
+          window.alert(
+            'We could not get your location. Allow location for this site in your browser, or type a place such as Mengo.',
+          );
+        },
+        { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
+      );
+    },
+    pickPlace: (name) =>
+      go({ ...values, district: '' }, q, { ...NO_LOC, where: name.toLowerCase(), sort: 'distance' }),
+  };
+  const sortAfterLoc = keep.sort === 'distance' ? '' : (keep.sort ?? '');
 
   const optsOf = (f: Extra): Opt[] =>
     f.kind === 'multi' || f.kind === 'single'
@@ -255,8 +299,10 @@ export function SearchPanel({
             onChange={(v) => {
               const next = { ...values, [f.key]: v };
               setValues(next);
-              go(next, q);
+              // A district replaces "Near me" or a place.
+              go(next, q, f.key === 'district' ? { ...NO_LOC, sort: sortAfterLoc } : {});
             }}
+            places={f.key === 'district' ? places : undefined}
             className={cn(
               'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
               IN_BAR[f.at],

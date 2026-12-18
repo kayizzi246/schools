@@ -2,11 +2,24 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { Check, ChevronDown, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 export type Opt = { value: string; label: string };
+
+/** Extra rows for the District box: "Near me" and places from OpenStreetMap ("Mengo · Kampala"). */
+export interface PlaceSearch {
+  /** Use the phone's location. */
+  nearMe: () => void;
+  /** Search round a named place. */
+  pickPlace: (name: string) => void;
+  /** What the box says while one of them is in use ("Near me", "Mengo"). */
+  current?: string | null;
+}
+
+type Row = Opt & { kind: 'opt' | 'near' | 'place'; sub?: string };
 
 /**
  * The search panel's dropdown: a bold box with its label on the top border. It opens a list with a tick on the
@@ -23,6 +36,7 @@ export function PanelSelect({
   value,
   onChange,
   className,
+  places,
 }: {
   label: string;
   /** The "no filter" choice, shown first, e.g. "All districts". */
@@ -31,6 +45,7 @@ export function PanelSelect({
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  places?: PlaceSearch;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -38,14 +53,40 @@ export function PanelSelect({
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
-  const searchable = options.length > 8;
+  const searchable = options.length > 8 || Boolean(places);
   const all = useMemo<Opt[]>(() => [{ value: '', label: any }, ...options], [any, options]);
-  const shown = useMemo(() => {
+  const [found, setFound] = useState<{ name: string; area: string }[]>([]);
+  // Places on the map for what is typed (from 3 letters, a moment after the last one).
+  useEffect(() => {
+    const f = filter.trim();
+    if (!places || f.length < 3) return setFound([]);
+    const t = window.setTimeout(() => {
+      api<{ name: string; area: string }[]>(`/search/places?q=${encodeURIComponent(f)}`)
+        .then(setFound)
+        .catch(() => setFound([]));
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [filter, places]);
+  const shown = useMemo<Row[]>(() => {
     const f = filter.trim().toLowerCase();
-    return f ? all.filter((o) => o.value && o.label.toLowerCase().includes(f)) : all;
-  }, [all, filter]);
-  const current = all.find((o) => o.value === value) ?? all[0]!;
-  const chosen = value !== '';
+    const opts: Row[] = (f ? all.filter((o) => o.value && o.label.toLowerCase().includes(f)) : all).map(
+      (o) => ({
+        ...o,
+        kind: 'opt',
+      }),
+    );
+    if (!places) return opts;
+    const near: Row[] = f ? [] : [{ value: '__near', label: 'Near me', kind: 'near' }];
+    const names = new Set(opts.map((o) => o.label.toLowerCase()));
+    const spots: Row[] = found
+      .filter((x) => !names.has(x.name.toLowerCase()))
+      .map((x, i) => ({ value: `__place${i}`, label: x.name, sub: x.area, kind: 'place' }));
+    return [...near, ...opts, ...spots];
+  }, [all, filter, places, found]);
+  const current = places?.current
+    ? { value: '__current', label: places.current }
+    : (all.find((o) => o.value === value) ?? all[0]!);
+  const chosen = value !== '' || Boolean(places?.current);
   const [phone, setPhone] = useState(false);
 
   useEffect(() => {
@@ -64,17 +105,22 @@ export function PanelSelect({
     setOpen(o);
     if (o) {
       setFilter('');
+      // "Near me" sits above the list in the District box.
       setActive(
-        Math.max(
-          0,
-          all.findIndex((x) => x.value === value),
-        ),
+        places?.current
+          ? 0
+          : Math.max(
+              0,
+              all.findIndex((x) => x.value === value),
+            ) + (places ? 1 : 0),
       );
     }
   };
-  const pick = (o: Opt) => {
+  const pick = (o: Row) => {
     setOpen(false);
-    if (o.value !== value) onChange(o.value);
+    if (o.kind === 'near') return places?.nearMe();
+    if (o.kind === 'place') return places?.pickPlace(o.label);
+    if (o.value !== value || places?.current) onChange(o.value);
   };
   const onKey = (e: KeyboardEvent) => {
     const last = shown.length - 1;
@@ -185,10 +231,12 @@ export function PanelSelect({
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none"
             >
               {shown.map((o, i) => {
-                const sel = o.value === value;
+                const sel = places?.current
+                  ? o.label === places.current && o.kind !== 'opt'
+                  : o.kind === 'opt' && o.value === value;
                 return (
                   <li
-                    key={o.value || '_any'}
+                    key={`${o.kind}${o.value || '_any'}`}
                     id={optionId(i)}
                     data-i={i}
                     role="option"
@@ -199,10 +247,10 @@ export function PanelSelect({
                       'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
                       i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                       sel && 'font-extrabold text-navy',
-                      !o.value && !sel && 'text-muted',
+                      o.kind === 'opt' && !o.value && !sel && 'text-muted',
                     )}
                   >
-                    <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                    <RowLabel o={o} />
                     {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
                   </li>
                 );
@@ -303,10 +351,12 @@ export function PanelSelect({
             className="max-h-[min(320px,50vh)] overflow-y-auto overscroll-contain focus:outline-none"
           >
             {shown.map((o, i) => {
-              const sel = o.value === value;
+              const sel = places?.current
+                ? o.label === places.current && o.kind !== 'opt'
+                : o.kind === 'opt' && o.value === value;
               return (
                 <li
-                  key={o.value || '_any'}
+                  key={`${o.kind}${o.value || '_any'}`}
                   id={optionId(i)}
                   data-i={i}
                   role="option"
@@ -317,10 +367,10 @@ export function PanelSelect({
                     'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[15px] font-semibold',
                     i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                     sel && 'font-extrabold text-navy',
-                    !o.value && !sel && 'text-muted',
+                    o.kind === 'opt' && !o.value && !sel && 'text-muted',
                   )}
                 >
-                  <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                  <RowLabel o={o} />
                   {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
                 </li>
               );
@@ -335,4 +385,25 @@ export function PanelSelect({
       </Popover.Portal>
     </Popover.Root>
   );
+}
+
+/** One row: "Near me" with a locate icon, a place with its area under it, or a plain choice. */
+function RowLabel({ o }: { o: Row }) {
+  if (o.kind === 'near')
+    return (
+      <span className="flex min-w-0 flex-1 items-center gap-2 text-navy">
+        <LocateFixed className="size-4 shrink-0 text-orange-text" aria-hidden /> Near me
+      </span>
+    );
+  if (o.kind === 'place')
+    return (
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <MapPin className="size-4 shrink-0 text-orange-text" aria-hidden />
+        <span className="min-w-0 truncate">
+          {o.label}
+          {o.sub && <span className="font-normal text-muted"> · {o.sub}</span>}
+        </span>
+      </span>
+    );
+  return <span className="min-w-0 flex-1 truncate">{o.label}</span>;
 }

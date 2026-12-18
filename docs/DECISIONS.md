@@ -937,3 +937,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   the pass is switched on (`ACCESS_PASS_REQUIRED=true`).
 - Owner: home page sections fade and rise in on scroll (`SectionReveal`, CSS only, off with reduce motion). The
   calmer no-animation rule of 2026-12-12 still holds for the rest of the site.
+
+## 2026-12-18 · Place search (OpenStreetMap) and "Near me" in the District box
+
+- Owner: typing "Mengo" must not search all of Kampala. The District box now also lists places from
+  OpenStreetMap's free Nominatim service (Uganda only, `GET /search/places`), and "Near me" (phone location, 5 km,
+  nearest first). A place goes into `?where=`; the API looks it up (`PlacesService`) and matches listings within the
+  place's radius (half its size on the map, 2–15 km; Mengo ≈ 3 km) or with the name in their address. Nominatim's
+  rules: one request a second (queued), a User-Agent naming the site, answers cached a week in memory. If it is down,
+  search falls back to the address text, as before. `GEOCODER=off` switches it off. Picking a district clears the
+  place / Near me; other boxes keep it.

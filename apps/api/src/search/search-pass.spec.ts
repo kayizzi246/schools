@@ -15,7 +15,7 @@ describe('search without a pass', () => {
   }));
   const topRated = jest.fn();
   const canView = jest.fn();
-  const c = new SearchController({ search, topRated } as never, { canView } as never);
+  const c = new SearchController({ search, topRated } as never, { canView } as never, {} as never);
   const run = (q: object) =>
     c.run(searchParamsSchema.parse(q), { cookies: { sid: 'x' } } as never, {} as never);
   const was = env.ACCESS_PASS_REQUIRED;

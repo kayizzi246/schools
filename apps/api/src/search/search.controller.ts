@@ -9,6 +9,7 @@ import { randomToken } from '../common/crypto';
 import type { AppRequest } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
 import { env, throttleFactor } from '../config/env';
+import { PlacesService } from './places.service';
 import { SearchService } from './search.service';
 
 const T = throttleFactor(100);
@@ -17,12 +18,15 @@ const topSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(5),
 });
 
+const placesSchema = z.object({ q: z.string().trim().min(1).max(60) });
+
 @ApiTags('search')
 @Controller('search')
 export class SearchController {
   constructor(
     private readonly search: SearchService,
     private readonly access: AccessService,
+    private readonly places: PlacesService,
   ) {}
 
   /** Anonymous random session id for search analytics (no IP stored). */
@@ -65,6 +69,14 @@ export class SearchController {
     // The same answer for everyone (cached), so it must not be a way around the pass.
     const few = env.ACCESS_PASS_REQUIRED && q.category !== 'materials';
     return this.search.topRated(q.category, few ? Math.min(q.limit, FREE_RESULTS) : q.limit);
+  }
+
+  /** Places in Uganda for the District box ("Mengo" → Mengo, Kampala), from OpenStreetMap. Cached; a few a second. */
+  @Get('places')
+  @Header('Cache-Control', 'public, max-age=86400')
+  @Throttle({ default: { limit: 30 * T, ttl: 60_000 } })
+  async placeList(@Query(new ZodPipe(placesSchema)) q: z.infer<typeof placesSchema>) {
+    return (await this.places.find(q.q)).map(({ name, area }) => ({ name, area }));
   }
 
   @Get('suggest')

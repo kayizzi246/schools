@@ -56,6 +56,9 @@ const schema = z.object({
   EGOSMS_SENDER_ID: z.string().trim().default(''),
   EGOSMS_URL: z.string().default('https://www.egosms.co/api/v1/json/'),
   /** Most SMS codes the whole site sends in 24 hours (protects the EgoSMS balance from scripts). */
+  /** Place names in search (e.g. "Mengo") found on OpenStreetMap: osm | off. */
+  GEOCODER: z.enum(['osm', 'off']).default('osm'),
+  NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org/'),
   SMS_DAILY_CAP: z.coerce.number().int().positive().default(1500),
   /** WhatsApp alerts to school / institution teams: console (dev, prints to the log) or Meta WhatsApp Cloud API. */
   WHATSAPP_PROVIDER: z.enum(['console', 'cloud']).default('console'),

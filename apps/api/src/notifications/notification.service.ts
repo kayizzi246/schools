@@ -125,6 +125,27 @@ export class NotificationService implements OnModuleDestroy {
     const log = await this.prisma.notificationLog.create({
       data: { userId, channel, to, template, providerResponse: { data: redact(data) } },
     });
+    // Sign-in codes are sent from here at once, not through the worker: the worker also runs the image AI and
+    // can be busy for seconds (owner, 2026-12-18: "sms take longer to come"). A failed try goes to the queue.
+    if (this.queue && URGENT.has(template)) {
+      void this.deliver(log.id, data, 1, 3).catch((e: Error) => {
+        this.logger.warn(`Instant send failed (${e.message}); queued for retry`);
+        return this.queue
+          ?.add(
+            'deliver',
+            { logId: log.id, data },
+            {
+              attempts: 2,
+              delay: 3000,
+              backoff: { type: 'fixed', delay: 5000 },
+              removeOnComplete: 1000,
+              removeOnFail: 5000,
+            },
+          )
+          .catch((err: Error) => this.logger.error(`Queue failed: ${err.message}`));
+      });
+      return;
+    }
     if (this.queue) {
       await this.queue.add(
         'deliver',
@@ -181,6 +202,9 @@ export class NotificationService implements OnModuleDestroy {
     if (!result.ok && !final) throw new Error(result.error ?? 'Delivery failed');
   }
 }
+
+/** Messages someone is waiting for on the screen right now. */
+const URGENT = new Set<TemplateName>(['otp']);
 
 /** Never store OTP codes or reset tokens in logs. */
 function redact(d: TemplateData): TemplateData {

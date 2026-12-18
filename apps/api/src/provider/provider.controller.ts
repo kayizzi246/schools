@@ -1,13 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
-import {
-  materialSchema,
-  payoutRequestSchema,
-  providerProfileSchema,
-  uploadRequestSchema,
-  type MaterialInput,
-} from '@edu/shared';
+import { materialSchema, providerProfileSchema, uploadRequestSchema, type MaterialInput } from '@edu/shared';
 import { z } from 'zod';
 import { Auth, CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
@@ -16,10 +10,13 @@ import { ProviderService } from './provider.service';
 
 const attachSchema = z.object({ kind: z.enum(['materialFile', 'cover']), key: z.string().min(5).max(300) });
 
-/** Content provider portal. Teachers/publishers, and school/institution admins who also sell materials. */
+/**
+ * E-learning portal. Only the platform sells e-learning (owner, 2026-12-18): super admins only, on one shared seller
+ * profile; teachers, publishers and schools no longer upload or get paid out.
+ */
 @ApiTags('provider')
 @Controller('provider')
-@Auth('PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN')
+@Auth('SUPER_ADMIN')
 export class ProviderController {
   constructor(private readonly provider: ProviderService) {}
 
@@ -87,13 +84,5 @@ export class ProviderController {
   @Delete('materials/:id')
   remove(@CurrentUser() user: RequestUser, @Param('id') id: string) {
     return this.provider.remove(user, id);
-  }
-
-  @Post('payouts')
-  payout(
-    @CurrentUser() user: RequestUser,
-    @Body(new ZodPipe(payoutRequestSchema)) b: z.infer<typeof payoutRequestSchema>,
-  ) {
-    return this.provider.requestPayout(user, b.amountUGX);
   }
 }

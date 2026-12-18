@@ -22,14 +22,26 @@ test('institution owner manages programmes', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Import programmes' })).toBeVisible();
 });
 
-test('provider sees earnings and can start a material', async ({ page }) => {
-  await login(page, '+256700000007');
+test('only the super admin sells e-learning: E-learning page and upload form', async ({ page }) => {
+  await login(page, '+256700000010');
   await page.goto('/dashboard/provider');
-  await expect(page.getByText('Available balance').first()).toBeVisible();
-  await page.goto('/dashboard/provider/earnings');
-  await expect(page.getByRole('heading', { name: 'Earnings & payouts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'E-learning' })).toBeVisible();
+  await expect(page.getByText('Money in this month').first()).toBeVisible();
   await page.goto('/dashboard/provider/materials/new');
   await expect(page.getByLabel('Title')).toBeVisible();
+});
+
+test('admin adds schools: Add a school and Upload schools open from the overview', async ({ page }) => {
+  await login(page, '+256700000010');
+  await page.goto('/dashboard/admin');
+  await page
+    .getByRole('navigation', { name: 'Shortcuts' })
+    .getByRole('link', { name: /Upload schools/ })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Upload schools' })).toBeVisible();
+  await page.goto('/dashboard/admin/schools/new');
+  await expect(page.getByRole('heading', { name: 'Add a school' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add school (goes live)' })).toBeVisible();
 });
 
 test('moderator works the queue but cannot open super-admin pages', async ({ page }) => {

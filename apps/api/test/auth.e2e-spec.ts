@@ -143,13 +143,12 @@ describe('Auth flow (e2e)', () => {
     const agent = request.agent(app.getHttpServer());
     await agent
       .post('/auth/register')
-      .send({ name: 'Reset Test', phone, password: 'Secret123', role: 'PROVIDER' })
+      .send({ name: 'Reset Test', phone, password: 'Secret123', role: 'SCHOOL_ADMIN' })
       .expect(201);
     await agent
       .post('/auth/verify-phone')
       .send({ phone, code: sms.lastCode(phone) })
       .expect(200);
-    expect(await prisma.providerProfile.findFirst({ where: { user: { phone } } })).not.toBeNull();
 
     await request(app.getHttpServer()).post('/auth/forgot-password').send({ identifier: phone }).expect(200);
     // unknown accounts get the same answer

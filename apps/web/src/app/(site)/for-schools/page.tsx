@@ -11,7 +11,6 @@ import {
   GitCompare,
   GraduationCap,
   Inbox,
-  MessageSquareText,
   School,
   Smartphone,
   Star,
@@ -35,8 +34,7 @@ import {
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'For schools, colleges and teachers',
-  description:
-    'List your school or institution for free, get messages from parents and students, and sell learning materials.',
+  description: 'List your school or institution for free and get messages from parents and students.',
 };
 
 interface Plan {
@@ -411,66 +409,6 @@ export default async function ForSchools() {
               />
             );
           })}
-        </div>
-      </section>
-
-      {/* ── Teachers and publishers ── */}
-      <section className="container-page grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
-            Teachers and publishers
-          </p>
-          <h2 className={cn(h2, 'mt-2')}>
-            Sell your <Swoosh>notes</Swoosh> and lessons
-          </h2>
-          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            Notes, past papers, revision guides and video lessons. Set your own price or share for free. You
-            keep the sale price minus our commission and the payment fee, and ask for a payout to Mobile Money
-            any time.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
-              href="/register?type=PROVIDER"
-              className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
-            >
-              Start selling
-            </Link>
-            <Link href="/materials" className={more}>
-              See the library <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
-        <div
-          aria-hidden
-          className="relative mx-auto grid aspect-square w-full max-w-[380px] place-items-center"
-        >
-          <span className="absolute inset-[8%] rotate-12 rounded-[38%_62%_55%_45%/45%_40%_60%_55%] bg-orange" />
-          <div className="relative grid gap-3">
-            {[
-              [BookOpen, 'Revision notes', 'S4 Biology'],
-              [ClipboardCheck, 'Past papers', 'PLE, UCE, UACE'],
-              [MessageSquareText, 'Video lessons', 'Any level'],
-            ].map(([Icon, t, s], i) => {
-              const I = Icon as LucideIcon;
-              return (
-                <div
-                  key={t as string}
-                  className={cn(
-                    'flex w-[230px] items-center gap-3 rounded-[14px] bg-white p-3',
-                    i === 1 && 'translate-x-6',
-                  )}
-                >
-                  <span className="grid size-10 place-items-center rounded-[10px] bg-[#100e0f] text-orange">
-                    <I className="size-5" />
-                  </span>
-                  <span>
-                    <span className="block text-[13px] font-[900] text-ink">{t as string}</span>
-                    <span className="text-[11.5px] text-muted">{s as string}</span>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </section>
 

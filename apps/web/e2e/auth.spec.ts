@@ -82,9 +82,9 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
 test('sign up: a link that says who it is skips that screen, and log in keeps the way back', async ({
   page,
 }) => {
-  await page.goto('/register?type=PROVIDER&phone=0772000111&next=%2Fschools');
-  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
-  await expect(page.getByLabel('Phone number')).toHaveValue('0772000111');
+  await page.goto('/register?type=SCHOOL_ADMIN&phone=0772000111&next=%2Fschools');
+  // Sellers no longer sign up (owner, 2026-12-18): a school link starts at the school's name.
+  await expect(page.getByRole('heading', { name: 'What is your school called?' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);

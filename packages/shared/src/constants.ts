@@ -9,7 +9,8 @@ export const ROLES = [
   'SUPER_ADMIN',
 ] as const;
 export type Role = (typeof ROLES)[number];
-export const SELF_REGISTER_ROLES = ['LEARNER', 'PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN'] as const;
+/** Sellers no longer sign up: only the platform sells e-learning (owner, 2026-12-18). */
+export const SELF_REGISTER_ROLES = ['LEARNER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN'] as const;
 export type SelfRegisterRole = (typeof SELF_REGISTER_ROLES)[number];
 export const ADMIN_ROLES: readonly Role[] = ['MODERATOR', 'SUPER_ADMIN'];
 
@@ -219,8 +220,6 @@ export function homeFor(role: Role): string {
     case 'INSTITUTION_ADMIN':
     case 'INSTITUTION_STAFF':
       return '/dashboard/institution';
-    case 'PROVIDER':
-      return '/dashboard/provider';
     case 'MODERATOR':
     case 'SUPER_ADMIN':
       return '/dashboard/admin';

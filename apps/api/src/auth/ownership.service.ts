@@ -3,6 +3,8 @@ import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 
 const ADMIN = new Set(['SUPER_ADMIN', 'MODERATOR']);
+/** The seller name buyers see on every material. */
+export const PLATFORM_SELLER = 'SchoolsPortal UG';
 
 /** Ownership checks: a user may only manage schools/institutions they are a member of, and only their own provider data. */
 @Injectable()
@@ -47,9 +49,27 @@ export class OwnershipService {
   }
 
   async myProvider(user: RequestUser) {
+    if (user.role === 'SUPER_ADMIN') return this.platformProvider(user);
     const p = await this.prisma.providerProfile.findUnique({ where: { userId: user.id } });
     if (!p) throw new ForbiddenException('No provider profile on this account');
     return p;
+  }
+
+  /**
+   * Only the platform sells e-learning (owner, 2026-12-18). Every super admin works on one shared seller profile,
+   * "SchoolsPortal UG": the oldest super admin's, made on first use.
+   */
+  async platformProvider(user: RequestUser) {
+    const found = await this.prisma.providerProfile.findFirst({
+      where: { user: { role: 'SUPER_ADMIN' } },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (found) return found;
+    return this.prisma.providerProfile.upsert({
+      where: { userId: user.id },
+      update: {},
+      create: { userId: user.id, type: 'PUBLISHER', displayName: PLATFORM_SELLER },
+    });
   }
 
   async assertMaterial(user: RequestUser, materialId: string) {

@@ -71,32 +71,35 @@ export class ProviderService {
 
   async overview(user: RequestUser) {
     const p = await this.own.myProvider(user);
+    // The super admin sees every material and every sale: the platform is the only seller (owner, 2026-12-18).
+    const all = user.role === 'SUPER_ADMIN';
+    const mine = all ? {} : { providerId: p.id };
     const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1));
     const [month, published, rating, weeks, materials, earnings, payouts, minPayoutUGX] = await Promise.all([
       this.prisma.earning.aggregate({
-        where: { providerId: p.id, createdAt: { gte: monthStart } },
-        _sum: { grossUGX: true, netUGX: true },
+        where: { ...mine, createdAt: { gte: monthStart } },
+        _sum: { grossUGX: true, netUGX: true, feeUGX: true },
         _count: true,
       }),
-      this.prisma.material.count({ where: { providerId: p.id, status: 'PUBLISHED' } }),
+      this.prisma.material.count({ where: { ...mine, status: 'PUBLISHED' } }),
       this.prisma.material.aggregate({
-        where: { providerId: p.id, status: 'PUBLISHED', reviewCount: { gt: 0 } },
+        where: { ...mine, status: 'PUBLISHED', reviewCount: { gt: 0 } },
         _avg: { avgRating: true },
       }),
       this.prisma.$queryRaw<{ week: Date; net: number; sales: number }[]>`
-        SELECT g.w::date AS week, COALESCE(sum(e."netUGX"),0)::int AS net, count(e.id)::int AS sales
+        SELECT g.w::date AS week, COALESCE(sum(CASE WHEN ${all} THEN e."grossUGX" - e."feeUGX" ELSE e."netUGX" END),0)::int AS net, count(e.id)::int AS sales
           FROM generate_series(date_trunc('week', now()) - interval '7 weeks', date_trunc('week', now()), interval '1 week') g(w)
-          LEFT JOIN "Earning" e ON e."providerId" = ${p.id} AND date_trunc('week', e."createdAt") = g.w
+          LEFT JOIN "Earning" e ON (${all} OR e."providerId" = ${p.id}) AND date_trunc('week', e."createdAt") = g.w
          GROUP BY g.w ORDER BY g.w`,
-      this.materials(p.id),
+      this.materials(all ? null : p.id),
       this.prisma.earning.findMany({
-        where: { providerId: p.id },
+        where: mine,
         orderBy: { createdAt: 'desc' },
         take: 50,
         include: { material: { select: { title: true } } },
       }),
       this.prisma.payout.findMany({
-        where: { providerId: p.id },
+        where: { providerId: all ? '-' : p.id },
         orderBy: { requestedAt: 'desc' },
         take: 20,
       }),
@@ -108,7 +111,10 @@ export class ProviderService {
         balanceUGX: p.balanceUGX,
         salesThisMonth: month._count,
         grossThisMonthUGX: month._sum.grossUGX ?? 0,
-        netThisMonthUGX: month._sum.netUGX ?? 0,
+        // The platform keeps the price less the payment fee; a seller kept its share (net).
+        netThisMonthUGX: all
+          ? (month._sum.grossUGX ?? 0) - (month._sum.feeUGX ?? 0)
+          : (month._sum.netUGX ?? 0),
         published,
         rating: rating._avg.avgRating ?? 0,
       },
@@ -128,9 +134,10 @@ export class ProviderService {
     };
   }
 
-  private async materials(providerId: string) {
+  /** One seller's materials, or (null) all of them. */
+  private async materials(providerId: string | null) {
     const rows = await this.prisma.material.findMany({
-      where: { providerId, status: { not: 'REMOVED' } },
+      where: { ...(providerId ? { providerId } : {}), status: { not: 'REMOVED' } },
       orderBy: { updatedAt: 'desc' },
       include: { subject: { select: { name: true, slug: true } } },
     });
@@ -172,6 +179,11 @@ export class ProviderService {
   async material(user: RequestUser, id: string) {
     const m = await this.own.assertMaterial(user, id);
     return (await this.materials(m.providerId)).find((x) => x.id === id) ?? null;
+  }
+
+  /** The super admin's changes need no review: they are the checker (owner, 2026-12-18). */
+  private direct(user: RequestUser, status: string) {
+    return EDITABLE_DIRECT.has(status) || user.role === 'SUPER_ADMIN';
   }
 
   private async subjectId(slug: string) {
@@ -223,8 +235,9 @@ export class ProviderService {
     const m = await this.own.assertMaterial(user, id);
     if (m.status === 'REMOVED') throw new BadRequestException('This material was removed');
     const subjectId = await this.subjectId(input.subjectSlug);
-    if (EDITABLE_DIRECT.has(m.status)) {
+    if (this.direct(user, m.status)) {
       await this.prisma.material.update({ where: { id }, data: this.data(input, subjectId) });
+      if (m.status === 'PUBLISHED') this.audit.revalidate([`material:${m.slug}`, 'listings']);
       await this.audit.log({
         actorId: user.id,
         entity: 'Material',
@@ -358,9 +371,12 @@ export class ProviderService {
       return { applied: true, pending: false };
     }
     const file = { fileKey: key, fileMime: h.contentType, fileSize: h.size };
-    if (EDITABLE_DIRECT.has(m.status)) {
-      if (m.fileKey && m.fileKey !== key) await this.storage.remove('private', m.fileKey);
+    if (this.direct(user, m.status)) {
+      // A published file stays in storage: buyers of the earlier version may still be downloading it.
+      if (m.fileKey && m.fileKey !== key && m.status !== 'PUBLISHED')
+        await this.storage.remove('private', m.fileKey);
       await this.prisma.material.update({ where: { id }, data: { ...file, previewKey: null, pages: null } });
+      if (m.status === 'PUBLISHED') this.audit.revalidate([`material:${m.slug}`]);
       await this.audit.log({
         actorId: user.id,
         entity: 'Material',
@@ -387,6 +403,24 @@ export class ProviderService {
         m.status === 'IN_REVIEW' ? 'Already waiting for review' : 'Already published',
       );
     if (!m.fileKey) throw new BadRequestException('Upload the file first');
+    if (user.role === 'SUPER_ADMIN') {
+      // The platform's own material: live at once.
+      await this.prisma.material.update({
+        where: { id },
+        data: { status: 'PUBLISHED', publishedAt: m.publishedAt ?? new Date(), rejectionReason: null },
+      });
+      await this.audit.log({
+        actorId: user.id,
+        entity: 'Material',
+        entityId: id,
+        action: 'publish',
+        before: { status: m.status },
+        after: { status: 'PUBLISHED' },
+      });
+      if (!m.previewKey) await this.media.materialPreview(id);
+      this.audit.revalidate([`material:${m.slug}`, 'listings']);
+      return { status: 'PUBLISHED' };
+    }
     await this.prisma.material.update({
       where: { id },
       data: { status: 'IN_REVIEW', rejectionReason: null },

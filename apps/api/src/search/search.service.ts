@@ -19,6 +19,7 @@ import { SettingsService } from '../settings/settings.service';
 import { PlacesService } from './places.service';
 import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
+import { PLATFORM_SELLER } from '../auth/ownership.service';
 
 const sql = Prisma.sql;
 const join = Prisma.join;
@@ -695,7 +696,7 @@ export class SearchService {
       classLabel: (r.classLabel as string | null) ?? null,
       subject: r.subject as string,
       priceUGX: Number(r.priceUGX),
-      providerName: r.providerName as string,
+      providerName: PLATFORM_SELLER, // the platform sells every material (owner, 2026-12-18)
       pages: (r.pages as number | null) ?? null,
       videoDurationSec: (r.videoDurationSec as number | null) ?? null,
     }));

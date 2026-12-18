@@ -52,7 +52,7 @@ describe('Payments (e2e)', () => {
     return { ref: r.body.merchantRef as string, tid: await trackingOf(r.body.merchantRef) };
   }
 
-  it('material purchase: paid once → library, earnings, provider balance; repeated IPNs change nothing', async () => {
+  it('material purchase: paid once → library, sale record (all to the platform); repeated IPNs change nothing', async () => {
     const { agent, user } = await newLearner();
     const [m] = await paidMaterials(1);
     const balanceBefore = m!.provider.balanceUGX;
@@ -85,7 +85,9 @@ describe('Payments (e2e)', () => {
     expect(order.payments[0]!.status).toBe('COMPLETED');
     expect(order.payments[0]!.ipnCount).toBeGreaterThanOrEqual(5);
     expect(order.earnings).toHaveLength(1);
-    const split = splitEarning(m!.priceUGX, 20, 3.5, 'PROVIDER');
+    // Only the platform sells e-learning (owner, 2026-12-18): the whole price is the platform's, nothing to the seller.
+    const split = splitEarning(m!.priceUGX, 100, 3.5, 'PLATFORM');
+    expect(split.net).toBe(0);
     expect(order.earnings[0]).toMatchObject({
       grossUGX: split.gross,
       commissionUGX: split.commission,

@@ -282,7 +282,9 @@ export class PaymentsService {
         update: {},
         create: { userId: order.userId, materialId: it.materialId, orderId: order.id, source: 'PURCHASE' },
       });
-      const split = splitEarning(it.priceUGX, s.commissionRatePct, s.pesapalFeePct, s.pesapalFeeBorneBy);
+      // Only the platform sells e-learning (owner, 2026-12-18): all of the price is the platform's; nothing is owed
+      // to the seller profile (kept as a record of each sale).
+      const split = splitEarning(it.priceUGX, 100, s.pesapalFeePct, 'PLATFORM');
       await tx.earning.create({
         data: {
           providerId: it.material.providerId,

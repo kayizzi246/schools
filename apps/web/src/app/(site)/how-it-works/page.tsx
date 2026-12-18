@@ -15,8 +15,6 @@ import {
   ShieldCheck,
   Star,
   Tag,
-  Upload,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -102,34 +100,6 @@ const SCHOOLS: Step[] = [
     text: (
       <>
         <b>Get messages</b> from parents and students and answer them from your inbox.
-      </>
-    ),
-  },
-];
-
-const SELLERS: Step[] = [
-  {
-    Icon: Upload,
-    text: (
-      <>
-        <b>Upload</b> notes, past papers, revision guides and videos, free or paid.
-      </>
-    ),
-  },
-  {
-    Icon: BadgeCheck,
-    text: (
-      <>
-        Each material is <b>published after review</b> by our team.
-      </>
-    ),
-  },
-  {
-    Icon: Wallet,
-    text: (
-      <>
-        Learners pay by Mobile Money or card. <b>Request a payout</b> of your earnings to Mobile Money or
-        bank.
       </>
     ),
   },
@@ -231,7 +201,6 @@ export default function HowItWorksPage() {
             {[
               ['#parents', 'Parents & students'],
               ['#schools', 'Schools & institutions'],
-              ['#sellers', 'Teachers & publishers'],
             ].map(([href, label]) => (
               <a
                 key={href}
@@ -286,18 +255,6 @@ export default function HowItWorksPage() {
                 Plans & pricing
               </Link>
             </>
-          }
-        />
-
-        <Block
-          id="sellers"
-          eyebrow="Teachers & publishers"
-          title="Sell your study materials"
-          steps={SELLERS}
-          cta={
-            <Link href="/register?type=PROVIDER" className={`${btn} bg-navy text-white hover:bg-navy-deep`}>
-              Start selling <ArrowRight className="size-4" aria-hidden />
-            </Link>
           }
         />
 

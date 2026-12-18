@@ -67,8 +67,8 @@ export function ProviderOverviewPage() {
   return (
     <>
       <PageHeader
-        title="Overview"
-        welcome
+        title="E-learning"
+        intro="Only SchoolsPortal UG sells e-learning. What you upload is live at once, and all the money is the platform's."
         actions={
           <Link href="/dashboard/provider/materials/new" className={buttonVariants()}>
             <Plus className="size-4" aria-hidden /> Upload material
@@ -77,19 +77,15 @@ export function ProviderOverviewPage() {
       />
       <div className="space-y-5">
         <KpiGrid>
-          <Kpi label="Available balance" value={ugx(kpis.balanceUGX)} href="/dashboard/provider/earnings" />
-          <Kpi
-            label="Sales this month"
-            value={kpis.salesThisMonth}
-            hint={`${ugx(kpis.netThisMonthUGX)} earned`}
-          />
+          <Kpi label="Money in this month" value={ugx(kpis.netThisMonthUGX)} hint="After the payment fee" />
+          <Kpi label="Sales this month" value={kpis.salesThisMonth} />
           <Kpi label="Live materials" value={kpis.published} href="/dashboard/provider/materials" />
           <Kpi label="Average rating" value={kpis.rating ? kpis.rating.toFixed(1) : EMPTY} />
         </KpiGrid>
         <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <Panel title="Earnings, last 8 weeks">
+          <Panel title="Money in, last 8 weeks">
             <BarChart
-              label="Net earnings per week"
+              label="Money in per week"
               data={data.weeks.map((w) => ({ label: short(w.week), value: w.net }))}
               format={(n) => ugx(n)}
             />

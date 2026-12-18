@@ -4,7 +4,7 @@ import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, loginAs, randomPhone } from './helpers';
 
-/** Phase 4 flows: verification queue, change requests (live version stays), ownership, materials, payouts. */
+/** Phase 4 flows: verification queue, change requests (live version stays), ownership, e-learning, payouts. */
 describe('Dashboards (e2e)', () => {
   let app: INestApplication;
   let sms: FakeSms;
@@ -18,7 +18,7 @@ describe('Dashboards (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  async function newAccount(role: 'SCHOOL_ADMIN' | 'PROVIDER') {
+  async function newAccount(role: 'SCHOOL_ADMIN') {
     const phone = randomPhone();
     const agent = request.agent(app.getHttpServer());
     await agent
@@ -186,27 +186,32 @@ describe('Dashboards (e2e)', () => {
     await mod.get(`/programmes/${created.body.slug}`).expect(200);
   });
 
-  it('provider: material upload to storage → preview job → review → published', async () => {
+  it('e-learning: only the super admin uploads; published at once; edits apply at once', async () => {
+    // Teachers / publishers no longer sell (owner, 2026-12-18).
     const teacher = await loginAs(app, sms, '+256700000007');
-    const m = await teacher
-      .post('/provider/materials')
-      .send({
-        title: 'S3 Biology Test Notes',
-        type: 'NOTES',
-        level: 'O_LEVEL',
-        subjectSlug: 'biology',
-        curriculum: 'UNEB',
-        description: 'Cell biology and nutrition notes for S3 learners, with diagrams.',
-        priceUGX: 5000,
-      })
-      .expect(201);
-    await teacher.post(`/provider/materials/${m.body.id}/submit`).expect(400); // no file yet
+    const body = {
+      title: 'S3 Biology Test Notes',
+      type: 'NOTES',
+      level: 'O_LEVEL',
+      subjectSlug: 'biology',
+      curriculum: 'UNEB',
+      description: 'Cell biology and nutrition notes for S3 learners, with diagrams.',
+      priceUGX: 5000,
+    };
+    await teacher.post('/provider/materials').send(body).expect(403);
+    await teacher.get('/provider/overview').expect(403);
+    const mod = await loginAs(app, sms, MODERATOR);
+    await mod.post('/provider/materials').send(body).expect(403);
+
+    const sup = await loginAs(app, sms, SUPER);
+    const m = await sup.post('/provider/materials').send(body).expect(201);
+    await sup.post(`/provider/materials/${m.body.id}/submit`).expect(400); // no file yet
 
     const pdf = await PDFDocument.create();
     for (let i = 0; i < 5; i++)
       pdf.addPage([300, 400]).drawText(`Page ${i + 1}`, { x: 40, y: 300, size: 18 });
     const bytes = Buffer.from(await pdf.save());
-    const up = await teacher
+    const up = await sup
       .post(`/provider/materials/${m.body.id}/uploads`)
       .send({
         kind: 'materialFile',
@@ -221,93 +226,78 @@ describe('Dashboards (e2e)', () => {
       headers: { 'Content-Type': 'application/pdf' },
     });
     expect(put.ok).toBe(true);
-    await teacher
+    await sup
       .post(`/provider/materials/${m.body.id}/attach`)
       .send({ kind: 'materialFile', key: up.body.key })
       .expect(201);
-    await teacher
+    await sup
       .post(`/provider/materials/${m.body.id}/attach`)
       .send({ kind: 'materialFile', key: 'materials/other/files/x.pdf' })
       .expect(400);
 
-    const withPreview = await prisma.material.findUniqueOrThrow({ where: { id: m.body.id } });
+    const withPreview = await prisma.material.findUniqueOrThrow({
+      where: { id: m.body.id },
+      include: { provider: { include: { user: { select: { role: true } } } } },
+    });
     expect(withPreview.previewKey).toBeTruthy();
     expect(withPreview.pages).toBe(5);
+    expect(withPreview.provider.user.role).toBe('SUPER_ADMIN'); // the shared platform seller
 
-    await teacher.post(`/provider/materials/${m.body.id}/submit`).expect(201);
-    const mod = await loginAs(app, sms, MODERATOR);
-    await mod.post(`/admin/queue/material/${m.body.id}/decision`).send({ decision: 'approve' }).expect(201);
+    const sub = await sup.post(`/provider/materials/${m.body.id}/submit`).expect(201);
+    expect(sub.body.status).toBe('PUBLISHED');
     const pub = await request(app.getHttpServer()).get(`/materials/${withPreview.slug}`).expect(200);
     expect(pub.body.previewUrl).toContain('preview');
+    expect(pub.body.provider.displayName).toBe('SchoolsPortal UG');
 
-    // Another provider cannot touch it.
-    const publisher = await loginAs(app, sms, '+256700000008');
-    await publisher
+    // A price change on a live material applies at once (no review for the super admin).
+    await sup
       .put(`/provider/materials/${m.body.id}`)
-      .send({
-        title: 'Hijack attempt here',
-        type: 'NOTES',
-        level: 'O_LEVEL',
-        subjectSlug: 'biology',
-        curriculum: 'UNEB',
-        description: 'Trying to edit somebody else material.',
-        priceUGX: 0,
-      })
-      .expect(403);
-
-    // Editing the price of a published material goes to review; the live price stays.
-    await teacher
-      .put(`/provider/materials/${m.body.id}`)
-      .send({
-        title: 'S3 Biology Test Notes',
-        type: 'NOTES',
-        level: 'O_LEVEL',
-        subjectSlug: 'biology',
-        curriculum: 'UNEB',
-        description: 'Cell biology and nutrition notes for S3 learners, with diagrams.',
-        priceUGX: 9000,
-      })
+      .send({ ...body, priceUGX: 9000 })
       .expect(200);
-    expect((await prisma.material.findUniqueOrThrow({ where: { id: m.body.id } })).priceUGX).toBe(5000);
+    expect((await prisma.material.findUniqueOrThrow({ where: { id: m.body.id } })).priceUGX).toBe(9000);
+
+    const overview = await sup.get('/provider/overview').expect(200);
+    expect(overview.body.materials.some((x: { id: string }) => x.id === m.body.id)).toBe(true);
   });
 
-  it('payouts: minimum, balance reserved, approve → paid with reference; reject refunds', async () => {
+  it('payouts left from before: sellers cannot ask any more; admin approve → paid with reference; reject refunds', async () => {
     const teacher = await loginAs(app, sms, '+256700000007');
     const p = await prisma.providerProfile.update({
       where: { userId: (await prisma.user.findUniqueOrThrow({ where: { phone: '+256700000007' } })).id },
-      data: {
-        balanceUGX: 200_000,
-        payoutMethod: 'MTN_MOMO',
-        payoutNumber: '+256772000777',
-        payoutAccountName: 'Daniel Kato',
-      },
+      data: { balanceUGX: 80_000 },
     });
-    await prisma.payout.updateMany({
-      where: { providerId: p.id, status: { in: ['REQUESTED', 'APPROVED'] } },
-      data: { status: 'REJECTED' },
-    });
-    await teacher.post('/provider/payouts').send({ amountUGX: 10_000 }).expect(400); // below minimum
-    await teacher.post('/provider/payouts').send({ amountUGX: 500_000 }).expect(400); // above balance
-    const r = await teacher.post('/provider/payouts').send({ amountUGX: 120_000 }).expect(201);
-    expect((await prisma.providerProfile.findUniqueOrThrow({ where: { id: p.id } })).balanceUGX).toBe(80_000);
-    await teacher.post('/provider/payouts').send({ amountUGX: 60_000 }).expect(409); // one at a time
+    const res = await teacher.post('/provider/payouts').send({ amountUGX: 60_000 });
+    expect([403, 404]).toContain(res.status);
+    const ask = (amountUGX: number) =>
+      prisma.payout.create({
+        data: {
+          providerId: p.id,
+          amountUGX,
+          method: 'MTN_MOMO',
+          number: '+256772000777',
+          accountName: 'Daniel Kato',
+        },
+      });
 
+    const r = await ask(120_000);
     const sup = await loginAs(app, sms, SUPER);
-    await sup.post(`/admin/payouts/${r.body.id}/paid`).send({ reference: 'MP123' }).expect(400); // must approve first
-    await sup.post(`/admin/payouts/${r.body.id}/approve`).send({}).expect(201);
-    await sup.post(`/admin/payouts/${r.body.id}/paid`).send({}).expect(400); // reference required
+    await sup.post(`/admin/payouts/${r.id}/paid`).send({ reference: 'MP123' }).expect(400); // must approve first
+    await sup.post(`/admin/payouts/${r.id}/approve`).send({}).expect(201);
+    await sup.post(`/admin/payouts/${r.id}/paid`).send({}).expect(400); // reference required
     const paid = await sup
-      .post(`/admin/payouts/${r.body.id}/paid`)
+      .post(`/admin/payouts/${r.id}/paid`)
       .send({ reference: 'MP240101.1234.A12345' })
       .expect(201);
     expect(paid.body.status).toBe('PAID');
 
-    const r2 = await teacher.post('/provider/payouts').send({ amountUGX: 60_000 }).expect(201);
+    const r2 = await ask(60_000);
     await sup
-      .post(`/admin/payouts/${r2.body.id}/reject`)
+      .post(`/admin/payouts/${r2.id}/reject`)
       .send({ reason: 'Number does not match the account name' })
       .expect(201);
-    expect((await prisma.providerProfile.findUniqueOrThrow({ where: { id: p.id } })).balanceUGX).toBe(80_000);
+    expect((await prisma.providerProfile.findUniqueOrThrow({ where: { id: p.id } })).balanceUGX).toBe(
+      140_000,
+    );
   });
 
   it('reports export CSV and PDF; audit log and search analytics load', async () => {

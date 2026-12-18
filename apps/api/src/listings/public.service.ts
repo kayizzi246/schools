@@ -5,6 +5,7 @@ import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUrl } from '../storage/storage.util';
+import { PLATFORM_SELLER } from '../auth/ownership.service';
 
 /** Public reviewer name: first name + last-name initial ("Grace N."). */
 export function shortName(full: string): string {
@@ -482,9 +483,10 @@ export class PublicService {
       inLibrary: Boolean(owned),
       provider: {
         id: m.provider.id,
-        displayName: m.provider.displayName,
+        // Every material is sold by the platform (owner, 2026-12-18).
+        displayName: PLATFORM_SELLER,
         type: m.provider.type,
-        bio: m.provider.bio,
+        bio: null,
         materials: providerStats._count,
         avgRating: providerStats._avg.avgRating ?? 0,
       },
@@ -613,7 +615,7 @@ export class PublicService {
         Class: m.classLabel,
         Subject: m.subject.name,
         Pages: m.pages,
-        Provider: m.provider.displayName,
+        Provider: PLATFORM_SELLER,
         Rating: m.avgRating,
         Sales: m.salesCount,
       },

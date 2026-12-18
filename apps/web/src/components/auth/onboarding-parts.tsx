@@ -76,12 +76,6 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
       listing.kind === 'school' ? 'Add photos and your fees' : 'Add photos and your courses',
       'Send it to us: our team checks it before it goes live',
     ];
-  if (f.role === 'PROVIDER')
-    todo = [
-      'Upload your first notes, past paper or video',
-      'Set a price, or share it for free',
-      'Our team checks it before it goes live',
-    ];
   let text = 'Your account is ready.';
   if (listing && saved)
     text = `${f.listingName.trim()} is saved as a draft. Three things are left before people can find it.`;

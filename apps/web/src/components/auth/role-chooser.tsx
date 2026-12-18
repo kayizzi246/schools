@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Building2, School } from 'lucide-react';
+import { Building2, School } from 'lucide-react';
 import type { SelfRegisterRole } from '@edu/shared';
 import { cn } from '@/lib/utils';
 
@@ -13,7 +13,6 @@ export const ACCOUNT_TYPES: { role: SelfRegisterRole; title: string; text: strin
     text: 'Institution and programmes',
     icon: Building2,
   },
-  { role: 'PROVIDER', title: 'Teacher or publisher', text: 'Sell learning materials', icon: BookOpen },
 ];
 
 export function initialRole(type: string | null): SelfRegisterRole {

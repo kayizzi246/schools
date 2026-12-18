@@ -83,7 +83,7 @@ const HELP: Group = {
   ],
 };
 
-/** "For schools & providers" row. */
+/** "For schools" row (only the platform sells e-learning, owner 2026-12-18). */
 const PROVIDERS: Group[] = [
   {
     title: 'Schools & institutions',
@@ -92,7 +92,6 @@ const PROVIDERS: Group[] = [
       ['List your institution', '/register?type=INSTITUTION_ADMIN'],
     ],
   },
-  { title: 'Teachers & publishers', links: [['Sell study materials', '/register?type=PROVIDER']] },
   { title: 'Plans', links: [['Plans & pricing', '/for-schools']] },
 ];
 
@@ -243,7 +242,7 @@ export function SiteFooter() {
 
         <div className="grid gap-4 py-8 md:gap-8 md:py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
           <p className="font-heading text-[15px] font-extrabold text-white">
-            For schools <span className="text-orange">&amp; providers</span>
+            For schools <span className="text-orange">&amp; colleges</span>
           </p>
           <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-6 md:gap-y-6 md:border-0">
             {PROVIDERS.map((g) => (

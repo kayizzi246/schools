@@ -970,3 +970,16 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   first minute. Pesapal's own pages and the Mobile Money prompt set the rest of the time.
 - Owner: phones lose the Filters button on search pages (wider name box), and the name box floats at the top of the
   screen once scrolled past.
+
+## 2026-12-18 · Only the platform sells e-learning
+
+- Owner: the super admin is the only one who sells e-learning. All super admins work on one shared seller profile
+  (the oldest super admin's, made on first use; buyers see "SchoolsPortal UG" on every material). `/provider/*` is
+  super admin only; their uploads, edits and new files go live at once (they are the checker). The payout request
+  route is gone, seller sign-up is removed (`SELF_REGISTER_ROLES`), and the "Start selling" links on the public pages
+  are gone.
+- Money: a sale's whole price is the platform's (`splitEarning(price, 100, fee, 'PLATFORM')`, net 0); the Earning
+  row stays as the sale record. The E-learning overview shows money in (price − payment fee) across all materials.
+- Materials from former sellers stay on sale, unchanged in the database (no data moved, so this can be undone);
+  they are shown as sold by SchoolsPortal UG and the super admin can edit them. Old balances and the admin Payouts page
+  stay for history.

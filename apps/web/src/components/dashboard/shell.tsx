@@ -142,12 +142,11 @@ const listingPages = (base: ListingBase): Item[] => [
   { href: `${base}/plans`, label: 'Plans & payments', icon: CreditCard },
   { href: `${base}/analytics`, label: 'Analytics', icon: BarChart3 },
 ];
+/** E-learning: the super admin only (owner, 2026-12-18); no earnings or payouts any more. */
 const PROVIDER: Item[] = [
-  { href: '/dashboard/provider', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/provider/materials', label: 'My materials', icon: FileText },
-  { href: '/dashboard/provider/materials/new', label: 'Upload', icon: Upload, exact: true },
-  { href: '/dashboard/provider/earnings', label: 'Earnings & payouts', icon: Wallet },
-  { href: '/dashboard/provider/profile', label: 'Provider profile', icon: Settings },
+  { href: '/dashboard/provider', label: 'E-learning', icon: LayoutDashboard, exact: true },
+  { href: '/dashboard/provider/materials', label: 'All materials', icon: FileText },
+  { href: '/dashboard/provider/materials/new', label: 'Upload material', icon: Upload, exact: true },
 ];
 const SUPER = ['SUPER_ADMIN'];
 /** Few items, daily tasks first; the rest under "More" (owner, 2026-12-18: make the super admin super easy). */
@@ -162,6 +161,7 @@ const ADMIN: Item[] = [
     roles: SUPER,
     exact: true,
   },
+  { href: '/dashboard/provider', label: 'E-learning', icon: BookOpen, roles: SUPER },
   { href: '/dashboard/admin/users', label: 'Users', icon: Users, roles: SUPER },
   { href: '/dashboard/admin/featured', label: 'Featured', icon: Star, roles: SUPER },
   { href: '/dashboard/admin/plans', label: 'Prices & plans', icon: CreditCard, roles: SUPER },
@@ -190,7 +190,7 @@ function navFor(pathname: string, role: string, newLeads?: number): { title: str
     return { title: 'My school', items: listing('/dashboard/school', newLeads) };
   if (pathname.startsWith('/dashboard/institution'))
     return { title: 'My institution', items: listing('/dashboard/institution', newLeads) };
-  if (pathname.startsWith('/dashboard/provider')) return { title: 'Provider', items: PROVIDER };
+  if (pathname.startsWith('/dashboard/provider')) return { title: 'E-learning', items: PROVIDER };
   return { title: 'My account', items: LEARNER };
 }
 
@@ -201,8 +201,7 @@ function switches(role: string): { href: string; label: string }[] {
     out.push({ href: '/dashboard/school', label: 'My school' });
   if (role === 'INSTITUTION_ADMIN' || role === 'INSTITUTION_STAFF')
     out.push({ href: '/dashboard/institution', label: 'My institution' });
-  if (['PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN'].includes(role))
-    out.push({ href: '/dashboard/provider', label: 'Sell materials' });
+  if (role === 'SUPER_ADMIN') out.push({ href: '/dashboard/provider', label: 'E-learning' });
   if (role === 'MODERATOR' || role === 'SUPER_ADMIN') out.push({ href: '/dashboard/admin', label: 'Admin' });
   return out;
 }
@@ -226,8 +225,7 @@ function searchItems(role: string): (Item & { group: string })[] {
     groups.push({ title: 'My school', items: listingPages('/dashboard/school') });
   if (role === 'INSTITUTION_ADMIN' || role === 'INSTITUTION_STAFF')
     groups.push({ title: 'My institution', items: listingPages('/dashboard/institution') });
-  if (['PROVIDER', 'SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN'].includes(role))
-    groups.push({ title: 'Sell materials', items: PROVIDER });
+  if (role === 'SUPER_ADMIN') groups.push({ title: 'E-learning', items: PROVIDER });
   if (role === 'MODERATOR' || role === 'SUPER_ADMIN')
     groups.push({
       title: role === 'SUPER_ADMIN' ? 'Admin' : 'Moderation',
@@ -646,13 +644,13 @@ function SectionSwitch({
 }
 
 /** The one main button at the top of the sidebar, per section. */
-function mainAction(pathname: string, role: string): { href: string; label: string; icon: typeof Bell } {
+function mainAction(pathname: string): { href: string; label: string; icon: typeof Bell } {
   if (pathname.startsWith('/dashboard/admin'))
     return { href: '/dashboard/admin/queue', label: 'Review the queue', icon: ListChecks };
   for (const base of ['/dashboard/school', '/dashboard/institution'])
     if (pathname.startsWith(base))
       return { href: `${base}/enquiries?status=NEW`, label: 'Answer leads', icon: MessageSquare };
-  if (pathname.startsWith('/dashboard/provider') || role === 'PROVIDER')
+  if (pathname.startsWith('/dashboard/provider'))
     return { href: '/dashboard/provider/materials/new', label: 'Upload material', icon: Plus };
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
@@ -704,7 +702,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   // Home pages start on the welcome band: no space above it, and the plan reminders come after it.
   const home = pathname === sectionRoot(pathname);
-  const action = mainAction(pathname, role);
+  const action = mainAction(pathname);
   const side = (small: boolean, onNavigate?: () => void) => (
     <>
       <Link

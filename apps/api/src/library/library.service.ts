@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
+import { PLATFORM_SELLER } from '../auth/ownership.service';
 
 /** PDFs bigger than this are served unstamped (stamping is done in memory). */
 const WATERMARK_MAX_BYTES = 40 * 1024 * 1024;
@@ -59,7 +60,7 @@ export class LibraryService {
         level: r.material.level,
         classLabel: r.material.classLabel,
         subject: r.material.subject.name,
-        provider: r.material.provider.displayName,
+        provider: PLATFORM_SELLER,
         pages: r.material.pages,
         fileMime: r.material.fileMime,
         coverUrl: r.material.coverKey ? publicUrl(r.material.coverKey) : null,

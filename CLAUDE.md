@@ -27,7 +27,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - LEARNER (parent / student): no dashboard and not in the sign-up list; the account is made in the pass pop-up, or by a short sign-up when they save, buy or review (owner, 2026-12-17). Day / Week / Month pass opens profiles and Compare; pass + payments in the "My pass" pop-up; enquiries, reviews, buy materials
 - SCHOOL_ADMIN, SCHOOL_STAFF: manage one school listing, enquiry inbox, plans
 - INSTITUTION_ADMIN, INSTITUTION_STAFF: manage one institution, programmes, enquiry inbox, plans
-- PROVIDER: upload materials, sales & earnings, payouts (a teacher, publisher, or a school/institution account)
+- PROVIDER: closed (owner, 2026-12-18). Only the platform sells e-learning: the SUPER_ADMIN uploads and sells in Dashboard → E-learning, on one shared seller profile shown as "SchoolsPortal UG"; nobody signs up as a seller, and old seller accounts can no longer upload or ask for payouts
 - MODERATOR: verify listings/materials/reviews (limited admin)
 - SUPER_ADMIN: everything, incl. commission rate, payouts, reports, users
 
@@ -77,8 +77,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Featured listings: max 3 per results page, always labelled "Featured", must match the filters.
 - School plans (owner, 2026-12-14): Basic free / Standard 50,000 / Premium 100,000 UGX per term (codes FREE / STANDARD / FEATURED; Premium includes Featured). What each plan shows is in `packages/shared/src/plans.ts`; the public page hides the rest, the data stays saved. Online applications and WhatsApp chat from Standard; video, flier and map on Premium.
 - Compare: up to 3 items of the same category.
-- Commission on paid materials: configurable by SUPER_ADMIN (default `[20]%`). Provider earnings = price − commission − Pesapal fee (configurable who bears the fee).
-- Payouts: provider requests, admin approves, admin marks as paid (manual MoMo/bank in MVP).
+- Paid materials: the whole price is the platform's (each sale is still recorded as an Earning with net 0). The super admin's own materials and edits go live at once (no review). The commission setting and Payouts page stay only for the history from before 2026-12-18 (owner).
 - Reviews are moderated before publishing. One review per user per item.
 - Money is stored as integers in UGX (no decimals).
 - All timestamps UTC in DB; display in Africa/Kampala.

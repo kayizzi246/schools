@@ -26,11 +26,15 @@ export function ResultLink({
   href,
   children,
   onClick,
+  popup = false,
   ...rest
-}: { id: string; href: string; children: React.ReactNode } & Omit<
-  React.AnchorHTMLAttributes<HTMLAnchorElement>,
-  'href'
->) {
+}: {
+  id: string;
+  href: string;
+  children: React.ReactNode;
+  /** Always the pass pop-up when locked, even where other clicks open the full list (the View button). */
+  popup?: boolean;
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   const { searchId } = useSearchContext();
   const { ready, unlocked, requirePass } = useAccess();
   const router = useRouter();
@@ -50,7 +54,7 @@ export function ResultLink({
         if (!ready || unlocked || !GATED.test(href) || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
           return;
         e.preventDefault();
-        if (lockedHref) router.push(lockedHref);
+        if (lockedHref && !popup) router.push(lockedHref);
         else requirePass(() => router.push(href));
       }}
       {...rest}

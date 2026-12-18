@@ -947,3 +947,5 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   rules: one request a second (queued), a User-Agent naming the site, answers cached a week in memory. If it is down,
   search falls back to the address text, as before. `GEOCODER=off` switches it off. Picking a district clears the
   place / Near me; other boxes keep it.
+- Owner, same day: the **View** button opens the pass pop-up (also on the home list); the name and logo there still
+  open the full list (`ResultLink popup`).

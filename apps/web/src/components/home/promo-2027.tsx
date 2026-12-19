@@ -19,21 +19,21 @@ export function Promo2027() {
   const days = useDaysToNewYear();
 
   return (
-    <div className="on-green relative isolate mt-3 flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-5 md:min-h-[380px] xl:min-h-[460px]">
+    <div className="on-green relative isolate mt-3 flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-5 md:min-h-[290px] xl:min-h-[320px]">
       <Fireworks bursts={BURSTS} />
 
-      <div className="flex flex-1 flex-col gap-2 px-5 pt-6 pb-24 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:pt-10 md:pb-28 xl:px-16">
+      <div className="flex flex-1 flex-col gap-2 px-5 pt-5 pb-20 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:pt-7 md:pb-24 xl:px-16">
         <div className="md:max-w-[520px] xl:max-w-[640px]">
-          <h3 className="text-[27px] text-white leading-[1.1] font-[900] tracking-[-0.02em] text-balance md:text-[43px] xl:text-[57px]">
+          <h3 className="text-[24px] text-white leading-[1.1] font-[900] tracking-[-0.02em] text-balance md:text-[32px] xl:text-[40px]">
             Start 2027 at the right school
           </h3>
-          <p className="mt-3 text-[16px] leading-relaxed text-white/85 md:text-[19px] xl:mt-5 xl:text-[22px]">
+          <p className="mt-2.5 text-[16px] leading-relaxed text-white/85 md:text-[17px] xl:text-[19px]">
             See real fees, read what parents say and ask the school before the new year begins.
           </p>
-          <div className="mt-5 flex flex-wrap xl:mt-8 items-center gap-x-5 gap-y-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
               href="/schools"
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-orange px-6 text-[16px] font-bold xl:min-h-14 xl:px-8 xl:text-[18px] text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
+              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-orange px-6 text-[16px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
             >
               Find a school
               <ArrowRight
@@ -42,14 +42,14 @@ export function Promo2027() {
               />
             </Link>
             {days !== null && days > 0 && (
-              <p className="text-[16px] text-white/90 xl:text-[19px]">
-                <strong className="text-[21px] font-[800] xl:text-[27px] tabular-nums">{days}</strong>{' '}
+              <p className="text-[16px] text-white/90">
+                <strong className="text-[21px] font-[800] tabular-nums">{days}</strong>{' '}
                 {days === 1 ? 'day' : 'days'} to go
               </p>
             )}
           </div>
         </div>
-        <GoldYear className="text-[100px] max-md:order-first md:text-[130px] lg:text-[190px] xl:text-[250px]" />
+        <GoldYear className="text-[76px] max-md:order-first md:text-[104px] lg:text-[140px] xl:text-[170px]" />
       </div>
 
       <SchoolBus />

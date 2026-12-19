@@ -17,11 +17,12 @@ import {
   STUDY_MODES,
   type Category,
 } from '@edu/shared';
+import { api } from '@/lib/api';
 import { searchHref } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
-import { PanelSelect, type Opt, type PlaceSearch } from './panel-select';
+import { PanelSelect, type Opt, type PlaceRow, type PlaceSearch } from './panel-select';
 
 /** Where the search is: the phone's location (lat/lng) or a place name. Kept when other boxes change. */
 const LOC_KEYS = ['lat', 'lng', 'radiusKm', 'where'] as const;
@@ -46,14 +47,14 @@ const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label
 const FIELDS: Record<Category, Field[]> = {
   schools: [
     { key: 'level', label: 'Level', any: 'All levels', options: o(SCHOOL_LEVELS), at: 'md' },
-    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
+    { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
     { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES), at: 'lg' },
     { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl' },
     { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS), at: '2xl' },
   ],
   institutions: [
     { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md' },
-    { key: 'district', label: 'District', any: 'All districts', options: 'districts', at: 'lg' },
+    { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
     { key: 'award', label: 'Award', any: 'All awards', options: o(AWARD_LEVELS), at: 'lg' },
     { key: 'mode', label: 'Study mode', any: 'All study modes', options: o(STUDY_MODES), at: 'xl' },
   ],
@@ -211,17 +212,18 @@ export function SearchPanel({
     return () => window.clearTimeout(t);
   }, [q, sentQ]);
 
-  // The District box also finds places on the map and the phone's location (owner, 2026-12-18).
-  const placeLabel = params.lat
-    ? 'Near me'
-    : params.where && !params.district
+  // The Location box also finds places on the map and the phone's location (owner, 2026-12-18).
+  const placeLabel =
+    params.where && !params.district
       ? params.where.replace(/\b\w/g, (c) => c.toUpperCase())
-      : null;
+      : params.lat
+        ? 'Near me'
+        : null;
   const places: PlaceSearch = {
     current: placeLabel,
     nearMe: () => {
       if (!navigator.geolocation) {
-        window.alert('This browser cannot share your location. Please pick a district or type a place.');
+        window.alert('This browser cannot share your location. Please type a town or area.');
         return;
       }
       setPending(true);
@@ -243,8 +245,25 @@ export function SearchPanel({
         { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
       );
     },
-    pickPlace: (name) =>
-      go({ ...values, district: '' }, q, { ...NO_LOC, where: name.toLowerCase(), sort: 'distance' }),
+    pickPlace: async (place, session) => {
+      setPending(true);
+      let at: Partial<PlaceRow> | null = place;
+      if (place.id)
+        at = await api<Partial<PlaceRow>>(
+          `/search/places/point?id=${encodeURIComponent(place.id)}&session=${session}`,
+        ).catch(() => null); // no point: the API looks the name up instead
+      go({ ...values, district: '' }, q, {
+        ...NO_LOC,
+        where: place.name.toLowerCase(),
+        ...(at?.lat !== undefined &&
+          at.lng !== undefined && {
+            lat: at.lat.toFixed(5),
+            lng: at.lng.toFixed(5),
+            radiusKm: String(at.radiusKm ?? 3),
+          }),
+        sort: 'distance',
+      });
+    },
   };
   const sortAfterLoc = keep.sort === 'distance' ? '' : (keep.sort ?? '');
 

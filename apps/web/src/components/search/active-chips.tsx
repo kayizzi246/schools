@@ -21,10 +21,18 @@ export function ActiveChips({ lists }: { lists: Lists }) {
   const chips: { key: string; value: string; text: string }[] = [];
   for (const [key, raw] of params.entries()) {
     if (SKIP.has(key)) continue;
+    // A place on the map and how far round it are one chip: "Kireka, within 3 km".
+    const km = params.get('radiusKm');
+    const onMap = params.has('where') && params.has('lat') && km;
+    if (key === 'radiusKm' && onMap) continue;
+    if (key === 'where' && onMap) {
+      chips.push({ key, value: raw, text: `${chipLabel(key, raw, lookup)}, within ${km} km` });
+      continue;
+    }
     for (const value of raw.split(',').filter(Boolean))
       chips.push({ key, value, text: chipLabel(key, value, lookup) });
   }
-  if (params.has('lat')) chips.push({ key: 'lat', value: '', text: 'Near me' });
+  if (params.has('lat') && !params.has('where')) chips.push({ key: 'lat', value: '', text: 'Near me' });
   if (!chips.length) return null;
 
   const remove = (key: string, value: string) => {
@@ -38,7 +46,11 @@ export function ActiveChips({ lists }: { lists: Lists }) {
       const rest = (p.get(key) ?? '').split(',').filter((v) => v && v !== value);
       p.delete(key);
       if (rest.length) p.set(key, rest.join(','));
-      if (key === 'where') p.delete('radiusKm');
+      // A place goes with its point.
+      if (key === 'where') {
+        for (const k of ['lat', 'lng', 'radiusKm']) p.delete(k);
+        if (p.get('sort') === 'distance') p.delete('sort');
+      }
     }
     p.delete('page');
     router.push(`${pathname}?${p}`, { scroll: false });

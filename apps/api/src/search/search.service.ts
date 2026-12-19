@@ -56,7 +56,7 @@ interface Ctx {
   whereDistrictIds: string[] | null;
   /** Free-text place from ?where= when it is not a district (matched against address). */
   wherePlace: string | null;
-  /** That place on the map (OpenStreetMap): listings within its radius match too. */
+  /** That place on the map (Google Maps or OpenStreetMap): listings within its radius match too. */
   placeArea: { lat: number; lng: number; radiusKm: number } | null;
 }
 
@@ -187,6 +187,17 @@ export class SearchService {
     let point = p.lat !== undefined && p.lng !== undefined ? { lat: p.lat, lng: p.lng } : null;
     let whereDistrictIds: string[] | null = null;
     let wherePlace: string | null = null;
+    // A place picked in the Location box comes with its own point: search round it, whatever its name looks like
+    // ("Kampala Road" is not all of Kampala).
+    if (p.where && point)
+      return {
+        p,
+        point,
+        radiusKm: null,
+        whereDistrictIds,
+        wherePlace: p.where,
+        placeArea: { ...point, radiusKm: p.radiusKm ?? 3 },
+      };
     if (p.where && !['near me', 'anywhere', 'uganda'].includes(p.where)) {
       const d = await this.prisma.$queryRaw<{ id: string; lat: number | null; lng: number | null }[]>(sql`
         SELECT id, lat, lng FROM "District"
@@ -212,7 +223,7 @@ export class SearchService {
   private activeFilters(p: SearchParams) {
     const out: Record<string, unknown> = {};
     for (const k of FILTER_KEYS) if (p[k] !== undefined) out[k] = p[k];
-    if (p.lat !== undefined) out.nearMe = true; // never store coordinates
+    if (p.lat !== undefined && !p.where) out.nearMe = true; // never store coordinates
     return out;
   }
 

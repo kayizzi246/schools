@@ -28,7 +28,7 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
   const panel = page.getByTestId('search-panel');
   await panel.getByLabel('Name').fill('Primary');
-  await choose(page, 'District', 'Wakiso'); // picking searches straight away
+  await choose(page, 'Location', 'Wakiso'); // picking searches straight away
   await expect(page).toHaveURL(/\/schools\?district=wakiso&q=Primary/);
   const list = await cards(page);
   const n = await list.count();
@@ -44,7 +44,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Type', 'Gender', 'Religion', 'District'];
+  const all = ['Level', 'Type', 'Gender', 'Religion', 'Location'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
@@ -52,9 +52,9 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
     : width >= 1536
       ? all
       : width >= 1280
-        ? ['Level', 'Type', 'Gender', 'District']
+        ? ['Level', 'Type', 'Gender', 'Location']
         : width >= 1024
-          ? ['Level', 'Type', 'District']
+          ? ['Level', 'Type', 'Location']
           : ['Level'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
@@ -93,6 +93,40 @@ test('AT-04 remove a chip, then clear all', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear all' }).click();
   await expect(page).toHaveURL(/\/schools\?q=school$/);
   await expect(page.getByTestId('filter-chip')).toHaveCount(0);
+});
+
+test('Location: a place on the map is searched round its own point', async ({ page }) => {
+  const cors = {
+    'access-control-allow-origin': 'http://localhost:3001',
+    'access-control-allow-credentials': 'true',
+  };
+  await page.route(`${API}/search/places?*`, (r) =>
+    r.fulfill({
+      headers: cors,
+      json: [{ id: 'ChIJ-demo-place', name: 'Kampala Road', area: 'Kampala', source: 'google' }],
+    }),
+  );
+  await page.route(`${API}/search/places/point?*`, (r) =>
+    r.fulfill({ headers: cors, json: { lat: 0.3136, lng: 32.5811, radiusKm: 4 } }),
+  );
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const box = dropdown(page.getByTestId('search-panel'), 'Location');
+  await box.click();
+  await page.getByPlaceholder('Town, area or road…').fill('kampala ro');
+  await expect(page.getByText('Google Maps', { exact: true })).toBeVisible();
+  await page.getByRole('option', { name: 'Kampala Road · Kampala' }).click();
+  await expect(page).toHaveURL(/where=kampala(\+|%20)road/);
+  await expect(page).toHaveURL(/lat=0\.3136/);
+  await expect(box).toContainText('Kampala Road');
+  // Nothing that close: one tap looks further out.
+  await page.goto('/schools?where=lake%20middle&lat=-0.9&lng=32.9&radiusKm=2&sort=distance');
+  await page.getByRole('link', { name: 'Look within 10 km of Lake Middle' }).click();
+  await expect(page).toHaveURL(/radiusKm=10/);
+  await page.goto('/schools?where=kampala%20road&lat=0.3136&lng=32.5811&radiusKm=4&sort=distance');
+  // Taking the place away also takes its point away.
+  await page.getByRole('button', { name: 'Remove filter: Kampala Road' }).click();
+  await expect(page).not.toHaveURL(/lat=|where=/);
 });
 
 test('AT-05 the same URL gives the same results in a new tab', async ({ page, context }) => {

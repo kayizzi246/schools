@@ -1021,3 +1021,16 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   20 → 16, 24 → 20, 32 → 24, 48 → 32, 64 → 40), dashboards included. Buttons and fields keep their height (44px touch
   targets). The room kept free for the 2027 school bus and the dashboard welcome band did not change.
 - Names in the search lists: schools and institutions 15px; e-learning materials and bursaries 14px.
+
+## 2026-12-19 · Location box with Google Maps, and a number on the heart
+
+- Owner: "instead of district just say location, also add Google Maps, because a district is very big". The District box
+  on the school and university search is now **Location**: type a town, area or road, or pick a district.
+- Suggestions come from the Google Places API (New) through our API (`GET /search/places`), so the key stays on the
+  server. It is on as soon as `GOOGLE_MAPS_API_KEY` is filled in (docs/GOOGLE_MAPS.md). Without a key, or when Google
+  fails, OpenStreetMap answers as before. `GEOCODER=off` switches both off.
+- A picked place carries its own point (`where` + `lat`, `lng`, `radiusKm` in the address), so "Kampala Road" no longer
+  turns into the whole district of Kampala. Old links with only `where=` still work.
+- Google's answers are not cached (its terms), and the box names its source ("Google Maps" / "© OpenStreetMap").
+- The map on the profile pages stays Leaflet + OpenStreetMap.
+- Owner: the heart in the header shows how many items are saved; on phones the number is in the menu, next to Saved.

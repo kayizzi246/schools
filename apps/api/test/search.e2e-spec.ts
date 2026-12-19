@@ -145,6 +145,26 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     for (const r of res.body.results as Result[]) expect(r.feesFrom).toBeLessThanOrEqual(1_000_000);
   });
 
+  it('a picked place searches round its own point, not the district its name looks like', async () => {
+    const at = await prisma.school.findFirstOrThrow({
+      where: { status: 'VERIFIED', lat: { not: null }, district: { name: { not: 'Kampala' } } },
+      select: { id: true, lat: true, lng: true },
+    });
+    // "Kampala Road" alone would be read as the district Kampala.
+    const res = await get(
+      `category=schools&where=kampala%20road&lat=${at.lat}&lng=${at.lng}&radiusKm=2&sort=distance`,
+    );
+    const rows = res.body.results as (Result & { distanceKm: number })[];
+    expect(rows[0]!.distanceKm).toBeLessThanOrEqual(0.1);
+    for (const r of rows) expect(r.distanceKm).toBeLessThanOrEqual(2);
+    const log = await prisma.searchLog.findUnique({ where: { id: res.body.searchId } });
+    expect(JSON.stringify(log?.filters)).not.toContain('nearMe');
+  });
+
+  it('a place without a Google key has no point to ask for', async () => {
+    await request(app.getHttpServer()).get('/search/places/point?id=ChIJm7N1jQC8fRcR').expect(404);
+  });
+
   it('invalid parameters are dropped, never a 500', async () => {
     await get('category=nope&page=-4&feesMax=abc&sort=bad&radiusKm=9999&level=XYZ');
     await get('q=' + 'a'.repeat(500));

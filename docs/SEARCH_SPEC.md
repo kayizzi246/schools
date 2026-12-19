@@ -128,6 +128,7 @@ Plan level **does not** change this score. **[CONFIRM]**
 ## 6. Results UI
 
 - Category tabs with counts for the current query.
+- (Changed 2026-12-19 by the owner.) The District dropdown is called Location: districts, "Near me", and any town, area or road (Google Maps or OpenStreetMap). A picked place sends `where` with its own `lat`, `lng`, `radiusKm`.
 - (Changed 2026-12-10 by the owner.) No filter panel or sheet: three dropdowns above the list. Schools: Day or boarding, Gender, Location. Institutions: Award, Study mode, Location. Materials: Level, Type, Price. Sort, map view and "Near me" were removed from the page; their URL params still work.
 - Active filter chips with × and "Clear all".
 - List / Map toggle (Leaflet, markers clustered, map loads lazily).

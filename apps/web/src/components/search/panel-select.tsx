@@ -9,17 +9,32 @@ import { cn } from '@/lib/utils';
 
 export type Opt = { value: string; label: string };
 
-/** Extra rows for the District box: "Near me" and places from OpenStreetMap ("Mengo · Kampala"). */
+/** A place from the API. Google's rows have an id and no point; the point is asked for when one is picked. */
+export interface PlaceRow {
+  id?: string;
+  name: string;
+  area: string;
+  lat?: number;
+  lng?: number;
+  radiusKm?: number;
+  source: 'google' | 'osm';
+}
+
+/** Extra rows for the Location box: "Near me" and places on the map ("Mengo · Kampala"). */
 export interface PlaceSearch {
   /** Use the phone's location. */
   nearMe: () => void;
   /** Search round a named place. */
-  pickPlace: (name: string) => void;
+  pickPlace: (place: PlaceRow, session: string) => void;
   /** What the box says while one of them is in use ("Near me", "Mengo"). */
   current?: string | null;
 }
 
-type Row = Opt & { kind: 'opt' | 'near' | 'place'; sub?: string };
+type Row = Opt & { kind: 'opt' | 'near' | 'place'; place?: PlaceRow };
+
+/** Letters typed and the pick after them belong to one Google search (a new id each time the box opens). */
+const newSession = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 /**
  * The search panel's dropdown: a bold box with its label on the top border. It opens a list with a tick on the
@@ -55,18 +70,34 @@ export function PanelSelect({
   const findRef = useRef<HTMLInputElement>(null);
   const searchable = options.length > 8 || Boolean(places);
   const all = useMemo<Opt[]>(() => [{ value: '', label: any }, ...options], [any, options]);
-  const [found, setFound] = useState<{ name: string; area: string }[]>([]);
+  const [found, setFound] = useState<PlaceRow[]>([]);
+  const [looking, setLooking] = useState(false);
+  const session = useRef('');
+  const hasPlaces = Boolean(places);
   // Places on the map for what is typed (from 3 letters, a moment after the last one).
   useEffect(() => {
     const f = filter.trim();
-    if (!places || f.length < 3) return setFound([]);
+    if (!hasPlaces || f.length < 3) {
+      setFound([]);
+      setLooking(false);
+      return;
+    }
+    let stale = false; // an answer for older letters never replaces a newer one
+    setLooking(true);
     const t = window.setTimeout(() => {
-      api<{ name: string; area: string }[]>(`/search/places?q=${encodeURIComponent(f)}`)
-        .then(setFound)
-        .catch(() => setFound([]));
+      api<PlaceRow[]>(`/search/places?q=${encodeURIComponent(f)}&session=${session.current}`)
+        .catch(() => [])
+        .then((r) => {
+          if (stale) return;
+          setFound(r);
+          setLooking(false);
+        });
     }, 300);
-    return () => window.clearTimeout(t);
-  }, [filter, places]);
+    return () => {
+      stale = true;
+      window.clearTimeout(t);
+    };
+  }, [filter, hasPlaces]);
   const shown = useMemo<Row[]>(() => {
     const f = filter.trim().toLowerCase();
     const opts: Row[] = (f ? all.filter((o) => o.value && o.label.toLowerCase().includes(f)) : all).map(
@@ -80,9 +111,10 @@ export function PanelSelect({
     const names = new Set(opts.map((o) => o.label.toLowerCase()));
     const spots: Row[] = found
       .filter((x) => !names.has(x.name.toLowerCase()))
-      .map((x, i) => ({ value: `__place${i}`, label: x.name, sub: x.area, kind: 'place' }));
+      .map((x, i) => ({ value: `__place${i}`, label: x.name, place: x, kind: 'place' }));
     return [...near, ...opts, ...spots];
   }, [all, filter, places, found]);
+  const source = shown.find((o) => o.place)?.place?.source;
   const current = places?.current
     ? { value: '__current', label: places.current }
     : (all.find((o) => o.value === value) ?? all[0]!);
@@ -105,7 +137,8 @@ export function PanelSelect({
     setOpen(o);
     if (o) {
       setFilter('');
-      // "Near me" sits above the list in the District box.
+      session.current = newSession();
+      // "Near me" sits above the list in the Location box.
       setActive(
         places?.current
           ? 0
@@ -119,7 +152,7 @@ export function PanelSelect({
   const pick = (o: Row) => {
     setOpen(false);
     if (o.kind === 'near') return places?.nearMe();
-    if (o.kind === 'place') return places?.pickPlace(o.label);
+    if (o.kind === 'place') return o.place && places?.pickPlace(o.place, session.current);
     if (o.value !== value || places?.current) onChange(o.value);
   };
   const onKey = (e: KeyboardEvent) => {
@@ -208,7 +241,7 @@ export function PanelSelect({
                   aria-controls={`${id}-list`}
                   aria-activedescendant={shown[active] ? optionId(active) : undefined}
                   aria-label={`Find ${label.toLowerCase()}`}
-                  placeholder={`Find ${label.toLowerCase()}…`}
+                  placeholder={places ? 'Town, area or road…' : `Find ${label.toLowerCase()}…`}
                   value={filter}
                   onChange={(e) => {
                     setFilter(e.target.value);
@@ -257,10 +290,11 @@ export function PanelSelect({
               })}
               {shown.length === 0 && (
                 <li role="presentation" className="px-3 py-3 text-[15px] text-muted">
-                  No match for “{filter}”
+                  {looking ? 'Searching the map…' : `No match for “${filter}”`}
                 </li>
               )}
             </ul>
+            {source && <PlaceCredit source={source} />}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -328,7 +362,7 @@ export function PanelSelect({
                 aria-controls={`${id}-list`}
                 aria-activedescendant={shown[active] ? optionId(active) : undefined}
                 aria-label={`Find ${label.toLowerCase()}`}
-                placeholder={`Find ${label.toLowerCase()}…`}
+                placeholder={places ? 'Town, area or road…' : `Find ${label.toLowerCase()}…`}
                 value={filter}
                 onChange={(e) => {
                   setFilter(e.target.value);
@@ -377,13 +411,23 @@ export function PanelSelect({
             })}
             {shown.length === 0 && (
               <li role="presentation" className="px-3 py-3 text-[15px] text-muted">
-                No match for “{filter}”
+                {looking ? 'Searching the map…' : `No match for “${filter}”`}
               </li>
             )}
           </ul>
+          {source && <PlaceCredit source={source} />}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** Where the places come from; both services ask for this line. */
+function PlaceCredit({ source }: { source: PlaceRow['source'] }) {
+  return (
+    <p className="shrink-0 px-3 pt-1.5 pb-0.5 text-right text-[12px] text-muted">
+      {source === 'google' ? 'Google Maps' : '© OpenStreetMap contributors'}
+    </p>
   );
 }
 
@@ -401,7 +445,7 @@ function RowLabel({ o }: { o: Row }) {
         <MapPin className="size-4 shrink-0 text-orange-text" aria-hidden />
         <span className="min-w-0 truncate">
           {o.label}
-          {o.sub && <span className="font-normal text-muted"> · {o.sub}</span>}
+          {o.place?.area && <span className="font-normal text-muted"> · {o.place.area}</span>}
         </span>
       </span>
     );

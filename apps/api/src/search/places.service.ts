@@ -1,16 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { env } from '../config/env';
+import { GooglePlaces } from './google-places';
+import { radiusOf, type Place } from './place';
 
-/** A place in Uganda from OpenStreetMap: a suburb, village, town, trading centre... */
-export interface Place {
-  name: string;
-  /** Where it is, e.g. "Kampala" (shown under the name). */
-  area: string;
-  lat: number;
-  lng: number;
-  /** How far round the point to search: half the place's size, between 2 and 15 km. */
-  radiusKm: number;
-}
+/** A row for the Location box. Without a point, ask `point(id)` once it is picked (Google). */
+export type PlaceRow = Pick<Place, 'name' | 'area'> &
+  Partial<Place> & { id?: string; source: 'google' | 'osm' };
 
 interface NominatimHit {
   lat: string;
@@ -22,20 +17,6 @@ interface NominatimHit {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MIN_RADIUS_KM = 2;
-const MAX_RADIUS_KM = 15;
-
-/** Size of a bounding box (south, north, west, east) as a search radius in km. */
-export function radiusOf(box: NominatimHit['boundingbox']): number {
-  if (!box) return MIN_RADIUS_KM;
-  const [s, n, w, e] = box.map(Number) as [number, number, number, number];
-  const kmLat = (n - s) * 111;
-  const kmLng = (e - w) * 111 * Math.cos((((s + n) / 2) * Math.PI) / 180);
-  const half = Math.sqrt(kmLat ** 2 + kmLng ** 2) / 2;
-  if (!Number.isFinite(half)) return MIN_RADIUS_KM;
-  return Math.round(Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, half)) * 10) / 10;
-}
-
 /**
  * Place names → map points, so "Mengo" searches round Mengo instead of all of Kampala (owner, 2026-12-18).
  * OpenStreetMap's free Nominatim service, Uganda only. Its rules are kept: at most one request a second (queued
@@ -49,9 +30,39 @@ export class PlacesService {
   private readonly cache = new Map<string, { at: number; places: Place[] }>();
   private queue: Promise<unknown> = Promise.resolve();
   private last = 0;
+  private readonly google =
+    env.GOOGLE_MAPS_API_KEY && env.GEOCODER !== 'off' && env.NODE_ENV !== 'test'
+      ? new GooglePlaces(env.GOOGLE_MAPS_API_KEY)
+      : null;
+
+  /**
+   * Rows for the Location box while someone types: Google Maps when there is a key (owner, 2026-12-19), else, or when
+   * Google fails (no credit, wrong key), OpenStreetMap.
+   */
+  async suggest(text: string, session?: string): Promise<PlaceRow[]> {
+    const q = text.trim().slice(0, 60);
+    if (this.google && q.length >= 3)
+      try {
+        return (await this.google.suggest(q, session)).map((p) => ({ ...p, source: 'google' }));
+      } catch (e) {
+        this.logger.warn(`Google suggestions failed, using OpenStreetMap: ${(e as Error).message}`);
+      }
+    return (await this.find(q)).map((p) => ({ ...p, source: 'osm' }));
+  }
+
+  /** The point of a Google place, or null. */
+  async point(id: string, session?: string) {
+    if (!this.google) return null;
+    try {
+      return await this.google.point(id, session);
+    } catch (e) {
+      this.logger.warn(`Google place details failed: ${(e as Error).message}`);
+      return null;
+    }
+  }
 
   get enabled() {
-    return env.GEOCODER === 'osm' && env.NODE_ENV !== 'test';
+    return env.GEOCODER !== 'off' && env.NODE_ENV !== 'test';
   }
 
   /** Up to 5 places matching the text, best first. */

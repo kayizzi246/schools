@@ -50,7 +50,7 @@ const ratings: Opt[] = [
 export const FILTERS: Record<Category, FilterDef[]> = {
   schools: [
     { kind: 'multi', key: 'level', label: 'Level', options: o(SCHOOL_LEVELS) },
-    { kind: 'multi', key: 'district', label: 'District', options: 'districts' },
+    { kind: 'multi', key: 'district', label: 'Location', options: 'districts' },
     { kind: 'radius', key: 'radiusKm', label: 'Distance' },
     {
       kind: 'range',

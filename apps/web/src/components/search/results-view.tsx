@@ -226,6 +226,8 @@ function Pagination({
   );
 }
 
+const WIDER_KM = 10;
+
 function EmptyState({ data, params }: { data: SearchResponse; params: Record<string, string | undefined> }) {
   const s = data.suggestions;
   const relax = s?.relaxFilter;
@@ -248,9 +250,20 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
             ?
           </li>
         )}
+        {/* A small area often has no school of its own: look a little further out first. */}
+        {params.where && params.lat && Number(params.radiusKm ?? 3) < WIDER_KM && (
+          <li>
+            <Link
+              className="font-semibold text-navy underline"
+              href={link(params, { radiusKm: String(WIDER_KM), page: undefined })}
+            >
+              Look within {WIDER_KM} km of {titleCase(params.where)}
+            </Link>
+          </li>
+        )}
         {relax && (
           <li>
-            Remove the <strong>{label(relax.key)}</strong> filter to see{' '}
+            Remove the <strong>{relax.key === 'where' ? 'location' : label(relax.key)}</strong> filter to see{' '}
             <Link
               className="font-semibold text-navy underline"
               href={link(params, {
@@ -258,6 +271,8 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
                 ...(relax.key === 'feesMin' || relax.key === 'feesMax'
                   ? { feesMin: undefined, feesMax: undefined }
                   : {}),
+                // A place goes with its point on the map.
+                ...(relax.key === 'where' ? { lat: undefined, lng: undefined, radiusKm: undefined } : {}),
                 page: undefined,
               })}
             >

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Header, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  NotFoundException,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { FREE_RESULTS, searchParamsSchema, type SearchParams, type SearchResponse } from '@edu/shared';
@@ -18,7 +29,12 @@ const topSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(5),
 });
 
-const placesSchema = z.object({ q: z.string().trim().min(1).max(60) });
+const session = z
+  .string()
+  .regex(/^[\w-]{8,36}$/)
+  .optional();
+const placesSchema = z.object({ q: z.string().trim().min(1).max(60), session });
+const pointSchema = z.object({ id: z.string().regex(/^[\w-]{10,300}$/), session });
 
 @ApiTags('search')
 @Controller('search')
@@ -71,12 +87,22 @@ export class SearchController {
     return this.search.topRated(q.category, few ? Math.min(q.limit, FREE_RESULTS) : q.limit);
   }
 
-  /** Places in Uganda for the District box ("Mengo" → Mengo, Kampala), from OpenStreetMap. Cached; a few a second. */
+  /** Places in Uganda for the Location box ("Mengo" → Mengo, Kampala), from Google Maps or OpenStreetMap. */
   @Get('places')
-  @Header('Cache-Control', 'public, max-age=86400')
+  @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 30 * T, ttl: 60_000 } })
   async placeList(@Query(new ZodPipe(placesSchema)) q: z.infer<typeof placesSchema>) {
-    return (await this.places.find(q.q)).map(({ name, area }) => ({ name, area }));
+    return this.places.suggest(q.q, q.session);
+  }
+
+  /** Where a picked Google place is. */
+  @Get('places/point')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30 * T, ttl: 60_000 } })
+  async placePoint(@Query(new ZodPipe(pointSchema)) q: z.infer<typeof pointSchema>) {
+    const point = await this.places.point(q.id, q.session);
+    if (!point) throw new NotFoundException('Place not found');
+    return point;
   }
 
   @Get('suggest')

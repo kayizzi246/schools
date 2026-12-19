@@ -27,13 +27,13 @@ export const RANK_COLS =
  * then the fees and the buttons in one row (owner, 2026-12-12: lower, name easy to read).
  */
 const CARD_SM =
-  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1.5 max-xl:px-3 max-xl:py-2 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
+  "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1 max-xl:px-2.5 max-xl:py-1.5 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
   'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.4fr)_minmax(168px,0.8fr)_194px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
 
 /** A column after the name: a thin line on its left (desktop). */
-const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
+const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-3';
 
 /** The box around a list of result rows (rows are cards on phones, so nothing scrolls sideways any more). */
 export function RankScroll({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -115,7 +115,7 @@ export function ListingRow({
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:gap-x-4 xl:px-4 xl:py-2',
+        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:px-3 xl:py-1.5',
         CARD_SM,
         showLead ? RANK_COLS : PLAIN_COLS,
         'bg-white ring-[#e3e8ee]',
@@ -145,7 +145,7 @@ export function ListingRow({
           id={result.id}
           href={d.href}
           className={cn(
-            'block size-[76px] shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-black/5 xl:size-24',
+            'block size-16 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-black/5 xl:size-[72px]',
           )}
           tabIndex={-1}
           aria-hidden
@@ -157,7 +157,7 @@ export function ListingRow({
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-full w-full bg-white object-contain p-2 [image-rendering:-webkit-optimize-contrast] xl:p-2.5"
+              className="h-full w-full bg-white object-contain p-1.5 [image-rendering:-webkit-optimize-contrast]"
             />
           ) : (
             <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
@@ -166,9 +166,11 @@ export function ListingRow({
         <div className="min-w-0">
           <h3
             className={cn(
-              'leading-tight font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
-              // Material titles are long: a size smaller than schools' names (owner, 2026-12-18).
-              d.kindLabel === 'Material' ? 'text-[15.5px] md:text-[16px]' : 'text-[17px]',
+              'font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
+              // Small names (owner, 2026-12-19); material titles are long, so they keep their own size.
+              d.kindLabel === 'Material'
+                ? 'text-[14.5px] leading-tight md:text-[15px] md:leading-tight'
+                : 'text-[15px] leading-tight',
             )}
           >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
@@ -409,7 +411,7 @@ export function RankedHeader({ category }: { category: string }) {
     <div
       aria-hidden
       className={cn(
-        'grid gap-x-4 rounded-[12px] bg-navy px-4 py-2.5 text-xs font-semibold tracking-wide text-white uppercase max-xl:hidden',
+        'grid gap-x-3 rounded-[12px] bg-navy px-3 py-2 text-xs font-semibold tracking-wide text-white uppercase max-xl:hidden',
         RANK_COLS,
       )}
     >

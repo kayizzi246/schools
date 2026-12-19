@@ -95,7 +95,7 @@ export function SearchResultsView({
 
         {/* Results on the same soft tinted band as "Top schools" on the home page. */}
         <div className="bg-[#f4f7f5]">
-          <div className="container-wide py-8 md:py-12">
+          <div className="container-wide py-4 md:py-6">
             <h2 className="sr-only">
               {listTitle}{' '}
               <span data-testid="result-count" aria-live="polite">
@@ -108,8 +108,8 @@ export function SearchResultsView({
               </span>
             </h2>
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-              <div className="min-w-0 space-y-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="min-w-0 space-y-3">
                 <ActiveChips lists={lists} />
                 {instView && (
                   <div

@@ -29,7 +29,7 @@ export function LoadMore({
   const [busy, setBusy] = useState(false);
   if (next > totalPages && !extra.length) return null;
   return (
-    <div className="space-y-3 md:hidden">
+    <div className="space-y-2 md:hidden">
       {extra.length > 0 && (
         <ResultsTable
           kind={kind}

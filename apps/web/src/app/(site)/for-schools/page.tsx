@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import Link from 'next/link';
 import { GlowBand } from '@/components/layout/glow-band';
+import { NewYearCountdown, StepArt } from '@/components/for-schools/motion';
+import { Fireworks, GoldYear, SchoolBus, type Burst } from '@/components/home/new-year';
+import { SectionReveal } from '@/components/motion/section-reveal';
 import { PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
 import { serverApi } from '@/lib/server-api';
 
@@ -31,17 +34,32 @@ const STEPS = [
   { title: 'Parents message you', body: 'Reply from your phone or computer.' },
 ];
 
+/** Kept to the sides, away from the words. */
+const BURSTS: Burst[] = [
+  [9, 22, 110, '#ffd27a', 0],
+  [20, 62, 80, '#7ee2a8', 1.4, true],
+  [28, 26, 70, '#ff9d5c', 2.5, true],
+  [73, 28, 76, '#7ee2a8', 0.7, true],
+  [82, 60, 90, '#ffd27a', 2, true],
+  [91, 24, 120, '#ff9d5c', 1.1],
+];
+
 const h2 = 'text-center text-[25px] leading-tight font-[900] tracking-[-0.01em] text-ink sm:text-[31px]';
 
-/** Kept very simple (owner, 2026-12-19): one message, three steps, the prices. */
+/**
+ * Kept very simple (owner, 2026-12-19): one message, three steps, the prices. The same day the owner asked for
+ * "2027" animations: fireworks, a gold year, a school bus and small moving drawings on the steps.
+ */
 export default async function ForSchools() {
   const plans = (await serverApi<Plan[]>('/plans', { revalidate: 3600 }).catch(() => null)) ?? FALLBACK;
   return (
     // White right down to the footer (covers the layout's bottom padding).
     <div className="-mb-16 bg-white pb-16">
-      <GlowBand className="on-green">
-        <section className="container-page py-12 text-center sm:py-16">
-          <h1 className="text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-white sm:text-[41px] lg:text-[47px]">
+      <GlowBand className="on-green relative isolate overflow-hidden">
+        <Fireworks bursts={BURSTS} />
+        <section className="container-page pt-10 pb-28 text-center sm:pt-14 sm:pb-32">
+          <GoldYear className="text-[72px] sm:text-[96px] lg:text-[120px]" />
+          <h1 className="mt-4 text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-balance text-white sm:text-[41px] lg:text-[47px]">
             List your school for free
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
@@ -49,11 +67,12 @@ export default async function ForSchools() {
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="mt-7 inline-flex min-h-12 items-center justify-center rounded-[9px] bg-orange px-7 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+            className="mt-7 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-7 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             List my school
           </Link>
-          <p className="mt-3 text-[15px] text-white/85">
+          <NewYearCountdown />
+          <p className="mt-1 text-[15px] text-white/85">
             University or college?{' '}
             <Link
               href="/register?type=INSTITUTION_ADMIN"
@@ -63,56 +82,58 @@ export default async function ForSchools() {
             </Link>
           </p>
         </section>
+        <SchoolBus />
       </GlowBand>
 
-      <section id="how" className="container-page scroll-mt-24 pt-12 sm:pt-16">
-        <h2 className={h2}>How it works</h2>
-        <ol className="mx-auto mt-8 grid max-w-4xl gap-6 md:grid-cols-3 md:gap-8">
-          {STEPS.map(({ title, body }, i) => (
-            <li key={title} className="flex gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
-              <span
-                aria-hidden
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-bg text-[17px] font-bold text-navy"
-              >
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="text-[18px] font-bold text-ink">{title}</h3>
-                <p className="mt-1 text-[15.5px] leading-relaxed text-muted">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <SectionReveal>
+        <section id="how" className="container-page scroll-mt-24 pt-12 sm:pt-16">
+          <h2 className={h2}>How it works</h2>
+          <ol className="mx-auto mt-8 grid max-w-4xl gap-6 md:grid-cols-3 md:gap-8">
+            {STEPS.map(({ title, body }, i) => (
+              <li key={title} className="flex gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
+                <StepArt step={i} />
+                <div>
+                  <h3 className="text-[18px] font-bold text-ink">
+                    {i + 1}. {title}
+                  </h3>
+                  <p className="mt-1 text-[15.5px] leading-relaxed text-muted">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </SectionReveal>
 
-      <section id="plans" className="container-page scroll-mt-24 pt-14 sm:pt-20">
-        <h2 className={h2}>Prices</h2>
-        <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
-          Start free. Pay per term with Mobile Money or card.
-        </p>
-        <div className="mx-auto mt-8 grid max-w-5xl gap-4 lg:grid-cols-3">
-          {plans.slice(0, 3).map((p) => {
-            const main = p.code === 'STANDARD';
-            return (
-              <PriceCard
-                key={p.code}
-                id={p.code}
-                name={p.name}
-                {...schoolPlanCopy(p.code)}
-                priceUGX={p.priceUGX}
-                periodDays={p.periodDays}
-                main={main}
-                badge={main ? 'Recommended' : undefined}
-                action={
-                  <Link href="/register?type=SCHOOL_ADMIN" className={priceButton(main)}>
-                    {p.priceUGX ? `Choose ${p.name}` : 'Start free'}
-                  </Link>
-                }
-              />
-            );
-          })}
-        </div>
-      </section>
+      <SectionReveal>
+        <section id="plans" className="container-page scroll-mt-24 pt-14 sm:pt-20">
+          <h2 className={h2}>Prices</h2>
+          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
+            Start free. Pay per term with Mobile Money or card.
+          </p>
+          <div className="mx-auto mt-8 grid max-w-5xl gap-4 lg:grid-cols-3">
+            {plans.slice(0, 3).map((p) => {
+              const main = p.code === 'STANDARD';
+              return (
+                <PriceCard
+                  key={p.code}
+                  id={p.code}
+                  name={p.name}
+                  {...schoolPlanCopy(p.code)}
+                  priceUGX={p.priceUGX}
+                  periodDays={p.periodDays}
+                  main={main}
+                  badge={main ? 'Recommended' : undefined}
+                  action={
+                    <Link href="/register?type=SCHOOL_ADMIN" className={priceButton(main)}>
+                      {p.priceUGX ? `Choose ${p.name}` : 'Start free'}
+                    </Link>
+                  }
+                />
+              );
+            })}
+          </div>
+        </section>
+      </SectionReveal>
     </div>
   );
 }

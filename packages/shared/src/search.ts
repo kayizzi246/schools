@@ -13,6 +13,7 @@ import {
   RELIGIONS,
   SCHOOL_LEVELS,
   STUDY_MODES,
+  type Category,
 } from './constants';
 
 export const SORTS = [
@@ -226,8 +227,21 @@ export interface SearchResponse {
   results: SearchResult[];
   /** Results this visitor does not get without a pass (only set when there are some). */
   locked?: number;
-  suggestions?: { didYouMean?: string; relaxFilter?: { key: string; count: number } };
+  /** What the words of the search were read as: ["Secondary", "Boarding", "in Gulu"]. */
+  readAs?: string[];
+  suggestions?: {
+    didYouMean?: string;
+    relaxFilter?: { key: string; count: number };
+    /** Nothing in the place that was typed: the same search without it. */
+    elsewhere?: { place: string; q: string; count: number };
+  };
   searchId?: string;
+}
+
+/** GET /search/matches: how many of each kind match, for the header search. */
+export interface SearchMatches {
+  counts: Record<Category, number>;
+  best: Category;
 }
 
 export interface Suggestion {

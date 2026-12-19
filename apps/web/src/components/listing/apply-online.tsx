@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ClipboardList, LockKeyhole, Pencil, Send, X } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { schoolApplicationSchema } from '@edu/shared';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -145,7 +144,6 @@ export function ApplyOnline({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
   const path = usePathname();
@@ -389,15 +387,12 @@ export function ApplyOnline({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
             {done ? (
               <div className="text-center">
-                <motion.span
+                <span
                   aria-hidden
-                  className="mx-auto grid size-20 place-items-center rounded-full bg-[#15803d] text-white"
-                  initial={reduce ? false : { scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+                  className="mx-auto grid size-20 place-items-center rounded-full bg-[#15803d] text-white ease-[cubic-bezier(.34,1.56,.64,1)] motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in-0 motion-safe:zoom-in-50"
                 >
                   <Check className="size-10" strokeWidth={3} />
-                </motion.span>
+                </span>
                 <p className="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-ink">
                   {schoolName} has the application for <strong>{f.childName.trim()}</strong>, {f.classLabel}.
                 </p>
@@ -438,12 +433,9 @@ export function ApplyOnline({
                 </Link>
               </div>
             ) : (
-              <motion.div
+              <div
                 key={step}
-                initial={reduce ? false : { opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                className="space-y-4"
+                className="space-y-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:slide-in-from-right-6"
               >
                 <FormAlert>{error}</FormAlert>
                 {step === 0 && (
@@ -609,7 +601,7 @@ export function ApplyOnline({
                     </div>
                   </>
                 )}
-              </motion.div>
+              </div>
             )}
           </div>
 

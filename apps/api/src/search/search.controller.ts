@@ -34,6 +34,7 @@ const session = z
   .regex(/^[\w-]{8,36}$/)
   .optional();
 const placesSchema = z.object({ q: z.string().trim().min(1).max(60), session });
+const matchesSchema = z.object({ q: z.string().trim().min(2).max(100) });
 const pointSchema = z.object({ id: z.string().regex(/^[\w-]{10,300}$/), session });
 
 @ApiTags('search')
@@ -103,6 +104,13 @@ export class SearchController {
     const point = await this.places.point(q.id, q.session);
     if (!point) throw new NotFoundException('Place not found');
     return point;
+  }
+
+  /** Numbers for the header search: schools, courses and materials that match the words. */
+  @Get('matches')
+  @Throttle({ default: { limit: 120 * T, ttl: 60_000 } })
+  matches(@Query(new ZodPipe(matchesSchema)) { q }: z.infer<typeof matchesSchema>) {
+    return this.search.matches(q);
   }
 
   @Get('suggest')

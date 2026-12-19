@@ -422,9 +422,3 @@ export function RankedHeader({ category }: { category: string }) {
     </div>
   );
 }
-
-/** Rank of the i-th result on a page; featured results are skipped (they are not ranked). */
-export function ranks(results: SearchResult[], page: number, pageSize: number): (number | null)[] {
-  let n = (page - 1) * pageSize;
-  return results.map((r) => (r.featured ? null : ++n));
-}

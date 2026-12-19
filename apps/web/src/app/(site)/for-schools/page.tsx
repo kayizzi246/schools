@@ -12,6 +12,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'For schools, universities and colleges',
   description: 'List your school or institution for free and get messages from parents and students.',
+  alternates: { canonical: '/for-schools' },
 };
 
 interface Plan {

@@ -4,11 +4,11 @@ import type { SearchResponse } from '@edu/shared';
 import { HomeCta } from '@/components/home/home-cta';
 import { JsonLd } from '@/components/listing/json-ld';
 import { getLists } from '@/lib/search-data';
-import { searchHref, toCategory } from '@/lib/search-url';
-import { ranks } from './result-card';
-import { ResultsTable, lockedName, tableKind } from './results-table';
+import { CATEGORY_PATH, searchHref, toCategory } from '@/lib/search-url';
+import { lockedName, ranks, tableKind } from './results-kind';
+import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
-import { SearchHero } from './search-hero';
+import { CATEGORY_HEADING, SearchHero } from './search-hero';
 import { SearchPanel } from './search-panel';
 import { SearchSidebar } from './search-sidebar';
 import { UnlockMore } from './unlock-more';
@@ -104,6 +104,22 @@ export async function SeoLanding({
       {category !== 'materials' && (
         <HomeCta audience={category === 'institutions' ? 'institutions' : 'schools'} />
       )}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: site },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: CATEGORY_HEADING[category].tab,
+              item: `${site}${CATEGORY_PATH[category]}`,
+            },
+            { '@type': 'ListItem', position: 3, name: title },
+          ],
+        }}
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

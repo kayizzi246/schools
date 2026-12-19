@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import type { Category } from '@edu/shared';
 import { flatten, getLists, runSearch } from '@/lib/search-data';
-import { sectionOfPath, type Section } from '@/lib/search-url';
+import { CATEGORY_PATH, sectionOfPath, type Section } from '@/lib/search-url';
+import { hasFilters } from '@/lib/seo';
 import { SearchResultsView } from './results-view';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -10,6 +11,60 @@ const WHAT: Record<Category, string> = {
   schools: 'Schools',
   institutions: 'Universities, colleges & courses',
   materials: 'E-learning materials',
+};
+
+/** Title and text in Google for the plain pages, in the words people search with. */
+const LANDING: Record<string, { title: string; description: string }> = {
+  '/schools': {
+    title: 'Schools in Uganda: fees, boarding & reviews',
+    description:
+      'Find nursery, primary and secondary schools in Uganda. Compare school fees per term, day or boarding, location and reviews from parents.',
+  },
+  '/schools/nursery': {
+    title: 'Nursery schools & kindergartens in Uganda',
+    description:
+      'Nursery schools and kindergartens in Uganda: baby, middle and top class. Compare fees per term, location and reviews from parents.',
+  },
+  '/schools/primary': {
+    title: 'Primary schools in Uganda: fees per term',
+    description:
+      'Primary schools in Uganda, P1 to P7, day and boarding. Compare school fees per term, location and reviews from parents.',
+  },
+  '/schools/secondary': {
+    title: 'Secondary schools in Uganda: O-Level & A-Level',
+    description:
+      'Secondary schools in Uganda for S1 and S5 entry, day and boarding. Compare fees per term, subject combinations, location and reviews.',
+  },
+  '/institutions': {
+    title: 'Universities & colleges in Uganda: courses & tuition',
+    description:
+      'Universities, colleges and vocational institutes in Uganda. Compare courses, tuition per semester, intakes and entry requirements.',
+  },
+  '/universities': {
+    title: 'Universities in Uganda: courses, tuition & intakes',
+    description:
+      'Universities in Uganda with their degree, diploma and postgraduate courses. Compare tuition per semester, intakes and entry requirements.',
+  },
+  '/colleges': {
+    title: 'Colleges in Uganda: certificate & diploma courses',
+    description:
+      'Colleges in Uganda with certificate and diploma courses. Compare tuition per semester, intakes and entry requirements.',
+  },
+  '/vocational': {
+    title: 'Vocational & technical institutes in Uganda',
+    description:
+      'Technical and vocational institutes in Uganda with hands-on courses. Compare fees per semester, intakes and entry requirements.',
+  },
+  '/materials': {
+    title: 'Past papers, notes & study materials for Uganda',
+    description:
+      'Past papers, notes, revision guides, e-books and video lessons for learners in Uganda, by class and subject. Free and paid.',
+  },
+  '/materials/past-papers': {
+    title: 'Past papers for Uganda: PLE, UCE & UACE',
+    description:
+      'Past papers for learners in Uganda by level and subject, many with answers. Free and paid downloads.',
+  },
 };
 
 export async function categorySearchMetadata(
@@ -24,10 +79,15 @@ export async function categorySearchMetadata(
       : category === 'materials'
         ? ''
         : ' in Uganda';
-  const filtered = Object.keys(p).length > 0;
+  const filtered = hasFilters(p);
+  const path = section?.path ?? CATEGORY_PATH[category];
+  const landing = filtered ? undefined : LANDING[path];
   return {
-    title: `${p.q ? `${p.q}: ` : ''}${section?.title ?? WHAT[category]}${where}`,
-    description: section ? `${section.title} in Uganda: ${section.sub}.` : undefined,
+    title: landing?.title ?? `${p.q ? `${p.q}: ` : ''}${section?.title ?? WHAT[category]}${where}`,
+    description:
+      landing?.description ?? (section ? `${section.title} in Uganda: ${section.sub}.` : undefined),
+    // The same page whatever code a campaign or Facebook adds to the link.
+    alternates: filtered ? undefined : { canonical: path },
     // The plain page is a landing page; filtered/keyword variants are not indexed.
     robots: { index: !filtered, follow: true },
   };

@@ -1,7 +1,8 @@
-import type { SearchResult } from '@edu/shared';
-import { RankedHeader, RankScroll, ResultCard } from './result-card';
+'use client'; // the page then carries each result once, as data, instead of every row's markup a second time
 
-export type TableKind = 'school' | 'programme' | 'institution' | 'material';
+import type { SearchResult } from '@edu/shared';
+import type { TableKind } from './results-kind';
+import { RankedHeader, RankScroll, ResultCard } from './result-card';
 
 const HEADER_CATEGORY: Record<TableKind, string> = {
   school: 'schools',
@@ -39,23 +40,4 @@ export function ResultsTable({
       </ol>
     </RankScroll>
   );
-}
-
-/** "41 more schools" under the list of a visitor without a pass. */
-export const lockedName = (kind: TableKind, n: number) =>
-  ({
-    school: n === 1 ? 'school' : 'schools',
-    programme: n === 1 ? 'programme' : 'programmes',
-    institution: n === 1 ? 'university or college' : 'universities and colleges',
-    material: n === 1 ? 'material' : 'materials',
-  })[kind];
-
-export function tableKind(category: string, view: string | undefined): TableKind {
-  return category === 'schools'
-    ? 'school'
-    : category === 'materials'
-      ? 'material'
-      : view === 'institutions'
-        ? 'institution'
-        : 'programme';
 }

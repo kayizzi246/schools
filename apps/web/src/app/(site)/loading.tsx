@@ -5,7 +5,7 @@
  */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading" className="animate-pulse motion-reduce:animate-none">
+    <div role="status" aria-label="Loading" className="min-h-screen animate-pulse motion-reduce:animate-none">
       <div className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)]">
         <div className="container-page flex flex-col gap-3 py-3 md:items-center md:py-5">
           <div className="h-10 w-full rounded-[14px] bg-white/[.08] md:h-11 md:w-[420px] md:rounded-full" />

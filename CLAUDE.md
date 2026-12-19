@@ -113,6 +113,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Parent pass on/off: `ACCESS_PASS_REQUIRED=false` (API env) = profiles and Compare open to all, no pass pop-up (compose default for now; `true` to bring it back)
 - Google Maps in the Location box: on as soon as `GOOGLE_MAPS_API_KEY` (API env) is filled in, else OpenStreetMap; steps in docs/GOOGLE_MAPS.md
 - WhatsApp alerts to schools: `WHATSAPP_PROVIDER=console` in dev (printed in the API log); production set-up and the two Meta templates in docs/WHATSAPP.md
+- Google Search Console: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (web build value); plan for more visitors in docs/GROWTH.md
 - Backups (Coolify stack): automatic `backup` service; copy to PC: `powershell -ExecutionPolicy Bypass -File infra\scripts\download-backups.ps1`
 - Production (GHCR variant): `docker-compose.prod.yml` + `.env.prod.example`; step by step in docs/DEPLOY.md. In the api container: `node scripts/migrate.cjs`, `node scripts/s3-setup.cjs`
 - Restore test: `infra/scripts/restore-test.sh <backup.dmp>`

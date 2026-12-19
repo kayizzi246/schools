@@ -30,7 +30,8 @@ const TONE: Record<string, { head: string; chip: string; pill: string }> = {
  * School fees as a full table (owner, 2026-12-12: "advanced tables"; colours 2026-12-14): a Per term / Per year switch
  * (orange when chosen), each column in its own colour (header and amount chips), class names as green pills, the
  * cheapest class in each column in green with a "Lowest" badge, a "Boarding extra" column when the school has both,
- * and coloured "from" pills in a warm footer. Scrolls sideways in its box on narrow phones.
+ * and coloured "from" pills in a warm footer. Phones: tight cells, so Day and Boarding are both on the screen at once
+ * (the "Lowest" badge and "UGX" are left out there; the lowest amount is still green).
  */
 export function FeesTable({
   fees,
@@ -52,7 +53,8 @@ export function FeesTable({
     cols.map((t) => [t, Math.min(...fees.filter((f) => f.boardingType === t).map((f) => f.tuitionUGX))]),
   ) as Record<string, number>;
   const money = (n: number) => (n * k).toLocaleString();
-  const th = 'px-4 py-3.5 text-[13px] font-extrabold tracking-[0.06em] text-white uppercase sm:px-4';
+  const th =
+    'px-2.5 py-3.5 text-[13px] font-extrabold tracking-[0.06em] text-white uppercase max-sm:tracking-normal sm:px-4';
 
   return (
     <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_10px_30px_-18px_rgba(15,63,34,.45)] ring-1 ring-black/5">
@@ -80,12 +82,13 @@ export function FeesTable({
           <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12.5px] font-bold text-white">
             <BadgeCheck className="size-3.5" aria-hidden /> Lowest
           </span>
-          cheapest class in each column
+          <span className="max-sm:hidden">cheapest class in each column</span>
+          <span className="sm:hidden">is in green</span>
         </span>
       </div>
 
       <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
-        <table className="w-full min-w-[340px] text-left text-[15px] tabular-nums">
+        <table className="w-full text-left text-[15px] tabular-nums">
           <caption className="sr-only">
             School fees per class, {perYear ? 'per year (3 terms)' : 'per term'}, in UGX
           </caption>
@@ -115,32 +118,35 @@ export function FeesTable({
                   key={c}
                   className={cn('transition-colors hover:bg-[#fff7ea]', i % 2 === 1 && 'bg-[#f8faf9]')}
                 >
-                  <th scope="row" className="px-4 py-3 whitespace-nowrap sm:px-4">
-                    <span className="inline-flex min-w-12 justify-center rounded-full bg-[#dcfce7] px-3 py-1 text-[14px] font-extrabold text-[#14532d]">
+                  <th scope="row" className="px-2.5 py-3 sm:px-4 sm:whitespace-nowrap">
+                    <span className="inline-flex min-w-12 justify-center rounded-[14px] bg-[#dcfce7] px-2.5 py-1 text-[14px] leading-snug sm:rounded-full sm:px-3 font-extrabold text-[#14532d]">
                       {shortClass(c)}
                     </span>
                   </th>
                   {cols.map((t) => {
                     const f = cell(c, t);
                     return (
-                      <td key={t} className="px-4 py-3 text-right align-middle sm:px-4">
+                      <td
+                        key={t}
+                        className="px-1.5 py-3 text-right align-middle last:pr-2.5 sm:px-4 sm:last:pr-4"
+                      >
                         {f ? (
                           <>
                             <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                               {f.tuitionUGX === lowest[t] && classes.length > 1 && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12px] font-bold text-white">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12px] font-bold text-white max-sm:sr-only">
                                   <BadgeCheck className="size-3" aria-hidden /> Lowest
                                 </span>
                               )}
                               <span
                                 className={cn(
-                                  'inline-flex items-baseline gap-1 rounded-[10px] px-3 py-1.5',
+                                  'inline-flex items-baseline gap-1 rounded-[10px] px-2 py-1.5 sm:px-3',
                                   f.tuitionUGX === lowest[t] && classes.length > 1
                                     ? 'bg-[#dcfce7] text-[#14532d] ring-1 ring-[#16a34a]/30'
                                     : TONE[t]!.chip,
                                 )}
                               >
-                                <span className="text-[12px] font-semibold">UGX</span>
+                                <span className="text-[12px] font-semibold max-sm:sr-only">UGX</span>
                                 <span className="font-extrabold">{money(f.tuitionUGX)}</span>
                               </span>
                             </span>

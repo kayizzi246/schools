@@ -10,7 +10,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <SiteHeader strip={content} />
-      <main id="main" tabIndex={-1} className="min-h-[60vh] pb-10 outline-none">
+      {/* flow-root: a page band that reaches up under the header does not pull the whole <main> with it, so nothing
+          jumps when the loading shape makes way for the page. */}
+      <main id="main" tabIndex={-1} className="flow-root min-h-[60vh] pb-10 outline-none">
         {children}
       </main>
       <SiteFooter content={content} />

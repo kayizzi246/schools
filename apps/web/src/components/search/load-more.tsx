@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { PAGE_SIZE, type Category, type SearchResponse, type SearchResult } from '@edu/shared';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { ranks } from './result-card';
-import { ResultsTable, type TableKind } from './results-table';
+import { ranks, type TableKind } from './results-kind';
+import { ResultsTable } from './results-table';
 
 /** Phones: "Load more" appends the next page instead of numbered pagination. */
 export function LoadMore({

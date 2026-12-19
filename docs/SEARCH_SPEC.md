@@ -125,6 +125,14 @@ Plan level **does not** change this score. **[CONFIRM]**
 - A featured item is not repeated lower on the same page.
 - Featured items rotate fairly (random seed per day) when more than 3 qualify.
 
+### Words in the search box
+
+`q` is read before it is matched (2026-12-19, `apps/api/src/search/understand.ts`): level or class, day / boarding, gender,
+religion, district or suburb, "under 800,000", "cheap" (lowest price first), "best" (top rated); courses: award, study
+mode, type; materials: subject, class, kind, free. Only the words left over are looked for in names. Nothing found: a
+second try with the spelling repaired. The answer has `readAs`, which the page shows as "Showing: …".
+`GET /search/matches?q=` gives the numbers per category for the header search.
+
 ## 6. Results UI
 
 - Category tabs with counts for the current query.

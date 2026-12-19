@@ -15,7 +15,8 @@ import {
   Search,
   type LucideIcon,
 } from 'lucide-react';
-import type { Suggestion } from '@edu/shared';
+import type { Category, SearchMatches, Suggestion } from '@edu/shared';
+import { MATCH_NOUN, matchHref } from '@/components/search/matches';
 import { track } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,12 @@ const TYPE_LABEL: Record<Suggestion['type'], string> = {
   material: 'Material',
   district: 'District',
 };
+
+const DIRECTORIES: { category: Category; label: string; Icon: LucideIcon }[] = [
+  { category: 'schools', label: 'Schools', Icon: School },
+  { category: 'institutions', label: 'Courses', Icon: GraduationCap },
+  { category: 'materials', label: 'Notes and past papers', Icon: BookOpen },
+];
 
 type Row = { key: string; label: string; hint?: string; href: string; Icon: LucideIcon };
 
@@ -70,6 +77,8 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [items, setItems] = useState<Suggestion[]>([]);
+  /** Numbers per directory, with the words they are for (an older answer must not lead the way). */
+  const [matches, setMatches] = useState<(SearchMatches & { q: string }) | null>(null);
   const [active, setActive] = useState(0);
   const [mac, setMac] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -106,20 +115,43 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
       void api<Suggestion[]>(`/search/suggest?q=${encodeURIComponent(term)}`)
         .then(setItems)
         .catch(() => setItems([]));
+      void api<SearchMatches>(`/search/matches?q=${encodeURIComponent(term)}`)
+        .then((m) => setMatches({ ...m, q: term }))
+        .catch(() => setMatches(null));
     }, 160);
     return () => clearTimeout(t);
   }, [q]);
 
   const term = q.trim();
+  // The directory the words most likely mean comes first, so Enter opens it; then the others that have something.
+  const known = matches?.q === term ? matches : null;
+  const directories = known
+    ? DIRECTORIES.filter((d) => known.counts[d.category] > 0).sort(
+        (a, b) => Number(b.category === known.best) - Number(a.category === known.best),
+      )
+    : [];
   const rows: Row[] = term
     ? [
-        {
-          key: 'all',
-          label: `Search for “${term}”`,
-          hint: 'All schools, courses and materials',
-          href: searchHref({ q: term }, 'schools'),
-          Icon: Search,
-        },
+        ...(directories.length
+          ? directories.map((d) => {
+              const n = known!.counts[d.category];
+              return {
+                key: `all-${d.category}`,
+                label: `${d.label} for “${term}”`,
+                hint: `${n.toLocaleString()} ${MATCH_NOUN[d.category][n === 1 ? 0 : 1]}`,
+                href: matchHref(d.category, term),
+                Icon: d.Icon,
+              };
+            })
+          : [
+              {
+                key: 'all-schools',
+                label: `Search for “${term}”`,
+                hint: 'Schools, courses and materials',
+                href: searchHref({ q: term }, 'schools'),
+                Icon: Search,
+              },
+            ]),
         ...items.map((s, i) => ({
           key: `${s.type}-${s.value}-${i}`,
           label: s.label,
@@ -132,8 +164,15 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => setActive(0), [term, items.length]);
 
-  function go(row: Row) {
-    if (row.key === 'all') track('search', { search_term: term, category: 'schools' });
+  async function go(row: Row) {
+    if (row.key.startsWith('all-')) {
+      track('search', { search_term: term, category: row.key.slice(4) });
+      // Enter before the numbers came: ask first, so "nursing certificate" never lands among the schools.
+      if (!known && term.length > 1) {
+        const m = await api<SearchMatches>(`/search/matches?q=${encodeURIComponent(term)}`).catch(() => null);
+        if (m) row = { ...row, href: matchHref(m.best, term) };
+      }
+    }
     setOpen(false);
     router.push(row.href);
   }
@@ -148,7 +187,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const row = rows[active];
-      if (row) go(row);
+      if (row) void go(row);
     }
   }
 
@@ -220,7 +259,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => go(r)}
+                onClick={() => void go(r)}
                 className={cn(
                   'flex min-h-12 cursor-pointer items-center gap-3 rounded-[12px] px-3',
                   i === active ? 'bg-page text-navy' : 'text-ink',

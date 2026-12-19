@@ -7,6 +7,7 @@ import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 import { NavProgress } from '@/components/layout/nav-progress';
 import { BRAND } from '@/lib/brand';
+import { SHARE_DEFAULTS, SITE } from '@/lib/seo';
 
 // Geist for headings and the logo; Host Grotesk for all other text and for the dashboards (owner, 2026-12-16).
 // globals.css reads both variables.
@@ -16,8 +17,6 @@ const hostGrotesk = localFont({
   weight: '300 800',
   display: 'swap',
 });
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -30,6 +29,10 @@ export const metadata: Metadata = {
   applicationName: BRAND,
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
+  openGraph: SHARE_DEFAULTS,
+  twitter: { card: 'summary_large_image' },
+  // Google Search Console: the code of its "HTML tag" check.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },
 };
 export const viewport: Viewport = { themeColor: '#14532d', width: 'device-width', initialScale: 1 };
 

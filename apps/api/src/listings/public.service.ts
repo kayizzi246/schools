@@ -51,6 +51,7 @@ export class PublicService {
       const v = (p.variants ?? {}) as Record<string, string>;
       return {
         url: publicUrl(v.lg ?? p.key),
+        medium: publicUrl(v.md ?? v.lg ?? p.key),
         thumb: publicUrl(v.sm ?? v.md ?? p.key),
         caption: p.caption,
         isCover: p.isCover,

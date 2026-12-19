@@ -7,7 +7,7 @@ import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
-import { ensureSaved, toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
+import { ensureSaved, saveAfterLogin, toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
 
 /**
@@ -32,7 +32,11 @@ export function ShortlistButton({
   const { requirePass } = useAccess();
   const [busy, setBusy] = useState(false);
 
-  const toLogin = () => router.push(`/login?next=${encodeURIComponent(path)}`);
+  /** A new visitor makes an account (with a link to log in), comes back to the same list, and the item is saved. */
+  const toAccount = () => {
+    saveAfterLogin(targetType, targetId);
+    router.push(`/register?next=${encodeURIComponent(path + window.location.search)}`);
+  };
 
   async function save(change: typeof toggleSaved | typeof ensureSaved) {
     setBusy(true);
@@ -40,7 +44,7 @@ export function ShortlistButton({
       await change(targetType, targetId);
     } catch (e) {
       // The pass is switched off on the server and nobody is logged in: no pop-up came, so log in first.
-      if (e instanceof ApiError && e.status === 401) toLogin();
+      if (e instanceof ApiError && e.status === 401) toAccount();
     } finally {
       setBusy(false);
     }
@@ -48,7 +52,7 @@ export function ShortlistButton({
 
   function press() {
     if (on) return void save(toggleSaved);
-    if (targetType === 'MATERIAL') return user ? void save(toggleSaved) : toLogin();
+    if (targetType === 'MATERIAL') return user ? void save(toggleSaved) : toAccount();
     requirePass(() => void save(ensureSaved));
   }
 

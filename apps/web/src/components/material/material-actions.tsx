@@ -45,7 +45,8 @@ export function MaterialActions({
   }
 
   async function go() {
-    if (!user) return router.push(`/login?next=${encodeURIComponent(path)}`);
+    // Most buyers are new: the short sign-up first, which also has the link to log in.
+    if (!user) return router.push(`/register?next=${encodeURIComponent(path)}`);
     if (priceUGX > 0) return setBuying(true); // pay in a pop-up (owner, 2026-12-14)
     setPending(true);
     setError(null);
@@ -59,16 +60,24 @@ export function MaterialActions({
     }
   }
 
+  const Icon = priceUGX === 0 ? Download : ShoppingCart;
+  const text = pending ? 'Please wait…' : priceUGX === 0 ? 'Get it free' : `Buy for ${ugx(priceUGX)}`;
+
   return (
     <div className="space-y-2">
+      {/* Phones: the button stays at the bottom of the screen; the card with the price is far down the page. */}
+      <div
+        role="region"
+        aria-label={priceUGX === 0 ? 'Get this material' : 'Buy this material'}
+        className="contact-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden"
+      >
+        <Button className="mx-auto flex min-h-12 w-full max-w-xl" onClick={go} disabled={pending || loading}>
+          <Icon className="size-4" aria-hidden /> {text}
+        </Button>
+      </div>
       <FormAlert>{error}</FormAlert>
       <Button className="w-full" onClick={go} disabled={pending || loading} data-testid="material-buy">
-        {priceUGX === 0 ? (
-          <Download className="size-4" aria-hidden />
-        ) : (
-          <ShoppingCart className="size-4" aria-hidden />
-        )}
-        {pending ? 'Please wait…' : priceUGX === 0 ? 'Get it free' : `Buy for ${ugx(priceUGX)}`}
+        <Icon className="size-4" aria-hidden /> {text}
       </Button>
       {priceUGX > 0 && (
         <p className="text-center text-xs text-muted">Pay with MTN MoMo, Airtel Money or card via Pesapal.</p>

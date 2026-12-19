@@ -21,6 +21,7 @@ import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { coverText } from '@/lib/bursary';
 import { date } from '@/lib/format';
 import { flatten, getLists } from '@/lib/search-data';
+import { hasFilters } from '@/lib/seo';
 import { serverApi } from '@/lib/server-api';
 import { DropdownInput } from '@/components/dashboard/dropdown';
 import { cn } from '@/lib/utils';
@@ -60,11 +61,12 @@ interface Result {
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const p = flatten(await searchParams);
-  const filtered = Object.values(p).some(Boolean);
+  const filtered = hasFilters(p);
   return {
     title: 'Bursaries & scholarships in Uganda',
     description:
       'Bursaries and scholarships from verified schools, universities and colleges in Uganda: who can apply, what they cover and the deadline.',
+    alternates: filtered ? undefined : { canonical: '/bursaries' },
     robots: { index: !filtered, follow: true },
   };
 }
@@ -101,6 +103,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
     const s = u.toString();
     return s ? `/bursaries?${s}` : '/bursaries';
   };
+  const filtered = Boolean(p.q || p.district || p.cover || p.level);
   const all = data?.allCount ?? 0;
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
@@ -256,13 +259,19 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             ) : data.items.length === 0 ? (
               <div className="rounded-[16px] p-6 text-center ring-1 ring-[#e3e8ee]">
                 <HandCoins className="mx-auto size-10 text-muted" aria-hidden />
-                <p className="mt-3 text-xl font-bold text-ink">No open bursaries match</p>
-                <p className="mt-1 text-muted">Try another level or district, or clear the search.</p>
+                <p className="mt-3 text-xl font-bold text-ink">
+                  {filtered ? 'No open bursaries match' : 'No bursaries are open right now'}
+                </p>
+                <p className="mt-1 text-muted">
+                  {filtered
+                    ? 'Try another level or district, or clear the search.'
+                    : 'Schools add them during the year. You can also ask a school if it helps with fees.'}
+                </p>
                 <Link
-                  href="/bursaries"
+                  href={filtered ? '/bursaries' : '/schools'}
                   className="mt-3 inline-flex min-h-11 items-center font-semibold text-navy underline"
                 >
-                  See all bursaries
+                  {filtered ? 'See all bursaries' : 'Find a school to ask'}
                 </Link>
               </div>
             ) : (

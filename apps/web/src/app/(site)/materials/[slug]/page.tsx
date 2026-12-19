@@ -23,6 +23,7 @@ import { JsonLd } from '@/components/listing/json-ld';
 import { MaterialMiniCard } from '@/components/listing/mini-cards';
 import { GoodToKnow, ProfilePage, anchorScroll, profileAction } from '@/components/listing/profile-parts';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
+import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
@@ -31,6 +32,7 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Stars } from '@/components/ui/stars';
 import { EMPTY, label, ugx } from '@/lib/format';
+import { shareCard } from '@/lib/seo';
 import { serverApi } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 
@@ -75,9 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const m = await serverApi<Material>(`/materials/${slug}`, { revalidate: 300 });
   if (!m) return { title: 'Not found' };
+  const desc = `${label(m.type)} for ${label(m.level)} ${m.subject.name}${m.classLabel ? ` (${m.classLabel})` : ''} by ${m.provider.displayName}.`;
   return {
     title: `${m.title} (${m.priceUGX ? ugx(m.priceUGX) : 'Free'})`,
-    description: `${label(m.type)} for ${label(m.level)} ${m.subject.name}${m.classLabel ? ` (${m.classLabel})` : ''} by ${m.provider.displayName}.`,
+    description: desc,
+    openGraph: shareCard(m.title, desc, m.coverUrl),
     alternates: { canonical: `/materials/${slug}` },
   };
 }
@@ -169,6 +173,7 @@ export default async function MaterialPage({ params }: Props) {
                         size="md"
                         className={profileAction}
                       />
+                      <ShareButton title={m.title} path={`/materials/${slug}`} className={profileAction} />
                     </>
                   }
                   meta={<Stars value={m.avgRating} count={m.reviewCount} />}

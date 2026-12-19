@@ -7,9 +7,10 @@ import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
 import type { Lists } from './lists';
 import { LoadMore } from './load-more';
-import { ranks } from './result-card';
+import { MATCH_NOUN, matchHref } from './matches';
+import { lockedName, ranks, tableKind } from './results-kind';
 import { RecentlyViewed } from './recently-viewed';
-import { ResultsTable, lockedName, tableKind } from './results-table';
+import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
@@ -37,6 +38,8 @@ const NOT_KEPT = new Set(['q', 'where', 'page', 'category', 'lat', 'lng', 'radiu
 /** Link to this search with some params changed (stays on the category or section page). */
 const link = (params: Record<string, string | undefined>, patch: Record<string, string | undefined> = {}) =>
   searchHref({ ...params, ...patch });
+
+const NEAR_ME = /\bnear ?me\b|\bnear ?by\b/i;
 
 const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -133,6 +136,21 @@ export function SearchResultsView({
                   </div>
                 )}
 
+                {/* What we made of the words, so nobody wonders why these are the results. */}
+                {data.total > 0 && data.readAs && (
+                  <p className="text-[15px] text-muted" data-testid="read-as">
+                    Showing: <strong className="font-semibold text-ink">{data.readAs.join(' · ')}</strong>
+                  </p>
+                )}
+                {data.total > 0 &&
+                  !params.lat &&
+                  category !== 'materials' &&
+                  NEAR_ME.test(params.q ?? '') && (
+                    <p className="text-[15px] text-muted">
+                      To see what is close to you, tap <strong className="text-ink">Location</strong>, then{' '}
+                      <strong className="text-ink">Near me</strong>.
+                    </p>
+                  )}
                 {data.total === 0 ? (
                   <EmptyState data={data} params={params} />
                 ) : (
@@ -227,17 +245,75 @@ function Pagination({
 }
 
 const WIDER_KM = 10;
+/** Filters by the name a visitor knows. */
+const FILTER_NAME: Record<string, string> = {
+  where: 'location',
+  district: 'location',
+  radiusKm: 'distance',
+  feesMin: 'fees',
+  feesMax: 'fees',
+  tuitionMin: 'fees',
+  tuitionMax: 'fees',
+  boarding: 'day or boarding',
+};
 
 function EmptyState({ data, params }: { data: SearchResponse; params: Record<string, string | undefined> }) {
   const s = data.suggestions;
   const relax = s?.relaxFilter;
-  const otherCats = Object.entries(data.counts).filter(([c, n]) => c !== data.category && n > 0);
+  const category = data.category as Category;
+  const otherCats = (Object.entries(data.counts) as [Category, number][])
+    .filter(([c, n]) => c !== category && n > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const km = Number(params.radiusKm ?? 0);
+  const near = Boolean(params.lat && !params.where);
+  const heading = s?.elsewhere
+    ? `No ${NOUN[category][1]} in ${s.elsewhere.place} yet`
+    : near
+      ? `No ${NOUN[category][1]} within ${km || 5} km of you`
+      : `No ${params.q ? NOUN[category][1] : 'results'}${params.q ? ` for “${params.q}”` : ''}`;
   return (
     <div className="rounded-[14px] border border-line bg-white p-6 text-center" data-testid="empty-state">
       <SearchX className="mx-auto size-10 text-muted" aria-hidden />
-      <h2 className="mt-3 text-xl font-bold">No results{params.q ? ` for “${params.q}”` : ''}</h2>
-      <p className="mt-1 text-muted">Try fewer filters or a different spelling.</p>
+      <h2 className="mt-3 text-xl font-bold">{heading}</h2>
+      <p className="mt-1 text-muted">
+        {otherCats.length && !s?.elsewhere ? 'But we found these:' : 'Here is what you can try:'}
+      </p>
+      {/* The words belong to another directory ("nursing certificate" among the schools): that comes first, and large. */}
+      {params.q && !s?.elsewhere && otherCats.length > 0 && (
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {otherCats.map(([c, n]) => (
+            <Link
+              key={c}
+              className="inline-flex min-h-11 items-center rounded-[9px] bg-navy px-4 font-semibold text-white hover:bg-navy-deep"
+              href={matchHref(c, params.q!)}
+            >
+              {n.toLocaleString()} {MATCH_NOUN[c][n === 1 ? 0 : 1]}
+            </Link>
+          ))}
+        </div>
+      )}
       <ul className="mx-auto mt-4 max-w-md space-y-2 text-left">
+        {s?.elsewhere && (
+          <li>
+            <Link
+              className="font-semibold text-navy underline"
+              href={link(params, { q: s.elsewhere.q || undefined, page: undefined })}
+            >
+              See {s.elsewhere.count.toLocaleString()} {NOUN[category][s.elsewhere.count === 1 ? 0 : 1]} in
+              other places
+            </Link>
+          </li>
+        )}
+        {near && km < 50 && (
+          <li>
+            <Link
+              className="font-semibold text-navy underline"
+              href={link(params, { radiusKm: km < 20 ? '20' : '50', page: undefined })}
+            >
+              Look within {km < 20 ? 20 : 50} km of you
+            </Link>
+          </li>
+        )}
         {s?.didYouMean && (
           <li>
             Did you mean{' '}
@@ -263,7 +339,8 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
         )}
         {relax && (
           <li>
-            Remove the <strong>{relax.key === 'where' ? 'location' : label(relax.key)}</strong> filter to see{' '}
+            Remove the <strong>{FILTER_NAME[relax.key] ?? label(relax.key).toLowerCase()}</strong> filter to
+            see{' '}
             <Link
               className="font-semibold text-navy underline"
               href={link(params, {
@@ -272,7 +349,9 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
                   ? { feesMin: undefined, feesMax: undefined }
                   : {}),
                 // A place goes with its point on the map.
-                ...(relax.key === 'where' ? { lat: undefined, lng: undefined, radiusKm: undefined } : {}),
+                ...(relax.key === 'where' || relax.key === 'radiusKm'
+                  ? { lat: undefined, lng: undefined, radiusKm: undefined }
+                  : {}),
                 page: undefined,
               })}
             >
@@ -280,19 +359,9 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
             </Link>
           </li>
         )}
-        {otherCats.map(([c, n]) => (
-          <li key={c}>
-            <Link className="font-semibold text-navy underline" href={link({ q: params.q }, { category: c })}>
-              {n} matching {TAB_LABEL[c as Category].toLowerCase()}
-            </Link>
-          </li>
-        ))}
         <li>
-          <Link
-            className="font-semibold text-navy underline"
-            href={searchHref({}, data.category as Category)}
-          >
-            Browse all {TAB_LABEL[data.category as Category].toLowerCase()}
+          <Link className="font-semibold text-navy underline" href={searchHref({}, category)}>
+            Browse all {TAB_LABEL[category].toLowerCase()}
           </Link>
         </li>
       </ul>

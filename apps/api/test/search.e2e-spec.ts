@@ -176,4 +176,96 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     const typo = await request(app.getHttpServer()).get('/search/suggest?q=kampla').expect(200);
     expect(JSON.stringify(typo.body)).toContain('Kampala');
   });
+
+  describe('the words people type', () => {
+    type School = Result & { levels: string[]; boardingType: string };
+    const schools = async (q: string) => {
+      const { body } = await get(`category=schools&q=${encodeURIComponent(q)}`);
+      return { ...body, results: body.results as School[] } as {
+        total: number;
+        results: School[];
+        readAs?: string[];
+        suggestions?: { didYouMean?: string; elsewhere?: { place: string; q: string; count: number } };
+      };
+    };
+
+    it.each([
+      ['S1', 'O_LEVEL'],
+      ['senior one', 'O_LEVEL'],
+      ['P7', 'PRIMARY'],
+      ['baby class', 'KINDERGARTEN'],
+      ['primary mukono', 'PRIMARY'],
+    ])('%s finds schools with that level only', async (q, level) => {
+      const r = await schools(q);
+      expect(r.total).toBeGreaterThan(0);
+      for (const s of r.results) expect(s.levels).toContain(level);
+    });
+
+    it('repairs spelling: "secondry", "boding"', async () => {
+      for (const q of ['secondry', 'boding']) expect((await schools(q)).total).toBeGreaterThan(0);
+      for (const s of (await schools('boding')).results)
+        expect(['BOARDING', 'BOTH']).toContain(s.boardingType);
+    });
+
+    it('finds suburbs and keeps to the place', async () => {
+      const r = await schools('ntinda');
+      expect(r.total).toBeGreaterThan(0);
+      expect(r.readAs).toEqual(['in Ntinda']);
+      for (const s of (await schools('secondary mukono')).results) expect(s.district).toBe('Mukono');
+    });
+
+    it('a district without schools: says so and offers the rest, never the same word again', async () => {
+      const r = await schools('day secondary gulu');
+      expect(r.total).toBe(0);
+      expect(r.suggestions?.elsewhere).toMatchObject({ place: 'Gulu', q: 'day secondary' });
+      expect(r.suggestions?.elsewhere?.count).toBeGreaterThan(0);
+      expect((await schools('secondry gulu')).suggestions?.elsewhere).toMatchObject({
+        place: 'Gulu',
+        q: 'secondary',
+      });
+      expect((await schools('gulu')).suggestions?.didYouMean?.toLowerCase()).not.toBe('gulu');
+    });
+
+    it('"cheap schools" and "under 800,000" go by fees', async () => {
+      const cheap = (await schools('cheap schools')).results.map((s) => s.feesFrom).filter((x) => x !== null);
+      expect(cheap.length).toBeGreaterThan(1);
+      expect(cheap).toEqual([...cheap].sort((a, b) => a - b));
+      const r = await schools('under 800,000');
+      expect(r.total).toBeGreaterThan(0);
+      for (const s of r.results) expect(s.feesFrom).toBeLessThanOrEqual(800_000);
+    });
+
+    it('still finds a school by its name', async () => {
+      const { name } = await prisma.school.findFirstOrThrow({ where: { status: 'VERIFIED' } });
+      expect((await schools(name)).results.map((s) => s.name)).toContain(name);
+    });
+
+    it('materials: "maths" and "UNEB maths S4"', async () => {
+      for (const q of ['maths', 'UNEB maths S4', 'biology s4']) {
+        const { body } = await get(`category=materials&q=${encodeURIComponent(q)}`);
+        expect(body.total).toBeGreaterThan(0);
+        for (const m of body.results as { subject: string }[])
+          expect(m.subject).toBe(q.includes('maths') ? 'Mathematics' : 'Biology');
+      }
+    });
+
+    it('a college in a course search shows the fee of that course', async () => {
+      const { body } = await get('category=institutions&view=institutions&q=nursing%20certificate');
+      expect(body.total).toBeGreaterThan(0);
+      const one = body.results[0] as { id: string; tuitionFrom: number };
+      const courses = await prisma.programme.findMany({
+        where: { institutionId: one.id, status: 'PUBLISHED', awardLevel: 'CERTIFICATE' },
+      });
+      expect(courses.map((c) => c.tuitionPerSemesterUGX)).toContain(one.tuitionFrom);
+    });
+
+    it('the header search counts every directory and picks the likely one', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/search/matches?q=nursing%20certificate')
+        .expect(200);
+      expect(body.best).toBe('institutions');
+      expect(body.counts.institutions).toBeGreaterThan(0);
+      await request(app.getHttpServer()).get('/search/matches?q=a').expect(400);
+    });
+  });
 });

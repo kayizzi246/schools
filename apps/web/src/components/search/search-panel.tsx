@@ -29,14 +29,33 @@ const LOC_KEYS = ['lat', 'lng', 'radiusKm', 'where'] as const;
 const NO_LOC = { lat: '', lng: '', radiusKm: '', where: '' };
 /** "Near me" covers this many km round the phone. */
 const NEAR_ME_KM = '5';
+const NEAR_ME = /\b(near ?me|near ?by|close to me)\b/i;
 import { RollingHint } from './rolling-hint';
 import type { Lists } from './lists';
 
 /** From which width a dropdown sits in the bar itself; below that (md up) it moves into the Filters dialog. */
 type At = 'md' | 'lg' | 'xl' | '2xl';
-type Field = { key: string; label: string; any: string; options: Opt[] | 'districts' | 'subjects'; at: At };
+type Field = {
+  key: string;
+  label: string;
+  any: string;
+  options: Opt[] | 'districts' | 'subjects';
+  at: At;
+  /** Phones have no Filters button, so the fees are a dropdown there; wider screens have them in Filters. */
+  phoneOnly?: boolean;
+};
 
 const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label: label(v) }));
+const upTo = (amounts: number[]): Opt[] =>
+  amounts.map((n) => ({ value: String(n), label: `Up to ${n.toLocaleString()}` }));
+
+/** "Secondary" is the filter of /schools/secondary: in the list, so it stays chosen when another box changes. */
+const SECONDARY = 'O_LEVEL,A_LEVEL';
+const LEVELS: Opt[] = [
+  ...o(SCHOOL_LEVELS).slice(0, 2),
+  { value: SECONDARY, label: 'Secondary' },
+  ...o(SCHOOL_LEVELS).slice(2),
+];
 
 /**
  * The one search on every search page (owner, 2026-12-11; one row like a property site's search bar, 2026-12-12):
@@ -46,8 +65,16 @@ const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label
  */
 const FIELDS: Record<Category, Field[]> = {
   schools: [
-    { key: 'level', label: 'Level', any: 'All levels', options: o(SCHOOL_LEVELS), at: 'md' },
+    { key: 'level', label: 'Level', any: 'All levels', options: LEVELS, at: 'md' },
     { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
+    {
+      key: 'feesMax',
+      label: 'Fees per term',
+      any: 'Any fees',
+      options: upTo([300_000, 500_000, 800_000, 1_000_000, 1_500_000, 2_500_000]),
+      at: 'md',
+      phoneOnly: true,
+    },
     { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES), at: 'lg' },
     { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl' },
     { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS), at: '2xl' },
@@ -55,6 +82,14 @@ const FIELDS: Record<Category, Field[]> = {
   institutions: [
     { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md' },
     { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
+    {
+      key: 'tuitionMax',
+      label: 'Fees per semester',
+      any: 'Any fees',
+      options: upTo([500_000, 800_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000]),
+      at: 'md',
+      phoneOnly: true,
+    },
     { key: 'award', label: 'Award', any: 'All awards', options: o(AWARD_LEVELS), at: 'lg' },
     { key: 'mode', label: 'Study mode', any: 'All study modes', options: o(STUDY_MODES), at: 'xl' },
   ],
@@ -140,7 +175,8 @@ export function SearchPanel({
   }, [pending]);
   const fields = FIELDS[category];
   const extras = FILTERS[category].filter(
-    (f): f is Extra => f.kind !== 'radius' && !fields.some((b) => keysOf(f as Extra).includes(b.key)),
+    (f): f is Extra =>
+      f.kind !== 'radius' && !fields.some((b) => !b.phoneOnly && keysOf(f as Extra).includes(b.key)),
   );
   const extraKeys = extras.flatMap(keysOf);
   const optionsOf = (f: Field): Opt[] =>
@@ -148,7 +184,10 @@ export function SearchPanel({
       ? lists.districts.map((d) => ({ value: d.slug, label: d.name }))
       : f.options === 'subjects'
         ? lists.subjects.map((s) => ({ value: s.slug, label: s.name }))
-        : f.options;
+        : // An amount from a shared link that is not in the list.
+          f.phoneOnly && params[f.key] && !f.options.some((x) => x.value === params[f.key])
+          ? [...upTo([Number(params[f.key])]), ...f.options]
+          : f.options;
   const initial = Object.fromEntries(
     fields.map((f) => {
       const v = params[f.key] ?? '';
@@ -212,6 +251,30 @@ export function SearchPanel({
     return () => window.clearTimeout(t);
   }, [q, sentQ]);
 
+  const locate = (query: string) => {
+    if (!navigator.geolocation) {
+      window.alert('This browser cannot share your location. Please type a town or area.');
+      return;
+    }
+    setPending(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        go({ ...values, district: '' }, query, {
+          ...NO_LOC,
+          lat: pos.coords.latitude.toFixed(5),
+          lng: pos.coords.longitude.toFixed(5),
+          radiusKm: NEAR_ME_KM,
+          sort: 'distance',
+        }),
+      () => {
+        setPending(false);
+        window.alert(
+          'We could not get your location. Allow location for this site in your browser, or type a place such as Mengo.',
+        );
+      },
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
+    );
+  };
   // The Location box also finds places on the map and the phone's location (owner, 2026-12-18).
   const placeLabel =
     params.where && !params.district
@@ -221,30 +284,7 @@ export function SearchPanel({
         : null;
   const places: PlaceSearch = {
     current: placeLabel,
-    nearMe: () => {
-      if (!navigator.geolocation) {
-        window.alert('This browser cannot share your location. Please type a town or area.');
-        return;
-      }
-      setPending(true);
-      navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          go({ ...values, district: '' }, q, {
-            ...NO_LOC,
-            lat: pos.coords.latitude.toFixed(5),
-            lng: pos.coords.longitude.toFixed(5),
-            radiusKm: NEAR_ME_KM,
-            sort: 'distance',
-          }),
-        () => {
-          setPending(false);
-          window.alert(
-            'We could not get your location. Allow location for this site in your browser, or type a place such as Mengo.',
-          );
-        },
-        { enableHighAccuracy: false, timeout: 15_000, maximumAge: 5 * 60_000 },
-      );
-    },
+    nearMe: () => locate(q),
     pickPlace: async (place, session) => {
       setPending(true);
       let at: Partial<PlaceRow> | null = place;
@@ -286,7 +326,7 @@ export function SearchPanel({
           [more[a], more[b]] = [more[b]!, more[a]!];
       }
     setOpen(false);
-    go(values, q, more);
+    go({ ...values, ...more }, q, more);
   };
 
   const badge = (n: number) =>
@@ -303,6 +343,12 @@ export function SearchPanel({
       data-testid="search-panel"
       onSubmit={(e) => {
         e.preventDefault();
+        // "Primary near me": ask the phone where it is and search for the rest.
+        if (category !== 'materials' && NEAR_ME.test(q)) {
+          const query = q.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim();
+          setQ(query);
+          return locate(query);
+        }
         go(values, q);
       }}
       className="pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
@@ -326,6 +372,7 @@ export function SearchPanel({
             className={cn(
               'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
               IN_BAR[f.at],
+              f.phoneOnly && 'md:hidden',
             )}
           />
         ))}

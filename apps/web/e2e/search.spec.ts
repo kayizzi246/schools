@@ -206,7 +206,7 @@ test('AT-10 nonsense query shows the empty state with suggestions', async ({ pag
   await page.goto('/schools?q=zzqxw');
   const empty = page.locator('#main').getByTestId('empty-state');
   await expect(empty).toBeVisible();
-  await expect(empty).toContainText(/No results/i);
+  await expect(empty).toContainText('No schools for “zzqxw”');
   await expect(empty.getByRole('link').first()).toBeVisible();
 });
 

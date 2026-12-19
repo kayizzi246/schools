@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: 'How it works',
   description:
     'Find, compare and contact verified schools, universities and colleges in Uganda, and buy or download study materials.',
+  alternates: { canonical: '/how-it-works' },
 };
 
 type Step = { Icon: LucideIcon; text: React.ReactNode };

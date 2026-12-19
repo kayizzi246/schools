@@ -49,6 +49,7 @@ import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { BackButton } from '@/components/listing/back-button';
+import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
@@ -57,6 +58,7 @@ import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
 import { initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
+import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { BRAND } from '@/lib/brand';
@@ -142,12 +144,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return { title: 'School not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const s = g.data;
-  const desc = `${s.name}, ${s.district.name}: ${labels(s.levels)} · ${label(s.boardingType)} · fees from ${ugx(s.minFeeUGX)} per term. ${s.reviewCount} reviews.`;
+  const desc = `${s.name}, ${s.district.name}: ${labels(s.levels)} · ${label(s.boardingType)}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
   return {
     title: `${s.name}: fees, admissions & reviews`,
     description: desc,
     alternates: { canonical: `/schools/${slug}` },
-    openGraph: { title: s.name, description: desc, images: s.photos[0] ? [s.photos[0].url] : [] },
+    openGraph: shareCard(s.name, desc, s.photos[0]?.url),
     robots: s.verified ? undefined : { index: false },
   };
 }
@@ -252,6 +254,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                     label="Compare"
                     className={profileAction}
                   />
+                  <ShareButton title={s.name} path={`/schools/${s.slug}`} className={profileAction} />
                 </>
               }
               meta={

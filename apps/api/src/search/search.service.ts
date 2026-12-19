@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@edu/db';
 import {
+  CATEGORIES,
   DEFAULT_SETTINGS,
   FILTER_KEYS,
   INSTITUTION_TYPES,
@@ -9,7 +10,9 @@ import {
   PAGE_SIZE,
   SCHOOL_LEVELS,
   searchParamsSchema,
+  type Category,
   type SearchParams,
+  type SearchMatches,
   type SearchResponse,
   type SearchResult,
   type Suggestion,
@@ -17,6 +20,8 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { PlacesService } from './places.service';
+import { understand, guessCategory, type Understood } from './understand';
+import type { Area } from './areas';
 import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
 import { PLATFORM_SELLER } from '../auth/ownership.service';
@@ -25,30 +30,10 @@ const sql = Prisma.sql;
 const join = Prisma.join;
 const empty = Prisma.empty;
 
-/** Words in a query that act as soft filters ("primary boarding" → level + boarding). */
-const SCHOOL_KEYWORDS: Record<string, Prisma.Sql> = {
-  nursery: sql`'KINDERGARTEN' = ANY(s.levels)`,
-  kindergarten: sql`'KINDERGARTEN' = ANY(s.levels)`,
-  daycare: sql`'KINDERGARTEN' = ANY(s.levels)`,
-  primary: sql`'PRIMARY' = ANY(s.levels)`,
-  secondary: sql`s.levels && ARRAY['O_LEVEL','A_LEVEL']::"SchoolLevel"[]`,
-  'o-level': sql`'O_LEVEL' = ANY(s.levels)`,
-  olevel: sql`'O_LEVEL' = ANY(s.levels)`,
-  'a-level': sql`'A_LEVEL' = ANY(s.levels)`,
-  alevel: sql`'A_LEVEL' = ANY(s.levels)`,
-  boarding: sql`s."boardingType" IN ('BOARDING','BOTH')`,
-  day: sql`s."boardingType" IN ('DAY','BOTH')`,
-  girls: sql`s.gender = 'GIRLS'`,
-  boys: sql`s.gender = 'BOYS'`,
-  mixed: sql`s.gender = 'MIXED'`,
-  international: sql`s.curricula && ARRAY['CAMBRIDGE','IB']::"Curriculum"[]`,
-  cambridge: sql`'CAMBRIDGE' = ANY(s.curricula)`,
-  school: sql`TRUE`,
-  schools: sql`TRUE`,
-};
-
 interface Ctx {
   p: SearchParams;
+  /** Second try at reading the words: repairs spelling (see understand.ts). */
+  loose?: boolean;
   /** Point used for distance (GPS or district centre); null when unknown. */
   point: { lat: number; lng: number } | null;
   radiusKm: number | null;
@@ -118,10 +103,19 @@ export class SearchService {
   }
 
   private async compute(p: SearchParams): Promise<SearchResponse> {
-    const ctx = await this.context(p);
+    let ctx = await this.context(p);
     const featuredPerPage = await this.settings.get('featuredPerPage', DEFAULT_SETTINGS.featuredPerPage);
 
-    const { total, results } = await this.runCategory(ctx, featuredPerPage);
+    let { total, results } = await this.runCategory(ctx, featuredPerPage);
+    // Nothing found: read the words once more, with the spelling repaired.
+    if (total === 0 && p.q) {
+      const loose = { ...ctx, loose: true };
+      if (JSON.stringify(this.read(ctx)) !== JSON.stringify(this.read(loose))) {
+        // Also when it finds nothing: the suggestions then know the place ("secondry gulu").
+        ctx = loose;
+        ({ total, results } = await this.runCategory(ctx, featuredPerPage));
+      }
+    }
     if (p.preview)
       return {
         category: p.category,
@@ -142,6 +136,8 @@ export class SearchService {
       counts,
       results,
     };
+    const readAs = this.read(ctx).readAs;
+    if (readAs.length) response.readAs = readAs;
     if (total === 0) response.suggestions = await this.emptySuggestions(ctx, featuredPerPage);
 
     return response;
@@ -181,9 +177,56 @@ export class SearchService {
       .map(({ type, label, value, href }) => ({ type, label, value, href: href ?? undefined }));
   }
 
+  /** How many schools, courses and materials match, and the directory the words most likely mean (header search). */
+  async matches(q: string): Promise<SearchMatches> {
+    const p = searchParamsSchema.parse({ q });
+    const key = await cacheKey({ matches: p.q });
+    const hit = await getCached<SearchMatches>(key);
+    if (hit) return hit;
+    const ctx = await this.context(p);
+    const [strict, loose] = [
+      await this.categoryCounts(ctx),
+      await this.categoryCounts({ ...ctx, loose: true }),
+    ];
+    const counts = Object.fromEntries(CATEGORIES.map((c) => [c, strict[c] || loose[c] || 0])) as Record<
+      Category,
+      number
+    >;
+    const guess = guessCategory(p.q ?? '');
+    const best = counts[guess] ? guess : [...CATEGORIES].sort((a, b) => counts[b] - counts[a])[0]!;
+    const result = { counts, best };
+    await setCached(key, result);
+    return result;
+  }
+
+  // ───────────── the words of a search ─────────────
+
+  private read(ctx: Ctx, category: Category = ctx.p.category): Understood {
+    return understand(ctx.p.q, category, ctx.loose);
+  }
+
+  /** What the words mean, or a listing that simply has this name ("Day Star School", "Kira College"). */
+  private readOrNamed(u: Understood, cond: Prisma.Sql[], t: Prisma.Sql, q: string) {
+    const named = sql`(${t}."searchVector" @@ ${this.textQuery(q)} OR ${t}.name ILIKE ${`%${q}%`})`;
+    if (!cond.length) return u.readAs.length || !u.rest ? sql`TRUE` : named;
+    return sql`((${join(cond, ' AND ')}) OR ${named})`;
+  }
+
+  /** A well-known area: near its middle on the map, or its name in the address. */
+  private areaSql(area: Area, t: Prisma.Sql) {
+    // Whole words: "Kira" is not "Kakira".
+    const byText = sql`${t}.address ~* ${`\\m${area.name}\\M`}`;
+    if (area.lat === undefined || area.lng === undefined) return byText;
+    const pt = this.pointSql({ lat: area.lat, lng: area.lng });
+    return sql`(ST_DWithin(${t}.location, ${pt}, ${(area.radiusKm ?? 3) * 1000}) OR ${byText})`;
+  }
+
   // ───────────── context ─────────────
 
-  private async context(p: SearchParams): Promise<Ctx> {
+  private async context(asked: SearchParams): Promise<Ctx> {
+    // "Cheap schools", "best schools": the order comes from the words, unless one was picked.
+    const sort = understand(asked.q, asked.category).sort;
+    const p = sort && asked.sort === 'relevance' ? { ...asked, sort } : asked;
     let point = p.lat !== undefined && p.lng !== undefined ? { lat: p.lat, lng: p.lng } : null;
     let whereDistrictIds: string[] | null = null;
     let wherePlace: string | null = null;
@@ -337,26 +380,22 @@ export class SearchService {
     const w: Prisma.Sql[] = [sql`s.status = 'VERIFIED'`];
     const skip = (k: string) => opts.skip === k;
     if (p.q) {
-      const tokens = p.q
-        .toLowerCase()
-        .split(/[\s,]+/)
-        .filter(Boolean);
-      const kw = tokens.filter((t) => SCHOOL_KEYWORDS[t]);
-      const rest = tokens.filter((t) => !SCHOOL_KEYWORDS[t]);
-      const kwSql = kw.length
-        ? join(
-            kw.map((t) => SCHOOL_KEYWORDS[t]!),
-            ' AND ',
-          )
-        : null;
-      const restQ = rest.join(' ');
-      const textMatch = restQ
-        ? sql`(s."searchVector" @@ ${this.textQuery(restQ)} OR s.name % ${restQ} OR s.name ILIKE ${`%${restQ}%`} OR s.address ILIKE ${`%${restQ}%`})`
-        : null;
-      const full = sql`(s."searchVector" @@ ${this.textQuery(p.q)} OR s.name % ${p.q} OR s.name ILIKE ${`%${p.q}%`})`;
-      if (kwSql && textMatch) w.push(sql`((${kwSql} AND ${textMatch}) OR ${full})`);
-      else if (kwSql) w.push(sql`(${kwSql} OR ${full})`);
-      else if (textMatch) w.push(textMatch);
+      const u = this.read(ctx, 'schools');
+      const c: Prisma.Sql[] = [];
+      for (const l of u.levels) c.push(sql`s.levels && ${l}::"SchoolLevel"[]`);
+      if (u.day) c.push(sql`s."boardingType" IN ('DAY','BOTH')`);
+      if (u.boarding) c.push(sql`s."boardingType" IN ('BOARDING','BOTH')`);
+      if (u.gender) c.push(sql`s.gender = ${u.gender}::"Gender"`);
+      if (u.religion) c.push(sql`s.religion = ${u.religion}::"Religion"`);
+      if (u.curricula) c.push(sql`s.curricula && ${u.curricula}::"Curriculum"[]`);
+      if (u.maxUGX) c.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
+      if (u.district) c.push(sql`d.slug = ${u.district.slug}`);
+      if (u.area) c.push(this.areaSql(u.area, sql`s`));
+      if (u.rest)
+        c.push(
+          sql`(s."searchVector" @@ ${this.textQuery(u.rest)} OR s.name % ${u.rest} OR s.name ILIKE ${`%${u.rest}%`} OR s.address ILIKE ${`%${u.rest}%`})`,
+        );
+      w.push(this.readOrNamed(u, c, sql`s`, p.q));
     }
     if (ctx.whereDistrictIds && !skip('where'))
       w.push(sql`s."districtId" IN (${join(ctx.whereDistrictIds)})`);
@@ -391,8 +430,11 @@ export class SearchService {
   private feeCond(ctx: Ctx) {
     const p = ctx.p;
     const c: Prisma.Sql[] = [sql`f."schoolId" = s.id`];
-    if (p.boarding === 'DAY' || p.boarding === 'BOARDING')
-      c.push(sql`f."boardingType" = ${p.boarding}::"BoardingType"`);
+    const u = this.read(ctx, 'schools');
+    const boarding = p.boarding ?? (u.boarding === u.day ? undefined : u.boarding ? 'BOARDING' : 'DAY');
+    if (boarding === 'DAY' || boarding === 'BOARDING')
+      c.push(sql`f."boardingType" = ${boarding}::"BoardingType"`);
+    if (u.maxUGX) c.push(sql`f."tuitionUGX" <= ${u.maxUGX}`);
     if (p.feesMin !== undefined) c.push(sql`f."tuitionUGX" >= ${p.feesMin}`);
     if (p.feesMax !== undefined) c.push(sql`f."tuitionUGX" <= ${p.feesMax}`);
     return join(c, ' AND ');
@@ -401,8 +443,10 @@ export class SearchService {
   private async schools(ctx: Ctx, featuredPerPage: number) {
     const p = ctx.p;
     const dist = this.distanceExpr(sql`s.location`, ctx);
+    const u = this.read(ctx);
+    const words = u.rest || p.q || '';
     const textScore = p.q
-      ? sql`GREATEST(LEAST(1, ts_rank_cd(s."searchVector", ${this.textQuery(p.q)}) * 4), similarity(s.name, ${p.q}), CASE WHEN s.name ILIKE ${`%${p.q}%`} THEN 0.8 ELSE 0.5 END)`
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(s."searchVector", ${this.textQuery(words)}) * 4), similarity(s.name, ${p.q}), similarity(s.name, ${words}), CASE WHEN s.name ILIKE ${`%${p.q}%`} THEN 0.8 ELSE 0.5 END)`
       : sql`0`;
     const radius = ctx.radiusKm ?? 25;
     const distScore = ctx.point ? sql`GREATEST(0, 1 - LEAST(${dist}, ${radius}) / ${radius})` : sql`0`;
@@ -410,8 +454,15 @@ export class SearchService {
       + 5 * CASE WHEN s."responseTimeMins" IS NULL THEN 0.5 ELSE GREATEST(0, LEAST(1, 1 - (s."responseTimeMins" - 120) / 4200.0)) END
       + 10 * LEAST(1, ln(1 + s."popularity30d") / ln(501)))`;
     const feesFrom =
-      p.feesMin !== undefined || p.feesMax !== undefined || p.boarding === 'DAY' || p.boarding === 'BOARDING'
-        ? sql`(SELECT min(f."tuitionUGX") FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`
+      p.feesMin !== undefined ||
+      p.feesMax !== undefined ||
+      p.boarding === 'DAY' ||
+      p.boarding === 'BOARDING' ||
+      u.day ||
+      u.boarding ||
+      u.maxUGX
+        ? // A school found by its name alone may have no such fee: show its lowest.
+          sql`COALESCE((SELECT min(f."tuitionUGX") FROM "SchoolFee" f WHERE ${this.feeCond(ctx)}), s."minFeeUGX")`
         : sql`s."minFeeUGX"`;
 
     const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
@@ -426,7 +477,7 @@ export class SearchService {
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey",
-            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
           price: sql`"feesFrom"`,
@@ -463,14 +514,11 @@ export class SearchService {
 
   // ───────────── programmes / institutions ─────────────
 
-  programmeWhere(ctx: Ctx, opts: { skip?: string; institutionLevel?: boolean } = {}) {
+  programmeWhere(ctx: Ctx, opts: { skip?: string } = {}) {
     const p = ctx.p;
     const skip = (k: string) => opts.skip === k;
     const w: Prisma.Sql[] = [sql`i.status = 'VERIFIED'`, sql`pr.status = 'PUBLISHED'`];
-    if (p.q && !opts.institutionLevel)
-      w.push(
-        sql`(pr."searchVector" @@ ${this.textQuery(p.q)} OR pr.name % ${p.q} OR pr.name ILIKE ${`%${p.q}%`} OR i."searchVector" @@ ${this.textQuery(p.q)} OR i.name % ${p.q} OR i."shortName" ILIKE ${p.q})`,
-      );
+    if (p.q) w.push(this.courseWords(ctx));
     if (ctx.whereDistrictIds && !skip('where'))
       w.push(
         sql`(i."districtId" IN (${join(ctx.whereDistrictIds)}) OR EXISTS (SELECT 1 FROM "Campus" c WHERE c."institutionId" = i.id AND c."districtId" IN (${join(ctx.whereDistrictIds)})))`,
@@ -502,11 +550,34 @@ export class SearchService {
     return w;
   }
 
+  /** The words of a search against one programme (`pr`) of one institution (`i`, in district `d`). */
+  private courseWords(ctx: Ctx) {
+    const q = ctx.p.q ?? '';
+    const u = this.read(ctx, 'institutions');
+    const c: Prisma.Sql[] = [];
+    if (u.types.length) c.push(sql`i.type IN (${join(u.types.map((t) => sql`${t}::"InstitutionType"`))})`);
+    if (u.awards.length)
+      c.push(sql`pr."awardLevel" IN (${join(u.awards.map((a) => sql`${a}::"AwardLevel"`))})`);
+    if (u.modes.length) c.push(sql`pr."studyModes" && ${u.modes}::"StudyMode"[]`);
+    if (u.maxUGX) c.push(sql`pr."tuitionPerSemesterUGX" <= ${u.maxUGX}`);
+    if (u.district)
+      c.push(
+        sql`(d.slug = ${u.district.slug} OR EXISTS (SELECT 1 FROM "Campus" cp JOIN "District" cd ON cd.id = cp."districtId" WHERE cp."institutionId" = i.id AND cd.slug = ${u.district.slug}))`,
+      );
+    if (u.area) c.push(this.areaSql(u.area, sql`i`));
+    if (u.rest)
+      c.push(
+        sql`(pr."searchVector" @@ ${this.textQuery(u.rest)} OR pr.name % ${u.rest} OR pr.name ILIKE ${`%${u.rest}%`} OR i."searchVector" @@ ${this.textQuery(u.rest)} OR i.name % ${u.rest} OR i."shortName" ILIKE ${u.rest})`,
+      );
+    return sql`(${this.readOrNamed(u, c, sql`pr`, q)} OR i."searchVector" @@ ${this.textQuery(q)} OR i.name ILIKE ${`%${q}%`} OR i."shortName" ILIKE ${q})`;
+  }
+
   private async programmes(ctx: Ctx, featuredPerPage: number) {
     const p = ctx.p;
     const dist = this.distanceExpr(sql`i.location`, ctx);
+    const words = this.read(ctx).rest || p.q || '';
     const textScore = p.q
-      ? sql`GREATEST(LEAST(1, ts_rank_cd(pr."searchVector", ${this.textQuery(p.q)}) * 4), similarity(pr.name, ${p.q}), LEAST(0.7, ts_rank_cd(i."searchVector", ${this.textQuery(p.q)}) * 3))`
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(pr."searchVector", ${this.textQuery(words)}) * 4), similarity(pr.name, ${p.q}), similarity(pr.name, ${words}), LEAST(0.7, ts_rank_cd(i."searchVector", ${this.textQuery(words)}) * 3))`
       : sql`0`;
     const radius = ctx.radiusKm ?? 25;
     const score = sql`(40 * ${textScore} + 15 * ${ctx.point ? sql`GREATEST(0, 1 - LEAST(${dist}, ${radius}) / ${radius})` : sql`0`}
@@ -526,7 +597,7 @@ export class SearchService {
           i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
           ${dist} AS "distanceKm", ${score} AS score,
           i."logoKey",
-            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
+            (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
       return {
         count: sql`SELECT pr.id ${from}`,
         rows: featuredOnly ? sql`${select} ${from} ORDER BY i.id, score DESC` : sql`${select} ${from}`,
@@ -568,21 +639,17 @@ export class SearchService {
     const p = ctx.p;
     const dist = this.distanceExpr(sql`i.location`, ctx);
     const textScore = p.q
-      ? sql`GREATEST(LEAST(1, ts_rank_cd(i."searchVector", ${this.textQuery(p.q)}) * 4), similarity(i.name, ${p.q}))`
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(i."searchVector", ${this.textQuery(this.read(ctx).rest || p.q)}) * 4), similarity(i.name, ${p.q}))`
       : sql`0`;
     const score = sql`(40 * ${textScore} + 15 * i."profileScore" / 100.0 + 15 * ${this.ratingScore('i')} + 10 * LEAST(1, ln(1 + i."popularity30d") / ln(501)))`;
 
     const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
       // Institution matches when it has at least one programme matching the programme-level filters.
-      const pw = this.programmeWhere(ctx, { institutionLevel: true });
+      const pw = this.programmeWhere(ctx);
       const w: Prisma.Sql[] = [
         sql`i.status = 'VERIFIED'`,
         sql`EXISTS (SELECT 1 FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')})`,
       ];
-      if (p.q)
-        w.push(
-          sql`(i."searchVector" @@ ${this.textQuery(p.q)} OR i.name % ${p.q} OR i."shortName" ILIKE ${p.q} OR EXISTS (SELECT 1 FROM "Programme" pq WHERE pq."institutionId" = i.id AND pq.status = 'PUBLISHED' AND pq."searchVector" @@ ${this.textQuery(p.q)}))`,
-        );
       if (featuredOnly)
         w.push(sql`i."isFeatured" AND (i."featuredUntil" IS NULL OR i."featuredUntil" > now())`);
       if (excludeIds.length) w.push(sql`i.id NOT IN (${join(excludeIds)})`);
@@ -592,9 +659,9 @@ export class SearchService {
         rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng,
             d.name AS district, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
-            (SELECT min(x."tuitionPerSemesterUGX") FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "tuitionFrom",
+            (SELECT min(pr."tuitionPerSemesterUGX") FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')}) AS "tuitionFrom",
             i."logoKey",
-            (SELECT COALESCE(ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
+            (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
           price: sql`"tuitionFrom"`,
@@ -634,10 +701,22 @@ export class SearchService {
     const p = ctx.p;
     const skip = (k: string) => opts.skip === k;
     const w: Prisma.Sql[] = [sql`m.status = 'PUBLISHED'`];
-    if (p.q)
-      w.push(
-        sql`(m."searchVector" @@ ${this.textQuery(p.q)} OR m.title % ${p.q} OR m.title ILIKE ${`%${p.q}%`} OR sb.name ILIKE ${p.q} OR m."classLabel" ILIKE ${p.q})`,
-      );
+    if (p.q) {
+      const u = this.read(ctx, 'materials');
+      const c: Prisma.Sql[] = [];
+      if (u.classLabel) c.push(sql`m."classLabel" = ${u.classLabel}`);
+      else if (u.levels[0]) c.push(sql`m.level = ${u.levels[0][0]}::"MaterialLevel"`);
+      if (u.types.length) c.push(sql`m.type = ${u.types[0]}::"MaterialType"`);
+      if (u.subject) c.push(sql`sb.slug = ${u.subject}`);
+      if (u.price === 'FREE') c.push(sql`m."priceUGX" = 0`);
+      if (u.maxUGX) c.push(sql`m."priceUGX" <= ${u.maxUGX}`);
+      if (u.rest)
+        c.push(
+          sql`(m."searchVector" @@ ${this.textQuery(u.rest)} OR m.title % ${u.rest} OR m.title ILIKE ${`%${u.rest}%`})`,
+        );
+      const named = sql`(m."searchVector" @@ ${this.textQuery(p.q)} OR m.title ILIKE ${`%${p.q}%`})`;
+      if (c.length) w.push(sql`((${join(c, ' AND ')}) OR ${named})`);
+    }
     const levels = p.level?.filter((l) => (MATERIAL_LEVELS as readonly string[]).includes(l));
     if (levels?.length && !skip('level'))
       w.push(sql`m.level IN (${join(levels.map((l) => sql`${l}::"MaterialLevel"`))})`);
@@ -670,7 +749,7 @@ export class SearchService {
   private async materials(ctx: Ctx) {
     const p = ctx.p;
     const textScore = p.q
-      ? sql`GREATEST(LEAST(1, ts_rank_cd(m."searchVector", ${this.textQuery(p.q)}) * 4), similarity(m.title, ${p.q}))`
+      ? sql`GREATEST(LEAST(1, ts_rank_cd(m."searchVector", ${this.textQuery(this.read(ctx).rest || p.q)}) * 4), similarity(m.title, ${p.q}))`
       : sql`0`;
     const score = sql`(40 * ${textScore} + 15 * ${this.ratingScore('m')} + 15 * LEAST(1, ln(1 + m."salesCount" + m."downloadCount" / 5.0) / ln(201)) + 10 * LEAST(1, ln(1 + m."popularity30d") / ln(301)))`;
     const { total, rows } = await this.paged(ctx, 0, ({ excludeIds }) => {
@@ -740,9 +819,22 @@ export class SearchService {
     return { schools: s[0]?.n ?? 0, institutions: pr[0]?.n ?? 0, materials: m[0]?.n ?? 0 };
   }
 
-  private async emptySuggestions(ctx: Ctx, _featuredPerPage: number): Promise<SearchResponse['suggestions']> {
+  private async emptySuggestions(ctx: Ctx, featuredPerPage: number): Promise<SearchResponse['suggestions']> {
     const out: NonNullable<SearchResponse['suggestions']> = {};
     if (ctx.p.q) {
+      const found = async (q: string) =>
+        (
+          await this.runCategory(
+            await this.context({ ...ctx.p, q: q || undefined, page: 1 }),
+            featuredPerPage,
+          )
+        ).total;
+      // "S1 in Gulu", and no school in Gulu yet: offer the same search without the place.
+      const { withoutPlace: q, district, area } = this.read(ctx);
+      if (q !== undefined) {
+        const count = await found(q);
+        if (count > 0) out.elsewhere = { place: (district ?? area)!.name, q, count };
+      }
       const r = await this.prisma.$queryRaw<{ word: string }[]>(sql`
         SELECT word FROM (
           SELECT name AS word, similarity(name, ${ctx.p.q}) s FROM "School" WHERE status = 'VERIFIED'
@@ -750,8 +842,13 @@ export class SearchService {
             AND "institutionId" IN (SELECT id FROM "Institution" WHERE status = 'VERIFIED')
           UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "District"
           UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "Subject"
-        ) x WHERE s > 0.25 ORDER BY s DESC LIMIT 1`);
-      if (r[0]) out.didYouMean = r[0].word;
+        ) x WHERE s > 0.25 AND lower(word) <> lower(${ctx.p.q}) ORDER BY s DESC LIMIT 3`);
+      // Only a word that does find something here; otherwise the visitor goes round in circles.
+      for (const { word } of r)
+        if (await found(word)) {
+          out.didYouMean = word;
+          break;
+        }
     }
     // Which single filter, if removed, gives the most results?
     const active = FILTER_KEYS.filter((k) => ctx.p[k] !== undefined);

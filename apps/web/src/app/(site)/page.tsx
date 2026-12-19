@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Hero } from '@/components/home/hero';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
@@ -6,6 +7,9 @@ import { ExploreBlocks } from '@/components/home/explore-blocks';
 import { SectionReveal } from '@/components/motion/section-reveal';
 import { serverApi } from '@/lib/server-api';
 import { siteContent } from '@/lib/site-content';
+import { JsonLd } from '@/components/listing/json-ld';
+import { BRAND } from '@/lib/brand';
+import { SITE } from '@/lib/seo';
 
 /** Home shows the top 10 of each list; "See all" opens the full ranking (owner, 2026-12-15; was 5). */
 const TOP = 10;
@@ -53,6 +57,7 @@ async function topRanked(): Promise<RankedTab[]> {
 }
 
 export const revalidate = 300;
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function HomePage() {
   const [ranked, content] = await Promise.all([topRanked(), siteContent()]);
@@ -72,6 +77,22 @@ export default async function HomePage() {
           <HomeCta />
         </SectionReveal>
       </div>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'WebSite', '@id': `${SITE}/#website`, name: BRAND, url: SITE, inLanguage: 'en-UG' },
+            {
+              '@type': 'Organization',
+              '@id': `${SITE}/#organization`,
+              name: BRAND,
+              url: SITE,
+              logo: `${SITE}/icons/icon-512.png`,
+              areaServed: { '@type': 'Country', name: 'Uganda' },
+            },
+          ],
+        }}
+      />
     </>
   );
 }

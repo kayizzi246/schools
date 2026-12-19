@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 /** How long each picture stays in the large place. */
 const STAY_MS = 4500;
 
-type Photo = { url: string; thumb: string; caption: string | null };
+type Photo = { url: string; medium?: string; thumb: string; caption: string | null };
 
 /**
  * The cover photos at the top of a profile: a carousel that keeps its grid (owner, 2026-12-16). One large picture and
@@ -248,15 +248,19 @@ function HeroTile({
       aria-label={`Open photo: ${alt}`}
       className="photo-tile group cursor-zoom-in overflow-hidden bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- storage URL, already sized */}
-      <img
-        src={photo.url}
-        alt=""
-        draggable={false}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : undefined}
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-      />
+      {/* Phones get the 800px picture: less data and sooner on the screen. The viewer opens the large one. */}
+      <picture>
+        {photo.medium && <source media="(max-width: 639px)" srcSet={photo.medium} />}
+        {}
+        <img
+          src={photo.url}
+          alt=""
+          draggable={false}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
+      </picture>
       <span aria-hidden className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
     </button>
   );

@@ -33,6 +33,7 @@ import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { BackButton } from '@/components/listing/back-button';
 import { SchoolContact } from '@/components/listing/school-sections';
+import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
 import { RememberView } from '@/components/listing/remember-view';
@@ -41,6 +42,7 @@ import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { Badge } from '@/components/ui/badge';
 import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
@@ -99,11 +101,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return { title: 'Not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const i = g.data;
-  const desc = `${i.name} (${label(i.type)}) in ${i.district.name}: ${i.programmes.length} programmes, tuition per semester, intakes and reviews.`;
+  const desc = `${i.name} (${label(i.type)}) in ${i.district.name}: ${i.programmes.length} programme${i.programmes.length === 1 ? '' : 's'}, tuition per semester, intakes and reviews.`;
   return {
     title: `${i.name}: programmes, fees & intakes`,
     description: desc,
     alternates: { canonical: `/institutions/${slug}` },
+    openGraph: shareCard(i.name, desc, i.photos[0]?.url),
     robots: i.verified ? undefined : { index: false },
   };
 }
@@ -199,6 +202,7 @@ export default async function InstitutionPage({ params }: Props) {
                     size="md"
                     className={profileAction}
                   />
+                  <ShareButton title={i.name} path={`/institutions/${i.slug}`} className={profileAction} />
                 </>
               }
               meta={

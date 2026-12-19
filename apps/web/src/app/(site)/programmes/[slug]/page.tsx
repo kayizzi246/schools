@@ -35,11 +35,13 @@ import { PhotoHero } from '@/components/listing/photo-hero';
 import { ProfileLogo, ProfilePage, anchorScroll, profileAction } from '@/components/listing/profile-parts';
 import { RememberView } from '@/components/listing/remember-view';
 import { SchoolContact } from '@/components/listing/school-sections';
+import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { BRAND } from '@/lib/brand';
@@ -95,9 +97,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return { title: 'Not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const p = g.data;
+  const title = `${p.name} at ${p.institution.name}`;
+  const desc = `${p.name} at ${p.institution.name}: ${duration(p.durationMonths)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`;
   return {
-    title: `${p.name} at ${p.institution.name}`,
-    description: `${p.name} at ${p.institution.name}: ${duration(p.durationMonths)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`,
+    title,
+    description: desc,
+    openGraph: shareCard(title, desc, p.institution.photos[0]?.url),
     alternates: { canonical: `/programmes/${slug}` },
   };
 }
@@ -106,7 +111,7 @@ export default async function ProgrammePage({ params }: Props) {
   const { slug } = await params;
   const g = await serverProfile<Programme>(`/programmes/${slug}`);
   if (!g) notFound();
-  if (g.locked) return <LockedProfile teaser={g.locked} back="/programmes" />;
+  if (g.locked) return <LockedProfile teaser={g.locked} back="/institutions?view=programmes" />;
   const p = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const inst = p.institution;
@@ -140,7 +145,7 @@ export default async function ProgrammePage({ params }: Props) {
       />
       <TrackView targetType="PROGRAMME" targetId={p.id} />
 
-      <BackButton fallback="/programmes" label="Back to courses" />
+      <BackButton fallback="/institutions?view=programmes" label="Back to courses" />
       <PhotoHero name={inst.name} photos={inst.photos} className="mt-3" />
 
       <ListingColumns
@@ -170,6 +175,11 @@ export default async function ProgrammePage({ params }: Props) {
                     name={p.name}
                     category="programmes"
                     size="md"
+                    className={profileAction}
+                  />
+                  <ShareButton
+                    title={`${p.name} at ${inst.name}`}
+                    path={`/programmes/${slug}`}
                     className={profileAction}
                   />
                 </>

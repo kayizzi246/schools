@@ -50,8 +50,11 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
     if (user && !form.name) setForm((f) => ({ ...f, name: user.name }));
   }, [user, form.name]);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [k]: e.target.value });
+    // The red text goes as soon as someone works on that box.
+    if (errors[k]) setErrors({ ...errors, [k]: '' });
+  };
 
   async function sendEnquiry() {
     const body = {

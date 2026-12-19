@@ -1064,3 +1064,40 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   return with a sign-up code. A new password logs out the other devices.
 - Still the owner's to do: `PESAPAL_ENV=live` before selling, and no demo data on the real site (its school logins use a
   published password).
+
+## 2026-12-19 · Found on Google and shared on WhatsApp
+
+- Owner wants about 5,000 views a month. What the code can do is here; what only the owner can do is in `docs/GROWTH.md`.
+- Every page has a share picture (`public/images/share.jpg`); listings use their own photo (`shareCard` in
+  `apps/web/src/lib/seo.ts`). School, university, course and material pages have a **Share** button: the phone's own
+  list, else a WhatsApp message.
+- The plain search pages have titles and texts in the words people search with (`LANDING` in
+  `category-search-page.tsx`) and a canonical address. Codes that Facebook or a campaign add to a link (`fbclid`,
+  `utm_…`) no longer make a page `noindex`.
+- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (build value, like the GA id) proves to Google Search Console that the site is ours.
+- With the parent pass on, profiles stay `noindex`, so Google brings visitors only to the lists and the materials.
+- Faster lists: the result rows are sent once (as data for a client component, before: as markup and again as data),
+  and list photos are the 400px size.
+- The loading shape no longer pulls the page under the header (`flow-root` on `<main>`): school, university and course
+  pages jumped 64px when they arrived. The animation library is gone from the public pages (CSS instead), and phones
+  get the 800px cover photo.
+
+## 2026-12-19 · What six test visitors ran into
+
+- An agent acted as six Ugandan parents and students on the demo site (not research with real people). What stopped them
+  most was the search.
+- `apps/api/src/search/understand.ts` reads the words people type: classes ("S1", "senior one", "baby class"), day or
+  boarding, girls or boys, districts and about 70 suburbs (`areas.ts`, points from OpenStreetMap), "under 800,000",
+  "cheap", "best", and for materials the subject ("maths"), class and kind. The page says what it read ("Showing:
+  O-Level · in Mukono"). A listing with exactly those words in its name is always found too.
+- Only when nothing is found does it try again with the spelling repaired ("secondry", "boding") and, for materials,
+  with the whole level instead of one class.
+- "Best" sorts by reviews and "cheap" by fees; as with any chosen order, no Featured listings are pinned then.
+- No result: plain words and a link that does lead somewhere (same search in other places, further away, or the courses or
+  papers that match). "Did you mean" is only offered when it finds something.
+- The header search asks `GET /search/matches` how many schools, courses and materials match, and opens the likely one.
+- College cards show the lowest fee of the courses that match the search, not of all courses.
+- Phones: a fees dropdown in the search bar, the fees table fits 360px, and Buy stays at the bottom of the screen.
+- Save and Buy without an account open the short sign-up (with a link to log in) instead of the login page; the item is
+  saved by itself afterwards.
+- Left for the owner to decide: a help phone number, and sending a message to a school without choosing a password.

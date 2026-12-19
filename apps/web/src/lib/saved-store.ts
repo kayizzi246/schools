@@ -33,8 +33,31 @@ function loadFor(userId: string) {
     owner = userId;
     loading = null;
     if (ids) write(new Set());
+    void load().then(saveWaiting);
+    return;
   }
   void load();
+}
+
+/** Saving asks for an account first: remembered for this tab, and saved as soon as the visitor is logged in. */
+const WAITING = 'save-after-login';
+export function saveAfterLogin(targetType: SavedType, targetId: string) {
+  try {
+    sessionStorage.setItem(WAITING, JSON.stringify([targetType, targetId]));
+  } catch {
+    // No storage (private window): the visitor taps the heart once more.
+  }
+}
+async function saveWaiting() {
+  try {
+    const raw = sessionStorage.getItem(WAITING);
+    if (!raw) return;
+    sessionStorage.removeItem(WAITING);
+    const [type, id] = JSON.parse(raw) as [SavedType, string];
+    await ensureSaved(type, id);
+  } catch {
+    // Not saved: the heart stays empty, so it is plain to see.
+  }
 }
 
 const subscribe = (cb: () => void) => {

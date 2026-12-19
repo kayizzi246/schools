@@ -28,7 +28,7 @@ test('only the super admin sells e-learning: E-learning page and upload form', a
   await expect(page.getByRole('heading', { name: 'E-learning' })).toBeVisible();
   await expect(page.getByText('Money in this month').first()).toBeVisible();
   await page.goto('/dashboard/provider/materials/new');
-  await expect(page.getByLabel('Title')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible();
 });
 
 test('admin adds schools: Add a school and Upload schools open from the overview', async ({ page }) => {

@@ -72,7 +72,7 @@ export function ListingHead({
             <PlaceIcon className="size-4 shrink-0 text-orange" aria-hidden /> {place}
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
       </div>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
         {price ? (

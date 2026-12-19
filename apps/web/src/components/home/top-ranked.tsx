@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, School, type LucideIcon } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { SlidePill } from '@/components/ui/slide-pill';
 import type { SearchResult } from '@edu/shared';
 import { RankedHeader, RankScroll, ResultCard } from '@/components/search/result-card';
 import { LockedHrefProvider } from '@/components/search/result-link';
@@ -30,7 +30,6 @@ const ICON: Record<RankedTab['key'], LucideIcon> = {
 export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const shown = tabs.filter((t) => t.results.length > 0);
   const [active, setActive] = useState(shown[0]?.key);
-  const reduce = useReducedMotion();
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
@@ -46,8 +45,10 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           <div
             role="tablist"
             aria-label="Ranking category"
-            className="grid grid-cols-3 gap-0.5 rounded-full bg-white p-1 sm:flex"
+            className="relative isolate grid grid-cols-3 gap-0.5 rounded-full bg-white p-1 sm:flex"
           >
+            {/* One dark pill that slides to the tab picked. */}
+            <SlidePill active={tab.key} className="inset-y-1 -z-10" />
             {shown.map((t) => {
               const on = t.key === tab.key;
               const Icon = ICON[t.key];
@@ -61,19 +62,13 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
                   aria-controls="tr-panel"
                   onClick={() => setActive(t.key)}
                   className={cn(
-                    'relative isolate inline-flex h-10 min-w-0 items-center sm:shrink-0 justify-center gap-1.5 rounded-full px-2 text-[14px] font-bold whitespace-nowrap transition-colors duration-200 active:scale-[.97] sm:h-11 sm:gap-2 sm:px-4 sm:text-[16px]',
-                    on ? 'text-white' : 'text-muted hover:text-navy',
+                    'inline-flex h-10 min-w-0 items-center sm:shrink-0 justify-center gap-1.5 rounded-full px-2 text-[14px] font-bold whitespace-nowrap transition-colors duration-200 active:scale-[.97] sm:h-11 sm:gap-2 sm:px-4 sm:text-[16px]',
+                    // Green of its own until the pill is measured (no JavaScript yet).
+                    on
+                      ? 'bg-navy text-white peer-data-ready/pill:bg-transparent'
+                      : 'text-muted hover:text-navy',
                   )}
                 >
-                  {/* One dark pill that slides to the tab picked. */}
-                  {on && (
-                    <motion.span
-                      layoutId="ranked-tab"
-                      aria-hidden
-                      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-navy"
-                    />
-                  )}
                   <Icon
                     className={cn('size-4 shrink-0 max-[380px]:hidden', on ? 'text-orange' : '')}
                     aria-hidden

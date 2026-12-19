@@ -20,7 +20,7 @@ import {
 import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
-import { openSaved } from '@/lib/saved-store';
+import { openSaved, useSavedCount } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { NAV, isMenu } from './nav-data';
@@ -89,6 +89,7 @@ export function AccountActions() {
 /** Menu button (all screen sizes) that opens a drawer from the right with every section and link. */
 export function MenuDrawer() {
   const { user, logout } = useAuth();
+  const savedCount = useSavedCount();
   const { openMyPass, passRequired } = useAccess();
   const path = usePathname();
   const reduce = useReducedMotion();
@@ -257,6 +258,11 @@ export function MenuDrawer() {
                       className="flex min-h-14 w-full items-center gap-2 rounded-[16px] px-3 text-[18px] font-bold hover:bg-page sm:hidden"
                     >
                       <Heart className="size-5 text-navy" aria-hidden /> Saved
+                      {savedCount > 0 && (
+                        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-orange px-1.5 text-[13px] leading-none font-bold text-on-orange tabular-nums">
+                          {savedCount > 99 ? '99+' : savedCount}
+                        </span>
+                      )}
                     </button>
                   </nav>
 

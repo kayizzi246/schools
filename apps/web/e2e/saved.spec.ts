@@ -32,6 +32,9 @@ async function mock(page: Page, loggedIn: boolean) {
     contentType: 'application/json',
     body: JSON.stringify(body),
   });
+  // The API's login marker: without it the site does not even ask who is logged in.
+  if (loggedIn)
+    await page.context().addCookies([{ name: 'sp_in', value: '1', domain: 'localhost', path: '/' }]);
   await page.route(`${API}/auth/refresh`, (r) => r.fulfill(json({}, 401)));
   await page.route(`${API}/me`, (r) =>
     r.fulfill(
@@ -46,7 +49,7 @@ async function mock(page: Page, loggedIn: boolean) {
 }
 
 async function openPanel(page: Page) {
-  const heart = page.getByRole('button', { name: 'Saved', exact: true });
+  const heart = page.getByRole('button', { name: /^Saved(, \d+ items?)?$/ });
   if ((page.viewportSize()?.width ?? 0) < 640) {
     await page.getByRole('button', { name: 'Open menu' }).click();
     await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Saved' }).click();
@@ -77,6 +80,29 @@ test('the heart opens the Saved panel on the right, and items can be removed', a
   await expect(panel).toContainText('Nothing saved yet');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+});
+
+test('the heart shows how many items are saved', async ({ page }) => {
+  await mock(page, true);
+  await page.goto('/how-it-works');
+  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  if (phone) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(menu.getByRole('button', { name: 'Saved' })).toContainText('1');
+    await menu.getByRole('button', { name: 'Saved' }).click();
+  } else {
+    const heart = page.getByRole('button', { name: 'Saved, 1 item' });
+    await expect(heart).toContainText('1');
+    await heart.click();
+  }
+  // Taking the last one off the list takes the number away.
+  await page.getByRole('button', { name: 'Remove Demo Hill School' }).click();
+  await page.keyboard.press('Escape');
+  if (phone) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(menu.getByRole('button', { name: 'Saved' })).toHaveText('Saved');
+  } else await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveText('');
 });
 
 test('logged out, the panel asks to log in and comes back to it', async ({ page }) => {

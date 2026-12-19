@@ -10,6 +10,8 @@ export type SavedType = 'SCHOOL' | 'INSTITUTION' | 'PROGRAMME' | 'MATERIAL';
 /** Ids of everything the user saved, shared by all Save buttons and the Saved panel so they always agree. */
 let ids: ReadonlySet<string> | null = null;
 let loading: Promise<void> | null = null;
+/** Whose list `ids` is: another login on the same page starts again. */
+let owner: string | null = null;
 const listeners = new Set<() => void>();
 
 function write(next: ReadonlySet<string>) {
@@ -25,6 +27,20 @@ function load(): Promise<void> {
     });
   return loading;
 }
+
+function loadFor(userId: string) {
+  if (owner !== userId) {
+    owner = userId;
+    loading = null;
+    if (ids) write(new Set());
+  }
+  void load();
+}
+
+const subscribe = (cb: () => void) => {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+};
 
 /** Save or remove an item. Returns true when it is now saved. */
 export async function toggleSaved(targetType: SavedType, targetId: string): Promise<boolean> {
@@ -51,17 +67,28 @@ export async function ensureSaved(targetType: SavedType, targetId: string) {
 export function useIsSaved(targetId: string): boolean {
   const { user } = useAuth();
   useEffect(() => {
-    if (user) void load();
+    if (user) loadFor(user.id);
   }, [user]);
   const saved = useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
+    subscribe,
     () => ids?.has(targetId) ?? false,
     () => false,
   );
   return Boolean(user) && saved;
+}
+
+/** How many items the user saved (0 when logged out): the number on the heart in the header. */
+export function useSavedCount(): number {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) loadFor(user.id);
+  }, [user]);
+  const count = useSyncExternalStore(
+    subscribe,
+    () => ids?.size ?? 0,
+    () => 0,
+  );
+  return user ? count : 0;
 }
 
 /**

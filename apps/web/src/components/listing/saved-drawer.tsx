@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { openCompare } from '@/lib/compare-store';
 import { label, labels, ugx } from '@/lib/format';
-import { OPEN_SAVED, SAVED_HASH, toggleSaved, type SavedType } from '@/lib/saved-store';
+import { OPEN_SAVED, SAVED_HASH, toggleSaved, useSavedCount, type SavedType } from '@/lib/saved-store';
 import { useApi } from '@/lib/use-api';
 import { CompareButton } from './compare-button';
 
@@ -85,6 +85,7 @@ export function SavedDrawer() {
   const ref = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [open, setOpen] = useState(false);
+  const count = useSavedCount();
   // A new key each time it opens, so the list is fresh; the old list stays in place while the panel slides out.
   const [opens, setOpens] = useState(0);
 
@@ -129,12 +130,20 @@ export function SavedDrawer() {
       <button
         type="button"
         onClick={show}
-        aria-label="Saved"
+        aria-label={count ? `Saved, ${count} ${count === 1 ? 'item' : 'items'}` : 'Saved'}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="hidden size-10 place-items-center rounded-[10px] text-navy ring-1 ring-[#d9e2dc] hover:bg-[#f1f7f3] sm:grid"
+        className="relative hidden size-10 place-items-center rounded-[10px] text-navy ring-1 ring-[#d9e2dc] hover:bg-[#f1f7f3] sm:grid"
       >
         <Heart className="size-5" aria-hidden />
+        {count > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange px-1 text-[12px] leading-none font-bold text-on-orange tabular-nums ring-2 ring-white"
+          >
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
       </button>
       <dialog
         ref={ref}

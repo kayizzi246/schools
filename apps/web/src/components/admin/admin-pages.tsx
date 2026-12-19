@@ -104,13 +104,13 @@ function Shortcuts({ waiting, isSuper }: { waiting: number; isSuper: boolean }) 
               <i.icon className="size-[22px]" aria-hidden />
             </span>
             {'count' in i && i.count ? (
-              <span className="min-w-7 rounded-full bg-orange px-2 py-0.5 text-center text-[13px] font-bold text-on-orange">
+              <span className="min-w-7 rounded-full bg-orange px-2 py-0.5 text-center text-[14px] font-bold text-on-orange">
                 {i.count}
               </span>
             ) : null}
           </span>
-          <span className="text-[16px] font-medium text-ink group-hover:underline">{i.title}</span>
-          <span className="text-[13px] leading-snug text-muted">{i.help}</span>
+          <span className="text-[17px] font-medium text-ink group-hover:underline">{i.title}</span>
+          <span className="text-[14px] leading-snug text-muted">{i.help}</span>
         </Link>
       ))}
     </nav>
@@ -364,10 +364,10 @@ export function AdminUsers() {
               >
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{u.name}</p>
-                  <p className="text-[13.5px] text-muted">
+                  <p className="text-[14.5px] text-muted">
                     {u.phone} {u.isPhoneVerified && <Badge tone="green">Phone checked</Badge>}
                   </p>
-                  {u.email && <p className="truncate text-[13px] text-muted">{u.email}</p>}
+                  {u.email && <p className="truncate text-[14px] text-muted">{u.email}</p>}
                 </div>
                 <div>
                   <Dropdown
@@ -377,9 +377,9 @@ export function AdminUsers() {
                     onChange={(v) => void (v !== u.role && update(u, { role: v }))}
                     options={roleOptions(u.role)}
                   />
-                  <p className="mt-1 text-[12px] text-muted">{ROLE_HELP[u.role] ?? ''}</p>
+                  <p className="mt-1 text-[13px] text-muted">{ROLE_HELP[u.role] ?? ''}</p>
                 </div>
-                <div className="text-[13.5px]">
+                <div className="text-[14.5px]">
                   <Badge tone={u.status === 'ACTIVE' ? 'green' : 'red'}>
                     {u.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                   </Badge>

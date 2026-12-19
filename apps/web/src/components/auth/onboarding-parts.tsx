@@ -96,10 +96,10 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
       {todo.length > 0 && (
         <ol className="mt-7 space-y-3">
           {todo.map((t, i) => (
-            <li key={t} className="flex items-center gap-3.5 text-[16px] text-ink">
+            <li key={t} className="flex items-center gap-3.5 text-[17px] text-ink">
               <span
                 aria-hidden
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e6f4ea] text-[14px] font-semibold text-[#14532d]"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e6f4ea] text-[15px] font-semibold text-[#14532d]"
               >
                 {i + 1}
               </span>
@@ -136,23 +136,23 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
     >
       <div className="overflow-hidden rounded-[18px] bg-white text-ink">
         <div className="bg-hero relative grid h-44 place-items-center text-white">
-          <span className="flex flex-col items-center gap-2 text-[14px]">
+          <span className="flex flex-col items-center gap-2 text-[15px]">
             <ImagePlus className="size-8" strokeWidth={1.5} aria-hidden /> Your photo goes here
           </span>
-          <span className="absolute top-3.5 left-3.5 rounded-full bg-[#fdf0df] px-3 py-1 text-[12.5px] font-semibold text-[#8a4b00]">
+          <span className="absolute top-3.5 left-3.5 rounded-full bg-[#fdf0df] px-3 py-1 text-[13.5px] font-semibold text-[#8a4b00]">
             Draft
           </span>
         </div>
         <div className="p-5">
           <p
             className={cn(
-              'font-heading text-[22px] leading-tight font-semibold break-words',
+              'font-heading text-[23px] leading-tight font-semibold break-words',
               !f.listingName.trim() && 'text-muted',
             )}
           >
             {f.listingName.trim() || (school ? 'Your school' : 'Your institution')}
           </p>
-          <p className="mt-1.5 flex items-center gap-1.5 text-[14.5px] text-muted">
+          <p className="mt-1.5 flex items-center gap-1.5 text-[15.5px] text-muted">
             <MapPin className="size-4" aria-hidden /> {district ? `${district}, Uganda` : 'Your district'}
           </p>
           <ul className="mt-4 flex min-h-8 flex-wrap gap-2">
@@ -161,7 +161,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
                 key={c}
                 initial={reduce ? false : { scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[13px] font-medium text-[#14532d]"
+                className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[14px] font-medium text-[#14532d]"
               >
                 {label(c)}
               </motion.li>
@@ -169,8 +169,8 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
           </ul>
         </div>
       </div>
-      <p className="mt-7 text-[20px] leading-snug font-semibold text-white">Your page, as you build it</p>
-      <p className="mt-2 text-[16px] leading-relaxed text-white">
+      <p className="mt-7 text-[21px] leading-snug font-semibold text-white">Your page, as you build it</p>
+      <p className="mt-2 text-[17px] leading-relaxed text-white">
         Only you can see it until our team has checked it.
       </p>
     </motion.div>,

@@ -28,7 +28,7 @@ import { NAV, isMenu } from './nav-data';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const outline =
-  'inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-white px-3.5 text-[13px] font-semibold text-navy ring-1 ring-[#d9e2dc] transition-colors hover:bg-[#f1f7f3]';
+  'inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-white px-3.5 text-[14px] font-semibold text-navy ring-1 ring-[#d9e2dc] transition-colors hover:bg-[#f1f7f3]';
 
 const signUp =
   'inline-flex items-center justify-center gap-1.5 rounded-full bg-orange font-bold whitespace-nowrap text-on-orange transition-[filter] hover:brightness-105';
@@ -48,7 +48,7 @@ export function AccountActions() {
             <button
               type="button"
               onClick={openMyPass}
-              className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}
+              className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[14px]')}
             >
               <Ticket className="size-4" aria-hidden /> My pass
             </button>
@@ -59,7 +59,7 @@ export function AccountActions() {
         </>
       ) : user ? (
         <>
-          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}>
+          <Link href={homeFor(user.role)} className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[14px]')}>
             <LayoutDashboard className="size-4" aria-hidden /> Dashboard
           </Link>
           <button type="button" onClick={() => void logout()} className={outline}>
@@ -72,7 +72,7 @@ export function AccountActions() {
             <button
               type="button"
               onClick={openMyPass}
-              className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[13px]')}
+              className={cn(signUp, 'min-h-10 rounded-[10px] px-4 text-[14px]')}
             >
               <Ticket className="size-4" aria-hidden /> My pass
             </button>
@@ -178,7 +178,7 @@ export function MenuDrawer() {
                       >
                         {isMenu(n) ? (
                           <details className="group rounded-[16px] open:bg-page" open={i === 0}>
-                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between rounded-[16px] px-3 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between rounded-[16px] px-3 text-[18px] font-bold [&::-webkit-details-marker]:hidden">
                               {n.label}
                               <span className="grid size-8 place-items-center rounded-full bg-page group-open:bg-white">
                                 <ChevronDown
@@ -198,8 +198,8 @@ export function MenuDrawer() {
                                       <Icon className="size-4" aria-hidden />
                                     </span>
                                     <span className="min-w-0">
-                                      <span className="block text-[14px] font-semibold">{label}</span>
-                                      <span className="block truncate text-[13px] font-normal text-muted">
+                                      <span className="block text-[15px] font-semibold">{label}</span>
+                                      <span className="block truncate text-[14px] font-normal text-muted">
                                         {desc}
                                       </span>
                                     </span>
@@ -209,7 +209,7 @@ export function MenuDrawer() {
                               <li>
                                 <Link
                                   href={n.all.href}
-                                  className="flex min-h-11 items-center gap-1.5 px-2 text-[14px] font-bold text-navy"
+                                  className="flex min-h-11 items-center gap-1.5 px-2 text-[15px] font-bold text-navy"
                                 >
                                   {n.all.label} <ArrowRight className="size-4" aria-hidden />
                                 </Link>
@@ -220,10 +220,10 @@ export function MenuDrawer() {
                                   className="mt-1 flex items-center justify-between gap-3 rounded-[12px] bg-navy p-3 text-white"
                                 >
                                   <span className="min-w-0">
-                                    <span className="block text-[12px] font-bold tracking-wider text-orange uppercase">
+                                    <span className="block text-[13px] font-bold tracking-wider text-orange uppercase">
                                       {n.promo.eyebrow}
                                     </span>
-                                    <span className="block text-[13px] leading-snug font-semibold">
+                                    <span className="block text-[14px] leading-snug font-semibold">
                                       {n.promo.title}
                                     </span>
                                   </span>
@@ -235,11 +235,11 @@ export function MenuDrawer() {
                         ) : (
                           <Link
                             href={n.href}
-                            className="flex min-h-14 items-center rounded-[16px] px-3 text-[17px] font-bold hover:bg-page"
+                            className="flex min-h-14 items-center rounded-[16px] px-3 text-[18px] font-bold hover:bg-page"
                           >
                             {n.label}
                             {n.tag && (
-                              <span className="ml-2 rounded-full bg-orange/15 px-1.5 py-px text-[11px] font-extrabold text-orange-text">
+                              <span className="ml-2 rounded-full bg-orange/15 px-1.5 py-px text-[12px] font-extrabold text-orange-text">
                                 {n.tag}
                               </span>
                             )}
@@ -254,7 +254,7 @@ export function MenuDrawer() {
                         setOpen(false);
                         openSaved();
                       }}
-                      className="flex min-h-14 w-full items-center gap-2 rounded-[16px] px-3 text-[17px] font-bold hover:bg-page sm:hidden"
+                      className="flex min-h-14 w-full items-center gap-2 rounded-[16px] px-3 text-[18px] font-bold hover:bg-page sm:hidden"
                     >
                       <Heart className="size-5 text-navy" aria-hidden /> Saved
                     </button>
@@ -271,7 +271,7 @@ export function MenuDrawer() {
                                 setOpen(false);
                                 openMyPass();
                               }}
-                              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[16px] font-bold text-white"
                             >
                               <Ticket className="size-4" aria-hidden /> My pass
                             </button>
@@ -279,7 +279,7 @@ export function MenuDrawer() {
                         ) : (
                           <Link
                             href={homeFor(user.role)}
-                            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[16px] font-bold text-white"
                           >
                             <LayoutDashboard className="size-4" aria-hidden /> Dashboard
                           </Link>
@@ -287,7 +287,7 @@ export function MenuDrawer() {
                         <button
                           type="button"
                           onClick={() => void logout()}
-                          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-line text-[15px] font-bold"
+                          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-line text-[16px] font-bold"
                         >
                           <LogOut className="size-4" aria-hidden /> Log out
                         </button>
@@ -296,7 +296,7 @@ export function MenuDrawer() {
                       <>
                         <Link
                           href="/login"
-                          className="inline-flex min-h-12 items-center justify-center rounded-full border border-line text-[15px] font-bold text-navy"
+                          className="inline-flex min-h-12 items-center justify-center rounded-full border border-line text-[16px] font-bold text-navy"
                         >
                           Log in
                         </Link>
@@ -307,14 +307,14 @@ export function MenuDrawer() {
                               setOpen(false);
                               openMyPass();
                             }}
-                            className={cn(signUp, 'min-h-12 text-[15px]')}
+                            className={cn(signUp, 'min-h-12 text-[16px]')}
                           >
                             <Ticket className="size-4" aria-hidden /> My pass
                           </button>
                         )}
                         <Link
                           href="/register?type=SCHOOL_ADMIN"
-                          className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[15px] font-bold text-white"
+                          className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[16px] font-bold text-white"
                         >
                           List your school, free <ArrowRight className="size-4" aria-hidden />
                         </Link>

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * Accent colours come from --field-accent / --field-ring (globals.css), which dashboard dark mode swaps.
  */
 const base =
-  'w-full min-h-11 rounded-[10px] border border-[var(--field-border)] bg-white px-3 text-[14px] text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] duration-150 hover:border-[var(--field-border)] focus:border-[var(--field-accent)] focus:ring-4 focus:ring-[var(--field-ring)] focus:outline-none disabled:cursor-not-allowed disabled:bg-page disabled:opacity-70 aria-[invalid=true]:border-bad aria-[invalid=true]:focus:ring-bad/15';
+  'w-full min-h-11 rounded-[10px] border border-[var(--field-border)] bg-white px-3 text-[15px] text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] duration-150 hover:border-[var(--field-border)] focus:border-[var(--field-accent)] focus:ring-4 focus:ring-[var(--field-ring)] focus:outline-none disabled:cursor-not-allowed disabled:bg-page disabled:opacity-70 aria-[invalid=true]:border-bad aria-[invalid=true]:focus:ring-bad/15';
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn(base, className)} {...props} />,

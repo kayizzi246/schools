@@ -118,8 +118,8 @@ const SOCIALS = [
     path: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z',
   },
 ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
-const link = 'inline-flex min-h-8 items-center text-[13px] text-white/85 transition-colors hover:text-white';
-const heading = 'mb-2.5 font-heading text-[12px] font-extrabold tracking-[0.12em] text-white uppercase';
+const link = 'inline-flex min-h-8 items-center text-[14px] text-white/85 transition-colors hover:text-white';
+const heading = 'mb-2.5 font-heading text-[13px] font-extrabold tracking-[0.12em] text-white uppercase';
 
 /**
  * One group of links. Phones: a row that opens on tap (the full footer would be very long), with 44px links.
@@ -128,7 +128,7 @@ const heading = 'mb-2.5 font-heading text-[12px] font-extrabold tracking-[0.12em
 function Links({ g }: { g: Group }) {
   const items = g.links.map(([label, href]) => (
     <li key={label}>
-      <Link href={href} className={`${link} max-md:min-h-11 max-md:text-[14px]`}>
+      <Link href={href} className={`${link} max-md:min-h-11 max-md:text-[15px]`}>
         {label}
       </Link>
     </li>
@@ -137,7 +137,7 @@ function Links({ g }: { g: Group }) {
     <>
       <details className="group border-b border-white/10 md:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-          <h2 className="font-heading text-[12.5px] font-extrabold tracking-[0.12em] text-white uppercase">
+          <h2 className="font-heading text-[13.5px] font-extrabold tracking-[0.12em] text-white uppercase">
             {g.title}
           </h2>
           <ChevronDown
@@ -171,16 +171,16 @@ export function SiteFooter() {
           aria-labelledby="footer-cta"
           className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-6 py-10 text-center max-md:hidden md:py-12"
         >
-          <p className="font-heading text-[12px] font-extrabold tracking-[0.18em] text-orange uppercase">
+          <p className="font-heading text-[13px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected
           </p>
           <h2
             id="footer-cta"
-            className="mx-auto mt-3 max-w-xl font-heading text-[24px] leading-tight font-extrabold text-white md:text-[30px]"
+            className="mx-auto mt-3 max-w-xl font-heading text-[25px] leading-tight font-extrabold text-white md:text-[31px]"
           >
             Save schools, compare them and get replies from admissions
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[14px]">
+          <p className="mx-auto mt-3 max-w-md text-[15px]">
             Create a free account to save schools and follow your messages in one place.
           </p>
           <div className="mt-6 flex justify-center">
@@ -191,7 +191,7 @@ export function SiteFooter() {
         <div className="grid gap-6 pt-10 pb-8 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[200px_1fr]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-[220px] text-[13px] leading-relaxed">
+            <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">
               Verified schools, universities, colleges and study materials across Uganda.
             </p>
           </div>
@@ -210,10 +210,10 @@ export function SiteFooter() {
                   href="/how-it-works"
                   className="group block rounded-[12px] bg-white/[.04] p-3 hover:bg-white/[.08]"
                 >
-                  <span className="block text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
+                  <span className="block text-[12px] font-extrabold tracking-[0.12em] text-orange uppercase">
                     Learn more about
                   </span>
-                  <span className="mt-0.5 flex items-center justify-between text-[14px] font-bold text-white">
+                  <span className="mt-0.5 flex items-center justify-between text-[15px] font-bold text-white">
                     How it works
                     <ArrowUpRight className="size-4 text-white/85 group-hover:text-white" aria-hidden />
                   </span>
@@ -225,7 +225,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 max-md:hidden sm:flex-row sm:items-center sm:justify-between sm:pl-4">
-          <p className="flex items-start gap-2 text-[13px] sm:items-center">
+          <p className="flex items-start gap-2 text-[14px] sm:items-center">
             <span>
               <span className="font-bold text-orange">Free listing</span>
               <span className="font-bold text-white"> for schools.</span> Add your fees, photos and
@@ -234,14 +234,14 @@ export function SiteFooter() {
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-5 font-display text-[13px] font-bold text-on-orange hover:bg-orange-hover"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-5 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
           >
             List your school
           </Link>
         </div>
 
         <div className="grid gap-4 py-8 md:gap-8 md:py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
-          <p className="font-heading text-[15px] font-extrabold text-white">
+          <p className="font-heading text-[16px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; colleges</span>
           </p>
           <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-6 md:gap-y-6 md:border-0">
@@ -250,13 +250,13 @@ export function SiteFooter() {
             ))}
           </div>
           <div className="rounded-[14px] bg-white/[.06] p-4 max-md:hidden">
-            <p className="text-[11px] font-extrabold tracking-[0.12em] text-orange uppercase">
+            <p className="text-[12px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>
-            <p className="mt-0.5 font-display text-[15px] font-bold text-white">Contact us for more.</p>
+            <p className="mt-0.5 font-display text-[16px] font-bold text-white">Contact us for more.</p>
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[13px] font-bold text-white hover:bg-orange/10"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[14px] font-bold text-white hover:bg-orange/10"
             >
               <Mail className="size-4" aria-hidden /> Contact us
             </a>
@@ -287,7 +287,7 @@ export function SiteFooter() {
               <Mail className="size-4" aria-hidden /> {SUPPORT_EMAIL}
             </a>
           )}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]">
             <p className="text-white/80">
               © {year} {BRAND}. All rights reserved.
             </p>

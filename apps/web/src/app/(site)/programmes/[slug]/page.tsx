@@ -158,10 +158,10 @@ export default async function ProgrammePage({ params }: Props) {
         <PriceBox label="Tuition" unit="per semester" value={ugx(p.tuitionPerSemesterUGX)} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3 pb-2">
-            <p className="font-heading text-[16px] font-bold text-ink">{p.name}</p>
+            <p className="font-heading text-[17px] font-bold text-ink">{p.name}</p>
             <Stars value={inst.avgRating} count={inst.reviewCount} />
           </div>
-          <p className="mt-2 flex items-start gap-2 text-[14px] text-ink/80">
+          <p className="mt-2 flex items-start gap-2 text-[15px] text-ink/80">
             <CalendarDays className="mt-0.5 size-4 shrink-0 text-orange" aria-hidden />
             {p.intakes.length
               ? `Intakes in ${labels(p.intakes)}`
@@ -180,7 +180,7 @@ export default async function ProgrammePage({ params }: Props) {
       <SectionNav sections={sections} variant="pills" className="mt-4" />
 
       <div className="mt-5 pb-3">
-        <h2 className="text-[20px] font-extrabold text-ink">{p.name} details</h2>
+        <h2 className="text-[21px] font-extrabold text-ink">{p.name} details</h2>
       </div>
 
       {/* ── Side list · content · enquiry ── */}
@@ -279,7 +279,7 @@ export default async function ProgrammePage({ params }: Props) {
 
       {p.related.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-4 text-[20px] font-extrabold text-ink">Similar programmes</h2>
+          <h2 className="mb-4 text-[21px] font-extrabold text-ink">Similar programmes</h2>
           <div className="space-y-3">
             {p.related.map((r) => (
               <ProgrammeMiniCard key={r.slug} p={r} />

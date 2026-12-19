@@ -983,3 +983,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Materials from former sellers stay on sale, unchanged in the database (no data moved, so this can be undone);
   they are shown as sold by SchoolsPortal UG and the super admin can edit them. Old balances and the admin Payouts page
   stay for history.
+
+## 2026-12-19 · Text 1px bigger on the whole site
+
+- Owner: "increase the fonts of the site". All text is 1px bigger, dashboards included: the `--text-*` scale and every
+  fixed `text-[..px]`. This is a middle step: +1.5px (2026-12-17) was too big and was undone on 2026-12-18. The small
+  drawings on For schools, the logo, and the home title and tiles on narrow phones keep their size, so they fit.

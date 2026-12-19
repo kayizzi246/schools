@@ -148,7 +148,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
       {party && <Confetti />}
       <h2
         id="week-title"
-        className="dash-cta inline-flex min-h-7 items-center rounded-[6px] px-2.5 text-[12.5px] tracking-[0.04em] uppercase"
+        className="dash-cta inline-flex min-h-7 items-center rounded-[6px] px-2.5 text-[13.5px] tracking-[0.04em] uppercase"
         style={{ fontWeight: 700 }}
       >
         Your week
@@ -157,8 +157,8 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
         <div className="min-w-0">
           <div className="dash-card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4">
             <div className="min-w-0 flex-1 basis-56">
-              <p className="text-[16px] leading-snug font-medium text-ink">{headline(week, people(kind))}</p>
-              <p className="mt-1 flex items-center gap-1.5 text-[14px] text-muted tabular-nums">
+              <p className="text-[17px] leading-snug font-medium text-ink">{headline(week, people(kind))}</p>
+              <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
                 <Flame className={cn('size-4 shrink-0', week.streak > 0 && 'text-orange-text')} aria-hidden />
                 {week.streak > 0
                   ? `${week.streak} ${week.streak === 1 ? 'week' : 'weeks'} in a row with every reply on time`
@@ -173,10 +173,10 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
                 ] as const
               ).map(([name, now, before]) => (
                 <div key={name}>
-                  <dt className="text-[13px] text-muted">{name}</dt>
-                  <dd className="mt-1 flex items-baseline gap-2 text-[20px] leading-none font-medium text-ink tabular-nums">
+                  <dt className="text-[14px] text-muted">{name}</dt>
+                  <dd className="mt-1 flex items-baseline gap-2 text-[21px] leading-none font-medium text-ink tabular-nums">
                     <RollNumber value={now} />
-                    <span className="text-[12.5px] font-normal text-muted">
+                    <span className="text-[13.5px] font-normal text-muted">
                       <Delta now={now} before={before} />
                     </span>
                   </dd>
@@ -200,12 +200,12 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
                       strokeWidth={2}
                       aria-hidden
                     />
-                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 text-[15px]">
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 text-[16px]">
                       <span className="font-medium text-ink">
                         {g.title}
                         <span className="sr-only">{ok ? ' (done)' : ' (not done yet)'}</span>
                       </span>
-                      <span className="text-[13.5px] text-muted tabular-nums">{g.text}</span>
+                      <span className="text-[14.5px] text-muted tabular-nums">{g.text}</span>
                     </span>
                     <ArrowRight
                       className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
@@ -220,17 +220,17 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
         <div className="grid place-items-center max-xl:hidden xl:pr-4">
           <Rings size={164} rings={goals.map((g) => ({ value: g.value, color: g.color }))}>
             <span>
-              <span className="block text-[22px] leading-none font-medium text-ink tabular-nums">
+              <span className="block text-[23px] leading-none font-medium text-ink tabular-nums">
                 {full}/3
               </span>
-              <span className="mt-1 block text-[12.5px] text-muted">goals</span>
+              <span className="mt-1 block text-[13.5px] text-muted">goals</span>
             </span>
           </Rings>
         </div>
       </div>
       <Link
         href={cta.href}
-        className="dash-cta mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 text-center text-[15.5px]"
+        className="dash-cta mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 text-center text-[16.5px]"
         style={{ fontWeight: 700 }}
       >
         <cta.icon className="size-[18px]" aria-hidden /> {cta.text}
@@ -256,12 +256,12 @@ export function Milestones({ week }: { week: Week }) {
                 <Icon className="size-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium text-ink tabular-nums">
+                <p className="text-[16px] font-medium text-ink tabular-nums">
                   {won
                     ? `${start.toLocaleString()} ${start === 1 ? one : many} reached`
                     : `Your first ${m.next === 1 ? one : `${m.next} ${many}`}`}
                 </p>
-                <p className="text-[13px] text-muted tabular-nums">
+                <p className="text-[14px] text-muted tabular-nums">
                   {m.next === null
                     ? 'Top milestone reached'
                     : `${(m.next - m.value).toLocaleString()} more to reach ${m.next.toLocaleString()}`}

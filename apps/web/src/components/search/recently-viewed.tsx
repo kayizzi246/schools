@@ -18,13 +18,13 @@ export function RecentlyViewed() {
   return (
     <section aria-labelledby="recently-viewed" className="mt-10">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="recently-viewed" className="flex items-center gap-2 text-[18px] font-extrabold text-ink">
+        <h2 id="recently-viewed" className="flex items-center gap-2 text-[19px] font-extrabold text-ink">
           <History className="size-5 text-orange-text" aria-hidden /> Pick up where you left off
         </h2>
         <button
           type="button"
           onClick={clearRecent}
-          className="inline-flex min-h-10 items-center gap-1 rounded-[9px] px-2 text-[13px] font-semibold text-muted hover:bg-white hover:text-ink"
+          className="inline-flex min-h-10 items-center gap-1 rounded-[9px] px-2 text-[14px] font-semibold text-muted hover:bg-white hover:text-ink"
         >
           <X className="size-4" aria-hidden /> Clear
         </button>
@@ -40,9 +40,9 @@ export function RecentlyViewed() {
                 <ImageOrPlaceholder src={it.imageUrl} alt="" className="text-base text-navy/70" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[12px] font-semibold text-orange-text">{it.kind}</span>
-                <span className="line-clamp-2 text-[14px] leading-snug font-[600] text-ink">{it.name}</span>
-                <span className="block text-[12px] text-muted">{ago(it.at)}</span>
+                <span className="block text-[13px] font-semibold text-orange-text">{it.kind}</span>
+                <span className="line-clamp-2 text-[15px] leading-snug font-[600] text-ink">{it.name}</span>
+                <span className="block text-[13px] text-muted">{ago(it.at)}</span>
               </span>
             </Link>
           </li>

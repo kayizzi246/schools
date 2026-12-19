@@ -101,7 +101,7 @@ export function UpgradeButton({ sales }: { sales: Sales }) {
   return (
     <Link
       href={`${base(kind)}/plans`}
-      className="dash-tint inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[14.5px] font-medium whitespace-nowrap transition-colors max-md:hidden"
+      className="dash-tint inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[15.5px] font-medium whitespace-nowrap transition-colors max-md:hidden"
     >
       <Rocket className="size-[18px]" strokeWidth={1.75} aria-hidden />
       Upgrade
@@ -154,17 +154,17 @@ export function SidebarPromo({ sales, onNavigate }: { sales: Sales; onNavigate?:
       >
         <X className="size-4" aria-hidden />
       </button>
-      <p className="pr-9 text-[14.5px] leading-snug font-medium text-ink">
+      <p className="pr-9 text-[15.5px] leading-snug font-medium text-ink">
         Show {people(kind).many} more with {planName(to)}
       </p>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-ink">
+      <p className="mt-2 text-[14.5px] leading-relaxed text-ink">
         {adds(kind, overview.listing.planCode, to).slice(0, 3).join(', ')}
         {price ? `. ${ugx(price)} a term.` : '.'}
       </p>
       <Link
         href={`${base(kind)}/plans`}
         onClick={onNavigate}
-        className="dash-raise mt-3 flex min-h-10 items-center justify-center rounded-[8px] text-[14.5px] font-medium"
+        className="dash-raise mt-3 flex min-h-10 items-center justify-center rounded-[8px] text-[15.5px] font-medium"
       >
         See plans
       </Link>
@@ -295,12 +295,12 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
             <a.icon className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 basis-60">
-            <p className="text-[14px] font-bold text-ink">{a.title}</p>
-            <p className="mt-0.5 text-[12.5px] text-muted">{a.text}</p>
+            <p className="text-[15px] font-bold text-ink">{a.title}</p>
+            <p className="mt-0.5 text-[13.5px] text-muted">{a.text}</p>
           </div>
           <Link
             href={a.href}
-            className="inline-flex min-h-11 items-center gap-1.5 dash-cta rounded-[8px] px-4 text-[14px] font-medium"
+            className="inline-flex min-h-11 items-center gap-1.5 dash-cta rounded-[8px] px-4 text-[15px] font-medium"
           >
             {a.cta} <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -341,12 +341,12 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
         <Rocket className="size-6" strokeWidth={1.75} aria-hidden />
       </span>
       <div className="min-w-0 flex-1 basis-72">
-        <h2 id="up-title" className="text-[16px] leading-snug text-white">
+        <h2 id="up-title" className="text-[17px] leading-snug text-white">
           {views > 0
             ? `Your page had ${views.toLocaleString()} ${views === 1 ? 'view' : 'views'} in 30 days. Show ${people(kind).many} more.`
             : `Get more ${people(kind).many} to contact you`}
         </h2>
-        <p className="mt-1 text-[14px] leading-relaxed text-white/90">
+        <p className="mt-1 text-[15px] leading-relaxed text-white/90">
           {planName(to)} adds: {adds(kind, current, to).join(', ')}.
           {perDay !== null && ` About ${ugx(perDay)} a day.`}
           {!live && ' You can upgrade as soon as your listing is verified.'}
@@ -356,7 +356,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
         {live && (
           <Link
             href={buyHref(kind, to)}
-            className="dash-cta inline-flex min-h-11 items-center rounded-[8px] px-4 text-[14.5px] font-medium"
+            className="dash-cta inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
           >
             Upgrade to {planName(to)}
             {target && <span className="whitespace-nowrap">&nbsp;· {ugx(target.priceUGX)}</span>}
@@ -364,7 +364,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
         )}
         <Link
           href={`${base(kind)}/plans`}
-          className="dash-band-btn inline-flex min-h-11 items-center rounded-[8px] px-4 text-[14.5px] font-medium"
+          className="dash-band-btn inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
         >
           Compare plans
         </Link>

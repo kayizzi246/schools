@@ -33,7 +33,7 @@ export function SummaryCard({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="mt-1 min-h-11 cursor-pointer text-[14px] font-bold text-navy underline-offset-4 hover:underline"
+            className="mt-1 min-h-11 cursor-pointer text-[15px] font-bold text-navy underline-offset-4 hover:underline"
           >
             {open ? 'Show less' : 'Show more'}
           </button>
@@ -46,13 +46,13 @@ export function SummaryCard({
       aria-label={title ? undefined : tag}
       className="rounded-[14px] border border-line bg-white p-4 md:p-5"
     >
-      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1 text-[12px] font-semibold text-muted">
+      <p className="relative inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1 text-[13px] font-semibold text-muted">
         {tag}
       </p>
       {title && (
         <h2
           id="summary-title"
-          className="relative mt-3 text-[22px] font-extrabold tracking-tight text-ink md:text-[26px]"
+          className="relative mt-3 text-[23px] font-extrabold tracking-tight text-ink md:text-[27px]"
         >
           {title}
         </h2>
@@ -70,7 +70,7 @@ export function SummaryCard({
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-orange/60 bg-white px-4 text-[14px] font-semibold text-ink transition-[background-color,transform] duration-200 hover:bg-orange/10 active:scale-[.97]"
+          className="relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-orange/60 bg-white px-4 text-[15px] font-semibold text-ink transition-[background-color,transform] duration-200 hover:bg-orange/10 active:scale-[.97]"
         >
           {open ? 'Show less' : 'Show more'}
           <ChevronDown

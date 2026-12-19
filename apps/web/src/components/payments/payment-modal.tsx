@@ -162,7 +162,7 @@ export function PaymentModal({
                   <button
                     type="button"
                     onClick={back}
-                    className="mb-1 -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold text-navy hover:underline"
+                    className="mb-1 -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[15px] font-semibold text-navy hover:underline"
                   >
                     <ArrowLeft className="size-4" aria-hidden /> Back
                   </button>
@@ -173,7 +173,7 @@ export function PaymentModal({
                   ref={heading}
                   tabIndex={-1}
                   className={cn(
-                    'text-[21px] leading-tight font-[800]! tracking-tight text-ink outline-none',
+                    'text-[22px] leading-tight font-[800]! tracking-tight text-ink outline-none',
                     step === 'done' && 'text-center',
                   )}
                 >
@@ -211,7 +211,7 @@ export function PaymentModal({
 
                 {step === 'pay' && checkout && (
                   <>
-                    <p className="mt-1 text-[14px] text-muted">
+                    <p className="mt-1 text-[15px] text-muted">
                       {chosen.name} · <strong className="text-ink">{ugx(chosen.priceUGX)}</strong>
                     </p>
                     <PesapalFrame url={checkout.redirectUrl} />
@@ -221,7 +221,7 @@ export function PaymentModal({
                 {step === 'done' && (
                   <div className="mt-4 space-y-5 text-center">
                     <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
-                    <p className="text-[15px]">{doneText}</p>
+                    <p className="text-[16px]">{doneText}</p>
                     <Button className={BIG} onClick={onClose}>
                       Done
                     </Button>
@@ -231,7 +231,7 @@ export function PaymentModal({
                 {step === 'failed' && (
                   <div className="mt-4 space-y-5 text-center">
                     <XCircle className="mx-auto size-14 text-bad" aria-hidden />
-                    <p className="text-[15px]">
+                    <p className="text-[16px]">
                       No money was taken. You can try again with another number or method.
                     </p>
                     <Button className={BIG} onClick={back}>

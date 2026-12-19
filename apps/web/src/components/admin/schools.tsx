@@ -207,10 +207,10 @@ export function AdminUploadSchools() {
               }}
             >
               <FileUp className="size-9 text-navy" aria-hidden />
-              <span className="text-[16px] font-medium text-ink">
+              <span className="text-[17px] font-medium text-ink">
                 {pending ? `Reading ${file?.name ?? 'the file'}…` : 'Choose a PDF or Excel file'}
               </span>
-              <span className="text-[13px] text-muted">or drop it here · up to 10 MB, 1,000 schools</span>
+              <span className="text-[14px] text-muted">or drop it here · up to 10 MB, 1,000 schools</span>
               <input
                 ref={input}
                 type="file"
@@ -223,7 +223,7 @@ export function AdminUploadSchools() {
                 }}
               />
             </label>
-            <div className="mt-4 text-[13.5px] text-muted">
+            <div className="mt-4 text-[14.5px] text-muted">
               <p className="font-medium text-ink">The first row of the table must be headings. Needed:</p>
               <p className="mt-1">
                 <b>Name</b> and <b>District</b>. Also read when there: Level (Nursery, Primary, O-Level,
@@ -262,7 +262,7 @@ export function AdminUploadSchools() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
                 <span className="font-semibold text-ok">{preview.ready} ready</span>
                 {dupes > 0 && <span className="text-muted">{dupes} already listed</span>}
                 {problems > 0 && <span className="font-semibold text-bad">{problems} with problems</span>}
@@ -293,7 +293,7 @@ export function AdminUploadSchools() {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-ink">{r.name || <i>No name</i>}</p>
-                    <p className="text-[13px] text-muted">
+                    <p className="text-[14px] text-muted">
                       Row {r.line} · {r.district || 'no district'}
                       {r.levels.length > 0 && ` · ${r.levels.map((l) => label(l)).join(', ')}`}
                       {r.feeUGX ? ` · ${ugx(r.feeUGX)}` : ''}
@@ -304,12 +304,12 @@ export function AdminUploadSchools() {
                       </Badge>
                     )}
                     {r.errors.map((e) => (
-                      <p key={e} className="mt-1.5 flex items-start gap-1.5 text-[13px] text-bad">
+                      <p key={e} className="mt-1.5 flex items-start gap-1.5 text-[14px] text-bad">
                         <X className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {e}
                       </p>
                     ))}
                     {r.warnings.map((w) => (
-                      <p key={w} className="mt-1.5 flex items-start gap-1.5 text-[13px] text-warn">
+                      <p key={w} className="mt-1.5 flex items-start gap-1.5 text-[14px] text-warn">
                         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {w}
                       </p>
                     ))}
@@ -319,10 +319,10 @@ export function AdminUploadSchools() {
             </ul>
 
             <div className="save-bar sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-[12px] p-2.5 pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
-              <p className="text-[13.5px] font-semibold">
+              <p className="text-[14.5px] font-semibold">
                 {pick.size} of {preview.total} will be added and go live
               </p>
-              {error && <span className="text-[13px] text-bad">{error}</span>}
+              {error && <span className="text-[14px] text-bad">{error}</span>}
               <Button className="ml-auto" onClick={add} disabled={pending || pick.size === 0}>
                 {pending ? 'Adding…' : `Add ${pick.size} school${pick.size === 1 ? '' : 's'}`}
               </Button>
@@ -362,7 +362,7 @@ export function AdminUploadSchools() {
             {result.skipped.length > 0 && (
               <>
                 <p className="mt-5 font-medium text-ink">Not added ({result.skipped.length})</p>
-                <ul className="mt-2 space-y-1 text-[13.5px] text-muted">
+                <ul className="mt-2 space-y-1 text-[14.5px] text-muted">
                   {result.skipped.map((s) => (
                     <li key={s.line}>
                       Row {s.line} · {s.name || 'no name'}: {s.reason}

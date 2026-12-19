@@ -135,7 +135,7 @@ export function PhotoGallery({
                 className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
               {p.isCover && (
-                <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-orange px-2.5 py-1 text-[12px] font-bold text-on-orange">
+                <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-orange px-2.5 py-1 text-[13px] font-bold text-on-orange">
                   <Star className="size-3.5 fill-current" aria-hidden /> Cover
                 </span>
               )}
@@ -145,7 +145,7 @@ export function PhotoGallery({
               >
                 <Pencil className="size-4" />
               </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-8 pb-2.5 text-left text-[13px] font-semibold text-white">
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-8 pb-2.5 text-left text-[14px] font-semibold text-white">
                 <span className="sr-only">Edit photo {i + 1}: </span>
                 <span className="block truncate">{p.caption || 'Add a caption'}</span>
               </span>
@@ -166,10 +166,10 @@ export function PhotoGallery({
             >
               {uploading ? (
                 <span role="status" className="w-full max-w-[180px]">
-                  <span className="block text-[22px] leading-none font-bold text-ink tabular-nums">
+                  <span className="block text-[23px] leading-none font-bold text-ink tabular-nums">
                     {uploading.pct}%
                   </span>
-                  <span className="mt-1 block text-[12.5px] text-muted">
+                  <span className="mt-1 block text-[13.5px] text-muted">
                     Photo {uploading.n} of {uploading.of}
                   </span>
                   <span
@@ -187,10 +187,10 @@ export function PhotoGallery({
                   <span className="grid size-11 place-items-center rounded-full bg-orange text-on-orange transition-transform group-hover:scale-110">
                     <ImagePlus className="size-5" aria-hidden />
                   </span>
-                  <span className="text-[14px] font-bold text-ink">
+                  <span className="text-[15px] font-bold text-ink">
                     {over ? 'Let go to add them' : 'Add photos'}
                   </span>
-                  <span className="text-[12.5px] leading-snug text-muted">
+                  <span className="text-[13.5px] leading-snug text-muted">
                     {room} more {room === 1 ? 'fits' : 'fit'}
                     {photos.length === 0 && `. JPG, PNG or WebP up to ${maxMB} MB. Real photos work best.`}
                   </span>
@@ -201,7 +201,7 @@ export function PhotoGallery({
         )}
       </ol>
       {photos.length > 0 && (
-        <p className="mt-3 text-[13px] text-muted">
+        <p className="mt-3 text-[14px] text-muted">
           Tap a photo to edit it.
           {photos.length > 1 && <span className="max-md:hidden"> Drag a photo to change the order.</span>}
         </p>
@@ -285,7 +285,7 @@ function PhotoEditor({
         className="dash-main fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[24px] bg-white text-ink data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(880px,calc(100vw-32px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[24px] md:data-[state=open]:zoom-in-95"
       >
         <div className="flex shrink-0 items-center justify-between gap-3 py-2 pr-3 pl-5">
-          <Dialog.Title tabIndex={-1} className="text-[18px] font-bold text-ink outline-none">
+          <Dialog.Title tabIndex={-1} className="text-[19px] font-bold text-ink outline-none">
             Photo {place + 1} of {count}
           </Dialog.Title>
           <Dialog.Close
@@ -308,7 +308,7 @@ function PhotoEditor({
               <img src={photo.url} alt={photo.caption ?? ''} className="size-full object-cover" />
             </div>
             {photo.ai ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-muted">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[14px] text-muted">
                 <span>We made this photo clearer with AI.</span>
                 <Button
                   type="button"
@@ -323,7 +323,7 @@ function PhotoEditor({
               </div>
             ) : (
               photo.small && (
-                <p className="mt-3 text-[13px] text-muted">
+                <p className="mt-3 text-[14px] text-muted">
                   This photo is small and can look unclear on a computer. If you have the original from the
                   camera, upload that one instead.
                 </p>
@@ -378,7 +378,7 @@ function PhotoEditor({
               />
             )}
             {photo.isCover ? (
-              <p className="flex items-center gap-2 text-[13px] font-semibold text-ok">
+              <p className="flex items-center gap-2 text-[14px] font-semibold text-ok">
                 <Star className="size-4 fill-current" aria-hidden /> Cover photo: {people(kind).many} see it
                 first
               </p>

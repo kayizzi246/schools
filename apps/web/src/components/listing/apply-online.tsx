@@ -321,7 +321,7 @@ export function ApplyOnline({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-white px-3 text-[14px] font-bold text-navy transition-colors hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none',
+          'flex min-h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-white px-3 text-[15px] font-bold text-navy transition-colors hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none',
           className,
         )}
       >
@@ -340,13 +340,13 @@ export function ApplyOnline({
           <div className="px-5 pt-4 sm:px-7 sm:pt-6">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 pt-1">
-                <p id="apply-title" className="truncate text-[14px] text-muted">
+                <p id="apply-title" className="truncate text-[15px] text-muted">
                   Apply to <strong className="font-semibold text-ink">{schoolName}</strong>
                 </p>
                 <h2
                   ref={heading}
                   tabIndex={-1}
-                  className="mt-1 text-[22px] leading-tight font-[900] tracking-[-0.02em] text-ink outline-none sm:text-[25px]"
+                  className="mt-1 text-[23px] leading-tight font-[900] tracking-[-0.02em] text-ink outline-none sm:text-[26px]"
                 >
                   {done ? 'Application sent' : form ? STEPS[step]!.title : 'Log in to apply'}
                 </h2>
@@ -372,7 +372,7 @@ export function ApplyOnline({
                     </span>
                     <span
                       className={cn(
-                        'mt-1.5 flex items-center gap-1 text-[12.5px]',
+                        'mt-1.5 flex items-center gap-1 text-[13.5px]',
                         i === step ? 'font-bold text-ink' : 'text-muted',
                       )}
                     >
@@ -398,10 +398,10 @@ export function ApplyOnline({
                 >
                   <Check className="size-10" strokeWidth={3} />
                 </motion.span>
-                <p className="mx-auto mt-4 max-w-sm text-[15px] leading-relaxed text-ink">
+                <p className="mx-auto mt-4 max-w-sm text-[16px] leading-relaxed text-ink">
                   {schoolName} has the application for <strong>{f.childName.trim()}</strong>, {f.classLabel}.
                 </p>
-                <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-[14.5px] text-ink">
+                <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-[15.5px] text-ink">
                   {[
                     'The school reads your application.',
                     `It may call you on ${user?.phone ?? 'your phone'}.`,
@@ -411,7 +411,7 @@ export function ApplyOnline({
                     <li key={t} className="flex items-center gap-3">
                       <span
                         aria-hidden
-                        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dff3e6] text-[13px] font-bold text-[#14532d]"
+                        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dff3e6] text-[14px] font-bold text-[#14532d]"
                       >
                         {i + 1}
                       </span>
@@ -426,7 +426,7 @@ export function ApplyOnline({
               </p>
             ) : !user ? (
               <div className="pb-2">
-                <p className="text-[15px] leading-relaxed text-ink">
+                <p className="text-[16px] leading-relaxed text-ink">
                   The school needs your confirmed phone number to answer you. An account is free, and you come
                   straight back to this form.
                 </p>
@@ -459,7 +459,7 @@ export function ApplyOnline({
                         required
                         maxLength={80}
                         autoComplete="off"
-                        className="min-h-12 text-[16px]"
+                        className="min-h-12 text-[17px]"
                         aria-invalid={Boolean(errors.childName) || undefined}
                       />
                       <FieldError>{errors.childName}</FieldError>
@@ -496,7 +496,7 @@ export function ApplyOnline({
                       </div>
                       <FieldError>{errors.childDob}</FieldError>
                       {age !== null && age >= 0 && !errors.childDob && (
-                        <p role="status" className="mt-2 text-[13.5px] text-muted">
+                        <p role="status" className="mt-2 text-[14.5px] text-muted">
                           {first} is{' '}
                           <strong className="font-semibold text-ink">
                             {age === 0 ? 'under 1 year' : `${age} ${age === 1 ? 'year' : 'years'}`} old
@@ -546,7 +546,7 @@ export function ApplyOnline({
                         value={f.previousSchool}
                         onChange={(e) => change({ previousSchool: e.target.value })}
                         maxLength={120}
-                        className="min-h-12 text-[16px]"
+                        className="min-h-12 text-[17px]"
                       />
                     </div>
                   </>
@@ -555,7 +555,7 @@ export function ApplyOnline({
                   <>
                     <dl className="overflow-hidden rounded-[16px] bg-[#f3f7f4] py-1.5">
                       {summary.map(([name, value, at]) => (
-                        <div key={name} className="flex items-center gap-3 pr-1 pl-4 text-[14.5px]">
+                        <div key={name} className="flex items-center gap-3 pr-1 pl-4 text-[15.5px]">
                           <dt className="w-[38%] shrink-0 text-muted">{name}</dt>
                           <dd className="flex min-w-0 flex-1 items-center justify-between gap-2 font-semibold text-ink">
                             <span className="min-w-0 break-words">{value}</span>
@@ -571,7 +571,7 @@ export function ApplyOnline({
                         </div>
                       ))}
                     </dl>
-                    <p className="flex items-start gap-2 text-[13.5px] leading-relaxed text-muted">
+                    <p className="flex items-start gap-2 text-[14.5px] leading-relaxed text-muted">
                       <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
                       <span>
                         Only {schoolName} gets these details, with your phone number ({user.phone}).
@@ -588,7 +588,7 @@ export function ApplyOnline({
                         required
                         maxLength={80}
                         autoComplete="name"
-                        className="min-h-12 text-[16px]"
+                        className="min-h-12 text-[17px]"
                         aria-invalid={Boolean(errors.parentName) || undefined}
                       />
                       <FieldError>{errors.parentName}</FieldError>
@@ -604,7 +604,7 @@ export function ApplyOnline({
                         value={f.note}
                         onChange={(e) => change({ note: e.target.value })}
                         maxLength={1500}
-                        className="text-[16px]"
+                        className="text-[17px]"
                       />
                     </div>
                   </>
@@ -637,7 +637,7 @@ export function ApplyOnline({
                       <ArrowLeft className="size-4" aria-hidden /> Back
                     </Button>
                   )}
-                  <Button type="submit" className="min-h-12 flex-1 text-[15px]" disabled={pending}>
+                  <Button type="submit" className="min-h-12 flex-1 text-[16px]" disabled={pending}>
                     {step < 2 ? (
                       <>
                         Continue <ArrowRight className="size-4" aria-hidden />

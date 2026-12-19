@@ -61,7 +61,7 @@ function Links() {
               href={l.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative inline-flex h-9 items-center rounded-[8px] px-3 text-[14px] whitespace-nowrap transition-colors',
+                'relative inline-flex h-9 items-center rounded-[8px] px-3 text-[15px] whitespace-nowrap transition-colors',
                 on
                   ? 'bg-[#e6f4e9] font-extrabold text-navy'
                   : 'font-bold text-ink hover:bg-[#f1f7f3] hover:text-navy',

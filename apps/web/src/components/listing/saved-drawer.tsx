@@ -152,7 +152,7 @@ export function SavedDrawer() {
               id="saved-drawer-title"
               ref={title}
               tabIndex={-1}
-              className="min-w-0 flex-1 text-[18px] font-[800] outline-none"
+              className="min-w-0 flex-1 text-[19px] font-[800] outline-none"
             >
               Saved
             </h2>
@@ -173,7 +173,7 @@ export function SavedDrawer() {
 }
 
 const message =
-  'flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center text-[15px] text-muted';
+  'flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center text-[16px] text-muted';
 
 function SavedContent({ onClose }: { onClose: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -247,7 +247,7 @@ function SavedContent({ onClose }: { onClose: () => void }) {
           if (!rows.length) return null;
           return (
             <section key={type}>
-              <h3 className="mb-2 text-[14px] font-bold text-muted">
+              <h3 className="mb-2 text-[15px] font-bold text-muted">
                 {title} ({rows.length})
               </h3>
               <ul className="space-y-2.5">
@@ -268,12 +268,12 @@ function SavedContent({ onClose }: { onClose: () => void }) {
                           <Link
                             href={v.href}
                             onClick={onClose}
-                            className="block text-[15px] leading-snug font-[600] break-words text-navy hover:underline"
+                            className="block text-[16px] leading-snug font-[600] break-words text-navy hover:underline"
                           >
                             {v.name}
                           </Link>
-                          <p className="mt-0.5 text-[13px] leading-snug text-muted">{v.details}</p>
-                          {v.price && <p className="mt-1 text-[13px] font-semibold">{v.price}</p>}
+                          <p className="mt-0.5 text-[14px] leading-snug text-muted">{v.details}</p>
+                          {v.price && <p className="mt-1 text-[14px] font-semibold">{v.price}</p>}
                         </div>
                       </div>
                       <div className="mt-2.5 flex items-center justify-between gap-2">

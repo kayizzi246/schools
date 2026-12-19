@@ -48,12 +48,12 @@ export function UpgradeCard({
         <Lock className={compact ? 'size-4' : 'size-5'} />
       </span>
       <div className="min-w-0 flex-1 basis-56">
-        <p className="text-[13.5px] font-semibold">{title}</p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-[#6b4a1e]">{children}</p>
+        <p className="text-[14.5px] font-semibold">{title}</p>
+        <p className="mt-0.5 text-[13.5px] leading-snug text-[#6b4a1e]">{children}</p>
       </div>
       <Link
         href={`/dashboard/${kind}/plans?buy=${to}`}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[13px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none max-sm:w-full max-sm:justify-center"
+        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-orange px-4 text-[14px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none max-sm:w-full max-sm:justify-center"
       >
         <Rocket className="size-4" aria-hidden /> Upgrade to {name}
       </Link>

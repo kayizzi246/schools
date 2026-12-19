@@ -145,7 +145,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
         {pending ? busy : label}
       </Button>
       <div className="mt-2">{signUp}</div>
-      <p className="text-center text-[15px]">
+      <p className="text-center text-[16px]">
         <Link href="/forgot-password" className={`${authLink} inline-flex min-h-11 items-center`}>
           Forgot password?
         </Link>

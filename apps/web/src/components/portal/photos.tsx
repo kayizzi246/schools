@@ -178,7 +178,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
                 )}
               </div>
               {data.logoAi && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
                   <span>We made this logo clearer with AI. Please check that the words are still right.</span>
                   <Button
                     type="button"
@@ -229,7 +229,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         <Panel
           title="Photos"
           actions={
-            <span className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[13px] font-bold text-[#14532d] tabular-nums">
+            <span className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[14px] font-bold text-[#14532d] tabular-nums">
               {photos.length} of {data.photoLimit}
             </span>
           }

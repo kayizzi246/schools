@@ -46,7 +46,7 @@ export function ExploreBlocks() {
       <div className="container-page">
         <h2
           id="explore-title"
-          className="text-center text-[24px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[32px]"
+          className="text-center text-[25px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[33px]"
         >
           What are you looking for?
         </h2>
@@ -71,11 +71,11 @@ export function ExploreBlocks() {
                   <span className="grid size-11 place-items-center rounded-[14px] bg-white md:size-14 md:rounded-[18px] xl:size-16">
                     <t.icon className="size-5 md:size-7 xl:size-8" aria-hidden />
                   </span>
-                  <span className="mt-auto block pt-5 text-[17px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[21px] xl:text-[25px]">
+                  <span className="mt-auto block pt-5 text-[18px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[22px] xl:text-[26px]">
                     {t.title}
                   </span>
                   <span className="mt-1 flex items-end justify-between gap-2">
-                    <span className="text-[13px] leading-snug font-medium md:text-[15px] xl:text-[17px]">
+                    <span className="text-[14px] leading-snug font-medium md:text-[16px] xl:text-[18px]">
                       {t.text}
                     </span>
                     <ArrowRight

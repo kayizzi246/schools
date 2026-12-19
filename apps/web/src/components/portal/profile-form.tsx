@@ -585,12 +585,12 @@ export function ProfileForm({
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               Map location
               {f.lat !== null ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[12px] font-semibold text-ok">
+                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[13px] font-semibold text-ok">
                   <CheckCircle2 className="size-3.5" aria-hidden /> Pinned ({f.lat.toFixed(5)},{' '}
                   {Number(f.lng).toFixed(5)})
                 </span>
               ) : (
-                <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-[12px] font-semibold text-warn">
+                <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-[13px] font-semibold text-warn">
                   Not set
                 </span>
               )}
@@ -619,7 +619,7 @@ export function ProfileForm({
       {extra}
 
       <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[12px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
-        <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold" aria-live="polite">
+        <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold" aria-live="polite">
           {dirty ? (
             <>
               <span aria-hidden className="size-2.5 shrink-0 animate-pulse rounded-full bg-orange" />

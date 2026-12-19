@@ -50,10 +50,10 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full">
-      <h1 className="text-balance text-[34px] leading-[1.08] font-[900] tracking-[-0.025em] md:text-[42px]">
+      <h1 className="text-balance text-[35px] leading-[1.08] font-[900] tracking-[-0.025em] md:text-[43px]">
         Reset your password
       </h1>
-      <p className="mt-3 text-[16px] leading-relaxed text-muted">
+      <p className="mt-3 text-[17px] leading-relaxed text-muted">
         {!sms && !mail
           ? 'This works as soon as our SMS service is on. Please try again later.'
           : !mail

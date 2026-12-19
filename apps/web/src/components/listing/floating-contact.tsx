@@ -20,7 +20,7 @@ export function FloatingContact({
 }) {
   if (!whatsapp && !phone) return null;
   const btn =
-    'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[9px] px-3 text-[15px] font-bold text-white focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.98]';
+    'inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[9px] px-3 text-[16px] font-bold text-white focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none active:scale-[.98]';
   return (
     <>
       <div aria-hidden className="h-[72px] lg:hidden" />

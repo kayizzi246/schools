@@ -112,7 +112,7 @@ export function ProfileLogo({
         )}
       </div>
       {verified && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[12px] font-bold text-ok">
+        <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-[13px] font-bold text-ok">
           <BadgeCheck className="size-3.5" aria-hidden /> Verified listing
         </span>
       )}
@@ -135,16 +135,16 @@ export function ProfileTitle({
   return (
     <div className="min-w-0">
       {eyebrow && <div className="mb-2 flex flex-wrap gap-2">{eyebrow}</div>}
-      <h1 className="text-[26px] leading-tight font-black tracking-tight text-ink md:text-[34px]">{title}</h1>
+      <h1 className="text-[27px] leading-tight font-black tracking-tight text-ink md:text-[35px]">{title}</h1>
       {meta && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">{meta}</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">{meta}</p>
       )}
       {facts && facts.length > 0 && (
         <dl className="mt-4 flex flex-wrap gap-y-3">
           {facts.map(([k, v]) => (
             <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
-              <dt className="text-[13px] text-muted">{k}</dt>
-              <dd className="mt-0.5 text-[15px] font-bold text-ink">{v}</dd>
+              <dt className="text-[14px] text-muted">{k}</dt>
+              <dd className="mt-0.5 text-[16px] font-bold text-ink">{v}</dd>
             </div>
           ))}
         </dl>
@@ -172,7 +172,7 @@ export function RatingBox({
   return (
     <div className="flex items-center gap-6 rounded-[12px] border border-line bg-white p-4">
       <div className="text-center">
-        <p className="font-display text-[46px] leading-none font-extrabold text-ink tabular-nums">
+        <p className="font-display text-[47px] leading-none font-extrabold text-ink tabular-nums">
           {count ? avg.toFixed(1) : '–'}
         </p>
         <p
@@ -191,7 +191,7 @@ export function RatingBox({
             />
           ))}
         </p>
-        <a href={href} className="mt-1 block text-[12.5px] font-semibold text-orange-text hover:underline">
+        <a href={href} className="mt-1 block text-[13.5px] font-semibold text-orange-text hover:underline">
           {caption ?? (count ? `${count} total reviews` : 'No reviews yet')}
         </a>
       </div>
@@ -200,7 +200,7 @@ export function RatingBox({
           {[5, 4, 3, 2, 1].map((n) => {
             const c = breakdown[n] ?? 0;
             return (
-              <li key={n} className="flex items-center gap-2 text-[12.5px]">
+              <li key={n} className="flex items-center gap-2 text-[13.5px]">
                 <span className="inline-flex w-7 items-center gap-0.5 font-semibold text-ink">
                   {n} <Star className="size-3 fill-ink text-ink" aria-hidden />
                 </span>
@@ -230,7 +230,7 @@ export function PriceBox({ label, unit, value }: { label: string; unit?: string;
       >
         <Wallet className="size-4" />
       </span>
-      <p className="flex flex-wrap items-center gap-x-2 text-[12px] font-semibold text-muted">
+      <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-muted">
         {label}
         {unit && (
           <span className="rounded-full bg-orange/15 px-2 py-px text-[10px] font-bold text-orange-text uppercase">
@@ -238,7 +238,7 @@ export function PriceBox({ label, unit, value }: { label: string; unit?: string;
           </span>
         )}
       </p>
-      <p className="font-display text-[20px] leading-tight font-extrabold text-ink tabular-nums">{value}</p>
+      <p className="font-display text-[21px] leading-tight font-extrabold text-ink tabular-nums">{value}</p>
     </div>
   );
 }
@@ -270,7 +270,7 @@ export function Section({
       <Reveal>
         <div className="mb-3 flex items-center gap-2">
           <Icon className={cn('size-[18px] shrink-0', tone.replace(/bg-\S+/g, ''))} aria-hidden />
-          <h2 id={`${id}-title`} className="text-[19px] font-extrabold tracking-tight text-ink">
+          <h2 id={`${id}-title`} className="text-[20px] font-extrabold tracking-tight text-ink">
             {title}
           </h2>
         </div>
@@ -283,7 +283,7 @@ export function Section({
 /** White pill with an orange dot (or an icon). */
 export function Pill({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-semibold text-ink">
       {icon ?? <span aria-hidden className="size-1.5 rounded-full bg-orange" />}
       {children}
     </span>
@@ -294,13 +294,13 @@ export function Pill({ children, icon }: { children: React.ReactNode; icon?: Rea
 export function OverviewGrid({ title, rows }: { title: string; rows: [string, string[]][] }) {
   return (
     <section aria-labelledby="overview-title" className="pb-8">
-      <h2 id="overview-title" className="mb-5 text-[22px] font-extrabold tracking-tight text-ink">
+      <h2 id="overview-title" className="mb-5 text-[23px] font-extrabold tracking-tight text-ink">
         {title}
       </h2>
       <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {rows.map(([k, vs]) => (
           <div key={k}>
-            <dt className="text-[13px] font-medium text-muted">{k}:</dt>
+            <dt className="text-[14px] font-medium text-muted">{k}:</dt>
             <dd className="mt-2 flex flex-wrap gap-2">
               {vs.map((v) => (
                 <Pill key={v}>{v}</Pill>

@@ -12,7 +12,7 @@ export function Hero() {
       <HeroIcons />
       <div className="container-page pt-16 pb-20 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
         <div className="mx-auto text-center">
-          <h1 className="text-[30px] leading-[1.12] font-[900] text-white sm:text-[32px] lg:text-[40px] xl:text-[46px]">
+          <h1 className="text-[30px] leading-[1.12] font-[900] text-white sm:text-[33px] lg:text-[41px] xl:text-[47px]">
             Find the{' '}
             <span className="relative inline-block whitespace-nowrap text-[#6ee7a0]">
               right school
@@ -34,7 +34,7 @@ export function Hero() {
             </span>{' '}
             for <span className="whitespace-nowrap">your child</span>
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[14.5px] leading-relaxed text-white/85 md:text-[16.5px]">
+          <p className="mx-auto mt-3 max-w-2xl text-[15.5px] leading-relaxed text-white/85 md:text-[17.5px]">
             <span className="sm:hidden">Real fees, reviews and results, checked by our team.</span>
             <span className="max-sm:hidden">
               Compare schools, universities and colleges across Uganda, with real fees, reviews and results,

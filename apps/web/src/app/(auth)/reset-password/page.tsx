@@ -27,7 +27,7 @@ function ResetForm() {
 
   return (
     <div className="w-full">
-      <h1 className="text-balance text-[34px] leading-[1.08] font-[900] tracking-[-0.025em] md:text-[42px]">
+      <h1 className="text-balance text-[35px] leading-[1.08] font-[900] tracking-[-0.025em] md:text-[43px]">
         Choose a new password
       </h1>
       {done ? (

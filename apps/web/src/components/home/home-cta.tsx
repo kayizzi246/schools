@@ -37,17 +37,17 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
         />
 
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-orange-text shadow-sm">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13.5px] font-bold text-orange-text shadow-sm">
             <BadgeCheck className="size-4" aria-hidden /> Every school checked by our team
           </p>
           <h2
             id="home-cta"
-            className="mt-4 text-[24px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[32px]"
+            className="mt-4 text-[25px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[33px]"
           >
             {copy.title}
           </h2>
-          <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted md:text-[17px]">{copy.body}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold text-ink max-md:hidden">
+          <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted md:text-[18px]">{copy.body}</p>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
             <li className="inline-flex items-center gap-1.5">
               <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare up to 3 schools
             </li>
@@ -58,13 +58,13 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href={copy.href}
-              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-6 text-[15.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-6 text-[16.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
             >
               {copy.button} <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
               href="/how-it-works"
-              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-6 text-[15.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-6 text-[16.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               How it works
             </Link>
@@ -75,16 +75,16 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
             <School className="size-6" aria-hidden />
           </span>
-          <h3 className="mt-4 text-[20px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[22px]">
+          <h3 className="mt-4 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[23px]">
             Run a school or college?
           </h3>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
+          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
             List it free. Parents find you by fees, level and district, and their messages come straight to
             your WhatsApp.
           </p>
           <Link
             href="/for-schools"
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
           >
             List your school free <ArrowRight className="size-4" aria-hidden />
           </Link>

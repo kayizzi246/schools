@@ -1034,3 +1034,16 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Google's answers are not cached (its terms), and the box names its source ("Google Maps" / "© OpenStreetMap").
 - The map on the profile pages stays Leaflet + OpenStreetMap.
 - Owner: the heart in the header shows how many items are saved; on phones the number is in the menu, next to Saved.
+
+## 2026-12-19 · The super admin's own dashboard, and course pages like school pages
+
+- Owner (with a picture of the "Promage" dashboard): only the super admin's dashboard gets this look. Black menu over the
+  full height, beige page, soft cards, round buttons, fields and filters. Moderators, schools and institutions keep theirs.
+- One style file, `apps/web/src/app/dashboard-super.css`, under the class `.dash-super`, so every admin page follows
+  without its own version. The server reads the role from the login cookie for the first paint only; the API still
+  checks every request.
+- The new Overview uses real numbers from `GET /admin/dashboard?days=7|30|90` (SUPER_ADMIN only): payments and leads next
+  to the period before, newest listings, share of listings live, the review queue, leads by district.
+- The e-learning pages are in the same menu now, so the super admin no longer switches sections.
+- Course pages (`/programmes/…`) have the layout of the school and university pages. The photos, logo and contacts are
+  the university's own; the API now sends them with the course.

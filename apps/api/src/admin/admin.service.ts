@@ -85,6 +85,102 @@ export class AdminService {
     };
   }
 
+  /**
+   * The super admin's home page (owner, 2026-12-19): the last `days` days next to the same time before them, the
+   * newest listings, how many listings are live, and where the messages to schools come from.
+   */
+  async dashboard(days: number) {
+    const now = Date.now();
+    const from = new Date(now - days * 864e5);
+    const before = new Date(now - 2 * days * 864e5);
+    const inPeriod = { gte: from };
+    const inBefore = { gte: before, lt: from };
+    const paid = (paidAt: Prisma.DateTimeFilter) =>
+      this.prisma.order.aggregate({ where: { status: 'PAID', paidAt }, _sum: { totalUGX: true } });
+    const listed = {
+      where: { status: { not: 'DRAFT' as const } },
+      orderBy: { createdAt: 'desc' as const },
+      take: 12,
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        status: true,
+        profileScore: true,
+        createdAt: true,
+        memberships: {
+          where: { role: 'OWNER' as const },
+          take: 1,
+          select: { user: { select: { name: true } } },
+        },
+      },
+    };
+    const [
+      paidNow,
+      paidBefore,
+      leadsNow,
+      leadsBefore,
+      leadsOpen,
+      users,
+      usersNow,
+      schoolsNow,
+      institutionsNow,
+      schoolStatus,
+      institutionStatus,
+      schools,
+      institutions,
+      districts,
+    ] = await Promise.all([
+      paid(inPeriod),
+      paid(inBefore),
+      this.prisma.enquiry.count({ where: { createdAt: inPeriod } }),
+      this.prisma.enquiry.count({ where: { createdAt: inBefore } }),
+      this.prisma.enquiry.count({ where: { createdAt: inPeriod, status: 'NEW' } }),
+      this.prisma.user.count(),
+      this.prisma.user.count({ where: { createdAt: inPeriod } }),
+      this.prisma.school.count({ where: { status: { not: 'DRAFT' }, createdAt: inPeriod } }),
+      this.prisma.institution.count({ where: { status: { not: 'DRAFT' }, createdAt: inPeriod } }),
+      this.prisma.school.groupBy({ by: ['status'], _count: { _all: true } }),
+      this.prisma.institution.groupBy({ by: ['status'], _count: { _all: true } }),
+      this.prisma.school.findMany(listed),
+      this.prisma.institution.findMany(listed),
+      this.prisma.$queryRaw<{ name: string; count: number }[]>`
+        SELECT d.name, count(*)::int AS count
+          FROM "Enquiry" e
+          LEFT JOIN "School" s ON s.id = e."schoolId"
+          LEFT JOIN "Institution" i ON i.id = e."institutionId"
+          JOIN "District" d ON d.id = COALESCE(s."districtId", i."districtId")
+         WHERE e."createdAt" >= ${from}
+         GROUP BY d.name ORDER BY count DESC, d.name LIMIT 7`,
+    ]);
+    const split = (rows: { status: string; _count: { _all: number } }[]) => {
+      const n = (s: string) => rows.find((r) => r.status === s)?._count._all ?? 0;
+      return { live: n('VERIFIED'), waiting: n('PENDING'), stopped: n('REJECTED') + n('SUSPENDED') };
+    };
+    const row = (kind: 'school' | 'institution') => (x: (typeof schools)[number]) => ({
+      kind,
+      id: x.id,
+      slug: x.slug,
+      name: x.name,
+      owner: x.memberships[0]?.user.name ?? null,
+      status: x.status,
+      score: x.profileScore,
+      createdAt: x.createdAt,
+    });
+    return {
+      days,
+      payments: { now: paidNow._sum.totalUGX ?? 0, before: paidBefore._sum.totalUGX ?? 0 },
+      leads: { now: leadsNow, before: leadsBefore, answered: leadsNow - leadsOpen },
+      users: { total: users, added: usersNow },
+      listingsAdded: schoolsNow + institutionsNow,
+      progress: { school: split(schoolStatus), institution: split(institutionStatus) },
+      latest: [...schools.map(row('school')), ...institutions.map(row('institution'))].sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+      ),
+      districts,
+    };
+  }
+
   // ───────────────────────── users ─────────────────────────
 
   async users(q: { q?: string; role?: string; status?: string; page?: number }) {

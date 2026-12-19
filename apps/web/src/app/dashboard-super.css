@@ -1,0 +1,398 @@
+/* The super admin's dashboard (owner, 2026-12-19, after the "Promage" picture): a black menu over the full height, a
+   warm beige page, soft cards without edges, and round (pill) buttons, fields and filters. Nobody else sees it: the
+   shell adds .dash-super for the SUPER_ADMIN only. Loaded after dashboard.css by app/dashboard/layout.tsx. */
+
+/* On the body too: menus and pop-ups open outside the shell. */
+body:has(.dash-super) {
+  --color-ink: #16110f;
+  --color-muted: #645b55;
+  --color-navy: #16110f;
+  --color-navy-deep: #000000;
+  --color-orange-text: #a83a0c;
+}
+.dash-super {
+  --super-accent: #e8622c;
+  --super-accent-text: #a83a0c;
+  --super-card: #f4ebe5;
+  --super-pill: #ffffff;
+  --super-line: #dccdc4;
+  --super-track: #e2d6ce;
+  --super-strong: #050505;
+  --chart-bar-top: #f2905f;
+  --chart-bar: #c2480f;
+  --chart-track: #ead9cf;
+  --super-strong-text: #ffffff;
+}
+.dash-super.dash-shell,
+.dash-super.dash-drawer {
+  --dash-page: #ecdfd8;
+  --dash-soft: #e5d6cd;
+  --dash-edge: #dccdc4;
+  --dash-tint: #ffffff;
+  --dash-tint-text: #a83a0c;
+  --color-line: #dccdc4;
+  --color-page: #ece0d8;
+  --color-neutral-bg: #e5d9d1;
+}
+.dash-super.dash-shell.dash-dark,
+.dash-super.dash-drawer.dash-dark {
+  --super-accent-text: #ff9d6e;
+  --super-card: #1f1a18;
+  --super-pill: #2b2522;
+  --super-line: #3a322e;
+  --super-track: #3a322e;
+  --super-strong: #f4ebe5;
+  --chart-track: #2b2522;
+  --super-strong-text: #16110f;
+  --dash-page: #14100e;
+  --dash-soft: #2b2522;
+  --dash-edge: #3a322e;
+  --dash-panel: #1f1a18;
+  --dash-tint: #2b2522;
+  --dash-tint-text: #ff9d6e;
+  --color-line: #3a322e;
+  --color-page: #2b2522;
+  --color-muted: #b5aaa3;
+  --color-orange-text: #ff9d6e;
+}
+/* A preview of the public site keeps the site's own green. */
+.dash-super .on-green {
+  --color-navy: #14532d;
+}
+
+/* ── Menu ── */
+.dash-super .dash-side,
+.dash-super.dash-drawer.dash-drawer {
+  --color-ink: #ffffff;
+  --color-muted: #b5aaa3;
+  --dash-soft: #24201e;
+  border: 0;
+  background-color: #050505;
+  color: #ffffff;
+}
+:is(.dash-super .dash-side, .dash-super.dash-drawer) .dash-row {
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+:is(.dash-super .dash-side, .dash-super.dash-drawer) .dash-row[aria-current='page'] {
+  background-color: #ffffff;
+  color: #a83a0c;
+}
+:is(.dash-super .dash-side, .dash-super.dash-drawer) .dash-cta {
+  justify-content: flex-start;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0.4rem;
+  color: #16110f;
+}
+:is(.dash-super .dash-side, .dash-super.dash-drawer) .dash-cta:hover {
+  filter: none;
+  background: #f4ebe5;
+}
+:is(.dash-super .dash-side, .dash-super.dash-drawer) .dash-cta svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background-color: #c2480f;
+  padding: 9px;
+  color: #ffffff;
+}
+.dash-super .dash-handle {
+  border: 0;
+  background-color: #ffffff;
+  color: #16110f;
+  box-shadow: 0 2px 8px rgb(22 17 15 / 0.18);
+}
+.dash-super .dash-handle:hover {
+  background-color: #f4ebe5;
+}
+
+/* ── Top bar ── */
+.dash-super .dash-bar {
+  border-bottom-color: var(--super-line);
+  background-color: var(--dash-page);
+}
+.super-pill {
+  border-radius: 999px;
+  background-color: var(--super-pill);
+  color: var(--color-ink);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.super-pill:hover {
+  box-shadow: 0 6px 16px -8px rgb(22 17 15 / 0.35);
+}
+.super-pill:active {
+  transform: scale(0.98);
+}
+
+/* ── Cards, tables, tabs ── */
+.dash-super .dash-card,
+.dash-super .lead-card {
+  border-radius: 20px;
+  background-color: var(--super-card);
+  box-shadow: none;
+}
+.dash-super a.dash-card {
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.dash-super a.dash-card:hover {
+  background-color: color-mix(in srgb, var(--super-card), var(--super-pill) 45%);
+  box-shadow: 0 14px 30px -20px rgb(22 17 15 / 0.4);
+}
+/* The number bar of the older pages: cells on the card colour. */
+.dash-super .dash-cells {
+  background-color: var(--super-line);
+}
+.dash-super .dash-cells > * {
+  background-color: var(--super-card);
+}
+.dash-super .dash-table {
+  --tw-ring-color: transparent;
+  border-radius: 20px;
+  background-color: var(--super-card);
+  padding: 0.5rem 0.75rem;
+}
+/* A table inside a card needs no second box. */
+.dash-super .dash-card .dash-table {
+  border-radius: 0;
+  padding: 0;
+}
+.dash-super .dash-table :is(th, td) {
+  border-color: var(--super-line);
+  background-color: transparent;
+}
+.dash-super .dash-table thead th {
+  color: var(--color-ink);
+}
+.dash-super .dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.dash-super .dash-table tbody tr:hover,
+.super-task:hover {
+  background-color: color-mix(in srgb, var(--super-card), var(--super-pill) 50%);
+}
+.super-lines > * + * {
+  border-top: 1px solid var(--super-line);
+}
+.super-table th {
+  border-bottom: 1px solid var(--super-line);
+  padding: 0.25rem 0.75rem 0.75rem 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.super-table td {
+  padding: 0.45rem 0.75rem 0.45rem 0;
+}
+.super-tabs {
+  border-bottom: 1px solid var(--super-line);
+}
+.super-tab {
+  border-bottom: 3px solid transparent;
+  color: var(--color-ink);
+}
+.super-tab:hover {
+  border-bottom-color: var(--super-line);
+}
+.super-tab[aria-pressed='true'] {
+  border-bottom-color: var(--super-accent);
+  font-weight: 500;
+}
+.super-count {
+  background-color: var(--super-pill);
+  color: var(--super-accent-text);
+}
+.super-dot {
+  background-color: #c2480f;
+}
+
+/* ── Charts ── */
+.super-track {
+  stroke: var(--super-track);
+}
+.super-tick {
+  stroke: #a3968e;
+  stroke-width: 1;
+}
+.super-scale {
+  fill: var(--color-ink);
+  font-size: 12px;
+}
+.super-top {
+  background-color: var(--super-strong);
+  color: var(--super-strong-text);
+}
+.super-top.is-max {
+  background-color: #c2480f;
+  color: #ffffff;
+}
+.super-circle {
+  border: 1.5px solid var(--super-strong);
+}
+
+/* ── Buttons and fields: round, the main one orange, the second black ── */
+.dash-super.dash-shell .btn:not(.btn-link) {
+  border-radius: 999px;
+  padding-inline: 1.15rem;
+}
+.dash-super.dash-shell .btn-icon.btn-icon {
+  padding-inline: 0;
+}
+.dash-super.dash-shell .btn-primary {
+  background: #c2480f;
+  color: #ffffff;
+}
+.dash-super.dash-shell .btn-primary:hover {
+  filter: none;
+  background: #a83a0c;
+  box-shadow: 0 8px 18px -10px rgb(168 58 12 / 0.8);
+}
+.dash-super.dash-shell .btn-navy {
+  background-color: var(--super-strong);
+  color: var(--super-strong-text);
+}
+.dash-super.dash-shell .btn-navy:hover {
+  box-shadow: 0 8px 18px -10px rgb(22 17 15 / 0.7);
+}
+.dash-super.dash-shell .btn-outline,
+.dash-super.dash-shell .btn-outline:hover {
+  border-color: transparent;
+  background-color: var(--super-pill);
+}
+.dash-super.dash-shell .btn-outline:hover {
+  box-shadow: 0 6px 16px -8px rgb(22 17 15 / 0.35);
+}
+.dash-super.dash-shell :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #c2480f;
+  outline-offset: 2px;
+}
+.dash-super.dash-dark.dash-shell :is(a, button, input, select, textarea, summary):focus-visible,
+.dash-super.dash-shell .dash-side :is(a, button):focus-visible,
+.dash-super.dash-drawer :is(a, button):focus-visible {
+  outline-color: #ff9d6e;
+}
+.dash-super
+  .dash-main
+  :is(input, select):is(input, select):not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='file'],
+    [type='color'],
+    .tag-input,
+    .dd-q
+  ) {
+  border-color: transparent;
+  border-radius: 999px;
+}
+.dash-super
+  .dash-main
+  input:is(input):not([class*='pl-'], [type='checkbox'], [type='radio'], .tag-input, .dd-q) {
+  padding-left: 1.1rem;
+}
+.dash-super .dash-main textarea:is(textarea) {
+  border-color: transparent;
+  border-radius: 18px;
+}
+.dash-super .dash-main :is(input, select, textarea):is(input, select, textarea):hover:not(:focus) {
+  border-color: var(--super-line);
+}
+.dash-super .dash-main :is(input, select, textarea):is(input, select, textarea):focus {
+  border-color: var(--field-accent);
+}
+.dash-super .dash-main .dd-trigger.dd-trigger {
+  border-color: transparent;
+  border-radius: 999px;
+  background-color: var(--super-pill);
+  color: var(--color-ink);
+}
+.dash-super .dash-main .dd-trigger.dd-trigger[data-open] {
+  border-color: var(--field-accent);
+}
+.dash-super .dd-option[data-active] {
+  background: #f7ece5;
+}
+.dash-super .dd-option[aria-selected='true'],
+.dash-super .dd-option[aria-selected='true'] .dd-icon,
+.dash-super .dd-tick {
+  color: var(--super-accent-text);
+}
+.dash-super.dash-dark .dd-option[data-active] {
+  background: #3a322e;
+}
+.dash-super .seg-track {
+  border-radius: 999px;
+  background-color: var(--dash-soft);
+}
+.dash-super .seg-option {
+  border-radius: 999px;
+}
+.dash-super .seg-option:has(:checked) {
+  background-color: var(--super-strong);
+  color: var(--super-strong-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .super-pill:active {
+    transform: none;
+  }
+}
+
+/* ── Greens and greys written into the shared parts ── */
+.dash-super
+  main
+  :not(th):is(.bg-\[\#f6f8fa\], .bg-\[\#f2f4f7\], .bg-\[\#f2f5f3\], .bg-\[\#f7f9fa\], .bg-\[\#eceff3\]) {
+  background-color: var(--color-page);
+}
+.dash-super main :is(.border-\[\#eef1f4\], .border-\[\#d5dbe2\], .border-\[\#e3e8ee\], .border-\[\#e1e6eb\]) {
+  border-color: var(--super-line);
+}
+.dash-super main .text-\[\#2a7a4f\] {
+  color: var(--super-accent-text);
+}
+.dash-super a.dash-tint:hover,
+.dash-super button.dash-tint:hover {
+  background-color: var(--dash-soft);
+}
+.dash-super .dash-card.is-on {
+  box-shadow: 0 0 0 2px var(--super-accent);
+}
+.dash-super.dash-dark main .bg-white,
+.dash-super.dash-dark .dash-main.dash-main :is(input, select, textarea):is(input, select, textarea) {
+  background-color: var(--super-pill);
+}
+.dash-super.dash-dark main .text-navy {
+  color: #ffb08a;
+}
+.dash-super.dash-dark main .bg-navy {
+  background-color: var(--super-strong);
+  color: var(--super-strong-text);
+}
+.dash-super.dash-dark main .on-green.bg-navy {
+  background-color: #14532d;
+  color: #ffffff;
+}
+.dash-super .save-bar {
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--super-card) 92%, transparent);
+}
+.dash-super .dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+/* Fields: set on .dash-main, where globals.css sets the green ones. */
+.dash-super .dash-main {
+  --field-accent: #c2480f;
+  --field-ring: rgb(232 98 44 / 0.2);
+  --field-pick: rgb(232 98 44 / 0.08);
+  --field-pick-strong: rgb(232 98 44 / 0.12);
+}
+.dash-super.dash-dark .dash-main {
+  --field-accent: #ff9d6e;
+  --field-ring: rgb(255 157 110 / 0.25);
+  --field-pick: rgb(255 157 110 / 0.08);
+  --field-pick-strong: rgb(255 157 110 / 0.16);
+}

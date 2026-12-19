@@ -114,6 +114,13 @@ export class AdminController {
     return this.admin.overview();
   }
 
+  /** The super admin's home page. */
+  @Get('dashboard')
+  @Auth('SUPER_ADMIN')
+  dashboard(@Query('days') days?: string) {
+    return this.admin.dashboard(z.enum(['7', '30', '90']).transform(Number).catch(30).parse(days));
+  }
+
   @Get('queue')
   @Auth('MODERATOR', 'SUPER_ADMIN')
   queue(@Query('type') type?: string) {

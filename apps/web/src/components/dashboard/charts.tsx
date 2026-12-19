@@ -95,6 +95,8 @@ export function BarChart({
   height?: number;
 }) {
   const id = useId().replace(/:/g, '');
+  // Room for the longest number on the left ("UGX 412,000").
+  const axis = Math.max(36, format(Math.max(0, ...data.map((d) => d.value))).length * 7.5 + 8);
   return (
     <figure>
       <div aria-hidden style={{ height }}>
@@ -102,13 +104,13 @@ export function BarChart({
           <RBarChart
             accessibilityLayer={false}
             data={data}
-            margin={{ top: 6, right: 4, bottom: 0, left: -12 }}
+            margin={{ top: 6, right: 4, bottom: 0, left: 0 }}
             barCategoryGap="28%"
           >
             <defs>
               <linearGradient id={`bar-${id}`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#6b8ff7" />
-                <stop offset="1" stopColor="#2f5fe0" />
+                <stop offset="0" stopColor="var(--chart-bar-top, #6b8ff7)" />
+                <stop offset="1" stopColor="var(--chart-bar, #2f5fe0)" />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="#eceff3" strokeDasharray="4 4" />
@@ -125,8 +127,8 @@ export function BarChart({
               axisLine={false}
               tick={AXIS}
               allowDecimals={false}
-              tickFormatter={format}
-              width={48}
+              tickFormatter={(n: number) => format(n).replace(/ /g, '\u00a0')}
+              width={axis}
             />
             <Tooltip
               cursor={{ fill: 'rgba(61,109,242,0.06)', radius: 8 }}
@@ -145,7 +147,7 @@ export function BarChart({
               fill={`url(#bar-${id})`}
               radius={[999, 999, 999, 999]}
               maxBarSize={16}
-              background={{ fill: '#edf2fe', radius: 999 }}
+              background={{ fill: 'var(--chart-track, #edf2fe)', radius: 999 }}
               animationDuration={700}
             />
           </RBarChart>

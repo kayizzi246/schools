@@ -32,7 +32,7 @@ import {
 import type { BursaryRow } from '@/components/portal/bursaries';
 import type { InstitutionData, SchoolData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { coverText } from '@/lib/bursary';
 import { EMPTY, dateTime, label, labels, ugx } from '@/lib/format';
@@ -142,7 +142,7 @@ export function AdminQueue() {
                 <Td>
                   <Link
                     href={`/dashboard/admin/queue/${i.kind}/${i.id}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-navy underline"
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
                   >
                     Review
                   </Link>

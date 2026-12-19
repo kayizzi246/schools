@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { AlertTriangle, Inbox, Loader2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
@@ -18,6 +18,10 @@ export const sectionRoot = (path: string) => {
   const sections = ['school', 'institution', 'provider', 'admin'];
   return parts[1] && sections.includes(parts[1]) ? `/dashboard/${parts[1]}` : '/dashboard';
 };
+
+/** True in the super admin's dashboard, which has its own look (app/dashboard-super.css). Set by the shell. */
+export const SuperLook = createContext(false);
+export const useSuperLook = () => useContext(SuperLook);
 
 /** Today's date in Kampala (set after the page loads, so server and browser agree). */
 function useToday() {
@@ -63,7 +67,7 @@ export function PageHeader({
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const home = pathname === sectionRoot(pathname);
+  const home = !useSuperLook() && pathname === sectionRoot(pathname);
   const today = useToday();
   // The name comes from the browser only: after mounting, so server and browser draw the same first page.
   const [ready, setReady] = useState(false);

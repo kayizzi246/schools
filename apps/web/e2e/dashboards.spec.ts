@@ -151,3 +151,20 @@ test('a university reads about students, and its plans list only what it really 
   await expect(page.getByText('UNEB results')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('FEATURED');
 });
+
+test('only the super admin gets the dark menu and the numbers page', async ({ page }) => {
+  await login(page, '+256700000010');
+  await page.goto('/dashboard/admin');
+  await expect(page.getByRole('heading', { name: 'Overall progress' })).toBeVisible();
+  await expect(page.locator('.dash-super')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Period' }).click();
+  const asked = page.waitForResponse((r) => r.url().includes('/admin/dashboard?days=90') && r.ok());
+  await page.getByRole('option', { name: 'Last 90 days' }).click();
+  await asked;
+
+  await page.context().clearCookies();
+  await login(page, '+256700000009'); // a moderator
+  await page.goto('/dashboard/admin');
+  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
+  await expect(page.locator('.dash-super')).toHaveCount(0);
+});

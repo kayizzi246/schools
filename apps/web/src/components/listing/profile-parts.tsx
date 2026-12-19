@@ -1,5 +1,4 @@
-import { BadgeCheck, MessageCircle, Star, Wallet, type LucideIcon } from 'lucide-react';
-import { Reveal } from '@/components/motion/reveal';
+import { BadgeCheck, MessageCircle, Star, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BRAND } from '@/lib/brand';
 
@@ -10,15 +9,8 @@ import { BRAND } from '@/lib/brand';
 
 export const profileAction =
   'h-11 gap-1.5 rounded-[9px] border-line bg-white px-3.5 font-semibold text-navy transition-[background-color,border-color,transform] duration-200 hover:border-navy/35 hover:bg-page active:scale-[.97]';
-/** The main action on a profile ("Send enquiry"): orange with navy text, like every primary button. */
-export const profilePrimary =
-  'h-11 gap-1.5 rounded-[9px] px-4 font-bold transition-[background-color,transform] duration-200 active:scale-[.97]';
-
 /** Scroll offset for anchors: header plus the sticky strip. */
 export const anchorScroll = 'scroll-mt-[calc(var(--header-offset)+19px+var(--strip-h,0px))]';
-/** Sticky offset for the right-hand column. */
-export const asideSticky = 'lg:sticky lg:top-[calc(var(--header-offset)+16px+var(--strip-h,0px))]';
-
 /**
  * One step smaller type on the off-white page colour, like the rest of the site; the content sits in white panels
  * (owner, 2026-12-12, after a property-listing reference).
@@ -120,39 +112,6 @@ export function ProfileLogo({
   );
 }
 
-/** Title, a meta line and the key facts in a divided row. */
-export function ProfileTitle({
-  title,
-  eyebrow,
-  meta,
-  facts,
-}: {
-  title: string;
-  eyebrow?: React.ReactNode;
-  meta?: React.ReactNode;
-  facts?: [string, React.ReactNode][];
-}) {
-  return (
-    <div className="min-w-0">
-      {eyebrow && <div className="mb-2 flex flex-wrap gap-2">{eyebrow}</div>}
-      <h1 className="text-[27px] leading-tight font-black tracking-tight text-ink md:text-[35px]">{title}</h1>
-      {meta && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">{meta}</p>
-      )}
-      {facts && facts.length > 0 && (
-        <dl className="mt-3 flex flex-wrap gap-y-3">
-          {facts.map(([k, v]) => (
-            <div key={k} className="border-l border-line px-4 first:border-l-0 first:pl-0">
-              <dt className="text-[14px] text-muted">{k}</dt>
-              <dd className="mt-0.5 text-[16px] font-bold text-ink">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
-  );
-}
-
 /** The big rating number, stars and (when there is one) how the reviews spread. */
 export function RatingBox({
   avg,
@@ -217,99 +176,6 @@ export function RatingBox({
         </ul>
       )}
     </div>
-  );
-}
-
-/** The orange-edged price box at the start of the sticky strip. */
-export function PriceBox({ label, unit, value }: { label: string; unit?: string; value: string }) {
-  return (
-    <div className="relative overflow-hidden rounded-[10px] border border-line bg-white py-2 pr-3 pl-11 text-left">
-      <span
-        aria-hidden
-        className="absolute top-0 left-0 grid size-7 place-items-center rounded-br-[8px] bg-orange text-on-orange"
-      >
-        <Wallet className="size-4" />
-      </span>
-      <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-muted">
-        {label}
-        {unit && (
-          <span className="rounded-full bg-orange/15 px-2 py-px text-[10px] font-bold text-orange-text uppercase">
-            {unit}
-          </span>
-        )}
-      </p>
-      <p className="font-display text-[21px] leading-tight font-extrabold text-ink tabular-nums">{value}</p>
-    </div>
-  );
-}
-
-/** Grid classes for the sticky strip: price box · summary · actions. */
-export const stripClass =
-  'mt-3 grid gap-3 rounded-[12px] border border-line bg-white p-3 md:grid-cols-[250px_minmax(0,1fr)] md:items-center md:p-3.5 xl:grid-cols-[250px_minmax(0,1fr)_auto]';
-
-/** A content section: a white card with a thin border, a plain title with a small icon (owner's reference, 2026-12-12). */
-export function Section({
-  id,
-  icon: Icon,
-  title,
-  tone,
-  children,
-}: {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  tone: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className={cn(anchorScroll, 'rounded-[14px] border border-line bg-white p-3 md:p-4')}
-    >
-      <Reveal>
-        <div className="mb-3 flex items-center gap-2">
-          <Icon className={cn('size-[18px] shrink-0', tone.replace(/bg-\S+/g, ''))} aria-hidden />
-          <h2 id={`${id}-title`} className="text-[20px] font-extrabold tracking-tight text-ink">
-            {title}
-          </h2>
-        </div>
-        {children}
-      </Reveal>
-    </section>
-  );
-}
-
-/** White pill with an orange dot (or an icon). */
-export function Pill({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-semibold text-ink">
-      {icon ?? <span aria-hidden className="size-1.5 rounded-full bg-orange" />}
-      {children}
-    </span>
-  );
-}
-
-/** "Label:" with a row of pills under it, two per row from sm up. */
-export function OverviewGrid({ title, rows }: { title: string; rows: [string, string[]][] }) {
-  return (
-    <section aria-labelledby="overview-title" className="pb-6">
-      <h2 id="overview-title" className="mb-4 text-[23px] font-extrabold tracking-tight text-ink">
-        {title}
-      </h2>
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        {rows.map(([k, vs]) => (
-          <div key={k}>
-            <dt className="text-[14px] font-medium text-muted">{k}:</dt>
-            <dd className="mt-2 flex flex-wrap gap-2">
-              {vs.map((v) => (
-                <Pill key={v}>{v}</Pill>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
 

@@ -71,7 +71,7 @@ import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, SidebarPromo, UpgradeButton, useSales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
-import { sectionRoot } from './ui';
+import { SuperLook, sectionRoot } from './ui';
 
 type Item = {
   href: string;
@@ -182,12 +182,19 @@ const ADMIN: Item[] = [
   },
 ];
 
+/** The super admin's one menu, the same on every page: E-learning opens in place, "Add a school" is the big button. */
+const SUPER_NAV: Item[] = ADMIN.filter((i) => i.href !== '/dashboard/admin/schools/new').map((i) =>
+  i.href === '/dashboard/admin'
+    ? { ...i, label: 'Dashboard' }
+    : i.href === '/dashboard/provider'
+      ? { ...i, sub: PROVIDER.map((p) => ({ href: p.href, label: p.href === i.href ? 'Sales' : p.label })) }
+      : i,
+);
+
 function navFor(pathname: string, role: string, newLeads?: number): { title: string; items: Item[] } {
+  if (role === 'SUPER_ADMIN') return { title: 'Admin', items: SUPER_NAV };
   if (pathname.startsWith('/dashboard/admin'))
-    return {
-      title: role === 'SUPER_ADMIN' ? 'Admin' : 'Moderation',
-      items: ADMIN.filter((i) => !i.roles || i.roles.includes(role)),
-    };
+    return { title: 'Moderation', items: ADMIN.filter((i) => !i.roles || i.roles.includes(role)) };
   if (pathname.startsWith('/dashboard/school'))
     return { title: 'My school', items: listing('/dashboard/school', newLeads) };
   if (pathname.startsWith('/dashboard/institution'))
@@ -238,7 +245,7 @@ function searchItems(role: string): (Item & { group: string })[] {
 }
 
 /** The menu item that matches the page best (so "Upload" wins over "My materials"). */
-function activeHref(items: Item[], pathname: string) {
+function activeHref(items: Pick<Item, 'href' | 'exact' | 'sub'>[], pathname: string) {
   const hit = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   return items
     .map((i) => {
@@ -329,9 +336,7 @@ function NavList({
                       <Link
                         href={t.href}
                         onClick={onNavigate}
-                        aria-current={
-                          pathname === t.href || pathname.startsWith(`${t.href}/`) ? 'page' : undefined
-                        }
+                        aria-current={activeHref(i.sub!, pathname) === t.href ? 'page' : undefined}
                         className="dash-row flex min-h-10 items-center rounded-[8px] px-3 text-[15.5px]"
                       >
                         {t.label}
@@ -368,10 +373,18 @@ function NavList({
 }
 
 /** Bell in the top bar: the latest notifications in a dropdown menu (shadcn/ui). */
-function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: boolean }) {
+function NotificationsBell({
+  notes,
+  dark,
+  superLook,
+}: {
+  notes: Notes | undefined;
+  dark: boolean;
+  superLook: boolean;
+}) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={iconBtn}>
+      <DropdownMenuTrigger className={cn(iconBtn, superLook && 'super-pill')}>
         <span className="sr-only">Notifications</span>
         <Bell className="size-[21px]" strokeWidth={1.75} aria-hidden />
         {notes?.unread ? (
@@ -537,21 +550,35 @@ function ProfileMenu({
   name,
   sub,
   dark,
+  superLook,
   onTheme,
   onLogout,
 }: {
   name: string;
   sub: string;
   dark: boolean;
+  superLook: boolean;
   onTheme: () => void;
   onLogout: () => void;
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="ml-1 shrink-0 cursor-pointer rounded-full">
+      <DropdownMenuTrigger
+        className={cn(
+          'ml-1 shrink-0 cursor-pointer rounded-full',
+          superLook && 'super-pill flex items-center gap-2.5 text-left xl:p-1 xl:pr-4',
+        )}
+      >
         <Avatar className="size-9">
           <AvatarFallback className="dash-cta text-[15px] font-medium">{initials(name)}</AvatarFallback>
         </Avatar>
+        {superLook && (
+          <span aria-hidden className="max-w-[170px] leading-tight max-xl:hidden">
+            <span className="block truncate text-[15px]">{name}</span>
+            <span className="block text-[13px] text-muted">Super admin</span>
+          </span>
+        )}
+        {superLook && <ChevronDown className="size-4 max-xl:hidden" aria-hidden />}
         <span className="sr-only">Account menu for {name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-64', dark && 'dash-dark')}>
@@ -646,7 +673,11 @@ function SectionSwitch({
 }
 
 /** The one main button at the top of the sidebar, per section. */
-function mainAction(pathname: string): { href: string; label: string; icon: typeof Bell } {
+function mainAction(
+  pathname: string,
+  superLook: boolean,
+): { href: string; label: string; icon: typeof Bell } {
+  if (superLook) return { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus };
   if (pathname.startsWith('/dashboard/admin'))
     return { href: '/dashboard/admin/queue', label: 'Review the queue', icon: ListChecks };
   for (const base of ['/dashboard/school', '/dashboard/institution'])
@@ -657,7 +688,29 @@ function mainAction(pathname: string): { href: string; label: string; icon: type
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+/** The round mark with the name: top of the super admin's menu. */
+function SuperLogo({ small }: { small?: boolean }) {
+  return (
+    <div className={cn('flex h-11 shrink-0 items-center gap-2.5', small ? 'justify-center' : 'pl-1')}>
+      <span
+        aria-hidden
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e8622c] text-[#050505]"
+      >
+        <GraduationCap className="size-5" />
+      </span>
+      {!small && <Logo className="text-[17px] whitespace-nowrap md:text-[17px]" />}
+    </div>
+  );
+}
+
+export function DashboardShell({
+  children,
+  roleHint,
+}: {
+  children: React.ReactNode;
+  /** From the login cookie, until /me has answered. */
+  roleHint?: string;
+}) {
   const { dark, toggle } = useDashTheme();
   const helpEmail = (useApi<SiteContent>('/site-content').data ?? SITE_CONTENT_DEFAULTS).email;
   const { collapsed, toggle: toggleSidebar } = useCollapsed();
@@ -666,7 +719,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
-  const role = user?.role ?? 'LEARNER';
+  const role = user?.role ?? (roleHint || 'LEARNER');
+  const superLook = role === 'SUPER_ADMIN';
   const portal = pathname.startsWith('/dashboard/school')
     ? 'school'
     : pathname.startsWith('/dashboard/institution')
@@ -704,10 +758,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [pathname, reload, reloadLeads]);
 
   // Home pages start on the welcome band: no space above it, and the plan reminders come after it.
-  const home = pathname === sectionRoot(pathname);
-  const action = mainAction(pathname);
+  const home = !superLook && pathname === sectionRoot(pathname);
+  const action = mainAction(pathname, superLook);
   const side = (small: boolean, onNavigate?: () => void) => (
     <>
+      {superLook && (
+        <div className="mb-5">
+          <SuperLogo small={small} />
+        </div>
+      )}
       <Link
         href={action.href}
         onClick={onNavigate}
@@ -726,6 +785,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <SidebarPromo sales={sales} onNavigate={onNavigate} />
         </div>
       )}
+      {superLook && !onNavigate && (
+        <a
+          href={`mailto:${helpEmail}`}
+          aria-label="Help & support"
+          title="Help & support"
+          className="mt-3 grid size-12 shrink-0 place-items-center rounded-full bg-[#c2480f] text-white hover:bg-[#a83a0c]"
+        >
+          <CircleHelp className="size-6" strokeWidth={1.75} aria-hidden />
+        </a>
+      )}
     </>
   );
 
@@ -737,69 +806,99 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             'dash-shell min-h-dvh lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden',
             collapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[274px_minmax(0,1fr)]',
             dark && 'dash-dark',
+            superLook && 'dash-super',
           )}
         >
           {/* ── Top bar, over the full width ── */}
-          <header className="dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:col-span-2 lg:h-[74px] lg:px-5">
+          <header
+            className={cn(
+              'dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:h-[74px] lg:px-5',
+              superLook ? 'lg:col-start-2 lg:row-start-1 lg:pl-8' : 'lg:col-span-2',
+            )}
+          >
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger className={cn(iconBtn, 'lg:hidden')} aria-label="Open menu">
                 <Menu className="size-[22px]" strokeWidth={1.75} aria-hidden />
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className={cn('dash-drawer px-3 pt-3 pb-4', dark && 'dash-dark')}
+                className={cn('dash-drawer px-3 pt-3 pb-4', dark && 'dash-dark', superLook && 'dash-super')}
                 closeLabel="Close menu"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
-                <Logo dark={!dark} className="mt-1.5 mb-4 pl-1" />
-                <SectionSwitch
-                  title={nav.title}
-                  role={role}
-                  other={other}
-                  dark={dark}
-                  className="mb-3 flex w-full"
-                />
+                {!superLook && (
+                  <>
+                    <Logo dark={!dark} className="mt-1.5 mb-4 pl-1" />
+                    <SectionSwitch
+                      title={nav.title}
+                      role={role}
+                      other={other}
+                      dark={dark}
+                      className="mb-3 flex w-full"
+                    />
+                  </>
+                )}
                 {side(false, () => setOpen(false))}
                 <a href={`mailto:${helpEmail}`} className={cn(navRow, 'mt-3 shrink-0')}>
                   <CircleHelp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> Help & support
                 </a>
               </SheetContent>
             </Sheet>
-            <Logo dark={!dark} className="text-[16px] whitespace-nowrap sm:text-[19px] lg:mr-7" />
-            <SectionSwitch
-              title={nav.title}
-              role={role}
-              other={other}
-              dark={dark}
-              className="hidden md:inline-flex"
+            <Logo
+              dark={!dark}
+              className={cn(
+                'text-[16px] whitespace-nowrap sm:text-[19px] lg:mr-7',
+                superLook && 'max-sm:text-[14.5px] lg:hidden',
+              )}
             />
+            {superLook ? (
+              <p className="text-[28px] font-medium tracking-[-0.02em] max-lg:hidden">Dashboard</p>
+            ) : (
+              <SectionSwitch
+                title={nav.title}
+                role={role}
+                other={other}
+                dark={dark}
+                className="hidden md:inline-flex"
+              />
+            )}
             <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
               <UpgradeButton sales={sales} />
               <button
                 type="button"
                 onClick={() => setSearching(true)}
-                className={cn(iconBtn, 'md:ml-2')}
-                aria-label="Search pages (Ctrl K)"
+                className={cn(
+                  iconBtn,
+                  'md:ml-2',
+                  superLook &&
+                    'super-pill lg:flex lg:w-[300px] lg:items-center lg:justify-start lg:gap-3 lg:px-4',
+                )}
+                aria-label={superLook ? 'Search for any page…' : 'Search pages (Ctrl K)'}
                 title="Search (Ctrl K)"
               >
                 <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
+                {superLook && (
+                  <span aria-hidden className="text-[15px] text-muted max-lg:hidden">
+                    Search for any page…
+                  </span>
+                )}
               </button>
               <a
                 href={`mailto:${helpEmail}`}
-                className={cn(iconBtn, 'max-lg:hidden')}
+                className={cn(iconBtn, 'max-lg:hidden', superLook && 'hidden')}
                 aria-label="Help & support"
                 title="Help & support"
               >
                 <CircleHelp className="size-[21px]" strokeWidth={1.75} aria-hidden />
               </a>
-              {user && <NotificationsBell notes={notes} dark={dark} />}
+              {user && <NotificationsBell notes={notes} dark={dark} superLook={superLook} />}
               <button
                 type="button"
                 onClick={toggle}
                 aria-pressed={dark}
                 aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={dark ? 'Light mode' : 'Dark mode'}
-                className={cn(iconBtn, 'max-sm:hidden')}
+                className={cn(iconBtn, 'max-sm:hidden', superLook && 'super-pill')}
               >
                 {dark ? (
                   <Sun className="size-[21px]" strokeWidth={1.75} aria-hidden />
@@ -812,6 +911,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   name={user.name}
                   sub={user.email ?? user.phone}
                   dark={dark}
+                  superLook={superLook}
                   onTheme={toggle}
                   onLogout={() => void logout()}
                 />
@@ -820,12 +920,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </header>
 
           {/* ── Sidebar, with the round handle on its edge ── */}
-          <aside className="dash-side relative z-20 hidden min-h-0 flex-col px-3 py-4 lg:flex">
+          <aside
+            className={cn(
+              'dash-side relative z-20 hidden min-h-0 flex-col px-3 py-4 lg:flex',
+              superLook && 'lg:z-40 lg:col-start-1 lg:row-span-2 lg:row-start-1',
+            )}
+          >
             {side(collapsed)}
             <button
               type="button"
               onClick={toggleSidebar}
-              className="dash-handle absolute top-1/2 -right-3.5 grid h-8 w-7 cursor-pointer place-items-center rounded-full"
+              className={cn(
+                'dash-handle absolute -right-3.5 grid h-8 w-7 cursor-pointer place-items-center rounded-full',
+                superLook ? 'top-[22px] w-8' : 'top-1/2',
+              )}
               aria-label={collapsed ? 'Show the full menu' : 'Show only icons in the menu'}
               aria-pressed={collapsed}
               title={collapsed ? 'Expand menu' : 'Collapse menu'}
@@ -841,7 +949,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
               <div className={cn('max-w-[1580px]', !home && 'pt-5 md:pt-6')}>
                 {!home && <PlanAlerts sales={sales} />}
-                <SalesContext value={sales}>{children}</SalesContext>
+                <SuperLook value={superLook}>
+                  <SalesContext value={sales}>{children}</SalesContext>
+                </SuperLook>
               </div>
             </main>
           </div>

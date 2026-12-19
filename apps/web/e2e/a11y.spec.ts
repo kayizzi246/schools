@@ -50,6 +50,7 @@ test('a11y profile pages', async ({ page, request }) => {
     };
     await audit(page, `/${category}/${r.results[0]!.slug}`);
   }
+  await audit(page, '/programmes/certificate-in-nursing-lsu'); // from the demo data
 });
 
 test('a11y dashboards', async ({ page }) => {
@@ -65,3 +66,12 @@ test('a11y dashboards', async ({ page }) => {
   await audit(page, '/dashboard/admin/queue');
   await audit(page, '/dashboard/admin/website');
 });
+
+for (const theme of ['light', 'dark'])
+  test(`a11y super admin, ${theme}`, async ({ page }) => {
+    test.slow();
+    await login(page, '+256700000010');
+    await page.addInitScript((t) => localStorage.setItem('dash-theme', t), theme);
+    for (const path of ['/admin', '/admin/users', '/admin/schools/new', '/admin/reports', '/provider'])
+      await audit(page, `/dashboard${path}`);
+  });

@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Download, ListChecks, Plus, Search, Upload, Users, X } from 'lucide-react';
+import { Download, ListChecks, Plus, Search, X } from 'lucide-react';
 import { ROLES } from '@edu/shared';
-import { useAuth } from '@/components/auth-provider';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { SelectField, TextField, Toggle } from '@/components/dashboard/fields';
 import {
@@ -21,6 +20,7 @@ import {
   Td,
   Th,
   Toast,
+  useSuperLook,
 } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { API_URL, ApiError, api } from '@/lib/api';
 import { EMPTY, date, dateTime, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { SuperOverview } from './super-overview';
 
 // ───────────────────────── overview ─────────────────────────
 
@@ -54,98 +55,53 @@ interface AdminOverviewData {
   recent: { id: string; actor: string; entity: string; action: string; createdAt: string }[];
 }
 
-/** Big buttons for the daily jobs, each with one plain line under it. */
-function Shortcuts({ waiting, isSuper }: { waiting: number; isSuper: boolean }) {
-  const items = [
-    ...(isSuper
-      ? [
-          {
-            href: '/dashboard/admin/schools/new',
-            icon: Plus,
-            title: 'Add a school',
-            help: 'Live on the site at once',
-          },
-          {
-            href: '/dashboard/admin/schools/upload',
-            icon: Upload,
-            title: 'Upload schools',
-            help: 'Many at once from a PDF or Excel table',
-          },
-        ]
-      : []),
-    {
-      href: '/dashboard/admin/queue',
-      icon: ListChecks,
-      title: 'Review queue',
-      help: waiting ? `${waiting} waiting for a yes or no` : 'Nothing waiting',
-      count: waiting,
-    },
-    ...(isSuper
-      ? [
-          {
-            href: '/dashboard/admin/users',
-            icon: Users,
-            title: 'Users',
-            help: 'Find people, change roles, block',
-          },
-        ]
-      : []),
-  ];
+/** The moderator's one daily job, as a big button. */
+function Shortcuts({ waiting }: { waiting: number }) {
   return (
     <nav aria-label="Shortcuts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {items.map((i) => (
-        <Link
-          key={i.href}
-          href={i.href}
-          className="dash-card group flex min-h-[112px] flex-col gap-2 p-3 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none sm:p-4"
-        >
-          <span className="flex items-center justify-between">
-            <span className="grid size-11 place-items-center rounded-[12px] bg-[#e6f4e9] text-navy">
-              <i.icon className="size-[22px]" aria-hidden />
-            </span>
-            {'count' in i && i.count ? (
-              <span className="min-w-7 rounded-full bg-orange px-2 py-0.5 text-center text-[14px] font-bold text-on-orange">
-                {i.count}
-              </span>
-            ) : null}
+      <Link
+        href="/dashboard/admin/queue"
+        className="dash-card group flex min-h-[112px] flex-col gap-2 p-3 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none sm:p-4"
+      >
+        <span className="flex items-center justify-between">
+          <span className="grid size-11 place-items-center rounded-[12px] bg-[#e6f4e9] text-navy">
+            <ListChecks className="size-[22px]" aria-hidden />
           </span>
-          <span className="text-[17px] font-medium text-ink group-hover:underline">{i.title}</span>
-          <span className="text-[14px] leading-snug text-muted">{i.help}</span>
-        </Link>
-      ))}
+          {waiting > 0 && (
+            <span className="min-w-7 rounded-full bg-orange px-2 py-0.5 text-center text-[14px] font-bold text-on-orange">
+              {waiting}
+            </span>
+          )}
+        </span>
+        <span className="text-[17px] font-medium text-ink group-hover:underline">Review queue</span>
+        <span className="text-[14px] leading-snug text-muted">
+          {waiting ? `${waiting} waiting for a yes or no` : 'Nothing waiting'}
+        </span>
+      </Link>
     </nav>
   );
 }
 
+/** The super admin has a dashboard of their own; moderators see the short overview. */
 export function AdminOverview() {
-  const { user } = useAuth();
+  return useSuperLook() ? <SuperOverview /> : <ModeratorOverview />;
+}
+
+function ModeratorOverview() {
   const { data, error, loading, reload } = useApi<AdminOverviewData>('/admin/overview');
   if (loading && !data) return <Loading />;
   if (error || !data) return <LoadError error={error} retry={reload} />;
   const { kpis, queue } = data;
-  const isSuper = user?.role === 'SUPER_ADMIN';
   return (
     <>
       <PageHeader title="Admin overview" welcome />
       <div className="space-y-4">
-        <Shortcuts waiting={kpis.waiting} isSuper={isSuper} />
+        <Shortcuts waiting={kpis.waiting} />
         <KpiGrid>
           <Kpi label="Waiting for review" value={kpis.waiting} href="/dashboard/admin/queue" />
           <Kpi label="Live schools" value={kpis.liveSchools.toLocaleString()} />
           <Kpi label="Live institutions" value={kpis.liveInstitutions.toLocaleString()} />
           <Kpi label="Published materials" value={kpis.publishedMaterials.toLocaleString()} />
-          {isSuper && (
-            <>
-              <Kpi
-                label="Payments this month"
-                value={ugx(kpis.revenueThisMonthUGX)}
-                href="/dashboard/admin/reports"
-              />
-              <Kpi label="Commission this month" value={ugx(kpis.commissionThisMonthUGX)} />
-              <Kpi label="Payouts to handle" value={kpis.payoutsWaiting} href="/dashboard/admin/payouts" />
-              <Kpi label="Users" value={kpis.users.toLocaleString()} href="/dashboard/admin/users" />
-            </>
-          )}
         </KpiGrid>
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel

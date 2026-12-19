@@ -12,7 +12,7 @@ export function Hero({ content }: { content: SiteContent }) {
   return (
     <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <HeroIcons />
-      <div className="container-page pt-16 pb-20 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
+      <div className="container-page pt-8 pb-20 md:pt-10 md:pb-28 lg:pt-12 lg:pb-32">
         <div className="mx-auto text-center">
           <h1 className="text-[30px] leading-[1.12] font-[900] text-balance text-white sm:text-[33px] lg:text-[41px] xl:text-[47px]">
             {content.heroBefore}{' '}

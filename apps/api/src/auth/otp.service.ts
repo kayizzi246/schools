@@ -89,15 +89,25 @@ export class OtpService {
         'Too many wrong codes today. Please try again tomorrow or log in with your password.',
         HttpStatus.TOO_MANY_REQUESTS,
       );
+    // Count the try first, in one step, so guesses sent at the same moment cannot all be checked.
+    const counted = await this.prisma.otpCode.updateMany({
+      where: { id: row.id, consumedAt: null, attempts: { lt: OTP_MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (!counted.count) throw new BadRequestException('Too many wrong attempts. Request a new code.');
     const ok = safeEqual(row.codeHash, this.hash(phone, purpose, code));
     if (!ok) {
-      await this.prisma.otpCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
       const left = OTP_MAX_ATTEMPTS - row.attempts - 1;
       throw new BadRequestException(
         left > 0 ? `Wrong code. ${left} attempt(s) left.` : 'Too many wrong attempts. Request a new code.',
       );
     }
-    await this.prisma.otpCode.update({ where: { id: row.id }, data: { consumedAt: new Date() } });
+    // A right code is not a wrong try, and works once.
+    const used = await this.prisma.otpCode.updateMany({
+      where: { id: row.id, consumedAt: null },
+      data: { consumedAt: new Date(), attempts: { decrement: 1 } },
+    });
+    if (!used.count) throw new BadRequestException('The code has expired. Request a new one.');
     return true;
   }
 }

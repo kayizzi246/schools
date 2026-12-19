@@ -309,6 +309,17 @@ export const TEMPLATES = {
 
 export type TemplateName = keyof typeof TEMPLATES;
 
+const HTML: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+/** The template values with every text made safe to put in HTML. */
+export function escapeHtml(d: TemplateData): TemplateData {
+  return Object.fromEntries(
+    Object.entries(d).map(([k, v]) => [
+      k,
+      typeof v === 'string' ? v.replace(/[&<>"']/g, (c) => HTML[c]!) : v,
+    ]),
+  ) as TemplateData;
+}
+
 /** Branded HTML email (navy header, orange CTA with navy text). Inline styles for email clients. */
 export function renderEmail(t: { heading: string; body: string; cta?: { label: string; href: string } }) {
   const brand = process.env.BRAND_NAME || 'SchoolsPortal UG';

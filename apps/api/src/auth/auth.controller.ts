@@ -371,6 +371,8 @@ export class AuthController {
   async changePassword(
     @CurrentUser() user: RequestUser,
     @Body(new ZodPipe(changePasswordSchema)) body: z.infer<typeof changePasswordSchema>,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
   ) {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     const { verify } = await import('@node-rs/argon2');
@@ -380,6 +382,9 @@ export class AuthController {
       where: { id: user.id },
       data: { passwordHash: await this.auth.hashPassword(body.newPassword) },
     });
+    // Log out every other device; this one gets a new session.
+    await this.tokens.revokeAllForUser(u.id);
+    await this.startSession(u, req, res);
     return { ok: true };
   }
 }

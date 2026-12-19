@@ -747,6 +747,7 @@ export class SearchService {
         SELECT word FROM (
           SELECT name AS word, similarity(name, ${ctx.p.q}) s FROM "School" WHERE status = 'VERIFIED'
           UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "Programme" WHERE status = 'PUBLISHED'
+            AND "institutionId" IN (SELECT id FROM "Institution" WHERE status = 'VERIFIED')
           UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "District"
           UNION ALL SELECT name, similarity(name, ${ctx.p.q}) FROM "Subject"
         ) x WHERE s > 0.25 ORDER BY s DESC LIMIT 1`);

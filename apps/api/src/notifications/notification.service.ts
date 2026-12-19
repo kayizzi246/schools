@@ -14,7 +14,7 @@ import {
   type WhatsAppMessage,
   type WhatsAppProvider,
 } from './providers';
-import { renderEmail, TEMPLATES, type TemplateData, type TemplateName } from './templates';
+import { escapeHtml, renderEmail, TEMPLATES, type TemplateData, type TemplateName } from './templates';
 
 export const NOTIFY_QUEUE = 'notifications';
 export type Channel = 'sms' | 'email' | 'inApp' | 'whatsapp';
@@ -174,15 +174,16 @@ export class NotificationService implements OnModuleDestroy {
     } else if (log.channel === 'WHATSAPP') {
       result = await this.whatsapp.send(log.to, (tpl.whatsapp as (d: TemplateData) => WhatsAppMessage)(data));
     } else {
-      const e = (
-        tpl.email as (d: TemplateData) => {
-          subject: string;
-          heading: string;
-          body: string;
-          cta?: { label: string; href: string };
-        }
-      )(data);
-      result = await this.email.send(log.to, e.subject, renderEmail(e));
+      const email = tpl.email as (d: TemplateData) => {
+        subject: string;
+        heading: string;
+        body: string;
+        cta?: { label: string; href: string };
+      };
+      const e = email(data);
+      // What people typed (names, messages) is shown as text in the mail, never as HTML.
+      const { heading, body } = email(escapeHtml(data));
+      result = await this.email.send(log.to, e.subject, renderEmail({ heading, body, cta: e.cta }));
     }
     const final = result.ok || result.retryable === false || attempt >= maxAttempts;
     await this.prisma.notificationLog.update({

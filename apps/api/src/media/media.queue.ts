@@ -53,6 +53,18 @@ export class MediaQueue implements OnModuleInit, OnModuleDestroy {
       );
       this.workers.push(worker);
     }
+    void this.renewPreviews();
+  }
+
+  /** Make previews from before the hidden-pages fix again. Once they are done, this finds nothing. */
+  private async renewPreviews() {
+    try {
+      const ids = await this.media.oldPreviews();
+      for (const id of ids) await this.materialPreview(id);
+      if (ids.length) this.logger.log(`Making ${ids.length} previews again`);
+    } catch (e) {
+      this.logger.warn(`Could not renew the previews: ${(e as Error).message}`);
+    }
   }
 
   async onModuleDestroy() {

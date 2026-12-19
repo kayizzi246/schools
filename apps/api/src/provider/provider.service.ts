@@ -335,7 +335,7 @@ export class ProviderService {
     );
     return {
       key,
-      url: await this.storage.presignPut(bucket, key, req.contentType),
+      url: await this.storage.presignPut(bucket, key, req.contentType, req.size),
       headers: { 'Content-Type': req.contentType },
     };
   }

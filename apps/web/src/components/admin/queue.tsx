@@ -835,6 +835,7 @@ function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string })
       </h2>
       <p className="mt-1 text-sm text-muted">
         For imported listings: the owner registers as a {kind} account first, then enter their phone here.
+        Call that number first, to be sure it is really the owner who registered it.
       </p>
       <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
         <FormAlert>{error}</FormAlert>

@@ -78,12 +78,20 @@ export class StorageService implements OnModuleInit {
     return `${prefix}/${new Date().toISOString().slice(0, 7)}/${randomToken(12)}.${ext}`;
   }
 
-  /** Presigned PUT so the browser uploads directly to storage. */
-  presignPut(b: Bucket, key: string, contentType: string, maxAgeSec = 600) {
+  /**
+   * Presigned PUT so the browser uploads directly to storage. The file type and size are part of the signature, so the
+   * link takes exactly the file that was asked for: no web page instead of a photo, and nothing bigger.
+   */
+  presignPut(b: Bucket, key: string, contentType: string, size: number, maxAgeSec = 600) {
     return getSignedUrl(
       this.s3,
-      new PutObjectCommand({ Bucket: this.bucket(b), Key: key, ContentType: contentType }),
-      { expiresIn: maxAgeSec },
+      new PutObjectCommand({
+        Bucket: this.bucket(b),
+        Key: key,
+        ContentType: contentType,
+        ContentLength: size,
+      }),
+      { expiresIn: maxAgeSec, signableHeaders: new Set(['host', 'content-type', 'content-length']) },
     );
   }
 

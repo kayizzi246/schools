@@ -26,8 +26,10 @@ describe('AuthService without SMS', () => {
           return u;
         }),
         update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => ({ ...existing, ...data })),
+        updateMany: jest.fn(),
       },
-      knownDevice: { upsert: jest.fn() },
+      knownDevice: { upsert: jest.fn(), findUnique: jest.fn().mockResolvedValue(null) },
+      membership: { count: jest.fn().mockResolvedValue(0) },
       providerProfile: { upsert: jest.fn() },
     };
     const otp = { create: jest.fn(), verify: jest.fn() };

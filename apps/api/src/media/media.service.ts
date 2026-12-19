@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,6 +15,8 @@ import { compressVideo, probeVideo, VideoError, videoPoster } from './video';
 
 const VARIANTS = { sm: 400, md: 800, lg: 1600 } as const;
 const PREVIEW_PAGES = 3;
+/** In the file name. Raised when the way previews are made changes: older ones are then made again at start. */
+const PREVIEW_NAME = 'preview-v2';
 /** Longest side under this: the dashboard says the photo is small for a computer screen. */
 export const SMALL_PHOTO = 1200;
 /** Under this the AI would mostly be guessing. */
@@ -307,6 +309,15 @@ export class MediaService {
       .toBuffer();
   }
 
+  /** Materials whose preview was made the old way (it could hold hidden pages of the paid file). */
+  async oldPreviews(): Promise<string[]> {
+    const rows = await this.prisma.material.findMany({
+      where: { previewKey: { not: null }, NOT: { previewKey: { contains: `/${PREVIEW_NAME}-` } } },
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
+  }
+
   /**
    * Public preview for a PDF material: the first 3 pages with a diagonal "PREVIEW" watermark,
    * saved to the public bucket. Also records the page count.
@@ -318,8 +329,22 @@ export class MediaService {
       ignoreEncryption: true,
     });
     const pages = src.getPageCount();
+    // At most a third of the document; a one-page file has nothing to show without giving it all away.
+    const shown = Math.min(PREVIEW_PAGES, Math.max(1, Math.floor(pages / 3)));
+    if (pages < 2) {
+      if (m.previewKey) await this.storage.remove('public', m.previewKey);
+      await this.prisma.material.update({
+        where: { id: m.id },
+        data: { previewKey: null, pages: m.pages ?? pages },
+      });
+      return;
+    }
+    // Links on a page (a table of contents) point at other pages, and copying would take those along, hidden but
+    // readable for anyone who opens the file with a tool. So: the pages without links, actions or threads.
+    const first = src.getPages().slice(0, shown);
+    for (const page of first) for (const key of ['Annots', 'AA', 'B']) page.node.delete(PDFName.of(key));
     const out = await PDFDocument.create();
-    const copied = await out.copyPages(src, [...Array(Math.min(PREVIEW_PAGES, pages)).keys()]);
+    const copied = await out.copyPages(src, [...first.keys()]);
     const font = await out.embedFont(StandardFonts.HelveticaBold);
     for (const page of copied) {
       out.addPage(page);
@@ -334,7 +359,7 @@ export class MediaService {
         opacity: 0.25,
         rotate: degrees(40),
       });
-      page.drawText(`Preview: ${Math.min(PREVIEW_PAGES, pages)} of ${pages} pages`, {
+      page.drawText(`Preview: ${shown} of ${pages} pages`, {
         x: 24,
         y: 16,
         size: 9,
@@ -345,13 +370,13 @@ export class MediaService {
     }
     out.setTitle(`${m.title} (preview)`);
     const bytes = await out.save();
-    const key = `materials/${m.id}/preview-${Date.now().toString(36)}.pdf`;
+    const key = `materials/${m.id}/${PREVIEW_NAME}-${Date.now().toString(36)}.pdf`;
     await this.storage.put('public', key, Buffer.from(bytes), 'application/pdf');
     if (m.previewKey) await this.storage.remove('public', m.previewKey);
     await this.prisma.material.update({
       where: { id: m.id },
       data: { previewKey: key, pages: m.pages ?? pages },
     });
-    this.logger.log(`Material ${m.id}: preview of ${Math.min(PREVIEW_PAGES, pages)}/${pages} pages`);
+    this.logger.log(`Material ${m.id}: preview of ${shown}/${pages} pages`);
   }
 }

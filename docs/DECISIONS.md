@@ -1047,3 +1047,20 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - The e-learning pages are in the same menu now, so the super admin no longer switches sections.
 - Course pages (`/programmes/…`) have the layout of the school and university pages. The photos, logo and contacts are
   the university's own; the API now sends them with the course.
+
+## 2026-12-19 · Security test and fixes
+
+- Owner asked for someone to try to hack the site. Each hole below worked before and has a test now
+  (`apps/api/test/attacks.e2e-spec.ts`, `src/media/preview.spec.ts`, `src/common/cloudflare.spec.ts`).
+- `cf-connecting-ip` counts only when the connection comes from one of Cloudflare's own addresses. Anyone could type it
+  and so skip every rate limit. No setting to change when Cloudflare is put in front later.
+- Password and SMS-code tries are counted before the check, in one database step. A device the person used before is not
+  locked out, so strangers cannot keep a school out by typing wrong passwords.
+- Without SMS, a number that a school added to its team cannot be signed up by anyone. The school gets a one-time link
+  (7 days) to pass on instead.
+- PDF previews are copied without links: these took hidden pages of the paid file along. At most a third of the pages,
+  never more than 3, and none for a one-page file. Old previews are made again when the worker starts.
+- Upload links are signed for one file type and size. Text typed by users is escaped in emails. Suspended people cannot
+  return with a sign-up code. A new password logs out the other devices.
+- Still the owner's to do: `PESAPAL_ENV=live` before selling, and no demo data on the real site (its school logins use a
+  published password).

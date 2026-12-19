@@ -50,6 +50,7 @@ export class AuthService {
     const existing = await this.prisma.user.findUnique({ where: { phone: input.phone } });
     if (existing?.isPhoneVerified)
       throw new ConflictException('An account with this phone number already exists. Please log in.');
+    if (existing) await this.assertNotInvited(existing.id);
     if (input.email) {
       const byEmail = await this.prisma.user.findUnique({ where: { email: input.email } });
       if (byEmail && byEmail.id !== existing?.id)
@@ -62,6 +63,18 @@ export class AuthService {
       ? await this.prisma.user.update({ where: { id: existing.id }, data })
       : await this.prisma.user.create({ data: { ...data, phone: input.phone } });
     return this.afterSignUp(user);
+  }
+
+  /**
+   * Someone's school added this number to its team. With SMS, only the owner of the phone can finish the sign-up.
+   * Without SMS anyone could type the number and get into the school, so only the invite link works.
+   */
+  private async assertNotInvited(userId: string) {
+    if (env.SMS_ENABLED) return;
+    if (await this.prisma.membership.count({ where: { userId } }))
+      throw new ConflictException(
+        'This number was added to a team. Ask the person who added you for your invite link.',
+      );
   }
 
   /** With SMS: send the confirmation code. Without: the account is confirmed at once and the caller logs it in. */
@@ -83,6 +96,7 @@ export class AuthService {
   async verifyPhone(phone: string, code: string, deviceId: string) {
     const user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user) throw new UnauthorizedException('Account not found');
+    this.assertCanLogin(user, { smsCode: true });
     await this.otp.verify(phone, 'VERIFY_PHONE', code);
     return this.confirmPhone(user, deviceId);
   }
@@ -126,22 +140,13 @@ export class AuthService {
       await hash('timing-equaliser'); // keep response time similar for unknown accounts
       throw generic;
     }
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
-      const mins = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
-      throw new ForbiddenException(
-        `Too many failed attempts. Try again in ${mins} minute(s) or reset your password.`,
-      );
-    }
+    // A device this person logged in from before is not locked out: otherwise anyone could keep a school out by typing
+    // wrong passwords for its number. The limit per visitor still holds there.
+    const known = await this.isKnownDevice(user.id, deviceId);
+    const tries = known ? 0 : await this.countTry(user.id);
     const ok = await verify(user.passwordHash, password).catch(() => false);
     if (!ok) {
-      const failed = user.failedLoginCount + 1;
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: {
-          failedLoginCount: failed >= MAX_FAILED_LOGINS ? 0 : failed,
-          lockedUntil: failed >= MAX_FAILED_LOGINS ? new Date(Date.now() + LOCK_MINUTES * 60000) : undefined,
-        },
-      });
+      if (tries >= MAX_FAILED_LOGINS) await this.lock(user.id);
       throw generic;
     }
     if (user.status !== 'ACTIVE') throw new ForbiddenException('This account is suspended. Contact support.');
@@ -166,6 +171,37 @@ export class AuthService {
     }
     await this.touchLogin(user.id, deviceId);
     return { kind: 'ok', user };
+  }
+
+  /**
+   * Counts a password try before the password is checked, in one database step: many tries sent at the same moment
+   * cannot all slip in under the limit. Throws while the account is locked.
+   */
+  private async countTry(userId: string): Promise<number> {
+    const now = new Date();
+    await this.prisma.user.updateMany({
+      where: { id: userId, lockedUntil: { lte: now } },
+      data: { lockedUntil: null, failedLoginCount: 0 },
+    });
+    const u = await this.prisma.user.update({
+      where: { id: userId },
+      data: { failedLoginCount: { increment: 1 } },
+      select: { failedLoginCount: true, lockedUntil: true },
+    });
+    if (u.lockedUntil || u.failedLoginCount > MAX_FAILED_LOGINS) {
+      const until = u.lockedUntil ?? (await this.lock(userId));
+      const mins = Math.ceil((until.getTime() - Date.now()) / 60000);
+      throw new ForbiddenException(
+        `Too many failed attempts. Try again in ${mins} minute(s) or reset your password.`,
+      );
+    }
+    return u.failedLoginCount;
+  }
+
+  private async lock(userId: string): Promise<Date> {
+    const lockedUntil = new Date(Date.now() + LOCK_MINUTES * 60000);
+    await this.prisma.user.update({ where: { id: userId }, data: { lockedUntil } });
+    return lockedUntil;
   }
 
   /** Sends a login code by SMS. Silent for unknown numbers, so it cannot be used to find accounts. */
@@ -290,6 +326,7 @@ export class AuthService {
       throw new ConflictException(
         'An account with this phone number already exists. Log in with your phone number instead.',
       );
+    if (existing) await this.assertNotInvited(existing.id);
     const linked = await this.prisma.user.findUnique({ where: { googleId: g.sub } });
     if (linked && linked.id !== existing?.id)
       throw new ConflictException('This Google account is already linked to another account.');

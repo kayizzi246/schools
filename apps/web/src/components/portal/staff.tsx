@@ -17,7 +17,10 @@ import {
 } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
+import { BRAND } from '@/lib/brand';
+import { waLink } from '@/lib/whatsapp';
 import { api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import { NeedsListing } from './pages';
@@ -31,6 +34,8 @@ export function StaffPage({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useListing(kind);
   const [f, setF] = useState({ name: '', phone: '' });
   const [done, setDone] = useState<string | null>(null);
+  /** Only while SMS is off: the new person's link to choose a password. */
+  const [link, setLink] = useState<{ url: string; phone: string } | null>(null);
   const { pending, error: saveError, fieldErrors, run } = useSubmit();
 
   if (loading && !data) return <Loading />;
@@ -40,9 +45,19 @@ export function StaffPage({ kind }: { kind: Kind }) {
   const invite = async (e: React.FormEvent) => {
     e.preventDefault();
     setDone(null);
-    const ok = await run(() => api(`/manage/${kind}/staff`, { method: 'POST', json: f }));
+    setLink(null);
+    const ok = await run(() =>
+      api<{ inviteUrl?: string }>(`/manage/${kind}/staff`, { method: 'POST', json: f }),
+    );
     if (ok) {
-      setDone(`${f.name} was added and got an SMS. They set their password with “Forgot password”.`);
+      setLink(
+        ok.inviteUrl ? { url: ok.inviteUrl, phone: f.phone.replace(/\D/g, '').replace(/^0/, '256') } : null,
+      );
+      setDone(
+        ok.inviteUrl
+          ? `${f.name} was added. Send them this link: they use it to choose a password. It works once, for 7 days.`
+          : `${f.name} was added and got a message. New here? They set a password with “Forgot password”.`,
+      );
       setF({ name: '', phone: '' });
       await reload();
     }
@@ -129,6 +144,28 @@ export function StaffPage({ kind }: { kind: Kind }) {
                 <UserPlus className="size-4" aria-hidden /> {pending ? 'Adding…' : 'Add staff'}
               </Button>
               <Toast>{done}</Toast>
+              {link && (
+                <div className="space-y-2">
+                  <input
+                    readOnly
+                    aria-label="Invite link"
+                    value={link.url}
+                    onFocus={(e) => e.target.select()}
+                    className="h-11 w-full border border-line bg-white px-3 text-[14px]"
+                  />
+                  <a
+                    href={waLink(
+                      link.phone,
+                      `You can now manage ${data.name} on ${BRAND}. Choose your password here: ${link.url}`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: 'outline' })}
+                  >
+                    <WhatsAppIcon className="size-4" /> Send by WhatsApp
+                  </a>
+                </div>
+              )}
             </form>
           )}
         </Panel>

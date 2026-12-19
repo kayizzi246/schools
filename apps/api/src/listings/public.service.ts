@@ -560,7 +560,7 @@ export class PublicService {
     }
     if (category === 'programmes') {
       const rows = await this.prisma.programme.findMany({
-        where: { ...where, status: 'PUBLISHED' },
+        where: { ...where, status: 'PUBLISHED', institution: { status: 'VERIFIED' } },
         include: { institution: { include: { district: true } } },
       });
       return rows.map((p) => ({

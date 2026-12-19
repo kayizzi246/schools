@@ -32,9 +32,11 @@ import {
 } from '@edu/shared';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service';
+import { OtpService } from '../auth/otp.service';
 import { OwnershipService } from '../auth/ownership.service';
 import { randomToken } from '../common/crypto';
 import type { RequestUser } from '../common/request-user';
+import { env } from '../config/env';
 import { MediaQueue } from '../media/media.queue';
 import { MediaService, SMALL_PHOTO } from '../media/media.service';
 import { NotificationService } from '../notifications/notification.service';
@@ -88,6 +90,7 @@ export class ManageService {
     private readonly notify: NotificationService,
     private readonly media: MediaQueue,
     private readonly mediaService: MediaService,
+    private readonly otp: OtpService,
   ) {}
 
   // ───────────────────────── access ─────────────────────────
@@ -1530,7 +1533,13 @@ export class ManageService {
     return {
       key,
       // A video takes longer on a slow connection.
-      url: await this.storage.presignPut(bucket, key, req.contentType, upload === 'schoolVideo' ? 3600 : 600),
+      url: await this.storage.presignPut(
+        bucket,
+        key,
+        req.contentType,
+        req.size,
+        upload === 'schoolVideo' ? 3600 : 600,
+      ),
       headers: { 'Content-Type': req.contentType },
     };
   }
@@ -1793,7 +1802,12 @@ export class ManageService {
       after: { userId: u.id },
     });
     await this.notify.send({ userId: u.id, template: 'staff_invited', data: { name: l.name } });
-    return { userId: u.id };
+    // Without SMS a new person cannot get a code, so whoever invites them passes on a link to choose a password. Never
+    // for someone who already uses their account: the link would open it.
+    if (env.SMS_ENABLED || u.isPhoneVerified || u.lastLoginAt) return { userId: u.id };
+    const code = await this.otp.create(u.phone, 'RESET_PASSWORD', { longToken: true, ttlMs: 7 * 864e5 });
+    const q = new URLSearchParams({ identifier: u.phone, code });
+    return { userId: u.id, inviteUrl: `${env.WEB_ORIGIN.split(',')[0]}/reset-password?${q}` };
   }
 
   async removeStaff(user: RequestUser, kind: Kind, id: string, userId: string) {

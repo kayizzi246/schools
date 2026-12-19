@@ -190,7 +190,7 @@ export function SiteFooter() {
 
         <div className="grid gap-6 pt-10 pb-8 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[200px_1fr]">
           <div>
-            <Logo />
+            <Logo className="whitespace-nowrap md:text-[18px]" />
             <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">
               Verified schools, universities, colleges and study materials across Uganda.
             </p>

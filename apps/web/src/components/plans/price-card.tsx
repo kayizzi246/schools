@@ -14,7 +14,7 @@ export const PLAN_ORDER: ListingPlanCode[] = ['FREE', 'STANDARD', 'FEATURED'];
 const SCHOOL_LINE: Record<ListingPlanCode, string> = {
   FREE: 'Be found by parents, with your contacts, fees and facilities.',
   STANDARD: 'Give parents what they need to choose you and apply online.',
-  FEATURED: 'Stand at the top of matching searches, with your video, flier and map.',
+  FEATURED: 'Top of matching searches, with your video, flier and map.',
 };
 
 /** What a school plan says on its card: one line, and only what it adds to the plan below it. */

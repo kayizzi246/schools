@@ -989,3 +989,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Owner: "increase the fonts of the site". All text is 1px bigger, dashboards included: the `--text-*` scale and every
   fixed `text-[..px]`. This is a middle step: +1.5px (2026-12-17) was too big and was undone on 2026-12-18. The small
   drawings on For schools, the logo, and the home title and tiles on narrow phones keep their size, so they fit.
+
+## 2026-12-19 · For schools: a very simple page
+
+- Owner: "redesign this page to something very simple". `/for-schools` now has three parts: one message with one main
+  button, three steps, and the price cards. This replaces the landing page of 2026-12-09; its drawings
+  (`components/for-schools/art.tsx`) are deleted. Teachers are no longer invited, as only the platform sells e-learning.

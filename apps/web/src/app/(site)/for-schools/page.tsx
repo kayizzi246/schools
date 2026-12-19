@@ -2,38 +2,12 @@ import type { Metadata } from 'next';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import Link from 'next/link';
 import { GlowBand } from '@/components/layout/glow-band';
-import {
-  ArrowRight,
-  BadgeCheck,
-  BookOpen,
-  Building2,
-  ClipboardCheck,
-  GitCompare,
-  GraduationCap,
-  Inbox,
-  School,
-  Smartphone,
-  Star,
-  UserPlus,
-  Users,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react';
-import { serverApi } from '@/lib/server-api';
 import { PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
-import { cn } from '@/lib/utils';
-import {
-  DashboardMock,
-  PhoneInbox,
-  PhoneListing,
-  PhoneStats,
-  StatsCard,
-  Swoosh,
-} from '@/components/for-schools/art';
+import { serverApi } from '@/lib/server-api';
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
-  title: 'For schools, colleges and teachers',
+  title: 'For schools, universities and colleges',
   description: 'List your school or institution for free and get messages from parents and students.',
 };
 
@@ -51,344 +25,72 @@ const FALLBACK: Plan[] = [
   { code: 'FEATURED', name: PLAN_NAMES.FEATURED, priceUGX: 100_000 },
 ];
 
-/** Who can list, shown as a quiet strip under the hero. */
-const KINDS: { Icon: LucideIcon; label: string }[] = [
-  { Icon: School, label: 'Nursery & Primary' },
-  { Icon: Building2, label: 'Secondary' },
-  { Icon: GraduationCap, label: 'Universities' },
-  { Icon: Users, label: 'Colleges' },
-  { Icon: Wrench, label: 'Vocational' },
-  { Icon: BookOpen, label: 'Teachers' },
+const STEPS = [
+  { title: 'Create a free account', body: 'Add your fees, levels, photos and contacts.' },
+  { title: 'We check it', body: 'Usually within 2 working days. Then you are live in search.' },
+  { title: 'Parents message you', body: 'Reply from your phone or computer.' },
 ];
 
-const TOOLS: { Icon: LucideIcon; title: string; body: string; href: string }[] = [
-  {
-    Icon: BadgeCheck,
-    title: 'Verified badge',
-    body: 'Every live listing is checked by our team, so parents know it is real.',
-    href: '#how',
-  },
-  {
-    Icon: GitCompare,
-    title: 'Saved and compared',
-    body: 'Parents shortlist you and compare fees and facilities side by side.',
-    href: '/how-it-works',
-  },
-  {
-    Icon: Smartphone,
-    title: 'SMS alerts',
-    body: 'On paid plans, get an SMS the moment a parent sends a message.',
-    href: '#plans',
-  },
-  {
-    Icon: Star,
-    title: 'Featured placement',
-    body: 'Shown in searches that match your school, and always labelled “Featured”.',
-    href: '#featured',
-  },
-];
+const h2 = 'text-center text-[25px] leading-tight font-[900] tracking-[-0.01em] text-ink sm:text-[31px]';
 
-const STEPS: { Icon: LucideIcon; title: string; body: string }[] = [
-  {
-    Icon: UserPlus,
-    title: 'Create a free account',
-    body: 'Add your levels, fees, admissions and photos.',
-  },
-  {
-    Icon: ClipboardCheck,
-    title: 'We verify it',
-    body: 'Usually within 2 working days. Later changes to fees are checked again.',
-  },
-  {
-    Icon: Inbox,
-    title: 'Parents message you',
-    body: 'Reply from your dashboard or by phone.',
-  },
-];
-
-const btn =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-[9px] px-5 text-[15px] font-bold transition-colors';
-const more = 'inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-ink hover:text-navy';
-const h2 = 'text-[27px] leading-[1.15] font-[900] tracking-[-0.01em] text-ink sm:text-[33px] lg:text-[39px]';
-
+/** Kept very simple (owner, 2026-12-19): one message, three steps, the prices. */
 export default async function ForSchools() {
   const plans = (await serverApi<Plan[]>('/plans', { revalidate: 3600 }).catch(() => null)) ?? FALLBACK;
   return (
     // White right down to the footer (covers the layout's bottom padding).
-    <div className="-mb-16 overflow-x-clip bg-white pb-16">
-      {/* ── Hero: black and green band (owner, 2026-12-12); words on the left, the inbox on the right ── */}
+    <div className="-mb-16 bg-white pb-16">
       <GlowBand className="on-green">
-        <section className="container-page grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:pt-14">
-          <div>
-            <p className="text-xs font-bold tracking-[0.16em] text-[#ffc46e] uppercase">
-              For schools, colleges and teachers
-            </p>
-            <h1 className="mt-3 text-[33px] leading-[1.12] font-[900] tracking-[-0.015em] text-white sm:text-[45px] lg:text-[53px]">
-              Bring <Swoosh>parents</Swoosh> to your school without hassle
-            </h1>
-            <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
-              List your school, university or college for free. Parents compare your fees, facilities and
-              reviews, then send their questions straight to your inbox.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link
-                href="/register?type=SCHOOL_ADMIN"
-                className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}
-              >
-                List my school, free
-              </Link>
-              <Link
-                href="/register?type=INSTITUTION_ADMIN"
-                className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-white hover:text-[#ffc46e]"
-              >
-                List an institution <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
-            <dl className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              {[
-                ['Free', 'to list', 'your school'],
-                ['2 days', 'usual', 'check time'],
-              ].map(([value, a, b], i) => (
-                <div
-                  key={value}
-                  className={cn(
-                    'flex items-center gap-2.5',
-                    i > 0 && 'sm:border-l sm:border-white/20 sm:pl-6',
-                  )}
-                >
-                  <dt className="text-[31px] leading-none font-[900] tracking-tight text-white sm:text-[37px]">
-                    {value}
-                  </dt>
-                  <dd className="text-[13.5px] leading-tight text-white/85">
-                    {a}
-                    <br />
-                    {b}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="relative isolate overflow-hidden rounded-[24px] border border-white/10 bg-white/[.04] py-10 lg:py-14">
-            <span
-              aria-hidden
-              className="absolute inset-0 -z-10"
-              style={{
-                backgroundImage:
-                  'radial-gradient(55% 55% at 50% 100%, rgba(243,156,50,.38) 0%, transparent 70%),' +
-                  'radial-gradient(45% 50% at 0% 0%, rgba(34,163,90,.4) 0%, transparent 70%)',
-              }}
-            />
-            <div className="flex items-center justify-center gap-5 sm:-mx-28">
-              <PhoneListing className="shrink-0 scale-95 max-sm:hidden" />
-              <PhoneInbox className="shrink-0" />
-              <PhoneStats className="shrink-0 scale-95 max-sm:hidden" />
-            </div>
-          </div>
+        <section className="container-page py-12 text-center sm:py-16">
+          <h1 className="text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-white sm:text-[41px] lg:text-[47px]">
+            List your school for free
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
+            Parents find you, see your fees and send you their questions.
+          </p>
+          <Link
+            href="/register?type=SCHOOL_ADMIN"
+            className="mt-7 inline-flex min-h-12 items-center justify-center rounded-[9px] bg-orange px-7 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+          >
+            List my school
+          </Link>
+          <p className="mt-3 text-[15px] text-white/85">
+            University or college?{' '}
+            <Link
+              href="/register?type=INSTITUTION_ADMIN"
+              className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4 hover:text-[#ffc46e]"
+            >
+              List it here
+            </Link>
+          </p>
         </section>
       </GlowBand>
 
-      {/* ── Who can list ── */}
-      <section aria-label="Who can list" className="container-page py-4">
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-muted md:justify-between">
-          {KINDS.map(({ Icon, label }) => (
-            <li key={label} className="flex items-center gap-2 text-[16px] font-[800] tracking-tight">
-              <Icon className="size-6" aria-hidden /> {label}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* ── What you get ── */}
-      <section className="container-page py-16 text-center">
-        <h2 className={h2}>
-          See what <Swoosh>you get</Swoosh>
-        </h2>
-        <div className="mt-10 grid gap-5 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div className="relative overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:p-7">
-            <h3 className="text-[20px] font-[900] text-ink">Parents’ messages in one inbox</h3>
-            <p className="mt-2 max-w-[260px] text-[15px] leading-relaxed text-muted">
-              Name, phone and question, sent straight to you from your listing.
-            </p>
-            <Link href="#how" className={`${more} mt-4`}>
-              How it works <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <div className="relative grid items-center gap-5 overflow-hidden rounded-[18px] bg-[#f4f6f9] p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-7">
-            <div>
-              <h3 className="text-[20px] font-[900] text-ink">Statistics on your dashboard</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">
-                See how many parents view, save and message your listing, and what to improve.
-              </p>
-              <Link href="#plans" className={`${more} mt-4`}>
-                See plans <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
-            <StatsCard dark className="rotate-[-3deg]" />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Tools: orange block on the left edge, four tools on the right ── */}
-      <section className="grid items-center gap-10 py-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="rounded-r-[24px] bg-orange px-[max(1rem,calc((100vw-1390px)/2+2rem))] py-12 text-on-orange max-lg:mr-4 sm:py-16 lg:pr-12">
-          <h2 className="text-[29px] leading-[1.15] font-[900] tracking-[-0.01em] sm:text-[37px]">
-            Your Listing Comes With Useful Tools
-          </h2>
-          <p className="mt-4 max-w-md text-[15.5px] leading-relaxed font-medium">
-            One page with your fees per term, levels, boarding, admissions, photos, location and reviews, and
-            the tools to turn visits into new pupils.
-          </p>
-        </div>
-        <ul className="container-page grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:mx-0 lg:max-w-[640px]">
-          {TOOLS.map(({ Icon, title, body, href }) => (
-            <li key={title}>
-              <span className="grid size-10 place-items-center rounded-[10px] bg-[#100e0f] text-orange">
-                <Icon className="size-5" aria-hidden />
+      <section id="how" className="container-page scroll-mt-24 pt-12 sm:pt-16">
+        <h2 className={h2}>How it works</h2>
+        <ol className="mx-auto mt-8 grid max-w-4xl gap-6 md:grid-cols-3 md:gap-8">
+          {STEPS.map(({ title, body }, i) => (
+            <li key={title} className="flex gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-bg text-[17px] font-bold text-navy"
+              >
+                {i + 1}
               </span>
-              <h3 className="mt-3 text-[18px] font-[900] text-ink">{title}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{body}</p>
-              <Link href={href} className={`${more} mt-1`}>
-                Learn more <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              <div>
+                <h3 className="text-[18px] font-bold text-ink">{title}</h3>
+                <p className="mt-1 text-[15.5px] leading-relaxed text-muted">{body}</p>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      {/* ── Dashboard ── */}
-      <section className="relative isolate mt-16 overflow-hidden bg-[#f4f6f9] py-16 sm:py-20">
-        <div className="container-page text-center">
-          <h2 className={h2}>
-            One dashboard, <Swoosh>every tool</Swoosh>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-muted">
-            Edit your listing, answer parents, read reviews and change your plan, from a phone or a computer.
-          </p>
-          <div className="mx-auto mt-10 max-w-5xl text-left">
-            <DashboardMock />
-          </div>
-        </div>
-      </section>
-
-      {/* ── How to get listed: steps on the left, a listing on an orange block on the right ── */}
-      <section id="how" className="scroll-mt-24 py-16 sm:py-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="container-page lg:mr-0 lg:max-w-[640px]">
-            <h2 className={h2}>
-              Getting listed is <Swoosh>easy</Swoosh>
-            </h2>
-            <p className="mt-4 max-w-md text-[16px] leading-relaxed text-muted">
-              Three steps, and parents can find you in search.
-            </p>
-            <ol className="mt-8 grid gap-3 sm:grid-cols-3">
-              {STEPS.map(({ Icon, title, body }, i) => (
-                <li
-                  key={title}
-                  className={cn(
-                    'rounded-[16px] p-4',
-                    i === 0 ? 'bg-orange text-on-orange' : 'bg-[#f4f6f9] text-ink',
-                  )}
-                >
-                  <span className="flex items-center justify-between">
-                    <Icon className="size-5" aria-hidden />
-                    <span className={cn('text-[13px] font-[900]', i === 0 ? '' : 'text-muted')}>
-                      0{i + 1}
-                    </span>
-                  </span>
-                  <h3 className="mt-3 text-[16px] font-[900]">{title}</h3>
-                  <p
-                    className={cn('mt-1 text-[14px] leading-relaxed', i === 0 ? 'font-medium' : 'text-muted')}
-                  >
-                    {body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <Link
-              href="/register?type=SCHOOL_ADMIN"
-              className={`${btn} mt-8 bg-navy text-white hover:bg-navy-deep`}
-            >
-              Start now <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <div className="relative isolate flex justify-center py-6 lg:justify-start">
-            <span
-              aria-hidden
-              className="absolute inset-y-0 right-0 left-[22%] -z-10 rounded-l-[28px] bg-orange lg:left-[30%]"
-            />
-            <PhoneInbox className="relative -mr-14 translate-y-6 scale-90 max-sm:hidden lg:ml-[8%]" />
-            <PhoneListing className="relative" />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Featured: chart drawing on the left, words on the right ── */}
-      <section
-        id="featured"
-        className="container-page grid scroll-mt-24 items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-      >
-        <div aria-hidden className="relative mx-auto w-full max-w-[520px] pt-12 pl-6 sm:pl-14">
-          <StatsCard tall className="" />
-          <div className="absolute top-0 left-[30%] flex gap-2">
-            {[
-              [BadgeCheck, 'Verified'],
-              [Star, 'Featured'],
-            ].map(([Icon, label]) => {
-              const I = Icon as LucideIcon;
-              return (
-                <span
-                  key={label as string}
-                  className="flex flex-col items-center gap-1 rounded-[12px] bg-white px-3 py-2 text-[10px] font-bold text-ink"
-                >
-                  <span className="grid size-8 place-items-center rounded-[9px] bg-[#100e0f] text-orange">
-                    <I className="size-4" />
-                  </span>
-                  {label as string}
-                </span>
-              );
-            })}
-          </div>
-          <div className="absolute bottom-10 left-0 w-[150px] rounded-[12px] bg-[#100e0f] p-3 text-white sm:w-[170px]">
-            <span className="rounded-full bg-[#fdf0df] px-2 py-0.5 text-[9px] font-bold text-[#8a4b00]">
-              Featured
-            </span>
-            <p className="mt-2 text-[12px] font-[800]">Your School Name</p>
-            <p className="text-[9px] text-white/85">Shown when it matches the search</p>
-          </div>
-        </div>
-        <div>
-          <h2 className={h2}>
-            Be seen <Swoosh>first</Swoosh> by the right parents
-          </h2>
-          <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-muted">
-            With the Premium plan your school shows at the top of searches that match it: the right level,
-            district and fees. At most three per page, never in searches you don&apos;t match, and always
-            labelled &ldquo;Featured&rdquo; so parents can trust what they see.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="#plans" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
-              See plans
-            </Link>
-            <Link href="/how-it-works" className={more}>
-              Learn more <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Plans ── */}
-      <section id="plans" className="container-page scroll-mt-24 py-12">
-        <div className="text-center">
-          <h2 className={h2}>
-            Start free, <Swoosh>grow</Swoosh> when you want
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">
-            Prices per term in UGX. Pay with Mobile Money or card. Featured placement only shows when you
-            match the parent&apos;s filters, and is always labelled.
-          </p>
-        </div>
-        <div className="mx-auto mt-10 grid max-w-5xl gap-4 lg:grid-cols-3">
+      <section id="plans" className="container-page scroll-mt-24 pt-14 sm:pt-20">
+        <h2 className={h2}>Prices</h2>
+        <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
+          Start free. Pay per term with Mobile Money or card.
+        </p>
+        <div className="mx-auto mt-8 grid max-w-5xl gap-4 lg:grid-cols-3">
           {plans.slice(0, 3).map((p) => {
             const main = p.code === 'STANDARD';
             return (
@@ -409,47 +111,6 @@ export default async function ForSchools() {
               />
             );
           })}
-        </div>
-      </section>
-
-      {/* ── Closing call ── */}
-      <section className="container-page pb-6">
-        <div className="relative isolate overflow-hidden rounded-[24px] bg-[#f4f6f9] px-6 py-14 text-center sm:px-12">
-          <h2 className={h2}>
-            Put your school in <Swoosh>front</Swoosh> of parents
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-[16px] leading-relaxed text-muted">
-            Listing is free. Our team checks it, usually within 2 working days, and parents can start
-            messaging you.
-          </p>
-          <form
-            action="/register"
-            className="mx-auto mt-7 flex max-w-md flex-col gap-2 rounded-[12px] bg-white p-1.5 ring-1 ring-[#e3e8ee] sm:flex-row"
-          >
-            <input type="hidden" name="type" value="SCHOOL_ADMIN" />
-            <label htmlFor="cta-phone" className="sr-only">
-              Your phone number
-            </label>
-            <input
-              id="cta-phone"
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={16}
-              placeholder="Your phone number"
-              className="min-h-11 min-w-0 flex-1 rounded-[9px] px-3 text-[17px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-orange sm:text-[15px]"
-            />
-            <button type="submit" className={`${btn} bg-orange text-on-orange hover:bg-orange-hover`}>
-              List for free
-            </button>
-          </form>
-          <Link
-            href="/register?type=INSTITUTION_ADMIN"
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-navy hover:underline"
-          >
-            Listing a university or college? <ArrowRight className="size-4" aria-hidden />
-          </Link>
         </div>
       </section>
     </div>

@@ -317,7 +317,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                   <ImageOrPlaceholder
                                     src={b.provider?.imageUrl ?? null}
                                     alt=""
-                                    className="text-lg text-navy/70"
+                                    className="text-lg text-navy"
                                   />
                                 )}
                               </div>

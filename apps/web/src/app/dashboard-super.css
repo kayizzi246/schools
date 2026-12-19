@@ -385,7 +385,7 @@ body:has(.dash-super) {
 }
 /* Fields: set on .dash-main, where globals.css sets the green ones. */
 .dash-super .dash-main {
-  --field-accent: #c2480f;
+  --field-accent: #a83a0c;
   --field-ring: rgb(232 98 44 / 0.2);
   --field-pick: rgb(232 98 44 / 0.08);
   --field-pick-strong: rgb(232 98 44 / 0.12);

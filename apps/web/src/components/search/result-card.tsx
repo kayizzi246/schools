@@ -160,7 +160,7 @@ export function ListingRow({
               className="h-full w-full bg-white object-contain p-1.5 [image-rendering:-webkit-optimize-contrast]"
             />
           ) : (
-            <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy/70" />
+            <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy" />
           )}
         </ResultLink>
         <div className="min-w-0">

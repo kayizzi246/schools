@@ -445,7 +445,7 @@ function Cards({
                         key={k}
                         onMouseEnter={() => setHover(k)}
                         className={cn(
-                          'min-w-0 rounded-[12px] px-2 py-1 transition-colors',
+                          'min-w-0 rounded-[12px] px-2 py-0.5 transition-colors roomy:py-1',
                           hover === k && 'bg-[#eef3f0]',
                         )}
                       >
@@ -454,7 +454,7 @@ function Cards({
                         </dt>
                         <dd
                           className={cn(
-                            'mt-0.5 text-[14.5px] leading-[1.25] tracking-[-0.01em] break-words',
+                            'text-[14.5px] leading-[1.25] roomy:mt-0.5 tracking-[-0.01em] break-words',
                             top1
                               ? 'font-[600] text-ok'
                               : same || v === EMPTY

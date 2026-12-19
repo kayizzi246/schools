@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import { siteContent } from '@/lib/site-content';
 
 export { BRAND } from '@/lib/brand';
-export const SUPPORT_EMAIL = 'support@example.ug';
 
 export interface LegalSection {
   title: string;
@@ -9,7 +9,7 @@ export interface LegalSection {
 }
 
 /** Shared layout for Terms, Privacy and Refunds: numbered sections, table of contents, last-updated date. */
-export function LegalPage({
+export async function LegalPage({
   title,
   updated,
   intro,
@@ -20,6 +20,7 @@ export function LegalPage({
   intro: React.ReactNode;
   sections: LegalSection[];
 }) {
+  const { email } = await siteContent();
   return (
     <div className="container-page max-w-3xl py-6">
       <h1 className="text-3xl font-bold">{title}</h1>
@@ -55,8 +56,8 @@ export function LegalPage({
       ))}
       <p className="mt-10 text-sm text-muted">
         Questions? Email{' '}
-        <a className="text-navy underline" href={`mailto:${SUPPORT_EMAIL}`}>
-          {SUPPORT_EMAIL}
+        <a className="text-navy underline" href={`mailto:${email}`}>
+          {email}
         </a>
         . See also{' '}
         <Link className="text-navy underline" href="/terms">

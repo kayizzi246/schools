@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
+import { SettingsService } from '../settings/settings.service';
 import { StatsService } from '../stats/stats.service';
 import { PublicService } from './public.service';
 
@@ -31,6 +32,7 @@ export class PublicController {
   constructor(
     private readonly pub: PublicService,
     private readonly stats: StatsService,
+    private readonly settings: SettingsService,
   ) {}
 
   @Get('home')
@@ -44,6 +46,14 @@ export class PublicController {
   @SkipThrottle()
   plans() {
     return this.pub.plans();
+  }
+
+  /** The website's words and contacts, edited by the super admin. */
+  @Get('site-content')
+  @Header('Cache-Control', 'public, max-age=60')
+  @SkipThrottle()
+  siteContent() {
+    return this.settings.siteContent();
   }
 
   @Get('lists')

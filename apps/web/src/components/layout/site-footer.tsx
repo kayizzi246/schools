@@ -1,7 +1,9 @@
+import type { SiteContent } from '@edu/shared';
 import Link from 'next/link';
 import { searchHref } from '@/lib/search-url';
-import { ArrowUpRight, ChevronDown, Mail } from 'lucide-react';
-import { BRAND, SUPPORT_EMAIL } from '@/components/legal/legal-page';
+import { ArrowUpRight, ChevronDown, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
+import { BRAND } from '@/lib/brand';
+import { displayPhone } from '@/lib/format';
 import { GetStartedButton } from './get-started-button';
 import { Logo } from './logo';
 
@@ -72,16 +74,16 @@ const COLS: Group[][] = [
 ];
 
 /** Last column: help links under the "How it works" mini card. */
-const HELP: Group = {
+const help = (email: string): Group => ({
   title: 'Help & support',
   links: [
     ['How it works', '/how-it-works'],
-    ['Contact us', `mailto:${SUPPORT_EMAIL}`],
+    ['Contact us', `mailto:${email}`],
     ['Refund policy', '/refunds'],
     ['Privacy', '/privacy'],
     ['Terms of use', '/terms'],
   ],
-};
+});
 
 /** "For schools" row (only the platform sells e-learning, owner 2026-12-18). */
 const PROVIDERS: Group[] = [
@@ -95,29 +97,30 @@ const PROVIDERS: Group[] = [
   { title: 'Plans', links: [['Plans & pricing', '/for-schools']] },
 ];
 
-/** Social links appear only when a real account is configured (no placeholder links). */
-const SOCIALS = [
-  {
-    name: 'Facebook',
-    href: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK,
-    path: 'M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v1.9H8V12h2.6v9.5H14V12h2.7l.4-3.5H14z',
-  },
-  {
-    name: 'X',
-    href: process.env.NEXT_PUBLIC_SOCIAL_X,
-    path: 'M17.8 3H21l-7 8 8.2 10h-6.4l-5-6.2L5 21H1.8l7.5-8.6L1.5 3H8l4.5 5.7L17.8 3zm-1.1 16.2h1.8L7.4 4.7H5.5l11.2 14.5z',
-  },
-  {
-    name: 'LinkedIn',
-    href: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN,
-    path: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z',
-  },
-  {
-    name: 'YouTube',
-    href: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE,
-    path: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z',
-  },
-].filter((s): s is typeof s & { href: string } => Boolean(s.href));
+/** Social links appear only when a real account is filled in: Dashboard → Website, else the build's env. */
+const socials = (c: SiteContent) =>
+  [
+    {
+      name: 'Facebook',
+      href: c.facebook || process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK,
+      path: 'M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v1.9H8V12h2.6v9.5H14V12h2.7l.4-3.5H14z',
+    },
+    {
+      name: 'X',
+      href: c.x || process.env.NEXT_PUBLIC_SOCIAL_X,
+      path: 'M17.8 3H21l-7 8 8.2 10h-6.4l-5-6.2L5 21H1.8l7.5-8.6L1.5 3H8l4.5 5.7L17.8 3zm-1.1 16.2h1.8L7.4 4.7H5.5l11.2 14.5z',
+    },
+    {
+      name: 'LinkedIn',
+      href: c.linkedin || process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN,
+      path: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z',
+    },
+    {
+      name: 'YouTube',
+      href: c.youtube || process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE,
+      path: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z',
+    },
+  ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 const link = 'inline-flex min-h-8 items-center text-[14px] text-white/85 transition-colors hover:text-white';
 const heading = 'mb-2.5 font-heading text-[13px] font-extrabold tracking-[0.12em] text-white uppercase';
 
@@ -155,8 +158,47 @@ function Links({ g }: { g: Group }) {
   );
 }
 
-export function SiteFooter() {
+/** Our contacts, as filled in by the super admin (empty ones are left out). */
+function Contacts({ c }: { c: SiteContent }) {
+  const rows: [LucideIcon, string, string, string?][] = [[Mail, 'Email', c.email, `mailto:${c.email}`]];
+  if (c.phone) rows.push([Phone, 'Phone', displayPhone(c.phone), `tel:${c.phone}`]);
+  if (c.whatsapp)
+    rows.push([
+      MessageCircle,
+      'WhatsApp',
+      displayPhone(c.whatsapp),
+      `https://wa.me/${c.whatsapp.replace('+', '')}`,
+    ]);
+  if (c.address) rows.push([MapPin, 'Address', c.address]);
+  return (
+    <ul aria-label="Contacts" className="mt-3">
+      {rows.map(([Icon, name, value, href]) => {
+        const body = (
+          <>
+            <Icon className="size-4 shrink-0" aria-hidden />
+            <span className="sr-only">{name}: </span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{value}</span>
+          </>
+        );
+        return (
+          <li key={name}>
+            {href ? (
+              <a href={href} className={`${link} gap-2 max-md:min-h-11`}>
+                {body}
+              </a>
+            ) : (
+              <span className="inline-flex min-h-8 items-center gap-2 text-[14px]">{body}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function SiteFooter({ content }: { content: SiteContent }) {
   const year = new Date().getFullYear();
+  const social = socials(content);
   return (
     <footer
       className="on-green bg-[#143222] text-white/85"
@@ -191,9 +233,8 @@ export function SiteFooter() {
         <div className="grid gap-6 pt-10 pb-8 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[200px_1fr]">
           <div>
             <Logo className="whitespace-nowrap md:text-[18px]" />
-            <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">
-              Verified schools, universities, colleges and study materials across Uganda.
-            </p>
+            <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">{content.footerText}</p>
+            <Contacts c={content} />
           </div>
           <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-6 md:gap-y-8 md:border-0">
             {COLS.map((col, i) => (
@@ -219,7 +260,7 @@ export function SiteFooter() {
                   </span>
                 </Link>
               </div>
-              <Links g={HELP} />
+              <Links g={help(content.email)} />
             </div>
           </div>
         </div>
@@ -255,7 +296,7 @@ export function SiteFooter() {
             </p>
             <p className="mt-0.5 font-display text-[16px] font-bold text-white">Contact us for more.</p>
             <a
-              href={`mailto:${SUPPORT_EMAIL}`}
+              href={`mailto:${content.email}`}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[14px] font-bold text-white hover:bg-orange/10"
             >
               <Mail className="size-4" aria-hidden /> Contact us
@@ -264,9 +305,9 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
-          {SOCIALS.length > 0 ? (
+          {social.length > 0 && (
             <ul className="-ml-2.5 flex items-center">
-              {SOCIALS.map((s) => (
+              {social.map((s) => (
                 <li key={s.name}>
                   <a
                     href={s.href}
@@ -282,10 +323,6 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
-          ) : (
-            <a href={`mailto:${SUPPORT_EMAIL}`} className={`${link} gap-2`}>
-              <Mail className="size-4" aria-hidden /> {SUPPORT_EMAIL}
-            </a>
           )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]">
             <p className="text-white/80">

@@ -63,4 +63,5 @@ test('a11y dashboards', async ({ page }) => {
   await audit(page, '/dashboard/institution/plans');
   await login(page, '+256700000010');
   await audit(page, '/dashboard/admin/queue');
+  await audit(page, '/dashboard/admin/website');
 });

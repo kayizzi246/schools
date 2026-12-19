@@ -7,7 +7,7 @@ import { Suspense } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { SavedDrawer } from '@/components/listing/saved-drawer';
 import { cn } from '@/lib/utils';
-import { AnnouncementBar } from './announcement-bar';
+import { AnnouncementBar, type Strip } from './announcement-bar';
 import { CommandSearch } from './command-search';
 import { AccountActions, MenuDrawer } from './user-menu';
 
@@ -99,10 +99,10 @@ function Brand() {
  * pale-green pill) · Sign up / Log in · Saved · search · menu. It scrolls away with the page and does not come back
  * on scroll up (owner, 2026-12-12); sticky parts of pages use the top edge (--header-offset is 0).
  */
-export function SiteHeader() {
+export function SiteHeader({ strip }: { strip: Strip }) {
   return (
     <>
-      <AnnouncementBar />
+      <AnnouncementBar strip={strip} />
       <header className="relative z-30 px-1.5 pt-2 min-[360px]:px-2 sm:px-4 sm:pt-3">
         <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 rounded-[14px] bg-white px-2.5 ring-1 min-[360px]:gap-3 min-[360px]:px-3 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-5">
           <Brand />

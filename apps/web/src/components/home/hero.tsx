@@ -1,3 +1,4 @@
+import type { SiteContent } from '@edu/shared';
 import { Directory } from './directory';
 import { HeroIcons } from './hero-icons';
 
@@ -5,17 +6,18 @@ import { HeroIcons } from './hero-icons';
  * Home hero, black and green (owner's reference, 2026-12-12): a near-black band with soft green light at the sides,
  * the title ("right school" in light green with a hand-drawn orange stroke; owner
  * 2026-12-14 "redesign the words, smaller") and subtitle, then the directory as a dark panel.
+ * The words come from Dashboard → Website (owner, 2026-12-19).
  */
-export function Hero() {
+export function Hero({ content }: { content: SiteContent }) {
   return (
     <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <HeroIcons />
       <div className="container-page pt-16 pb-20 md:pt-24 md:pb-28 lg:pt-28 lg:pb-32">
         <div className="mx-auto text-center">
-          <h1 className="text-[30px] leading-[1.12] font-[900] text-white sm:text-[33px] lg:text-[41px] xl:text-[47px]">
-            Find the{' '}
+          <h1 className="text-[30px] leading-[1.12] font-[900] text-balance text-white sm:text-[33px] lg:text-[41px] xl:text-[47px]">
+            {content.heroBefore}{' '}
             <span className="relative inline-block whitespace-nowrap text-[#6ee7a0]">
-              right school
+              {content.heroHighlight}
               {/* Hand-drawn orange stroke under the words. */}
               <svg
                 aria-hidden
@@ -32,14 +34,11 @@ export function Hero() {
                 />
               </svg>
             </span>{' '}
-            for <span className="whitespace-nowrap">your child</span>
+            {content.heroAfter}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-[15.5px] leading-relaxed text-white/85 md:text-[17.5px]">
-            <span className="sm:hidden">Real fees, reviews and results, checked by our team.</span>
-            <span className="max-sm:hidden">
-              Compare schools, universities and colleges across Uganda, with real fees, reviews and results,
-              all checked by our team.
-            </span>
+            <span className="sm:hidden">{content.heroTextPhone}</span>
+            <span className="max-sm:hidden">{content.heroText}</span>
           </p>
         </div>
 

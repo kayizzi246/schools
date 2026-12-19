@@ -9,6 +9,8 @@ import {
   activitiesSchema,
   resultsSchema,
   bursarySchema,
+  SITE_CONTENT_DEFAULTS,
+  siteContentSchema,
 } from './index';
 
 describe('normalizeUgPhone', () => {
@@ -258,6 +260,17 @@ describe('school plans (owner subscription model, 2026-12-14)', () => {
     expect(videoEmbedUrl('https://youtube.com.evil.example/watch?v=abcdefghijk')).toBeNull();
     expect(videoUrlSchema.safeParse({ url: null }).success).toBe(true);
     expect(videoUrlSchema.safeParse({ url: 'https://example.com/a.mp4' }).success).toBe(false);
+  });
+  it('website content: the defaults are valid; numbers are tidied; only real social links', () => {
+    const d = SITE_CONTENT_DEFAULTS;
+    expect(siteContentSchema.parse(d)).toEqual(d);
+    expect(siteContentSchema.parse({ ...d, phone: '0772 123456' }).phone).toBe('+256772123456');
+    const ok = (patch: object) => siteContentSchema.safeParse({ ...d, ...patch }).success;
+    expect(ok({ facebook: 'https://www.facebook.com/schoolsportal' })).toBe(true);
+    expect(ok({ facebook: 'javascript:alert(1)' })).toBe(false);
+    expect(ok({ facebook: 'https://facebook.com.evil.example/x' })).toBe(false);
+    expect(ok({ email: 'nope' })).toBe(false);
+    expect(ok({ heroHighlight: ' ' })).toBe(false);
   });
   it('application form', () => {
     const base = { schoolId: 's1', childName: 'Amina Nakato', classLabel: 'P1', parentName: 'Grace' };

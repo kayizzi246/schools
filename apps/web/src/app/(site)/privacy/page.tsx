@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { BRAND, LegalPage, SUPPORT_EMAIL } from '@/components/legal/legal-page';
+import { BRAND, LegalPage } from '@/components/legal/legal-page';
+import { siteContent } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
   description: `How ${BRAND} collects and protects your personal data.`,
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { email } = await siteContent();
   return (
     <LegalPage
       title="Privacy policy"
@@ -89,8 +91,8 @@ export default function PrivacyPage() {
           body: (
             <p>
               You can ask to see, correct or delete your personal data, or object to how it is used. Email{' '}
-              {SUPPORT_EMAIL} from your account’s email or phone. We reply within 30 days. You may also
-              complain to the Personal Data Protection Office (PDPO) of Uganda.
+              {email} from your account’s email or phone. We reply within 30 days. You may also complain to
+              the Personal Data Protection Office (PDPO) of Uganda.
             </p>
           ),
         },

@@ -20,6 +20,7 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
+  Globe,
   GraduationCap,
   HandCoins,
   Image as ImageIcon,
@@ -46,7 +47,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { Logo } from '@/components/layout/logo';
-import { SUPPORT_EMAIL } from '@/components/legal/legal-page';
 import { tabGroups } from '@/components/portal/section-tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -67,6 +67,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, SidebarPromo, UpgradeButton, useSales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
@@ -164,6 +165,7 @@ const ADMIN: Item[] = [
   { href: '/dashboard/provider', label: 'E-learning', icon: BookOpen, roles: SUPER },
   { href: '/dashboard/admin/users', label: 'Users', icon: Users, roles: SUPER },
   { href: '/dashboard/admin/featured', label: 'Featured', icon: Star, roles: SUPER },
+  { href: '/dashboard/admin/website', label: 'Website', icon: Globe, roles: SUPER },
   { href: '/dashboard/admin/plans', label: 'Prices & plans', icon: CreditCard, roles: SUPER },
   {
     href: '/dashboard/admin/lists',
@@ -657,6 +659,7 @@ function mainAction(pathname: string): { href: string; label: string; icon: type
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { dark, toggle } = useDashTheme();
+  const helpEmail = (useApi<SiteContent>('/site-content').data ?? SITE_CONTENT_DEFAULTS).email;
   const { collapsed, toggle: toggleSidebar } = useCollapsed();
   const pathname = usePathname();
   const { user, logout } = useAuth();
@@ -757,7 +760,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   className="mb-3 flex w-full"
                 />
                 {side(false, () => setOpen(false))}
-                <a href={`mailto:${SUPPORT_EMAIL}`} className={cn(navRow, 'mt-3 shrink-0')}>
+                <a href={`mailto:${helpEmail}`} className={cn(navRow, 'mt-3 shrink-0')}>
                   <CircleHelp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> Help & support
                 </a>
               </SheetContent>
@@ -782,7 +785,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
               </button>
               <a
-                href={`mailto:${SUPPORT_EMAIL}`}
+                href={`mailto:${helpEmail}`}
                 className={cn(iconBtn, 'max-lg:hidden')}
                 aria-label="Help & support"
                 title="Help & support"

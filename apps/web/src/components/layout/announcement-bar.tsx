@@ -1,5 +1,6 @@
 'use client';
 
+import type { SiteContent } from '@edu/shared';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -32,9 +33,15 @@ const DUST = [
  * Strip above the header in a New Year 2027 style (owner, 2026-12-15): small fireworks and gold dust on deep green, and
  * a gold year whose last number rolls from 6 to 7. The whole line is one link. It always stays: there is no close
  * button. Keep the message true (no invented offers). Home page only (owner, 2026-12-14). Still with reduced motion.
+ * The words, and showing it at all, come from Dashboard → Website (owner, 2026-12-19).
  */
-export function AnnouncementBar() {
-  if (usePathname() !== '/') return null;
+export type Strip = Pick<
+  SiteContent,
+  'stripOn' | 'stripTitle' | 'stripText' | 'stripTextPhone' | 'stripButton'
+>;
+
+export function AnnouncementBar({ strip }: { strip: Strip }) {
+  if (usePathname() !== '/' || !strip.stripOn) return null;
   return (
     <div className="relative isolate overflow-hidden bg-[linear-gradient(90deg,#0b3a22_0%,#06251a_30%,#06251a_70%,#0b3a22_100%)] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -86,14 +93,17 @@ export function AnnouncementBar() {
           </span>
         </span>
         <span className="min-w-0 leading-tight">
-          <span className="sm:hidden">New year, new students. List your school free</span>
+          <span className="sm:hidden">
+            {strip.stripTitle} {strip.stripTextPhone}
+          </span>
           <span className="max-sm:hidden">
-            <span className="font-[600]">New year, new students.</span> List your school free
-            <span className="max-lg:hidden">, verified within 2 working days</span>
+            <span className="font-[600]">{strip.stripTitle}</span>{' '}
+            <span className="lg:hidden">{strip.stripTextPhone}</span>
+            <span className="max-lg:hidden">{strip.stripText}</span>
           </span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange py-1.5 pr-2.5 pl-3.5 text-[15px] font-[600] text-on-orange transition-colors group-hover:bg-orange-hover max-sm:size-9 max-sm:justify-center max-sm:p-0">
-          <span className="max-sm:sr-only">List now</span>
+          <span className="max-sm:sr-only">{strip.stripButton}</span>
           <ArrowRight
             className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
             aria-hidden

@@ -29,7 +29,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - INSTITUTION_ADMIN, INSTITUTION_STAFF: manage one institution, programmes, enquiry inbox, plans
 - PROVIDER: closed (owner, 2026-12-18). Only the platform sells e-learning: the SUPER_ADMIN uploads and sells in Dashboard → E-learning, on one shared seller profile shown as "SchoolsPortal UG"; nobody signs up as a seller, and old seller accounts can no longer upload or ask for payouts
 - MODERATOR: verify listings/materials/reviews (limited admin)
-- SUPER_ADMIN: everything, incl. commission rate, payouts, reports, users
+- SUPER_ADMIN: everything, incl. commission rate, payouts, reports, users, and the website's contacts and home page words (Dashboard → Website)
 
 ## Tech stack (do not change without asking)
 

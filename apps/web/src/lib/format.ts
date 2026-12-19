@@ -62,3 +62,6 @@ export function ago(d: string | Date | null | undefined, now = Date.now()) {
   if (days < 7) return `${days} days ago`;
   return date(d);
 }
+
+/** +256772123456 → 0772 123456 (how numbers are written in Uganda). */
+export const displayPhone = (p: string) => p.replace(/^\+256(\d{3})(\d{6})$/, '0$1 $2');

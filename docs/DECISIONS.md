@@ -995,3 +995,22 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Owner: "redesign this page to something very simple". `/for-schools` now has three parts: one message with one main
   button, three steps, and the price cards. This replaces the landing page of 2026-12-09; its drawings
   (`components/for-schools/art.tsx`) are deleted. Teachers are no longer invited, as only the platform sells e-learning.
+
+## 2026-12-19 · Website words and contacts are edited by the super admin
+
+- Owner: "put all dynamic data in the super admin section: footer contacts, hero section home". New page Dashboard →
+  Website: contacts (email, phone, WhatsApp, address, social links), the footer line, the home title and text, and the
+  strip above the menu (on / off and its words).
+- One `Setting` row, `siteContent`, checked by `siteContentSchema` in `packages/shared`; no migration. Missing values
+  use `SITE_CONTENT_DEFAULTS`. `GET /site-content` is public; `GET/PUT /admin/site-content` is super admin only and goes
+  to the audit log. A save refreshes the pages at once (tag `site`); without that call they refresh within 5 minutes.
+- Social links must be https and on the right site. `NEXT_PUBLIC_SOCIAL_*` still work when a box is empty.
+
+## 2026-12-19 · For schools: 2027 animations
+
+- Owner: "add animations to improve sales, like effects 2027, lotties". The page has the home page's 2027 pieces
+  (fireworks, gold year, school bus, real countdown; now shared in `components/home/new-year.tsx`), a small moving
+  drawing on each step, light passing over the main button, and sections that rise in. This is an exception to the
+  calmer no-animation rule of 2026-12-12, like the home page.
+- Drawn in SVG and CSS, not Lottie files: the same look with no player or animation files to download on mobile data.
+  Everything stands still with "reduce motion".

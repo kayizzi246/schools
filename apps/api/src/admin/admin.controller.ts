@@ -20,8 +20,10 @@ import {
   ROLES,
   adminSchoolSchema,
   decisionSchema,
+  siteContentSchema,
   type AdminSchoolInput,
   type DecisionInput,
+  type SiteContent,
 } from '@edu/shared';
 import { z } from 'zod';
 import { Auth, CurrentUser } from '../auth/decorators';
@@ -269,6 +271,18 @@ export class AdminController {
     @Body(new ZodPipe(settingsSchema)) b: z.infer<typeof settingsSchema>,
   ) {
     return this.admin.updateSettings(user, b);
+  }
+
+  @Get('site-content')
+  @Auth('SUPER_ADMIN')
+  siteContent() {
+    return this.admin.siteContent();
+  }
+
+  @Put('site-content')
+  @Auth('SUPER_ADMIN')
+  updateSiteContent(@CurrentUser() user: RequestUser, @Body(new ZodPipe(siteContentSchema)) b: SiteContent) {
+    return this.admin.updateSiteContent(user, b);
   }
 
   @Get('payouts')

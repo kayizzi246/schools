@@ -3,15 +3,17 @@ import { IntentPrefetch } from '@/components/layout/intent-prefetch';
 import { CompareBar } from '@/components/listing/compare-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { siteContent } from '@/lib/site-content';
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const content = await siteContent();
   return (
     <>
-      <SiteHeader />
+      <SiteHeader strip={content} />
       <main id="main" tabIndex={-1} className="min-h-[60vh] pb-16 outline-none">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter content={content} />
       <CompareBar />
       <BackToTop />
       <IntentPrefetch />

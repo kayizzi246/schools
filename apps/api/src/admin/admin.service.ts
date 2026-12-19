@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type PayoutStatus, type PlanCode, type Role, type UserStatus } from '@edu/db';
-import { ROLES, normalizeUgPhone, slugify } from '@edu/shared';
+import { ROLES, normalizeUgPhone, slugify, type SiteContent } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
@@ -437,6 +437,26 @@ export class AdminService {
       after: input,
     });
     return this.settings.all();
+  }
+
+  siteContent() {
+    return this.settings.siteContent();
+  }
+
+  /** Words and contacts of the public website: saved, logged, and the public pages refreshed at once. */
+  async updateSiteContent(admin: RequestUser, input: SiteContent) {
+    const before = await this.settings.siteContent();
+    await this.settings.set(SettingsService.SITE, input, admin.id);
+    await this.audit.log({
+      actorId: admin.id,
+      entity: 'Setting',
+      entityId: SettingsService.SITE,
+      action: 'update',
+      before,
+      after: input,
+    });
+    this.audit.revalidate(['site']);
+    return this.settings.siteContent();
   }
 
   // ───────────────────────── payouts ─────────────────────────

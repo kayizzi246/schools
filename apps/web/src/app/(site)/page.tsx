@@ -5,6 +5,7 @@ import type { SearchResult } from '@edu/shared';
 import { ExploreBlocks } from '@/components/home/explore-blocks';
 import { SectionReveal } from '@/components/motion/section-reveal';
 import { serverApi } from '@/lib/server-api';
+import { siteContent } from '@/lib/site-content';
 
 /** Home shows the top 10 of each list; "See all" opens the full ranking (owner, 2026-12-15; was 5). */
 const TOP = 10;
@@ -54,10 +55,10 @@ async function topRanked(): Promise<RankedTab[]> {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const ranked = await topRanked();
+  const [ranked, content] = await Promise.all([topRanked(), siteContent()]);
   return (
     <>
-      <Hero />
+      <Hero content={content} />
 
       <div>
         {/* Each section fades and rises in as it scrolls into view (owner, 2026-12-18). */}

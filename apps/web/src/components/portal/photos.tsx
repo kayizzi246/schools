@@ -141,13 +141,13 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
           ) : null
         }
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <FormAlert>{err}</FormAlert>
         <Toast>{ok}</Toast>
         {busy && <Toast tone="info">{busy}</Toast>}
 
         <Panel title="Logo">
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[12px] border border-line bg-white p-1.5">
               {data.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
@@ -251,7 +251,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
               kind={kind}
               to={nextPlan(kind, data.planCode) ?? 'FEATURED'}
               title="Add more photos"
-              className="mt-4"
+              className="mt-3"
             >
               Your plan has room for {data.photoLimit} photos and all are used. Upgrade to add more.
             </UpgradeCard>
@@ -347,7 +347,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
             team sees these. New documents on a live listing are checked before they count.
           </p>
           {data.documents.length > 0 && (
-            <ul className="mb-4 divide-y divide-line rounded-[9px] border border-line">
+            <ul className="mb-3 divide-y divide-line rounded-[9px] border border-line">
               {data.documents.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
                   <FileText className="size-5 text-muted" aria-hidden />

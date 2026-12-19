@@ -110,7 +110,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
     <>
       {/* Dark band like the schools and universities pages: level switch (with counts), title, one line. */}
       <GlowBand>
-        <div className="container-page py-4 md:py-6 md:text-center">
+        <div className="container-page py-3 md:py-5 md:text-center">
           <nav
             aria-label="Level"
             className="flex gap-1 overflow-x-auto rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none] md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
@@ -155,7 +155,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
         <div className="container-wide">
           <form
             action="/bursaries"
-            className="flex flex-col gap-2 py-3 md:flex-row md:items-end md:gap-2.5 md:py-4"
+            className="flex flex-col gap-2 py-3 md:flex-row md:items-end md:gap-2.5 md:py-3"
           >
             {p.level && <input type="hidden" name="level" value={p.level} />}
             <div className="relative min-w-0 md:flex md:flex-[1_1_320px] md:flex-col md:gap-1.5">
@@ -212,7 +212,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             </div>
             <button
               type="submit"
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 text-[16px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[16px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               <Search className="size-[18px]" aria-hidden /> Search
             </button>
@@ -220,12 +220,12 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
         </div>
       </div>
 
-      <div className="container-wide py-4">
+      <div className="container-wide py-3">
         <h2 className="sr-only">
           {p.level ? `${label(p.level)} bursaries` : 'Open bursaries'} ({data?.total ?? 0})
         </h2>
 
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 space-y-3">
             {(p.q || p.district || p.cover) && (
               <div className="flex flex-wrap items-center gap-2">
@@ -250,17 +250,17 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             )}
 
             {!data ? (
-              <p className="rounded-[16px] p-6 text-muted ring-1 ring-[#e3e8ee]">
+              <p className="rounded-[16px] p-5 text-muted ring-1 ring-[#e3e8ee]">
                 Bursaries could not be loaded. Please try again in a moment.
               </p>
             ) : data.items.length === 0 ? (
-              <div className="rounded-[16px] p-8 text-center ring-1 ring-[#e3e8ee]">
+              <div className="rounded-[16px] p-6 text-center ring-1 ring-[#e3e8ee]">
                 <HandCoins className="mx-auto size-10 text-muted" aria-hidden />
                 <p className="mt-3 text-xl font-bold text-ink">No open bursaries match</p>
                 <p className="mt-1 text-muted">Try another level or district, or clear the search.</p>
                 <Link
                   href="/bursaries"
-                  className="mt-4 inline-flex min-h-11 items-center font-semibold text-navy underline"
+                  className="mt-3 inline-flex min-h-11 items-center font-semibold text-navy underline"
                 >
                   See all bursaries
                 </Link>
@@ -271,7 +271,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <div
                   aria-hidden
                   className={cn(
-                    'grid gap-x-4 rounded-[12px] bg-navy px-4 py-2.5 text-xs font-semibold tracking-wide text-white uppercase max-xl:hidden',
+                    'grid gap-x-3 rounded-[12px] bg-navy px-3 py-2 text-xs font-semibold tracking-wide text-white uppercase max-xl:hidden',
                     COLS,
                   )}
                 >
@@ -282,7 +282,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   <span>Deadline</span>
                   <span className="text-center">Actions</span>
                 </div>
-                <ol className="space-y-3" aria-label="Bursaries">
+                <ol className="space-y-2" aria-label="Bursaries">
                   {data.items.map((b, i) => {
                     const dl = deadlineText(b.deadline);
                     const href = b.provider
@@ -293,7 +293,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                         <article className="rounded-[16px] bg-white text-ink ring-1 ring-[#e3e8ee]">
                           <div
                             className={cn(
-                              "grid items-center gap-x-3 px-3 py-3 max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-2 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'cover_act'] xl:gap-x-4 xl:px-4 xl:py-2.5",
+                              "grid items-center gap-x-3 px-2.5 py-1.5 max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'cover_act'] xl:px-3 xl:py-1.5",
                               COLS,
                             )}
                           >
@@ -305,13 +305,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
                             {/* Logo, title, provider */}
                             <div className="flex min-w-0 items-center gap-3 max-xl:[grid-area:name]">
-                              <div className="size-16 shrink-0 overflow-hidden rounded-[12px] bg-white ring-1 ring-black/5 xl:size-[76px]">
+                              <div className="size-16 shrink-0 overflow-hidden rounded-[12px] bg-white ring-1 ring-black/5 xl:size-16">
                                 {b.provider?.logoUrl ? (
                                   // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
                                   <img
                                     src={b.provider.logoUrl}
                                     alt=""
-                                    className="h-full w-full object-contain p-2"
+                                    className="h-full w-full object-contain p-1.5"
                                   />
                                 ) : (
                                   <ImageOrPlaceholder
@@ -322,7 +322,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <h3 className="text-[15.5px] leading-tight font-[600] break-words text-[#0f2418] md:text-[16px]">
+                                <h3 className="text-[14px] leading-tight font-[600] break-words text-[#0f2418]">
                                   {b.title}
                                 </h3>
                                 {b.provider && href && (
@@ -385,7 +385,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                               <p className="text-[13px] text-muted">{dl.label}</p>
                               <p
                                 className={cn(
-                                  'text-[16px] font-[800] tracking-[-0.01em] whitespace-nowrap',
+                                  'text-[15px] font-[800] tracking-[-0.01em] whitespace-nowrap',
                                   dl.soon ? 'text-bad' : 'text-[#0f2418]',
                                 )}
                               >
@@ -424,7 +424,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 aria-hidden
                               />
                             </summary>
-                            <div className="grid gap-4 px-4 pb-4 text-[15px] md:grid-cols-2">
+                            <div className="grid gap-3 px-4 pb-3 text-[15px] md:grid-cols-2">
                               <div>
                                 <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
                                   Who can apply
@@ -479,11 +479,11 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             aria-label="Good to know"
             className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
           >
-            <div className="on-green rounded-[14px] bg-navy-deep p-5 text-white">
+            <div className="on-green rounded-[14px] bg-navy-deep p-4 text-white">
               <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-[0.12em] text-orange uppercase">
                 <span className="size-1.5 rounded-full bg-orange" aria-hidden /> Good to know
               </p>
-              <span className="mt-4 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
+              <span className="mt-3 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
                 <ShieldCheck className="size-5 text-orange" aria-hidden />
               </span>
               <ul className="mt-3 space-y-2.5 text-[14.5px] leading-relaxed text-white/90">
@@ -492,7 +492,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <li>Closed bursaries leave the list after their deadline.</li>
               </ul>
             </div>
-            <div className="rounded-[14px] p-5 ring-1 ring-[#e3e8ee]">
+            <div className="rounded-[14px] p-4 ring-1 ring-[#e3e8ee]">
               <span className="grid size-10 place-items-center rounded-[10px] bg-[#e6f4ea] text-navy">
                 <School className="size-5" aria-hidden />
               </span>
@@ -502,7 +502,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               </p>
               <Link
                 href="/for-schools"
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
               >
                 List your school free <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -530,7 +530,7 @@ function Chip({ href, children }: { href: string; children: React.ReactNode }) {
 /** Columns of a bursary row on wide screens: number, bursary, covers, details, deadline, actions. */
 const COLS = 'xl:grid-cols-[44px_minmax(0,2.2fr)_128px_minmax(0,1.3fr)_minmax(170px,1fr)_200px]';
 /** A column after the name: a thin line on its left (wide screens), as on the schools list. */
-const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-4';
+const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-3';
 /** Search-bar field, the same box as the schools and universities search bar. */
 const box =
   'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';

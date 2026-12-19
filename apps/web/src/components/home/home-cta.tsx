@@ -25,8 +25,8 @@ const COPY = {
 export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY }) {
   const copy = COPY[audience];
   return (
-    <section aria-labelledby="home-cta" className="container-page pt-12 md:pt-20">
-      <div className="relative isolate grid gap-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-6 ring-1 ring-[#f1e2c8] md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:p-14">
+    <section aria-labelledby="home-cta" className="container-page pt-8 md:pt-14">
+      <div className="relative isolate grid gap-5 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-5 ring-1 ring-[#f1e2c8] md:p-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-7 lg:p-10">
         <span
           aria-hidden
           className="pointer-events-none absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-orange/20 blur-3xl"
@@ -42,12 +42,12 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           </p>
           <h2
             id="home-cta"
-            className="mt-4 text-[25px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[33px]"
+            className="mt-3 text-[25px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[33px]"
           >
             {copy.title}
           </h2>
           <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted md:text-[18px]">{copy.body}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
             <li className="inline-flex items-center gap-1.5">
               <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare up to 3 schools
             </li>
@@ -55,27 +55,27 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
               <MessageCircle className="size-4 text-[#2a7a4f]" aria-hidden /> Ask, visit and apply online
             </li>
           </ul>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href={copy.href}
-              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-6 text-[16.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-5 text-[16.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
             >
               {copy.button} <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
               href="/how-it-works"
-              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-6 text-[16.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-5 text-[16.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               How it works
             </Link>
           </div>
         </div>
 
-        <div className="rounded-[22px] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(15,63,34,.45)] ring-1 ring-black/[0.04] md:p-7">
+        <div className="rounded-[22px] bg-white p-5 shadow-[0_20px_50px_-28px_rgba(15,63,34,.45)] ring-1 ring-black/[0.04] md:p-5">
           <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
             <School className="size-6" aria-hidden />
           </span>
-          <h3 className="mt-4 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[23px]">
+          <h3 className="mt-3 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[23px]">
             Run a school or college?
           </h3>
           <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
@@ -84,7 +84,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           </p>
           <Link
             href="/for-schools"
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
           >
             List your school free <ArrowRight className="size-4" aria-hidden />
           </Link>

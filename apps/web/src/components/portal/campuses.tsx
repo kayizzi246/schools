@@ -69,10 +69,10 @@ export function Campuses() {
           </Button>
         }
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         {edit && (
           <Panel title={edit.id ? 'Edit campus' : 'New campus'}>
-            <form onSubmit={save} className="grid gap-4 md:grid-cols-2" noValidate>
+            <form onSubmit={save} className="grid gap-3 md:grid-cols-2" noValidate>
               <div className="md:col-span-2">
                 <FormAlert>{saveError}</FormAlert>
               </div>

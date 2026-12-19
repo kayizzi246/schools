@@ -13,7 +13,7 @@ export function GetStartedButton() {
     <button
       type="button"
       onClick={openMyPass}
-      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-orange px-8 font-display text-[16px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-orange px-6 font-display text-[16px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
     >
       Get started <ArrowRight className="size-4" aria-hidden />
     </button>

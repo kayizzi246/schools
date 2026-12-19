@@ -84,7 +84,7 @@ export function ProgrammesManager() {
           </>
         }
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Toast>{done}</Toast>
         {editing && (
           <ProgrammeForm
@@ -241,9 +241,9 @@ function ProgrammeForm({
 
   return (
     <Panel title={id ? 'Edit programme' : 'New programme'}>
-      <form onSubmit={save} className="space-y-4" noValidate>
+      <form onSubmit={save} className="space-y-3" noValidate>
         <FormAlert>{error}</FormAlert>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-3">
           <TextField
             label="Programme name"
             value={f.name}
@@ -295,7 +295,7 @@ function ProgrammeForm({
             options={FACULTIES.map((x) => ({ value: x.slug, label: x.name }))}
           />
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <CheckGroup
             legend="Study modes"
             options={opts(STUDY_MODES)}
@@ -312,7 +312,7 @@ function ProgrammeForm({
             columns={3}
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           <TextField
             label="Entry requirements"
             multiline

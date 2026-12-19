@@ -164,7 +164,7 @@ export default async function InstitutionPage({ params }: Props) {
       <BackButton fallback="/institutions" label="Back to universities" />
       <PhotoHero name={i.name} photos={i.photos} className="mt-3" />
       {!i.verified && (
-        <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
+        <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
@@ -213,7 +213,7 @@ export default async function InstitutionPage({ params }: Props) {
               }
             />
 
-            <FactRow facts={topFacts} className="mt-5" />
+            <FactRow facts={topFacts} className="mt-4" />
 
             {features.length > 0 && (
               <Part id="features" title="Key features">
@@ -227,7 +227,7 @@ export default async function InstitutionPage({ params }: Props) {
               </Part>
             )}
 
-            <FactRow facts={moreFacts} className="mt-6" />
+            <FactRow facts={moreFacts} className="mt-5" />
 
             <Part id="programmes" title={`Programmes (${i.programmes.length})`}>
               {i.programmes.length ? (
@@ -275,7 +275,7 @@ export default async function InstitutionPage({ params }: Props) {
             </Part>
 
             {i.campuses.length > 0 && (
-              <div className="mt-7">
+              <div className="mt-5">
                 <Fold id="campuses" title="Campuses" icon={Building} count={i.campuses.length}>
                   <ul className="space-y-2 text-[15.5px]">
                     {i.campuses.map((c) => (
@@ -330,7 +330,7 @@ export default async function InstitutionPage({ params }: Props) {
               )}
             </Part>
 
-            <div id="enquiry" className={cn(anchorScroll, 'mt-7')}>
+            <div id="enquiry" className={cn(anchorScroll, 'mt-5')}>
               <EnquiryCard
                 target={{
                   kind: 'institution',

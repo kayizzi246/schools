@@ -42,7 +42,7 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
 export function ExploreBlocks() {
   return (
     // An off-white band behind the strong tiles, the same as on the profile pages (owner, 2026-12-15).
-    <section aria-labelledby="explore-title" className="bg-[#f8f7f3] py-8 md:py-12">
+    <section aria-labelledby="explore-title" className="bg-[#f8f7f3] py-6 md:py-8">
       <div className="container-page">
         <h2
           id="explore-title"
@@ -52,13 +52,13 @@ export function ExploreBlocks() {
         </h2>
         {/* Larger since 2026-12-17 (owner: "make it bigger"); it was 1200px with lower tiles. */}
         <div className="mx-auto max-w-[1480px]">
-          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:gap-5 lg:grid-cols-4">
+          <ul className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4">
             {TILES.map((t) => (
               <li key={t.href}>
                 <Link
                   href={t.href}
                   className={cn(
-                    'group relative isolate flex h-full min-h-[180px] flex-col overflow-hidden rounded-[24px] p-4 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[230px] md:p-6 xl:min-h-[260px] xl:p-7',
+                    'group relative isolate flex h-full min-h-[180px] flex-col overflow-hidden rounded-[24px] p-3 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[230px] md:p-5 xl:min-h-[260px] xl:p-5',
                     t.tone,
                   )}
                 >
@@ -71,7 +71,7 @@ export function ExploreBlocks() {
                   <span className="grid size-11 place-items-center rounded-[14px] bg-white md:size-14 md:rounded-[18px] xl:size-16">
                     <t.icon className="size-5 md:size-7 xl:size-8" aria-hidden />
                   </span>
-                  <span className="mt-auto block pt-5 text-[18px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[22px] xl:text-[26px]">
+                  <span className="mt-auto block pt-4 text-[18px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[22px] xl:text-[26px]">
                     {t.title}
                   </span>
                   <span className="mt-1 flex items-end justify-between gap-2">

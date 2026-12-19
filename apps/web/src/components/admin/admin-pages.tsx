@@ -97,7 +97,7 @@ function Shortcuts({ waiting, isSuper }: { waiting: number; isSuper: boolean }) 
         <Link
           key={i.href}
           href={i.href}
-          className="dash-card group flex min-h-[112px] flex-col gap-2 p-4 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none sm:p-5"
+          className="dash-card group flex min-h-[112px] flex-col gap-2 p-3 transition-shadow hover:shadow-md focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/25 focus-visible:outline-none sm:p-4"
         >
           <span className="flex items-center justify-between">
             <span className="grid size-11 place-items-center rounded-[12px] bg-[#e6f4e9] text-navy">
@@ -127,7 +127,7 @@ export function AdminOverview() {
   return (
     <>
       <PageHeader title="Admin overview" welcome />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Shortcuts waiting={kpis.waiting} isSuper={isSuper} />
         <KpiGrid>
           <Kpi label="Waiting for review" value={kpis.waiting} href="/dashboard/admin/queue" />
@@ -147,7 +147,7 @@ export function AdminOverview() {
             </>
           )}
         </KpiGrid>
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Panel
             title="Queue"
             actions={
@@ -312,7 +312,7 @@ export function AdminUsers() {
         intro="Everyone with an account. Change what someone is (their role), or block them: blocked people cannot log in."
       />
       <form
-        className="mb-4 flex flex-wrap items-end gap-3"
+        className="mb-3 flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           setPage(1);
@@ -360,7 +360,7 @@ export function AdminUsers() {
             {data.items.map((u) => (
               <li
                 key={u.id}
-                className="grid gap-3 py-4 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-5"
+                className="grid gap-3 py-3 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-4"
               >
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{u.name}</p>
@@ -430,12 +430,12 @@ export function AdminLists() {
         title="Categories & lists"
         intro="Subjects (for materials) and facilities (for schools). Items in use cannot be removed. Districts follow the official list."
       />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <ListEditor kind="subjects" title="Subjects" items={data.subjects} reload={reload} />
         <ListEditor kind="facilities" title="Facilities" items={data.facilities} reload={reload} />
         <Panel title={`Districts (${data.districts.length})`} className="lg:col-span-2">
           <div className="max-h-80 overflow-y-auto">
-            <ul className="grid gap-x-4 text-sm sm:grid-cols-2 md:grid-cols-3">
+            <ul className="grid gap-x-3 text-sm sm:grid-cols-2 md:grid-cols-3">
               {data.districts.map((d) => (
                 <li key={d.slug} className="flex justify-between border-b border-line py-1">
                   <span>
@@ -574,7 +574,7 @@ export function AdminFeatured() {
         title="Featured listings"
         intro={`Featured listings appear at the top of searches they match, at most ${data.featuredPerPage} per results page, always labelled “Featured”. Paying Featured-plan listings are added automatically; use this page for manual placements.`}
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <Panel title={`Featured now (${data.items.length})`}>
           {data.items.length === 0 ? (
             <Empty>No featured listings.</Empty>
@@ -711,9 +711,9 @@ export function AdminPlans() {
         title="Plans & commission"
         intro="Changes apply to new payments only. Every change is written to the audit log."
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <SettingsForm key={JSON.stringify(settings.data)} initial={settings.data} onSaved={settings.reload} />
-        <div className="grid gap-5 xl:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-3">
           {plans.data.map((p) => (
             <PlanForm key={`${p.code}-${p.priceUGX}-${p.name}`} plan={p} onSaved={plans.reload} />
           ))}
@@ -763,7 +763,7 @@ function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved: () => 
   };
   return (
     <Panel title="Commission & payouts">
-      <form onSubmit={save} className="grid gap-4 md:grid-cols-3" noValidate>
+      <form onSubmit={save} className="grid gap-3 md:grid-cols-3" noValidate>
         <div className="md:col-span-3">
           <FormAlert>{error}</FormAlert>
         </div>
@@ -980,7 +980,7 @@ export function AdminPayouts() {
         title="Payouts"
         intro="1. Approve the request. 2. Send the money by Mobile Money or bank. 3. Mark it paid with the transaction reference."
       />
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {['REQUESTED', 'APPROVED', 'PAID', 'REJECTED', ''].map((s) => (
           <Button
             key={s || 'all'}
@@ -1002,7 +1002,7 @@ export function AdminPayouts() {
               ? `Mark ${ugx(action.row.amountUGX)} to ${action.row.providerName} as paid`
               : `Reject payout to ${action.row.providerName}`
           }
-          className="my-4"
+          className="my-3"
         >
           <form
             className="flex flex-wrap items-end gap-3"
@@ -1169,12 +1169,12 @@ export function AdminReports() {
         title="Reports"
         intro="Download as CSV (opens in Excel) or PDF. Dates are in Kampala time."
       />
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-3 flex flex-wrap gap-3">
         <TextField label="From" type="date" value={from} onChange={setFrom} max={to} />
         <TextField label="To" type="date" value={to} onChange={setTo} min={from} max={today} />
       </div>
       <FormAlert>{err}</FormAlert>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {REPORTS.map(([key, title, text]) => (
           <Panel key={key} title={title}>
             <p className="mb-3 text-sm text-muted">{text}</p>
@@ -1234,7 +1234,7 @@ export function AdminAudit() {
   return (
     <>
       <PageHeader title="Audit log" intro="Every change made by admins, owners and providers. Read-only." />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <div className="mb-3 flex flex-wrap items-end gap-3">
         <SelectField
           label="Entity"
           value={entity}
@@ -1350,7 +1350,7 @@ export function AdminSearch() {
       ) : error || !data ? (
         <LoadError error={error} retry={reload} />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <KpiGrid>
             <Kpi
               label="Searches"
@@ -1364,7 +1364,7 @@ export function AdminSearch() {
             />
             <Kpi label="Average speed" value={`${data.totals?.avg_ms ?? 0} ms`} />
           </KpiGrid>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Panel title="By category">
               <BarChart
                 label="Searches by category"

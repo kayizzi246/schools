@@ -295,7 +295,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     <div ref={box}>
       {hasPage && step !== 'role' && <LivePage f={f} district={district} />}
       {step !== 'role' && (
-        <div className="mb-8 flex items-center gap-4">
+        <div className="mb-6 flex items-center gap-3">
           {at > 0 && (
             <button
               type="button"
@@ -333,7 +333,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
         transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
       >
         <AuthHeading title={title} text={text} />
-        <div className="mt-8 space-y-5">
+        <div className="mt-6 space-y-4">
           <FormAlert>{error}</FormAlert>
 
           {step === 'role' && (
@@ -593,7 +593,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
         </>
       )}
       {(at <= 0 || step === 'password') && (
-        <div className="mt-5">
+        <div className="mt-4">
           {step === 'role' && (
             <SwitchLine text="Parent or student? You can search without an account." href="/schools">
               Find a school

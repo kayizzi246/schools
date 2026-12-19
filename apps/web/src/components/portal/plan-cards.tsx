@@ -139,7 +139,7 @@ export function TermCard({
   return (
     <section
       aria-label="Your plan now"
-      className="dash-card mb-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[12px] p-4 md:p-5"
+      className="dash-card mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[12px] p-3 md:p-4"
     >
       <span
         className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-navy text-white"
@@ -202,7 +202,7 @@ export function PlanCards({
   const at = plans.findIndex((p) => p.code === current);
   const main = plans[Math.min(at + 1, plans.length - 1)]?.code;
   return (
-    <div className="grid items-stretch gap-4 lg:grid-cols-3">
+    <div className="grid items-stretch gap-3 lg:grid-cols-3">
       {plans.map((p, i) => {
         const isCurrent = p.code === current;
         const copy = kind === 'school' ? schoolPlanCopy(p.code) : institutionPlanCopy(p.code);

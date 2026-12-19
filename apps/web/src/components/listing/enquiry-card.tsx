@@ -118,7 +118,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
 
   return (
     <Card className={compact ? '' : 'lg:sticky lg:top-32'} id="enquire">
-      <CardBody className="space-y-4 p-5">
+      <CardBody className="space-y-3 p-4">
         {step === 'done' ? (
           <div className="space-y-3 text-center" role="status" data-testid="enquiry-success">
             <CheckCircle2 className="mx-auto size-12 text-ok" aria-hidden />
@@ -247,7 +247,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
           </form>
         )}
         {step === 'form' && (
-          <div className="flex gap-2 border-t border-line pt-4">
+          <div className="flex gap-2 border-t border-line pt-3">
             <ShortlistButton
               targetType={target.kind === 'school' ? 'SCHOOL' : 'INSTITUTION'}
               targetId={target.id}

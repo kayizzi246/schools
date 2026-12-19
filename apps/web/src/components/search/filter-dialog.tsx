@@ -279,7 +279,7 @@ export function FilterDialog({
                 end ? tops.length - 1 : Math.max(0, tops.filter((t) => t <= b.scrollTop + 60).length - 1),
               );
             }}
-            className="relative min-w-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-6 pt-3 pb-8 [scrollbar-width:thin]"
+            className="relative min-w-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-3 pb-6 [scrollbar-width:thin]"
           >
             {basics}
             {sections.map((s) => (
@@ -327,7 +327,7 @@ export function FilterDialog({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 bg-white px-4 py-3 shadow-[0_-10px_24px_-18px_rgb(15_63_34/0.45)] sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-3 bg-white px-4 py-3 shadow-[0_-10px_24px_-18px_rgb(15_63_34/0.45)] sm:px-5">
           <button
             type="button"
             onClick={onClear}
@@ -341,7 +341,7 @@ export function FilterDialog({
           <button
             type="button"
             onClick={onApply}
-            className="min-h-12 cursor-pointer rounded-full bg-orange px-7 text-[17px] font-[600] text-on-orange tabular-nums transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+            className="min-h-12 cursor-pointer rounded-full bg-orange px-5 text-[17px] font-[600] text-on-orange tabular-nums transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
           >
             <span aria-live="polite">
               {count === null
@@ -373,7 +373,7 @@ function Switch({
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={cn(
-        'flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-[16px] bg-[#f0f4f2] px-4 text-left text-[16.5px] text-ink',
+        'flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] bg-[#f0f4f2] px-4 text-left text-[16.5px] text-ink',
         focus,
       )}
     >
@@ -484,7 +484,7 @@ function RangeFilter({ f, draft, set }: { f: Range; draft: Draft; set: (patch: D
         })}
       </div>
 
-      <div className="range-two relative mx-3 mt-5 h-11">
+      <div className="range-two relative mx-3 mt-4 h-11">
         <span
           aria-hidden
           className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#dfe7e2]"

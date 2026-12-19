@@ -85,7 +85,7 @@ export function SchoolVideo({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {(data.videoFile || embed) && (
         <div className="max-w-[560px]">
           <div className="aspect-video overflow-hidden rounded-[12px] bg-black">

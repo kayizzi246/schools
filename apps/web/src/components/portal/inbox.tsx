@@ -58,7 +58,7 @@ function Pipeline({
               href={hrefOf(on ? '' : s)}
               scroll={false}
               aria-current={on ? 'page' : undefined}
-              className={cn('dash-card block p-4 transition-colors', on && 'is-on')}
+              className={cn('dash-card block p-3 transition-colors', on && 'is-on')}
             >
               <span className={'flex items-center gap-2.5 text-[15.5px] text-ink'}>
                 <t.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
@@ -125,7 +125,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       />
       <Pipeline counts={counts} active={status} hrefOf={hrefOf} />
 
-      <div className="mt-5 mb-4 flex flex-wrap items-center gap-3">
+      <div className="mt-4 mb-3 flex flex-wrap items-center gap-3">
         <form
           role="search"
           className="relative min-w-0 flex-1 basis-64 md:max-w-md"
@@ -187,7 +187,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
               : 'No leads yet. A complete profile with photos and fees gets more.'}
         </Empty>
       ) : (
-        <ul className="grid items-stretch gap-3 md:gap-4 xl:grid-cols-2" aria-label="Leads">
+        <ul className="grid items-stretch gap-3 md:gap-3 xl:grid-cols-2" aria-label="Leads">
           {data.items.map((e, i) => (
             <LeadCard
               key={e.id}

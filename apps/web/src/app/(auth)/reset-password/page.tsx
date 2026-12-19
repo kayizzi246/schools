@@ -31,7 +31,7 @@ function ResetForm() {
         Choose a new password
       </h1>
       {done ? (
-        <div className="mt-8 space-y-5">
+        <div className="mt-6 space-y-4">
           <FormAlert tone="success">
             Your password was changed. You have been logged out on all devices.
           </FormAlert>
@@ -40,7 +40,7 @@ function ResetForm() {
           </a>
         </div>
       ) : (
-        <form method="post" onSubmit={onSubmit} className="mt-8 space-y-5">
+        <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
           <FormAlert>{error}</FormAlert>
           {!fromLink && (
             <div>

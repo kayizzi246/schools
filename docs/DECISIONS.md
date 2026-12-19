@@ -1014,3 +1014,10 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   calmer no-animation rule of 2026-12-12, like the home page.
 - Drawn in SVG and CSS, not Lottie files: the same look with no player or animation files to download on mobile data.
   Everything stands still with "reduce motion".
+
+## 2026-12-19 · Tighter spacing on the whole site
+
+- Owner: "reduce spacing and padding on all site". Every padding, margin and gap from 16px up went one step down (16 → 12,
+  20 → 16, 24 → 20, 32 → 24, 48 → 32, 64 → 40), dashboards included. Buttons and fields keep their height (44px touch
+  targets). The room kept free for the 2027 school bus and the dashboard welcome band did not change.
+- Names in the search lists: schools and institutions 15px; e-learning materials and bursaries 14px.

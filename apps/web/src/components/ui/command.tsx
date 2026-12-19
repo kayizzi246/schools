@@ -68,7 +68,7 @@ export function CommandList({ className, ...props }: React.ComponentProps<typeof
 }
 
 export function CommandEmpty(props: React.ComponentProps<typeof CommandPrimitive.Empty>) {
-  return <CommandPrimitive.Empty className="py-8 text-center text-[15px] text-muted" {...props} />;
+  return <CommandPrimitive.Empty className="py-6 text-center text-[15px] text-muted" {...props} />;
 }
 
 export function CommandGroup({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Group>) {

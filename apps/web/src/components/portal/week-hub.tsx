@@ -143,7 +143,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   }, [allDone, kind]);
 
   return (
-    <section aria-labelledby="week-title" className="dash-week bg-hero on-green p-4 md:p-5">
+    <section aria-labelledby="week-title" className="dash-week bg-hero on-green p-3 md:p-4">
       <WeekSky />
       {party && <Confetti />}
       <h2
@@ -153,9 +153,9 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
       >
         Your week
       </h2>
-      <div className="mt-3.5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-8">
+      <div className="mt-3.5 grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-6">
         <div className="min-w-0">
-          <div className="dash-card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4">
+          <div className="dash-card flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-3">
             <div className="min-w-0 flex-1 basis-56">
               <p className="text-[17px] leading-snug font-medium text-ink">{headline(week, people(kind))}</p>
               <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
@@ -165,7 +165,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
                   : 'Reply on time to start a streak'}
               </p>
             </div>
-            <dl className="flex gap-8">
+            <dl className="flex gap-6">
               {(
                 [
                   ['Views, 7 days', week.views, week.viewsBefore],
@@ -248,7 +248,7 @@ export function Milestones({ week }: { week: Week }) {
         const won = m.reached !== null;
         const start = m.reached ?? 0;
         return (
-          <li key={m.key} className="p-4 md:px-6 md:py-5">
+          <li key={m.key} className="p-3 md:px-5 md:py-4">
             <div className="flex items-center gap-3">
               {won ? (
                 <Trophy className="size-5 shrink-0 text-orange-text" strokeWidth={1.75} aria-hidden />

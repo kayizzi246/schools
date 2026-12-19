@@ -145,7 +145,7 @@ export function PhotoGallery({
               >
                 <Pencil className="size-4" />
               </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-8 pb-2.5 text-left text-[14px] font-semibold text-white">
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2.5 text-left text-[14px] font-semibold text-white">
                 <span className="sr-only">Edit photo {i + 1}: </span>
                 <span className="block truncate">{p.caption || 'Add a caption'}</span>
               </span>
@@ -296,7 +296,7 @@ function PhotoEditor({
           </Dialog.Close>
         </div>
         <form
-          className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-5 pb-5 md:grid-cols-[1.15fr_1fr]"
+          className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 pb-4 md:grid-cols-[1.15fr_1fr]"
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -354,7 +354,7 @@ function PhotoEditor({
               </div>
             )}
           </div>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <FormAlert>{error}</FormAlert>
             <TextField
               label="Caption"

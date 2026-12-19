@@ -146,7 +146,7 @@ export function SavedDrawer() {
         className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[420px] translate-x-full overflow-hidden bg-white p-0 text-ink transition-[translate,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop:bg-[#0a0a0a]/45 backdrop:backdrop-blur-[3px] open:translate-x-0 motion-reduce:transition-none starting:open:translate-x-full"
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 sm:px-5">
+          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 sm:px-4">
             <Heart className="size-5 shrink-0 text-navy" aria-hidden />
             <h2
               id="saved-drawer-title"
@@ -173,7 +173,7 @@ export function SavedDrawer() {
 }
 
 const message =
-  'flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center text-[16px] text-muted';
+  'flex flex-1 flex-col items-center justify-center gap-3 px-5 text-center text-[16px] text-muted';
 
 function SavedContent({ onClose }: { onClose: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -236,7 +236,7 @@ function SavedContent({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-3 sm:px-4">
         {failed && (
           <p role="alert" className="rounded-[9px] bg-bad-bg px-3 py-2 text-sm text-bad">
             Could not remove it. Please try again.
@@ -296,7 +296,7 @@ function SavedContent({ onClose }: { onClose: () => void }) {
           );
         })}
       </div>
-      <div className="shrink-0 border-t border-line p-4 sm:px-5">
+      <div className="shrink-0 border-t border-line p-3 sm:px-4">
         <Button
           variant="navy"
           className="w-full"

@@ -293,7 +293,7 @@ export function ProfileForm({
 
   const name = kind === 'school' ? 'School' : 'Institution';
   return (
-    <form onSubmit={submit} className="space-y-6" noValidate>
+    <form onSubmit={submit} className="space-y-5" noValidate>
       <FormAlert>{error}</FormAlert>
       <FormSection
         icon={FileText}
@@ -301,7 +301,7 @@ export function ProfileForm({
         title="Basics"
         description="Your name and the story parents read first. A clear, warm “About” gets more enquiries."
       >
-        <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
+        <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
           <TextField
             label={`${name} name`}
             value={f.name}
@@ -389,7 +389,7 @@ export function ProfileForm({
           title="School type"
           description="Levels, curriculum and what kind of school you are. Parents filter search results by these."
         >
-          <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-5 lg:grid-cols-2">
             <CheckGroup
               legend="Levels"
               options={opts(SCHOOL_LEVELS)}
@@ -464,7 +464,7 @@ export function ProfileForm({
             title="Show your subjects and combinations"
             text="Parents see what learners can study at your school. What you saved before stays saved."
           >
-            <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
+            <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
               <TagField
                 label="O-Level subjects"
                 value={f.subjectsOLevel as string}
@@ -520,7 +520,7 @@ export function ProfileForm({
             />
           </>
         )}
-        <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
+        <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
           <TextField
             label="Phone"
             icon={Phone}

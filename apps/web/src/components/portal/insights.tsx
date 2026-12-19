@@ -48,7 +48,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
   const diff = earlier === null ? 0 : total - earlier;
 
   return (
-    <section aria-labelledby="stat-title" className="dash-card p-4 md:p-6">
+    <section aria-labelledby="stat-title" className="dash-card p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="stat-title" className="text-[18px] text-ink md:text-[20px]">
           Activity
@@ -71,7 +71,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
         </div>
       </div>
 
-      <div role="group" aria-label="Number shown" className="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+      <div role="group" aria-label="Number shown" className="mt-3 grid grid-cols-3 gap-2 md:gap-3">
         {METRICS.map((x) => {
           const on = x.key === metric;
           return (
@@ -80,7 +80,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
               type="button"
               aria-pressed={on}
               onClick={() => setMetric(x.key)}
-              className={cn('metric-tab cursor-pointer rounded-[12px] p-3 text-left md:p-4', on && 'is-on')}
+              className={cn('metric-tab cursor-pointer rounded-[12px] p-3 text-left md:p-3', on && 'is-on')}
               style={{ '--tone': x.color } as React.CSSProperties}
             >
               <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink md:text-[14.5px]">
@@ -97,7 +97,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
 
       <p
         aria-live="polite"
-        className="mt-4 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px] text-muted"
+        className="mt-3 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px] text-muted"
       >
         {total === 0 ? (
           `No ${m.many} in these ${range} days.`
@@ -155,7 +155,7 @@ const STEP_BAR: Record<string, string> = {
 export function LeadJourney({ pipeline, base }: { pipeline: Record<string, number>; base: string }) {
   const total = Object.values(pipeline).reduce((a, n) => a + n, 0);
   return (
-    <section aria-labelledby="journey-title" className="dash-card p-4 md:p-5">
+    <section aria-labelledby="journey-title" className="dash-card p-3 md:p-4">
       <h2 id="journey-title" className="px-1 text-[18px] text-ink md:text-[20px]">
         From message to admission
       </h2>
@@ -208,8 +208,8 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
   const top = perDay.reduce((a, d) => (d.avg > a.avg ? d : a));
 
   return (
-    <section aria-labelledby="daily-title" className="dash-card p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+    <section aria-labelledby="daily-title" className="dash-card p-3 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
         <h2 id="daily-title" className="text-[18px] text-ink md:text-[20px]">
           Day by day
         </h2>
@@ -222,7 +222,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
         </p>
       </div>
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-8">
+      <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-6">
         <div className="min-w-0">
           <div
             aria-hidden
@@ -272,7 +272,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-5">
           <div aria-live="polite">
             <p className="text-[16px] font-bold text-ink">
               {fmt(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}

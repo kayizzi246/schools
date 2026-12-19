@@ -7,7 +7,7 @@ export function NewYearCountdown() {
   const days = useDaysToNewYear();
   if (days !== null && days <= 0) return null;
   return (
-    <p className="mt-4 min-h-7 text-[16px] text-balance text-white/90">
+    <p className="mt-3 min-h-7 text-[16px] text-balance text-white/90">
       {days !== null && (
         <>
           <strong className="text-[19px] font-[800] text-[#ffd77f] tabular-nums">{days}</strong>{' '}

@@ -42,7 +42,7 @@ export function PaySide({
   return (
     <div
       className={cn(
-        'on-green shrink-0 flex-col bg-hero px-5 py-4 text-white sm:px-8 lg:flex lg:overflow-y-auto lg:p-9',
+        'on-green shrink-0 flex-col bg-hero px-4 py-3 text-white sm:px-6 lg:flex lg:overflow-y-auto lg:p-6',
         hideOnPhone ? 'hidden' : 'flex',
       )}
     >
@@ -50,11 +50,11 @@ export function PaySide({
         <span className="size-1.5 rounded-full bg-orange" aria-hidden />
         {pill}
       </p>
-      <p className="mt-2.5 font-heading text-[20px] leading-tight font-[800] tracking-tight text-white lg:mt-4 lg:text-[26px]">
+      <p className="mt-2.5 font-heading text-[20px] leading-tight font-[800] tracking-tight text-white lg:mt-3 lg:text-[26px]">
         {title}
       </p>
       <p className="mt-1.5 hidden text-[15px] leading-relaxed text-white/85 lg:block">{line}</p>
-      <ul className="my-auto hidden gap-2.5 py-6 lg:grid">
+      <ul className="my-auto hidden gap-2.5 py-5 lg:grid">
         {items.map(({ icon: Icon, title: name, text }) => (
           <li
             key={name}
@@ -81,7 +81,7 @@ export function PaySide({
 /** "Step 1 of 2 · …" with two bars. */
 export function StepBars({ step, text, className }: { step: 1 | 2; text: string; className?: string }) {
   return (
-    <div className={cn('mb-5', className)}>
+    <div className={cn('mb-4', className)}>
       <p className="text-[14.5px] text-muted">
         Step {step} of 2 · {text}
       </p>

@@ -28,7 +28,7 @@ export function ReviewForm({
 
   if (done)
     return (
-      <div className="mt-4">
+      <div className="mt-3">
         <FormAlert tone="success">{done}</FormAlert>
       </div>
     );
@@ -37,20 +37,20 @@ export function ReviewForm({
     return (
       <Link
         href={`/login?next=${encodeURIComponent(path)}`}
-        className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-navy hover:underline"
+        className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy hover:underline"
       >
         Log in to write a review
       </Link>
     );
   if (!open)
     return (
-      <Button variant="outline" size="sm" className="mt-4" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" className="mt-3" onClick={() => setOpen(true)}>
         Write a review
       </Button>
     );
   return (
     <form
-      className="mt-4 space-y-3"
+      className="mt-3 space-y-3"
       onSubmit={async (e) => {
         e.preventDefault();
         const r = await run(() =>

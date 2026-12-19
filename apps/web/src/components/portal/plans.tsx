@@ -65,7 +65,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
         }
       />
       {!verified && (
-        <p className="mb-4 rounded-[9px] bg-info-bg p-3 text-sm text-info">
+        <p className="mb-3 rounded-[9px] bg-info-bg p-3 text-sm text-info">
           You can upgrade once your listing is verified.
         </p>
       )}
@@ -109,7 +109,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
           void history.reload();
         }}
       />
-      <div className="mt-6 space-y-5">
+      <div className="mt-5 space-y-4">
         {kind === 'school' && (
           <Panel title="Compare the plans">
             <PlanTable current={current} />

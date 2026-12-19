@@ -222,7 +222,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <BackButton fallback="/schools" label="Back to schools" />
       <PhotoHero name={s.name} photos={s.photos} className="mt-3" />
       {!s.verified && (
-        <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
+        <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
         </div>
       )}
@@ -266,7 +266,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               }
             />
 
-            <FactRow facts={topFacts} className="mt-5" />
+            <FactRow facts={topFacts} className="mt-4" />
 
             {s.facilities.length > 0 && (
               <Part id="facilities" title="Key features">
@@ -311,13 +311,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </Part>
             )}
 
-            <FactRow facts={moreFacts} className="mt-6" />
+            <FactRow facts={moreFacts} className="mt-5" />
 
             <Part id="fees" title="School fees">
               <FeesPivot fees={s.fees} year={s.feesYear} />
             </Part>
 
-            <div className="mt-7 space-y-2">
+            <div className="mt-5 space-y-2">
               <Fold id="apply" title="Applications" icon={ClipboardCheck} count={s.admissions.length}>
                 <Applications admissions={s.admissions} profileDoc={s.profileDoc} />
               </Fold>
@@ -451,7 +451,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       />
 
       {s.similar.length > 0 && (
-        <section aria-labelledby="similar-title" className="mt-10">
+        <section aria-labelledby="similar-title" className="mt-7">
           <h2 id="similar-title" className="mb-3 text-[21px] font-[900] text-ink">
             Similar schools in {s.district.name}
           </h2>

@@ -55,12 +55,12 @@ export async function SeoLanding({
       </div>
 
       <div className="bg-[#f4f7f5]">
-        <div className="container-wide py-8 md:py-12">
+        <div className="container-wide py-6 md:py-8">
           <h2 className="sr-only">
             {title} ({data.total.toLocaleString()})
           </h2>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="min-w-0 space-y-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0 space-y-3">
               {links && links.length > 0 && (
                 <nav aria-label="Narrow down" className="flex flex-wrap gap-2">
                   {links.map((l) => (
@@ -75,7 +75,7 @@ export async function SeoLanding({
                 </nav>
               )}
               {data.total === 0 ? (
-                <p className="rounded-[14px] bg-white p-6 text-muted">No verified listings here yet.</p>
+                <p className="rounded-[14px] bg-white p-5 text-muted">No verified listings here yet.</p>
               ) : (
                 <ResultsTable
                   kind={kind}
@@ -90,7 +90,7 @@ export async function SeoLanding({
                 <div className="flex justify-center pt-2">
                   <Link
                     href={searchHref(start)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[9px] bg-navy px-5 font-semibold text-white hover:bg-navy-deep"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[9px] bg-navy px-4 font-semibold text-white hover:bg-navy-deep"
                   >
                     See all {data.total.toLocaleString()} <ArrowRight className="size-4" aria-hidden />
                   </Link>

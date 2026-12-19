@@ -14,7 +14,7 @@ export function AuthShowcase({ className }: { className?: string }) {
     <aside
       aria-label="About the site"
       className={cn(
-        'auth-showcase flex-col items-center justify-center overflow-hidden px-10 py-8',
+        'auth-showcase flex-col items-center justify-center overflow-hidden px-8 py-6',
         className,
       )}
     >
@@ -50,11 +50,11 @@ export function AuthShowcase({ className }: { className?: string }) {
           <p className="mt-1 text-[13.5px] text-white/85">side by side</p>
         </div>
       </div>
-      <div className="auth-photo mt-9 w-[min(100%,440px)] text-white">
+      <div className="auth-photo mt-6 w-[min(100%,440px)] text-white">
         <h2 className="text-[21px] leading-snug font-semibold text-white">
           Find the right school without the long trips
         </h2>
-        <p className="mt-4 text-[17px] leading-relaxed text-pretty">
+        <p className="mt-3 text-[17px] leading-relaxed text-pretty">
           See fees, facilities and photos of verified schools, colleges and universities in Uganda.
         </p>
         <p className="mt-2 text-[17px] leading-relaxed text-pretty">

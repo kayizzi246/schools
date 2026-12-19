@@ -9,14 +9,14 @@ import { Logo } from '@/components/layout/logo';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="auth-side min-h-dvh bg-white lg:grid lg:grid-cols-2">
-      <div className="grid min-h-dvh px-5 pt-7 pb-6 sm:px-10 lg:px-14 lg:pt-14 xl:px-20 2xl:px-32">
+      <div className="grid min-h-dvh px-4 pt-5 pb-5 sm:px-8 lg:px-14 lg:pt-10 xl:px-20 2xl:px-32">
         {/* One column, so the logo and the form share their left edge on every screen. */}
         <div className="mx-auto flex min-h-full w-full max-w-[480px] flex-col">
           <Logo dark className="self-start text-[23px] md:text-[25px]" />
-          <main className="flex flex-1 py-10 lg:items-center">
+          <main className="flex flex-1 py-7 lg:items-center">
             <div className="w-full">{children}</div>
           </main>
-          <nav aria-label="Legal" className="flex items-center justify-center gap-4 text-[15px] text-muted">
+          <nav aria-label="Legal" className="flex items-center justify-center gap-3 text-[15px] text-muted">
             <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
               Terms and conditions
             </Link>

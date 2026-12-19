@@ -75,14 +75,14 @@ export function ProviderOverviewPage() {
           </Link>
         }
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Money in this month" value={ugx(kpis.netThisMonthUGX)} hint="After the payment fee" />
           <Kpi label="Sales this month" value={kpis.salesThisMonth} />
           <Kpi label="Live materials" value={kpis.published} href="/dashboard/provider/materials" />
           <Kpi label="Average rating" value={kpis.rating ? kpis.rating.toFixed(1) : EMPTY} />
         </KpiGrid>
-        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <Panel title="Money in, last 8 weeks">
             <BarChart
               label="Money in per week"
@@ -190,7 +190,7 @@ export function ProviderMaterialsPage() {
           </Link>
         }
       />
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {['', 'DRAFT', 'IN_REVIEW', 'PUBLISHED', 'REJECTED'].map((s) => (
           <Button
             key={s || 'all'}
@@ -239,7 +239,7 @@ export function ProviderEarningsPage() {
         title="Earnings & payouts"
         intro="Your share of each sale = price − platform commission − payment fee. Money is added to your balance when the payment is confirmed."
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Available balance" value={ugx(data.kpis.balanceUGX)} />
           <Kpi
@@ -250,7 +250,7 @@ export function ProviderEarningsPage() {
           <Kpi label="Sales this month" value={data.kpis.salesThisMonth} />
           <Kpi label="Minimum payout" value={ugx(data.minPayoutUGX)} />
         </KpiGrid>
-        <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
           <Panel title="Payouts">
             {data.payouts.length === 0 ? (
               <Empty>No payouts yet.</Empty>
@@ -419,7 +419,7 @@ function ProviderProfileForm({
 
   return (
     <Panel>
-      <form onSubmit={save} className="grid gap-4 md:grid-cols-2" noValidate>
+      <form onSubmit={save} className="grid gap-3 md:grid-cols-2" noValidate>
         <div className="md:col-span-2">
           <FormAlert>{error}</FormAlert>
         </div>

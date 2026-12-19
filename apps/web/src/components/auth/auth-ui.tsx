@@ -24,7 +24,7 @@ export function AuthHeading({ title, text, wave = false }: { title: string; text
 
 export function OrDivider({ label = 'Or' }: { label?: string }) {
   return (
-    <div className="my-6 flex items-center gap-4 text-sm text-muted" role="separator" aria-label={label}>
+    <div className="my-5 flex items-center gap-3 text-sm text-muted" role="separator" aria-label={label}>
       <span className="h-px flex-1 bg-line" />
       <span aria-hidden>{label}</span>
       <span className="h-px flex-1 bg-line" />

@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
               : 'Enter the email on your account to get a reset link.'}
       </p>
       {(sms || mail) && (
-        <form method="post" onSubmit={onSubmit} className="mt-8 space-y-5">
+        <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
           <FormAlert>{local ?? error}</FormAlert>
           <FormAlert tone="success">
             {sent
@@ -89,7 +89,7 @@ export default function ForgotPasswordPage() {
           </Button>
         </form>
       )}
-      <p className="mt-6 text-center text-sm">
+      <p className="mt-5 text-center text-sm">
         <Link
           href="/login"
           className="inline-flex min-h-11 items-center font-semibold text-navy hover:underline"

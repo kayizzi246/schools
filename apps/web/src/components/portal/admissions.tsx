@@ -64,9 +64,9 @@ export function SchoolAdmissions() {
       <Panel>
         <FormAlert>{saveError}</FormAlert>
         {items.length === 0 && <Empty>No admissions information yet.</Empty>}
-        <div className="space-y-4">
+        <div className="space-y-3">
           {items.map((a, i) => (
-            <fieldset key={i} className="grid gap-3 rounded-[12px] border border-line p-4 md:grid-cols-4">
+            <fieldset key={i} className="grid gap-3 rounded-[12px] border border-line p-3 md:grid-cols-4">
               <legend className="px-1 text-sm font-semibold">{a.classLabel || `Class ${i + 1}`}</legend>
               <TextField
                 label="Class"
@@ -119,7 +119,7 @@ export function SchoolAdmissions() {
             </fieldset>
           ))}
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={() =>

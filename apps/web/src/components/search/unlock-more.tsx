@@ -36,7 +36,7 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
     <section aria-labelledby="unlock-more" className="relative overflow-hidden rounded-[16px]">
       <div aria-hidden className="space-y-3">
         {[62, 48, 56].map((w) => (
-          <div key={w} className="flex h-[104px] items-center gap-4 rounded-[16px] bg-white px-5">
+          <div key={w} className="flex h-[104px] items-center gap-3 rounded-[16px] bg-white px-4">
             <span className="size-16 shrink-0 rounded-[14px] bg-[#e6ece8]" />
             <span className="flex-1 space-y-2.5">
               <span className="block h-3.5 rounded-full bg-[#dfe7e2]" style={{ width: `${w}%` }} />
@@ -47,7 +47,7 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
         ))}
       </div>
       <div className="absolute inset-0 grid place-items-center bg-[linear-gradient(180deg,rgb(244_247_245/0.35),#f4f7f5_88%)] p-3">
-        <div className="on-green w-full max-w-[520px] rounded-[20px] bg-hero p-5 text-center text-white shadow-[0_20px_50px_-18px_rgb(5_42_27/0.6)] sm:p-6">
+        <div className="on-green w-full max-w-[520px] rounded-[20px] bg-hero p-4 text-center text-white shadow-[0_20px_50px_-18px_rgb(5_42_27/0.6)] sm:p-5">
           <h3
             id="unlock-more"
             className="flex items-center justify-center gap-2 text-[20px] font-[800] text-white sm:text-[22px]"
@@ -61,7 +61,7 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
               : 'One pass opens the full list, every profile and Compare.'}
           </p>
           <Button
-            className="mt-4 min-h-12 w-full rounded-full text-[16px] sm:w-auto sm:px-8"
+            className="mt-3 min-h-12 w-full rounded-full text-[16px] sm:w-auto sm:px-6"
             onClick={() => requirePass(() => router.refresh())}
           >
             Unlock all {total.toLocaleString()}

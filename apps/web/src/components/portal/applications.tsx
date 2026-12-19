@@ -63,7 +63,7 @@ export function SchoolApplications() {
         intro="Parents who applied online from your school page. Call or WhatsApp them, then accept or decline: they get a message either way."
       />
       {data && !data.accepting && (
-        <UpgradeCard to="STANDARD" title="Let parents apply online" className="mb-4">
+        <UpgradeCard to="STANDARD" title="Let parents apply online" className="mb-3">
           Parents fill in the application on your school page and you get it here.
         </UpgradeCard>
       )}
@@ -188,8 +188,8 @@ function ApplicationRow({
         />
       </button>
       {open && (
-        <div className="border-t border-line px-3.5 py-4 md:px-4">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-[14px] sm:grid-cols-2">
+        <div className="border-t border-line px-3.5 py-3 md:px-4">
+          <dl className="grid grid-cols-1 gap-x-5 gap-y-2 text-[14px] sm:grid-cols-2">
             {facts
               .filter(([, v]) => v)
               .map(([k, v]) => (
@@ -205,7 +205,7 @@ function ApplicationRow({
               {a.note}
             </p>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <a
               href={`tel:${a.parentPhone}`}
               className="inline-flex min-h-11 items-center gap-2 rounded-[9px] border border-line px-4 text-[14px] font-semibold text-ink hover:bg-page"
@@ -224,7 +224,7 @@ function ApplicationRow({
               <WhatsAppIcon /> WhatsApp
             </a>
           </div>
-          <div className="mt-4">
+          <div className="mt-3">
             <TextField
               label="Note to the parent (optional)"
               value={note}

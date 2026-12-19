@@ -167,10 +167,8 @@ export function ListingRow({
           <h3
             className={cn(
               'font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
-              // Small names (owner, 2026-12-19); material titles are long, so they keep their own size.
-              d.kindLabel === 'Material'
-                ? 'text-[14.5px] leading-tight md:text-[15px] md:leading-tight'
-                : 'text-[15px] leading-tight',
+              // Small names (owner, 2026-12-19); material titles are long, so a size smaller.
+              d.kindLabel === 'Material' ? 'text-[14px] leading-tight' : 'text-[15px] leading-tight',
             )}
           >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">

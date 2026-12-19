@@ -56,7 +56,7 @@ export function GoogleFinishForm() {
         <AuthHeading title="Please start again" text="Your Google sign-in has expired." />
         <Link
           href="/login"
-          className="mt-6 inline-flex min-h-11 items-center font-semibold text-navy hover:underline"
+          className="mt-5 inline-flex min-h-11 items-center font-semibold text-navy hover:underline"
         >
           Back to log in
         </Link>
@@ -74,7 +74,7 @@ export function GoogleFinishForm() {
           Google account: <strong className="text-ink">{who.email}</strong>
         </p>
       )}
-      <form method="post" onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
+      <form method="post" onSubmit={onSubmit} className="mt-5 space-y-3" noValidate>
         <FormAlert>{error}</FormAlert>
         {!isVisitor(next) && <RoleChooser value={role} onChange={setRole} />}
         <div>

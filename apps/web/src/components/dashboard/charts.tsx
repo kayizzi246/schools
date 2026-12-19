@@ -38,7 +38,7 @@ function ChartTooltip({ active, payload, label, format }: TipProps & { format: N
     <div className="min-w-[150px] rounded-[12px] bg-[#0f1d16] px-3 py-2.5 text-[13px] text-white shadow-lg">
       {label !== undefined && <p className="mb-1 font-bold">{String(label)}</p>}
       {payload.map((p) => (
-        <p key={String(p.dataKey)} className="flex items-center justify-between gap-4">
+        <p key={String(p.dataKey)} className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-white/85">
             <span className="size-2 rounded-full" style={{ background: p.color }} />
             {String(p.name ?? '')}
@@ -177,7 +177,7 @@ export function AreaChart({
   }));
   return (
     <figure>
-      <figcaption className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px] font-semibold text-ink">
+      <figcaption className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] font-semibold text-ink">
         {series.map((s) => (
           <span key={s.name} className="inline-flex items-center gap-2">
             <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
@@ -383,7 +383,7 @@ export function DonutChart({
   const total = data.reduce((a, d) => a + d.value, 0);
   const shown = total ? data : [{ name: 'None', value: 1, color: '#eceff3' }];
   return (
-    <figure className="flex flex-wrap items-center gap-6">
+    <figure className="flex flex-wrap items-center gap-5">
       <div className="relative size-[170px] shrink-0" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer={false}>

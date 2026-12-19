@@ -104,7 +104,7 @@ export function SiteHeader({ strip }: { strip: Strip }) {
     <>
       <AnnouncementBar strip={strip} />
       <header className="relative z-30 px-1.5 pt-2 min-[360px]:px-2 sm:px-4 sm:pt-3">
-        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 rounded-[14px] bg-white px-2.5 ring-1 min-[360px]:gap-3 min-[360px]:px-3 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-5">
+        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-2 rounded-[14px] bg-white px-2.5 ring-1 min-[360px]:gap-3 min-[360px]:px-3 ring-black/5 sm:h-16 sm:rounded-[16px] sm:px-4">
           <Brand />
           <nav aria-label="Main" className="hidden flex-1 justify-center xl:flex">
             <Suspense fallback={null}>

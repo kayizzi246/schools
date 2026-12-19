@@ -113,7 +113,7 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <header className="flex shrink-0 items-center gap-1.5 px-3 pt-3 pb-2 sm:gap-2 sm:px-5">
+      <header className="flex shrink-0 items-center gap-1.5 px-3 pt-3 pb-2 sm:gap-2 sm:px-4">
         <Scale className="size-5 shrink-0 text-navy max-sm:hidden" aria-hidden />
         <h2
           id="compare-modal-title"
@@ -187,11 +187,11 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
           <Button onClick={() => requirePass(() => setLocked(false))}>Get a pass</Button>
         </Note>
       ) : error ? (
-        <p role="alert" className="px-5 py-12 text-center text-bad">
+        <p role="alert" className="px-4 py-8 text-center text-bad">
           {error}
         </p>
       ) : !cols ? (
-        <p role="status" className="px-5 py-12 text-center text-muted">
+        <p role="status" className="px-4 py-8 text-center text-muted">
           Loading…
         </p>
       ) : (
@@ -203,9 +203,9 @@ export function CompareTable({ onClose }: { onClose: () => void }) {
 
 function Note({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-6 pt-8 pb-12 text-center">
+    <div className="flex flex-col items-center px-5 pt-6 pb-8 text-center">
       <p className="text-lg font-semibold">{title}</p>
-      <p className="mt-1 mb-4 text-muted">{text}</p>
+      <p className="mt-1 mb-3 text-muted">{text}</p>
       {children}
     </div>
   );
@@ -294,7 +294,7 @@ function Cards({
     <>
       {/* Phones and tablets: name tabs that follow the swipe. */}
       {cols.length > 1 && (
-        <div role="group" aria-label="Go to" className="flex shrink-0 gap-1.5 px-3 pb-2.5 sm:px-5 lg:hidden">
+        <div role="group" aria-label="Go to" className="flex shrink-0 gap-1.5 px-3 pb-2.5 sm:px-4 lg:hidden">
           {cols.map((c, i) => (
             <button
               key={c.id}
@@ -330,7 +330,7 @@ function Cards({
         }}
         style={rows}
         className={cn(
-          'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto bg-[#eef3f0] p-3 [scrollbar-width:none] lg:p-4',
+          'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto bg-[#eef3f0] p-3 [scrollbar-width:none] lg:p-3',
           'lg:grid lg:snap-none lg:[grid-template-rows:var(--rows-lg)] lg:gap-x-3 lg:gap-y-0 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:thin]',
           cols.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2',
         )}
@@ -383,7 +383,7 @@ function Cards({
                 </p>
               </div>
 
-              <div className="px-4 pt-3 pb-1.5 roomy:pt-4 roomy:pb-3">
+              <div className="px-4 pt-3 pb-1.5 roomy:pt-3 roomy:pb-3">
                 {priceKey && (
                   <>
                     <p className="flex min-h-5 items-center justify-between gap-2 text-[13.5px] text-muted">
@@ -480,7 +480,7 @@ function Cards({
               ))}
 
               {facilities.length > 0 && (
-                <div className="px-4 pt-2 roomy:pt-4">
+                <div className="px-4 pt-2 roomy:pt-3">
                   <p className="flex min-h-5 items-center gap-2 text-[14.5px] font-[600] text-ink">
                     Facilities
                     <span className="text-[13.5px] font-normal text-muted tabular-nums">
@@ -536,7 +536,7 @@ function Cards({
                 </div>
               )}
 
-              <div className="sticky bottom-0 self-end bg-white px-3 pt-2 pb-3 roomy:pt-4">
+              <div className="sticky bottom-0 self-end bg-white px-3 pt-2 pb-3 roomy:pt-3">
                 <Link
                   href={href}
                   onClick={onClose}
@@ -557,7 +557,7 @@ function Cards({
         )}
       </ul>
       {cols.length === 1 && (
-        <div className="shrink-0 px-3 pb-3 sm:px-5 lg:hidden">
+        <div className="shrink-0 px-3 pb-3 sm:px-4 lg:hidden">
           <AddAnother category={category} onClose={onClose} />
         </div>
       )}

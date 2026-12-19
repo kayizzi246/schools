@@ -82,7 +82,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <Link href={back} className="inline-flex min-h-11 items-center gap-1 font-semibold text-navy">
         <ArrowLeft className="size-4" aria-hidden /> Back
       </Link>
@@ -129,7 +129,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
               : 'General enquiry'}{' '}
           · sent {dateTime(data.createdAt)}
         </p>
-        <ol className="mt-4 space-y-3" aria-label="Messages">
+        <ol className="mt-3 space-y-3" aria-label="Messages">
           {all.map((m) => {
             const mine = m.fromTarget === mineIsTarget;
             return (
@@ -150,7 +150,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
           })}
         </ol>
         {data.side !== 'admin' && (
-          <form onSubmit={send} className="mt-4 space-y-2">
+          <form onSubmit={send} className="mt-3 space-y-2">
             <FormAlert>{sendError}</FormAlert>
             <label htmlFor="reply" className="sr-only">
               Your reply

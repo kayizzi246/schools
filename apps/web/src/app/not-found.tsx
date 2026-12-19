@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <main
       id="main"
-      className="container-page flex min-h-[60vh] flex-col items-center justify-center gap-4 py-16 text-center"
+      className="container-page flex min-h-[60vh] flex-col items-center justify-center gap-3 py-10 text-center"
     >
       <p className="font-heading text-6xl font-bold text-orange-text">404</p>
       <h1 className="text-2xl font-bold">We couldn’t find that page</h1>

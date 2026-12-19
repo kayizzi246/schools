@@ -292,7 +292,7 @@ export function PassDialog({
           {/* key: each screen starts at its top. */}
           <div
             key={step}
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6 lg:py-8"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 lg:py-6"
           >
             <div className="my-auto w-full">
               {back && (
@@ -319,7 +319,7 @@ export function PassDialog({
                 className={cn(
                   'text-[22px] leading-tight font-[800] tracking-tight outline-none',
                   step === 'done' && 'text-center',
-                  step === 'mine' && 'mb-4 pr-14',
+                  step === 'mine' && 'mb-3 pr-14',
                 )}
               >
                 {title[step]}
@@ -330,7 +330,7 @@ export function PassDialog({
               </div>
 
               {step === 'phone' && (
-                <form onSubmit={submitPhone} className="mt-2 space-y-4">
+                <form onSubmit={submitPhone} className="mt-2 space-y-3">
                   <p className="text-[15.5px] leading-relaxed text-muted">
                     {mode === 'mine'
                       ? 'Use the number you paid with.'
@@ -365,7 +365,7 @@ export function PassDialog({
               )}
 
               {step === 'password' && (
-                <form onSubmit={signInWithPassword} className="mt-2 space-y-4">
+                <form onSubmit={signInWithPassword} className="mt-2 space-y-3">
                   <p className="text-[15.5px] leading-relaxed text-muted">
                     For <strong className="text-ink">{phone}</strong>. New here? Choose a password now. You
                     use it with your number to open your pass again.
@@ -398,7 +398,7 @@ export function PassDialog({
               )}
 
               {step === 'code' && (
-                <form onSubmit={verify} className="mt-2 space-y-4">
+                <form onSubmit={verify} className="mt-2 space-y-3">
                   <p className="text-[15.5px] text-muted">
                     We sent a 6-digit code to <strong className="text-ink">{masked}</strong>.
                   </p>
@@ -432,7 +432,7 @@ export function PassDialog({
               )}
 
               {step === 'plans' && (
-                <div className="mt-1.5 space-y-4">
+                <div className="mt-1.5 space-y-3">
                   <p className="text-[15.5px] text-muted">
                     Every pass opens everything. Only the length differs.
                     {info?.accessUntil &&
@@ -477,7 +477,7 @@ export function PassDialog({
               {step === 'pay' && checkout && <PesapalFrame url={checkout.redirectUrl} />}
 
               {step === 'done' && (
-                <div className="mt-4 space-y-5 text-center">
+                <div className="mt-3 space-y-4 text-center">
                   <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
                   <p className="text-[16px]">
                     Payment received. You can open every profile
@@ -494,7 +494,7 @@ export function PassDialog({
               )}
 
               {step === 'failed' && (
-                <div className="mt-4 space-y-5 text-center">
+                <div className="mt-3 space-y-4 text-center">
                   <XCircle className="mx-auto size-14 text-bad" aria-hidden />
                   <p className="text-[16px]">
                     No money was taken. You can try again with another number or method.
@@ -526,7 +526,7 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
   const paid = info.payments.filter((p) => p.status === 'PAID');
   const totalPaid = paid.reduce((n, p) => n + p.totalUGX, 0);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {info.active ? <PassTicket info={info} /> : <NoPass />}
 
       <Button className="w-full" onClick={onBuy}>
@@ -550,7 +550,7 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
           )}
         </div>
         {info.payments.length === 0 ? (
-          <p className="rounded-[14px] border border-dashed border-line px-3 py-4 text-center text-[15px] text-muted">
+          <p className="rounded-[14px] border border-dashed border-line px-3 py-3 text-center text-[15px] text-muted">
             No payments yet.
           </p>
         ) : (
@@ -603,7 +603,7 @@ function PassTicket({ info }: { info: PassInfo }) {
           [sec, 'sec'],
         ];
   return (
-    <div className="on-green relative overflow-hidden rounded-[18px] bg-hero p-5 text-white shadow-[0_18px_40px_-20px_rgb(5_42_27/0.7)]">
+    <div className="on-green relative overflow-hidden rounded-[18px] bg-hero p-4 text-white shadow-[0_18px_40px_-20px_rgb(5_42_27/0.7)]">
       {/* Ticket notches */}
       <span aria-hidden className="absolute top-[58%] -left-3 size-6 rounded-full bg-white" />
       <span aria-hidden className="absolute top-[58%] -right-3 size-6 rounded-full bg-white" />
@@ -634,7 +634,7 @@ function PassTicket({ info }: { info: PassInfo }) {
       </div>
 
       <div
-        className="mt-4 grid grid-cols-3 gap-2"
+        className="mt-3 grid grid-cols-3 gap-2"
         role="timer"
         aria-label={`Time left: ${parts.map(([n, u]) => `${n} ${u}`).join(', ')}`}
       >
@@ -650,14 +650,14 @@ function PassTicket({ info }: { info: PassInfo }) {
         ))}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3">
         <div className="h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
           <div
             className="h-full rounded-full bg-[linear-gradient(90deg,#f39c32,#ffd062)] transition-[width] duration-1000"
             style={{ width: `${Math.max(2, share * 100)}%` }}
           />
         </div>
-        <div className="mt-4 flex justify-between gap-3 border-t border-dashed border-white/25 pt-3 text-[13.5px]">
+        <div className="mt-3 flex justify-between gap-3 border-t border-dashed border-white/25 pt-3 text-[13.5px]">
           <span>
             <span className="block text-white/85">Started</span>
             <span className="font-semibold">{when(new Date(start).toISOString())}</span>
@@ -682,7 +682,7 @@ function PassTicket({ info }: { info: PassInfo }) {
 
 function NoPass() {
   return (
-    <div className="rounded-[18px] border border-line bg-page p-5">
+    <div className="rounded-[18px] border border-line bg-page p-4">
       <p className="flex items-center gap-2 text-[16px] font-bold text-ink">
         <Clock className="size-5 text-muted" aria-hidden /> No active pass
       </p>

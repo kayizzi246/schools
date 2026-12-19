@@ -80,7 +80,7 @@ export function AnnouncementBar({ strip }: { strip: Strip }) {
 
       <Link
         href="/register?type=SCHOOL_ADMIN"
-        className="group container-page flex min-h-14 items-center justify-center gap-2.5 py-1.5 text-[15px] focus-visible:-outline-offset-4 sm:gap-4 sm:text-[16.5px]"
+        className="group container-page flex min-h-14 items-center justify-center gap-2.5 py-1.5 text-[15px] focus-visible:-outline-offset-4 sm:gap-3 sm:text-[16.5px]"
       >
         <span className="shrink-0 text-[26px] leading-none font-[800] tracking-[-0.03em] tabular-nums sm:text-[31px]">
           <span className="sr-only">2027: </span>

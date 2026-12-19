@@ -34,7 +34,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
-    <section className="bg-[#f8f7f3] pt-4 pb-12 md:pt-6 md:pb-20" aria-labelledby="top-ranked">
+    <section className="bg-[#f8f7f3] pt-3 pb-8 md:pt-5 md:pb-14" aria-labelledby="top-ranked">
       <div className="container-page">
         {/* A light runs round the border (a conic gradient spins behind a 3px gap (owner, 2026-12-18: bigger, so the light shows); still with reduced motion).
             All three tabs share one row, also on a 360px phone. */}
@@ -85,7 +85,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
             })}
           </div>
         </div>
-        <div className="mt-6 text-center">
+        <div className="mt-5 text-center">
           {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
           <h2
             id="top-ranked"
@@ -113,7 +113,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           </h2>
         </div>
 
-        <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-8 space-y-3">
+        <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-6 space-y-3">
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />
             {/* Without a pass, a school or university opens its full list instead of the locked profile. */}
@@ -130,7 +130,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           <div className="pt-3 text-center">
             <Link
               href={tab.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-6 text-sm font-bold text-on-orange hover:bg-orange-hover"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-5 text-sm font-bold text-on-orange hover:bg-orange-hover"
             >
               See all {tab.label.toLowerCase()} <ArrowRight className="size-4" aria-hidden />
             </Link>

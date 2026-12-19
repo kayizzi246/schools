@@ -42,7 +42,7 @@ export function AdminAddSchool() {
         }
       />
       {added.length > 0 && (
-        <div className="mb-5">
+        <div className="mb-4">
           <FormAlert tone="success">
             Added today:{' '}
             {added.map((s, i) => (
@@ -70,7 +70,7 @@ export function AdminAddSchool() {
             title="Fees per term"
             subtitle="Optional. Whole shillings, e.g. 450,000. Add class by class later."
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <TextField
                 label="Day fees (UGX)"
                 inputMode="numeric"
@@ -194,11 +194,11 @@ export function AdminUploadSchools() {
         title="Upload schools"
         intro="A PDF or Excel file with a table: one row per school. You see every row before anything is added."
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         {!preview && !result && (
           <Panel title="1. Choose the file">
             <label
-              className="flex cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed border-line bg-page px-4 py-10 text-center hover:border-navy/40 focus-within:ring-4 focus-within:ring-[#2a7a4f]/20"
+              className="flex cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed border-line bg-page px-4 py-7 text-center hover:border-navy/40 focus-within:ring-4 focus-within:ring-[#2a7a4f]/20"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -223,7 +223,7 @@ export function AdminUploadSchools() {
                 }}
               />
             </label>
-            <div className="mt-4 text-[14.5px] text-muted">
+            <div className="mt-3 text-[14.5px] text-muted">
               <p className="font-medium text-ink">The first row of the table must be headings. Needed:</p>
               <p className="mt-1">
                 <b>Name</b> and <b>District</b>. Also read when there: Level (Nursery, Primary, O-Level,
@@ -234,7 +234,7 @@ export function AdminUploadSchools() {
               </p>
             </div>
             {error && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <FormAlert>{error}</FormAlert>
               </div>
             )}
@@ -262,7 +262,7 @@ export function AdminUploadSchools() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+              <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[15px]">
                 <span className="font-semibold text-ok">{preview.ready} ready</span>
                 {dupes > 0 && <span className="text-muted">{dupes} already listed</span>}
                 {problems > 0 && <span className="font-semibold text-bad">{problems} with problems</span>}
@@ -273,7 +273,7 @@ export function AdminUploadSchools() {
               {preview.rows.map((r) => (
                 <li
                   key={r.line}
-                  className="dash-card flex gap-3 p-4"
+                  className="dash-card flex gap-3 p-3"
                   data-state={r.ready ? 'ready' : r.duplicate ? 'duplicate' : 'error'}
                 >
                   <input
@@ -361,7 +361,7 @@ export function AdminUploadSchools() {
             )}
             {result.skipped.length > 0 && (
               <>
-                <p className="mt-5 font-medium text-ink">Not added ({result.skipped.length})</p>
+                <p className="mt-4 font-medium text-ink">Not added ({result.skipped.length})</p>
                 <ul className="mt-2 space-y-1 text-[14.5px] text-muted">
                   {result.skipped.map((s) => (
                     <li key={s.line}>

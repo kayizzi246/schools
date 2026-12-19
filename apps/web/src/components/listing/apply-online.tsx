@@ -337,7 +337,7 @@ export function ApplyOnline({
         className="mx-0 mt-auto mb-0 max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-[24px] bg-white p-0 text-ink backdrop:bg-[#0a0a0a]/45 backdrop:backdrop-blur-[3px] sm:m-auto sm:w-[min(580px,calc(100vw-32px))] sm:rounded-[24px]"
       >
         <form onSubmit={(e) => void submit(e)} noValidate className="flex max-h-[94dvh] flex-col">
-          <div className="px-5 pt-4 sm:px-7 sm:pt-6">
+          <div className="px-4 pt-3 sm:px-5 sm:pt-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 pt-1">
                 <p id="apply-title" className="truncate text-[15px] text-muted">
@@ -361,7 +361,7 @@ export function ApplyOnline({
               </button>
             </div>
             {form && (
-              <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Steps">
+              <ol className="mt-3 grid grid-cols-3 gap-2" aria-label="Steps">
                 {STEPS.map((s, i) => (
                   <li key={s.short} aria-current={i === step ? 'step' : undefined}>
                     <span className="block h-1.5 overflow-hidden rounded-full bg-[#e3e8ee]">
@@ -386,7 +386,7 @@ export function ApplyOnline({
             )}
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
             {done ? (
               <div className="text-center">
                 <motion.span
@@ -398,10 +398,10 @@ export function ApplyOnline({
                 >
                   <Check className="size-10" strokeWidth={3} />
                 </motion.span>
-                <p className="mx-auto mt-4 max-w-sm text-[16px] leading-relaxed text-ink">
+                <p className="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-ink">
                   {schoolName} has the application for <strong>{f.childName.trim()}</strong>, {f.classLabel}.
                 </p>
-                <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-[15.5px] text-ink">
+                <ol className="mx-auto mt-5 max-w-sm space-y-3 text-left text-[15.5px] text-ink">
                   {[
                     'The school reads your application.',
                     `It may call you on ${user?.phone ?? 'your phone'}.`,
@@ -421,7 +421,7 @@ export function ApplyOnline({
                 </ol>
               </div>
             ) : loading ? (
-              <p role="status" className="py-8 text-center text-muted">
+              <p role="status" className="py-6 text-center text-muted">
                 Loading…
               </p>
             ) : !user ? (
@@ -432,7 +432,7 @@ export function ApplyOnline({
                 </p>
                 <Link
                   href={`/login?next=${encodeURIComponent(`${path}#apply`)}`}
-                  className="mt-5 flex min-h-12 items-center justify-center rounded-[10px] bg-orange px-5 font-bold text-on-orange hover:bg-orange-hover"
+                  className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-orange px-4 font-bold text-on-orange hover:bg-orange-hover"
                 >
                   Log in or create an account
                 </Link>
@@ -443,7 +443,7 @@ export function ApplyOnline({
                 initial={reduce ? false : { opacity: 0, x: 24 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                className="space-y-5"
+                className="space-y-4"
               >
                 <FormAlert>{error}</FormAlert>
                 {step === 0 && (
@@ -614,7 +614,7 @@ export function ApplyOnline({
           </div>
 
           {(form || done) && !loading && (
-            <div className="flex gap-2 px-5 pt-2 pb-[max(20px,env(safe-area-inset-bottom))] sm:px-7 sm:pb-6">
+            <div className="flex gap-2 px-4 pt-2 pb-[max(20px,env(safe-area-inset-bottom))] sm:px-5 sm:pb-5">
               {done ? (
                 <>
                   <Button type="button" variant="outline" className="min-h-12 flex-1" onClick={restart}>

@@ -126,8 +126,8 @@ export default async function ProgrammePage({ params }: Props) {
       </nav>
 
       {/* ── Profile header: icon, name and key facts; the institution's rating on the right ── */}
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:items-center">
-        <div className="flex min-w-0 flex-col gap-5 sm:flex-row">
+      <header className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:items-center">
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
           <ProfileLogo fallback={<GraduationCap className="size-10" />} />
           <ProfileTitle
             title={p.name}
@@ -177,16 +177,16 @@ export default async function ProgrammePage({ params }: Props) {
         </div>
       </StickyStrip>
 
-      <SectionNav sections={sections} variant="pills" className="mt-4" />
+      <SectionNav sections={sections} variant="pills" className="mt-3" />
 
-      <div className="mt-5 pb-3">
+      <div className="mt-4 pb-3">
         <h2 className="text-[21px] font-extrabold text-ink">{p.name} details</h2>
       </div>
 
       {/* ── Side list · content · enquiry ── */}
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="min-w-0 space-y-4">
-          <div id="about" className={cn(anchorScroll, 'space-y-6')}>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="min-w-0 space-y-3">
+          <div id="about" className={cn(anchorScroll, 'space-y-5')}>
             <SummaryCard
               tag="Programme summary"
               title={`${p.name} at a glance`}
@@ -211,7 +211,7 @@ export default async function ProgrammePage({ params }: Props) {
             title="Entry requirements"
             tone="bg-violet-bg text-violet"
           >
-            <div className="rounded-[16px] border-l-4 border-l-orange bg-white p-4">
+            <div className="rounded-[16px] border-l-4 border-l-orange bg-white p-3">
               <p className="leading-relaxed text-ink/90">
                 {p.entryRequirements ?? 'Contact the institution for the entry requirements.'}
               </p>
@@ -241,15 +241,15 @@ export default async function ProgrammePage({ params }: Props) {
             </ul>
             <Link
               href={`/institutions/${inst.slug}`}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-navy hover:bg-page"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-navy hover:bg-page"
             >
               <Building className="size-4" aria-hidden /> About {inst.name}
             </Link>
           </Section>
         </div>
 
-        <aside aria-label="Contact" className="space-y-4">
-          <div id="enquiry" className={cn(anchorScroll, asideSticky, 'space-y-4')}>
+        <aside aria-label="Contact" className="space-y-3">
+          <div id="enquiry" className={cn(anchorScroll, asideSticky, 'space-y-3')}>
             <EnquiryCard
               target={{
                 kind: 'institution',
@@ -278,8 +278,8 @@ export default async function ProgrammePage({ params }: Props) {
       </div>
 
       {p.related.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-4 text-[21px] font-extrabold text-ink">Similar programmes</h2>
+        <section className="mt-6">
+          <h2 className="mb-3 text-[21px] font-extrabold text-ink">Similar programmes</h2>
           <div className="space-y-3">
             {p.related.map((r) => (
               <ProgrammeMiniCard key={r.slug} p={r} />

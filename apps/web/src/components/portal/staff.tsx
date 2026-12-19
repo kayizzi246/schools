@@ -54,7 +54,7 @@ export function StaffPage({ kind }: { kind: Kind }) {
         title="Staff"
         intro="Staff can reply to messages and edit the profile. Only the owner can add or remove staff."
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Panel title="Team">
           <TableBox minWidth={480}>
             <thead>

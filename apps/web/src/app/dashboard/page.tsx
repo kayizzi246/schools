@@ -50,7 +50,7 @@ export default function LearnerHome() {
       ) : error || !data ? (
         <LoadError error={error} retry={reload} />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <KpiGrid>
             <Kpi icon={Heart} label="Saved" value={data.kpis.shortlisted} href="/#saved" />
             <Kpi

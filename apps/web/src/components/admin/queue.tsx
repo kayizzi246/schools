@@ -89,7 +89,7 @@ export function AdminQueue() {
       />
       <div
         tabIndex={0}
-        className="mb-4 flex gap-1 overflow-x-auto border-b border-line"
+        className="mb-3 flex gap-1 overflow-x-auto border-b border-line"
         role="tablist"
         aria-label="Queue type"
       >
@@ -234,15 +234,15 @@ export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
         <ArrowLeft className="size-4" aria-hidden /> Queue
       </Link>
       <PageHeader title={title} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-        <div className="min-w-0 space-y-5">
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-4">
           {(data.kind === 'school' || data.kind === 'institution') && <ListingView d={data} />}
           {data.kind === 'material' && <MaterialView m={data.item} />}
           {data.kind === 'review' && <ReviewView r={data.item} />}
           {data.kind === 'change' && <ChangeView c={data.item} />}
           {data.kind === 'bursary' && <BursaryView b={data.item} />}
         </div>
-        <div className="space-y-5">
+        <div className="space-y-4">
           <DecisionForm kind={kind} id={id} />
           {(kind === 'school' || kind === 'institution') && <OwnerForm kind={kind} id={id} />}
         </div>
@@ -301,7 +301,7 @@ function BursaryView({ b }: { b: BursaryItem }) {
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
+    <dl className="grid gap-x-3 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
       {rows
         .filter(([, v]) => v !== null && v !== undefined && v !== '')
         .map(([k, v]) => (
@@ -341,7 +341,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
   return (
     <>
       <Panel title="1. School information">
-        <div className="mb-4 max-w-sm">
+        <div className="mb-3 max-w-sm">
           <Meter value={d.strength.score} label="Profile strength" />
           <p className="mt-1 text-xs text-muted">Profile strength {d.strength.score}%</p>
         </div>
@@ -371,7 +371,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
           ]}
         />
         {text(p.description) && (
-          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{text(p.description)}</p>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{text(p.description)}</p>
         )}
       </Panel>
       <Panel title={`2. Facilities (${facilitySlugs.length}) and photos (${s.photos.length})`}>
@@ -389,7 +389,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
         ) : (
           <Empty>No subjects listed.</Empty>
         )}
-        <div className="mt-4">
+        <div className="mt-3">
           {s.results.length ? (
             <ResultsBlock
               results={s.results.map((r) => ({
@@ -460,7 +460,7 @@ function ListingView({ d }: { d: Extract<Detail, { kind: 'school' | 'institution
   return (
     <>
       <Panel title="Profile">
-        <div className="mb-4 max-w-sm">
+        <div className="mb-3 max-w-sm">
           <Meter value={d.strength.score} label="Profile strength" />
           <p className="mt-1 text-xs text-muted">Profile strength {d.strength.score}%</p>
         </div>
@@ -578,7 +578,7 @@ function FeesTable({
 function MaterialView({ m }: { m: MaterialItem }) {
   return (
     <Panel title="Material">
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row">
         {m.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- storage URLs already sized by the image worker / short-lived signed URLs
           <img src={m.coverUrl} alt="" className="h-40 w-32 rounded-md border border-line object-cover" />
@@ -608,7 +608,7 @@ function MaterialView({ m }: { m: MaterialItem }) {
           ]}
         />
       </div>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-3 flex flex-wrap gap-3">
         {m.fileUrl && (
           <a
             href={m.fileUrl}
@@ -647,7 +647,7 @@ function ReviewView({ r }: { r: ReviewItem }) {
       </p>
       {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
       <p className="mt-1 whitespace-pre-line">{r.body}</p>
-      <div className="mt-4">
+      <div className="mt-3">
         <Facts
           rows={[
             ['About', `${r.targetName} (${label(r.targetType)})`],
@@ -677,7 +677,7 @@ function ChangeView({ c }: { c: ChangeItem }) {
         until you approve.
       </p>
       {isFees ? (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <div>
             <h3 className="mb-2 text-[16px] font-semibold">
               Live now {before.year ? `(${String(before.year)})` : ''}
@@ -770,7 +770,7 @@ function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
 
   return (
     <Panel title="Decision" className="h-fit lg:sticky lg:top-4">
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form onSubmit={submit} className="space-y-3" noValidate>
         <FormAlert>{error}</FormAlert>
         <RadioGroup
           legend="Your decision"
@@ -829,7 +829,7 @@ function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string })
     if (r) setDone(`${r.owner.name} now manages this ${kind}.`);
   };
   return (
-    <section className="rounded-[12px] border border-line bg-white p-5" aria-labelledby="owner-title">
+    <section className="rounded-[12px] border border-line bg-white p-4" aria-labelledby="owner-title">
       <h2 id="owner-title" className="text-[16.5px] font-semibold">
         Owner account
       </h2>

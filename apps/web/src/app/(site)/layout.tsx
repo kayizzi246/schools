@@ -10,7 +10,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <SiteHeader strip={content} />
-      <main id="main" tabIndex={-1} className="min-h-[60vh] pb-16 outline-none">
+      <main id="main" tabIndex={-1} className="min-h-[60vh] pb-10 outline-none">
         {children}
       </main>
       <SiteFooter content={content} />

@@ -52,7 +52,7 @@ export function FeesTable({
     cols.map((t) => [t, Math.min(...fees.filter((f) => f.boardingType === t).map((f) => f.tuitionUGX))]),
   ) as Record<string, number>;
   const money = (n: number) => (n * k).toLocaleString();
-  const th = 'px-4 py-3.5 text-[13px] font-extrabold tracking-[0.06em] text-white uppercase sm:px-5';
+  const th = 'px-4 py-3.5 text-[13px] font-extrabold tracking-[0.06em] text-white uppercase sm:px-4';
 
   return (
     <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_10px_30px_-18px_rgba(15,63,34,.45)] ring-1 ring-black/5">
@@ -115,7 +115,7 @@ export function FeesTable({
                   key={c}
                   className={cn('transition-colors hover:bg-[#fff7ea]', i % 2 === 1 && 'bg-[#f8faf9]')}
                 >
-                  <th scope="row" className="px-4 py-3 whitespace-nowrap sm:px-5">
+                  <th scope="row" className="px-4 py-3 whitespace-nowrap sm:px-4">
                     <span className="inline-flex min-w-12 justify-center rounded-full bg-[#dcfce7] px-3 py-1 text-[14px] font-extrabold text-[#14532d]">
                       {shortClass(c)}
                     </span>
@@ -123,7 +123,7 @@ export function FeesTable({
                   {cols.map((t) => {
                     const f = cell(c, t);
                     return (
-                      <td key={t} className="px-4 py-3 text-right align-middle sm:px-5">
+                      <td key={t} className="px-4 py-3 text-right align-middle sm:px-4">
                         {f ? (
                           <>
                             <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
@@ -159,7 +159,7 @@ export function FeesTable({
                     );
                   })}
                   {both && (
-                    <td className="px-4 py-3 text-right font-bold whitespace-nowrap text-[#b45309] max-sm:hidden sm:px-5">
+                    <td className="px-4 py-3 text-right font-bold whitespace-nowrap text-[#b45309] max-sm:hidden sm:px-4">
                       {day && board ? `+ ${money(board.tuitionUGX - day.tuitionUGX)}` : '—'}
                     </td>
                   )}
@@ -170,7 +170,7 @@ export function FeesTable({
         </table>
       </div>
 
-      <div className="flex flex-col gap-2 bg-[#fff7ea] px-4 py-3.5 text-[13.5px] text-[#6b4a1f] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-2 bg-[#fff7ea] px-4 py-3.5 text-[13.5px] text-[#6b4a1f] sm:flex-row sm:items-center sm:justify-between sm:px-4">
         <p>
           {year ? `${year} fees. ` : ''}Amounts in UGX,{' '}
           {perYear ? 'per year (3 terms, estimate)' : 'per term'}, as given by the school.

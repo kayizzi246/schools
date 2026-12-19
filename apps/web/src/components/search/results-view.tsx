@@ -95,7 +95,7 @@ export function SearchResultsView({
 
         {/* Results on the same soft tinted band as "Top schools" on the home page. */}
         <div className="bg-[#f4f7f5]">
-          <div className="container-wide py-4 md:py-6">
+          <div className="container-wide py-3 md:py-5">
             <h2 className="sr-only">
               {listTitle}{' '}
               <span data-testid="result-count" aria-live="polite">
@@ -108,7 +108,7 @@ export function SearchResultsView({
               </span>
             </h2>
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
               <div className="min-w-0 space-y-3">
                 <ActiveChips lists={lists} />
                 {instView && (
@@ -188,7 +188,7 @@ function Pagination({
     (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2,
   );
   return (
-    <nav aria-label="Pagination" className="hidden items-center justify-center gap-1 pt-4 md:flex">
+    <nav aria-label="Pagination" className="hidden items-center justify-center gap-1 pt-3 md:flex">
       {page > 1 && (
         <Link
           href={link(params, { page: String(page - 1) })}
@@ -231,11 +231,11 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
   const relax = s?.relaxFilter;
   const otherCats = Object.entries(data.counts).filter(([c, n]) => c !== data.category && n > 0);
   return (
-    <div className="rounded-[14px] border border-line bg-white p-8 text-center" data-testid="empty-state">
+    <div className="rounded-[14px] border border-line bg-white p-6 text-center" data-testid="empty-state">
       <SearchX className="mx-auto size-10 text-muted" aria-hidden />
       <h2 className="mt-3 text-xl font-bold">No results{params.q ? ` for “${params.q}”` : ''}</h2>
       <p className="mt-1 text-muted">Try fewer filters or a different spelling.</p>
-      <ul className="mx-auto mt-5 max-w-md space-y-2 text-left">
+      <ul className="mx-auto mt-4 max-w-md space-y-2 text-left">
         {s?.didYouMean && (
           <li>
             Did you mean{' '}

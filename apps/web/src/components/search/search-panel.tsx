@@ -401,7 +401,7 @@ export function SearchPanel({
             }}
             basics={
               /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
-              <div className={cn('grid gap-4 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
+              <div className={cn('grid gap-3 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
                 {fields.map((f) => (
                   <PanelSelect
                     key={f.key}
@@ -426,7 +426,7 @@ export function SearchPanel({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[16px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-6"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[16px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
         >
           {pending ? (
             <Loader2 className="size-[18px] animate-spin" aria-hidden />

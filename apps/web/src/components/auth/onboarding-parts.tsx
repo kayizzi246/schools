@@ -88,13 +88,13 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
         initial={reduce ? false : { scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="mb-6 grid size-16 place-items-center rounded-full bg-[#dff3e6] text-[#1d6b37]"
+        className="mb-5 grid size-16 place-items-center rounded-full bg-[#dff3e6] text-[#1d6b37]"
       >
         <Check className="size-8" strokeWidth={2.5} />
       </motion.span>
       <AuthHeading title={first ? `You are in, ${first}` : 'You are in'} text={text} />
       {todo.length > 0 && (
-        <ol className="mt-7 space-y-3">
+        <ol className="mt-5 space-y-3">
           {todo.map((t, i) => (
             <li key={t} className="flex items-center gap-3.5 text-[17px] text-ink">
               <span
@@ -109,7 +109,7 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
         </ol>
       )}
       {/* A full page load, so every part of the site sees the new login. */}
-      <a href={home} className={cn(buttonVariants({ variant: 'navy' }), authSubmit, 'mt-8')}>
+      <a href={home} className={cn(buttonVariants({ variant: 'navy' }), authSubmit, 'mt-6')}>
         {f.role === 'LEARNER' ? 'Start looking' : 'Open my dashboard'}
         <ArrowRight className="size-5" aria-hidden />
       </a>
@@ -143,7 +143,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
             Draft
           </span>
         </div>
-        <div className="p-5">
+        <div className="p-4">
           <p
             className={cn(
               'font-heading text-[23px] leading-tight font-semibold break-words',
@@ -155,7 +155,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
           <p className="mt-1.5 flex items-center gap-1.5 text-[15.5px] text-muted">
             <MapPin className="size-4" aria-hidden /> {district ? `${district}, Uganda` : 'Your district'}
           </p>
-          <ul className="mt-4 flex min-h-8 flex-wrap gap-2">
+          <ul className="mt-3 flex min-h-8 flex-wrap gap-2">
             {chips.filter(Boolean).map((c) => (
               <motion.li
                 key={c}
@@ -169,7 +169,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
           </ul>
         </div>
       </div>
-      <p className="mt-7 text-[21px] leading-snug font-semibold text-white">Your page, as you build it</p>
+      <p className="mt-5 text-[21px] leading-snug font-semibold text-white">Your page, as you build it</p>
       <p className="mt-2 text-[17px] leading-relaxed text-white">
         Only you can see it until our team has checked it.
       </p>

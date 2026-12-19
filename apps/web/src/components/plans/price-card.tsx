@@ -90,7 +90,7 @@ export function PriceCard({
       <div
         className={cn(
           'flex h-full flex-col bg-white text-ink',
-          main ? 'rounded-[12px] p-5 md:p-6' : 'rounded-[15px] p-[23px] md:p-[27px]',
+          main ? 'rounded-[12px] p-4 md:p-5' : 'rounded-[15px] p-[19px] md:p-[23px]',
         )}
       >
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
@@ -104,7 +104,7 @@ export function PriceCard({
           )}
         </div>
         <p className="mt-3 text-[15.5px] leading-relaxed text-muted md:min-h-[72px] xl:min-h-12">{line}</p>
-        <p className="mt-5 text-[35px] leading-none font-[800] tracking-[-0.03em] text-ink tabular-nums">
+        <p className="mt-4 text-[35px] leading-none font-[800] tracking-[-0.03em] text-ink tabular-nums">
           {priceUGX ? ugx(priceUGX) : 'Free'}
         </p>
         <p className="mt-2.5 text-[15px] leading-relaxed text-muted tabular-nums md:min-h-12">
@@ -118,9 +118,9 @@ export function PriceCard({
             'for as long as you like'
           )}
         </p>
-        <div className="mt-5">{action}</div>
-        <p className="mt-8 text-[14px] font-semibold tracking-[0.02em] text-ink uppercase">{title}</p>
-        <ul className="mt-4 grid gap-3.5 pb-2">
+        <div className="mt-4">{action}</div>
+        <p className="mt-6 text-[14px] font-semibold tracking-[0.02em] text-ink uppercase">{title}</p>
+        <ul className="mt-3 grid gap-3.5 pb-2">
           {items.map((t) => (
             <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-muted">
               <span

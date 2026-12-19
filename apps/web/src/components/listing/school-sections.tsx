@@ -210,7 +210,7 @@ function SchoolFacts({ info }: { info: SchoolInfo }) {
   return (
     <>
       {/* Key facts */}
-      <div className="bg-[#fafbfd] p-4">
+      <div className="bg-[#fafbfd] p-3">
         <h3 className="mb-3 text-[13px] font-bold tracking-[0.08em] text-muted uppercase">Key facts</h3>
         <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {shown.map(([Icon, k, v]) => (
@@ -295,7 +295,7 @@ export function FacilitiesGallery({
   const rest = facilities.filter((f) => !withPhoto.has(f.slug));
   if (!shown.length && !rest.length) return <p className="text-muted">Not listed yet.</p>;
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {shown.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((p) => (
@@ -343,7 +343,7 @@ export function PersonnelGrid({ people }: { people: Person[] }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {people.map((p) => (
-        <li key={`${p.name}-${p.title}`} className={cn(box, 'flex gap-3 p-4')}>
+        <li key={`${p.name}-${p.title}`} className={cn(box, 'flex gap-3 p-3')}>
           <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-page">
             {p.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- storage URL
@@ -513,7 +513,7 @@ export function ActivitiesBlock({ items }: { items: Activity[] }) {
         </div>
       )}
       {games.length > 0 && (
-        <div className={cn(box, 'p-4')}>
+        <div className={cn(box, 'p-3')}>
           <p className="text-[13px] font-semibold tracking-wide text-muted uppercase">Games</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {games.map((g) => (
@@ -547,7 +547,7 @@ export function FeesPivot({
 }) {
   if (!fees.length)
     return (
-      <p className="rounded-[12px] border border-line bg-white px-4 py-5 text-muted">
+      <p className="rounded-[12px] border border-line bg-white px-4 py-4 text-muted">
         This school has not published its fees yet. Send them a message to ask.
       </p>
     );
@@ -570,7 +570,7 @@ export function Applications({
         admissions.map((a) => (
           <div
             key={`${a.classLabel}-${a.year}`}
-            className="rounded-[16px] border-l-4 border-l-orange bg-[#fffdf9] p-4"
+            className="rounded-[16px] border-l-4 border-l-orange bg-[#fffdf9] p-3"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-bold text-navy">
@@ -582,7 +582,7 @@ export function Applications({
                 </Badge>
               )}
             </div>
-            <p className="mt-2 flex flex-wrap gap-4 text-sm">
+            <p className="mt-2 flex flex-wrap gap-3 text-sm">
               {a.interviewDate && (
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="size-4 text-muted" aria-hidden /> Interviews:{' '}

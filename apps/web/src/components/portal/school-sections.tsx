@@ -77,9 +77,9 @@ export function SchoolPersonnel() {
       <Panel>
         <FormAlert>{ed.error}</FormAlert>
         {items.length === 0 && <Empty>No one added yet.</Empty>}
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {items.map((p, i) => (
-            <li key={i} className="grid gap-4 rounded-[12px] border border-line p-4 md:grid-cols-[120px_1fr]">
+            <li key={i} className="grid gap-3 rounded-[12px] border border-line p-3 md:grid-cols-[120px_1fr]">
               <PersonPhoto
                 person={p}
                 onUploaded={(photoKey, photoUrl) => update(i, { photoKey, photoUrl })}
@@ -132,7 +132,7 @@ export function SchoolPersonnel() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Button
             variant="outline"
             disabled={items.length >= 30}
@@ -268,7 +268,7 @@ export function SchoolActivities() {
         intro="Clubs and lessons parents can sign up for (with the fee per term, or leave it empty if free), and the games your school plays."
       />
       <FormAlert>{ed.error}</FormAlert>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Panel title="Activities">
           {rows('ACTIVITY').length === 0 && (
             <Empty>No activities yet, e.g. piano lessons, swimming, chess.</Empty>
@@ -299,7 +299,7 @@ export function SchoolActivities() {
           </ul>
           <Button
             variant="outline"
-            className="mt-4"
+            className="mt-3"
             onClick={() => setItems([...items, { kind: 'ACTIVITY', name: '', feeUGX: '' }])}
           >
             <Plus className="size-4" aria-hidden /> Add activity
@@ -330,7 +330,7 @@ export function SchoolActivities() {
           </ul>
           <Button
             variant="outline"
-            className="mt-4"
+            className="mt-3"
             onClick={() => setItems([...items, { kind: 'GAME', name: '', feeUGX: null }])}
           >
             <Plus className="size-4" aria-hidden /> Add game
@@ -447,7 +447,7 @@ export function SchoolResults() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <Button
               variant="outline"
               onClick={() =>

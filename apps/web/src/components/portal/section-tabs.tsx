@@ -72,7 +72,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
   return (
     <nav
       aria-label={group.label}
-      className="-mx-3 mb-6 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
+      className="-mx-3 mb-5 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
     >
       <ul className="dash-card inline-flex min-w-max gap-1 p-1.5">
         {group.tabs.map((t) => {

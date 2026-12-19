@@ -60,14 +60,14 @@ export default function Library() {
           .
         </Empty>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((i) => (
             <li key={i.id}>
               <Card className="flex h-full flex-col overflow-hidden">
                 <div className="h-36">
                   <ImageOrPlaceholder src={i.material.coverUrl} alt={i.material.title} />
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-4">
+                <div className="flex flex-1 flex-col gap-2 p-3">
                   <div className="flex flex-wrap gap-1.5">
                     <Badge tone="blue">{label(i.material.type)}</Badge>
                     <Badge>{i.source === 'FREE' ? 'Free' : 'Bought'}</Badge>

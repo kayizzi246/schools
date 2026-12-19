@@ -203,7 +203,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               Esc
             </Dialog.Close>
           </div>
-          <p className="px-5 pt-3 pb-1 text-[13px] font-bold tracking-wider text-muted uppercase">
+          <p className="px-4 pt-3 pb-1 text-[13px] font-bold tracking-wider text-muted uppercase">
             {term ? 'Results' : 'Popular searches'}
           </p>
           <ul
@@ -246,7 +246,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <div className="hidden items-center gap-4 border-t border-line bg-page/60 px-5 py-2.5 text-[13px] text-muted sm:flex">
+          <div className="hidden items-center gap-3 border-t border-line bg-page/60 px-4 py-2.5 text-[13px] text-muted sm:flex">
             <span>
               <kbd className="font-semibold">↑ ↓</kbd> to move
             </span>

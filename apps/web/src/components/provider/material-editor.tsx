@@ -127,7 +127,7 @@ export function EditMaterialPage({ id }: { id: string }) {
           ) : undefined
         }
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         {m.status === 'REJECTED' && m.rejectionReason && (
           <p className="rounded-[9px] bg-bad-bg p-3 text-sm text-bad">
             <strong>Not approved:</strong> {m.rejectionReason}. Fix it below and send it again.
@@ -140,7 +140,7 @@ export function EditMaterialPage({ id }: { id: string }) {
           </p>
         )}
         <Toast>{note}</Toast>
-        <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
           <MaterialForm
             id={id}
             key={m.updatedAt}
@@ -150,7 +150,7 @@ export function EditMaterialPage({ id }: { id: string }) {
               await reload();
             }}
           />
-          <div className="space-y-5">
+          <div className="space-y-4">
             <FilePanel
               m={m}
               onDone={async (msg) => {
@@ -342,7 +342,7 @@ function MaterialForm({
 
   return (
     <Panel title="Details">
-      <form onSubmit={save} className="grid gap-4 md:grid-cols-2" noValidate>
+      <form onSubmit={save} className="grid gap-3 md:grid-cols-2" noValidate>
         <div className="md:col-span-2">
           <FormAlert>{error}</FormAlert>
         </div>

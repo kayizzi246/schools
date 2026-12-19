@@ -85,7 +85,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         title="Dashboard"
         welcome
         intro={
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{listing.name}</span>
             {live ? (
               <span className="inline-flex items-center gap-1.5">
@@ -143,7 +143,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </KpiGrid>
       </section>
 
-      <div className="mt-4 space-y-4 md:space-y-5">
+      <div className="mt-3 space-y-3 md:space-y-4">
         <ListingStatus
           kind={kind}
           status={listing.status}
@@ -157,8 +157,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <WeekHub kind={kind} week={data.week} />
         <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
-        <div className="grid gap-4 md:gap-5 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
-          <div className="min-w-0 space-y-4 md:space-y-5">
+        <div className="grid gap-3 md:gap-4 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
+          <div className="min-w-0 space-y-3 md:space-y-4">
             {/* ── Latest leads, one row each ── */}
             <Panel title="Latest leads" actions={<Link href={`${b}/enquiries`}>All leads</Link>}>
               {data.recentEnquiries.length === 0 ? (
@@ -172,7 +172,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     <li key={e.id}>
                       <Link
                         href={`${b}/enquiries/${e.id}`}
-                        className="dash-row flex min-h-[72px] items-center gap-4 px-4 py-3 md:px-5"
+                        className="dash-row flex min-h-[72px] items-center gap-3 px-4 py-3 md:px-4"
                       >
                         <span
                           className="dash-tint grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-medium"
@@ -200,7 +200,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             </Panel>
           </div>
 
-          <div className="min-w-0 space-y-4 md:space-y-5">
+          <div className="min-w-0 space-y-3 md:space-y-4">
             <LeadJourney pipeline={data.pipeline} base={b} />
           </div>
         </div>
@@ -221,10 +221,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
         <Milestones week={data.week} />
 
-        <div className="grid gap-4 md:gap-5 lg:grid-cols-2">
+        <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
           {/* ── Profile strength ── */}
           <Panel title={`Get more ${people(kind).many}`}>
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-4">
               <Rings size={112} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
                 <span className="text-[24px] leading-none font-bold text-ink tabular-nums">
                   <RollNumber value={strength.score} />%
@@ -240,7 +240,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               </p>
             </div>
             {strength.tips.length > 0 ? (
-              <ol className="-mx-2 mt-4 space-y-1">
+              <ol className="-mx-2 mt-3 space-y-1">
                 {strength.tips.slice(0, 4).map((t, i) => (
                   <li key={t}>
                     <Link
@@ -260,15 +260,15 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 ))}
               </ol>
             ) : (
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
+              <p className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ok">
                 <CheckCircle2 className="size-4" aria-hidden /> Nothing left to do
               </p>
             )}
           </Panel>
 
           {/* ── Plan and lead alerts ── */}
-          <Panel title="Your plan" className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Panel title="Your plan" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
               <span className="dash-tint grid size-11 shrink-0 place-items-center rounded-[10px]">
                 <CreditCard className="size-5" strokeWidth={1.75} aria-hidden />
               </span>

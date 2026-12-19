@@ -60,7 +60,7 @@ export function DataTable<T>({
   const to = Math.min(total, (pageIndex + 1) * pageSize);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {(searchPlaceholder !== null || toolbar) && (
         <div className="flex flex-wrap items-center gap-3">
           {searchPlaceholder !== null && (
@@ -131,7 +131,7 @@ export function DataTable<T>({
               ))
             ) : (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={columns.length} className="py-10 text-center text-muted">
+                <TableCell colSpan={columns.length} className="py-7 text-center text-muted">
                   {filter ? 'No rows match your search.' : empty}
                 </TableCell>
               </TableRow>

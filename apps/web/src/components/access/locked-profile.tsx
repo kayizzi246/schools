@@ -23,7 +23,7 @@ export function LockedProfile({ back = '/schools' }: { teaser?: Teaser; back?: s
   }, [ready, unlocked, back, router]);
 
   return (
-    <div className="container-page grid min-h-[50vh] place-items-center py-10" aria-live="polite">
+    <div className="container-page grid min-h-[50vh] place-items-center py-7" aria-live="polite">
       <span className="size-8 animate-spin rounded-full border-[3px] border-line border-t-navy" />
       <span className="sr-only">Opening the list…</span>
     </div>

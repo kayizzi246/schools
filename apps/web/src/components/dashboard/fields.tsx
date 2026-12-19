@@ -447,7 +447,7 @@ export function FormSection({
   const hid = useId();
   return (
     <section id={id} aria-labelledby={hid} className="dash-card min-w-0 rounded-[12px] bg-card">
-      <div className="grid gap-5 p-5 md:p-7 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-10">
+      <div className="grid gap-4 p-4 md:p-5 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-7">
         <header className="flex items-start gap-3.5 xl:sticky xl:top-24 xl:block xl:self-start">
           <span
             aria-hidden
@@ -465,7 +465,7 @@ export function FormSection({
             {description && <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{description}</p>}
           </div>
         </header>
-        <div className="min-w-0 space-y-5">{children}</div>
+        <div className="min-w-0 space-y-4">{children}</div>
       </div>
     </section>
   );

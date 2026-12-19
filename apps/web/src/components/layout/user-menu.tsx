@@ -148,7 +148,7 @@ export function MenuDrawer() {
                   transition={{ duration: 0.32, ease: EASE }}
                   className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink"
                 >
-                  <div className="on-green flex h-16 shrink-0 items-center justify-between bg-[#0f3f22] px-5">
+                  <div className="on-green flex h-16 shrink-0 items-center justify-between bg-[#0f3f22] px-4">
                     <Logo />
                     <button
                       type="button"
@@ -260,7 +260,7 @@ export function MenuDrawer() {
                     </button>
                   </nav>
 
-                  <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-4 font-display">
+                  <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-3 font-display">
                     {user ? (
                       <>
                         {isParent(user.role) ? (

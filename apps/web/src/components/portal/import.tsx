@@ -85,7 +85,7 @@ export function ProgrammeImport() {
         title="Import programmes"
         intro="Add many programmes at once from a spreadsheet. We check every row before anything is saved."
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Panel title="1. Get the template">
           <p className="mb-3 text-sm text-muted">
             One programme per row. Columns:{' '}
@@ -128,7 +128,7 @@ export function ProgrammeImport() {
               .
             </p>
             {dry.errors.length > 0 && (
-              <ul className="mb-4 max-h-60 list-disc space-y-1 overflow-y-auto rounded-[9px] bg-bad-bg py-3 pr-3 pl-8 text-sm text-bad">
+              <ul className="mb-3 max-h-60 list-disc space-y-1 overflow-y-auto rounded-[9px] bg-bad-bg py-3 pr-3 pl-8 text-sm text-bad">
                 {dry.errors.map((e) => (
                   <li key={e.line}>
                     Row {e.line}: {e.message}
@@ -158,7 +158,7 @@ export function ProgrammeImport() {
                 </tbody>
               </TableBox>
             )}
-            <div className="mt-4 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <Button onClick={() => void confirm()} disabled={pending || dry.valid === 0}>
                 {pending ? 'Importing…' : `Import ${dry.valid} programmes`}
               </Button>

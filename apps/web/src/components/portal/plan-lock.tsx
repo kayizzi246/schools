@@ -33,8 +33,8 @@ export function UpgradeCard({
     <div
       data-testid="upgrade-card"
       className={cn(
-        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[12px] bg-[#fdf0df] px-4 text-ink',
-        compact ? 'py-3' : 'py-5 sm:px-5',
+        'flex flex-wrap items-center gap-x-3 gap-y-3 rounded-[12px] bg-[#fdf0df] px-4 text-ink',
+        compact ? 'py-3' : 'py-4 sm:px-4',
         className,
       )}
     >

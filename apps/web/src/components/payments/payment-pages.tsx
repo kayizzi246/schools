@@ -200,7 +200,7 @@ function Box({
   const color = tone === 'ok' ? 'text-ok' : tone === 'bad' ? 'text-bad' : 'text-orange-text';
   return (
     <Card
-      className="mx-auto max-w-lg space-y-3 p-6 text-center md:p-8"
+      className="mx-auto max-w-lg space-y-3 p-5 text-center md:p-6"
       role={tone === 'wait' ? 'status' : undefined}
       aria-live="polite"
     >
@@ -233,7 +233,7 @@ export function MockCheckout() {
   };
 
   return (
-    <Card className="mx-auto max-w-md space-y-4 p-6">
+    <Card className="mx-auto max-w-md space-y-3 p-5">
       <p className="rounded-[9px] bg-warn-bg px-3 py-2 text-sm font-semibold text-warn">
         Test checkout: no real money. Shown only while PESAPAL_ENV=mock.
       </p>

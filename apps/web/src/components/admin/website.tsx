@@ -49,9 +49,9 @@ function WebsiteForm({ initial }: { initial: SiteContent }) {
   });
 
   return (
-    <form onSubmit={save} className="space-y-5" noValidate>
+    <form onSubmit={save} className="space-y-4" noValidate>
       <Panel title="Contacts" subtitle="Shown in the footer of every page. Leave a box empty to hide it.">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           {f.email === SITE_CONTENT_DEFAULTS.email && (
             <div className="md:col-span-2">
               <FormAlert tone="info">
@@ -99,11 +99,11 @@ function WebsiteForm({ initial }: { initial: SiteContent }) {
       </Panel>
 
       <Panel title="Home page: top section" subtitle="The big title and the text under it.">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-3">
           <TextField label="Title, first words" maxLength={40} {...bind('heroBefore')} />
           <TextField label="Title, green words" required maxLength={24} {...bind('heroHighlight')} />
           <TextField label="Title, last words" maxLength={40} {...bind('heroAfter')} />
-          <p className="on-green rounded-[12px] bg-navy px-4 py-5 text-center text-[21px] leading-snug font-bold text-white md:col-span-3">
+          <p className="on-green rounded-[12px] bg-navy px-4 py-4 text-center text-[21px] leading-snug font-bold text-white md:col-span-3">
             <span className="sr-only">Preview: </span>
             {f.heroBefore} <span className="text-[#6ee7a0]">{f.heroHighlight}</span> {f.heroAfter}
           </p>
@@ -127,7 +127,7 @@ function WebsiteForm({ initial }: { initial: SiteContent }) {
       </Panel>
 
       <Panel title="Home page: strip above the menu" subtitle="The thin green line with the fireworks.">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           <div className="md:col-span-2">
             <Toggle
               label="Show the strip"

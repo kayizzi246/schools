@@ -86,7 +86,7 @@ export function LeadCard({
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.04 }}
-      className="lead-card relative flex flex-col rounded-[12px] bg-white p-4 md:p-5"
+      className="lead-card relative flex flex-col rounded-[12px] bg-white p-3 md:p-4"
     >
       <div className="flex items-start gap-3">
         <span
@@ -137,7 +137,7 @@ export function LeadCard({
       <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-ink">{lead.message}</p>
 
       {!closed && (
-        <div className="mt-4">
+        <div className="mt-3">
           <p className="sr-only">
             Step {at + 1} of {STEPS.length}: {label(lead.status)}
           </p>
@@ -173,7 +173,7 @@ export function LeadCard({
       )}
 
       {/* Above the card-wide link, so the buttons stay clickable. */}
-      <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-4">
+      <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-3">
         <WhatsAppReply
           phone={lead.phone}
           parent={lead.name}

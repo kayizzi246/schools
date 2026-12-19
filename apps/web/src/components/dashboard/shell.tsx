@@ -413,7 +413,7 @@ function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: bo
             </DropdownMenuItem>
           ))}
           {notes && notes.items.length === 0 && (
-            <p className="px-3 py-6 text-center text-[14px] text-muted">Nothing yet</p>
+            <p className="px-3 py-5 text-center text-[14px] text-muted">Nothing yet</p>
           )}
         </div>
         <DropdownMenuSeparator className="mx-0 my-0" />
@@ -713,7 +713,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         onClick={onNavigate}
         aria-label={small ? action.label : undefined}
         title={small ? action.label : undefined}
-        className="dash-cta mb-5 flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[8px] px-3 text-[16.5px] font-medium"
+        className="dash-cta mb-4 flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[8px] px-3 text-[16.5px] font-medium"
       >
         <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
         {!small && action.label}
@@ -722,7 +722,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <NavList items={nav.items} pathname={pathname} collapsed={small} onNavigate={onNavigate} />
       </nav>
       {!small && (
-        <div className="shrink-0 pt-4 lg:[@media(max-height:780px)]:hidden">
+        <div className="shrink-0 pt-3 lg:[@media(max-height:780px)]:hidden">
           <SidebarPromo sales={sales} onNavigate={onNavigate} />
         </div>
       )}
@@ -740,18 +740,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           )}
         >
           {/* ── Top bar, over the full width ── */}
-          <header className="dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:col-span-2 lg:h-[74px] lg:px-7">
+          <header className="dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:col-span-2 lg:h-[74px] lg:px-5">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger className={cn(iconBtn, 'lg:hidden')} aria-label="Open menu">
                 <Menu className="size-[22px]" strokeWidth={1.75} aria-hidden />
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className={cn('dash-drawer px-3 pt-4 pb-5', dark && 'dash-dark')}
+                className={cn('dash-drawer px-3 pt-3 pb-4', dark && 'dash-dark')}
                 closeLabel="Close menu"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
-                <Logo dark={!dark} className="mt-1.5 mb-5 pl-1" />
+                <Logo dark={!dark} className="mt-1.5 mb-4 pl-1" />
                 <SectionSwitch
                   title={nav.title}
                   role={role}
@@ -820,7 +820,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </header>
 
           {/* ── Sidebar, with the round handle on its edge ── */}
-          <aside className="dash-side relative z-20 hidden min-h-0 flex-col px-3 py-5 lg:flex">
+          <aside className="dash-side relative z-20 hidden min-h-0 flex-col px-3 py-4 lg:flex">
             {side(collapsed)}
             <button
               type="button"
@@ -837,9 +837,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {/* ── The page; on desktop it scrolls on its own ── */}
           <div ref={panel} className="dash-panel relative min-w-0 overflow-x-clip lg:overflow-y-auto">
             <DashCommand role={role} open={searching} setOpen={setSearching} />
-            <main id="main" className="dash-main px-3 pb-12 sm:px-5 lg:px-7">
+            <main id="main" className="dash-main px-3 pb-8 sm:px-4 lg:px-5">
               {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
-              <div className={cn('max-w-[1580px]', !home && 'pt-6 md:pt-8')}>
+              <div className={cn('max-w-[1580px]', !home && 'pt-5 md:pt-6')}>
                 {!home && <PlanAlerts sales={sales} />}
                 <SalesContext value={sales}>{children}</SalesContext>
               </div>

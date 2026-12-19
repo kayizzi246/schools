@@ -104,7 +104,7 @@ export default async function MaterialPage({ params }: Props) {
       />
       <TrackView targetType="MATERIAL" targetId={m.id} />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <BackButton fallback="/materials" label="Back to e-learning" />
         <nav aria-label="Breadcrumb" className="text-sm font-medium text-muted">
           <Link href="/materials" className="hover:text-navy hover:underline">
@@ -120,7 +120,7 @@ export default async function MaterialPage({ params }: Props) {
         </nav>
       </div>
       {m.status !== 'PUBLISHED' && (
-        <div className="mt-4 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
+        <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this material is {label(m.status).toLowerCase()} and not visible to the public.
         </div>
       )}
@@ -128,7 +128,7 @@ export default async function MaterialPage({ params }: Props) {
       <ListingColumns
         main={
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               <div className="h-[180px] w-[136px] shrink-0 overflow-hidden rounded-[12px] border border-line bg-page">
                 {m.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- cover from storage, already sized
@@ -177,7 +177,7 @@ export default async function MaterialPage({ params }: Props) {
             </div>
 
             <FactRow
-              className="mt-5"
+              className="mt-4"
               facts={[
                 { label: 'Level', value: label(m.level), icon: GraduationCap },
                 { label: 'Class', value: m.classLabel ?? EMPTY, icon: School },
@@ -193,7 +193,7 @@ export default async function MaterialPage({ params }: Props) {
             </Part>
 
             <FactRow
-              className="mt-6"
+              className="mt-5"
               facts={[
                 { label: 'Type', value: label(m.type), icon: FileText },
                 { label: 'Subject', value: m.subject.name, icon: Library },
@@ -203,12 +203,12 @@ export default async function MaterialPage({ params }: Props) {
             />
 
             <Part id="provider" title="About the provider">
-              <div className="rounded-[12px] border border-line bg-white p-4">
+              <div className="rounded-[12px] border border-line bg-white p-3">
                 <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
                   {m.provider.displayName} <Badge tone="grey">{label(m.provider.type)}</Badge>
                 </p>
                 {m.provider.bio && <p className="mt-2 leading-relaxed text-muted">{m.provider.bio}</p>}
-                <p className="mt-3 flex flex-wrap gap-4 text-sm text-ink/80">
+                <p className="mt-3 flex flex-wrap gap-3 text-sm text-ink/80">
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="size-4 text-orange" aria-hidden /> {m.provider.materials} materials
                   </span>
@@ -232,8 +232,8 @@ export default async function MaterialPage({ params }: Props) {
           </>
         }
         aside={
-          <div id="buy" className={cn(anchorScroll, 'space-y-4')}>
-            <div className="space-y-3 rounded-[14px] border border-line bg-white p-5">
+          <div id="buy" className={cn(anchorScroll, 'space-y-3')}>
+            <div className="space-y-3 rounded-[14px] border border-line bg-white p-4">
               <p className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>
@@ -268,7 +268,7 @@ export default async function MaterialPage({ params }: Props) {
       />
 
       {m.more.length > 0 && (
-        <section aria-labelledby="more-title" className="mt-10">
+        <section aria-labelledby="more-title" className="mt-7">
           <h2 id="more-title" className="mb-3 text-[19px] font-extrabold text-ink">
             More from {m.provider.displayName}
           </h2>

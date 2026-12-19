@@ -50,7 +50,7 @@ export default function AccountSettings() {
   return (
     <>
       <PageHeader title="Account" intro={user ? `Phone ${maskPhone(user.phone)}` : undefined} />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Your details">
           <form onSubmit={save} className="space-y-3" noValidate>
             <FormAlert>{profile.error}</FormAlert>
@@ -106,7 +106,7 @@ export default function AccountSettings() {
           </form>
         </Panel>
       </div>
-      <div className="mt-4">
+      <div className="mt-3">
         <Toast>{saved}</Toast>
       </div>
     </>

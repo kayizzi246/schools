@@ -64,7 +64,7 @@ export function SectionNav({
                   href={`#${s.id}`}
                   aria-current={on ? 'location' : undefined}
                   className={cn(
-                    'inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[16px] font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[.97]',
+                    'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[16px] font-bold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:scale-[.97]',
                     on
                       ? 'border-navy bg-navy text-white'
                       : 'border-line bg-white text-ink hover:border-navy/30 hover:text-navy',

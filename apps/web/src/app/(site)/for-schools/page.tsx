@@ -54,20 +54,20 @@ export default async function ForSchools() {
   const plans = (await serverApi<Plan[]>('/plans', { revalidate: 3600 }).catch(() => null)) ?? FALLBACK;
   return (
     // White right down to the footer (covers the layout's bottom padding).
-    <div className="-mb-16 bg-white pb-16">
+    <div className="-mb-10 bg-white pb-10">
       <GlowBand className="on-green relative isolate overflow-hidden">
         <Fireworks bursts={BURSTS} />
-        <section className="container-page pt-10 pb-28 text-center sm:pt-14 sm:pb-32">
+        <section className="container-page pt-7 pb-28 text-center sm:pt-10 sm:pb-32">
           <GoldYear className="text-[72px] sm:text-[96px] lg:text-[120px]" />
-          <h1 className="mt-4 text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-balance text-white sm:text-[41px] lg:text-[47px]">
+          <h1 className="mt-3 text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-balance text-white sm:text-[41px] lg:text-[47px]">
             List your school for free
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
+          <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
             Parents find you, see your fees and send you their questions.
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="mt-7 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-7 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+            className="mt-5 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-5 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             List my school
           </Link>
@@ -86,11 +86,11 @@ export default async function ForSchools() {
       </GlowBand>
 
       <SectionReveal>
-        <section id="how" className="container-page scroll-mt-24 pt-12 sm:pt-16">
+        <section id="how" className="container-page scroll-mt-24 pt-8 sm:pt-10">
           <h2 className={h2}>How it works</h2>
-          <ol className="mx-auto mt-8 grid max-w-4xl gap-6 md:grid-cols-3 md:gap-8">
+          <ol className="mx-auto mt-6 grid max-w-4xl gap-5 md:grid-cols-3 md:gap-6">
             {STEPS.map(({ title, body }, i) => (
-              <li key={title} className="flex gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
+              <li key={title} className="flex gap-3 md:flex-col md:items-center md:gap-3 md:text-center">
                 <StepArt step={i} />
                 <div>
                   <h3 className="text-[18px] font-bold text-ink">
@@ -105,12 +105,12 @@ export default async function ForSchools() {
       </SectionReveal>
 
       <SectionReveal>
-        <section id="plans" className="container-page scroll-mt-24 pt-14 sm:pt-20">
+        <section id="plans" className="container-page scroll-mt-24 pt-10 sm:pt-14">
           <h2 className={h2}>Prices</h2>
           <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
             Start free. Pay per term with Mobile Money or card.
           </p>
-          <div className="mx-auto mt-8 grid max-w-5xl gap-4 lg:grid-cols-3">
+          <div className="mx-auto mt-6 grid max-w-5xl gap-3 lg:grid-cols-3">
             {plans.slice(0, 3).map((p) => {
               const main = p.code === 'STANDARD';
               return (

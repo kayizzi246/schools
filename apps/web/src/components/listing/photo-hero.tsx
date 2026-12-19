@@ -21,7 +21,7 @@ type Photo = { url: string; thumb: string; caption: string | null };
 export function PhotoHero({
   name,
   photos,
-  className = 'mt-4',
+  className = 'mt-3',
 }: {
   name: string;
   photos: Photo[];
@@ -158,7 +158,7 @@ export function PhotoHero({
         <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#06140c]/95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           onKeyDown={onKey}
-          className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-6"
+          className="fixed inset-0 z-[61] flex flex-col p-3 text-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-5"
         >
           <div className="flex items-center gap-3">
             <Dialog.Title className="min-w-0 flex-1 truncate font-heading text-[17px] font-bold">

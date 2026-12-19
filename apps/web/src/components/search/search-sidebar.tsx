@@ -91,24 +91,24 @@ export function SearchSidebar({ category }: { category: Category }) {
       aria-label="More from us"
       className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
     >
-      <div className="on-green rounded-[14px] bg-navy-deep p-5 text-white">
+      <div className="on-green rounded-[14px] bg-navy-deep p-4 text-white">
         <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-[0.12em] text-orange uppercase">
           <span className="size-1.5 rounded-full bg-orange" aria-hidden /> We can help
         </p>
-        <span className="mt-4 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
+        <span className="mt-3 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
           <Users className="size-5 text-orange" aria-hidden />
         </span>
         <h2 className="mt-3 text-[19px] leading-snug font-extrabold text-white">{cta.title}</h2>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/90">{cta.text}</p>
         <Link
           href={cta.href}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
         >
           {cta.button} <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
 
-      <nav aria-labelledby="more-ways" className="rounded-[14px] border border-line bg-white p-4">
+      <nav aria-labelledby="more-ways" className="rounded-[14px] border border-line bg-white p-3">
         <h2 id="more-ways" className="text-[12.5px] font-bold tracking-[0.1em] text-muted uppercase">
           More ways we help
         </h2>

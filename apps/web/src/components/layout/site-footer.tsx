@@ -207,11 +207,11 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',
       }}
     >
-      <div className="container-page pt-10">
+      <div className="container-page pt-7">
         {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-6 py-10 text-center max-md:hidden md:py-12"
+          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-5 py-7 text-center max-md:hidden md:py-8"
         >
           <p className="font-heading text-[13px] font-extrabold tracking-[0.18em] text-orange uppercase">
             Stay connected
@@ -225,26 +225,26 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           <p className="mx-auto mt-3 max-w-md text-[15px]">
             Create a free account to save schools and follow your messages in one place.
           </p>
-          <div className="mt-6 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <GetStartedButton />
           </div>
         </section>
 
-        <div className="grid gap-6 pt-10 pb-8 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[200px_1fr]">
+        <div className="grid gap-5 pt-7 pb-6 md:gap-7 md:pt-8 md:pb-7 lg:grid-cols-[200px_1fr]">
           <div>
             <Logo className="whitespace-nowrap md:text-[18px]" />
             <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">{content.footerText}</p>
             <Contacts c={content} />
           </div>
-          <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-6 md:gap-y-8 md:border-0">
+          <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-5 md:gap-y-6 md:border-0">
             {COLS.map((col, i) => (
-              <div key={i} className="md:space-y-8">
+              <div key={i} className="md:space-y-6">
                 {col.map((g) => (
                   <Links key={g.title} g={g} />
                 ))}
               </div>
             ))}
-            <div className="md:space-y-6">
+            <div className="md:space-y-5">
               <div className="max-md:hidden">
                 <h2 className={heading}>About {BRAND}</h2>
                 <Link
@@ -275,22 +275,22 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-5 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-4 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
           >
             List your school
           </Link>
         </div>
 
-        <div className="grid gap-4 py-8 md:gap-8 md:py-10 lg:grid-cols-[200px_1fr_260px] lg:items-start">
+        <div className="grid gap-3 py-6 md:gap-6 md:py-7 lg:grid-cols-[200px_1fr_260px] lg:items-start">
           <p className="font-heading text-[16px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; colleges</span>
           </p>
-          <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-6 md:gap-y-6 md:border-0">
+          <div className="grid border-t border-white/10 md:grid-cols-3 md:gap-x-5 md:gap-y-5 md:border-0">
             {PROVIDERS.map((g) => (
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-white/[.06] p-4 max-md:hidden">
+          <div className="rounded-[14px] bg-white/[.06] p-3 max-md:hidden">
             <p className="text-[12px] font-extrabold tracking-[0.12em] text-orange uppercase">
               Have questions?
             </p>
@@ -304,7 +304,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:justify-between">
           {social.length > 0 && (
             <ul className="-ml-2.5 flex items-center">
               {social.map((s) => (
@@ -324,11 +324,11 @@ export function SiteFooter({ content }: { content: SiteContent }) {
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
             <p className="text-white/80">
               © {year} {BRAND}. All rights reserved.
             </p>
-            <nav aria-label="Legal" className="flex flex-wrap gap-x-5">
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-4">
               {[
                 ['Privacy policy', '/privacy'],
                 ['Terms of use', '/terms'],

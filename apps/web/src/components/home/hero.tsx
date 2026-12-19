@@ -12,7 +12,7 @@ export function Hero({ content }: { content: SiteContent }) {
   return (
     <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <HeroIcons />
-      <div className="container-page pt-8 pb-20 md:pt-10 md:pb-28 lg:pt-12 lg:pb-32">
+      <div className="container-page pt-6 pb-8 md:pt-7 md:pb-10 lg:pt-8 lg:pb-12">
         <div className="mx-auto text-center">
           <h1 className="text-[28px] leading-[1.12] font-[900] text-balance text-white sm:text-[30px] lg:text-[36px] xl:text-[41px]">
             {content.heroBefore}{' '}
@@ -42,7 +42,7 @@ export function Hero({ content }: { content: SiteContent }) {
           </p>
         </div>
 
-        <div className="mt-9 md:mt-12">
+        <div className="mt-6 md:mt-8">
           <Directory />
         </div>
       </div>

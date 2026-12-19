@@ -42,7 +42,7 @@ export function FeesCard({
       className="overflow-hidden rounded-[22px] border border-line bg-white"
     >
       {/* Dark band: the headline figure */}
-      <div className="relative overflow-hidden bg-navy px-5 pt-5 pb-6 text-white">
+      <div className="relative overflow-hidden bg-navy px-4 pt-4 pb-5 text-white">
         <div className="relative flex items-center justify-between gap-2">
           <h2
             id="fees-card-title"
@@ -59,14 +59,14 @@ export function FeesCard({
             </span>
           )}
         </div>
-        <p className="relative mt-4 text-[13.5px] font-medium text-white/85">Fees from</p>
+        <p className="relative mt-3 text-[13.5px] font-medium text-white/85">Fees from</p>
         <p className="relative font-display text-[29px] leading-tight font-extrabold tabular-nums">
           {minFee !== null ? ugx(minFee) : 'Ask the school'}
         </p>
         <p className="relative text-[13.5px] text-white/85">per term</p>
       </div>
 
-      <div className="p-5">
+      <div className="p-4">
         {fees.length === 0 ? (
           <p className="flex gap-2 text-[15px] text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -78,7 +78,7 @@ export function FeesCard({
               <div
                 role="group"
                 aria-label="Fees for"
-                className="mb-4 grid grid-cols-2 rounded-full border border-line bg-page p-1"
+                className="mb-3 grid grid-cols-2 rounded-full border border-line bg-page p-1"
               >
                 {types.map((t) => (
                   <button
@@ -140,7 +140,7 @@ export function FeesCard({
           </>
         )}
 
-        <div className="mt-5 grid gap-2">
+        <div className="mt-4 grid gap-2">
           <a
             href="#enquiry"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-orange px-4 text-[15px] font-bold text-on-orange transition-[background-color,transform] duration-200 hover:bg-orange-hover active:scale-[.97]"

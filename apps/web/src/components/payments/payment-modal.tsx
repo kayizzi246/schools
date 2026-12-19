@@ -155,7 +155,7 @@ export function PaymentModal({
             {/* key: each screen starts at its top. */}
             <div
               key={step}
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6 lg:py-8"
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 lg:py-6"
             >
               <div className="my-auto w-full">
                 {(step === 'pay' || step === 'failed') && (
@@ -181,7 +181,7 @@ export function PaymentModal({
                 </Dialog.Title>
 
                 {step === 'choose' && (
-                  <div className="mt-4 space-y-4">
+                  <div className="mt-3 space-y-3">
                     <FormAlert>{error}</FormAlert>
                     <fieldset className="grid gap-2.5">
                       <legend className="sr-only">{stepName}</legend>
@@ -219,7 +219,7 @@ export function PaymentModal({
                 )}
 
                 {step === 'done' && (
-                  <div className="mt-4 space-y-5 text-center">
+                  <div className="mt-3 space-y-4 text-center">
                     <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
                     <p className="text-[16px]">{doneText}</p>
                     <Button className={BIG} onClick={onClose}>
@@ -229,7 +229,7 @@ export function PaymentModal({
                 )}
 
                 {step === 'failed' && (
-                  <div className="mt-4 space-y-5 text-center">
+                  <div className="mt-3 space-y-4 text-center">
                     <XCircle className="mx-auto size-14 text-bad" aria-hidden />
                     <p className="text-[16px]">
                       No money was taken. You can try again with another number or method.

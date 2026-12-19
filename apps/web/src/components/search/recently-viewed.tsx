@@ -16,7 +16,7 @@ export function RecentlyViewed() {
   }, []);
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="recently-viewed" className="mt-10">
+    <section aria-labelledby="recently-viewed" className="mt-7">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="recently-viewed" className="flex items-center gap-2 text-[19px] font-extrabold text-ink">
           <History className="size-5 text-orange-text" aria-hidden /> Pick up where you left off

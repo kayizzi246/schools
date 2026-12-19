@@ -58,9 +58,9 @@ export function Directory() {
   return (
     <nav
       aria-labelledby="directory"
-      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] px-3 py-4 text-left text-white sm:p-4"
+      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] px-3 py-3 text-left text-white sm:p-3"
     >
-      <div className="mb-4 flex items-center justify-between gap-2 px-1 sm:mb-3">
+      <div className="mb-3 flex items-center justify-between gap-2 px-1 sm:mb-3">
         <h2
           id="directory"
           className="text-[16px] font-extrabold whitespace-nowrap min-[380px]:text-[17px] text-white md:text-[18px]"

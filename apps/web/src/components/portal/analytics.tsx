@@ -18,7 +18,7 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
   return (
     <>
       <PageHeader title="Analytics" intro="Last 30 days." />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Profile views" value={kpis.views30d.toLocaleString()} />
           <Kpi label="Messages" value={kpis.enquiries30d.toLocaleString()} />
@@ -26,7 +26,7 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
           <Kpi label="Saved (all time)" value={kpis.shortlisted.toLocaleString()} />
         </KpiGrid>
         {data.fullAnalytics ? (
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Panel title="Profile views per day">
               <BarChart
                 label="Profile views per day"

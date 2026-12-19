@@ -288,9 +288,9 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
     }
   };
   return (
-    <div className="plan-alerts mb-5 space-y-2.5" role="region" aria-label="Plan reminders">
+    <div className="plan-alerts mb-4 space-y-2.5" role="region" aria-label="Plan reminders">
       {list.map((a) => (
-        <div key={a.id} className="dash-card flex flex-wrap items-center gap-3 p-3.5 pr-2 md:p-4">
+        <div key={a.id} className="dash-card flex flex-wrap items-center gap-3 p-3.5 pr-2 md:p-3">
           <span className={cn('grid size-10 shrink-0 place-items-center rounded-[12px]', TONE[a.tone])}>
             <a.icon className="size-5" aria-hidden />
           </span>
@@ -335,7 +335,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
   return (
     <section
       aria-labelledby="up-title"
-      className="dash-strip flex flex-wrap items-center gap-x-5 gap-y-4 p-4 md:px-5"
+      className="dash-strip flex flex-wrap items-center gap-x-4 gap-y-3 p-3 md:px-4"
     >
       <span className="dash-cta grid size-11 shrink-0 place-items-center rounded-[10px]">
         <Rocket className="size-6" strokeWidth={1.75} aria-hidden />

@@ -131,7 +131,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
         title="Bursaries"
         intro="Bursaries and scholarships you offer. They are listed in the bursaries directory after our team checks them; every change is checked again."
       />
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Toast>{done}</Toast>
 
         {!editing && (
@@ -188,7 +188,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
               </ul>
             )}
             <Button
-              className="mt-4"
+              className="mt-3"
               onClick={() => {
                 setErrs({});
                 submit.setError(null);
@@ -204,11 +204,11 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
           <Panel title={editing.id ? 'Edit bursary' : 'New bursary'}>
             <FormAlert>{submit.error}</FormAlert>
             {editing.id && (
-              <p className="mb-4 rounded-[9px] bg-warn-bg px-3 py-2 text-sm text-warn">
+              <p className="mb-3 rounded-[9px] bg-warn-bg px-3 py-2 text-sm text-warn">
                 Saving changes takes this bursary out of the directory until our team checks it again.
               </p>
             )}
-            <div className="grid gap-4">
+            <div className="grid gap-3">
               <TextField
                 label="Name of the bursary"
                 value={f.title}
@@ -231,7 +231,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
                 onChange={(v) => set({ cover: v as Form['cover'] })}
               />
               {f.cover === 'PARTIAL' && (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <TextField
                     label="Share of fees covered (%)"
                     inputMode="numeric"
@@ -250,7 +250,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
                   />
                 </div>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <TextField
                   label="Places (optional)"
                   inputMode="numeric"
@@ -287,7 +287,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
                 placeholder="e.g. Write a letter to the head teacher with the last report card. Interviews in January."
               />
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button onClick={() => void save()} disabled={submit.pending}>
                 <CalendarClock className="size-4" aria-hidden />
                 {submit.pending ? 'Saving…' : 'Save and send for checking'}

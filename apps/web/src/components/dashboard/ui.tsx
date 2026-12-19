@@ -70,8 +70,8 @@ export function PageHeader({
   useEffect(() => setReady(true), []);
   const sub = intro ?? (home && welcome ? today : null);
   return (
-    <div className={cn(home ? 'dash-band' : 'mb-6')}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+    <div className={cn(home ? 'dash-band' : 'mb-5')}>
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="min-w-0">
           <h1
             className={cn('text-[25px] leading-tight md:text-[27px]', home ? 'text-white' : 'text-ink')}
@@ -116,7 +116,7 @@ export function Kpi({
   icon?: LucideIcon;
 }) {
   const cls =
-    'flex min-h-[74px] min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3.5 md:px-6';
+    'flex min-h-[74px] min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3.5 md:px-5';
   const body = (
     <>
       <span className="flex min-w-0 items-center gap-3">
@@ -164,7 +164,7 @@ export function Panel({
     <section id={id} className="min-w-0">
       <div className="dash-card h-full overflow-hidden">
         {head && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 md:px-7 md:pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-5 md:pt-5">
             <div className="min-w-0">
               {title && <h2 className="text-[18px] leading-tight text-ink md:text-[20px]">{title}</h2>}
               {subtitle && <p className="mt-1 text-[13.5px] text-muted">{subtitle}</p>}
@@ -172,7 +172,7 @@ export function Panel({
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
         )}
-        <div className={cn('p-5 md:p-7', head && 'pt-4 md:pt-5', className)}>{children}</div>
+        <div className={cn('p-4 md:p-5', head && 'pt-3 md:pt-4', className)}>{children}</div>
       </div>
     </section>
   );
@@ -226,7 +226,7 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 
 function LoadingBoxes({ label }: { label: string }) {
   return (
-    <div role="status" className="space-y-4">
+    <div role="status" className="space-y-3">
       <span className="sr-only">{label}</span>
       <div className="dash-card h-[74px] animate-pulse" aria-hidden />
       <div className="dash-soft h-64 animate-pulse rounded-[12px]" aria-hidden />
@@ -239,7 +239,7 @@ function LoadingBoxes({ label }: { label: string }) {
 
 export function LoadError({ error, retry }: { error: ApiError | null; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[12px] bg-bad-bg p-4 text-bad">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[12px] bg-bad-bg p-3 text-bad">
       <AlertTriangle className="size-5" aria-hidden />
       <span>{error?.message ?? 'Could not load this page.'}</span>
       {retry && (
@@ -253,7 +253,7 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-6 py-10 text-center text-[14.5px] text-muted">
+    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-5 py-7 text-center text-[14.5px] text-muted">
       <span className="grid size-12 place-items-center rounded-[12px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
         <Inbox className="size-6" aria-hidden />
       </span>
@@ -304,7 +304,7 @@ export function Tabs({
   return (
     <nav
       aria-label="Filter"
-      className="-mx-3 mb-5 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
+      className="-mx-3 mb-4 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
     >
       <ul className="dash-card inline-flex min-w-max gap-1 p-1.5">
         {items.map((t) => {

@@ -25,7 +25,7 @@ export function Reviews({
 }) {
   const max = Math.max(1, ...Object.values(data.breakdown));
   return (
-    <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+    <div className="grid gap-5 md:grid-cols-[220px_1fr]">
       <div>
         <Stars value={avg} count={count} size="lg" />
         <ul className="mt-3 space-y-1.5" aria-label="Rating breakdown">
@@ -47,7 +47,7 @@ export function Reviews({
         </ul>
       </div>
       {/* The reviews themselves open in a pop-up; the page keeps only the summary. */}
-      <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-4">
+      <div className="flex flex-col items-start justify-center gap-3 rounded-[18px] border border-line bg-white p-3">
         {data.items.length ? (
           <>
             <p className="text-[17px] font-semibold text-ink">See what parents and students say.</p>

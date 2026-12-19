@@ -14,8 +14,8 @@ import { anchorScroll } from './profile-parts';
 /** Main column (a white panel) and the contact card beside it (the card goes under the content on phones). */
 export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
   return (
-    <div className="mt-3 grid gap-4 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
-      <div className="min-w-0 rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-5 md:p-7">
+    <div className="mt-3 grid gap-3 sm:mt-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5">
+      <div className="min-w-0 rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-4 md:p-5">
         {main}
       </div>
       <aside
@@ -84,7 +84,7 @@ export function ListingHead({
           <span className="text-[17px] font-bold text-ink">Ask about fees</span>
         )}
       </p>
-      {meta && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">{meta}</div>}
+      {meta && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-muted">{meta}</div>}
     </header>
   );
 }
@@ -152,7 +152,7 @@ export function Part({
   className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-5 md:mt-7', className)}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-4 md:mt-5', className)}>
       <h2 id={`${id}-title`} className="mb-3 text-[19px] font-extrabold text-ink">
         {title}
       </h2>
@@ -209,13 +209,13 @@ export function KeyFeatures({ items }: { items: string[] }) {
     return (
       <FeatureList
         items={items}
-        className="grid gap-x-6 rounded-[18px] bg-[#f3f6f4] px-5 py-3 min-[480px]:grid-cols-2 md:grid-cols-3"
+        className="grid gap-x-5 rounded-[18px] bg-[#f3f6f4] px-4 py-3 min-[480px]:grid-cols-2 md:grid-cols-3"
       />
     );
   return (
     <div className={cn('grid gap-2.5 sm:gap-3', groups.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}>
       {groups.map((g) => (
-        <div key={g.name} className="rounded-[18px] bg-[#f3f6f4] px-5 pt-4 pb-3">
+        <div key={g.name} className="rounded-[18px] bg-[#f3f6f4] px-4 pt-3 pb-3">
           <h3 className="mb-1.5 text-[15px] font-[600] text-muted">{g.name}</h3>
           <FeatureList
             items={g.items}
@@ -260,7 +260,7 @@ export function Fold({
           aria-hidden
         />
       </summary>
-      <div className="border-t border-line p-4">{children}</div>
+      <div className="border-t border-line p-3">{children}</div>
     </details>
   );
 }
@@ -282,7 +282,7 @@ export function ContactCard({
 }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_8px_24px_-16px_rgba(15,63,34,.35)]">
-      <div className="flex items-center gap-3 p-4">
+      <div className="flex items-center gap-3 p-3">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">{heading}</p>
           <p className="mt-1 font-bold text-ink">{name}</p>
@@ -290,7 +290,7 @@ export function ContactCard({
         </div>
         {logo}
       </div>
-      <div className="on-green space-y-2 bg-navy-deep p-4">{children}</div>
+      <div className="on-green space-y-2 bg-navy-deep p-3">{children}</div>
     </div>
   );
 }
@@ -309,7 +309,7 @@ export function SimilarStrip({
 }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="similar-title" className="mt-10">
+    <section aria-labelledby="similar-title" className="mt-7">
       <h2 id="similar-title" className="mb-3 text-[19px] font-extrabold text-ink">
         {title}
       </h2>

@@ -149,7 +149,7 @@ const HINTS: Record<Category, string[]> = {
 const box =
   'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[18px] font-normal text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[16px] md:text-[15px] font-normal text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -382,7 +382,7 @@ export function SearchPanel({
 
       <div className="mt-2 flex gap-2 md:contents">
         <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[170px] md:flex-[1_1_170px] xl:min-w-[200px] xl:flex-[1_1_240px] md:flex-col md:gap-1.5">
-          <label htmlFor={`${id}-q`} className="max-md:sr-only md:text-[15px] md:leading-5 md:text-ink">
+          <label htmlFor={`${id}-q`} className="max-md:sr-only md:text-[13.5px] md:leading-5 md:text-ink">
             {NAME_LABEL[category]}
           </label>
           <div className="relative">
@@ -400,7 +400,7 @@ export function SearchPanel({
               enterKeyHint="search"
               className={cn(
                 box,
-                'pr-11 pl-11 text-[18px] font-normal text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
+                'pr-11 pl-11 text-[16px] md:text-[15px] font-normal text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
               )}
             />
             <RollingHint hints={HINTS[category]} show={q === ''} />
@@ -491,7 +491,7 @@ export function SearchPanel({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[18px] font-normal text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[16px] md:text-[15px] font-normal text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
         >
           {pending ? (
             <Loader2 className="size-[18px] animate-spin" aria-hidden />

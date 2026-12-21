@@ -180,7 +180,7 @@ export function PanelSelect({
               aria-haspopup="listbox"
               aria-labelledby={`${id}-label ${id}-value`}
               className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[18px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[16px] md:text-[15px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
                 chosen
                   ? 'border-navy text-navy'
                   : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
@@ -202,7 +202,7 @@ export function PanelSelect({
           </Dialog.Trigger>
           <span
             id={`${id}-label`}
-            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[15px] md:leading-5"
+            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
           >
             {label}
           </span>
@@ -249,7 +249,7 @@ export function PanelSelect({
                   }}
                   onKeyDown={onKey}
                   autoComplete="off"
-                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[17px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] md:text-[15px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
                 />
               </div>
             )}
@@ -277,7 +277,7 @@ export function PanelSelect({
                     onClick={() => pick(o)}
                     onMouseMove={() => setActive(i)}
                     className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[17px] font-normal',
+                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
                       i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                       sel && 'font-medium text-navy',
                       o.kind === 'opt' && !o.value && !sel && 'text-muted',
@@ -310,7 +310,7 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[18px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-4 text-left text-[16px] md:text-[15px] font-normal transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
                 ? 'border-navy text-navy'
                 : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
@@ -332,7 +332,7 @@ export function PanelSelect({
         </Popover.Trigger>
         <span
           id={`${id}-label`}
-          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[15px] md:leading-5"
+          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
         >
           {label}
         </span>
@@ -370,7 +370,7 @@ export function PanelSelect({
                 }}
                 onKeyDown={onKey}
                 autoComplete="off"
-                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[17px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
+                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] md:text-[15px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
               />
             </div>
           )}
@@ -398,7 +398,7 @@ export function PanelSelect({
                   onClick={() => pick(o)}
                   onMouseMove={() => setActive(i)}
                   className={cn(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[17px] font-normal',
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
                     i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
                     sel && 'font-medium text-navy',
                     o.kind === 'opt' && !o.value && !sel && 'text-muted',

@@ -23,7 +23,7 @@ export function RollingHint({ hints, show }: { hints: string[]; show: boolean })
     >
       <span
         key={at}
-        className="truncate text-[18px] font-normal lg:max-xl:text-[16px] text-[#111111] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500"
+        className="truncate text-[16px] md:text-[15px] font-normal text-[#111111] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500"
       >
         {hints[at]}
       </span>

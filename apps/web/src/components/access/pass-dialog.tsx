@@ -272,7 +272,7 @@ export function PassDialog({
           {step !== 'mine' && (
             <PaySide
               pill={`${BRAND} pass`}
-              title="Unlock everything in 2 steps"
+              title="View everything"
               line="Your phone number, then pay with MoMo, Airtel Money or card."
               items={BENEFITS}
               foot="Secure payment · Opens as soon as you have paid"

@@ -19,7 +19,7 @@ const COLS: Group[][] = [
         ['All schools', q({ category: 'schools' })],
         ['Top-rated this year', q({ category: 'schools', sort: 'rating' })],
         ['Boarding schools', q({ category: 'schools', boarding: 'BOARDING' })],
-        ['International curriculum', q({ category: 'schools', curriculum: 'CAMBRIDGE,IB' })],
+        ['International schools', q({ category: 'schools', curriculum: 'CAMBRIDGE,IB' })],
         ['Compare side by side', '#compare'],
       ],
     },

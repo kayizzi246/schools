@@ -251,6 +251,21 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
 });
 
+test('International schools: from the home page; a level keeps you there', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'Browse the directory' })
+    .getByRole('link', { name: /International/ })
+    .click();
+  await expect(page).toHaveURL(/\/schools\/international$/);
+  await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText(
+    'International schools',
+  );
+  await page.waitForLoadState('networkidle');
+  await choose(page, 'Level', 'Primary');
+  await expect(page).toHaveURL(/\/schools\/international\?level=PRIMARY$/);
+});
+
 test('Filters: live count, sliders, chosen chips, and a close without applying changes nothing', async ({
   page,
 }) => {

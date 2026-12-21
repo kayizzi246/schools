@@ -70,7 +70,7 @@ export const NAV: NavEntry[] = [
         Icon: BedDouble,
       },
       {
-        label: 'International curriculum',
+        label: 'International schools',
         desc: 'Cambridge and IB schools',
         href: q({ category: 'schools', curriculum: 'CAMBRIDGE,IB' }),
         Icon: Globe2,

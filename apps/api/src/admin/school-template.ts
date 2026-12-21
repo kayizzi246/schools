@@ -25,6 +25,12 @@ export const TEMPLATE_COLUMNS: { heading: string; width: number; help: string; c
     ],
   },
   {
+    heading: 'Curriculum',
+    width: 20,
+    help: 'Empty means UNEB. Schools with Cambridge or IB also show under “International”.',
+    choices: ['UNEB', 'Cambridge', 'IB', 'UNEB & Cambridge', 'Cambridge & IB'],
+  },
+  {
     heading: 'Day / Boarding',
     width: 18,
     help: 'Empty means Day.',
@@ -52,6 +58,7 @@ const EXAMPLES: (string | number)[][] = [
     'Example Hill Primary School',
     'Wakiso',
     'Nursery & Primary',
+    'UNEB',
     'Day & Boarding',
     450000,
     900000,
@@ -67,6 +74,7 @@ const EXAMPLES: (string | number)[][] = [
     'Example Girls Secondary School',
     'Mukono',
     'O-Level & A-Level',
+    'UNEB & Cambridge',
     'Boarding',
     '',
     1200000,

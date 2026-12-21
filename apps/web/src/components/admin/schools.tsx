@@ -251,7 +251,8 @@ export function AdminUploadSchools() {
               <p className="font-medium text-ink">The first row of the table must be headings. Needed:</p>
               <p className="mt-1">
                 <b>Name</b>, <b>District</b> and <b>Level</b> (Nursery, Primary, O-Level, A-Level). Also read
-                when there: Day / Boarding, Fees, Phone, WhatsApp, Email, Website, Address, Gender, Religion.
+                when there: Curriculum, Day / Boarding, Fees, Phone, WhatsApp, Email, Website, Address,
+                Gender, Religion.
               </p>
               <p className="mt-1">
                 A scanned PDF (a photo of paper) has no text to read: type the table in Excel instead.

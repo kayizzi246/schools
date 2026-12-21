@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import {
   linesFromExcel,
   readBoarding,
+  readCurricula,
   readGender,
   readLevels,
   readReligion,
@@ -26,6 +27,7 @@ describe('school template', () => {
       'name',
       'district',
       'levels',
+      'curricula',
       'boarding',
       'feesDay',
       'feesBoarding',
@@ -50,6 +52,7 @@ describe('school template', () => {
     const rows = table.rows.map((r) => readRow(r.line, table.columns, r.cells, districts, 2026));
     expect(rows).toHaveLength(3);
     expect(rows.flatMap((r) => r.errors)).toEqual([]);
+    expect(rows[1]!.input).toMatchObject({ curricula: ['UNEB', 'CAMBRIDGE'] });
     expect(rows[0]!.warnings).toEqual([]);
     expect(rows[0]!.input).toMatchObject({
       levels: ['KINDERGARTEN', 'PRIMARY'],
@@ -62,6 +65,13 @@ describe('school template', () => {
 
   it('offers only choices the upload understands', async () => {
     expect(choices('Level').map((c) => readLevels(c).length)).toEqual([1, 1, 2, 1, 1, 2, 3, 4]);
+    expect(choices('Curriculum').map(readCurricula)).toEqual([
+      ['UNEB'],
+      ['CAMBRIDGE'],
+      ['IB'],
+      ['UNEB', 'CAMBRIDGE'],
+      ['CAMBRIDGE', 'IB'],
+    ]);
     expect(choices('Day / Boarding').map(readBoarding)).toEqual(['DAY', 'BOARDING', 'BOTH']);
     expect(choices('Gender').map(readGender)).toEqual(['MIXED', 'BOYS', 'GIRLS']);
     expect(choices('Religion').map(readReligion)).toEqual([

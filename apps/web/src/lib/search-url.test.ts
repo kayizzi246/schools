@@ -30,6 +30,10 @@ describe('section pages', () => {
   it('a section filter goes to the section page', () => {
     expect(searchHref({ category: 'schools', level: 'PRIMARY', q: 'x' })).toBe('/schools/primary?q=x');
     expect(searchHref({ level: 'O_LEVEL,A_LEVEL' })).toBe('/schools/secondary');
+    expect(searchHref({ curriculum: 'CAMBRIDGE,IB' })).toBe('/schools/international');
+    expect(searchHref({ curriculum: 'CAMBRIDGE,IB', level: 'PRIMARY' })).toBe(
+      '/schools/international?level=PRIMARY',
+    );
     expect(searchHref({ category: 'institutions', type: 'UNIVERSITY' })).toBe('/universities');
     expect(searchHref({ category: 'materials', type: 'PAST_PAPER', price: 'FREE' })).toBe(
       '/materials/past-papers?price=FREE',

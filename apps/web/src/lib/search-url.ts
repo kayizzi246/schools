@@ -23,6 +23,16 @@ export type Section = {
 };
 
 export const SECTIONS: Section[] = [
+  // Before the levels: picking "Primary" on this page stays here (searchHref takes the first section that fits).
+  {
+    path: '/schools/international',
+    category: 'schools',
+    key: 'curriculum',
+    value: 'CAMBRIDGE,IB',
+    label: 'International',
+    title: 'International schools',
+    sub: 'Cambridge and IB schools across Uganda',
+  },
   {
     path: '/schools/nursery',
     category: 'schools',

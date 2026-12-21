@@ -1128,3 +1128,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - `GET /admin/schools/upload/template` (`apps/api/src/admin/school-template.ts`): sheets Schools (headings only, lists to
   choose from), Example, Help and Lists. The upload reads only "Schools", so the made-up examples never go live.
 - A test checks that every heading and every choice is one the upload understands: change both files together.
+
+## 2026-12-21 · International schools
+
+- `/schools/international` is a section page like Primary: schools with the curriculum Cambridge or IB (no new field in
+  the database). Tile on the home page, link in the menu and footer.
+- The Excel template has a Curriculum column, so uploaded schools can be international too; empty means UNEB.

@@ -35,6 +35,11 @@ const LANDING: Record<string, { title: string; description: string }> = {
     description:
       'Secondary schools in Uganda for S1 and S5 entry, day and boarding. Compare fees per term, subject combinations, location and reviews.',
   },
+  '/schools/international': {
+    title: 'International schools in Uganda: Cambridge & IB',
+    description:
+      'International schools in Uganda teaching the Cambridge or IB curriculum. Compare school fees per term, levels, location and reviews.',
+  },
   '/institutions': {
     title: 'Universities & colleges in Uganda: courses & tuition',
     description:

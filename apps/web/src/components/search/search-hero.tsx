@@ -77,12 +77,12 @@ export function SearchHero({
           </nav>
         )}
         <h1
-          className="mt-3 text-[25px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[35px]"
+          className="mt-3 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[28px]"
           data-testid="search-heading"
         >
           {title ?? section?.title ?? head.title}
         </h1>
-        <p className="mt-1 max-w-2xl text-[14.5px] text-white/85 md:mx-auto md:text-[16px]">
+        <p className="mt-1 max-w-2xl text-[14px] text-white/85 md:mx-auto md:text-[15px]">
           {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
       </div>

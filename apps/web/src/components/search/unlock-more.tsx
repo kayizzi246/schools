@@ -64,7 +64,7 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
             className="mt-3 min-h-12 w-full rounded-full text-[16px] sm:w-auto sm:px-6"
             onClick={() => requirePass(() => router.refresh())}
           >
-            Unlock all {total.toLocaleString()}
+            View all {total.toLocaleString()}
           </Button>
         </div>
       </div>

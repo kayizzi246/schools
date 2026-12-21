@@ -132,11 +132,11 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
     <>
       <PageHeader
         title="Photos & documents"
-        intro={`${photos.length} of ${data.photoLimit} photos on your plan. The first photo is the cover in search results.`}
+        intro="The first photo is your cover."
         actions={
           room > 0 && data.planCode !== 'FEATURED' ? (
             <Link href={`${base(kind)}/plans`} className={buttonVariants({ variant: 'outline' })}>
-              <Rocket className="size-4" aria-hidden /> Upgrade for more photos
+              <Rocket className="size-4" aria-hidden /> More photos
             </Link>
           ) : null
         }
@@ -158,8 +158,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
             </div>
             <div className="min-w-0 flex-1 space-y-2">
               <p className="text-sm text-muted">
-                A square logo or crest (PNG, JPG or WebP, under {UPLOAD_KINDS.logo.maxMB} MB). It shows on
-                your page and on the search results.
+                Square, PNG, JPG or WebP, under {UPLOAD_KINDS.logo.maxMB} MB.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button variant="navy" onClick={() => logoInput.current?.click()} disabled={Boolean(busy)}>
@@ -179,7 +178,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
               </div>
               {data.logoAi && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
-                  <span>We made this logo clearer with AI. Please check that the words are still right.</span>
+                  <span>Made clearer with AI. Please check the words.</span>
                   <Button
                     type="button"
                     variant="outline"
@@ -253,24 +252,21 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
               title="Add more photos"
               className="mt-3"
             >
-              Your plan has room for {data.photoLimit} photos and all are used. Upgrade to add more.
+              All {data.photoLimit} are used.
             </UpgradeCard>
           )}
         </Panel>
 
         {/* Flier and video come with the same plan: one card instead of two locked panels. */}
         {locked && (
-          <UpgradeCard to="FEATURED" title="Show a video of your school and share your flier">
-            Parents play your video on your school page and download your flier from it.
+          <UpgradeCard to="FEATURED" title="Add a video and a flier">
+            Shown on your school page.
           </UpgradeCard>
         )}
 
         {data.kind === 'school' && !locked && (
           <Panel title="Flier / school profile">
-            <p className="mb-3 text-sm text-muted">
-              Your flier, prospectus or school profile (PDF or picture). Parents can download it from your
-              school page.
-            </p>
+            <p className="mb-3 text-sm text-muted">PDF or picture. Parents can download it.</p>
             {data.profileDoc && (
               <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
                 <FileText className="size-5 text-muted" aria-hidden />
@@ -342,9 +338,8 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
 
         <Panel title="Documents (private)">
           <p className="mb-3 text-sm text-muted">
-            Registration certificate, licence or{' '}
-            {kind === 'school' ? 'UNEB centre number letter' : 'NCHE accreditation'}. Only our verification
-            team sees these. New documents on a live listing are checked before they count.
+            Certificate, licence or {kind === 'school' ? 'UNEB centre letter' : 'NCHE accreditation'}. Only
+            our team sees these.
           </p>
           {data.documents.length > 0 && (
             <ul className="mb-3 divide-y divide-line rounded-[9px] border border-line">

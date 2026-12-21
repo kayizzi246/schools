@@ -65,10 +65,7 @@ export function StaffPage({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader
-        title="Staff"
-        intro="Staff can reply to messages and edit the profile. Only the owner can add or remove staff."
-      />
+      <PageHeader title="Staff" intro="Staff can reply and edit the profile." />
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Panel title="Team">
           <TableBox minWidth={480}>
@@ -119,8 +116,8 @@ export function StaffPage({ kind }: { kind: Kind }) {
           ) : data.planCode === 'FREE' ? (
             <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add your team">
               {kind === 'school'
-                ? 'Give teachers or the bursar their own login to answer parents.'
-                : 'Give the admissions office their own logins to answer students.'}
+                ? 'Their own login to answer parents.'
+                : 'Their own login to answer students.'}
             </UpgradeCard>
           ) : (
             <form onSubmit={invite} className="space-y-3" noValidate>

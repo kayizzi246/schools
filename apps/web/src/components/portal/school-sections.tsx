@@ -70,10 +70,7 @@ export function SchoolPersonnel() {
 
   return (
     <>
-      <PageHeader
-        title="School personnel"
-        intro="Introduce the people parents will meet: head teacher, deputy, director of studies, matron. A clear photo and one line about each."
-      />
+      <PageHeader title="School personnel" intro="Head teacher, deputy, matron…" />
       <Panel>
         <FormAlert>{ed.error}</FormAlert>
         {items.length === 0 && <Empty>No one added yet.</Empty>}
@@ -263,16 +260,11 @@ export function SchoolActivities() {
 
   return (
     <>
-      <PageHeader
-        title="Co-curricular activities"
-        intro="Clubs and lessons parents can sign up for (with the fee per term, or leave it empty if free), and the games your school plays."
-      />
+      <PageHeader title="Co-curricular activities" intro="Leave the fee empty if it is free." />
       <FormAlert>{ed.error}</FormAlert>
       <div className="space-y-4">
         <Panel title="Activities">
-          {rows('ACTIVITY').length === 0 && (
-            <Empty>No activities yet, e.g. piano lessons, swimming, chess.</Empty>
-          )}
+          {rows('ACTIVITY').length === 0 && <Empty>None yet, e.g. piano, chess.</Empty>}
           <ul className="space-y-3">
             {rows('ACTIVITY').map(({ a, i }) => (
               <li key={i} className="grid items-end gap-3 sm:grid-cols-[1fr_220px_auto]">
@@ -306,7 +298,7 @@ export function SchoolActivities() {
           </Button>
         </Panel>
         <Panel title="Games">
-          {rows('GAME').length === 0 && <Empty>No games yet, e.g. football, netball, tennis.</Empty>}
+          {rows('GAME').length === 0 && <Empty>None yet, e.g. football, netball.</Empty>}
           <ul className="grid gap-3 sm:grid-cols-2">
             {rows('GAME').map(({ a, i }) => (
               <li key={i} className="flex items-end gap-2">
@@ -397,13 +389,13 @@ export function SchoolResults() {
     <>
       <PageHeader
         title="UNEB performance"
-        intro="Your results for the last years: how many candidates sat, and how many got first grades (Division 1 / principal passes). Parents see the two latest years for each exam."
+        intro="First grades: Division 1 / principal passes. Parents see the two latest years."
       />
       <PlanGate
         plan={data?.planCode ?? 'FEATURED'}
         feature="results"
         title="Show your UNEB results"
-        text="Good results bring parents. Show the two latest years for each exam on your page."
+        text="The two latest years for each exam."
       >
         <Panel>
           <FormAlert>{ed.error}</FormAlert>

@@ -202,8 +202,8 @@ export function PhotoGallery({
       </ol>
       {photos.length > 0 && (
         <p className="mt-3 text-[14px] text-muted">
-          Tap a photo to edit it.
-          {photos.length > 1 && <span className="max-md:hidden"> Drag a photo to change the order.</span>}
+          Tap to edit.
+          {photos.length > 1 && <span className="max-md:hidden"> Drag to reorder.</span>}
         </p>
       )}
 

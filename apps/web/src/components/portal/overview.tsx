@@ -61,7 +61,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       <>
         <PageHeader
           title={kind === 'school' ? 'Add your school' : 'Add your institution'}
-          intro="Fill in the basics. You can add photos, fees and more next, then submit it for verification. Listing is free."
+          intro="Start with the basics. Listing is free."
         />
         <ProfileForm kind={kind} mode="create" onSaved={reload} />
       </>
@@ -89,14 +89,14 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             <span>{listing.name}</span>
             {live ? (
               <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="size-4" aria-hidden /> Verified and live
+                <BadgeCheck className="size-4" aria-hidden /> Live
               </span>
             ) : (
               <span>Not live yet</span>
             )}
             {reply && (
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-4" aria-hidden /> You reply {reply}
+                <Clock className="size-4" aria-hidden /> Replies {reply}
               </span>
             )}
           </span>
@@ -107,7 +107,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               href={publicHref}
               className="dash-band-btn inline-flex min-h-12 items-center gap-2.5 rounded-[8px] px-4 text-[16.5px] font-medium"
             >
-              <ExternalLink className="size-5" strokeWidth={1.75} aria-hidden /> See your page
+              <ExternalLink className="size-5" strokeWidth={1.75} aria-hidden /> View page
             </Link>
           )
         }
@@ -117,27 +117,22 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           <Kpi
             icon={Eye}
             label="Page views"
-            hint="Last 30 days"
+            hint="30 days"
             value={<RollNumber value={kpis.views30d} />}
             href={`${b}/analytics`}
           />
           <Kpi
             icon={Inbox}
             label="Leads"
-            hint="Last 30 days"
+            hint="30 days"
             value={<RollNumber value={kpis.enquiries30d} />}
             href={`${b}/enquiries`}
           />
-          <Kpi
-            icon={Heart}
-            label="Saved"
-            hint={`By ${people(kind).many}, in all`}
-            value={<RollNumber value={kpis.shortlisted} />}
-          />
+          <Kpi icon={Heart} label="Saved" hint="All time" value={<RollNumber value={kpis.shortlisted} />} />
           <Kpi
             icon={Star}
             label="Rating"
-            hint={`From ${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
+            hint={`${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
             value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
           />
         </KpiGrid>
@@ -162,7 +157,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             {/* ── Latest leads, one row each ── */}
             <Panel title="Latest leads" actions={<Link href={`${b}/enquiries`}>All leads</Link>}>
               {data.recentEnquiries.length === 0 ? (
-                <Empty>No leads yet. A complete profile with photos and fees gets more.</Empty>
+                <Empty>No leads yet.</Empty>
               ) : (
                 <ul
                   className="dash-lines overflow-hidden rounded-[10px] ring-1 ring-[var(--dash-edge)]"
@@ -210,7 +205,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           <ActivityCard days={data.series} />
         ) : (
           <Empty>
-            Daily numbers come with the Standard and Premium plans.{' '}
+            Daily numbers: Standard and Premium.{' '}
             <Link href={`${b}/plans`} className="font-semibold text-navy underline-offset-2 hover:underline">
               See plans
             </Link>
@@ -231,12 +226,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </span>
               </Rings>
               <p className="text-[15px] leading-relaxed text-muted">
-                <strong className="block text-[17px] font-bold text-ink">
-                  {strength.score >= 100 ? 'Your profile is complete' : 'Your profile'}
-                </strong>
-                {strength.tips.length === 0
-                  ? `${people(kind).Many} see everything they look for.`
-                  : `${strength.tips.length} ${strength.tips.length === 1 ? 'thing' : 'things'} left to add.`}
+                <strong className="block text-[17px] font-bold text-ink">Your profile</strong>
+                {strength.tips.length === 0 ? 'Complete' : `${strength.tips.length} left to add`}
               </p>
             </div>
             {strength.tips.length > 0 ? (
@@ -280,12 +271,12 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   {data.subscription
                     ? `Until ${date(data.subscription.endsAt)}`
                     : listing.planCode === 'FREE'
-                      ? 'Listing is free forever'
+                      ? 'Free'
                       : 'Active'}
                 </p>
               </div>
               <Link href={`${b}/plans`} className={buttonVariants({ variant: 'outline' })}>
-                Plan and payments
+                Manage
               </Link>
             </div>
             {left !== null && term && (
@@ -300,7 +291,6 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </p>
               </div>
             )}
-            <p className="text-[15px] text-muted">New leads show here as soon as a parent writes.</p>
           </Panel>
         </div>
 

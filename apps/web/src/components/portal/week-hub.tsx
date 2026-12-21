@@ -23,8 +23,7 @@ const ratio = (g: { done: number; total: number }) => (g.total ? g.done / g.tota
 
 /** "up 12%" against the 7 days before. */
 function Delta({ now, before }: { now: number; before: number }) {
-  if (!before) return <>{now ? 'None the week before' : 'None yet'}</>;
-  if (now === before) return <>Same as the week before</>;
+  if (!before || now === before) return null;
   const up = now > before;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
@@ -40,12 +39,11 @@ function Delta({ now, before }: { now: number; before: number }) {
 /** The most useful true thing to say about this week. */
 function headline(w: Week, who: ReturnType<typeof people>) {
   const open = w.goals.answered.total - w.goals.answered.done;
-  if (w.bestWeek) return `Your best week so far: ${w.views.toLocaleString()} page views.`;
-  if (open > 0) return `${open} ${open === 1 ? `${who.one} is` : `${who.many} are`} waiting for your reply.`;
-  if (w.viewsBefore > 0 && w.views > w.viewsBefore)
-    return `More ${who.many} saw you: ${w.views.toLocaleString()} page views in 7 days.`;
-  if (w.goals.profile.done < 100) return `Every ${who.one} has an answer. Next, finish your profile.`;
-  return `Every ${who.one} has an answer. Well done.`;
+  if (w.bestWeek) return `Best week so far: ${w.views.toLocaleString()} views`;
+  if (open > 0) return `${open} ${open === 1 ? `${who.one} is` : `${who.many} are`} waiting`;
+  if (w.viewsBefore > 0 && w.views > w.viewsBefore) return `More ${who.many} saw you`;
+  if (w.goals.profile.done < 100) return 'Next: finish your profile';
+  return `Every ${who.one} has an answer`;
 }
 
 const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; one: string; many: string }> =
@@ -90,21 +88,21 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
     {
       color: '#ffb54d',
       title: `Answer every ${people(kind).one}`,
-      text: answered.total ? `${answered.done} of ${answered.total} answered` : 'No one is waiting',
+      text: answered.total ? `${answered.done} of ${answered.total}` : '',
       value: ratio(answered),
       href: `${b}/enquiries${answered.done < answered.total ? '?status=NEW' : ''}`,
     },
     {
       color: '#5ee08f',
       title: 'Reply within 2 days',
-      text: fast.total ? `${fast.done} of ${fast.total} in the last 30 days` : 'Nothing to reply to yet',
+      text: fast.total ? `${fast.done} of ${fast.total}` : '',
       value: ratio(fast),
       href: `${b}/enquiries`,
     },
     {
       color: '#7fd8d2',
       title: 'Complete your profile',
-      text: `${profile.done}% done`,
+      text: `${profile.done}%`,
       value: ratio(profile),
       href: `${b}/profile`,
     },
@@ -116,13 +114,13 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   const cta =
     open > 0
       ? {
-          text: `Answer ${open.toLocaleString()} new ${open === 1 ? 'lead' : 'leads'}`,
+          text: `Answer ${open.toLocaleString()} ${open === 1 ? 'lead' : 'leads'}`,
           href: `${b}/enquiries?status=NEW`,
           icon: Inbox,
         }
       : profile.done < 100
-        ? { text: 'Finish your profile', href: `${b}/profile`, icon: ArrowUpRight }
-        : { text: 'See your leads', href: `${b}/enquiries`, icon: Inbox };
+        ? { text: 'Finish profile', href: `${b}/profile`, icon: ArrowUpRight }
+        : { text: 'See leads', href: `${b}/enquiries`, icon: Inbox };
 
   const [party, setParty] = useState(false);
   useEffect(() => {
@@ -158,18 +156,18 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
           <div className="dash-card flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-3">
             <div className="min-w-0 flex-1 basis-56">
               <p className="text-[17px] leading-snug font-medium text-ink">{headline(week, people(kind))}</p>
-              <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
-                <Flame className={cn('size-4 shrink-0', week.streak > 0 && 'text-orange-text')} aria-hidden />
-                {week.streak > 0
-                  ? `${week.streak} ${week.streak === 1 ? 'week' : 'weeks'} in a row with every reply on time`
-                  : 'Reply on time to start a streak'}
-              </p>
+              {week.streak > 0 && (
+                <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
+                  <Flame className="size-4 shrink-0 text-orange-text" aria-hidden />
+                  {week.streak}-week streak
+                </p>
+              )}
             </div>
             <dl className="flex gap-6">
               {(
                 [
-                  ['Views, 7 days', week.views, week.viewsBefore],
-                  ['Leads, 7 days', week.leads, week.leadsBefore],
+                  ['Views', week.views, week.viewsBefore],
+                  ['Leads', week.leads, week.leadsBefore],
                 ] as const
               ).map(([name, now, before]) => (
                 <div key={name}>
@@ -258,13 +256,11 @@ export function Milestones({ week }: { week: Week }) {
               <div className="min-w-0 flex-1">
                 <p className="text-[16px] font-medium text-ink tabular-nums">
                   {won
-                    ? `${start.toLocaleString()} ${start === 1 ? one : many} reached`
+                    ? `${start.toLocaleString()} ${start === 1 ? one : many}`
                     : `Your first ${m.next === 1 ? one : `${m.next} ${many}`}`}
                 </p>
                 <p className="text-[14px] text-muted tabular-nums">
-                  {m.next === null
-                    ? 'Top milestone reached'
-                    : `${(m.next - m.value).toLocaleString()} more to reach ${m.next.toLocaleString()}`}
+                  {m.next === null ? 'Top reached' : `${(m.next - m.value).toLocaleString()} to go`}
                 </p>
               </div>
             </div>

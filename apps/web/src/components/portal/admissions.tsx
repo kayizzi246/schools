@@ -57,10 +57,7 @@ export function SchoolAdmissions() {
 
   return (
     <>
-      <PageHeader
-        title="Admissions"
-        intro="Tell parents which classes have places, what to bring and when to come."
-      />
+      <PageHeader title="Admissions" intro="Places, what to bring, when to come." />
       <Panel>
         <FormAlert>{saveError}</FormAlert>
         {items.length === 0 && <Empty>No admissions information yet.</Empty>}

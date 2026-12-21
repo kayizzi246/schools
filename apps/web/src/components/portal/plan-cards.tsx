@@ -165,9 +165,7 @@ export function TermCard({
             }
           />
         </div>
-        <p className="mt-1.5 text-[13.5px] text-muted">
-          Ends on {date(endsAt)}. A renewal starts after that day, so you lose nothing by paying early.
-        </p>
+        <p className="mt-1.5 text-[13.5px] text-muted">Ends {date(endsAt)}. Renew early: no days are lost.</p>
       </div>
       <Button
         variant={soon ? 'primary' : 'outline'}
@@ -234,7 +232,7 @@ export function PlanCards({
                   </button>
                 ) : (
                   <p className="flex min-h-12 items-center text-[15px] text-muted">
-                    {isCurrent ? 'This is your plan now.' : 'You go back to this when a paid term ends.'}
+                    {isCurrent ? 'Your plan now' : 'After a paid term ends'}
                   </p>
                 )
               }

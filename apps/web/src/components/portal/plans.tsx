@@ -58,9 +58,8 @@ export function PlansPage({ kind }: { kind: Kind }) {
         title="Plans & payments"
         intro={
           <>
-            You are on the <strong>{PLAN_NAMES[current as ListingPlanCode] ?? current}</strong> plan
-            {overview.data.subscription ? ` until ${date(overview.data.subscription.endsAt)}` : ''}. Prices
-            are per term (about 4 months). Pay with MTN MoMo, Airtel Money or card.
+            You are on <strong>{PLAN_NAMES[current as ListingPlanCode] ?? current}</strong>. Prices are per
+            term.
           </>
         }
       />
@@ -80,8 +79,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
       )}
       <PlanCards kind={kind} plans={plans.data} current={current} disabled={!verified} onBuy={setBuying} />
       <p className="mt-3 text-sm text-muted">
-        Premium includes “Featured”: it places you at the top of matching searches (max 3 per page, always
-        labelled “Featured”). It never shows you for searches you don’t match.
+        Featured: top of matching searches, max 3 per page, always labelled.
       </p>
       <PaymentModal
         open={Boolean(buying)}

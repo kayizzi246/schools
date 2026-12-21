@@ -105,10 +105,7 @@ export function SchoolFees() {
 
   return (
     <>
-      <PageHeader
-        title="Fees & classes"
-        intro="Fees per term in UGX. Parents filter by fees, so complete fees bring more messages."
-      />
+      <PageHeader title="Fees & classes" intro="Per term, in UGX." />
       <Panel
         title={
           <span className="flex items-center gap-2">

@@ -58,13 +58,10 @@ export function SchoolApplications() {
 
   return (
     <>
-      <PageHeader
-        title="Applications"
-        intro="Parents who applied online from your school page. Call or WhatsApp them, then accept or decline: they get a message either way."
-      />
+      <PageHeader title="Applications" intro="Accept or decline: parents get a message." />
       {data && !data.accepting && (
         <UpgradeCard to="STANDARD" title="Let parents apply online" className="mb-3">
-          Parents fill in the application on your school page and you get it here.
+          You get the applications here.
         </UpgradeCard>
       )}
       {/* Without the plan only applications that came in before are listed. */}
@@ -91,7 +88,7 @@ export function SchoolApplications() {
               <Empty>
                 {status
                   ? `No ${STATUS_LABEL[status as ApplicationStatus]?.toLowerCase() ?? ''} applications.`
-                  : 'No applications yet. Parents apply with the “Apply online” button on your school page.'}
+                  : 'No applications yet.'}
               </Empty>
             ) : (
               <ul className="space-y-2.5" aria-label="Applications">
@@ -232,7 +229,7 @@ function ApplicationRow({
               multiline
               rows={2}
               maxLength={1000}
-              hint="Sent with your answer, e.g. the interview date or what to bring."
+              hint="E.g. the interview date."
             />
           </div>
           <FormAlert>{err}</FormAlert>

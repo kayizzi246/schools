@@ -35,10 +35,7 @@ export function PortalProfile({ kind }: { kind: Kind }) {
   if (error || !data) return <NeedsListing kind={kind} error={error} retry={reload} />;
   return (
     <>
-      <PageHeader
-        title="Profile"
-        intro="These details appear on your public page and in search. Changes here go live at once."
-      />
+      <PageHeader title="Profile" intro="Changes go live at once." />
       <ProfileForm
         key={data.id}
         kind={kind}

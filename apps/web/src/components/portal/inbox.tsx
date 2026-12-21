@@ -16,14 +16,13 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ENQUIRY_STATUSES, type EnquiryStatus } from '@edu/shared';
 import { RollNumber } from '@/components/dashboard/animated';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
-import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { Empty, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
 import { Input } from '@/components/ui/input';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { LeadCard, STEPS } from './lead-card';
-import { base, people, type Kind } from './types';
+import { base, type Kind } from './types';
 
 /** One icon and bar colour per step (the same colours as on the home page). */
 const STAGE: Record<string, { icon: LucideIcon; bar: string }> = {
@@ -110,19 +109,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader
-        title="Leads"
-        intro={
-          <>
-            {people(kind).Many} who messaged you. New ones also come to your{' '}
-            <span className="inline-flex items-center gap-1 align-[-2px] font-semibold text-ok">
-              <WhatsAppIcon /> WhatsApp
-            </span>
-            . Reply fast: {people(kind).many} pick the {kind === 'school' ? 'school' : 'place'} that answers
-            first.
-          </>
-        }
-      />
+      <PageHeader title="Leads" intro="Reply fast. New ones also come to your WhatsApp." />
       <Pipeline counts={counts} active={status} hrefOf={hrefOf} />
 
       <div className="mt-4 mb-3 flex flex-wrap items-center gap-3">
@@ -146,7 +133,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name or message"
+            placeholder="Name or message"
             className="pl-10"
           />
         </form>
@@ -184,7 +171,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
             ? `No lead matches “${query}”.`
             : status
               ? `No ${label(status).toLowerCase()} leads.`
-              : 'No leads yet. A complete profile with photos and fees gets more.'}
+              : 'No leads yet.'}
         </Empty>
       ) : (
         <ul className="grid items-stretch gap-3 md:gap-3 xl:grid-cols-2" aria-label="Leads">

@@ -122,7 +122,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
                 ) : (
                   <ArrowDownRight className="size-4" aria-hidden />
                 )}
-                {Math.abs(diff).toLocaleString()} {diff > 0 ? 'more' : 'fewer'} than the {range} days before
+                {Math.abs(diff).toLocaleString()} {diff > 0 ? 'more' : 'fewer'} than before
               </span>
             )}
           </>
@@ -157,7 +157,7 @@ export function LeadJourney({ pipeline, base }: { pipeline: Record<string, numbe
   return (
     <section aria-labelledby="journey-title" className="dash-card p-3 md:p-4">
       <h2 id="journey-title" className="px-1 text-[18px] text-ink md:text-[20px]">
-        From message to admission
+        Lead progress
       </h2>
       <ul className="mt-3 space-y-0.5">
         {STEPS.map((s) => (
@@ -214,7 +214,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
           Day by day
         </h2>
         <p aria-hidden className="flex items-center gap-1.5 text-[13.5px] text-muted">
-          Fewer visitors
+          Fewer
           {[0, 1, 2, 3, 4].map((l) => (
             <span key={l} data-level={l} className="day-cell size-4 rounded-[5px]" />
           ))}
@@ -288,12 +288,12 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
               ))}
             </dl>
             <p className="mt-3 text-[14px] text-muted">
-              Your usual day has {usual < 10 ? Math.round(usual * 10) / 10 : Math.round(usual)} page views.
+              Usual day: {usual < 10 ? Math.round(usual * 10) / 10 : Math.round(usual)} views
             </p>
           </div>
           <div>
             <p className="text-[16px] font-bold text-ink">
-              {top.avg > 0 ? `${top.name} is your busiest day` : 'No visitors in these 30 days yet'}
+              {top.avg > 0 ? `Busiest: ${top.name}` : 'No visitors yet'}
             </p>
             <ul className="mt-3 flex h-28 items-end gap-2" aria-label="Average page views per weekday">
               {perDay.map((d, i) => (

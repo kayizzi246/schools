@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, Clock, MessageSquareText } from 'lucide-react';
+import { Check, Clock } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { EnquiryStatus } from '@edu/shared';
 import { WhatsAppReply } from '@/components/dashboard/whatsapp-reply';
@@ -35,7 +35,7 @@ const NEXT: Partial<Record<string, { to: EnquiryStatus; text: string }>> = {
 /** "5 hours", "3 days": how long a parent has waited. */
 function waited(iso: string) {
   const h = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 36e5));
-  if (h < 1) return { text: 'less than an hour', late: false };
+  if (h < 1) return { text: 'under 1 hour', late: false };
   if (h < 48) return { text: `${h} ${h === 1 ? 'hour' : 'hours'}`, late: h >= 24 };
   return { text: `${Math.floor(h / 24)} days`, late: true };
 }
@@ -155,7 +155,7 @@ export function LeadCard({
                 <span
                   className={cn(
                     'mt-1 block truncate text-[13px]',
-                    i === at ? 'font-semibold text-ink' : 'text-muted max-sm:invisible',
+                    i === at ? 'font-semibold text-ink' : 'invisible',
                   )}
                 >
                   {label(s)}
@@ -196,13 +196,6 @@ export function LeadCard({
             <span className="sr-only"> (mark {lead.name})</span>
           </button>
         ) : null}
-        <Link
-          href={href}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-semibold text-ink ring-1 ring-[#dfe5ea] transition-colors hover:bg-page sm:flex-none"
-        >
-          <MessageSquareText className="size-4" aria-hidden /> Open
-          <span className="sr-only"> the conversation with {lead.name}</span>
-        </Link>
       </div>
     </motion.li>
   );

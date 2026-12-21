@@ -127,10 +127,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader
-        title="Bursaries"
-        intro="Bursaries and scholarships you offer. They are listed in the bursaries directory after our team checks them; every change is checked again."
-      />
+      <PageHeader title="Bursaries" intro="Our team checks each one, and every change, before it shows." />
       <div className="space-y-4">
         <Toast>{done}</Toast>
 
@@ -139,7 +136,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
             {list.loading && !list.data ? (
               <Loading />
             ) : !list.data?.length ? (
-              <Empty>No bursaries yet. Add one so families who need help can find you.</Empty>
+              <Empty>No bursaries yet.</Empty>
             ) : (
               <ul className="divide-y divide-line">
                 {list.data.map((b) => (
@@ -265,7 +262,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
                   value={f.deadline}
                   onChange={(v) => set({ deadline: v })}
                   error={e.deadline}
-                  hint="Leave empty if it is open all year."
+                  hint="Empty = open all year."
                 />
               </div>
               <TextField

@@ -19,7 +19,7 @@ import { base, people, type Kind, type Overview } from './types';
 /**
  * Selling plans from the dashboard (owner, 2026-12-14: "add features that can increase sales, and not lose any
  * sales"). Everything here uses real numbers and the existing checkout:
- * - an upgrade card that shows how many parents saw the page and what they cannot see on the current plan;
+ * - an upgrade card with what the next plan adds;
  * - reminders on every page: plan ending soon, plan just ended, a payment that was started but not finished;
  * - every button goes to Plans with `?buy=CODE`, which opens the payment pop-up straight away (one tap to pay).
  */
@@ -154,12 +154,9 @@ export function SidebarPromo({ sales, onNavigate }: { sales: Sales; onNavigate?:
       >
         <X className="size-4" aria-hidden />
       </button>
-      <p className="pr-9 text-[15.5px] leading-snug font-medium text-ink">
-        Show {people(kind).many} more with {planName(to)}
-      </p>
+      <p className="pr-9 text-[15.5px] leading-snug font-medium text-ink">Get {planName(to)}</p>
       <p className="mt-2 text-[14.5px] leading-relaxed text-ink">
-        {adds(kind, overview.listing.planCode, to).slice(0, 3).join(', ')}
-        {price ? `. ${ugx(price)} a term.` : '.'}
+        {price ? `${ugx(price)} a term` : adds(kind, overview.listing.planCode, to)[0]}
       </p>
       <Link
         href={`${base(kind)}/plans`}
@@ -190,14 +187,6 @@ function alertsFor(sales: Sales, now: number): Alert[] {
   const codeOf = (name: string | null) => plans?.find((p) => p.name === name)?.code ?? null;
   const sub = overview.subscription;
   const current = overview.listing.planCode;
-  const keep =
-    kind === 'school' && current !== 'FREE'
-      ? gains('FREE', current as ListingPlanCode)
-          .slice(0, 3)
-          .join(', ')
-      : current === 'STANDARD'
-        ? 'all your photos'
-        : 'you at the top of searches';
 
   // 1. Plan ends within 14 days.
   if (sub) {
@@ -207,9 +196,9 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         id: `renew-${sub.endsAt}`,
         tone: left <= 3 ? 'bad' : 'warn',
         icon: Clock,
-        title: `Your ${sub.plan} plan ends in ${left} ${left === 1 ? 'day' : 'days'}`,
-        text: `Renew now so ${people(kind).many} keep seeing ${keep}. The new term starts when this one ends, so you lose nothing by paying early.`,
-        cta: 'Renew now',
+        title: `${sub.plan} ends in ${left} ${left === 1 ? 'day' : 'days'}`,
+        text: 'Renew early: no days are lost.',
+        cta: 'Renew',
         href: buyHref(kind, sub.code),
       });
   }
@@ -224,13 +213,13 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         id: `ended-${last.id}`,
         tone: 'bad',
         icon: AlertTriangle,
-        title: `Your ${last.plan} plan ended on ${new Date(ended).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Kampala' })}`,
+        title: `${last.plan} ended on ${new Date(ended).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Kampala' })}`,
         text:
           kind === 'school'
-            ? `Parents no longer see ${gains('FREE', code).slice(0, 3).join(', ')} on your page.`
+            ? `Now hidden: ${gains('FREE', code).slice(0, 3).join(', ')}.`
             : code === 'FEATURED'
-              ? 'You are no longer shown at the top of matching searches.'
-              : 'Your page shows fewer photos, and the day-by-day numbers are hidden.',
+              ? 'No longer at the top of searches.'
+              : 'Fewer photos, no daily numbers.',
         cta: `Renew ${last.plan}`,
         href: buyHref(kind, code),
       });
@@ -247,8 +236,8 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         id: `pay-${latest.id}`,
         tone: 'info',
         icon: CreditCard,
-        title: `Your payment for ${latest.plan} did not finish`,
-        text: `${ugx(latest.totalUGX)} was not received. It takes a minute to try again with MTN MoMo, Airtel Money or card.`,
+        title: `${latest.plan} payment not finished`,
+        text: `${ugx(latest.totalUGX)} not received.`,
         cta: 'Finish payment',
         href: buyHref(kind, code),
       });
@@ -320,17 +309,16 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
 }
 
 /**
- * The upgrade strip on the dashboard home: how many people saw the page in 30 days, what the next plan adds, the
- * price per term and per day, a button that opens the payment, and one to compare all plans.
+ * The upgrade strip on the dashboard home, in few words (owner, 2026-12-21): three things the next plan adds, a
+ * button with the price that opens the payment, and one to compare all plans.
  */
 export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview; plans?: PlanRow[] }) {
   const current = data.listing.planCode;
   const to = nextPlan(kind, current);
   if (!to) return null;
   const target = plans?.find((p) => p.code === to);
-  const views = data.series.reduce((a, d) => a + d.views, 0);
+
   const live = data.listing.status === 'VERIFIED';
-  const perDay = target && target.periodDays ? Math.round(target.priceUGX / target.periodDays) : null;
 
   return (
     <section
@@ -342,14 +330,10 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
       </span>
       <div className="min-w-0 flex-1 basis-72">
         <h2 id="up-title" className="text-[17px] leading-snug text-white">
-          {views > 0
-            ? `Your page had ${views.toLocaleString()} ${views === 1 ? 'view' : 'views'} in 30 days. Show ${people(kind).many} more.`
-            : `Get more ${people(kind).many} to contact you`}
+          Show {people(kind).many} more with {planName(to)}
         </h2>
         <p className="mt-1 text-[15px] leading-relaxed text-white/90">
-          {planName(to)} adds: {adds(kind, current, to).join(', ')}.
-          {perDay !== null && ` About ${ugx(perDay)} a day.`}
-          {!live && ' You can upgrade as soon as your listing is verified.'}
+          {live ? adds(kind, current, to).slice(0, 3).join(' · ') : 'After your listing is verified.'}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -358,7 +342,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
             href={buyHref(kind, to)}
             className="dash-cta inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
           >
-            Upgrade to {planName(to)}
+            Upgrade
             {target && <span className="whitespace-nowrap">&nbsp;· {ugx(target.priceUGX)}</span>}
           </Link>
         )}
@@ -366,7 +350,7 @@ export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview;
           href={`${base(kind)}/plans`}
           className="dash-band-btn inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
         >
-          Compare plans
+          Compare
         </Link>
       </div>
     </section>

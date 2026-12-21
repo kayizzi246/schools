@@ -295,12 +295,7 @@ export function ProfileForm({
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormAlert>{error}</FormAlert>
-      <FormSection
-        icon={FileText}
-        step={1}
-        title="Basics"
-        description="Your name and the story parents read first. A clear, warm “About” gets more enquiries."
-      >
+      <FormSection icon={FileText} step={1} title="Basics">
         <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
           <TextField
             label={`${name} name`}
@@ -336,7 +331,7 @@ export function ProfileForm({
             multiline
             rows={6}
             className="md:col-span-2"
-            hint="What makes you different? Parents read this first. 150+ characters recommended."
+            hint="What makes you different? 150+ characters."
             maxLength={4000}
           />
           <TextField
@@ -372,7 +367,7 @@ export function ProfileForm({
               onChange={set('accreditationNo')}
               error={errors.accreditationNo}
               icon={Hash}
-              hint="Shown as “Accredited” once our team checks your certificate."
+              hint="Shown after our check."
             />
           )}
           {kind === 'institution' && (
@@ -382,13 +377,7 @@ export function ProfileForm({
       </FormSection>
 
       {kind === 'school' && (
-        <FormSection
-          icon={GraduationCap}
-          tone="blue"
-          step={2}
-          title="School type"
-          description="Levels, curriculum and what kind of school you are. Parents filter search results by these."
-        >
+        <FormSection icon={GraduationCap} tone="blue" step={2} title="School type">
           <div className="grid gap-x-5 gap-y-5 lg:grid-cols-2">
             <CheckGroup
               legend="Levels"
@@ -455,14 +444,14 @@ export function ProfileForm({
           icon={BookOpen}
           tone="purple"
           step={3}
-          title="Subjects and combinations"
-          description="What learners can study here. Type a subject and press Enter, or tap a suggestion."
+          title="Subjects"
+          description="Type and press Enter, or tap one."
         >
           <PlanGate
             plan={plan ?? 'FEATURED'}
             feature="subjects"
-            title="Show your subjects and combinations"
-            text="Parents see what learners can study at your school. What you saved before stays saved."
+            title="Show your subjects"
+            text="What you saved stays saved."
           >
             <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
               <TagField
@@ -495,13 +484,7 @@ export function ProfileForm({
         </FormSection>
       )}
 
-      <FormSection
-        icon={MapPin}
-        tone="orange"
-        step={kind === 'school' ? 4 : 2}
-        title="Contact & location"
-        description="How parents reach you and find your gate. Your pin powers “Near me” search."
-      >
+      <FormSection icon={MapPin} tone="orange" step={kind === 'school' ? 4 : 2} title="Contact & location">
         {kind === 'school' && plan && (
           <>
             <PlanGate
@@ -509,14 +492,14 @@ export function ProfileForm({
               feature="chat"
               compact
               title="WhatsApp chat button"
-              text="Parents chat with you in one tap from your page."
+              text="One tap from your page."
             />
             <PlanGate
               plan={plan}
               feature="map"
               compact
               title="Map on your school page"
-              text="Pin your school below anyway: it puts you in “near me” searches on every plan."
+              text="Pin your school anyway, for “Near me” search."
             />
           </>
         )}
@@ -541,7 +524,7 @@ export function ProfileForm({
               onChange={set('whatsapp')}
               error={errors.whatsapp}
               placeholder="07XX XXX XXX"
-              hint="Parents see a “Chat on WhatsApp” button. Leave empty if you don't use WhatsApp."
+              hint="For the “Chat on WhatsApp” button."
             />
           )}
           <TextField
@@ -607,9 +590,7 @@ export function ProfileForm({
               onChange={(lat, lng) => setF((prev) => ({ ...prev, lat, lng }))}
             />
           </div>
-          <p className="text-xs text-muted">
-            Click the map or drag the pin to your gate. This powers “Near me” search.
-          </p>
+          <p className="text-xs text-muted">Put the pin on your gate.</p>
           {(errors.lat || errors.lng) && (
             <p className="text-sm text-bad">The location must be inside Uganda.</p>
           )}

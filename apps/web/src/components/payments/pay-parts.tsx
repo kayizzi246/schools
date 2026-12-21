@@ -212,8 +212,29 @@ export function PayButton({
   );
 }
 
+/**
+ * iPhones zoom the whole screen into a field with letters under 16px, and Pesapal's fields are. We cannot restyle their
+ * page, but Safari does not zoom while our page says maximum-scale=1. Only on iPhone / iPad (there, zooming with two
+ * fingers still works; Android would lose it, and does not zoom into fields anyway) and only while Pesapal is open.
+ */
+function useNoFieldZoom() {
+  useEffect(() => {
+    const apple =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // an iPad says it is a Mac
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    if (!apple || !meta) return;
+    const before = meta.content;
+    meta.content = `${before}, maximum-scale=1`;
+    return () => {
+      meta.content = before;
+    };
+  }, []);
+}
+
 /** The Pesapal page inside the pop-up. */
 export function PesapalFrame({ url }: { url: string }) {
+  useNoFieldZoom();
   return (
     <div className="mt-3 space-y-3">
       <NetworkHint where="below" />

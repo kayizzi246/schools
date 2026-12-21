@@ -81,3 +81,19 @@ test('a number of another network gets no hint', async ({ page }) => {
   await expect(dialog.getByText(/(MTN|Airtel) number:/)).toHaveCount(0);
   await expect(dialog.getByText('Next: choose MoMo, Airtel Money or card')).toBeVisible();
 });
+
+test.describe('on an iPhone', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+  test('the screen does not zoom into Pesapal’s fields, only while its page is open', async ({ page }) => {
+    const dialog = await openPlans(page, '+256772123456');
+    const viewport = page.locator('meta[name="viewport"]');
+    await expect(viewport).not.toHaveAttribute('content', /maximum-scale/);
+    await dialog.getByRole('button', { name: /^pay/i }).click();
+    await expect(viewport).toHaveAttribute('content', /width=device-width.*maximum-scale=1/);
+    await dialog.getByRole('button', { name: 'Back' }).click();
+    await expect(viewport).not.toHaveAttribute('content', /maximum-scale/);
+  });
+});

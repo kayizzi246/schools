@@ -1140,3 +1140,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - "Continue" after a confirmed payment (pass, material, plan) calls `celebrate(text)` (`apps/web/src/lib/celebrate.ts`);
   `Celebration` in the root layout shows the card and confetti for 6 seconds over the next page. CSS only, no library;
   no confetti with reduced motion.
+
+## 2026-12-21 · Green dashboard menu
+
+- The menu of all dashboards (computer and phone) is deep green #0f3f22 with white text; the open page is a white pill.
+  Styles in `dashboard.css`. The super admin keeps the black menu.
+
+## 2026-12-21 · Inter on the search pages and in the footer
+
+- `apps/web/src/lib/inter.ts`: `INTER_TEXT` (text only, headings and names stay Geist) and `INTER_ALL` (footer). One 48 KB
+  file on our own server, not preloaded.

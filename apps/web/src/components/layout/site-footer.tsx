@@ -4,6 +4,7 @@ import { searchHref } from '@/lib/search-url';
 import { ArrowUpRight, ChevronDown, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { displayPhone } from '@/lib/format';
+import { INTER_ALL } from '@/lib/inter';
 import { GetStartedButton } from './get-started-button';
 import { Logo } from './logo';
 
@@ -201,7 +202,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
   const social = socials(content);
   return (
     <footer
-      className="on-green bg-[#143222] text-white/85"
+      className={`${INTER_ALL} on-green bg-[#143222] text-white/85`}
       style={{
         backgroundImage:
           'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',
@@ -232,7 +233,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
 
         <div className="grid gap-5 pt-7 pb-6 md:gap-7 md:pt-8 md:pb-7 lg:grid-cols-[200px_1fr]">
           <div>
-            <Logo className="whitespace-nowrap md:text-[18px]" />
+            <Logo className="[font-family:var(--font-geist-sans)] whitespace-nowrap md:text-[18px]" />
             <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">{content.footerText}</p>
             <Contacts c={content} />
           </div>

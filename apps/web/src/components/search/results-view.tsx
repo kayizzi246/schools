@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
 import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
+import { INTER_TEXT } from '@/lib/inter';
 import { searchHref, type Section } from '@/lib/search-url';
 import { HomeCta } from '@/components/home/home-cta';
 import { cn } from '@/lib/utils';
@@ -82,7 +83,7 @@ export function SearchResultsView({
     <SearchContextProvider searchId={data.searchId}>
       <SearchHero category={category} section={section} />
 
-      <div>
+      <div className={INTER_TEXT}>
         {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
         <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
           <div className="container-wide">

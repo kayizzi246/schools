@@ -336,6 +336,16 @@ html:has(.dash-dark),
   --text-3xl--line-height: 2.1875rem;
 }
 
+/* Inter (lib/inter.ts): the text of the search pages, and the whole footer. */
+.inter-text {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  font-family: var(--font-sans);
+}
+.inter-all {
+  --font-heading: var(--font-sans);
+}
+
 /* Pop-ups (the reviews list): rise in from just below, never from nothing. */
 /* Paper of the "Congratulations!" after a payment (celebration.tsx) */
 .celebrate-piece {

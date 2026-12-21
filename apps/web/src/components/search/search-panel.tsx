@@ -373,6 +373,8 @@ export function SearchPanel({
               'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
               IN_BAR[f.at],
               f.phoneOnly && 'md:hidden',
+              // Room for a long label ("Fees per semester") on one line.
+              f.label.length > 14 && 'max-md:min-w-[168px]',
             )}
           />
         ))}

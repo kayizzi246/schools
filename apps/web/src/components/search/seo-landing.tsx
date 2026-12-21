@@ -4,6 +4,7 @@ import type { SearchResponse } from '@edu/shared';
 import { HomeCta } from '@/components/home/home-cta';
 import { JsonLd } from '@/components/listing/json-ld';
 import { getLists } from '@/lib/search-data';
+import { INTER_TEXT } from '@/lib/inter';
 import { CATEGORY_PATH, searchHref, toCategory } from '@/lib/search-url';
 import { lockedName, ranks, tableKind } from './results-kind';
 import { ResultsTable } from './results-table';
@@ -48,13 +49,15 @@ export async function SeoLanding({
     <SearchContextProvider searchId={data.searchId}>
       <SearchHero category={category} section={null} title={title} sub={intro} crumb />
 
-      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
+      <div
+        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none`}
+      >
         <div className="container-wide">
           <SearchPanel category={category} params={start} keep={keep} lists={lists} />
         </div>
       </div>
 
-      <div className="bg-[#f4f7f5]">
+      <div className={`${INTER_TEXT} bg-[#f4f7f5]`}>
         <div className="container-wide py-6 md:py-8">
           <h2 className="sr-only">
             {title} ({data.total.toLocaleString()})

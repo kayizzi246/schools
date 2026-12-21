@@ -1,29 +1,19 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { useAccess } from '@/components/access/access-provider';
 import { Button } from '@/components/ui/button';
-import { api } from '@/lib/api';
-import { ugx } from '@/lib/format';
 
 /**
  * Under the few results a visitor without a pass gets (owner, 2026-12-17): grey rows and one button that opens the
- * pass pop-up. The rows are empty shapes: the API does not send the other results.
+ * pass pop-up, without the price (owner, 2026-12-21). The rows are empty shapes: the API does not send the other results.
  */
 export function UnlockMore({ locked, total, noun }: { locked: number; total: number; noun: string }) {
   const router = useRouter();
   const { ready, unlocked, requirePass } = useAccess();
   const asked = useRef(false);
-  // The cheapest pass, so the price is clear before anyone types a phone number.
-  const [from, setFrom] = useState<number | null>(null);
-  useEffect(() => {
-    api<{ priceUGX: number }[]>('/access/plans')
-      .then((plans) => setFrom(Math.min(...plans.map((x) => x.priceUGX))))
-      .catch(() => undefined);
-  }, []);
-
   // Paid meanwhile (on a profile, or the server saw an expired session): get the full list.
   useEffect(() => {
     if (!ready || !unlocked || asked.current) return;
@@ -55,16 +45,7 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
             <Lock className="size-5 shrink-0 text-[#ffc46e]" aria-hidden />
             {n} more {noun}
           </h3>
-          <p className="mt-1.5 text-[17px] text-white/90">
-            {from !== null && Number.isFinite(from) ? (
-              <>
-                See them all from <strong className="whitespace-nowrap text-white">{ugx(from)}</strong>. Pay
-                once.
-              </>
-            ) : (
-              'One pass opens them all. Pay once.'
-            )}
-          </p>
+          <p className="mt-1.5 text-[17px] text-white/90">Get a pass to see them all.</p>
           <Button
             className="mt-3 min-h-12 w-full rounded-full text-[16px] sm:w-auto sm:px-6"
             onClick={() => requirePass(() => router.refresh())}

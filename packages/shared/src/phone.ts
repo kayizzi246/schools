@@ -19,3 +19,17 @@ export function maskPhone(phone: string): string {
   if (phone.length < 7) return '•••';
   return `${phone.slice(0, 4)} ${phone.slice(4, 7)} ••• ${phone.slice(-3)}`;
 }
+
+export type MobileNetwork = 'MTN' | 'AIRTEL';
+
+/**
+ * The mobile money network a Ugandan number belongs to, from its first digits; null for any other number.
+ * Only good for a hint: the payment itself never depends on it.
+ */
+export function mobileNetwork(input: string): MobileNetwork | null {
+  const prefix = normalizeUgPhone(input)?.slice(4, 6);
+  if (!prefix) return null;
+  if (['76', '77', '78', '79'].includes(prefix)) return 'MTN';
+  if (['70', '74', '75'].includes(prefix)) return 'AIRTEL';
+  return null;
+}

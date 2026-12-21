@@ -450,16 +450,16 @@ export function PassDialog({
                           value={p.code}
                           checked={choice === p.code}
                           onChoose={() => setChoice(p.code)}
-                          name={p.name}
-                          badge={p.code === cheapest && plans.length > 1 ? 'Best value' : undefined}
-                          note={
-                            <>
-                              {p.days === 1 ? '24 hours' : `${p.days} days`}
-                              <span className="max-sm:hidden"> of full access</span>
-                            </>
+                          // The title says "pass" already; screen readers still hear the full name.
+                          name={
+                            <span>
+                              {p.name.replace(/ pass$/i, '')}
+                              <span className="sr-only"> pass</span>
+                            </span>
                           }
+                          badge={p.code === cheapest && plans.length > 1 ? 'Best value' : undefined}
+                          note={p.days === 1 ? '24 hours' : `${p.days} days`}
                           priceUGX={p.priceUGX}
-                          under={p.days > 1 ? `${ugx(Math.round(p.priceUGX / p.days))} a day` : undefined}
                         />
                       ))}
                     </fieldset>

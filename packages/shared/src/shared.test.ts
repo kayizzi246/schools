@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   normalizeUgPhone,
   maskPhone,
+  mobileNetwork,
   splitEarning,
   searchParamsSchema,
   DISTRICTS,
@@ -24,6 +25,21 @@ describe('normalizeUgPhone', () => {
     expect(normalizeUgPhone(v)).toBeNull(),
   );
   it('masks', () => expect(maskPhone('+256772123456')).toBe('+256 772 ••• 456'));
+});
+
+describe('mobileNetwork', () => {
+  it.each([
+    ['0761234567', 'MTN'],
+    ['0772123456', 'MTN'],
+    ['+256 782 123 456', 'MTN'],
+    ['0791234567', 'MTN'],
+    ['0701234567', 'AIRTEL'],
+    ['0741234567', 'AIRTEL'],
+    ['256752123456', 'AIRTEL'],
+  ])('%s → %s', (input, out) => expect(mobileNetwork(input)).toBe(out));
+  it.each(['0712123456', '0414123456', '0772', ''])('no hint for "%s"', (v) =>
+    expect(mobileNetwork(v)).toBeNull(),
+  );
 });
 
 describe('splitEarning', () => {

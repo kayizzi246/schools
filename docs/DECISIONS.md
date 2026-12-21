@@ -1101,3 +1101,11 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Save and Buy without an account open the short sign-up (with a link to log in) instead of the login page; the item is
   saved by itself afterwards.
 - Left for the owner to decide: a help phone number, and sending a message to a school without choosing a password.
+
+## 2026-12-21 · Network hint in the payment pop-ups
+
+- The payment pop-ups say which network to choose ("MTN number: choose MTN MoMo next"), read from the first
+  digits of the account's phone (`mobileNetwork` in `packages/shared`): 076–079 MTN, 070 / 074 / 075 Airtel, no hint for
+  others. It is only a hint: nothing about the network is sent to Pesapal, whose page has the real choice.
+- The prefixes come from public lists, not from the UCC itself. Check them again if numbers can move between networks.
+- The pass rows have fewer words (owner, 2026-12-21): "Day · 24 hours" and the price, in bold; no price per day.

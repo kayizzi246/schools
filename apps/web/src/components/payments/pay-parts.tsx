@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { Check, Loader2, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { mobileNetwork } from '@edu/shared';
+import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { ugx } from '@/lib/format';
@@ -109,7 +111,7 @@ export function ChoiceRow({
   value: string;
   checked: boolean;
   onChoose: () => void;
-  name: string;
+  name: React.ReactNode;
   badge?: string;
   note: React.ReactNode;
   priceUGX: number;
@@ -132,7 +134,7 @@ export function ChoiceRow({
         <Check className="size-3.5" strokeWidth={3} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] leading-snug font-bold">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] leading-snug font-[800]">
           {name}
           {badge && (
             <span className="rounded-full bg-navy px-2 py-0.5 text-[12.5px] font-semibold text-white">
@@ -140,13 +142,29 @@ export function ChoiceRow({
             </span>
           )}
         </span>
-        <span className="block text-[14px] text-muted">{note}</span>
+        <span className="block text-[14.5px] font-semibold text-muted">{note}</span>
       </span>
       <span className="text-right whitespace-nowrap tabular-nums">
-        <strong className="block text-[17px] font-[800]">{ugx(priceUGX)}</strong>
+        <strong className="block text-[18px] font-[800]">{ugx(priceUGX)}</strong>
         {under && <span className="block text-[13.5px] text-muted">{under}</span>}
       </span>
     </label>
+  );
+}
+
+/**
+ * Which network to choose on Pesapal's page, read from the number of the account. Only a hint: Pesapal's page is
+ * theirs, and the person may pay from another number. `otherwise` is said for a number of another network.
+ */
+function NetworkHint({ where, otherwise }: { where: string; otherwise?: string }) {
+  const { user } = useAuth();
+  const network = user && mobileNetwork(user.phone);
+  if (!network) return otherwise ? <p>{otherwise}</p> : null;
+  return (
+    <p className="rounded-[12px] bg-[#eff7f1] px-3.5 py-2.5 text-center text-[14.5px] leading-snug text-ink">
+      <strong>{network === 'MTN' ? 'MTN' : 'Airtel'} number:</strong> choose{' '}
+      <strong>{network === 'MTN' ? 'MTN MoMo' : 'Airtel Money'}</strong> {where}
+    </p>
   );
 }
 
@@ -167,7 +185,7 @@ export function PayButton({
 }) {
   return (
     <>
-      <Button className={BIG} disabled={busy || disabled} onClick={onPay}>
+      <Button className={cn(BIG, 'font-[800]')} disabled={busy || disabled} onClick={onPay}>
         {busy ? (
           <Loader2 className="size-5 animate-spin" aria-hidden />
         ) : (
@@ -176,7 +194,10 @@ export function PayButton({
         Pay {priceUGX === undefined ? '' : ugx(priceUGX)}
       </Button>
       <div className="space-y-3 text-center text-[14px] text-muted">
-        <p>Next: choose MoMo, Airtel Money or card, then approve on your phone.</p>
+        <NetworkHint
+          where="next"
+          otherwise="Next: choose MoMo, Airtel Money or card, then approve on your phone."
+        />
         <p className="flex flex-wrap justify-center gap-1.5 text-[13px] font-bold">
           <span className="rounded-[7px] bg-[#ffcb05] px-2.5 py-1 text-[#1c2733]">MTN MoMo</span>
           <span className="rounded-[7px] bg-[#d90000] px-2.5 py-1 text-white">Airtel Money</span>
@@ -195,6 +216,7 @@ export function PayButton({
 export function PesapalFrame({ url }: { url: string }) {
   return (
     <div className="mt-3 space-y-3">
+      <NetworkHint where="below" />
       <iframe
         src={url}
         title="Pesapal payment"

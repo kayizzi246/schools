@@ -50,6 +50,7 @@ test('without a pass, View opens the pop-up at the phone step; a direct link goe
 
 test('a logged-in parent buys a pass inside the pop-up and lands on the profile', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'one purchase per run is enough');
+  test.setTimeout(90_000);
   await login(page, '+256700000002');
   const me = (await (await page.request.get(`${API}/access/me`)).json()) as { unlocked: boolean };
   test.skip(me.unlocked, 'This demo parent already has a pass from an earlier run');
@@ -69,18 +70,27 @@ test('a logged-in parent buys a pass inside the pop-up and lands on the profile'
     .then(() => true)
     .catch(() => false);
   test.skip(!mock, 'Needs PESAPAL_ENV=mock');
-  await pay.click();
-
+  // By keyboard: Playwright's mouse misses inside a frame while the site is zoomed (html zoom in globals.css).
+  // Again when the key came before the frame was ready.
   const done = page.getByRole('dialog', { name: 'Your pass is active' });
-  await expect(done).toBeVisible({ timeout: 20_000 });
+  await expect(async () => {
+    if (await pay.isVisible()) await pay.press('Enter', { timeout: 2_000 });
+    await expect(done).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 25_000 });
   await done.getByRole('button', { name: 'Continue' }).click();
+  // Congratulations over the profile that opens; it goes away by itself.
+  const party = page.getByRole('status').filter({ hasText: 'Congratulations!' });
+  await expect(party).toBeVisible();
   await expect(page).toHaveURL(/\/schools\/[^/?]+$/);
-  await expect(page.getByLabel('Message')).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/cel-profile.png' });
+  await expect(party).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByRole('heading', { name: 'School fees' })).toBeVisible();
 
   // My pass pop-up shows the payment.
   await page.getByRole('button', { name: 'My pass' }).first().click();
   const mine = page.getByRole('dialog', { name: 'My pass' });
-  await expect(mine.getByText(/day pass active/i)).toBeVisible();
+  await expect(mine.getByText('Day pass').first()).toBeVisible();
+  await expect(mine.getByText('Active', { exact: true })).toBeVisible();
   await expect(mine.getByText('Paid').first()).toBeVisible();
 });
 

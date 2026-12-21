@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, X, XCircle, type LucideIcon } from 'lucide-react';
 import { FormAlert } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { celebrate } from '@/lib/celebrate';
 import { ApiError } from '@/lib/api';
 import { ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -222,8 +223,14 @@ export function PaymentModal({
                   <div className="mt-3 space-y-4 text-center">
                     <CheckCircle2 className="mx-auto size-14 text-ok" aria-hidden />
                     <p className="text-[16px]">{doneText}</p>
-                    <Button className={BIG} onClick={onClose}>
-                      Done
+                    <Button
+                      className={BIG}
+                      onClick={() => {
+                        onClose();
+                        celebrate(doneText);
+                      }}
+                    >
+                      Continue
                     </Button>
                   </div>
                 )}

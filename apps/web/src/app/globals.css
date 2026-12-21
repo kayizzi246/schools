@@ -337,6 +337,36 @@ html:has(.dash-dark),
 }
 
 /* Pop-ups (the reviews list): rise in from just below, never from nothing. */
+/* Paper of the "Congratulations!" after a payment (celebration.tsx) */
+.celebrate-piece {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 8px;
+  height: 15px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: celebrate-fall 3s both;
+}
+@keyframes celebrate-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  30% {
+    transform: translate(calc(var(--x) * 0.8), var(--up)) rotate(calc(var(--turn) * 0.4));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), 60vh) rotate(var(--turn));
+    opacity: 0;
+  }
+}
 @keyframes review-pop {
   from {
     opacity: 0;

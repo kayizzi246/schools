@@ -35,6 +35,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { celebrate } from '@/lib/celebrate';
 import { ApiError, api } from '@/lib/api';
 import { BRAND } from '@/lib/brand';
 import { ugx } from '@/lib/format';
@@ -486,7 +487,11 @@ export function PassDialog({
                   <Button
                     className={BIG}
                     autoFocus
-                    onClick={mode === 'gate' ? onUnlocked : () => setStep('mine')}
+                    onClick={() => {
+                      if (mode === 'gate') onUnlocked();
+                      else setStep('mine');
+                      celebrate('Your pass is active. Every profile is open.');
+                    }}
                   >
                     {mode === 'gate' ? 'Continue' : 'See my pass'}
                   </Button>

@@ -1134,3 +1134,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - `/schools/international` is a section page like Primary: schools with the curriculum Cambridge or IB (no new field in
   the database). Tile on the home page, link in the menu and footer.
 - The Excel template has a Curriculum column, so uploaded schools can be international too; empty means UNEB.
+
+## 2026-12-21 · Congratulations after a payment
+
+- "Continue" after a confirmed payment (pass, material, plan) calls `celebrate(text)` (`apps/web/src/lib/celebrate.ts`);
+  `Celebration` in the root layout shows the card and confetti for 6 seconds over the next page. CSS only, no library;
+  no confetti with reduced motion.

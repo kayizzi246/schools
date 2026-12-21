@@ -3,6 +3,7 @@ import { GeistSans } from 'geist/font/sans';
 import localFont from 'next/font/local';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
+import { Celebration } from '@/components/payments/celebration';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 import { NavProgress } from '@/components/layout/nav-progress';
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <AccessProvider>{children}</AccessProvider>
         </AuthProvider>
+        <Celebration />
         <AppShellClient />
       </body>
     </html>

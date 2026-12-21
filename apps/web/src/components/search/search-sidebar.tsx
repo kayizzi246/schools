@@ -8,29 +8,28 @@ import {
   HelpCircle,
   School,
   Store,
-  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { Category } from '@edu/shared';
 
-type Help = { title: string; text: string; href: string; Icon: LucideIcon; tone: string };
+type Help = { title: string; href: string; Icon: LucideIcon; tone: string };
 
 const CTA: Record<Category, { title: string; text: string; button: string; href: string }> = {
   schools: {
     title: 'Not sure which school fits?',
-    text: 'Compare up to 3 schools side by side: fees, day or boarding, results and parent reviews.',
+    text: 'Compare up to 3 side by side.',
     button: 'Compare schools',
     href: '#compare',
   },
   institutions: {
     title: 'Choosing a course?',
-    text: 'Compare programmes side by side: tuition, duration, intakes and entry requirements.',
+    text: 'Compare up to 3 side by side.',
     button: 'Compare programmes',
     href: '#compare',
   },
   materials: {
     title: 'Revise for free',
-    text: 'Past papers, notes and revision guides you can download today, checked by our team.',
+    text: 'Past papers, notes and guides.',
     button: 'Free materials',
     href: '/materials?price=FREE',
   },
@@ -39,7 +38,6 @@ const CTA: Record<Category, { title: string; text: string; button: string; href:
 const HELP: (Help & { not?: Category })[] = [
   {
     title: 'Schools',
-    text: 'Nursery, primary and secondary',
     href: '/schools',
     Icon: School,
     tone: 'bg-[#e3ebf8] text-[#22488f]',
@@ -47,7 +45,6 @@ const HELP: (Help & { not?: Category })[] = [
   },
   {
     title: 'Universities & colleges',
-    text: 'Degrees, diplomas and certificates',
     href: '/institutions',
     Icon: GraduationCap,
     tone: 'bg-[#e7e2fb] text-[#4b2fa3]',
@@ -55,35 +52,31 @@ const HELP: (Help & { not?: Category })[] = [
   },
   {
     title: 'Past papers',
-    text: 'UNEB papers, many with answers',
     href: '/materials/past-papers',
     Icon: FileText,
     tone: 'bg-[#fdf0df] text-[#8a4b00]',
   },
   {
     title: 'Compare side by side',
-    text: 'Fees, reviews and facts in one table',
     href: '#compare',
     Icon: GitCompareArrows,
     tone: 'bg-[#dff3e6] text-[#1d6b37]',
   },
   {
     title: 'List your school',
-    text: 'Free listing for schools and colleges',
     href: '/for-schools',
     Icon: Store,
     tone: 'bg-[#fbe3e1] text-[#a3261b]',
   },
   {
     title: 'How it works',
-    text: 'Search, compare, enquire and apply',
     href: '/how-it-works',
     Icon: HelpCircle,
     tone: 'bg-[#eef2f8] text-navy',
   },
 ];
 
-/** Right column of the search pages: a dark call-to-action card and "More ways we help". */
+/** Right column of the search pages: a dark call-to-action card and a short list of links (titles only: owner, 2026-12-21). */
 export function SearchSidebar({ category }: { category: Category }) {
   const cta = CTA[category];
   return (
@@ -92,14 +85,8 @@ export function SearchSidebar({ category }: { category: Category }) {
       className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
     >
       <div className="on-green rounded-[14px] bg-navy-deep p-4 text-white">
-        <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-[0.12em] text-orange uppercase">
-          <span className="size-1.5 rounded-full bg-orange" aria-hidden /> We can help
-        </p>
-        <span className="mt-3 grid size-10 place-items-center rounded-[10px] bg-white/10 ring-1 ring-white/15">
-          <Users className="size-5 text-orange" aria-hidden />
-        </span>
-        <h2 className="mt-3 text-[19px] leading-snug font-extrabold text-white">{cta.title}</h2>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/90">{cta.text}</p>
+        <h2 className="text-[19px] leading-snug font-extrabold text-white">{cta.title}</h2>
+        <p className="mt-1 text-[14.5px] leading-relaxed text-white/90">{cta.text}</p>
         <Link
           href={cta.href}
           className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
@@ -110,25 +97,24 @@ export function SearchSidebar({ category }: { category: Category }) {
 
       <nav aria-labelledby="more-ways" className="rounded-[14px] border border-line bg-white p-3">
         <h2 id="more-ways" className="text-[12.5px] font-bold tracking-[0.1em] text-muted uppercase">
-          More ways we help
+          More
         </h2>
         <ul className="mt-2 divide-y divide-line">
-          {HELP.filter((h) => h.not !== category).map(({ title, text, href, Icon, tone }) => (
-            <li key={href}>
-              <Link href={href} className="group flex min-h-14 items-center gap-3 py-2.5">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${tone}`}>
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-bold text-ink group-hover:text-navy">
+          {HELP.filter((h) => h.not !== category && h.href !== cta.href).map(
+            ({ title, href, Icon, tone }) => (
+              <li key={href}>
+                <Link href={href} className="group flex min-h-12 items-center gap-3 py-1.5">
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${tone}`}>
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 text-[14.5px] font-bold text-ink group-hover:text-navy">
                     {title}
                   </span>
-                  <span className="block text-[13.5px] leading-snug text-muted">{text}</span>
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
-              </Link>
-            </li>
-          ))}
+                  <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+                </Link>
+              </li>
+            ),
+          )}
         </ul>
       </nav>
     </aside>

@@ -828,7 +828,7 @@ export function DashboardShell({
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 {!superLook && (
                   <>
-                    <Logo dark={!dark} className="mt-1.5 mb-4 pl-1" />
+                    <Logo className="mt-1.5 mb-4 pl-1" />
                     <SectionSwitch
                       title={nav.title}
                       role={role}

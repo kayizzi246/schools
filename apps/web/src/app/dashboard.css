@@ -1,5 +1,5 @@
 /* Dashboard look (owner, 2026-12-16): the structure and feel of the hosting.com customer dashboard. White page, a top
-   bar over the full width, a light sidebar, a deep green welcome band with the number bar over its edge, and flat cards
+   bar over the full width, a deep green menu (owner, 2026-12-21; before: white), a deep green welcome band with the number bar over its edge, and flat cards
    with a hairline edge. Type: Host Grotesk (free, OFL), the closest match to their Aeonik (a paid font); text 400,
    titles, menu and buttons 500, the one main button of a block 700.
    Loaded by app/dashboard/layout.tsx only. */
@@ -61,9 +61,28 @@ body:has(.dash-shell) p {
   border-bottom: 1px solid var(--dash-edge);
   background-color: var(--dash-page);
 }
-.dash-side {
-  border-right: 1px solid var(--dash-edge);
-  background-color: var(--dash-page);
+/* The menu: deep green with white text, on phones too (the super admin's is black: dashboard-super.css). */
+.dash-side,
+.dash-drawer.dash-drawer {
+  --color-ink: #ffffff;
+  --color-muted: #cfe0d5;
+  --dash-soft: rgb(255 255 255 / 0.1);
+  --dash-edge: rgb(255 255 255 / 0.18);
+  --dash-page: #1a6038;
+  --scroll-thumb: #5f9a76;
+  --scroll-thumb-on: #ffc46e;
+  --scroll-track: #0f3f22;
+  border: 0;
+  background-color: #0f3f22;
+  color: #ffffff;
+}
+:is(.dash-side, .dash-drawer) .dash-row[aria-current='page'] {
+  background-color: #ffffff;
+  color: #14532d;
+}
+:is(.dash-side, .dash-drawer) :is(a, button):focus-visible {
+  outline: 3px solid #ffc46e;
+  outline-offset: 2px;
 }
 .dash-soft {
   background-color: var(--dash-soft);
@@ -98,12 +117,12 @@ button.dash-tint:hover {
   background-color: var(--dash-soft);
 }
 .dash-handle {
-  border: 1px solid var(--dash-edge);
-  background-color: var(--dash-page);
-  color: var(--color-ink);
+  border: 1px solid #e4e4e7;
+  background-color: #ffffff;
+  color: #14532d;
 }
 .dash-handle:hover {
-  background-color: var(--dash-soft);
+  background-color: #effaf1;
 }
 
 /* The main action: our orange running into gold (text #094a0b, 4.9:1 or better). */

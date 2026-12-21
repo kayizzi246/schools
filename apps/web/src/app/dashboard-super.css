@@ -57,6 +57,20 @@ body:has(.dash-super) {
   --color-muted: #b5aaa3;
   --color-orange-text: #ff9d6e;
 }
+/* Scrollbars in the warm greys of this dashboard (the bar itself is in globals.css). */
+html:has(.dash-super),
+.dash-super {
+  --scroll-thumb: #a3968e;
+  --scroll-thumb-on: #a83a0c;
+  --scroll-track: #faf8f4;
+}
+html:has(.dash-super.dash-dark),
+.dash-super.dash-dark,
+.dash-super .dash-side {
+  --scroll-thumb: #7d706a;
+  --scroll-thumb-on: #ff9d6e;
+  --scroll-track: #14100e;
+}
 /* A preview of the public site keeps the site's own green. */
 .dash-super .on-green {
   --color-navy: #14532d;

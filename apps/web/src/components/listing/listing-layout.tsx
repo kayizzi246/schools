@@ -313,7 +313,7 @@ export function SimilarStrip({
       <h2 id="similar-title" className="mb-3 text-[19px] font-extrabold text-ink">
         {title}
       </h2>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] md:mx-0 md:px-0">
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
         {items.map((x) => (
           <li key={x.href} className="w-[220px] shrink-0 snap-start">
             <Link

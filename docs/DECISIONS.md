@@ -1116,3 +1116,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   Kampala day. The first day counts only from the hour the period starts, so the days add up to the totals above them.
 - `SuperTabs` (`components/dashboard/super-tabs.tsx`) is the one tab design of this dashboard: home page and review queue.
   Moderators keep the plain tabs.
+
+## 2026-12-21 · Scrollbars and search bar text
+
+- One scrollbar for the whole site in `globals.css` (`::-webkit-scrollbar`), only with a mouse. `scrollbar-width: thin`
+  is not used any more: Chrome then ignores our style and draws its own grey bar with arrows.
+- The search bar's text is normal weight and 18px (before: 16px extra-bold).

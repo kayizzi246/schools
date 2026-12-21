@@ -331,7 +331,7 @@ function Cards({
         style={rows}
         className={cn(
           'relative flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto bg-[#eef3f0] p-3 [scrollbar-width:none] lg:p-3',
-          'lg:grid lg:snap-none lg:[grid-template-rows:var(--rows-lg)] lg:gap-x-3 lg:gap-y-0 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:thin]',
+          'lg:grid lg:snap-none lg:[grid-template-rows:var(--rows-lg)] lg:gap-x-3 lg:gap-y-0 lg:overflow-x-hidden lg:overflow-y-auto',
           cols.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2',
         )}
       >

@@ -68,6 +68,66 @@
   --text-5xl--line-height: 1.1;
 }
 
+/* Scrollbars on the whole site (owner, 2026-12-21): a slim rounded bar in the brand green, without arrows or a grey
+   track; it grows and darkens under the mouse. Only with a mouse: phones keep their own bars, which hide themselves.
+   Do not set scrollbar-width: thin or scrollbar-color anywhere: Chrome then ignores all of this and draws its own bar.
+   scrollbar-width: none still hides a bar. */
+:root {
+  --scroll-thumb: #6f9880;
+  --scroll-thumb-on: #14532d;
+  --scroll-track: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    background-color: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  ::-webkit-scrollbar-track {
+    /* Stays clear of the round corners of cards and pop-ups. */
+    margin: 14px;
+    background-color: transparent;
+  }
+  html::-webkit-scrollbar-track {
+    margin: 0;
+    background-color: var(--scroll-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    min-width: 44px;
+    min-height: 44px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--scroll-thumb);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--scroll-thumb-on);
+  }
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+}
+/* Firefox has no such parts: its own slim bar in the same colour. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+html:has(.dash-dark),
+.dash-dark {
+  --scroll-thumb: #5f7a70;
+  --scroll-thumb-on: #a9c9b8;
+  --scroll-track: #0a1616;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

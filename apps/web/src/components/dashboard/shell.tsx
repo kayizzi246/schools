@@ -777,7 +777,7 @@ export function DashboardShell({
         <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
         {!small && action.label}
       </Link>
-      <nav aria-label="Dashboard" className="min-h-0 flex-1 lg:overflow-y-auto lg:[scrollbar-width:thin]">
+      <nav aria-label="Dashboard" className="min-h-0 flex-1 lg:overflow-y-auto">
         <NavList items={nav.items} pathname={pathname} collapsed={small} onNavigate={onNavigate} />
       </nav>
       {!small && (

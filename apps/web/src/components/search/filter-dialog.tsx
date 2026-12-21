@@ -279,7 +279,7 @@ export function FilterDialog({
                 end ? tops.length - 1 : Math.max(0, tops.filter((t) => t <= b.scrollTop + 60).length - 1),
               );
             }}
-            className="relative min-w-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-3 pb-6 [scrollbar-width:thin]"
+            className="relative min-w-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-3 pb-6"
           >
             {basics}
             {sections.map((s) => (

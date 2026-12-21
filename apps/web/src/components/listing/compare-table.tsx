@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowRight, Check, Minus, Plus, Scale, Star, Trash2, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, Plus, Scale, Star, Trash2, X, Zap } from 'lucide-react';
 import { useAccess } from '@/components/access/access-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
@@ -59,6 +59,16 @@ function winner(values: (number | null)[], pick: 'min' | 'max'): number | null {
   return known.filter((v) => v === best).length === 1 ? values.indexOf(best) : null;
 }
 
+/** Shown elsewhere on the card, or only on the profile. */
+const NOT_FACTS = ['Rating', 'Reviews', 'Facilities', 'District', 'Students', 'Founded'];
+/** Facilities named on a card before "+7". */
+const FACILITIES = 6;
+/** "Fees from (per term)" → "Per term": the amount already says it is money. */
+const priceLabel = (k: string) => {
+  const per = /\((per \w+)\)/.exec(k)?.[1];
+  return per ? per[0]!.toUpperCase() + per.slice(1) : k;
+};
+
 /** True on screens wide enough for three facts side by side in a card (the pop-up only renders in the browser). */
 const WIDE = '(min-width: 1280px)';
 const useWide = () =>
@@ -76,6 +86,8 @@ const useWide = () =>
  * Compare: one card per item with its photo, price against the others, facts and ticked facilities. On laptops the
  * cards stand side by side with their rows lined up (subgrid) and the photo gives up height first, so everything
  * fits one screen. On phones and tablets the same cards are a swipe carousel with name tabs.
+ * Few words (owner, 2026-12-21): the district sits on the photo, students and founding year stay on the profile, and
+ * each card names only the facilities it has, the special ones first, with the rest behind "+7".
  */
 export function CompareTable({ onClose }: { onClose: () => void }) {
   const items = useCompare();
@@ -227,6 +239,7 @@ function Cards({
   const perRow = useWide() ? 3 : 2;
   // The fact or facility under the mouse lights up in every card.
   const [hover, setHover] = useState<string | null>(null);
+  const [allShown, setAllShown] = useState(false);
 
   const keys = [...new Set(cols.flatMap((c) => Object.keys(c.rows)))];
   const priceKey = keys.find((k) => /fees|tuition|price/i.test(k) && !/highest/i.test(k));
@@ -249,7 +262,7 @@ function Cards({
     (k) =>
       k !== priceKey &&
       k !== topKey &&
-      !['Rating', 'Reviews', 'Facilities'].includes(k) &&
+      !NOT_FACTS.includes(k) &&
       cols.some((c) => show(k, c.rows[k] ?? null) !== EMPTY) &&
       (!onlyDiff || differs(k)),
   );
@@ -342,6 +355,12 @@ function Cards({
           const reviews = num(c.rows.Reviews);
           const href = `${HREF[category]}/${c.slug}`;
           const has = list(c.rows.Facilities);
+          // What only this one has first, what they all have last.
+          const mine = facilities
+            .filter((f) => has.includes(f))
+            .sort((a, b) => countWith(a) - countWith(b) || a.localeCompare(b));
+          const named = allShown ? mine : mine.slice(0, FACILITIES);
+          const district = show('District', c.rows.District ?? null);
           return (
             <li
               key={c.id}
@@ -375,10 +394,10 @@ function Cards({
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-white">
                   <span className="inline-flex items-center gap-1">
                     <Star className="size-3.5 fill-[#ffc46e] text-[#ffc46e]" aria-hidden />
-                    {rating
-                      ? `${rating.toFixed(1)}${reviews ? ` (${reviews} review${reviews === 1 ? '' : 's'})` : ''}`
-                      : 'No reviews yet'}
+                    {rating ? `${rating.toFixed(1)}${reviews ? ` (${reviews})` : ''}` : 'No reviews'}
+                    {!!rating && !!reviews && <span className="sr-only"> reviews</span>}
                   </span>
+                  {district !== EMPTY && <span>· {district}</span>}
                   {topRated === i && <Badge>Top rated</Badge>}
                 </p>
               </div>
@@ -387,7 +406,10 @@ function Cards({
                 {priceKey && (
                   <>
                     <p className="flex min-h-5 items-center justify-between gap-2 text-[13.5px] text-muted">
-                      {priceKey}
+                      <span>
+                        <span className="sr-only">{priceKey}</span>
+                        <span aria-hidden>{priceLabel(priceKey)}</span>
+                      </span>
                       {lowest !== null && price === lowest ? (
                         <Badge>{shared ? 'Joint lowest' : 'Lowest'}</Badge>
                       ) : (
@@ -437,7 +459,7 @@ function Cards({
                   )}
                 >
                   {row.map((k) => {
-                    const v = show(k, c.rows[k] ?? null);
+                    const v = show(k, c.rows[k] ?? null).replace(/^within /, '');
                     const top1 = k === repliesKey && fastest === i;
                     const same = cols.length > 1 && !differs(k);
                     return (
@@ -450,7 +472,7 @@ function Cards({
                         )}
                       >
                         <dt className="truncate text-[12.5px] leading-tight text-muted" title={k}>
-                          {k === repliesKey ? 'Replies' : k}
+                          {k === repliesKey ? 'Replies in' : k}
                         </dt>
                         <dd
                           className={cn(
@@ -483,26 +505,30 @@ function Cards({
                 <div className="px-4 pt-2 roomy:pt-3">
                   <p className="flex min-h-5 items-center gap-2 text-[14.5px] font-[600] text-ink">
                     Facilities
-                    <span className="text-[13.5px] font-normal text-muted tabular-nums">
-                      {has.length} of {allFacilities.length}
-                    </span>
-                    {best === i && (
-                      <span className="ml-auto">
-                        <Badge>Most</Badge>
-                      </span>
+                    <span className="text-[13.5px] font-normal text-muted tabular-nums">{has.length}</span>
+                    {best === i && <Badge>Most</Badge>}
+                    {mine.length > FACILITIES && (
+                      <button
+                        type="button"
+                        aria-expanded={allShown}
+                        onClick={() => setAllShown((v) => !v)}
+                        className="-my-3 ml-auto min-h-11 rounded-full px-2 text-[13.5px] font-medium text-navy hover:underline"
+                      >
+                        {allShown ? 'Less' : `+${mine.length - FACILITIES}`}
+                        <span className="sr-only"> facilities</span>
+                      </button>
                     )}
                   </p>
                   <ul className="mt-1 -ml-1 grid grid-cols-2 gap-x-1 xl:grid-cols-[repeat(3,auto)] roomy:mt-1.5 roomy:gap-y-0.5">
-                    {facilities.map((f) => {
-                      const yes = has.includes(f);
-                      const only = yes && cols.length > 1 && countWith(f) === 1;
+                    {named.map((f) => {
+                      const only = cols.length > 1 && countWith(f) === 1;
                       return (
                         <li
                           key={f}
                           onMouseEnter={() => setHover(f)}
                           className={cn(
-                            'flex min-w-0 items-center gap-1 rounded-full px-1 py-px text-[13.5px] leading-[1.5] tracking-[-0.015em] transition-colors',
-                            only ? 'font-medium text-ink' : yes ? 'text-ink' : 'text-muted',
+                            'flex min-w-0 items-center gap-1 rounded-full px-1 py-px text-[13.5px] text-ink leading-[1.5] tracking-[-0.015em] transition-colors',
+                            only && 'font-medium',
                             hover === f && 'bg-[#eef3f0]',
                           )}
                         >
@@ -510,25 +536,15 @@ function Cards({
                             aria-hidden
                             className={cn(
                               'grid size-4 shrink-0 place-items-center rounded-full',
-                              only
-                                ? 'bg-[#1d7a45] text-white'
-                                : yes
-                                  ? 'bg-[#d9f2e2] text-[#1d6b37]'
-                                  : 'text-[#9aa6b1]',
+                              only ? 'bg-[#1d7a45] text-white' : 'bg-[#d9f2e2] text-[#1d6b37]',
                             )}
                           >
-                            {yes ? (
-                              <Check className="size-2.5" strokeWidth={3.5} />
-                            ) : (
-                              <Minus className="size-2.5" strokeWidth={3} />
-                            )}
+                            <Check className="size-2.5" strokeWidth={3.5} />
                           </span>
                           <span className="truncate" title={f}>
                             {f}
                           </span>
-                          <span className="sr-only">
-                            {only ? ': yes, only here' : yes ? ': yes' : ': no'}
-                          </span>
+                          {only && <span className="sr-only">: only here</span>}
                         </li>
                       );
                     })}
@@ -543,7 +559,7 @@ function Cards({
                   aria-label={`View ${c.name}`}
                   className={cn(buttonVariants({ variant: 'navy' }), 'w-full rounded-full')}
                 >
-                  View {category === 'institutions' ? 'profile' : NOUN[category]}
+                  View
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>

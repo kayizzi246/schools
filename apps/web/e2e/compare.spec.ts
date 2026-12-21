@@ -137,13 +137,18 @@ test('best values are marked, and only the differences can be shown', async ({ p
   await expect(cols.nth(1)).toContainText('Top rated');
   await expect(cols.nth(1)).toContainText('540,000 more than the lowest');
   await expect(cols.nth(0)).toContainText('(fastest)');
-  await expect(cols.nth(2)).toContainText('13 of 13');
+  await expect(cols.nth(2)).toContainText('Most');
+  // Six facilities by name, the special ones first; the rest behind "+7".
+  await expect(cols.nth(2).getByRole('listitem')).toHaveCount(6);
   await expect(cols.nth(2).getByRole('listitem').filter({ hasText: 'School farm' })).toContainText(
     'only here',
   );
-  await expect(cols.nth(0)).toContainText('District');
+  await cols.nth(2).getByRole('button', { name: '+7 facilities' }).click();
+  await expect(cols.nth(2).getByRole('listitem')).toHaveCount(13);
+  await expect(cols.nth(0)).toContainText('Wakiso');
+  await expect(cols.nth(0)).toContainText('Gender');
   await dialog.getByRole('switch').click();
-  await expect(cols.nth(0)).not.toContainText('District');
+  await expect(cols.nth(0)).not.toContainText('Gender');
   await expect(cols.nth(0)).toContainText('Religion');
   await dialog.getByRole('button', { name: 'Remove Lakeview Nursery School' }).click();
   await expect(cols).toHaveCount(2);

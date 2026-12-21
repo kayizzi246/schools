@@ -25,7 +25,8 @@ import {
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { API_URL, ApiError, api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
+import { downloadFile } from '@/lib/download';
 import { EMPTY, date, dateTime, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { SuperOverview } from './super-overview';
@@ -1098,20 +1099,10 @@ export function AdminReports() {
     setErr(null);
     setBusy(`${name}-${format}`);
     try {
-      const url = `${API_URL}/admin/reports/${name}?from=${from}&to=${to}&format=${format}`;
-      let res = await fetch(url, { credentials: 'include' });
-      if (
-        res.status === 401 &&
-        (await fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include' })).ok
-      )
-        res = await fetch(url, { credentials: 'include' });
-      if (!res.ok) throw new Error(`Could not build the report (${res.status})`);
-      const blob = await res.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${name}-${from}-to-${to}.${format}`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await downloadFile(
+        `/admin/reports/${name}?from=${from}&to=${to}&format=${format}`,
+        `${name}-${from}-to-${to}.${format}`,
+      );
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Download failed');
     } finally {

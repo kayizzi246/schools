@@ -46,6 +46,33 @@ describe('Admin adds schools (e2e)', () => {
     await admin.post('/admin/schools').send(body).expect(409);
   });
 
+  it('gives an Excel template that can be filled in and uploaded; empty it says so', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    await moderator.get('/admin/schools/upload/template').expect(403);
+    const res = await admin
+      .get('/admin/schools/upload/template')
+      .buffer(true)
+      .parse((r, done) => {
+        const parts: Buffer[] = [];
+        r.on('data', (c: Buffer) => parts.push(c));
+        r.on('end', () => done(null, Buffer.concat(parts)));
+      })
+      .expect(200);
+    expect(res.headers['content-disposition']).toContain('schools-template.xlsx');
+    const upload = (file: Buffer) =>
+      admin.post('/admin/schools/upload/preview').attach('file', file, 'schools-template.xlsx');
+    const empty = await upload(res.body as Buffer).expect(400);
+    expect(empty.body.message).toMatch(/no schools in this file yet/);
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(res.body as ArrayBuffer);
+    const district = wb.getWorksheet('Lists')!.getCell('A2').value as string;
+    wb.getWorksheet('Schools')!.getRow(2).values = [`Template Primary ${tag}`, district, 'Primary'];
+    const filled = await upload(Buffer.from(await wb.xlsx.writeBuffer())).expect(201);
+    expect(filled.body).toMatchObject({ total: 1, ready: 1 });
+  });
+
   it('reads an Excel table, previews it, then adds only the ready rows', async () => {
     const district = await prisma.district.findFirstOrThrow({ select: { name: true } });
     const wb = new ExcelJS.Workbook();

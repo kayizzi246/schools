@@ -1122,3 +1122,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - One scrollbar for the whole site in `globals.css` (`::-webkit-scrollbar`), only with a mouse. `scrollbar-width: thin`
   is not used any more: Chrome then ignores our style and draws its own grey bar with arrows.
 - The search bar's text is normal weight and 18px (before: 16px extra-bold).
+
+## 2026-12-21 · Excel template for "Upload schools"
+
+- `GET /admin/schools/upload/template` (`apps/api/src/admin/school-template.ts`): sheets Schools (headings only, lists to
+  choose from), Example, Help and Lists. The upload reads only "Schools", so the made-up examples never go live.
+- A test checks that every heading and every choice is one the upload understands: change both files together.

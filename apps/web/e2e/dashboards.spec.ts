@@ -39,6 +39,9 @@ test('admin adds schools: Add a school and Upload schools open from the overview
     .getByRole('link', { name: /Upload schools/ })
     .click();
   await expect(page.getByRole('heading', { name: 'Upload schools' })).toBeVisible();
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Excel template' }).click();
+  expect((await file).suggestedFilename()).toBe('schools-template.xlsx');
   await page.goto('/dashboard/admin/schools/new');
   await expect(page.getByRole('heading', { name: 'Add a school' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add school (goes live)' })).toBeVisible();

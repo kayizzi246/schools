@@ -153,6 +153,19 @@ export class AdminController {
     return this.schools.create(user, b);
   }
 
+  /** An Excel file with the right headings and lists, to fill in and upload. */
+  @Get('schools/upload/template')
+  @Auth('SUPER_ADMIN')
+  async schoolTemplate(@Res() res: Response) {
+    const file = await this.schools.template();
+    res
+      .set({
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="schools-template.xlsx"',
+      })
+      .send(file);
+  }
+
   /** Read a PDF / Excel table of schools and show what would be added. Writes nothing. */
   @Post('schools/upload/preview')
   @Auth('SUPER_ADMIN')

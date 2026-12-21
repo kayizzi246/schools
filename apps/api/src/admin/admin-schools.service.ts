@@ -5,6 +5,7 @@ import type { RequestUser } from '../common/request-user';
 import { ManageService } from '../manage/manage.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { fileKind, linesFromExcel, linesFromPdf, readRow, toTable, type ParsedRow } from './school-import';
+import { schoolTemplate } from './school-template';
 
 /** The year fees are for: this year in Kampala. */
 const thisYear = () => new Date(Date.now() + 3 * 3600_000).getUTCFullYear();
@@ -45,6 +46,11 @@ export class AdminSchoolsService {
     const r = await this.insert(admin, input, d, 'form');
     this.audit.revalidate(['listings']);
     return r;
+  }
+
+  /** The Excel file to fill in, with today's districts in its list. */
+  async template() {
+    return schoolTemplate(await this.prisma.district.findMany({ select: { name: true } }));
   }
 
   /** Reads the file and says, row by row, what would be added. Writes nothing. */
@@ -108,6 +114,10 @@ export class AdminSchoolsService {
         lines.length
           ? 'No table found. The first row of the table needs headings, at least “Name” and “District”.'
           : 'No text found in the file. A scanned PDF has no text: type the table in Excel instead.',
+      );
+    if (!table.rows.length)
+      throw new BadRequestException(
+        'There are no schools in this file yet. In our template, fill in the sheet “Schools”.',
       );
     if (table.rows.length > 1000) throw new BadRequestException('At most 1,000 schools per file');
     const districts = await this.prisma.district.findMany({ select: { id: true, slug: true, name: true } });

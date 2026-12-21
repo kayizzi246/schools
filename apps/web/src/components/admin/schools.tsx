@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { CheckCircle2, ExternalLink, FileUp, TriangleAlert, Upload, X } from 'lucide-react';
+import { CheckCircle2, Download, ExternalLink, FileUp, TriangleAlert, Upload, X } from 'lucide-react';
 import { PageHeader, Panel } from '@/components/dashboard/ui';
 import { TextField } from '@/components/dashboard/fields';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -10,6 +10,7 @@ import { ProfileForm } from '@/components/portal/profile-form';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { downloadFile } from '@/lib/download';
 import { label, ugx } from '@/lib/format';
 
 const digits = (v: string) => Number(v.replace(/[^\d]/g, '')) || 0;
@@ -148,13 +149,26 @@ export function AdminUploadSchools() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pick, setPick] = useState<Set<number>>(new Set());
   const [result, setResult] = useState<Result | null>(null);
-  const { pending, error, run } = useSubmit();
+  const { pending, error, run, setError } = useSubmit();
 
   const send = (path: string, lines?: number[]) => {
     const body = new FormData();
     body.append('file', file!);
     if (lines) body.append('lines', lines.join(','));
     return api(path, { method: 'POST', body });
+  };
+
+  const [saving, setSaving] = useState(false);
+  const template = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await downloadFile('/admin/schools/upload/template', 'schools-template.xlsx');
+    } catch {
+      setError('Could not download the template. Check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const check = async (f: File) => {
@@ -197,6 +211,16 @@ export function AdminUploadSchools() {
       <div className="space-y-4">
         {!preview && !result && (
           <Panel title="1. Choose the file">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 text-[15px] text-ink">
+                <span className="font-medium">No file yet?</span> Fill in our Excel template: it has the right
+                headings, lists to choose from and examples.
+              </p>
+              <Button variant="outline" onClick={() => void template()} disabled={saving}>
+                <Download className="size-4" aria-hidden />
+                {saving ? 'Preparing…' : 'Download Excel template'}
+              </Button>
+            </div>
             <label
               className="flex cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed border-line bg-page px-4 py-7 text-center hover:border-navy/40 focus-within:ring-4 focus-within:ring-[#2a7a4f]/20"
               onDragOver={(e) => e.preventDefault()}
@@ -226,8 +250,8 @@ export function AdminUploadSchools() {
             <div className="mt-3 text-[14.5px] text-muted">
               <p className="font-medium text-ink">The first row of the table must be headings. Needed:</p>
               <p className="mt-1">
-                <b>Name</b> and <b>District</b>. Also read when there: Level (Nursery, Primary, O-Level,
-                A-Level), Day / Boarding, Fees, Phone, WhatsApp, Email, Website, Address, Gender, Religion.
+                <b>Name</b>, <b>District</b> and <b>Level</b> (Nursery, Primary, O-Level, A-Level). Also read
+                when there: Day / Boarding, Fees, Phone, WhatsApp, Email, Website, Address, Gender, Religion.
               </p>
               <p className="mt-1">
                 A scanned PDF (a photo of paper) has no text to read: type the table in Excel instead.

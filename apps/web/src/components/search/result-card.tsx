@@ -18,9 +18,11 @@ import { ResultLink } from './result-link';
  * name and place, then columns split by thin lines: rating, key facts, price, and the actions (a two-part View /
  * Compare box and Save). Featured (paid) results never get a rank number: they show "Featured" instead, so payment
  * never looks like a ranking. All rows have the same height on desktop.
+ * Few words, more air (owner, 2026-12-21): "Verified" is a green tick, one star with the number of reviews, only the
+ * facts that tell listings apart, and the price without the label the column title already gives.
  */
 export const RANK_COLS =
-  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.4fr)_minmax(168px,0.8fr)_194px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
+  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.3fr)_minmax(188px,0.8fr)_194px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.4fr)_minmax(192px,0.9fr)_232px]';
 /**
  * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
  * scrolls sideways: logo + name across the full width (Featured or the rank in the small line under it), key facts,
@@ -30,7 +32,7 @@ const CARD_SM =
   "max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-y-1 max-xl:px-2.5 max-xl:py-1.5 max-xl:[grid-template-areas:'name_name'_'facts_facts'_'price_act']";
 /** The same row without the number column (similar items on profile pages). */
 const PLAIN_COLS =
-  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.4fr)_minmax(168px,0.8fr)_194px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.5fr)_minmax(176px,0.9fr)_232px]';
+  'xl:grid-cols-[minmax(0,2.2fr)_104px_minmax(0,1.3fr)_minmax(188px,0.8fr)_194px] 2xl:grid-cols-[minmax(0,2.2fr)_112px_minmax(0,1.4fr)_minmax(192px,0.9fr)_232px]';
 
 /** A column after the name: a thin line on its left (desktop). */
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-3';
@@ -66,30 +68,19 @@ export interface RowData {
   compare: Parameters<typeof CompareButton>[0]['category'];
 }
 
-/** "4.7" and five stars on one line, the number of reviews under them. */
+/** One star, "4.7" and the number of reviews, on one line. */
 function Rating({ value, count }: { value: number; count: number }) {
-  if (!count) return <p className="text-[13.5px] text-muted">No reviews yet</p>;
+  if (!count) return <p className="text-[13.5px] text-muted">No reviews</p>;
   const r = Math.round(value * 10) / 10;
   return (
     <div
       role="img"
-      aria-label={`Rated ${r} out of 5 from ${count} reviews`}
-      className="flex flex-col items-center gap-0.5"
+      aria-label={`Rated ${r} out of 5 from ${count} ${count === 1 ? 'review' : 'reviews'}`}
+      className="flex items-center gap-1"
     >
-      <span className="flex items-center gap-1.5">
-        <span className="text-[16px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
-        <span className="flex gap-px" aria-hidden>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star
-              key={i}
-              className={cn('size-3', i < Math.round(r) ? 'fill-orange text-orange' : 'text-[#d5dbe1]')}
-            />
-          ))}
-        </span>
-      </span>
-      <span className="text-[13px] font-semibold text-orange-text" aria-hidden>
-        {count.toLocaleString()} {count === 1 ? 'review' : 'reviews'}
-      </span>
+      <Star className="size-4 fill-orange text-orange" aria-hidden />
+      <span className="text-[16px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
+      <span className="text-[13px] text-muted">({count.toLocaleString()})</span>
     </div>
   );
 }
@@ -190,8 +181,9 @@ export function ListingRow({
               )
             )}
             {d.verified && (
-              <span className="inline-flex items-center gap-1 font-semibold text-ok">
-                <BadgeCheck className="size-3.5" aria-hidden /> Verified
+              <span className="inline-flex items-center text-ok" title="Verified">
+                <BadgeCheck className="size-4" aria-hidden />
+                <span className="sr-only">Verified</span>
               </span>
             )}
             {d.subtitle}
@@ -239,7 +231,8 @@ export function ListingRow({
 
       {/* Price */}
       <div className={cn('gap-0.5 max-xl:[grid-area:price]', col)}>
-        <p className="text-[13px] text-muted max-xl:sr-only">{d.priceLabel}</p>
+        {/* The column title says it above a ranked list; "similar" lists have no titles. */}
+        <p className={cn('text-[13px] text-muted max-xl:sr-only', numbered && 'sr-only')}>{d.priceLabel}</p>
         <p data-testid={d.priceTestId} className="whitespace-nowrap">
           <strong className="text-[16px] font-[800] tracking-[-0.01em] whitespace-nowrap text-[#0f2418] tabular-nums">
             {d.price}
@@ -287,6 +280,13 @@ export function ListingRow({
   );
 }
 
+/** Schools with both secondary levels get one chip instead of two. */
+function levelChips(levels: string[]): string[] {
+  const both = levels.includes('O_LEVEL') && levels.includes('A_LEVEL');
+  if (!both) return levels.map((l) => label(l));
+  return [...levels.filter((l) => l !== 'O_LEVEL' && l !== 'A_LEVEL').map((l) => label(l)), 'O & A-Level'];
+}
+
 function school(r: SchoolResult): RowData {
   return {
     href: `/schools/${r.slug}`,
@@ -296,14 +296,15 @@ function school(r: SchoolResult): RowData {
       <span className="inline-flex items-center gap-1">
         <MapPin className="size-3.5" aria-hidden />
         {r.district}
-        {r.distanceKm !== null && ` · ${r.distanceKm} km away`}
+        {r.distanceKm !== null && ` · ${r.distanceKm} km`}
       </span>
     ),
     chips: [
-      ...r.levels.map((l) => label(l)),
+      ...levelChips(r.levels),
       label(r.boardingType),
-      label(r.gender),
-      ...r.curricula.map((c) => label(c)),
+      // Mixed schools and UNEB are the usual case: only the others are named.
+      r.gender !== 'MIXED' && label(r.gender),
+      ...r.curricula.filter((c) => c !== 'UNEB').map((c) => label(c)),
     ],
     priceLabel: 'Fees from',
     price: ugx(r.feesFrom),
@@ -329,12 +330,7 @@ function programme(r: ProgrammeResult): RowData {
         </span>
       </>
     ),
-    chips: [
-      label(r.awardLevel),
-      duration(r.durationMonths),
-      ...r.studyModes.map((m) => label(m)),
-      r.intakes.length > 0 && `Intakes: ${r.intakes.map((i) => label(i)).join(', ')}`,
-    ],
+    chips: [label(r.awardLevel), duration(r.durationMonths), ...r.studyModes.map((m) => label(m))],
     priceLabel: 'Tuition',
     price: ugx(r.tuitionPerSemester),
     priceUnit: '/ semester',
@@ -351,10 +347,15 @@ function institution(r: InstitutionResult): RowData {
     verified: true,
     subtitle: (
       <span>
-        {label(r.type)} · {r.district}
+        {/* Phones: the name already says it, and the rating stays on the same line. */}
+        <span className="max-xl:sr-only">{label(r.type)} · </span>
+        {r.district}
       </span>
     ),
-    chips: [r.accredited && 'Accredited', `${r.programmeCount} programmes`, r.hostels && 'Hostels'],
+    chips: [
+      `${r.programmeCount} ${r.programmeCount === 1 ? 'programme' : 'programmes'}`,
+      r.hostels && 'Hostels',
+    ],
     priceLabel: 'Tuition from',
     price: ugx(r.tuitionFrom),
     priceUnit: r.tuitionFrom === null ? undefined : '/ semester',
@@ -404,7 +405,14 @@ export function RankedHeader({ category }: { category: string }) {
         : category === 'institution-list'
           ? 'University / college'
           : 'Programme / institution';
-  const price = category === 'schools' ? 'Fees from' : category === 'materials' ? 'Price' : 'Tuition';
+  const price =
+    category === 'schools'
+      ? 'Fees from'
+      : category === 'materials'
+        ? 'Price'
+        : category === 'institution-list'
+          ? 'Tuition from'
+          : 'Tuition';
   return (
     <div
       aria-hidden

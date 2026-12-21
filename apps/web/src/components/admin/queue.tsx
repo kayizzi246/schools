@@ -3,7 +3,17 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  ExternalLink,
+  GraduationCap,
+  HandCoins,
+  LayoutGrid,
+  PencilLine,
+  School,
+  Star,
+} from 'lucide-react';
 import { FACILITIES, decisionSchema } from '@edu/shared';
 import { RadioGroup, TextField } from '@/components/dashboard/fields';
 import {
@@ -16,7 +26,9 @@ import {
   TableBox,
   Td,
   Th,
+  useSuperLook,
 } from '@/components/dashboard/ui';
+import { SuperTabs } from '@/components/dashboard/super-tabs';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import {
@@ -65,6 +77,15 @@ const TABS = [
   ['changes', 'Edits'],
   ['bursaries', 'Bursaries'],
 ] as const;
+const ICONS = {
+  all: LayoutGrid,
+  schools: School,
+  institutions: GraduationCap,
+  materials: BookOpen,
+  reviews: Star,
+  changes: PencilLine,
+  bursaries: HandCoins,
+};
 
 const waited = (d: string) => {
   const h = Math.floor((Date.now() - new Date(d).getTime()) / 36e5);
@@ -72,6 +93,7 @@ const waited = (d: string) => {
 };
 
 export function AdminQueue() {
+  const superLook = useSuperLook();
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('all');
   const { data, error, loading, reload } = useApi<{ items: QueueItem[]; counts: Counts }>(
     `/admin/queue?type=${tab}`,
@@ -87,71 +109,89 @@ export function AdminQueue() {
           </Button>
         }
       />
-      <div
-        tabIndex={0}
-        className="mb-3 flex gap-1 overflow-x-auto border-b border-line"
-        role="tablist"
-        aria-label="Queue type"
-      >
-        {TABS.map(([key, text]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`min-h-11 shrink-0 border-b-2 px-3 font-semibold ${tab === key ? 'border-orange text-navy' : 'border-transparent text-muted hover:text-navy'}`}
-          >
-            {text}
-            {data && <span className="ml-1 rounded-full bg-page px-2 text-xs">{data.counts[key]}</span>}
-          </button>
-        ))}
-      </div>
-      {loading && !data ? (
-        <Loading />
-      ) : error || !data ? (
-        <LoadError error={error} retry={reload} />
-      ) : data.items.length === 0 ? (
-        <Panel>
-          <Empty>Nothing waiting. 🎉</Empty>
-        </Panel>
+      {superLook ? (
+        <SuperTabs
+          label="Queue type"
+          value={tab}
+          onChange={setTab}
+          tabs={TABS.map(([value, text]) => ({
+            value,
+            label: text,
+            icon: ICONS[value],
+            count: data?.counts[value],
+          }))}
+          panelId="queue-panel"
+          className="mb-4"
+        />
       ) : (
-        <TableBox minWidth={640}>
-          <thead>
-            <tr>
-              <Th>Item</Th>
-              <Th>Type</Th>
-              <Th>Waiting</Th>
-              <Th>
-                <span className="sr-only">Open</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((i) => (
-              <tr key={`${i.kind}-${i.id}`}>
-                <Td>
-                  <p className="font-semibold">{i.title}</p>
-                  <p className="text-xs text-muted">{i.subtitle}</p>
-                </Td>
-                <Td>
-                  <Badge tone={i.kind === 'change' ? 'blue' : i.kind === 'review' ? 'purple' : 'amber'}>
-                    {i.label}
-                  </Badge>
-                </Td>
-                <Td className="whitespace-nowrap">{waited(i.submittedAt)}</Td>
-                <Td>
-                  <Link
-                    href={`/dashboard/admin/queue/${i.kind}/${i.id}`}
-                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                  >
-                    Review
-                  </Link>
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </TableBox>
+        <div
+          tabIndex={0}
+          className="mb-3 flex gap-1 overflow-x-auto border-b border-line"
+          role="tablist"
+          aria-label="Queue type"
+        >
+          {TABS.map(([key, text]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={`min-h-11 shrink-0 border-b-2 px-3 font-semibold ${tab === key ? 'border-orange text-navy' : 'border-transparent text-muted hover:text-navy'}`}
+            >
+              {text}
+              {data && <span className="ml-1 rounded-full bg-page px-2 text-xs">{data.counts[key]}</span>}
+            </button>
+          ))}
+        </div>
       )}
+      <div id="queue-panel" role="tabpanel" aria-label="Review queue">
+        {loading && !data ? (
+          <Loading />
+        ) : error || !data ? (
+          <LoadError error={error} retry={reload} />
+        ) : data.items.length === 0 ? (
+          <Panel>
+            <Empty>Nothing waiting. 🎉</Empty>
+          </Panel>
+        ) : (
+          <TableBox minWidth={640}>
+            <thead>
+              <tr>
+                <Th>Item</Th>
+                <Th>Type</Th>
+                <Th>Waiting</Th>
+                <Th>
+                  <span className="sr-only">Open</span>
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((i) => (
+                <tr key={`${i.kind}-${i.id}`}>
+                  <Td>
+                    <p className="font-semibold">{i.title}</p>
+                    <p className="text-xs text-muted">{i.subtitle}</p>
+                  </Td>
+                  <Td>
+                    <Badge tone={i.kind === 'change' ? 'blue' : i.kind === 'review' ? 'purple' : 'amber'}>
+                      {i.label}
+                    </Badge>
+                  </Td>
+                  <Td className="whitespace-nowrap">{waited(i.submittedAt)}</Td>
+                  <Td>
+                    <Link
+                      href={`/dashboard/admin/queue/${i.kind}/${i.id}`}
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                    >
+                      Review
+                    </Link>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </TableBox>
+        )}
+      </div>
     </>
   );
 }

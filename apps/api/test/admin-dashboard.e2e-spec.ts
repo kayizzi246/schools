@@ -38,6 +38,22 @@ describe('Super admin dashboard (e2e)', () => {
     expect((body.latest as { status: string }[]).every((x) => x.status !== 'DRAFT')).toBe(true);
   });
 
+  it('gives one row per day, and the days add up to the totals', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const { body } = await admin.get('/admin/dashboard?days=90').expect(200);
+    type Key = 'payments' | 'leads' | 'users' | 'listings';
+    const series = body.series as ({ day: string } & Record<Key, number>)[];
+    expect(series).toHaveLength(91);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kampala' });
+    expect(series.at(-1)!.day).toBe(today);
+    const total = (key: Key) => series.reduce((a, d) => a + d[key], 0);
+    expect(total('payments')).toBe(body.payments.now);
+    expect(total('leads')).toBe(body.leads.now);
+    expect(total('users')).toBe(body.users.added);
+    expect(total('listings')).toBe(body.listingsAdded);
+    expect(total('users')).toBeGreaterThan(0);
+  });
+
   it('an unknown period falls back to 30 days', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const { body } = await admin.get('/admin/dashboard?days=abc').expect(200);

@@ -130,6 +130,7 @@ export class AdminService {
       schools,
       institutions,
       districts,
+      series,
     ] = await Promise.all([
       paid(inPeriod),
       paid(inBefore),
@@ -152,6 +153,7 @@ export class AdminService {
           JOIN "District" d ON d.id = COALESCE(s."districtId", i."districtId")
          WHERE e."createdAt" >= ${from}
          GROUP BY d.name ORDER BY count DESC, d.name LIMIT 7`,
+      this.dailySeries(from),
     ]);
     const split = (rows: { status: string; _count: { _all: number } }[]) => {
       const n = (s: string) => rows.find((r) => r.status === s)?._count._all ?? 0;
@@ -178,7 +180,37 @@ export class AdminService {
         (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
       ),
       districts,
+      series,
     };
+  }
+
+  /** One row per Kampala day since `from`. The first day only counts from that hour, so the days add up to the totals. */
+  private dailySeries(from: Date) {
+    const day = (column: string) =>
+      Prisma.raw(`(${column} AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Kampala')::date`);
+    return this.prisma.$queryRaw<
+      { day: string; payments: number; leads: number; users: number; listings: number }[]
+    >`
+      WITH paid AS (SELECT ${day('"paidAt"')} AS d, sum("totalUGX")::float8 AS n FROM "Order"
+                     WHERE status = 'PAID' AND "paidAt" >= ${from} GROUP BY 1),
+           leads AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n FROM "Enquiry"
+                      WHERE "createdAt" >= ${from} GROUP BY 1),
+           people AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n FROM "User"
+                       WHERE "createdAt" >= ${from} GROUP BY 1),
+           listed AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n
+                        FROM (SELECT "createdAt" FROM "School" WHERE status <> 'DRAFT' AND "createdAt" >= ${from}
+                              UNION ALL
+                              SELECT "createdAt" FROM "Institution" WHERE status <> 'DRAFT' AND "createdAt" >= ${from}) x
+                       GROUP BY 1)
+      SELECT to_char(g.d, 'YYYY-MM-DD') AS day, COALESCE(paid.n, 0) AS payments, COALESCE(leads.n, 0) AS leads,
+             COALESCE(people.n, 0) AS users, COALESCE(listed.n, 0) AS listings
+        FROM generate_series((${from}::timestamptz AT TIME ZONE 'Africa/Kampala')::date,
+                             (now() AT TIME ZONE 'Africa/Kampala')::date, '1 day') g(d)
+        LEFT JOIN paid ON paid.d = g.d::date
+        LEFT JOIN leads ON leads.d = g.d::date
+        LEFT JOIN people ON people.d = g.d::date
+        LEFT JOIN listed ON listed.d = g.d::date
+       ORDER BY g.d`;
   }
 
   // ───────────────────────── users ─────────────────────────

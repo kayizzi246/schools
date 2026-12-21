@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -10,17 +10,25 @@ import {
   Building2,
   GraduationCap,
   HandCoins,
+  CircleCheck,
+  Clock,
+  LayoutGrid,
   ListChecks,
   MessageSquare,
   PencilLine,
   School,
+  Search,
   Star,
+  Undo2,
   Upload,
   Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { FillBar } from '@/components/dashboard/animated';
+import { MetricArea, Sparkline } from '@/components/dashboard/charts';
 import { Dropdown } from '@/components/dashboard/dropdown';
+import { SuperTabs } from '@/components/dashboard/super-tabs';
 import { Empty, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
 import { date, dateTime, ugx } from '@/lib/format';
@@ -28,12 +36,14 @@ import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 
 /**
- * The super admin's home page (owner, 2026-12-19, after the "Promage" picture): four number cards, the newest
- * listings, how much of the directory is live, what waits for a decision, and where the leads come from.
+ * The super admin's home page (owner, 2026-12-19, after the "Promage" picture; richer since 2026-12-21): four number
+ * cards with their trend, one chart per day, how much of the directory is live, what waits for a decision, where the
+ * leads come from, and the newest listings.
  * Moderators keep the plain overview in admin-pages.tsx.
  */
 
 type Split = { live: number; waiting: number; stopped: number };
+type Metric = 'payments' | 'leads' | 'users' | 'listings';
 type ListingKind = 'school' | 'institution';
 interface DashboardData {
   days: number;
@@ -53,6 +63,7 @@ interface DashboardData {
     createdAt: string;
   }[];
   districts: { name: string; count: number }[];
+  series: ({ day: string } & Record<Metric, number>)[];
 }
 interface Activity {
   kpis: { publishedMaterials: number; payoutsWaiting: number };
@@ -113,6 +124,7 @@ export function SuperOverview() {
             color="#b06fd0"
             label="Payments"
             value={ugx(data.payments.now)}
+            trend={data.series.map((d) => d.payments)}
             href="/dashboard/admin/reports"
             change={<Change now={data.payments.now} before={data.payments.before} span={span} />}
           />
@@ -121,6 +133,7 @@ export function SuperOverview() {
             color="#d9693f"
             label="Live listings"
             value={live.toLocaleString()}
+            trend={data.series.map((d) => d.listings)}
             of={`/${all.toLocaleString()}`}
             href="/dashboard/admin/queue"
             change={<Added n={data.listingsAdded} days={data.days} />}
@@ -130,6 +143,7 @@ export function SuperOverview() {
             color="#4a86d8"
             label="Leads answered"
             value={data.leads.answered.toLocaleString()}
+            trend={data.series.map((d) => d.leads)}
             of={`/${data.leads.now.toLocaleString()}`}
             change={<Change now={data.leads.now} before={data.leads.before} span={span} what="leads" />}
           />
@@ -138,52 +152,60 @@ export function SuperOverview() {
             color="#b9831f"
             label="Users"
             value={data.users.total.toLocaleString()}
+            trend={data.series.map((d) => d.users)}
             href="/dashboard/admin/users"
             change={<Added n={data.users.added} days={data.days} />}
           />
         </div>
 
         <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
-          <Latest rows={data.latest} />
+          <Trends series={data.series} days={data.days} />
           <Progress progress={progress} />
           <Tasks />
           <Districts rows={data.districts} days={data.days} />
-          <Panel title="Recent activity" actions={<Link href="/dashboard/admin/audit">Audit log</Link>}>
-            {activity?.recent.length ? (
+          <Latest rows={data.latest} />
+          <div className="grid min-w-0 content-start gap-4 md:gap-5">
+            <Panel title="Recent activity" actions={<Link href="/dashboard/admin/audit">Audit log</Link>}>
+              {activity?.recent.length ? (
+                <ul className="super-lines text-[15px]">
+                  {activity.recent.slice(0, 5).map((a) => (
+                    <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
+                      <span className="min-w-0">
+                        <strong>{a.actor}</strong> {a.action.replace(/_/g, ' ')} · {a.entity}
+                      </span>
+                      <span className="shrink-0 text-muted">{dateTime(a.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>Nothing yet.</Empty>
+              )}
+            </Panel>
+            <Panel title="Also">
               <ul className="super-lines text-[15px]">
-                {activity.recent.slice(0, 5).map((a) => (
-                  <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-                    <span className="min-w-0">
-                      <strong>{a.actor}</strong> {a.action.replace(/_/g, ' ')} · {a.entity}
-                    </span>
-                    <span className="shrink-0 text-muted">{dateTime(a.createdAt)}</span>
+                {(
+                  [
+                    [
+                      'E-learning on sale',
+                      activity?.kpis.publishedMaterials,
+                      '/dashboard/provider/materials',
+                    ],
+                    ['Payouts to handle', activity?.kpis.payoutsWaiting, '/dashboard/admin/payouts'],
+                  ] as const
+                ).map(([name, n, href]) => (
+                  <li key={name}>
+                    <Link href={href} className="group flex min-h-12 items-center justify-between gap-3">
+                      <span className="group-hover:underline">{name}</span>
+                      <span className="flex items-center gap-2 text-[19px] font-medium tabular-nums">
+                        {n?.toLocaleString() ?? '…'}
+                        <ArrowRight className="size-4 text-muted" aria-hidden />
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <Empty>Nothing yet.</Empty>
-            )}
-          </Panel>
-          <Panel title="Also">
-            <ul className="super-lines text-[15px]">
-              {(
-                [
-                  ['E-learning on sale', activity?.kpis.publishedMaterials, '/dashboard/provider/materials'],
-                  ['Payouts to handle', activity?.kpis.payoutsWaiting, '/dashboard/admin/payouts'],
-                ] as const
-              ).map(([name, n, href]) => (
-                <li key={name}>
-                  <Link href={href} className="group flex min-h-12 items-center justify-between gap-3">
-                    <span className="group-hover:underline">{name}</span>
-                    <span className="flex items-center gap-2 text-[19px] font-medium tabular-nums">
-                      {n?.toLocaleString() ?? '…'}
-                      <ArrowRight className="size-4 text-muted" aria-hidden />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Panel>
+            </Panel>
+          </div>
         </div>
       </div>
     </>
@@ -230,6 +252,7 @@ function Stat({
   of,
   href,
   change,
+  trend,
 }: {
   icon: LucideIcon;
   color: string;
@@ -238,11 +261,23 @@ function Stat({
   of?: string;
   href?: string;
   change: React.ReactNode;
+  /** One number per day, drawn as a small line. */
+  trend: number[];
 }) {
   const body = (
     <>
-      <span className="grid size-11 place-items-center rounded-full text-white" style={{ background: color }}>
-        <Icon className="size-[21px]" strokeWidth={1.75} aria-hidden />
+      <span className="flex w-full items-center justify-between gap-4">
+        <span
+          className="grid size-11 shrink-0 place-items-center rounded-[14px] text-white"
+          style={{ background: color }}
+        >
+          <Icon className="size-[21px]" strokeWidth={1.75} aria-hidden />
+        </span>
+        {trend.some(Boolean) && (
+          <span className="block w-full max-w-[130px] min-w-0">
+            <Sparkline data={trend} color={color} />
+          </span>
+        )}
       </span>
       <span className="mt-4 text-[15px] text-muted">{label}</span>
       <span className="mt-1 text-[22px] leading-tight font-medium tracking-[-0.02em] break-words text-ink tabular-nums sm:text-[28px]">
@@ -301,78 +336,154 @@ function Added({ n, days }: { n: number; days: number }) {
   );
 }
 
+// ───────────────────────── one chart per day ─────────────────────────
+
+const plain = (n: number) => n.toLocaleString();
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const METRICS = {
+  payments: { label: 'Payments', icon: Wallet, color: '#9a4fc0', format: ugx },
+  leads: { label: 'Leads', icon: MessageSquare, color: '#2f6fc7', format: plain },
+  users: { label: 'New users', icon: Users, color: '#a06f12', format: plain },
+  listings: { label: 'New listings', icon: Building2, color: '#c2480f', format: plain },
+} as const;
+const METRIC_TABS = (Object.keys(METRICS) as Metric[]).map((value) => ({
+  value,
+  label: METRICS[value].label,
+  icon: METRICS[value].icon,
+}));
+
+function Trends({ series, days }: { series: DashboardData['series']; days: number }) {
+  const [metric, setMetric] = useState<Metric>('payments');
+  const m = METRICS[metric];
+  const rows = useMemo(
+    () =>
+      series.map((d) => ({
+        label: date(`${d.day}T00:00:00+03:00`, { day: 'numeric', month: 'short' }),
+        value: d[metric],
+      })),
+    [series, metric],
+  );
+  const total = rows.reduce((a, r) => a + r.value, 0);
+  const best = rows.reduce((a, r) => (r.value > a.value ? r : a), { label: '', value: 0 });
+  return (
+    <Panel title="Day by day" subtitle={`The last ${days} days`}>
+      <SuperTabs
+        label="What to show"
+        value={metric}
+        onChange={setMetric}
+        tabs={METRIC_TABS}
+        panelId="trend-panel"
+      />
+      <div id="trend-panel" role="tabpanel" aria-label={m.label} className="pt-4">
+        <dl className="mb-3 flex flex-wrap gap-x-8 gap-y-2">
+          <Fact name="Total" value={m.format(total)} />
+          <Fact name="Best day" value={total ? `${m.format(best.value)} · ${best.label}` : 'None yet'} />
+        </dl>
+        <MetricArea
+          key={metric}
+          data={rows}
+          name={m.label}
+          color={m.color}
+          label={`${m.label} per day`}
+          height={230}
+          format={m.format}
+          axisFormat={(n) => short.format(n)}
+        />
+      </div>
+    </Panel>
+  );
+}
+
+function Fact({ name, value }: { name: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[13.5px] text-muted">{name}</dt>
+      <dd className="text-[18px] leading-tight font-medium tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
 // ───────────────────────── newest listings ─────────────────────────
+
+const STATES = [
+  { value: 'all', label: 'All', icon: LayoutGrid },
+  { value: 'live', label: 'Live', icon: CircleCheck },
+  { value: 'waiting', label: 'Waiting', icon: Clock },
+  { value: 'stopped', label: 'Stopped', icon: Undo2 },
+] as const;
+type State = (typeof STATES)[number]['value'];
+const stateOf = (status: string): State =>
+  status === 'VERIFIED' ? 'live' : status === 'PENDING' ? 'waiting' : 'stopped';
 
 function Latest({ rows }: { rows: DashboardData['latest'] }) {
   const [kind, setKind] = useState('');
-  const [status, setStatus] = useState('');
+  const [state, setState] = useState<State>('all');
   const shown = rows
-    .filter((r) => (!kind || r.kind === kind) && (!status || r.status === status))
-    .slice(0, 5);
+    .filter((r) => (!kind || r.kind === kind) && (state === 'all' || stateOf(r.status) === state))
+    .slice(0, 6);
   return (
     <Panel
       title="Newest listings"
-      actions={
-        <>
-          <Filter label="Type" value={kind} onChange={setKind} options={KINDS} any="All types" />
-          <Filter
-            label="Status"
-            value={status}
-            onChange={setStatus}
-            options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
-            any="Any status"
-          />
-        </>
-      }
+      actions={<Filter label="Type" value={kind} onChange={setKind} options={KINDS} any="All types" />}
     >
-      {shown.length === 0 ? (
-        <Empty>None of the newest listings match.</Empty>
-      ) : (
-        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Newest listings">
-          <table className="super-table w-full min-w-[600px] text-left text-[15px]">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Owner</th>
-                <th scope="col">Added</th>
-                <th scope="col">Status</th>
-                <th scope="col" className="text-center">
-                  Page filled in
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((r) => {
-                const s = STATUS[r.status] ?? { label: r.status, tone: 'amber' as const };
-                return (
-                  <tr key={r.id}>
-                    <td className="max-w-[260px]">
-                      <Link
-                        href={
-                          r.status === 'VERIFIED'
-                            ? `/${r.kind === 'school' ? 'schools' : 'institutions'}/${r.slug}`
-                            : `/dashboard/admin/queue/${r.kind}/${r.id}`
-                        }
-                        className="font-medium text-ink hover:underline"
-                      >
-                        {r.name}
-                      </Link>
-                    </td>
-                    <td className={cn(!r.owner && 'text-muted')}>{r.owner ?? 'No owner yet'}</td>
-                    <td className="whitespace-nowrap">{date(r.createdAt)}</td>
-                    <td>
-                      <Badge tone={s.tone}>{s.label}</Badge>
-                    </td>
-                    <td>
-                      <Ring value={r.score} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <SuperTabs
+        label="Status"
+        value={state}
+        onChange={setState}
+        tabs={[...STATES]}
+        panelId="latest-panel"
+        className="mb-4"
+      />
+      <div id="latest-panel" role="tabpanel" aria-label="Newest listings">
+        {shown.length === 0 ? (
+          <Empty>None of the newest listings match.</Empty>
+        ) : (
+          <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Newest listings">
+            <table className="super-table w-full min-w-[600px] text-left text-[15px]">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Owner</th>
+                  <th scope="col">Added</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="text-center">
+                    Page filled in
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => {
+                  const s = STATUS[r.status] ?? { label: r.status, tone: 'amber' as const };
+                  return (
+                    <tr key={r.id}>
+                      <td className="max-w-[260px]">
+                        <Link
+                          href={
+                            r.status === 'VERIFIED'
+                              ? `/${r.kind === 'school' ? 'schools' : 'institutions'}/${r.slug}`
+                              : `/dashboard/admin/queue/${r.kind}/${r.id}`
+                          }
+                          className="font-medium text-ink hover:underline"
+                        >
+                          {r.name}
+                        </Link>
+                      </td>
+                      <td className={cn(!r.owner && 'text-muted')}>{r.owner ?? 'No owner yet'}</td>
+                      <td className="whitespace-nowrap">{date(r.createdAt)}</td>
+                      <td>
+                        <Badge tone={s.tone}>{s.label}</Badge>
+                      </td>
+                      <td>
+                        <Ring value={r.score} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </Panel>
   );
 }
@@ -540,6 +651,18 @@ const TASKS: Record<TaskKind, { icon: LucideIcon; tab: TaskTab }> = {
   bursary: { icon: HandCoins, tab: 'bursaries' },
 };
 
+const TASK_ICONS: Record<TaskTab, LucideIcon> = {
+  all: LayoutGrid,
+  schools: School,
+  institutions: GraduationCap,
+  changes: PencilLine,
+  reviews: Star,
+  materials: BookOpen,
+  bursaries: HandCoins,
+};
+/** Waiting longer than 3 days: the time turns red. */
+const LATE = 3 * 864e5;
+
 const waited = (d: string) => {
   const h = Math.floor((Date.now() - new Date(d).getTime()) / 36e5);
   if (h < 1) return 'just now';
@@ -549,124 +672,154 @@ const waited = (d: string) => {
 
 function Tasks() {
   const [tab, setTab] = useState<TaskTab>('all');
+  const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('oldest');
   const { data, error, reload } = useApi<{ items: Task[]; counts: Record<string, number> }>(
     '/admin/queue?type=all',
   );
   const items = data?.items ?? [];
   const count = (key: TaskTab) =>
     key === 'all' ? items.length : items.filter((t) => TASKS[t.kind].tab === key).length;
-  const rows = items.filter((t) => tab === 'all' || TASKS[t.kind].tab === tab);
+  const q = query.trim().toLowerCase();
+  const rows = items
+    .filter((t) => tab === 'all' || TASKS[t.kind].tab === tab)
+    .filter((t) => !q || `${t.title} ${t.subtitle}`.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const older = Date.parse(a.submittedAt) - Date.parse(b.submittedAt);
+      return order === 'oldest' ? older : -older;
+    });
+  const shown = rows.slice(0, 5);
   return (
     <Panel title="Waiting for you" actions={<Link href="/dashboard/admin/queue">Open the queue</Link>}>
-      <div
-        role="group"
-        aria-label="Show"
-        className="super-tabs flex gap-1 overflow-x-auto [scrollbar-width:none]"
-      >
-        {TASK_TABS.filter(([key]) => key === 'all' || count(key)).map(([key, name]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tab === key}
-            onClick={() => setTab(key)}
-            className="super-tab flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-3 text-[15px]"
-          >
-            {name}
-            {data && (
-              <span className="super-count min-w-6 rounded-full px-1.5 text-center text-[13px] leading-6 tabular-nums">
-                {count(key)}
-              </span>
-            )}
-          </button>
-        ))}
+      <SuperTabs
+        label="What is waiting"
+        value={tab}
+        onChange={setTab}
+        tabs={TASK_TABS.filter(([key]) => key === 'all' || key === tab || count(key)).map(
+          ([value, label]) => ({
+            value,
+            label,
+            icon: TASK_ICONS[value],
+            count: data ? count(value) : undefined,
+          }),
+        )}
+        panelId="tasks-panel"
+      />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label className="relative min-w-[180px] flex-1">
+          <span className="sr-only">Search what is waiting</span>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search a name"
+            className="min-h-11 w-full border bg-white pr-3 pl-10 text-[15px]"
+          />
+        </label>
+        <Filter
+          label="Order"
+          value={order}
+          onChange={setOrder}
+          options={[
+            { value: 'oldest', label: 'Oldest first' },
+            { value: 'newest', label: 'Newest first' },
+          ]}
+        />
       </div>
-      {error && !data ? (
-        <div className="pt-3">
-          <LoadError error={error} retry={reload} />
-        </div>
-      ) : !data ? (
-        <p role="status" className="py-6 text-muted">
-          Loading…
-        </p>
-      ) : rows.length === 0 ? (
-        <div className="pt-3">
-          <Empty>Nothing is waiting.</Empty>
-        </div>
-      ) : (
-        <ul className="pt-2">
-          {rows.slice(0, 5).map((t) => {
-            const { icon: Icon } = TASKS[t.kind];
-            return (
-              <li key={`${t.kind}-${t.id}`}>
-                <Link
-                  href={`/dashboard/admin/queue/${t.kind}/${t.id}`}
-                  className="super-task group flex min-h-13 items-center gap-3 rounded-[14px] px-2 py-1.5"
-                >
-                  <span className="super-dot grid size-8 shrink-0 place-items-center rounded-full text-white">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] text-ink group-hover:underline">
-                      {t.title}
+      <div id="tasks-panel" role="tabpanel" aria-label="Waiting for you">
+        {error && !data ? (
+          <div className="pt-3">
+            <LoadError error={error} retry={reload} />
+          </div>
+        ) : !data ? (
+          <p role="status" className="py-6 text-muted">
+            Loading…
+          </p>
+        ) : rows.length === 0 ? (
+          <div className="pt-3">
+            <Empty>{q ? 'No match. Try another name.' : 'Nothing is waiting.'}</Empty>
+          </div>
+        ) : (
+          <ul className="pt-2">
+            {shown.map((t) => {
+              const { icon: Icon } = TASKS[t.kind];
+              const late = Date.now() - Date.parse(t.submittedAt) > LATE;
+              return (
+                <li key={`${t.kind}-${t.id}`}>
+                  <Link
+                    href={`/dashboard/admin/queue/${t.kind}/${t.id}`}
+                    className="super-task group flex min-h-13 items-center gap-3 rounded-[14px] px-2 py-1.5"
+                  >
+                    <span className="super-dot grid size-8 shrink-0 place-items-center rounded-full text-white">
+                      <Icon className="size-4" aria-hidden />
                     </span>
-                    <span className="block truncate text-[13.5px] text-muted">{t.subtitle}</span>
-                  </span>
-                  <Badge tone={t.kind === 'change' ? 'blue' : t.kind === 'review' ? 'purple' : 'amber'}>
-                    {t.label}
-                  </Badge>
-                  <span className="w-16 shrink-0 text-right text-[13.5px] text-muted max-sm:hidden">
-                    <span className="sr-only">Waiting </span>
-                    {waited(t.submittedAt)}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15.5px] text-ink group-hover:underline">
+                        {t.title}
+                      </span>
+                      <span className="block truncate text-[13.5px] text-muted">{t.subtitle}</span>
+                    </span>
+                    <Badge tone={t.kind === 'change' ? 'blue' : t.kind === 'review' ? 'purple' : 'amber'}>
+                      {t.label}
+                    </Badge>
+                    <span
+                      className={cn(
+                        'w-16 shrink-0 text-right text-[13.5px] max-sm:hidden',
+                        late ? 'font-medium text-bad' : 'text-muted',
+                      )}
+                    >
+                      <span className="sr-only">Waiting </span>
+                      {waited(t.submittedAt)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {rows.length > shown.length && (
+          <p className="pt-2 text-[13.5px] text-muted">
+            Showing {shown.length} of {rows.length}
+          </p>
+        )}
+      </div>
     </Panel>
   );
 }
 
 // ───────────────────────── leads by district ─────────────────────────
 
-/** At most this many circles on top of each other. */
-const TALL = 6;
-
 function Districts({ rows, days }: { rows: DashboardData['districts']; days: number }) {
-  const max = Math.max(0, ...rows.map((r) => r.count));
-  const unit = Math.max(1, Math.ceil(max / TALL));
+  const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <Panel title="Leads by district" subtitle={`The busiest districts, last ${days} days`}>
       {rows.length === 0 ? (
         <Empty>No leads in these days.</Empty>
       ) : (
-        <>
-          <ul
-            className="grid items-end gap-1"
-            style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}
-          >
-            {rows.map((r) => (
-              <li key={r.name} title={`${r.name}: ${r.count}`} className="flex min-w-0 flex-col items-center">
-                <span
-                  className={cn(
-                    'super-top grid size-[38px] place-items-center rounded-full text-[14px] font-medium tabular-nums',
-                    r.count === max && 'is-max',
-                  )}
-                >
-                  {r.count}
+        <ol className="space-y-4">
+          {rows.map((r, i) => (
+            <li key={r.name}>
+              <div className="mb-1.5 flex items-center gap-3 text-[15px]">
+                <span className={cn('super-rank', i === 0 && 'is-first')} aria-hidden>
+                  {i + 1}
                 </span>
-                {Array.from({ length: Math.max(1, Math.ceil(r.count / unit)) - 1 }, (_, i) => (
-                  <span key={i} aria-hidden className="super-circle size-[38px] rounded-full" />
-                ))}
-                <span className="mt-2 w-full truncate text-center text-[13.5px] text-muted">{r.name}</span>
-              </li>
-            ))}
-          </ul>
-          {unit > 1 && (
-            <p className="mt-3 text-center text-[13.5px] text-muted">Each circle is up to {unit} leads</p>
-          )}
-        </>
+                <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                <span className="font-medium tabular-nums">
+                  {r.count.toLocaleString()} {r.count === 1 ? 'lead' : 'leads'}
+                </span>
+              </div>
+              <FillBar
+                value={(r.count / max) * 100}
+                className={i === 0 ? 'bg-[#c2480f]' : 'bg-[#e39a72]'}
+                track="super-bar-track"
+              />
+            </li>
+          ))}
+        </ol>
       )}
     </Panel>
   );

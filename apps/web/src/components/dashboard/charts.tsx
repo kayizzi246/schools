@@ -258,12 +258,18 @@ export function MetricArea({
   color,
   label,
   height = 270,
+  format = fmt,
+  axisFormat = fmt,
 }: {
   data: { label: string; value: number }[];
   name: string;
   color: string;
   label: string;
   height?: number;
+  /** For the tooltip and the table. */
+  format?: Num;
+  /** Shorter, for the scale on the left ("200K"). */
+  axisFormat?: Num;
 }) {
   const id = useId().replace(/:/g, '');
   const total = data.reduce((a, d) => a + d.value, 0);
@@ -275,7 +281,8 @@ export function MetricArea({
           <RAreaChart
             accessibilityLayer={false}
             data={data}
-            margin={{ top: 10, right: 10, bottom: 0, left: -18 }}
+            // Labels like "360K" need the whole width; plain small numbers do not.
+            margin={{ top: 10, right: 10, bottom: 0, left: axisFormat === fmt ? -18 : -2 }}
           >
             <defs>
               <linearGradient id={`metric-${id}`} x1="0" x2="0" y1="0" y2="1">
@@ -297,6 +304,7 @@ export function MetricArea({
               axisLine={false}
               tick={tick}
               allowDecimals={false}
+              tickFormatter={axisFormat}
               domain={[0, data.some((d) => d.value > 4) ? 'auto' : 4]}
               width={48}
             />
@@ -315,7 +323,7 @@ export function MetricArea({
                   active={p.active}
                   payload={p.payload as readonly TipEntry[]}
                   label={p.label}
-                  format={fmt}
+                  format={format}
                 />
               )}
             />
@@ -333,7 +341,7 @@ export function MetricArea({
           </RAreaChart>
         </ResponsiveContainer>
       </div>
-      <SrTable caption={label} head={['Day', name]} rows={data.map((d) => [d.label, fmt(d.value)])} />
+      <SrTable caption={label} head={['Day', name]} rows={data.map((d) => [d.label, format(d.value)])} />
     </figure>
   );
 }

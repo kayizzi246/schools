@@ -1109,3 +1109,10 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   others. It is only a hint: nothing about the network is sent to Pesapal, whose page has the real choice.
 - The prefixes come from public lists, not from the UCC itself. Check them again if numbers can move between networks.
 - The pass rows have fewer words (owner, 2026-12-21): "Day · 24 hours" and the price, in bold; no price per day.
+
+## 2026-12-21 · The super admin's home page, richer and off-white
+
+- Off-white page, white cards. `GET /admin/dashboard` also gives `series`: payments, leads, new users and new listings per
+  Kampala day. The first day counts only from the hour the period starts, so the days add up to the totals above them.
+- `SuperTabs` (`components/dashboard/super-tabs.tsx`) is the one tab design of this dashboard: home page and review queue.
+  Moderators keep the plain tabs.

@@ -162,6 +162,17 @@ test('only the super admin gets the dark menu and the numbers page', async ({ pa
   await page.getByRole('option', { name: 'Last 90 days' }).click();
   await asked;
 
+  // The tabs: a click and the arrow keys both switch the chart.
+  const tabs = page.getByRole('tablist', { name: 'What to show' });
+  await tabs.getByRole('tab', { name: 'Leads' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Leads', exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'New users' })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'New users' })).toBeVisible();
+  // The search in "Waiting for you".
+  await page.getByRole('searchbox', { name: 'Search what is waiting' }).fill('no such name');
+  await expect(page.getByText('No match. Try another name.')).toBeVisible();
+
   await page.context().clearCookies();
   await login(page, '+256700000009'); // a moderator
   await page.goto('/dashboard/admin');

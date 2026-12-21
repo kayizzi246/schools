@@ -55,10 +55,15 @@ export function UnlockMore({ locked, total, noun }: { locked: number; total: num
             <Lock className="size-5 shrink-0 text-[#ffc46e]" aria-hidden />
             {n} more {noun}
           </h3>
-          <p className="mt-1.5 text-[15px] text-white/85">
-            {from !== null && Number.isFinite(from)
-              ? `One pass from ${ugx(from)} opens the full list, every profile and Compare. You pay once; it does not renew by itself.`
-              : 'One pass opens the full list, every profile and Compare.'}
+          <p className="mt-1.5 text-[17px] text-white/90">
+            {from !== null && Number.isFinite(from) ? (
+              <>
+                See them all from <strong className="whitespace-nowrap text-white">{ugx(from)}</strong>. Pay
+                once.
+              </>
+            ) : (
+              'One pass opens them all. Pay once.'
+            )}
           </p>
           <Button
             className="mt-3 min-h-12 w-full rounded-full text-[16px] sm:w-auto sm:px-6"

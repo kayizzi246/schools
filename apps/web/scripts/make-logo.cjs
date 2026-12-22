@@ -59,6 +59,21 @@ async function cutOut(area) {
   await sharp(mark).png().toFile(path.join(__dirname, '../assets-src/logo-mark-large.png'));
   const full = await sharp(await cutOut(FULL)).trim().toBuffer();
   await sharp(full).resize({ width: 720 }).png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 }).toFile(path.join(outDir, 'logo-full.png'));
+  // All-white logo for green surfaces (footer; owner, 2026-12-22): every coloured or dark pixel turns white; the
+  // picture's own white parts (windows, inside of the magnifier, slogan letters) turn see-through, so they show the green.
+  {
+    const { data, info } = await sharp(full).resize({ width: 720 }).raw().toBuffer({ resolveWithObject: true });
+    const out = Buffer.alloc(info.width * info.height * 4);
+    for (let i = 0; i < info.width * info.height; i++) {
+      const [r, g, b, a] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
+      const ink = Math.min(1, Math.max(0, (235 - Math.min(r, g, b)) / 120)); // 0 = white paper, 1 = colour
+      out.fill(255, i * 4, i * 4 + 3);
+      out[i * 4 + 3] = Math.round(a * ink);
+    }
+    await sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
+      .toFile(path.join(outDir, 'logo-full-white.png'));
+  }
   // Favicon art: the magnifier with the school (gold ring centred at 763,361, radius ~150), cut round.
   const R = 153;
   const disc = Buffer.from(

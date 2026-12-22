@@ -23,16 +23,19 @@ export function LogoMark({ className }: { className?: string }) {
 
 /**
  * The whole logo picture, linking home. `dark` = on a white surface. On green surfaces (`dark` false) the picture
- * sits on a white card, because its dark green lettering does not show on green.
+ * sits on a white card, because its dark green lettering does not show on green. `white` = the all-white logo
+ * (logo-full-white.png, no card) for green surfaces, like the footer (owner, 2026-12-22).
  * `className` goes on the link (margins, show/hide); `height` sizes the picture.
  */
 export function Logo({
   className,
   dark = false,
+  white = false,
   height = 'h-12',
 }: {
   className?: string;
   dark?: boolean;
+  white?: boolean;
   height?: string;
 }) {
   return (
@@ -40,13 +43,13 @@ export function Logo({
       href="/"
       className={cn(
         'inline-flex shrink-0 items-center',
-        !dark && 'rounded-[10px] bg-white px-1.5 py-1',
+        !dark && !white && 'rounded-[10px] bg-white px-1.5 py-1',
         className,
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- small static file; images are unoptimized here */}
       <img
-        src="/images/logo-full.png"
+        src={white ? '/images/logo-full-white.png' : '/images/logo-full.png'}
         alt="SchoolsPortal UG, all schools information in one place. Home"
         width={720}
         height={404}

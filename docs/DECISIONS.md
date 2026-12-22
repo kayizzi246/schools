@@ -1169,3 +1169,5 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   browsers showed no tab icon. All icons are now plain files in `public/` (favicon.ico, icons/favicon-32/96.png) and listed
   in `metadata.icons` with `?v=2`, so browsers and Cloudflare fetch them again after a change.
 - Header logo (owner, after trying bigger): bar 56 / 64 / 76 px (phone / 640+ / 1024+), logo 48 / 56 / 64 px tall; `--header-h` follows. Login / sign-up logo 64 / 72 px; footer 56 px; dashboards: top bar 36 / 44 px, menus 44 px.
+- Footer (owner): an all-white logo with no card, `public/images/logo-full-white.png`, made by `make-logo.cjs` (colour
+  turns white, the picture's own white parts turn see-through).

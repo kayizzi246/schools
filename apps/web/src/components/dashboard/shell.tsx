@@ -693,7 +693,7 @@ function mainAction(
  * round white tile, because the whole logo does not fit there.
  */
 function SuperLogo({ small }: { small?: boolean }) {
-  if (!small) return <Logo height="h-14" />;
+  if (!small) return <Logo height="h-11" />;
   return (
     <div className="flex h-11 shrink-0 items-center justify-center">
       <Link
@@ -832,7 +832,7 @@ export function DashboardShell({
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 {!superLook && (
                   <>
-                    <Logo className="mt-1.5 mb-4" height="h-14" />
+                    <Logo className="mt-1.5 mb-4" height="h-11" />
                     <SectionSwitch
                       title={nav.title}
                       role={role}
@@ -848,7 +848,7 @@ export function DashboardShell({
                 </a>
               </SheetContent>
             </Sheet>
-            <Logo dark={!dark} height="h-11 lg:h-14" className={cn('lg:mr-7', superLook && 'lg:hidden')} />
+            <Logo dark={!dark} height="h-9 lg:h-11" className={cn('lg:mr-7', superLook && 'lg:hidden')} />
             {superLook ? (
               <p className="text-[28px] font-medium tracking-[-0.02em] max-lg:hidden">Dashboard</p>
             ) : (

@@ -29,7 +29,17 @@ export const metadata: Metadata = {
     'Find and compare verified schools, universities, colleges and learning materials across Uganda.',
   applicationName: BRAND,
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  // Tab icon: the magnifier with the school from the logo (scripts/make-icons.cjs). All listed here, because a set
+  // `icons` turns off Next's own icon files. ?v= makes browsers and Cloudflare fetch new files: raise it when they change.
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48' },
+      { url: '/icons/favicon-32.png?v=2', type: 'image/png', sizes: '32x32' },
+      { url: '/icons/favicon-96.png?v=2', type: 'image/png', sizes: '96x96' },
+    ],
+    shortcut: '/favicon.ico?v=2',
+    apple: '/icons/apple-touch-icon.png?v=2',
+  },
   openGraph: SHARE_DEFAULTS,
   twitter: { card: 'summary_large_image' },
   // Google Search Console: the code of its "HTML tag" check.

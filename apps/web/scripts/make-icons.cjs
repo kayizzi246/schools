@@ -2,12 +2,13 @@
 // Run: node scripts/make-icons.cjs
 // - App icons: the logo's emblem (assets-src/logo-mark-large.png) on a white square.
 // - Favicon (browser tab): the round magnifier with the school (assets-src/logo-favicon-large.png), which still reads
-//   at 16 px: src/app/favicon.ico (16, 32, 48 px) and src/app/icon.png (64 px).
+//   at 16 px: public/favicon.ico (16, 32, 48 px) and public/icons/favicon-32.png, favicon-96.png.
+//   They are listed in src/app/layout.tsx (metadata.icons) with ?v=N: raise N when they change, so browsers fetch them again.
 const fs = require('fs');
 const path = require('path');
 const sharp = require(require.resolve('sharp', { paths: [path.join(__dirname, '../../api')] }));
 const out = path.join(__dirname, '../public/icons');
-const appDir = path.join(__dirname, '../src/app');
+const pub = path.join(__dirname, '../public');
 const mark = path.join(__dirname, '../assets-src/logo-mark-large.png');
 const fav = path.join(__dirname, '../assets-src/logo-favicon-large.png');
 
@@ -53,7 +54,8 @@ function ico(images) {
   await icon(180, 0.08, path.join(out, 'apple-touch-icon.png'), false);
   const sizes = [16, 32, 48];
   const images = await Promise.all(sizes.map(async (size) => ({ size, data: await favPng(size) })));
-  fs.writeFileSync(path.join(appDir, 'favicon.ico'), ico(images));
-  fs.writeFileSync(path.join(appDir, 'icon.png'), await favPng(64));
+  fs.writeFileSync(path.join(pub, 'favicon.ico'), ico(images));
+  fs.writeFileSync(path.join(out, 'favicon-32.png'), await favPng(32));
+  fs.writeFileSync(path.join(out, 'favicon-96.png'), await favPng(96));
   console.log('icons written');
 })();

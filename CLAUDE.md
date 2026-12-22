@@ -103,7 +103,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - `pnpm --filter @edu/api create-admin --phone 07XXXXXXXX --name "Name" [--role MODERATOR]` — create or promote an admin login (prod: `node scripts/create-admin.cjs` in the api container)
 - `pnpm --filter @edu/api pesapal:register-ipn` — register the Pesapal IPN URL (sandbox/live), prints PESAPAL_IPN_ID
 - Payments in development: `PESAPAL_ENV=mock` → test checkout page at /payments/mock
-- `pnpm --filter @edu/web make-logo` — cut the logo files (public/images/logo-mark.png, logo-full.png) from apps/web/assets-src/logo-original.jpg; then `make-icons` — regenerate PWA icons (public/icons, src/app/icon.png) from the emblem
+- `pnpm --filter @edu/web make-logo` — cut the logo files (public/images/logo-mark.png, logo-full.png) from apps/web/assets-src/logo-original.jpg; then `make-icons` — regenerate PWA icons (public/icons) and the favicon (public/favicon.ico, public/icons/favicon-*.png); after a change raise `?v=` in `metadata.icons` (apps/web/src/app/layout.tsx)
 - Local e2e: set `THROTTLE_MULTIPLIER=50` in apps/api/.env (keep 1 in production); API on :4000 and web on :3001 must be running
 - Docker images: `docker build -f apps/api/Dockerfile -t edu-api .` / `docker build -f apps/web/Dockerfile -t edu-web .` (from repo root)
 - Vercel (one project, web + api): `vercel.json`, steps in docs/DEPLOY_VERCEL.md

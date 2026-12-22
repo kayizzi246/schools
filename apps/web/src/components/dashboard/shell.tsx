@@ -688,14 +688,21 @@ function mainAction(
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
 
-/** The logo's emblem on a round white tile, with the name: top of the super admin's menu. */
+/**
+ * Top of the super admin's menu: the whole logo on a white card; in the folded (narrow) menu only the emblem on a
+ * round white tile, because the whole logo does not fit there.
+ */
 function SuperLogo({ small }: { small?: boolean }) {
+  if (!small) return <Logo height="h-14" />;
   return (
-    <div className={cn('flex h-11 shrink-0 items-center gap-2.5', small ? 'justify-center' : 'pl-1')}>
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+    <div className="flex h-11 shrink-0 items-center justify-center">
+      <Link
+        href="/"
+        aria-label="SchoolsPortal UG, home"
+        className="grid size-10 place-items-center rounded-full bg-white"
+      >
         <LogoMark className="h-auto w-8" />
-      </span>
-      {!small && <Logo mark={false} className="text-[17px] whitespace-nowrap md:text-[17px]" />}
+      </Link>
     </div>
   );
 }
@@ -825,7 +832,7 @@ export function DashboardShell({
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 {!superLook && (
                   <>
-                    <Logo className="mt-1.5 mb-4 pl-1" />
+                    <Logo className="mt-1.5 mb-4" height="h-14" />
                     <SectionSwitch
                       title={nav.title}
                       role={role}
@@ -841,13 +848,7 @@ export function DashboardShell({
                 </a>
               </SheetContent>
             </Sheet>
-            <Logo
-              dark={!dark}
-              className={cn(
-                'text-[16px] whitespace-nowrap sm:text-[19px] lg:mr-7',
-                superLook && 'max-sm:text-[14.5px] lg:hidden',
-              )}
-            />
+            <Logo dark={!dark} height="h-11 lg:h-14" className={cn('lg:mr-7', superLook && 'lg:hidden')} />
             {superLook ? (
               <p className="text-[28px] font-medium tracking-[-0.02em] max-lg:hidden">Dashboard</p>
             ) : (

@@ -147,7 +147,7 @@ export function MenuDrawer() {
               className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col bg-white text-ink fill-mode-forwards ease-[cubic-bezier(.22,1,.36,1)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:duration-250 motion-safe:data-[state=closed]:slide-out-to-right motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:slide-in-from-right"
             >
               <div className="on-green flex h-16 shrink-0 items-center justify-between bg-[#0f3f22] px-4">
-                <Logo />
+                <Logo height="h-11" />
                 <button
                   type="button"
                   autoFocus

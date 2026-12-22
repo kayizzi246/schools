@@ -1162,3 +1162,6 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   "SCHOOLS" turns white on green surfaces). The favicon is the round magnifier with the school, cut from the picture,
   because the whole emblem is unreadable at 16–32 px; `make-icons.cjs` writes `src/app/favicon.ico` (16/32/48 px) and
   `src/app/icon.png` (64 px).
+- Final (owner, same day): the logo must look exactly like the picture. `<Logo>` now always shows the whole picture
+  (`logo-full.png`); the typed name and its colours are gone. On green surfaces the picture sits on a white card. Only the
+  folded super-admin menu (40 px wide) shows the emblem alone.

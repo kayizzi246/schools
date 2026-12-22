@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 /**
- * The emblem of the owner's logo (cap, open book, magnifier on a school; owner, 2026-12-22), see-through background.
- * Its dark green parts do not show on green, so on green surfaces (`onGreen`) it sits on a small white tile.
- * Files are made by scripts/make-logo.cjs from assets-src/logo-original.jpg.
+ * The site logo is the owner's logo picture exactly as given (owner, 2026-12-22): emblem, "Schoolsportalug" and the
+ * slogan "All schools information in one place". Files are cut by scripts/make-logo.cjs from
+ * assets-src/logo-original.jpg (see-through background).
  */
-export function LogoMark({ className, onGreen = false }: { className?: string; onGreen?: boolean }) {
-  const img = (
+
+/** The emblem only (cap, book, magnifier): just for spaces too small for the whole logo, like the folded menu. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
     // eslint-disable-next-line @next/next/no-img-element -- small static file; images are unoptimized here
     <img
       src="/images/logo-mark.png"
@@ -17,67 +19,39 @@ export function LogoMark({ className, onGreen = false }: { className?: string; o
       className={cn('h-8 w-auto shrink-0', className)}
     />
   );
-  if (!onGreen) return img;
-  return (
-    <span aria-hidden className="inline-flex shrink-0 rounded-[9px] bg-white px-1 py-0.5">
-      {img}
-    </span>
-  );
 }
 
 /**
- * The name in the logo picture's own colours (owner, 2026-12-22): SCHOOLS dark green, PORTAL lime, UG gold.
- * On green surfaces SCHOOLS is white, because its dark green does not show there. (A logo: no contrast minimum.)
- */
-export function LogoName({ onGreen = false, className }: { onGreen?: boolean; className?: string }) {
-  return (
-    <span className={className}>
-      <span className={onGreen ? 'text-white' : 'text-logo-green'}>SCHOOLS</span>
-      <span className="text-logo-lime">PORTAL</span> <span className="text-logo-gold">UG</span>
-    </span>
-  );
-}
-
-/**
- * Emblem + name. `dark` = on a white surface (green name), else on green (white name).
- * `full` = the whole logo picture (emblem, name and slogan): white surfaces only, at 140px wide or more.
+ * The whole logo picture, linking home. `dark` = on a white surface. On green surfaces (`dark` false) the picture
+ * sits on a white card, because its dark green lettering does not show on green.
+ * `className` goes on the link (margins, show/hide); `height` sizes the picture.
  */
 export function Logo({
   className,
   dark = false,
-  full = false,
-  mark = true,
+  height = 'h-12',
 }: {
   className?: string;
   dark?: boolean;
-  full?: boolean;
-  mark?: boolean;
+  height?: string;
 }) {
-  if (full) {
-    return (
-      <Link href="/" className={cn('inline-block', className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- small static file; images are unoptimized here */}
-        <img
-          src="/images/logo-full.png"
-          alt="SchoolsPortal UG, all schools information in one place. Home"
-          width={720}
-          height={404}
-          className="h-auto w-full"
-        />
-      </Link>
-    );
-  }
   return (
     <Link
       href="/"
       className={cn(
-        'inline-flex items-center gap-2 font-heading text-lg font-[900] tracking-[0.03em] md:text-xl',
+        'inline-flex shrink-0 items-center',
+        !dark && 'rounded-[10px] bg-white px-1.5 py-1',
         className,
       )}
     >
-      {mark && <LogoMark onGreen={!dark} className={dark ? 'h-[1.9em]' : 'h-[1.5em]'} />}
-      <LogoName onGreen={!dark} />
-      <span className="sr-only">, home</span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static file; images are unoptimized here */}
+      <img
+        src="/images/logo-full.png"
+        alt="SchoolsPortal UG, all schools information in one place. Home"
+        width={720}
+        height={404}
+        className={cn('w-auto max-w-none', height)}
+      />
     </Link>
   );
 }

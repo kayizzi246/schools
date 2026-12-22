@@ -8,7 +8,7 @@ import { SavedDrawer } from '@/components/listing/saved-drawer';
 import { cn } from '@/lib/utils';
 import { AnnouncementBar, type Strip } from './announcement-bar';
 import { CommandSearch } from './command-search';
-import { LogoMark, LogoName } from './logo';
+import { Logo } from './logo';
 import { AccountActions, MenuDrawer } from './user-menu';
 
 type Where = { path: string; params: URLSearchParams };
@@ -79,17 +79,9 @@ function Links() {
   );
 }
 
-/** Logo: the emblem of the owner's logo, then the name in the logo's colours (SCHOOLS dark green, PORTAL lime, UG gold). */
+/** Logo: the owner's logo picture as it is (emblem, name, slogan). */
 function Brand() {
-  return (
-    <Link href="/" className="flex min-w-0 shrink items-center gap-1 min-[400px]:gap-2">
-      <LogoMark className="h-7 min-[400px]:h-9 sm:h-10" />
-      <span className="truncate font-heading text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[20px]">
-        <LogoName />
-      </span>
-      <span className="sr-only">, home</span>
-    </Link>
-  );
+  return <Logo dark height="h-12 sm:h-14" />;
 }
 
 /**

@@ -9,7 +9,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
     <>
       <header className="border-b border-line bg-white">
         <div className="container-page flex h-14 items-center">
-          <Logo dark />
+          <Logo dark height="h-11" />
         </div>
       </header>
       <main id="main" tabIndex={-1} className="outline-none">

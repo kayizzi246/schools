@@ -233,7 +233,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
 
         <div className="grid gap-5 pt-7 pb-6 md:gap-7 md:pt-8 md:pb-7 lg:grid-cols-[250px_1fr]">
           <div>
-            <Logo className="[font-family:var(--font-geist-sans)] whitespace-nowrap md:text-[18px]" />
+            <Logo height="h-20" />
             <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">{content.footerText}</p>
             <Contacts c={content} />
           </div>

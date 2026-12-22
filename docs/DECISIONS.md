@@ -1168,4 +1168,4 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Favicon fix: `metadata.icons` in the root layout set only the Apple icon, which turns off Next's own icon files, so
   browsers showed no tab icon. All icons are now plain files in `public/` (favicon.ico, icons/favicon-32/96.png) and listed
   in `metadata.icons` with `?v=2`, so browsers and Cloudflare fetch them again after a change.
-- Bigger logo in the header: bar 64 / 80 / 92 px (phone / 640+ / 1024+), logo 56 / 72 / 80 px tall; `--header-h` follows.
+- Header logo (owner, after trying bigger): bar 56 / 64 / 76 px (phone / 640+ / 1024+), logo 48 / 56 / 64 px tall; `--header-h` follows. Login / sign-up logo 64 / 72 px; footer 56 px.

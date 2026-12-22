@@ -789,7 +789,7 @@ html:has(.dash-dark),
 /* Home hero: soft off-white with a faint lavender tint and fine grain (from the owner's reference). */
 /* Height of the floating header (top gap + bar), used by sticky parts below it. */
 :root {
-  --header-h: 72px; /* 8px gap + 64px bar (bigger logo, 2026-12-22) */
+  --header-h: 64px; /* 8px gap + 56px bar */
   /* Where sticky parts sit: the top edge (the header scrolls away with the page on every page). */
   --header-offset: 0px;
 }
@@ -801,12 +801,12 @@ html:has(.dash-dark),
 }
 @media (min-width: 640px) {
   :root {
-    --header-h: 92px; /* 12px gap + 80px bar */
+    --header-h: 76px; /* 12px gap + 64px bar */
   }
 }
 @media (min-width: 1024px) {
   :root {
-    --header-h: 104px; /* 12px gap + 92px bar */
+    --header-h: 88px; /* 12px gap + 76px bar */
   }
 }
 

@@ -59,6 +59,17 @@ async function cutOut(area) {
   await sharp(mark).png().toFile(path.join(__dirname, '../assets-src/logo-mark-large.png'));
   const full = await sharp(await cutOut(FULL)).trim().toBuffer();
   await sharp(full).resize({ width: 720 }).png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 }).toFile(path.join(outDir, 'logo-full.png'));
+  // Favicon art: the magnifier with the school (gold ring centred at 763,361, radius ~150), cut round.
+  const R = 153;
+  const disc = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${R * 2}" height="${R * 2}"><circle cx="${R}" cy="${R}" r="${R}" fill="#fff"/></svg>`,
+  );
+  await sharp(src)
+    .extract({ left: 763 - R, top: 361 - R, width: R * 2, height: R * 2 })
+    .ensureAlpha()
+    .composite([{ input: disc, blend: 'dest-in' }])
+    .png()
+    .toFile(path.join(__dirname, '../assets-src/logo-favicon-large.png'));
   for (const f of ['logo-mark.png', 'logo-full.png']) {
     const m = await sharp(path.join(outDir, f)).metadata();
     console.log(f, m.width, 'x', m.height);

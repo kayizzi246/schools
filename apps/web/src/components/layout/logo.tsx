@@ -26,6 +26,19 @@ export function LogoMark({ className, onGreen = false }: { className?: string; o
 }
 
 /**
+ * The name in the logo picture's own colours (owner, 2026-12-22): SCHOOLS dark green, PORTAL lime, UG gold.
+ * On green surfaces SCHOOLS is white, because its dark green does not show there. (A logo: no contrast minimum.)
+ */
+export function LogoName({ onGreen = false, className }: { onGreen?: boolean; className?: string }) {
+  return (
+    <span className={className}>
+      <span className={onGreen ? 'text-white' : 'text-logo-green'}>SCHOOLS</span>
+      <span className="text-logo-lime">PORTAL</span> <span className="text-logo-gold">UG</span>
+    </span>
+  );
+}
+
+/**
  * Emblem + name. `dark` = on a white surface (green name), else on green (white name).
  * `full` = the whole logo picture (emblem, name and slogan): white surfaces only, at 140px wide or more.
  */
@@ -59,14 +72,11 @@ export function Logo({
       href="/"
       className={cn(
         'inline-flex items-center gap-2 font-heading text-lg font-[900] tracking-[0.03em] md:text-xl',
-        dark ? 'text-navy' : 'text-white',
         className,
       )}
     >
       {mark && <LogoMark onGreen={!dark} className={dark ? 'h-[1.9em]' : 'h-[1.5em]'} />}
-      <span>
-        SCHOOLS<span className={dark ? 'text-orange-text' : 'text-orange'}>PORTAL UG</span>
-      </span>
+      <LogoName onGreen={!dark} />
       <span className="sr-only">, home</span>
     </Link>
   );

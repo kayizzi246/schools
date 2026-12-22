@@ -1158,3 +1158,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   and `logo-full.png` (emblem, name, slogan). `make-icons.cjs` now builds the app icons and favicon from the emblem on white.
 - The dark green name of the picture does not show on green, so headers, footer and dashboards keep the text name and add
   the emblem (on a white tile on green surfaces); the full picture is used only on the white login / sign-up side.
+- Later the same day (owner): the text name uses the picture's own colours everywhere (dark green / lime / gold;
+  "SCHOOLS" turns white on green surfaces). The favicon is the round magnifier with the school, cut from the picture,
+  because the whole emblem is unreadable at 16–32 px; `make-icons.cjs` writes `src/app/favicon.ico` (16/32/48 px) and
+  `src/app/icon.png` (64 px).

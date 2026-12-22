@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests",
     "test:e2e": "playwright test",
     "make-icons": "node scripts/make-icons.cjs",
+    "make-logo": "node scripts/make-logo.cjs",
     "docs:screenshots": "playwright test -c playwright.docs.config.ts"
   },
   "dependencies": {

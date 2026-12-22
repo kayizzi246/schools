@@ -1,0 +1,66 @@
+// Makes the site logo files from the owner's logo picture (assets-src/logo-original.jpg, 1536x1024).
+// Run: node scripts/make-logo.cjs (uses sharp from apps/api). Then: pnpm --filter @edu/web make-icons
+// Output: public/images/logo-mark.png (emblem only) and public/images/logo-full.png (emblem + name + slogan),
+// both with a see-through background.
+const path = require('path');
+const sharp = require(require.resolve('sharp', { paths: [path.join(__dirname, '../../api')] }));
+
+const src = path.join(__dirname, '../assets-src/logo-original.jpg');
+const outDir = path.join(__dirname, '../public/images');
+
+// Areas of the picture (left, top, width, height).
+const MARK = { left: 318, top: 30, width: 900, height: 562 };
+const FULL = { left: 30, top: 30, width: 1478, height: 836 };
+
+/** Clears the light background reachable from the picture's edge; white parts inside the artwork stay. */
+async function cutOut(area) {
+  const { data, info } = await sharp(src).extract(area).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const BG = 247;
+  const diff = (i) => Math.max(Math.abs(data[i * 3] - BG), Math.abs(data[i * 3 + 1] - BG), Math.abs(data[i * 3 + 2] - BG));
+  const alpha = new Uint8Array(w * h).fill(255);
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+  while (stack.length) {
+    const p = stack.pop();
+    if (seen[p]) continue;
+    seen[p] = 1;
+    const d = diff(p);
+    if (d > 60) continue; // artwork edge: keep
+    // Soft edge: near-background pixels fade out.
+    alpha[p] = d < 14 ? 0 : Math.round(((d - 14) / 46) * 255);
+    if (d >= 30) continue; // do not spread into the artwork
+    const x = p % w;
+    if (x > 0) stack.push(p - 1);
+    if (x < w - 1) stack.push(p + 1);
+    if (p >= w) stack.push(p - w);
+    if (p < w * (h - 1)) stack.push(p + w);
+  }
+  // The emblem's crop also catches the top of the "l" of the name: the bottom strip is cleared except the book's tip.
+  if (area === MARK) {
+    for (let y = 545 - area.top; y < h; y++)
+      for (let x = 0; x < w; x++) if (x + area.left < 690 || x + area.left > 840) alpha[y * w + x] = 0;
+  }
+  const rgba = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    rgba[i * 4] = data[i * 3];
+    rgba[i * 4 + 1] = data[i * 3 + 1];
+    rgba[i * 4 + 2] = data[i * 3 + 2];
+    rgba[i * 4 + 3] = alpha[i];
+  }
+  return sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+}
+
+(async () => {
+  const mark = await sharp(await cutOut(MARK)).trim().toBuffer();
+  await sharp(mark).resize({ height: 192 }).png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 }).toFile(path.join(outDir, 'logo-mark.png'));
+  await sharp(mark).png().toFile(path.join(__dirname, '../assets-src/logo-mark-large.png'));
+  const full = await sharp(await cutOut(FULL)).trim().toBuffer();
+  await sharp(full).resize({ width: 720 }).png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 }).toFile(path.join(outDir, 'logo-full.png'));
+  for (const f of ['logo-mark.png', 'logo-full.png']) {
+    const m = await sharp(path.join(outDir, f)).metadata();
+    console.log(f, m.width, 'x', m.height);
+  }
+})();

@@ -63,7 +63,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
   - badges: green `#dff3e6`/`#1d6b37` (Verified, Live, Admitted), amber `#fdf0df`/`#8a4b00` (New, Pending, Featured),
     purple `#e7e2fb`/`#4b2fa3` (Replied), blue `#e3ebf8`/`#22488f` (In review), red `#fbe3e1`/`#a3261b` (Rejected)
 - Radius: cards 14px, buttons 9px, chips 999px. Buttons min height 44px (touch targets).
-- Name: **SchoolsPortal UG** (owner, 2026-12-16; before: Education Listing), in code `BRAND` from `apps/web/src/lib/brand.ts`. Logo text: "SCHOOLS" white (green on white) + "PORTAL UG" orange; "SchoolsPortal" is one word.
+- Name: **SchoolsPortal UG** (owner, 2026-12-16; before: Education Listing), in code `BRAND` from `apps/web/src/lib/brand.ts`. Logo (owner, 2026-12-22): the emblem from the owner's logo picture (cap, open book, magnifier on a school; `LogoMark`) before the text "SCHOOLS" white (green on white) + "PORTAL UG" orange; on green the emblem sits on a small white tile. The whole picture with name and slogan (`<Logo full>`) only on white (login / sign-up). "SchoolsPortal" is one word.
 - Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, search pages show three filter dropdowns above the list (owner, 2026-12-10).
 - Accessibility: real <button>/<a>/<label>, visible focus rings, text contrast ≥ 4.5:1.
 
@@ -103,7 +103,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - `pnpm --filter @edu/api create-admin --phone 07XXXXXXXX --name "Name" [--role MODERATOR]` — create or promote an admin login (prod: `node scripts/create-admin.cjs` in the api container)
 - `pnpm --filter @edu/api pesapal:register-ipn` — register the Pesapal IPN URL (sandbox/live), prints PESAPAL_IPN_ID
 - Payments in development: `PESAPAL_ENV=mock` → test checkout page at /payments/mock
-- `pnpm --filter @edu/web make-icons` — regenerate PWA icons (public/icons, src/app/icon.png)
+- `pnpm --filter @edu/web make-logo` — cut the logo files (public/images/logo-mark.png, logo-full.png) from apps/web/assets-src/logo-original.jpg; then `make-icons` — regenerate PWA icons (public/icons, src/app/icon.png) from the emblem
 - Local e2e: set `THROTTLE_MULTIPLIER=50` in apps/api/.env (keep 1 in production); API on :4000 and web on :3001 must be running
 - Docker images: `docker build -f apps/api/Dockerfile -t edu-api .` / `docker build -f apps/web/Dockerfile -t edu-web .` (from repo root)
 - Vercel (one project, web + api): `vercel.json`, steps in docs/DEPLOY_VERCEL.md

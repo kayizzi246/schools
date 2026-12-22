@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { categoryOfPath, searchHref } from '@/lib/search-url';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { GraduationCap } from 'lucide-react';
 import { SavedDrawer } from '@/components/listing/saved-drawer';
 import { cn } from '@/lib/utils';
 import { AnnouncementBar, type Strip } from './announcement-bar';
 import { CommandSearch } from './command-search';
+import { LogoMark } from './logo';
 import { AccountActions, MenuDrawer } from './user-menu';
 
 type Where = { path: string; params: URLSearchParams };
@@ -79,13 +79,11 @@ function Links() {
   );
 }
 
-/** Logo: a green mark with a cap, then the name (SCHOOLS in green, PORTAL UG in orange). */
+/** Logo: the emblem of the owner's logo, then the name (SCHOOLS in green, PORTAL UG in orange). */
 function Brand() {
   return (
-    <Link href="/" className="flex min-w-0 shrink items-center gap-1.5 min-[360px]:gap-2">
-      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-navy text-white min-[360px]:size-9">
-        <GraduationCap className="size-5" aria-hidden />
-      </span>
+    <Link href="/" className="flex min-w-0 shrink items-center gap-1 min-[400px]:gap-2">
+      <LogoMark className="h-7 min-[400px]:h-9 sm:h-10" />
       <span className="truncate font-heading text-[14px] leading-none font-[900] tracking-[0.01em] text-navy min-[360px]:text-[15.5px] min-[400px]:text-[17px] min-[400px]:tracking-[0.03em] sm:text-[20px]">
         SCHOOLS<span className="text-orange-text">PORTAL UG</span>
       </span>

@@ -46,7 +46,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
-import { Logo } from '@/components/layout/logo';
+import { Logo, LogoMark } from '@/components/layout/logo';
 import { tabGroups } from '@/components/portal/section-tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -688,17 +688,14 @@ function mainAction(
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
 
-/** The round mark with the name: top of the super admin's menu. */
+/** The logo's emblem on a round white tile, with the name: top of the super admin's menu. */
 function SuperLogo({ small }: { small?: boolean }) {
   return (
     <div className={cn('flex h-11 shrink-0 items-center gap-2.5', small ? 'justify-center' : 'pl-1')}>
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e8622c] text-[#050505]"
-      >
-        <GraduationCap className="size-5" />
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+        <LogoMark className="h-auto w-8" />
       </span>
-      {!small && <Logo className="text-[17px] whitespace-nowrap md:text-[17px]" />}
+      {!small && <Logo mark={false} className="text-[17px] whitespace-nowrap md:text-[17px]" />}
     </div>
   );
 }

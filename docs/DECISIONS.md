@@ -1150,3 +1150,11 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 
 - `apps/web/src/lib/inter.ts`: `INTER_TEXT` (text only, headings and names stay Geist) and `INTER_ALL` (footer). One 48 KB
   file on our own server, not preloaded.
+
+## 2026-12-22 · The owner's logo picture
+
+- Source: `apps/web/assets-src/logo-original.jpg` (1536×1024, light grey background). `scripts/make-logo.cjs` clears the
+  background from the edges (white inside the artwork stays) and writes two see-through PNGs: `logo-mark.png` (emblem)
+  and `logo-full.png` (emblem, name, slogan). `make-icons.cjs` now builds the app icons and favicon from the emblem on white.
+- The dark green name of the picture does not show on green, so headers, footer and dashboards keep the text name and add
+  the emblem (on a white tile on green surfaces); the full picture is used only on the white login / sign-up side.

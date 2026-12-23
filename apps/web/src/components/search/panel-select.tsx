@@ -5,6 +5,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { Check, ChevronDown, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '@/lib/api';
+import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 
 export type Opt = { value: string; label: string };
@@ -216,7 +217,7 @@ export function PanelSelect({
               e.preventDefault();
               listRef.current?.focus();
             }}
-            className="fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4"
+            className={`${INTER_TEXT} fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4`}
           >
             <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2 pl-2">
               <Dialog.Title className="text-[17px] font-extrabold text-ink">{label}</Dialog.Title>
@@ -346,7 +347,7 @@ export function PanelSelect({
             e.preventDefault();
             (searchable ? findRef.current : listRef.current)?.focus();
           }}
-          className="z-50 w-[max(var(--radix-popover-trigger-width),240px)] max-w-[calc(100vw-16px)] rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className={`${INTER_TEXT} z-50 w-[max(var(--radix-popover-trigger-width),240px)] max-w-[calc(100vw-16px)] rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95`}
         >
           {searchable && (
             <div className="relative mb-1.5">

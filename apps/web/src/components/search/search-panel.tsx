@@ -19,6 +19,7 @@ import {
 } from '@edu/shared';
 import { api } from '@/lib/api';
 import { searchHref } from '@/lib/search-url';
+import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
@@ -351,7 +352,7 @@ export function SearchPanel({
         }
         go(values, q);
       }}
-      className="pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5"
+      className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5')}
     >
       {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
       <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">

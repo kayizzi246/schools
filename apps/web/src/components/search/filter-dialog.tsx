@@ -7,6 +7,7 @@ import type { Category, SearchResponse } from '@edu/shared';
 import { api } from '@/lib/api';
 import { featureIcon } from '@/lib/feature-icons';
 import { ugx } from '@/lib/format';
+import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { chipLabel, type FilterDef } from './filter-config';
 import type { Opt } from './panel-select';
@@ -192,7 +193,7 @@ export function FilterDialog({
           e.preventDefault();
           (e.currentTarget as HTMLElement).querySelector('h2')?.focus();
         }}
-        className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[24px] bg-white data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(720px,calc(100dvh-32px))] md:max-h-none md:w-[min(920px,calc(100vw-32px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[24px] md:data-[state=open]:zoom-in-95"
+        className={`${INTER_TEXT} fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[24px] bg-white data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(720px,calc(100dvh-32px))] md:max-h-none md:w-[min(920px,calc(100vw-32px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[24px] md:data-[state=open]:zoom-in-95`}
       >
         <div className="flex shrink-0 items-center gap-3 pt-3 pr-3 pb-2 pl-6">
           <Dialog.Title tabIndex={-1} className="shrink-0 text-[21px] font-[700] text-ink outline-none">

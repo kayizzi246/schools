@@ -2,7 +2,7 @@
 
 import { track } from '@/lib/analytics';
 import Link from 'next/link';
-import { CheckCircle2, Phone } from 'lucide-react';
+import { CheckCircle2, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { maskPhone, normalizeUgPhone } from '@edu/shared';
@@ -163,6 +163,19 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
             <h2 className="text-lg font-bold">
               {target.kind === 'school' ? 'Ask this school' : 'Ask a question'}
             </h2>
+            {/* Trust reassurance at the point of action: all three are always true on a public (verified) profile. */}
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] font-medium text-muted">
+              <li className="inline-flex items-center gap-1">
+                <ShieldCheck className="size-3.5 text-ok" aria-hidden /> Verified{' '}
+                {target.kind === 'school' ? 'school' : 'institution'}
+              </li>
+              <li className="inline-flex items-center gap-1">
+                <MessageSquare className="size-3.5 text-ok" aria-hidden /> Reply by SMS
+              </li>
+              <li className="inline-flex items-center gap-1">
+                <CheckCircle2 className="size-3.5 text-ok" aria-hidden /> Free to send
+              </li>
+            </ul>
             <FormAlert>{error}</FormAlert>
             {exists && (
               <FormAlert tone="info">

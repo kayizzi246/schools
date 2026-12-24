@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Hero } from '@/components/home/hero';
+import { TrustStrip } from '@/components/home/trust-strip';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
 import type { SearchResult } from '@edu/shared';
@@ -64,6 +65,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero content={content} />
+      <TrustStrip />
 
       <div>
         {/* Each section fades and rises in as it scrolls into view (owner, 2026-12-18). */}

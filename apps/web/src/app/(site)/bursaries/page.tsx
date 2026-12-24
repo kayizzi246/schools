@@ -144,7 +144,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               );
             })}
           </nav>
-          <h1 className="mt-3 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[28px]">
+          <h1 className="mt-3 text-[22px] leading-tight font-[900] tracking-[-0.02em] text-white md:text-[30px]">
             {p.level ? `${label(p.level)} bursaries` : 'Bursaries & scholarships'}
           </h1>
           <p className="mt-1 max-w-2xl text-[14px] text-white/85 md:mx-auto md:text-[15px]">

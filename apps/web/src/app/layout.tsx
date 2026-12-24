@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
 import localFont from 'next/font/local';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
@@ -10,12 +9,19 @@ import { NavProgress } from '@/components/layout/nav-progress';
 import { BRAND } from '@/lib/brand';
 import { SHARE_DEFAULTS, SITE } from '@/lib/seo';
 
-// Geist for headings and the logo; Host Grotesk for all other text and for the dashboards (owner, 2026-12-16).
-// globals.css reads both variables.
+// Archivo for headings and the logo: a heavy, confident headline grotesk (owner, 2026-12-24; before: Geist).
+// Host Grotesk for all other text and for the dashboards (owner, 2026-12-16). globals.css reads these variables.
 const hostGrotesk = localFont({
   src: './fonts/host-grotesk-latin-wght.woff2',
   variable: '--font-host',
   weight: '300 800',
+  display: 'swap',
+});
+
+const archivo = localFont({
+  src: './fonts/archivo-latin-wght.woff2',
+  variable: '--font-archivo',
+  weight: '400 900',
   display: 'swap',
 });
 
@@ -57,7 +63,7 @@ const API_ORIGIN = (() => {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-UG" className={`${GeistSans.variable} ${hostGrotesk.variable}`}>
+    <html lang="en-UG" className={`${archivo.variable} ${hostGrotesk.variable}`}>
       <head>
         {/* Open the connection to the API while the page is still loading (saves a round trip on mobile data). */}
         {API_ORIGIN && <link rel="preconnect" href={API_ORIGIN} crossOrigin="use-credentials" />}

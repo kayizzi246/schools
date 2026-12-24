@@ -2,10 +2,10 @@
 @import 'tw-animate-css';
 
 @theme {
-  /* Headings and the logo in Geist, everything else in Host Grotesk, as in the dashboards (owner, 2026-12-16). */
+  /* Headings in Archivo (heavy headline grotesk; owner, 2026-12-24), everything else in Host Grotesk. */
   --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
   --font-mono: var(--font-host), ui-sans-serif, system-ui, sans-serif;
 
@@ -1239,18 +1239,22 @@ body:has(.profile-page) {
   align-items: center;
   gap: 0.6rem;
   border: 1px solid var(--field-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fff;
   padding: 0 0.9rem;
   color: var(--color-ink);
   font-size: 16px;
   font-weight: 500;
   text-align: left;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.05);
   cursor: pointer;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
+}
+/* Public dropdowns lift a little on hover, like the text fields (the dashboard keeps its own flatter hover). */
+.dd-trigger:hover:not(:disabled, [data-open]) {
+  box-shadow: 0 3px 12px -5px rgb(16 24 40 / 0.22);
 }
 .dd-trigger:has(> svg:first-child) {
   padding-left: 2.5rem;

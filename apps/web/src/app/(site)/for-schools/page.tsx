@@ -60,7 +60,7 @@ export default async function ForSchools() {
         <Fireworks bursts={BURSTS} />
         <section className="container-page pt-7 pb-28 text-center sm:pt-10 sm:pb-32">
           <GoldYear className="text-[72px] sm:text-[96px] lg:text-[120px]" />
-          <h1 className="mt-3 text-[31px] leading-[1.12] font-[900] tracking-[-0.01em] text-balance text-white sm:text-[41px] lg:text-[47px]">
+          <h1 className="mt-3 text-[32px] leading-[1.06] font-[900] tracking-[-0.02em] text-balance text-white sm:text-[42px] lg:text-[50px]">
             List your school for free
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">

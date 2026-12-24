@@ -57,7 +57,10 @@ export function Fireworks({ bursts }: { bursts: Burst[] }) {
 /** A gold 2027 whose digits hop one after the other while the last one rolls from 6 to 7. */
 export function GoldYear({ className }: { className?: string }) {
   return (
-    <p aria-hidden className={cn(className, 'leading-none font-[900] tracking-[-0.05em] tabular-nums')}>
+    <p
+      aria-hidden
+      className={cn(className, 'font-heading leading-none font-[900] tracking-[-0.05em] tabular-nums')}
+    >
       <span className="inline-flex">
         {['2', '0', '2'].map((d, i) => (
           <span key={i} className="promo-digit" style={{ animationDelay: `${i * 0.14}s` }}>

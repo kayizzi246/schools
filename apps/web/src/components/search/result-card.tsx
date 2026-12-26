@@ -346,10 +346,13 @@ function institution(r: InstitutionResult): RowData {
     kindLabel: 'Institution',
     verified: true,
     subtitle: (
-      <span>
-        {/* Phones: the name already says it, and the rating stays on the same line. */}
-        <span className="max-xl:sr-only">{label(r.type)} · </span>
-        {r.district}
+      <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
+        <MapPin className="size-3.5 shrink-0" aria-hidden />
+        <span className="truncate">
+          {/* Phones: the name already says it, and the rating stays on the same line. */}
+          <span className="max-xl:sr-only">{label(r.type)} · </span>
+          {r.address ?? r.district}
+        </span>
       </span>
     ),
     chips: [

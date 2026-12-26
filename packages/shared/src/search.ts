@@ -202,6 +202,8 @@ export interface InstitutionResult extends SearchResultBase {
   kind: 'institution';
   type: string;
   district: string;
+  /** Full street address when the institution has one. */
+  address: string | null;
   programmeCount: number;
   hostels: boolean;
   accredited: boolean;

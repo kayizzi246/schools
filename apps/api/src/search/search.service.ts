@@ -658,7 +658,7 @@ export class SearchService {
       return {
         count: sql`SELECT i.id ${from}`,
         rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng,
-            d.name AS district, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
+            d.name AS district, i.address, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
             (SELECT min(pr."tuitionPerSemesterUGX") FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')}) AS "tuitionFrom",
             i."logoKey",
@@ -688,6 +688,7 @@ export class SearchService {
       lng: r.lng as number | null,
       type: r.type as string,
       district: r.district as string,
+      address: (r.address as string | null) || null,
       programmeCount: Number(r.programmeCount),
       hostels: Boolean(r.hostels),
       accredited: Boolean(r.isAccredited),

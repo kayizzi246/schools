@@ -90,18 +90,18 @@ export function PlaceField({
 
   const rows = useMemo<Row[]>(() => {
     const q = text.trim().toLowerCase();
-    const districts: Row[] = (
-      q ? DISTRICTS.filter((d) => d.name.toLowerCase().includes(q)) : DISTRICTS
-    )
-      .slice(0, q ? 5 : 8)
-      .map((d) => ({ key: `d:${d.slug}`, label: d.name, area: 'District', district: d.slug }));
-    const names = new Set(districts.map((d) => d.label.toLowerCase()));
+    // The box is an address search (owner, 2026-12-26): show the places from the map, not the district names.
     const places: Row[] = found
-      .filter((p) => !names.has(p.name.toLowerCase()))
-      .slice(0, 6)
+      .slice(0, 8)
       .map((p, i) => ({ key: `p:${i}:${p.name}`, label: p.name, area: p.area, place: p }));
-    return [...places, ...districts];
-  }, [text, found]);
+    if (places.length) return places;
+    // Only as a safety net — when the map is down or finds nothing, and we are not still searching — offer
+    // matching districts so the box always works. (The district of a picked place is read from its name.)
+    if (q.length < 3 || looking) return [];
+    return DISTRICTS.filter((d) => d.name.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((d) => ({ key: `d:${d.slug}`, label: d.name, area: 'District', district: d.slug }));
+  }, [text, found, looking]);
 
   async function pick(r: Row) {
     setOpen(false);

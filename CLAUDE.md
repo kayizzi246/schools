@@ -20,6 +20,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - `docs/OPEN_QUESTIONS.md` — unconfirmed business rules and the defaults in use
 - `docs/BUILD_PROMPTS.md` — phase-by-phase build plan
 - `docs/DECISIONS.md` — technical decisions log
+- `docs/TROUBLESHOOTING.md` — production runbook: "something went wrong", 502 / origin-overload (OOM), www-vs-apex CORS
 
 ## Users / roles
 

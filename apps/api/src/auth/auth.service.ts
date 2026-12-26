@@ -26,6 +26,9 @@ export const LOCK_MINUTES = 15;
 
 /** Without SMS (env SMS_ENABLED=false) codes cannot be sent, so these steps are skipped or refused. */
 const NO_SMS = 'SMS codes are switched off for now. Please use your password.';
+// A super admin number is protected: it can never be taken over by a sign-up / school registration.
+const ADMIN_PHONE_BLOCK =
+  'This number belongs to an administrator account and cannot be used to register. Please log in to the dashboard instead.';
 
 export type LoginOutcome =
   | { kind: 'ok'; user: User }
@@ -48,8 +51,8 @@ export class AuthService {
 
   async register(input: RegisterInput) {
     const existing = await this.prisma.user.findUnique({ where: { phone: input.phone } });
-    if (existing?.isPhoneVerified)
-      throw new ConflictException('An account with this phone number already exists. Please log in.');
+    // Any other number may register (and re-register, resetting its password) — only a super admin is protected.
+    if (existing?.role === 'SUPER_ADMIN') throw new ConflictException(ADMIN_PHONE_BLOCK);
     if (existing) await this.assertNotInvited(existing.id);
     if (input.email) {
       const byEmail = await this.prisma.user.findUnique({ where: { email: input.email } });
@@ -58,7 +61,8 @@ export class AuthService {
     }
     const passwordHash = await this.hashPassword(input.password);
     const data = { name: input.name, email: input.email ?? null, role: input.role, passwordHash };
-    // An unverified account (abandoned sign-up) can be re-registered with the same phone.
+    // An existing account (abandoned sign-up, or a learner / staff number) can be re-registered with the same
+    // phone: its password and role are overwritten here (super admin numbers were already refused above).
     const user = existing
       ? await this.prisma.user.update({ where: { id: existing.id }, data })
       : await this.prisma.user.create({ data: { ...data, phone: input.phone } });
@@ -322,10 +326,7 @@ export class AuthService {
   /** Creates the account on a first Google sign-in, then confirms the phone by SMS like a normal sign-up. */
   async googleRegister(g: GoogleProfile, phone: string, role: SelfRegisterRole) {
     const existing = await this.prisma.user.findUnique({ where: { phone } });
-    if (existing?.isPhoneVerified)
-      throw new ConflictException(
-        'An account with this phone number already exists. Log in with your phone number instead.',
-      );
+    if (existing?.role === 'SUPER_ADMIN') throw new ConflictException(ADMIN_PHONE_BLOCK);
     if (existing) await this.assertNotInvited(existing.id);
     const linked = await this.prisma.user.findUnique({ where: { googleId: g.sub } });
     if (linked && linked.id !== existing?.id)

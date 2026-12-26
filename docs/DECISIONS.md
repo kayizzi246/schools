@@ -1176,7 +1176,3 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   always show); places on the map come from `/search/places` (Google Maps when `GOOGLE_MAPS_API_KEY` is set, else
   OpenStreetMap). The district is read from the picked place's name and area; if it cannot be, a district list asks.
   The place text and map point are saved on the draft listing as `address` / `lat` / `lng`.
-- Search bar (owner, 2026-12-26): schools get "Fees per term" in the bar on every screen (the Filters dialog keeps
-  the min–max range with sliders; `alsoInDialog`) and a new "Curriculum" dropdown (in the bar from 1280px; Gender
-  moved to 1536px to make room). The bar is now a white card right under the page heading, over the bottom of the
-  green band (`SearchHero` has extra bottom room, the sticky wrapper a negative top margin), and still sticks.

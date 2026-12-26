@@ -84,19 +84,16 @@ export function SearchResultsView({
       <SearchHero category={category} section={section} />
 
       <div className={INTER_TEXT}>
-        {/* The search bar right under the page heading (owner, 2026-12-26): a white card over the bottom of the green
-            band, sticking under the header (or the top edge while the header is hidden). */}
-        <div className="sticky top-[var(--header-offset)] z-30 -mt-10 transition-[top] duration-300 motion-reduce:transition-none md:-mt-14">
+        {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}
+        <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none">
           <div className="container-wide">
-            <div className="rounded-[14px] border border-line bg-white px-3 shadow-[0_12px_28px_-14px_rgba(15,63,34,.45)] md:px-5">
-              <SearchPanel
-                key={section?.path ?? category}
-                category={category}
-                params={{ ...params, ...lock }}
-                keep={keep}
-                lists={lists}
-              />
-            </div>
+            <SearchPanel
+              key={section?.path ?? category}
+              category={category}
+              params={{ ...params, ...lock }}
+              keep={keep}
+              lists={lists}
+            />
           </div>
         </div>
 

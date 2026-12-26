@@ -4,17 +4,30 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BadgeCheck,
+  Building2,
+  CalendarDays,
   CheckCircle2,
   ChevronRight,
   Circle,
+  ClipboardList,
   Clock,
   CreditCard,
   ExternalLink,
   Eye,
+  FileText,
+  Globe,
+  GraduationCap,
   Heart,
+  Image,
+  ImagePlus,
   Inbox,
+  Mail,
+  Phone,
   Rocket,
   Star,
+  Upload,
+  Wallet,
+  type LucideIcon,
 } from 'lucide-react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -49,6 +62,24 @@ function tipHref(tip: string, b: string) {
   if (/admission/i.test(tip)) return `${b}/admissions`;
   if (/programme/i.test(tip)) return `${b}/programmes`;
   return `${b}/profile`;
+}
+
+/** A friendly icon for each publish step, read from its text. */
+function stepIcon(tip: string): LucideIcon {
+  const t = tip.toLowerCase();
+  if (/cover/.test(t)) return ImagePlus;
+  if (/photo/.test(t)) return Image;
+  if (/description/.test(t)) return FileText;
+  if (/phone/.test(t)) return Phone;
+  if (/email/.test(t)) return Mail;
+  if (/website/.test(t)) return Globe;
+  if (/document|licence|registration/.test(t)) return Upload;
+  if (/year|founded/.test(t)) return CalendarDays;
+  if (/fees/.test(t)) return Wallet;
+  if (/facilit/.test(t)) return Building2;
+  if (/admission/.test(t)) return ClipboardList;
+  if (/programme/.test(t)) return GraduationCap;
+  return Circle;
 }
 
 /**
@@ -128,49 +159,106 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       {/* ── First thing until it is online: the steps to publish, and what is still missing ── */}
       {toPublish && (
         <div className="mt-3">
-          <Panel
-            title={`Put your ${noun} online`}
-            subtitle={
-              listing.status === 'REJECTED'
-                ? 'Fix the note below, then send it to us again. It is free.'
-                : `Add what is left, then send it to us to check. ${people(kind).Many} see it once we approve.`
-            }
-          >
-            {listing.status === 'REJECTED' && listing.rejectionReason && (
-              <p className="mb-3 rounded-[10px] bg-bad-bg px-3 py-2 text-[15px] text-bad">
-                {listing.rejectionReason}
-              </p>
-            )}
-            {strength.tips.length > 0 ? (
-              <ol className="space-y-1.5">
-                {strength.tips.map((t) => (
-                  <li key={t}>
-                    <Link
-                      href={tipHref(t, b)}
-                      className="dash-row group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15.5px] font-medium text-ink"
-                    >
-                      <Circle className="size-5 shrink-0 text-muted" aria-hidden />
-                      <span className="flex-1">{t}</span>
-                      <span className="dash-soft rounded-full px-3 py-1 text-[14px] font-semibold text-ink">
-                        Add
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="inline-flex items-center gap-1.5 text-[15.5px] font-semibold text-ok">
-                <CheckCircle2 className="size-5" aria-hidden /> All done — send it to us.
-              </p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Button onClick={() => void submitListing()} disabled={sub.pending} className="dash-cta gap-2">
-                <Rocket className="size-5" aria-hidden />
-                {sub.pending ? 'Sending…' : 'Send for checking'}
-              </Button>
-              <span className="text-[14px] text-muted">We check it in about 2 days.</span>
+          <Panel className="!p-0">
+            {/* Header: what this is + a progress ring, like an onboarding checklist. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-4 md:p-6">
+              <div className="min-w-0 flex-1 basis-64">
+                <span className="dash-tint inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold tracking-wide uppercase">
+                  <Rocket className="size-3.5" aria-hidden /> Get online
+                </span>
+                <h2 className="mt-2.5 text-[21px] leading-tight font-semibold text-ink md:text-[23px]">
+                  Put your {noun} online
+                </h2>
+                <p className="mt-1.5 max-w-md text-[14.5px] leading-relaxed text-muted">
+                  {listing.status === 'REJECTED'
+                    ? 'Fix the note below, then send it to us again — it is free.'
+                    : `Finish these few steps, then send it to us to check. ${people(kind).Many} see it once we approve.`}
+                </p>
+              </div>
+              <div className="flex items-center gap-3.5">
+                <Rings size={78} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
+                  <span className="text-[17px] leading-none font-bold text-ink tabular-nums">
+                    <RollNumber value={strength.score} />%
+                  </span>
+                </Rings>
+                <div className="leading-tight">
+                  <p className="text-[16px] font-bold text-ink tabular-nums">
+                    {strength.tips.length || 'All'}
+                  </p>
+                  <p className="text-[13px] text-muted">
+                    {strength.tips.length
+                      ? strength.tips.length === 1
+                        ? 'step left'
+                        : 'steps left'
+                      : 'done'}
+                  </p>
+                </div>
+              </div>
             </div>
-            <FormAlert>{sub.error}</FormAlert>
+
+            <div className="px-4 md:px-6">
+              <FillBar
+                value={strength.score}
+                className="bg-[linear-gradient(90deg,#1d6b37,#22a559)]"
+                track="bg-[#eef1f4]"
+              />
+            </div>
+
+            <div className="p-4 md:p-6 md:pt-5">
+              {listing.status === 'REJECTED' && listing.rejectionReason && (
+                <p className="mb-3 rounded-[10px] bg-bad-bg px-3 py-2 text-[15px] text-bad">
+                  {listing.rejectionReason}
+                </p>
+              )}
+              {strength.tips.length > 0 ? (
+                <ol className="grid gap-2 sm:grid-cols-2">
+                  {strength.tips.map((t, i) => {
+                    const Icon = stepIcon(t);
+                    return (
+                      <li key={t}>
+                        <Link
+                          href={tipHref(t, b)}
+                          className="group flex h-full items-center gap-3 rounded-[14px] border border-[var(--dash-edge)] bg-white px-3 py-2.5 transition-colors hover:border-navy/40 hover:bg-[#f7faf8]"
+                        >
+                          <span
+                            className="dash-tint grid size-10 shrink-0 place-items-center rounded-full"
+                            aria-hidden
+                          >
+                            <Icon className="size-5" strokeWidth={1.75} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12px] font-semibold tracking-wide text-muted tabular-nums">
+                              Step {i + 1}
+                            </span>
+                            <span className="block text-[15px] leading-snug font-medium text-ink">{t}</span>
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#fff1de] px-3 py-1.5 text-[13.5px] font-semibold text-[#8a4b00] transition-colors group-hover:bg-orange group-hover:text-on-orange">
+                            Add <ChevronRight className="size-4" aria-hidden />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className="inline-flex items-center gap-2 rounded-[12px] bg-ok-bg px-3.5 py-3 text-[15.5px] font-semibold text-ok">
+                  <CheckCircle2 className="size-5" aria-hidden /> All set — send it to us.
+                </p>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--dash-edge)] pt-4">
+                <Button
+                  onClick={() => void submitListing()}
+                  disabled={sub.pending}
+                  className="dash-cta gap-2"
+                >
+                  <Rocket className="size-5" aria-hidden />
+                  {sub.pending ? 'Sending…' : 'Send for checking'}
+                </Button>
+                <span className="text-[14px] text-muted">We check it in about 2 days.</span>
+              </div>
+              <FormAlert>{sub.error}</FormAlert>
+            </div>
           </Panel>
         </div>
       )}

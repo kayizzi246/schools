@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { DISTRICTS } from '@edu/shared';
 import { FieldBox } from '@/components/auth/field-box';
@@ -200,8 +200,17 @@ export function PlaceField({
             </li>
           ))}
           {looking && (
-            <li className="flex items-center gap-2 px-3 py-2 text-[14px] text-muted" aria-live="polite">
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Searching the map…
+            <li aria-live="polite" className="space-y-1 py-1">
+              <span className="sr-only">Searching the map…</span>
+              {[68, 52, 60].map((w) => (
+                <span key={w} aria-hidden className="flex min-h-11 items-center gap-3 px-3 py-2">
+                  <span className="shimmer size-4 shrink-0 rounded-full" />
+                  <span className="flex-1 space-y-1.5">
+                    <span className="shimmer block h-3.5 rounded-full" style={{ width: `${w}%` }} />
+                    <span className="shimmer block h-3 rounded-full" style={{ width: `${w - 22}%` }} />
+                  </span>
+                </span>
+              ))}
             </li>
           )}
         </ul>

@@ -1928,3 +1928,28 @@ button.day-cell[aria-pressed='true'] {
     animation: none;
   }
 }
+
+/* Shimmer loader (owner, 2026-12-26): a light band sweeping over grey placeholder blocks while something loads. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #e9edf1;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after {
+    animation: none;
+  }
+}

@@ -11,6 +11,8 @@ const inter = localFont({
   preload: false,
 });
 
+/** Inter's CSS variable, put on <html> so the whole site can use it as the body font. */
+export const INTER_VAR = inter.variable;
 /** Inter for the text inside (headings and names stay Geist): search pages (owner, 2026-12-21). */
 export const INTER_TEXT = `${inter.variable} inter-text`;
 /** Inter for everything inside, headings too: the footer (owner, 2026-12-21). */

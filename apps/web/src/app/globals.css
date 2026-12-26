@@ -2,12 +2,12 @@
 @import 'tw-animate-css';
 
 @theme {
-  /* One font family across the whole site: Open Sans (owner, 2026-12-26; before: Geist). */
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Geist for headings, Inter for all other text (owner, 2026-12-26; before: one family, Open Sans). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
-  --font-mono: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -146,7 +146,7 @@ html:has(.dash-dark),
   h3,
   h4 {
     @apply font-heading text-ink;
-    /* Headings in the heaviest weight (owner, 2026-12-26; Open Sans caps at 800, so 900 renders as 800). */
+    /* Headings in Geist at the heaviest weight (owner, 2026-12-26). */
     font-weight: 900;
   }
   h5,
@@ -338,9 +338,9 @@ html:has(.dash-dark),
   --text-3xl--line-height: 2.1875rem;
 }
 
-/* One family site-wide (owner, 2026-12-26): search pages and the footer use Open Sans like everywhere else. */
+/* Inter for the text (headings stay Geist via --font-heading): search pages and the footer (owner, 2026-12-26). */
 .inter-text {
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   font-family: var(--font-sans);
 }

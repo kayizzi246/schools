@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { Open_Sans } from 'next/font/google';
 import { GeistSans } from 'geist/font/sans';
+import { INTER_VAR } from '@/lib/inter';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
 import { Celebration } from '@/components/payments/celebration';
@@ -24,13 +24,6 @@ const archivo = localFont({
   src: './fonts/archivo-latin-wght.woff2',
   variable: '--font-archivo',
   weight: '400 900',
-  display: 'swap',
-});
-
-// Open Sans is the one site font (owner, 2026-12-26). Its heaviest weight is 800, so a 900 heading renders at 800.
-const openSans = Open_Sans({
-  subsets: ['latin'],
-  variable: '--font-open-sans',
   display: 'swap',
 });
 
@@ -74,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-UG"
-      className={`${openSans.variable} ${GeistSans.variable} ${archivo.variable} ${hostGrotesk.variable}`}
+      className={`${GeistSans.variable} ${INTER_VAR} ${archivo.variable} ${hostGrotesk.variable}`}
     >
       <head>
         {/* Open the connection to the API while the page is still loading (saves a round trip on mobile data). */}

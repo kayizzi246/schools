@@ -186,7 +186,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           />
           <Kpi
             icon={Inbox}
-            label="Leads"
+            label="Messages"
             hint="30 days"
             value={<RollNumber value={kpis.enquiries30d} />}
             href={`${b}/enquiries`}
@@ -219,13 +219,13 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <div className="grid gap-3 md:gap-4 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
           <div className="min-w-0 space-y-3 md:space-y-4">
             {/* ── Latest leads, one row each ── */}
-            <Panel title="Latest leads" actions={<Link href={`${b}/enquiries`}>All leads</Link>}>
+            <Panel title="Latest messages" actions={<Link href={`${b}/enquiries`}>All messages</Link>}>
               {data.recentEnquiries.length === 0 ? (
-                <Empty>No leads yet.</Empty>
+                <Empty>No messages yet.</Empty>
               ) : (
                 <ul
                   className="dash-lines overflow-hidden rounded-[10px] ring-1 ring-[var(--dash-edge)]"
-                  aria-label="Latest leads"
+                  aria-label="Latest messages"
                 >
                   {data.recentEnquiries.slice(0, 4).map((e) => (
                     <li key={e.id}>

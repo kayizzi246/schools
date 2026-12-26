@@ -114,7 +114,11 @@ export function planSide(kind: Kind, code: ListingPlanCode) {
         ? [FEATURED_ITEM, photos]
         : [
             photos,
-            { icon: BarChart3, title: 'Visitors and leads', text: 'See them day by day in your dashboard.' },
+            {
+              icon: BarChart3,
+              title: 'Visitors and messages',
+              text: 'See them day by day in your dashboard.',
+            },
             { icon: Users, title: 'Logins for your team', text: 'Colleagues answer enquiries with you.' },
           ],
   };

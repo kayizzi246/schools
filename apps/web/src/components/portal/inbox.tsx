@@ -45,7 +45,7 @@ function Pipeline({
   const reduce = useReducedMotion();
   const most = Math.max(1, ...STEPS.map((s) => counts[s] ?? 0));
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Leads by step">
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Messages by step">
       {STEPS.map((s, i) => {
         const t = STAGE[s]!;
         const n = counts[s] ?? 0;
@@ -109,7 +109,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader title="Leads" intro="Reply fast. New ones also come to your WhatsApp." />
+      <PageHeader title="Messages" intro="Reply fast. New ones also come to your WhatsApp." />
       <Pipeline counts={counts} active={status} hrefOf={hrefOf} />
 
       <div className="mt-4 mb-3 flex flex-wrap items-center gap-3">
@@ -168,13 +168,13 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       ) : data.items.length === 0 ? (
         <Empty>
           {query
-            ? `No lead matches “${query}”.`
+            ? `No message matches “${query}”.`
             : status
-              ? `No ${label(status).toLowerCase()} leads.`
-              : 'No leads yet.'}
+              ? `No ${label(status).toLowerCase()} messages.`
+              : 'No messages yet.'}
         </Empty>
       ) : (
-        <ul className="grid items-stretch gap-3 md:gap-3 xl:grid-cols-2" aria-label="Leads">
+        <ul className="grid items-stretch gap-3 md:gap-3 xl:grid-cols-2" aria-label="Messages">
           {data.items.map((e, i) => (
             <LeadCard
               key={e.id}

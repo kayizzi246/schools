@@ -23,7 +23,7 @@ const METRICS: {
   color: string;
 }[] = [
   { key: 'views', name: 'Page views', one: 'page view', many: 'page views', icon: Eye, color: '#1f7a4a' },
-  { key: 'enquiries', name: 'Leads', one: 'lead', many: 'leads', icon: Inbox, color: '#d97b0b' },
+  { key: 'enquiries', name: 'Messages', one: 'message', many: 'messages', icon: Inbox, color: '#d97b0b' },
   { key: 'shortlists', name: 'Saved', one: 'save', many: 'saves', icon: Heart, color: '#0f766e' },
 ];
 const RANGES = [7, 14, 30];
@@ -151,13 +151,13 @@ const STEP_BAR: Record<string, string> = {
   ADMITTED: 'bg-[#22a559]',
 };
 
-/** Where all leads stand on the way to admission. Each row opens that list. */
+/** Where all messages stand on the way to admission. Each row opens that list. */
 export function LeadJourney({ pipeline, base }: { pipeline: Record<string, number>; base: string }) {
   const total = Object.values(pipeline).reduce((a, n) => a + n, 0);
   return (
     <section aria-labelledby="journey-title" className="dash-card p-3 md:p-4">
       <h2 id="journey-title" className="px-1 text-[18px] text-ink md:text-[20px]">
-        Lead progress
+        Message progress
       </h2>
       <ul className="mt-3 space-y-0.5">
         {STEPS.map((s) => (
@@ -253,7 +253,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
                     {fmt(d.date, { day: 'numeric' })}
                   </span>
                   <span className="sr-only">
-                    {` ${fmt(d.date, { month: 'long' })}, ${fmt(d.date, { weekday: 'long' })}: ${count(d.views, 'page view', 'page views')}, ${count(d.enquiries, 'lead', 'leads')}`}
+                    {` ${fmt(d.date, { month: 'long' })}, ${fmt(d.date, { weekday: 'long' })}: ${count(d.views, 'page view', 'page views')}, ${count(d.enquiries, 'message', 'messages')}`}
                   </span>
                   {(i === 0 || d.date.endsWith('-01')) && (
                     <span aria-hidden className="mt-1 text-[12px] leading-none font-medium">

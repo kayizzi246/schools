@@ -49,7 +49,7 @@ function headline(w: Week, who: ReturnType<typeof people>) {
 const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; one: string; many: string }> =
   {
     views: { icon: Eye, one: 'page view', many: 'page views' },
-    leads: { icon: Inbox, one: 'lead', many: 'leads' },
+    leads: { icon: Inbox, one: 'message', many: 'messages' },
     reviews: { icon: Star, one: 'review', many: 'reviews' },
   };
 
@@ -114,13 +114,13 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   const cta =
     open > 0
       ? {
-          text: `Answer ${open.toLocaleString()} ${open === 1 ? 'lead' : 'leads'}`,
+          text: `Answer ${open.toLocaleString()} ${open === 1 ? 'message' : 'messages'}`,
           href: `${b}/enquiries?status=NEW`,
           icon: Inbox,
         }
       : profile.done < 100
         ? { text: 'Finish profile', href: `${b}/profile`, icon: ArrowUpRight }
-        : { text: 'See leads', href: `${b}/enquiries`, icon: Inbox };
+        : { text: 'See messages', href: `${b}/enquiries`, icon: Inbox };
 
   const [party, setParty] = useState(false);
   useEffect(() => {
@@ -167,7 +167,7 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
               {(
                 [
                   ['Views', week.views, week.viewsBefore],
-                  ['Leads', week.leads, week.leadsBefore],
+                  ['Messages', week.leads, week.leadsBefore],
                 ] as const
               ).map(([name, now, before]) => (
                 <div key={name}>

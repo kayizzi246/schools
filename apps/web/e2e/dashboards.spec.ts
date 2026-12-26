@@ -7,7 +7,7 @@ test('school owner sees overview, enquiries and fees', async ({ page }) => {
   await page.goto('/dashboard/school');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goto('/dashboard/school/enquiries');
-  await expect(page.getByRole('heading', { name: 'Leads', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /reply on whatsapp/i }).first()).toBeVisible();
   await page.goto('/dashboard/school/fees');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/fees/i);
@@ -128,9 +128,9 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
   await page.goto('/dashboard/school');
   const activity = page.getByRole('region', { name: 'Activity' });
   await expect(activity.getByRole('button', { name: /^Page views/ })).toHaveAttribute('aria-pressed', 'true');
-  await activity.getByRole('button', { name: /^Leads/ }).click();
+  await activity.getByRole('button', { name: /^Messages/ }).click();
   await activity.getByRole('button', { name: '7 days' }).click();
-  await expect(activity.getByRole('table', { name: 'Leads per day, last 7 days' })).toBeAttached();
+  await expect(activity.getByRole('table', { name: 'Messages per day, last 7 days' })).toBeAttached();
   await expect(activity.getByRole('table').getByRole('row')).toHaveCount(8);
 
   const calendar = page.getByRole('region', { name: 'Day by day' });

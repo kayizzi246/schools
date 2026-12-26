@@ -108,7 +108,7 @@ const listing = (base: ListingBase, newLeads?: number): Item[] => {
   });
   return [
     { href: base, label: 'Home', icon: LayoutDashboard, exact: true },
-    { href: `${base}/enquiries`, label: 'Leads', icon: Inbox, badge: newLeads || undefined },
+    { href: `${base}/enquiries`, label: 'Messages', icon: Inbox, badge: newLeads || undefined },
     ...(base === '/dashboard/school'
       ? [{ href: `${base}/applications`, label: 'Applications', icon: ClipboardList }]
       : []),
@@ -682,7 +682,7 @@ function mainAction(
     return { href: '/dashboard/admin/queue', label: 'Review the queue', icon: ListChecks };
   for (const base of ['/dashboard/school', '/dashboard/institution'])
     if (pathname.startsWith(base))
-      return { href: `${base}/enquiries?status=NEW`, label: 'Answer leads', icon: MessageSquare };
+      return { href: `${base}/enquiries?status=NEW`, label: 'Answer messages', icon: MessageSquare };
   if (pathname.startsWith('/dashboard/provider'))
     return { href: '/dashboard/provider/materials/new', label: 'Upload material', icon: Plus };
   return { href: '/schools', label: 'Find schools', icon: Search };

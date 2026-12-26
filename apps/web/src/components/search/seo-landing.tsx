@@ -50,10 +50,10 @@ export async function SeoLanding({
       <SearchHero category={category} section={null} title={title} sub={intro} crumb />
 
       <div
-        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 -mt-12 transition-[top] duration-300 motion-reduce:transition-none md:-mt-14`}
+        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 -mt-10 transition-[top] duration-300 motion-reduce:transition-none md:-mt-14`}
       >
         <div className="container-wide">
-          <div className="rounded-[14px] border border-line bg-white px-4 shadow-[0_12px_28px_-14px_rgba(15,63,34,.45)] md:px-5">
+          <div className="rounded-[14px] border border-line bg-white px-3 shadow-[0_12px_28px_-14px_rgba(15,63,34,.45)] md:px-5">
             <SearchPanel category={category} params={start} keep={keep} lists={lists} />
           </div>
         </div>

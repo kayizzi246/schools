@@ -152,9 +152,9 @@ const HINTS: Record<Category, string[]> = {
 };
 
 const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[18px] md:text-[17px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
+  'h-11 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] md:h-12 md:text-[17px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[18px] md:text-[17px] font-[700] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[15px] md:h-12 md:text-[17px] font-[700] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -356,10 +356,10 @@ export function SearchPanel({
         }
         go(values, q);
       }}
-      className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5')}
+      className={cn(INTER_TEXT, 'pt-0.5 pb-2 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5')}
     >
       {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
-      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
+      <div className="-mx-3 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 pt-2.5 pb-1 md:gap-2 [scrollbar-width:none] md:contents">
         {fields.map((f) => (
           <PanelSelect
             key={f.key}
@@ -375,11 +375,11 @@ export function SearchPanel({
             }}
             places={f.key === 'district' ? places : undefined}
             className={cn(
-              'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
+              'w-max min-w-[112px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
               IN_BAR[f.at],
               f.phoneOnly && 'md:hidden',
               // Room for a long label ("Fees per semester") on one line.
-              f.label.length > 14 && 'max-md:min-w-[168px]',
+              f.label.length > 14 && 'max-md:min-w-[148px]',
             )}
           />
         ))}
@@ -496,7 +496,7 @@ export function SearchPanel({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[18px] md:text-[17px] font-[700] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-navy px-3.5 text-[15px] md:h-12 md:gap-2 md:px-4 md:text-[17px] font-[700] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
         >
           {pending ? (
             <Loader2 className="size-[18px] animate-spin" aria-hidden />

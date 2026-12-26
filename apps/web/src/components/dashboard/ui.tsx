@@ -77,19 +77,11 @@ export function PageHeader({
     <div className={cn(home ? 'dash-band' : 'mb-5')}>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="min-w-0">
-          <h1
-            className={cn('text-[25px] leading-tight md:text-[27px]', home ? 'text-white' : 'text-ink')}
-            style={home ? { fontWeight: 400 } : undefined}
-          >
+          <h1 className="text-[25px] leading-tight text-ink md:text-[27px]">
             {!welcome ? title : ready && user ? `Welcome, ${firstName(user.name)}` : 'Welcome'}
           </h1>
           {sub && (
-            <div
-              className={cn(
-                'mt-1.5 max-w-3xl text-[15px] leading-relaxed',
-                home ? 'min-h-6 text-white/90' : 'text-muted',
-              )}
-            >
+            <div className={cn('mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted', home && 'min-h-6')}>
               {sub}
             </div>
           )}

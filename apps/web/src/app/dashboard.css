@@ -141,38 +141,16 @@ button.dash-tint:hover {
   filter: brightness(1.05) saturate(1.05);
 }
 
-/* Welcome band: runs to both edges of the page panel; the block after it sits over its lower edge. */
+/* Welcome header: a clean white header (owner, 2026-12-26; before: a deep-green band the number bar sat over). */
 .dash-band {
-  position: relative;
-  isolation: isolate;
-  padding: 2.25rem 0 4.75rem;
-  margin-bottom: -2.75rem;
-  color: #ffffff;
-}
-.dash-band::before {
-  content: '';
-  position: absolute;
-  inset: 0 -100vw;
-  z-index: -1;
-  background-color: #0f3a2b;
-  /* Sized to the panel, not to the 100vw overhang. */
-  background-image: linear-gradient(
-    100deg,
-    #0c4430 0%,
-    #0c4430 34%,
-    #0f4332 46%,
-    #11322a 60%,
-    #122622 70%,
-    #122622 100%
-  );
+  padding: 0.25rem 0 1.25rem;
 }
 .dash-band :is(h1, p) {
-  color: #ffffff;
+  color: var(--color-ink);
 }
-.dash-band + * {
-  position: relative;
-}
+/* The header action (e.g. "View page"): an outline button, so it shows on the white header. */
 .dash-band-btn {
+  border: 1px solid var(--dash-edge);
   background-color: var(--dash-page);
   color: var(--color-ink);
 }

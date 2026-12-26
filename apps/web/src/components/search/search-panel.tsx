@@ -352,171 +352,173 @@ export function SearchPanel({
         }
         go(values, q);
       }}
-      className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:flex md:items-end md:gap-2 md:py-3.5 xl:gap-2.5')}
+      className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
-      {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
-      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
-        {fields.map((f) => (
-          <PanelSelect
-            key={f.key}
-            label={f.label}
-            any={f.any}
-            options={optionsOf(f)}
-            value={values[f.key] ?? ''}
-            onChange={(v) => {
-              const next = { ...values, [f.key]: v };
-              setValues(next);
-              // A district replaces "Near me" or a place.
-              go(next, q, f.key === 'district' ? { ...NO_LOC, sort: sortAfterLoc } : {});
-            }}
-            places={f.key === 'district' ? places : undefined}
-            className={cn(
-              'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
-              IN_BAR[f.at],
-              f.phoneOnly && 'md:hidden',
-              // Room for a long label ("Fees per semester") on one line.
-              f.label.length > 14 && 'max-md:min-w-[168px]',
-            )}
-          />
-        ))}
-      </div>
-
-      <div className="mt-2 flex gap-2 md:contents">
-        <div className="relative min-w-0 flex-1 md:order-first md:flex md:min-w-[170px] md:flex-[1_1_170px] xl:min-w-[200px] xl:flex-[1_1_240px] md:flex-col md:gap-1.5">
-          <label htmlFor={`${id}-q`} className="max-md:sr-only md:text-[13.5px] md:leading-5 md:text-ink">
-            {NAME_LABEL[category]}
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
-              aria-hidden
-            />
-            <input
-              id={`${id}-q`}
-              type="search"
-              name="q"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              autoComplete="off"
-              enterKeyHint="search"
-              className={cn(
-                box,
-                'pr-11 pl-11 font-[700] text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
-              )}
-            />
-            <RollingHint hints={HINTS[category]} show={q === ''} />
-            {q !== '' && (
-              <button
-                type="button"
-                aria-label="Clear text"
-                onClick={() => setQ('')}
-                className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
-              >
-                <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <Dialog.Root
-          open={open}
-          onOpenChange={(v) => {
-            if (v) setDraft(extrasFromParams());
-            else setValues(initial); // closed without "Show results": nothing changes
-            setOpen(v);
-          }}
-        >
-          <Dialog.Trigger asChild>
-            <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
-              <SlidersHorizontal className="size-[18px]" aria-hidden />
-              <span className="md:max-lg:sr-only">Filters</span>
-              {/* One badge per width range, matching what the dialog holds there. */}
-              <span className="md:hidden">{badge(activeExtras)}</span>
-              {ORDER.slice(1).map((at, i) => (
-                <span
-                  key={at}
-                  className={cn(
-                    'hidden',
-                    i === 0 && 'md:max-lg:inline',
-                    i === 1 && 'lg:max-xl:inline',
-                    i === 2 && 'xl:max-2xl:inline',
-                  )}
-                >
-                  {badge(activeExtras + hiddenActive(at))}
-                </span>
-              ))}
-              <span className="hidden 2xl:inline">{badge(activeExtras)}</span>
-            </button>
-          </Dialog.Trigger>
-          <FilterDialog
-            open={open}
-            category={category}
-            view={params.view}
-            extras={extras}
-            draft={draft}
-            setDraft={setDraft}
-            optionsOf={optsOf}
-            query={{
-              ...params,
-              ...values,
-              ...draft,
-              q: q.trim(),
-              category,
-              page: undefined,
-              display: undefined,
-            }}
-            basics={
-              /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
-              <div className={cn('grid gap-3 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
-                {fields.map((f) => (
-                  <PanelSelect
-                    key={f.key}
-                    label={f.label}
-                    any={f.any}
-                    options={optionsOf(f)}
-                    value={values[f.key] ?? ''}
-                    onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
-                    className={cn('w-full', IN_DIALOG[f.at])}
-                  />
-                ))}
-              </div>
-            }
-            onClear={() => {
-              setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
-              setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
-            }}
-            onApply={apply}
-          />
-        </Dialog.Root>
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[18px] md:text-[17px] font-[700] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 min-[420px]:px-5"
-        >
-          {pending ? (
-            <Loader2 className="size-[18px] animate-spin" aria-hidden />
-          ) : (
-            <Search className="size-[18px]" aria-hidden />
+      {/* The school-name search: a full-width box right under the page title (owner, 2026-12-26). */}
+      <label htmlFor={`${id}-q`} className="sr-only">
+        {NAME_LABEL[category]}
+      </label>
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
+          aria-hidden
+        />
+        <input
+          id={`${id}-q`}
+          type="search"
+          name="q"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          autoComplete="off"
+          enterKeyHint="search"
+          className={cn(
+            box,
+            'pr-11 pl-11 font-[700] text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
           )}
-          <span className="max-[419px]:sr-only">Search</span>
-        </button>
-        {dirty && (
+        />
+        <RollingHint hints={HINTS[category]} show={q === ''} />
+        {q !== '' && (
           <button
             type="button"
-            title="Clear search"
-            onClick={() => {
-              const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
-              setValues(empty);
-              setQ('');
-              go(empty, '');
-            }}
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
+            aria-label="Clear text"
+            onClick={() => setQ('')}
+            className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
           >
-            <RotateCcw className="size-4" aria-hidden />
-            <span className="sr-only">Clear search</span>
+            <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
           </button>
         )}
+      </div>
+
+      {/* Advanced search: the dropdowns + Filters + Search, kept as a bar below the name box. */}
+      <div className="mt-2.5 md:mt-3 md:flex md:items-end md:gap-2 xl:gap-2.5">
+        {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
+        <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
+          {fields.map((f) => (
+            <PanelSelect
+              key={f.key}
+              label={f.label}
+              any={f.any}
+              options={optionsOf(f)}
+              value={values[f.key] ?? ''}
+              onChange={(v) => {
+                const next = { ...values, [f.key]: v };
+                setValues(next);
+                // A district replaces "Near me" or a place.
+                go(next, q, f.key === 'district' ? { ...NO_LOC, sort: sortAfterLoc } : {});
+              }}
+              places={f.key === 'district' ? places : undefined}
+              className={cn(
+                'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
+                IN_BAR[f.at],
+                f.phoneOnly && 'md:hidden',
+                // Room for a long label ("Fees per semester") on one line.
+                f.label.length > 14 && 'max-md:min-w-[168px]',
+              )}
+            />
+          ))}
+        </div>
+
+        <div className="mt-2 flex gap-2 md:mt-0 md:contents">
+          <Dialog.Root
+            open={open}
+            onOpenChange={(v) => {
+              if (v) setDraft(extrasFromParams());
+              else setValues(initial); // closed without "Show results": nothing changes
+              setOpen(v);
+            }}
+          >
+            <Dialog.Trigger asChild>
+              <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
+                <SlidersHorizontal className="size-[18px]" aria-hidden />
+                <span className="md:max-lg:sr-only">Filters</span>
+                {/* One badge per width range, matching what the dialog holds there. */}
+                <span className="md:hidden">{badge(activeExtras)}</span>
+                {ORDER.slice(1).map((at, i) => (
+                  <span
+                    key={at}
+                    className={cn(
+                      'hidden',
+                      i === 0 && 'md:max-lg:inline',
+                      i === 1 && 'lg:max-xl:inline',
+                      i === 2 && 'xl:max-2xl:inline',
+                    )}
+                  >
+                    {badge(activeExtras + hiddenActive(at))}
+                  </span>
+                ))}
+                <span className="hidden 2xl:inline">{badge(activeExtras)}</span>
+              </button>
+            </Dialog.Trigger>
+            <FilterDialog
+              open={open}
+              category={category}
+              view={params.view}
+              extras={extras}
+              draft={draft}
+              setDraft={setDraft}
+              optionsOf={optsOf}
+              query={{
+                ...params,
+                ...values,
+                ...draft,
+                q: q.trim(),
+                category,
+                page: undefined,
+                display: undefined,
+              }}
+              basics={
+                /* Bar dropdowns that do not fit at this width (from md up; phones have them all in the row). */
+                <div className={cn('grid gap-3 sm:grid-cols-2', DIALOG_GRID[lastAt])}>
+                  {fields.map((f) => (
+                    <PanelSelect
+                      key={f.key}
+                      label={f.label}
+                      any={f.any}
+                      options={optionsOf(f)}
+                      value={values[f.key] ?? ''}
+                      onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
+                      className={cn('w-full', IN_DIALOG[f.at])}
+                    />
+                  ))}
+                </div>
+              }
+              onClear={() => {
+                setDraft(Object.fromEntries(extraKeys.map((k) => [k, ''])));
+                setValues(Object.fromEntries(fields.map((f) => [f.key, ''])));
+              }}
+              onApply={apply}
+            />
+          </Dialog.Root>
+
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[18px] md:text-[17px] font-[700] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
+          >
+            {pending ? (
+              <Loader2 className="size-[18px] animate-spin" aria-hidden />
+            ) : (
+              <Search className="size-[18px]" aria-hidden />
+            )}
+            <span className="max-[419px]:sr-only">Search</span>
+          </button>
+          {dirty && (
+            <button
+              type="button"
+              title="Clear search"
+              onClick={() => {
+                const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
+                setValues(empty);
+                setQ('');
+                go(empty, '');
+              }}
+              className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              <span className="sr-only">Clear search</span>
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

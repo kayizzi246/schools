@@ -178,6 +178,8 @@ export interface SearchResultBase {
 export interface SchoolResult extends SearchResultBase {
   kind: 'school';
   district: string;
+  /** Full street address when the school has one (e.g. "Nateete Business Centre, Wakaliga Road, Kampala"). */
+  address: string | null;
   levels: string[];
   boardingType: string;
   gender: string;

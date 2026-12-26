@@ -293,10 +293,10 @@ function school(r: SchoolResult): RowData {
     kindLabel: 'School',
     verified: true,
     subtitle: (
-      <span className="inline-flex items-center gap-1">
-        <MapPin className="size-3.5" aria-hidden />
-        {r.district}
-        {r.distanceKm !== null && ` · ${r.distanceKm} km`}
+      <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
+        <MapPin className="size-3.5 shrink-0" aria-hidden />
+        <span className="truncate">{r.address ?? r.district}</span>
+        {r.distanceKm !== null && <span className="shrink-0">· {r.distanceKm} km</span>}
       </span>
     ),
     chips: [

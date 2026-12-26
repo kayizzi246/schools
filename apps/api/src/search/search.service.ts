@@ -474,7 +474,7 @@ export class SearchService {
       return {
         count: sql`SELECT s.id ${from}`,
         rows: sql`SELECT s.id, s.slug, s.name, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
-            s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district,
+            s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district, s.address,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey",
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
@@ -502,6 +502,7 @@ export class SearchService {
       lat: r.lat as number | null,
       lng: r.lng as number | null,
       district: r.district as string,
+      address: (r.address as string | null) || null,
       levels: r.levels as string[],
       boardingType: r.boardingType as string,
       gender: r.gender as string,

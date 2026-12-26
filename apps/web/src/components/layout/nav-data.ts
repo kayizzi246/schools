@@ -182,7 +182,7 @@ export const NAV: NavEntry[] = [
     },
   },
   { label: 'Compare', href: '#compare' },
-  { label: 'For schools', href: '/for-schools', tag: 'FREE' },
+  { label: 'List my school', href: '/for-schools', tag: 'FREE' },
 ];
 
 /** Shortcuts shown in the search palette before anything is typed. */

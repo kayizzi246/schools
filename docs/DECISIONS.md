@@ -1171,3 +1171,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Header logo (owner, after trying bigger): bar 56 / 64 / 76 px (phone / 640+ / 1024+), logo 48 / 56 / 64 px tall; `--header-h` follows. Login / sign-up logo 64 / 72 px; footer 56 px; dashboards: top bar 36 / 44 px, menus 44 px.
 - Footer (owner): an all-white logo with no card, `public/images/logo-full-white.png`, made by `make-logo.cjs` (colour
   turns white, the picture's own white parts turn see-through).
+- Sign-up "Location" box (owner, 2026-12-26; before: a "District" dropdown fed by `/lists`, which some users saw fail
+  to load): `components/auth/place-field.tsx`. The districts come from `@edu/shared` (built into the page, so they
+  always show); places on the map come from `/search/places` (Google Maps when `GOOGLE_MAPS_API_KEY` is set, else
+  OpenStreetMap). The district is read from the picked place's name and area; if it cannot be, a district list asks.
+  The place text and map point are saved on the draft listing as `address` / `lat` / `lng`.

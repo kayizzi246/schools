@@ -7,6 +7,10 @@ export interface SignUp {
   /** School or institution. */
   listingName: string;
   districtSlug: string;
+  /** The Location box: the place picked and its map point (owner, 2026-12-26). */
+  address: string;
+  lat: number | null;
+  lng: number | null;
   levels: string[];
   curricula: string[];
   boardingType: string;
@@ -23,6 +27,9 @@ export const EMPTY: SignUp = {
   role: '',
   listingName: '',
   districtSlug: '',
+  address: '',
+  lat: null,
+  lng: null,
   levels: [],
   curricula: ['UNEB'],
   boardingType: '',
@@ -54,7 +61,12 @@ export interface Listing {
  * the listing is public, so they choose that number themselves in the dashboard.
  */
 export function listingOf(f: SignUp): Listing | null {
-  const base = { name: f.listingName.trim(), districtSlug: f.districtSlug };
+  const base = {
+    name: f.listingName.trim(),
+    districtSlug: f.districtSlug,
+    ...(f.address.trim() && { address: f.address.trim().slice(0, 200) }),
+    ...(f.lat !== null && f.lng !== null && { lat: f.lat, lng: f.lng }),
+  };
   if (f.role === 'SCHOOL_ADMIN')
     return {
       kind: 'school',

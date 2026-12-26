@@ -17,7 +17,6 @@ import {
   House,
   Landmark,
   Mail,
-  MapPin,
   Phone,
   School,
   Sun,
@@ -29,6 +28,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   BOARDING_TYPES,
   CURRICULA,
+  DISTRICTS,
   GENDERS,
   INSTITUTION_TYPES,
   SCHOOL_LEVELS,
@@ -49,9 +49,9 @@ import {
 } from '@/components/auth/auth-ui';
 import { FieldBox, isEmail, isPhone } from '@/components/auth/field-box';
 import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
+import { PlaceField } from '@/components/auth/place-field';
 import { PasswordInput } from '@/components/auth/password-input';
 import { ACCOUNT_TYPES } from '@/components/auth/role-chooser';
-import { Dropdown } from '@/components/dashboard/dropdown';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/input';
@@ -66,7 +66,6 @@ import {
   type SignUp,
   type StepId,
 } from '@/lib/onboarding';
-import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 
 const DRAFT = 'signup';
@@ -129,7 +128,6 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   const box = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
   const reduce = useReducedMotion();
-  const lists = useApi<{ districts: { slug: string; name: string }[] }>('/lists');
   const steps = stepsFor(f.role);
   const at = steps.indexOf(step);
   const school = f.role === 'SCHOOL_ADMIN';
@@ -194,7 +192,9 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       case 'place':
         if (!schoolProfileSchema.shape.name.safeParse(f.listingName).success)
           bad.listingName = school ? 'Enter the full name of the school' : 'Enter the full name';
-        if (!f.districtSlug) bad.districtSlug = 'Pick a district';
+        if (!f.districtSlug) bad.districtSlug = f.address
+            ? 'Pick the district'
+            : 'Search for your location and pick it from the list';
         break;
       case 'levels':
         if (!f.levels.length) bad.levels = 'Pick at least one level';
@@ -265,7 +265,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     }
   }
 
-  const district = lists.data?.districts.find((d) => d.slug === f.districtSlug)?.name;
+  const district = DISTRICTS.find((d) => d.slug === f.districtSlug)?.name;
   const first = f.name.trim().split(/\s+/)[0];
   const titles: Record<StepId, [string, string]> = {
     role: ['Welcome. Who are you?', 'We ask a few short questions and set things up for you. It is free.'],
@@ -383,25 +383,14 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                 <FieldError>{errors.listingName}</FieldError>
               </div>
               <div>
-                <Label htmlFor="listing-district">District</Label>
-                <Dropdown
-                  id="listing-district"
-                  icon={MapPin}
-                  value={f.districtSlug}
-                  onChange={(v) => change({ districtSlug: v })}
-                  placeholder={lists.loading ? 'Loading…' : 'Pick a district'}
-                  options={(lists.data?.districts ?? []).map((d) => ({ value: d.slug, label: d.name }))}
+                <Label htmlFor="listing-place">Location</Label>
+                <PlaceField
+                  id="listing-place"
+                  value={{ address: f.address, districtSlug: f.districtSlug, lat: f.lat, lng: f.lng }}
+                  onChange={(p) => change(p)}
                   invalid={!!errors.districtSlug}
                 />
                 <FieldError>{errors.districtSlug}</FieldError>
-                {lists.error && (
-                  <p className="mt-1.5 text-sm text-bad">
-                    The districts did not load.{' '}
-                    <button type="button" onClick={() => void lists.reload()} className={authLink}>
-                      Try again
-                    </button>
-                  </p>
-                )}
               </div>
             </>
           )}

@@ -44,7 +44,7 @@ const LINKS: NavLink[] = [
     wide: true,
   },
   { label: 'Compare', href: '#compare', on: () => false, wide: true },
-  { label: 'For schools', href: '/for-schools', on: (w) => w.path.startsWith('/for-schools') },
+  { label: 'List my school', href: '/for-schools', on: (w) => w.path.startsWith('/for-schools') },
 ];
 
 function Links() {

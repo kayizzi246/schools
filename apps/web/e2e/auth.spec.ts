@@ -42,7 +42,7 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   await page.getByRole('button', { name: /^A school/ }).click();
 
   // Nothing filled in: the mistakes show here, and the screen stays.
-  await expect(page.getByRole('heading', { name: 'What is your school called?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Register your school' })).toBeVisible();
   await next.click();
   await expect(page.getByText('Pick a district', { exact: true }).last()).toBeVisible();
   await page.getByLabel('School name').fill(school);
@@ -84,7 +84,7 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
 }) => {
   await page.goto('/register?type=SCHOOL_ADMIN&phone=0772000111&next=%2Fschools');
   // Sellers no longer sign up (owner, 2026-12-18): a school link starts at the school's name.
-  await expect(page.getByRole('heading', { name: 'What is your school called?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Register your school' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);

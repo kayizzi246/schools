@@ -192,7 +192,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       case 'place':
         if (!schoolProfileSchema.shape.name.safeParse(f.listingName).success)
           bad.listingName = school ? 'Enter the full name of the school' : 'Enter the full name';
-        if (!f.districtSlug) bad.districtSlug = f.address
+        if (!f.districtSlug)
+          bad.districtSlug = f.address
             ? 'Pick the district'
             : 'Search for your location and pick it from the list';
         break;
@@ -270,8 +271,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   const titles: Record<StepId, [string, string]> = {
     role: ['Welcome. Who are you?', 'We ask a few short questions and set things up for you. It is free.'],
     place: school
-      ? ['What is your school called?', 'Write the full name, the way parents know it.']
-      : ['What is it called?', 'Write the full name, the way students know it.'],
+      ? ['Register your school', 'Write the full name, the way parents know it.']
+      : ['Register your institution', 'Write the full name, the way students know it.'],
     levels: ['Which levels do you teach?', 'Pick all that you have.'],
     days: ['Who comes to your school?', 'Parents filter on this when they search.'],
     type: ['What kind of place is it?', 'You can add your courses in the dashboard.'],

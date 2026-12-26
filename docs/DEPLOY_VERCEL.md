@@ -59,6 +59,8 @@ NEXT_PUBLIC_BRAND_NAME=SchoolsPortal UG
 # API
 DATABASE_URL=<Neon pooled connection string>
 JWT_REFRESH_SECRET=<long random>
+# On a custom domain list every origin the site loads from, comma-separated — include BOTH apex and www
+# (e.g. https://yourdomain.com,https://www.yourdomain.com) or the one you omit is blocked (CORS/CSRF).
 WEB_ORIGIN=https://YOUR-SITE.vercel.app
 API_PUBLIC_URL=https://YOUR-SITE.vercel.app/backend
 WEB_INTERNAL_URL=https://YOUR-SITE.vercel.app

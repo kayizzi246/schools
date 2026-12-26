@@ -15,6 +15,9 @@ x-api-build: &api-build
 x-api-env: &api-env
   NODE_ENV: production
   PORT: '4000'
+  # Every origin the browser loads the site from, comma-separated. On a real domain list BOTH the apex and the
+  # www host (e.g. https://schoolsportalug.com,https://www.schoolsportalug.com) or visitors on the one you leave
+  # out get "something went wrong" (their API calls are blocked by CORS/CSRF).
   WEB_ORIGIN: ${WEB_ORIGIN:?}
   # Server-to-server calls stay inside the stack: through Cloudflare they can be blocked (server IP) and are slower.
   WEB_INTERNAL_URL: http://web:3000

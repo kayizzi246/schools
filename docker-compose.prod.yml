@@ -11,6 +11,9 @@
 x-api-env: &api-env
   NODE_ENV: production
   PORT: '4000'
+  # Comma-separated list of every origin the site is served from. On a real domain list BOTH the apex and the www
+  # host (e.g. https://schoolsportalug.com,https://www.schoolsportalug.com), or visitors on the one you omit get
+  # "something went wrong" (their API calls are blocked by CORS/CSRF).
   WEB_ORIGIN: ${WEB_ORIGIN:?}
   WEB_INTERNAL_URL: http://web:3000
   API_PUBLIC_URL: ${API_PUBLIC_URL:?}

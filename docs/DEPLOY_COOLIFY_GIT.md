@@ -46,6 +46,8 @@ Generate the secrets once (`openssl rand -hex 32`, all different) and keep them:
 out, changing `S3_*` makes stored files unreachable.
 
 ```
+# On a real domain, list BOTH apex and www, comma-separated, or visitors on the one you omit get
+# "something went wrong" (CORS/CSRF block): WEB_ORIGIN=https://yourdomain.com,https://www.yourdomain.com
 WEB_ORIGIN=https://161.97.109.77.sslip.io
 API_PUBLIC_URL=https://api.161.97.109.77.sslip.io
 COOKIE_DOMAIN=.161.97.109.77.sslip.io

@@ -6,14 +6,19 @@ import {
   BadgeCheck,
   CheckCircle2,
   ChevronRight,
+  Circle,
   Clock,
   CreditCard,
   ExternalLink,
   Eye,
   Heart,
   Inbox,
+  Rocket,
   Star,
 } from 'lucide-react';
+import { FormAlert, useSubmit } from '@/components/forms';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
 import { FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
 import {
   BarChart,
@@ -53,7 +58,9 @@ function tipHref(tip: string, b: string) {
 export function PortalOverview({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useApi<Overview>(`/manage/${kind}/overview`);
   const plans = useApi<PlanRow[]>('/plans');
+  const sub = useSubmit();
   const b = base(kind);
+  const noun = kind === 'school' ? 'school' : 'institution';
 
   if (loading && !data) return <Loading />;
   if (error?.status === 404)
@@ -72,6 +79,12 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const reply = responseTime(listing.responseTimeMins);
   const live = listing.status === 'VERIFIED';
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;
+  // Not online yet: show the few steps to publish first, with what is still missing.
+  const toPublish = listing.status === 'DRAFT' || listing.status === 'REJECTED';
+  const submitListing = async () => {
+    const ok = await sub.run(() => api(`/manage/${kind}/submit`, { method: 'POST' }));
+    if (ok) reload();
+  };
 
   const term = plans.data?.find((p) => p.code === data.subscription?.code)?.periodDays;
   const left = data.subscription
@@ -112,6 +125,56 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           )
         }
       />
+      {/* ── First thing until it is online: the steps to publish, and what is still missing ── */}
+      {toPublish && (
+        <div className="mt-3">
+          <Panel
+            title={`Put your ${noun} online`}
+            subtitle={
+              listing.status === 'REJECTED'
+                ? 'Fix the note below, then send it to us again. It is free.'
+                : `Add what is left, then send it to us to check. ${people(kind).Many} see it once we approve.`
+            }
+          >
+            {listing.status === 'REJECTED' && listing.rejectionReason && (
+              <p className="mb-3 rounded-[10px] bg-bad-bg px-3 py-2 text-[15px] text-bad">
+                {listing.rejectionReason}
+              </p>
+            )}
+            {strength.tips.length > 0 ? (
+              <ol className="space-y-1.5">
+                {strength.tips.map((t) => (
+                  <li key={t}>
+                    <Link
+                      href={tipHref(t, b)}
+                      className="dash-row group flex min-h-12 items-center gap-3 rounded-[12px] px-2 py-2 text-[15.5px] font-medium text-ink"
+                    >
+                      <Circle className="size-5 shrink-0 text-muted" aria-hidden />
+                      <span className="flex-1">{t}</span>
+                      <span className="dash-soft rounded-full px-3 py-1 text-[14px] font-semibold text-ink">
+                        Add
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="inline-flex items-center gap-1.5 text-[15.5px] font-semibold text-ok">
+                <CheckCircle2 className="size-5" aria-hidden /> All done — send it to us.
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Button onClick={() => void submitListing()} disabled={sub.pending} className="dash-cta gap-2">
+                <Rocket className="size-5" aria-hidden />
+                {sub.pending ? 'Sending…' : 'Send for checking'}
+              </Button>
+              <span className="text-[14px] text-muted">We check it in about 2 days.</span>
+            </div>
+            <FormAlert>{sub.error}</FormAlert>
+          </Panel>
+        </div>
+      )}
+
       <section aria-label="Overview">
         <KpiGrid>
           <Kpi
@@ -147,6 +210,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           pendingChanges={listing.hasPendingChanges}
           onChange={reload}
           quietWhenLive
+          hideDraft={toPublish}
         />
         <HomeAlerts />
         <WeekHub kind={kind} week={data.week} />

@@ -16,6 +16,7 @@ export function ListingStatus({
   pendingChanges,
   onChange,
   quietWhenLive,
+  hideDraft,
 }: {
   kind: Kind;
   status: string;
@@ -25,6 +26,8 @@ export function ListingStatus({
   onChange: () => void;
   /** Leave out the green "Verified and live" banner (the home page shows it in its own header). */
   quietWhenLive?: boolean;
+  /** Leave out the draft / rejected banners (the home page's "Put your … online" card covers them). */
+  hideDraft?: boolean;
 }) {
   const { pending, error, run } = useSubmit();
   const submit = async () => {
@@ -35,7 +38,7 @@ export function ListingStatus({
   const box = 'flex flex-wrap items-start gap-3 rounded-[12px] border p-3';
   return (
     <div className="space-y-2">
-      {status === 'DRAFT' && (
+      {status === 'DRAFT' && !hideDraft && (
         <div className={`${box} border-line bg-white`}>
           <FileEdit className="mt-0.5 size-5 text-navy" aria-hidden />
           <div className="flex-1">
@@ -59,7 +62,7 @@ export function ListingStatus({
           </p>
         </div>
       )}
-      {status === 'REJECTED' && (
+      {status === 'REJECTED' && !hideDraft && (
         <div className={`${box} border-bad/30 bg-bad-bg text-bad`}>
           <AlertTriangle className="mt-0.5 size-5" aria-hidden />
           <div className="flex-1">

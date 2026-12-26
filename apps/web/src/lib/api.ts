@@ -39,7 +39,18 @@ export async function api<T = unknown>(
     if (await refresh()) return api<T>(path, init, false);
   }
   const text = await res.text();
-  const body = text ? (JSON.parse(text) as unknown) : undefined;
+  let body: unknown;
+  try {
+    body = text ? JSON.parse(text) : undefined;
+  } catch {
+    // Our API always answers with JSON. A non-JSON body means a proxy / gateway error page (502, 504, 520…),
+    // an overloaded server or a wrong API URL — not the user's own connection. Surface it as a real error
+    // instead of letting the SyntaxError fall through as a misleading "check your connection".
+    throw new ApiError(
+      res.status || 502,
+      'The server is busy right now. Please wait a moment and try again.',
+    );
+  }
   if (!res.ok) {
     const b = (body ?? {}) as ApiError['body'];
     const msg = Array.isArray(b.message)

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { GeistSans } from 'geist/font/sans';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
 import { Celebration } from '@/components/payments/celebration';
@@ -63,7 +64,7 @@ const API_ORIGIN = (() => {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-UG" className={`${archivo.variable} ${hostGrotesk.variable}`}>
+    <html lang="en-UG" className={`${GeistSans.variable} ${archivo.variable} ${hostGrotesk.variable}`}>
       <head>
         {/* Open the connection to the API while the page is still loading (saves a round trip on mobile data). */}
         {API_ORIGIN && <link rel="preconnect" href={API_ORIGIN} crossOrigin="use-credentials" />}

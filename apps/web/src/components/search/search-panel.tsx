@@ -2,8 +2,8 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Loader2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Loader2, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
@@ -30,8 +30,6 @@ const LOC_KEYS = ['lat', 'lng', 'radiusKm', 'where'] as const;
 const NO_LOC = { lat: '', lng: '', radiusKm: '', where: '' };
 /** "Near me" covers this many km round the phone. */
 const NEAR_ME_KM = '5';
-const NEAR_ME = /\b(near ?me|near ?by|close to me)\b/i;
-import { RollingHint } from './rolling-hint';
 import type { Lists } from './lists';
 
 /** From which width a dropdown sits in the bar itself; below that (md up) it moves into the Filters dialog. */
@@ -134,21 +132,6 @@ const DIALOG_GRID: Record<At, string> = {
 };
 const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
-const NAME_LABEL: Record<Category, string> = {
-  schools: 'School name',
-  institutions: 'University, college or course',
-  materials: 'Title or topic',
-};
-
-/** Short hints that take turns in the empty name box (each fits a 360px phone). */
-const HINTS: Record<Category, string[]> = {
-  schools: ['Search school name…', 'e.g. St. Joseph’s', 'e.g. Greenfields', 'Type any part of a name'],
-  institutions: ['Search university…', 'Or a college…', 'Or a course: Nursing', 'e.g. Business Admin'],
-  materials: ['Search materials…', 'e.g. S4 Biology notes', 'e.g. PLE past papers', 'e.g. Chemistry videos'],
-};
-
-const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[18px] md:text-[17px] text-ink transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
 const outlineBtn =
   'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[18px] md:text-[17px] font-[700] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
@@ -166,7 +149,6 @@ export function SearchPanel({
   lists: Lists;
 }) {
   const router = useRouter();
-  const id = useId();
   // Shown until the page comes back with the new search.
   const [pending, setPending] = useState(false);
   useEffect(() => {
@@ -197,11 +179,10 @@ export function SearchPanel({
   );
   const extrasFromParams = () => Object.fromEntries(extraKeys.map((k) => [k, params[k] ?? '']));
   const [values, setValues] = useState<Record<string, string>>(initial);
-  const [q, setQ] = useState(params.q ?? '');
+  // The name search lives in the hero band now; the panel reads it from the URL and keeps it on every search.
+  const q = params.q ?? '';
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>(extrasFromParams);
-  // The name last searched for, so results that arrive while someone is still typing do not undo their letters.
-  const [sentQ, setSentQ] = useState(params.q ?? '');
   // A new search (from here, a removed chip, Back): the boxes follow the address.
   const seen = JSON.stringify(params);
   const [lastSeen, setLastSeen] = useState(seen);
@@ -209,10 +190,6 @@ export function SearchPanel({
     setLastSeen(seen);
     setPending(false);
     setValues(initial);
-    if ((params.q ?? '') !== sentQ.trim()) {
-      setQ(params.q ?? '');
-      setSentQ(params.q ?? '');
-    }
   }
   const dirty = Object.values(values).some(Boolean) || q.trim() !== '';
   const activeExtras = extras.filter((f) => keysOf(f).some((k) => params[k])).length;
@@ -234,23 +211,10 @@ export function SearchPanel({
       category,
     );
     setPending(href !== window.location.pathname + window.location.search);
-    setSentQ(query);
     // While typing, one step in the history, and the page does not jump.
     if (typing) router.replace(href, { scroll: false });
     else router.push(href);
   };
-
-  // Searches by itself a moment after the last letter (owner, 2026-12-15), from two letters on; also when emptied.
-  const searchTyped = useRef(() => {});
-  useEffect(() => {
-    searchTyped.current = () => go(values, q, {}, true);
-  });
-  useEffect(() => {
-    const text = q.trim();
-    if (text === sentQ.trim() || text.length === 1) return;
-    const t = window.setTimeout(() => searchTyped.current(), 450);
-    return () => window.clearTimeout(t);
-  }, [q, sentQ]);
 
   const locate = (query: string) => {
     if (!navigator.geolocation) {
@@ -344,53 +308,12 @@ export function SearchPanel({
       data-testid="search-panel"
       onSubmit={(e) => {
         e.preventDefault();
-        // "Primary near me": ask the phone where it is and search for the rest.
-        if (category !== 'materials' && NEAR_ME.test(q)) {
-          const query = q.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim();
-          setQ(query);
-          return locate(query);
-        }
         go(values, q);
       }}
       className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
-      {/* The school-name search: a full-width box right under the page title (owner, 2026-12-26). */}
-      <label htmlFor={`${id}-q`} className="sr-only">
-        {NAME_LABEL[category]}
-      </label>
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
-          aria-hidden
-        />
-        <input
-          id={`${id}-q`}
-          type="search"
-          name="q"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          autoComplete="off"
-          enterKeyHint="search"
-          className={cn(
-            box,
-            'pr-11 pl-11 font-[700] text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
-          )}
-        />
-        <RollingHint hints={HINTS[category]} show={q === ''} />
-        {q !== '' && (
-          <button
-            type="button"
-            aria-label="Clear text"
-            onClick={() => setQ('')}
-            className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-ink hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
-          >
-            <X className="size-[18px]" strokeWidth={2.25} aria-hidden />
-          </button>
-        )}
-      </div>
-
-      {/* Advanced search: the dropdowns + Filters + Search, kept as a bar below the name box. */}
-      <div className="mt-2.5 md:mt-3 md:flex md:items-end md:gap-2 xl:gap-2.5">
+      {/* The dropdowns + Filters + Search. The name search sits in the hero band above (owner, 2026-12-26). */}
+      <div className="md:flex md:items-end md:gap-2 xl:gap-2.5">
         {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
           {fields.map((f) => (
@@ -509,7 +432,6 @@ export function SearchPanel({
               onClick={() => {
                 const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
                 setValues(empty);
-                setQ('');
                 go(empty, '');
               }}
               className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"

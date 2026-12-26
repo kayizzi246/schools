@@ -11,6 +11,9 @@ async function choose(page: Page, label: string, option: string) {
   await page.getByRole('listbox', { name: label }).getByRole('option', { name: option, exact: true }).click();
 }
 
+/** The name search box: it sits in the hero band above the dropdown bar (owner, 2026-12-26). */
+const nameBox = (page: Page) => page.getByTestId('hero-search').getByRole('searchbox');
+
 /** Acceptance tests AT-01 … AT-11 from docs/SEARCH_SPEC.md §9 (AT-10's SearchLog row and AT-12 are covered in apps/api/test/search.e2e-spec.ts). */
 
 const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
@@ -26,8 +29,7 @@ test('AT-01 schools search goes to a shareable URL with only matching verified s
   // The home page has no search bar (owner's choice, 2026-12-10): the Schools page's own search does this.
   await page.goto('/schools');
   await page.waitForLoadState('networkidle'); // let React hydrate before typing (cold server)
-  const panel = page.getByTestId('search-panel');
-  await panel.getByLabel('Name').fill('Primary');
+  await nameBox(page).fill('Primary');
   await choose(page, 'Location', 'Wakiso'); // picking searches straight away
   await expect(page).toHaveURL(/\/schools\?district=wakiso&q=Primary/);
   const list = await cards(page);
@@ -57,7 +59,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
           ? ['Level', 'Type', 'Location']
           : ['Level'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
-  await expect(panel.getByLabel('Name')).toBeVisible();
+  await expect(nameBox(page)).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
   if (isPhone(page)) {
     await expect(panel.getByTestId('filters-button')).toBeHidden();
@@ -243,7 +245,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
   await expect(dropdown(panel, 'Level')).toContainText('Primary');
-  await panel.getByLabel('Name').fill('school');
+  await nameBox(page).fill('school');
   await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
@@ -311,7 +313,7 @@ test('a name search on the same page always finishes', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
   for (const word of ['Primary', 'College', 'Nursery']) {
-    await panel.getByLabel('Name').fill(word);
+    await nameBox(page).fill(word);
     await panel.getByRole('button', { name: /^search$/i }).click();
     await expect(page).toHaveURL(new RegExp(`q=${word}`));
     await expect(panel.getByRole('button', { name: /^search$/i })).toBeEnabled();
@@ -321,7 +323,7 @@ test('a name search on the same page always finishes', async ({ page }) => {
 test('searches while typing, keeps the letters and the focus', async ({ page }) => {
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
-  const name = page.getByTestId('search-panel').getByLabel('Name');
+  const name = nameBox(page);
   await name.pressSequentially('lak', { delay: 80 });
   await expect(page).toHaveURL(/\/schools\?q=lak$/);
   for (const t of await (await cards(page)).locator('h3').allInnerTexts()) expect(t).toMatch(/lak/i);

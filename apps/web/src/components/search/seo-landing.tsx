@@ -9,6 +9,7 @@ import { CATEGORY_PATH, searchHref, toCategory } from '@/lib/search-url';
 import { lockedName, ranks, tableKind } from './results-kind';
 import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
+import { HeroSearch } from './search-box';
 import { CATEGORY_HEADING, SearchHero } from './search-hero';
 import { SearchPanel } from './search-panel';
 import { SearchSidebar } from './search-sidebar';
@@ -47,7 +48,14 @@ export async function SeoLanding({
   const more = data.total > data.results.length;
   return (
     <SearchContextProvider searchId={data.searchId}>
-      <SearchHero category={category} section={null} title={title} sub={intro} crumb />
+      <SearchHero
+        category={category}
+        section={null}
+        title={title}
+        sub={intro}
+        crumb
+        search={<HeroSearch category={category} params={start} />}
+      />
 
       <div
         className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none`}

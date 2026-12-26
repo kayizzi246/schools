@@ -13,6 +13,7 @@ import { lockedName, ranks, tableKind } from './results-kind';
 import { RecentlyViewed } from './recently-viewed';
 import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
+import { HeroSearch } from './search-box';
 import { SearchHero } from './search-hero';
 import { SearchSidebar } from './search-sidebar';
 import { SearchPanel } from './search-panel';
@@ -81,7 +82,11 @@ export function SearchResultsView({
 
   return (
     <SearchContextProvider searchId={data.searchId}>
-      <SearchHero category={category} section={section} />
+      <SearchHero
+        category={category}
+        section={section}
+        search={<HeroSearch category={category} params={{ ...params, ...lock }} />}
+      />
 
       <div className={INTER_TEXT}>
         {/* Full-width white search bar that sticks under the header (or the top edge while the header is hidden). */}

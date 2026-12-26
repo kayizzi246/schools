@@ -32,6 +32,7 @@ export function SearchHero({
   title,
   sub,
   crumb,
+  search,
 }: {
   category: Category;
   section: Section | null;
@@ -39,6 +40,8 @@ export function SearchHero({
   title?: string;
   sub?: string;
   crumb?: boolean;
+  /** The big search box, rendered on the band under the title (SearchHero stays a server component). */
+  search?: React.ReactNode;
 }) {
   const head = CATEGORY_HEADING[category];
   return (
@@ -85,6 +88,7 @@ export function SearchHero({
         <p className="mt-1 max-w-2xl text-[14px] text-white/85 md:mx-auto md:text-[15px]">
           {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
+        {search}
       </div>
     </GlowBand>
   );

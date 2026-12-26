@@ -45,6 +45,46 @@ export function FillBar({ value, className, track }: { value: number; className:
   );
 }
 
+/** A semicircle gauge (speedometer): a green→gold→orange arc filled to `value`% (owner, 2026-12-26: Promage look). */
+export function GaugeMeter({ value, children }: { value: number; children?: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const v = Math.max(0, Math.min(100, value));
+  const path = 'M 14 104 A 90 90 0 0 1 194 104';
+  return (
+    <div className="relative mx-auto w-full max-w-[280px]">
+      <svg viewBox="0 0 208 118" className="w-full" aria-hidden>
+        <defs>
+          <linearGradient id="gauge-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#1d6b37" />
+            <stop offset="0.55" stopColor="#f7b03f" />
+            <stop offset="1" stopColor="#f39c32" />
+          </linearGradient>
+        </defs>
+        <path
+          d={path}
+          fill="none"
+          stroke="var(--dash-edge, #e7ddcf)"
+          strokeWidth="16"
+          strokeLinecap="round"
+        />
+        <motion.path
+          d={path}
+          fill="none"
+          stroke="url(#gauge-grad)"
+          strokeWidth="16"
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray="100"
+          initial={reduce ? false : { strokeDashoffset: 100 }}
+          animate={{ strokeDashoffset: 100 - v }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+        />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0.5 flex flex-col items-center text-center">{children}</div>
+    </div>
+  );
+}
+
 /** Rings inside each other that fill up, the first one outside. Decorative. */
 export function Rings({
   rings,

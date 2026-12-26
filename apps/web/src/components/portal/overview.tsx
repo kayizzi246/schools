@@ -32,7 +32,7 @@ import {
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
-import { FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
+import { FillBar, GaugeMeter, Rings, RollNumber } from '@/components/dashboard/animated';
 import {
   BarChart,
   Empty,
@@ -378,19 +378,18 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <Milestones week={data.week} />
 
         <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
-          {/* ── Profile strength ── */}
-          <Panel title={`Get more ${people(kind).many}`}>
-            <div className="flex items-center gap-4">
-              <Rings size={112} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
-                <span className="text-[24px] leading-none font-bold text-ink tabular-nums">
-                  <RollNumber value={strength.score} />%
-                </span>
-              </Rings>
-              <p className="text-[15px] leading-relaxed text-muted">
-                <strong className="block text-[17px] font-bold text-ink">Your profile</strong>
-                {strength.tips.length === 0 ? 'Complete' : `${strength.tips.length} left to add`}
-              </p>
-            </div>
+          {/* ── Overall progress: a gauge of the profile, then what is left to add ── */}
+          <Panel title="Overall progress">
+            <GaugeMeter value={strength.score}>
+              <span className="text-[30px] leading-none font-bold text-ink tabular-nums">
+                <RollNumber value={strength.score} />%
+              </span>
+              <span className="mt-0.5 text-[13.5px] text-muted">
+                {strength.tips.length === 0
+                  ? 'Profile complete'
+                  : `${strength.tips.length} ${strength.tips.length === 1 ? 'step' : 'steps'} left`}
+              </span>
+            </GaugeMeter>
             {strength.tips.length > 0 ? (
               <ol className="-mx-2 mt-3 space-y-1">
                 {strength.tips.slice(0, 4).map((t, i) => (

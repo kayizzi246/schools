@@ -92,43 +92,52 @@ export function PageHeader({
   );
 }
 
-/** The number bar: one card split into cells by hairlines. Two cells per row on phones, four on wide screens. */
+/** The number cards: four separate cards (two per row on phones, four on wide screens). */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <div className="dash-card dash-cells grid-cols-2 xl:grid-cols-4">{children}</div>;
+  return <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">{children}</div>;
 }
 
-/** One cell of the number bar: icon and label on the left, the number on the right. */
+const KPI_TONES: Record<string, string> = {
+  green: 'bg-[#e4f5ea] text-[#1d6b37]',
+  orange: 'bg-[#fdebd8] text-[#b25a00]',
+  blue: 'bg-[#e3ebf8] text-[#22488f]',
+  amber: 'bg-[#fdf0df] text-[#8a4b00]',
+  purple: 'bg-[#eee9fb] text-[#4b2fa3]',
+};
+
+/** One number card: a round tinted icon on top, the label, the big number, then a small note. */
 export function Kpi({
   label,
   value,
   hint,
   href,
   icon: Icon,
+  tone = 'green',
 }: {
   label: string;
   value: React.ReactNode;
   hint?: string;
   href?: string;
   icon?: LucideIcon;
+  tone?: keyof typeof KPI_TONES;
 }) {
-  const cls =
-    'flex min-h-[74px] min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3.5 md:px-5';
   const body = (
-    <>
-      <span className="flex min-w-0 items-center gap-3">
-        {Icon && <Icon className="size-5 shrink-0 text-ink max-sm:hidden" strokeWidth={1.75} aria-hidden />}
-        <span className="min-w-0">
-          <span className="block text-[15px] leading-snug text-ink md:text-[16px]">{label}</span>
-          {hint && <span className="block text-[13.5px] leading-snug text-muted">{hint}</span>}
+    <div className="flex flex-col gap-2.5">
+      {Icon && (
+        <span className={cn('grid size-11 place-items-center rounded-full', KPI_TONES[tone])} aria-hidden>
+          <Icon className="size-5" strokeWidth={1.75} />
         </span>
-      </span>
-      <span className="text-[22px] leading-none font-medium text-ink tabular-nums md:text-[25px]">
+      )}
+      <span className="mt-0.5 block text-[14.5px] text-muted">{label}</span>
+      <span className="block text-[26px] leading-none font-semibold text-ink tabular-nums md:text-[30px]">
         {value}
       </span>
-    </>
+      {hint && <span className="block text-[13px] text-muted">{hint}</span>}
+    </div>
   );
+  const cls = 'dash-card p-4 md:p-5';
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cn(cls, 'block transition-colors hover:bg-[var(--dash-soft)]')}>
       {body}
     </Link>
   ) : (

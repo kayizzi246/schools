@@ -267,21 +267,30 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         <KpiGrid>
           <Kpi
             icon={Eye}
-            label="Page views"
+            tone="blue"
+            label="Views"
             hint="30 days"
             value={<RollNumber value={kpis.views30d} />}
             href={`${b}/analytics`}
           />
           <Kpi
             icon={Inbox}
+            tone="green"
             label="Messages"
             hint="30 days"
             value={<RollNumber value={kpis.enquiries30d} />}
             href={`${b}/enquiries`}
           />
-          <Kpi icon={Heart} label="Saved" hint="All time" value={<RollNumber value={kpis.shortlisted} />} />
+          <Kpi
+            icon={Heart}
+            tone="orange"
+            label="Saved"
+            hint="All time"
+            value={<RollNumber value={kpis.shortlisted} />}
+          />
           <Kpi
             icon={Star}
+            tone="amber"
             label="Rating"
             hint={`${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
             value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}

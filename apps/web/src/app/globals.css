@@ -2,12 +2,12 @@
 @import 'tw-animate-css';
 
 @theme {
-  /* Headings in Archivo (heavy headline grotesk; owner, 2026-12-24), everything else in Host Grotesk. */
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  /* One font family across the whole site: Archivo (owner, 2026-12-26; before: Archivo headings + Host Grotesk text + Inter on search/footer). */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
-  --font-mono: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -336,9 +336,9 @@ html:has(.dash-dark),
   --text-3xl--line-height: 2.1875rem;
 }
 
-/* Inter (lib/inter.ts): the text of the search pages, and the whole footer. */
+/* One family site-wide (owner, 2026-12-26): search pages and the footer use Archivo like everywhere else. */
 .inter-text {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   font-family: var(--font-sans);
 }

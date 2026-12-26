@@ -137,7 +137,7 @@ const DIALOG_GRID: Record<At, string> = {
 const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-4 text-[18px] md:text-[17px] font-[700] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-3.5 text-[15px] md:text-[14px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -421,7 +421,7 @@ export function SearchPanel({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 text-[18px] md:text-[17px] font-[700] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-3.5 text-[15px] md:text-[14px] font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
           >
             {pending ? (
               <Loader2 className="size-[18px] animate-spin" aria-hidden />

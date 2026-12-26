@@ -38,6 +38,13 @@ export async function api<T = unknown>(
   if (res.status === 401 && retry && !path.startsWith('/auth/')) {
     if (await refresh()) return api<T>(path, init, false);
   }
+  // A gateway/overload blip (502/503/504) often clears at once. Retry a safe request once; never a POST, which
+  // could run twice (e.g. a second sign-up). The user retries the rest by hand after the clearer error below.
+  const method = (rest.method ?? 'GET').toUpperCase();
+  if (retry && (method === 'GET' || method === 'HEAD') && [502, 503, 504].includes(res.status)) {
+    await new Promise((r) => setTimeout(r, 400));
+    return api<T>(path, init, false);
+  }
   const text = await res.text();
   let body: unknown;
   try {

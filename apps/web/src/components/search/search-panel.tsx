@@ -137,7 +137,7 @@ const DIALOG_GRID: Record<At, string> = {
 const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
 const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-3.5 text-[15px] md:text-[14px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-3.5 text-[16px] md:text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -317,8 +317,8 @@ export function SearchPanel({
       }}
       className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
-      {/* The dropdowns + Filters + Search. The name search sits in the hero band above (owner, 2026-12-26). */}
-      <div className="md:flex md:items-end md:gap-2 xl:gap-2.5">
+      {/* The dropdowns + Filters + Search, centred in the page. The name search sits in the hero band above. */}
+      <div className="md:flex md:items-end md:justify-center md:gap-2 xl:gap-2.5">
         {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
           {fields.map((f) => (
@@ -421,7 +421,7 @@ export function SearchPanel({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-3.5 text-[15px] md:text-[14px] font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-3.5 text-[16px] md:text-[15px] font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
           >
             {pending ? (
               <Loader2 className="size-[18px] animate-spin" aria-hidden />

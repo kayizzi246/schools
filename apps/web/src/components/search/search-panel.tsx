@@ -7,6 +7,7 @@ import { Loader2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
+  CURRICULA,
   GENDERS,
   INSTITUTION_TYPES,
   label,
@@ -44,6 +45,8 @@ type Field = {
   at: At;
   /** Phones have no Filters button, so the fees are a dropdown there; wider screens have them in Filters. */
   phoneOnly?: boolean;
+  /** Also kept in the Filters dialog (the fees: the dialog has the min–max range with sliders). */
+  alsoInDialog?: boolean;
 };
 
 const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label: label(v) }));
@@ -73,11 +76,12 @@ const FIELDS: Record<Category, Field[]> = {
       label: 'Fees per term',
       any: 'Any fees',
       options: upTo([300_000, 500_000, 800_000, 1_000_000, 1_500_000, 2_500_000]),
-      at: 'md',
-      phoneOnly: true,
+      at: 'md', // in the bar on every screen (owner, 2026-12-26; before: phones only)
+      alsoInDialog: true,
     },
+    { key: 'curriculum', label: 'Curriculum', any: 'All curricula', options: o(CURRICULA), at: 'xl' },
     { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES), at: 'lg' },
-    { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl' },
+    { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: '2xl' },
     { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS), at: '2xl' },
   ],
   institutions: [
@@ -177,7 +181,7 @@ export function SearchPanel({
   const fields = FIELDS[category];
   const extras = FILTERS[category].filter(
     (f): f is Extra =>
-      f.kind !== 'radius' && !fields.some((b) => !b.phoneOnly && keysOf(f as Extra).includes(b.key)),
+      f.kind !== 'radius' && !fields.some((b) => !b.phoneOnly && !b.alsoInDialog && keysOf(f as Extra).includes(b.key)),
   );
   const extraKeys = extras.flatMap(keysOf);
   const optionsOf = (f: Field): Opt[] =>
@@ -186,7 +190,7 @@ export function SearchPanel({
       : f.options === 'subjects'
         ? lists.subjects.map((s) => ({ value: s.slug, label: s.name }))
         : // An amount from a shared link that is not in the list.
-          f.phoneOnly && params[f.key] && !f.options.some((x) => x.value === params[f.key])
+          /Max$/.test(f.key) && params[f.key] && !f.options.some((x) => x.value === params[f.key])
           ? [...upTo([Number(params[f.key])]), ...f.options]
           : f.options;
   const initial = Object.fromEntries(

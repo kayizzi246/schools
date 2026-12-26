@@ -44,7 +44,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Type', 'Gender', 'Religion', 'Location'];
+  const all = ['Level', 'Fees per term', 'Curriculum', 'Type', 'Gender', 'Religion', 'Location'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
@@ -52,10 +52,10 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
     : width >= 1536
       ? all
       : width >= 1280
-        ? ['Level', 'Type', 'Gender', 'Location']
+        ? ['Level', 'Fees per term', 'Curriculum', 'Type', 'Location']
         : width >= 1024
-          ? ['Level', 'Type', 'Location']
-          : ['Level'];
+          ? ['Level', 'Fees per term', 'Type', 'Location']
+          : ['Level', 'Fees per term'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(panel.getByLabel('Name')).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
@@ -247,8 +247,8 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await panel.getByRole('button', { name: /^search$/i }).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
-  await choose(page, 'Gender', 'Girls');
-  await expect(page).toHaveURL(/\/schools\/primary\?.*gender=GIRLS/);
+  await choose(page, 'Type', 'Boarding');
+  await expect(page).toHaveURL(/\/schools\/primary\?.*boarding=BOARDING/);
 });
 
 test('International schools: from the home page; a level keeps you there', async ({ page }) => {

@@ -43,7 +43,7 @@ export function SearchHero({
   const head = CATEGORY_HEADING[category];
   return (
     <GlowBand>
-      <div className="container-page py-3 md:py-5 md:text-center">
+      <div className="container-page pt-3 pb-16 md:pt-5 md:pb-20 md:text-center">
         <nav
           aria-label="Directories"
           className="grid grid-cols-3 gap-1 rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 md:mx-auto md:inline-flex md:max-w-full md:rounded-full"

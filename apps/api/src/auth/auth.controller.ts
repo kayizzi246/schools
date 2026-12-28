@@ -39,6 +39,7 @@ import { env, throttleFactor } from '../config/env';
 import type { AppRequest, RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
+import { ClaimService } from './claim.service';
 import { Auth, CurrentUser } from './decorators';
 import { GoogleAuthService, type GoogleProfile } from './google.service';
 import { TokenService } from './token.service';
@@ -73,6 +74,7 @@ export class AuthController {
     private readonly tokens: TokenService,
     private readonly prisma: PrismaService,
     private readonly google: GoogleAuthService,
+    private readonly claims: ClaimService,
     private readonly jwt: JwtService,
   ) {}
 
@@ -355,8 +357,9 @@ export class AuthController {
 
   @Get('me')
   @Auth()
-  me(@CurrentUser() user: RequestUser) {
-    return this.auth.me(user.id);
+  async me(@CurrentUser() user: RequestUser) {
+    const [me, manage] = await Promise.all([this.auth.me(user.id), this.claims.listFor(user.id)]);
+    return { ...me, manage };
   }
 
   @Patch('me')
@@ -371,6 +374,41 @@ export class AuthController {
     }
     await this.prisma.user.update({ where: { id: user.id }, data: body });
     return this.auth.me(user.id);
+  }
+
+  /** "Manage my school": a new SMS code, because the number on a school's page is public. */
+  @Post('me/manage/code')
+  @HttpCode(200)
+  @Auth()
+  @Throttle(otpLimit)
+  manageCode(@CurrentUser() user: RequestUser) {
+    return this.claims.sendCode(user.id);
+  }
+
+  /** Puts the person on the listing that has their number. The role changes, so the session starts again. */
+  @Post('me/manage')
+  @HttpCode(200)
+  @Auth()
+  @Throttle(otpLimit)
+  async manage(
+    @CurrentUser() user: RequestUser,
+    @Body(
+      new ZodPipe(
+        z.object({
+          kind: z.enum(['school', 'institution']),
+          id: z.string().min(1).max(40),
+          code: z
+            .string()
+            .regex(/^\d{6}$/)
+            .optional(),
+        }),
+      ),
+    )
+    b: { kind: 'school' | 'institution'; id: string; code?: string },
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.startSession(await this.claims.claim(user.id, b.kind, b.id, b.code), req, res);
   }
 
   /** A parent who wants to list a school or institution with the account they already have. */

@@ -113,7 +113,7 @@ export class BursariesService {
 
   // ───────────── public directory ─────────────
 
-  private publicWhere(p: Omit<BursarySearch, 'page' | 'level'>): Prisma.BursaryWhereInput {
+  private publicWhere(p: Omit<BursarySearch, 'page' | 'level'>, open: boolean): Prisma.BursaryWhereInput {
     const verified = { status: 'VERIFIED' as const };
     const inDistrict = p.district ? { district: { slug: p.district } } : {};
     const and: Prisma.BursaryWhereInput[] = [
@@ -126,15 +126,22 @@ export class BursariesService {
     if (p.cover) and.push({ cover: p.cover });
     if (p.q) {
       const has = { contains: p.q, mode: 'insensitive' as const };
+      // Without a pass only the title is searched, so a search cannot tell who gives the bursary.
       and.push({
-        OR: [{ title: has }, { eligibility: has }, { school: { name: has } }, { institution: { name: has } }],
+        OR: open
+          ? [{ title: has }, { eligibility: has }, { school: { name: has } }, { institution: { name: has } }]
+          : [{ title: has }],
       });
     }
     return { AND: and };
   }
 
-  async search(p: BursarySearch) {
-    const base = this.publicWhere(p);
+  /**
+   * The directory. `open` = the visitor has a pass. Without one the list shows what a bursary covers and its
+   * deadline; who gives it, who can apply and how are left out of the answer (owner, 2026-12-28).
+   */
+  async search(p: BursarySearch, open: boolean) {
+    const base = this.publicWhere(p, open);
     const where: Prisma.BursaryWhereInput = p.level ? { AND: [base, { levels: { has: p.level } }] } : base;
     const [total, allCount, rows, ...levelCounts] = await Promise.all([
       this.prisma.bursary.count({ where }),
@@ -152,6 +159,7 @@ export class BursariesService {
       ),
     ]);
     return {
+      locked: !open,
       total,
       page: p.page,
       pageSize: BURSARY_PAGE_SIZE,
@@ -161,7 +169,6 @@ export class BursariesService {
         const prov = b.school ?? b.institution;
         return {
           id: b.id,
-          slug: b.slug,
           title: b.title,
           levels: b.levels,
           cover: b.cover,
@@ -169,16 +176,19 @@ export class BursariesService {
           amountUGX: b.amountUGX,
           places: b.places,
           deadline: b.deadline,
-          eligibility: b.eligibility,
-          howToApply: b.howToApply,
-          provider: prov && {
-            kind: b.school ? ('school' as const) : ('institution' as const),
-            name: prov.name,
-            slug: prov.slug,
-            district: prov.district.name,
-            logoUrl: prov.logoKey ? publicUrl(prov.logoKey) : null,
-            imageUrl: prov.photos[0] ? publicUrl(prov.photos[0].key) : null,
-          },
+          eligibility: open ? b.eligibility : null,
+          howToApply: open ? b.howToApply : null,
+          provider:
+            (open &&
+              prov && {
+                kind: b.school ? ('school' as const) : ('institution' as const),
+                name: prov.name,
+                slug: prov.slug,
+                district: prov.district.name,
+                logoUrl: prov.logoKey ? publicUrl(prov.logoKey) : null,
+                imageUrl: prov.photos[0] ? publicUrl(prov.photos[0].key) : null,
+              }) ||
+            null,
         };
       }),
     };

@@ -1,6 +1,6 @@
 import { BadgeCheck, MapPin } from 'lucide-react';
 import { ListingRow, RankScroll } from '@/components/search/result-card';
-import { duration, label, ugx } from '@/lib/format';
+import { duration, label, tuition, ugx } from '@/lib/format';
 
 /**
  * "Similar …" lists on profile pages: the same row card as the search results (logo, name, rating, chips, price,
@@ -90,8 +90,8 @@ export function ProgrammeMiniCard({
             ...p.studyModes.map((m) => label(m)),
           ],
           priceLabel: 'Tuition',
-          price: ugx(p.tuitionPerSemesterUGX),
-          priceUnit: '/ semester',
+          price: tuition(p.tuitionPerSemesterUGX),
+          priceUnit: p.tuitionPerSemesterUGX ? '/ semester' : undefined,
           shortlist: 'PROGRAMME',
           compare: 'programmes',
         }}

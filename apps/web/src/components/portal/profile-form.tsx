@@ -265,7 +265,7 @@ export function ProfileForm({
     setClientErrors({});
     if (mode === 'admin') {
       const created = await run(() =>
-        api<{ id: string; slug: string }>('/admin/schools', {
+        api<{ id: string; slug: string }>(kind === 'school' ? '/admin/schools' : '/admin/institutions', {
           method: 'POST',
           json: { ...payload(), ...extraPayload?.(boardingType) },
         }),
@@ -623,7 +623,7 @@ export function ProfileForm({
             {pending ? (
               'Saving…'
             ) : mode === 'admin' ? (
-              'Add school (goes live)'
+              `Add ${kind} (goes live)`
             ) : mode === 'create' ? (
               `Create ${name.toLowerCase()}`
             ) : (

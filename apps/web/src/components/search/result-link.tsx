@@ -7,8 +7,8 @@ import { useSearchContext } from './search-context';
 import { useAccess } from '@/components/access/access-provider';
 import { api } from '@/lib/api';
 
-/** Profiles that need a parent / student pass (materials have their own prices). */
-const GATED = /^\/(schools|institutions|programmes)\//;
+/** Profiles that need a pass (schools are free, owner 2026-12-28; materials have their own prices). */
+const GATED = /^\/(institutions|programmes)\//;
 
 /**
  * Where a click on a locked profile goes instead of the pass pop-up (owner, 2026-12-18: on the home page a visitor

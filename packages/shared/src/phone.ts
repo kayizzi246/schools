@@ -10,7 +10,8 @@ export function normalizeUgPhone(input: string): string | null {
   else if (/^0\d{9}$/.test(digits)) national = digits.slice(1);
   else if (/^\d{9}$/.test(digits)) national = digits;
   else return null;
-  if (!/^[347]\d{8}$/.test(national)) return null;
+  // Mobile 07…, landlines 03… and 04…, and 020 (fixed lines of the mobile networks).
+  if (!/^(?:20|[347]\d)\d{7}$/.test(national)) return null;
   return `+256${national}`;
 }
 

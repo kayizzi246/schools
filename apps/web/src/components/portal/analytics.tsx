@@ -1,15 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { BarChart, Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
+import { Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { buttonVariants } from '@/components/ui/button';
 import { useApi } from '@/lib/use-api';
-import { DayCalendar } from './insights';
-import { Milestones } from './week-hub';
+import { ActivityCard, DayCalendar, LeadJourney } from './insights';
+import { Milestones, WeekHub } from './week-hub';
 import { base, people, type Kind, type Overview } from './types';
-
-const short = (d: string) =>
-  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 export function AnalyticsPage({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useApi<Overview>(`/manage/${kind}/overview`);
@@ -19,7 +16,7 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
   const conversion = kpis.views30d ? ((kpis.enquiries30d / kpis.views30d) * 100).toFixed(1) : '0';
   return (
     <>
-      <PageHeader title="Visitors & stats" intro="Last 30 days" />
+      <PageHeader title="My numbers" intro="Last 30 days" />
       <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Profile views" value={kpis.views30d.toLocaleString()} />
@@ -27,22 +24,13 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
           <Kpi label="Views → message" value={`${conversion}%`} />
           <Kpi label="Saved (all time)" value={kpis.shortlisted.toLocaleString()} />
         </KpiGrid>
+        {data.series.length > 1 && <ActivityCard days={data.series} />}
+        <WeekHub kind={kind} week={data.week} />
+        <LeadJourney pipeline={data.pipeline} base={base(kind)} />
         <Milestones week={data.week} />
         {data.series.length > 0 && <DayCalendar days={data.series} writer={people(kind).one} />}
         {data.fullAnalytics ? (
           <div className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Profile views per day">
-              <BarChart
-                label="Profile views per day"
-                data={data.series.map((d) => ({ label: short(d.date), value: d.views }))}
-              />
-            </Panel>
-            <Panel title="Messages per day">
-              <BarChart
-                label="Messages per day"
-                data={data.series.map((d) => ({ label: short(d.date), value: d.enquiries }))}
-              />
-            </Panel>
             {kind === 'institution' && data.topProgrammes.length > 0 && (
               <Panel title="Most-enquired programmes (90 days)" className="lg:col-span-2">
                 <ul className="space-y-2">

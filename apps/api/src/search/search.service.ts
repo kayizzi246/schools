@@ -383,9 +383,9 @@ export class SearchService {
       const u = this.read(ctx, 'schools');
       const c: Prisma.Sql[] = [];
       for (const l of u.levels) c.push(sql`s.levels && ${l}::"SchoolLevel"[]`);
-      if (u.day) c.push(sql`s."boardingType" IN ('DAY','BOTH')`);
-      if (u.boarding) c.push(sql`s."boardingType" IN ('BOARDING','BOTH')`);
-      if (u.gender) c.push(sql`s.gender = ${u.gender}::"Gender"`);
+      if (u.day) c.push(sql`s."categoryKnown" AND s."boardingType" IN ('DAY','BOTH')`);
+      if (u.boarding) c.push(sql`s."categoryKnown" AND s."boardingType" IN ('BOARDING','BOTH')`);
+      if (u.gender) c.push(sql`s."categoryKnown" AND s.gender = ${u.gender}::"Gender"`);
       if (u.religion) c.push(sql`s.religion = ${u.religion}::"Religion"`);
       if (u.curricula) c.push(sql`s.curricula && ${u.curricula}::"Curriculum"[]`);
       if (u.maxUGX) c.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
@@ -408,10 +408,10 @@ export class SearchService {
     if (p.boarding && !skip('boarding'))
       w.push(
         p.boarding === 'BOTH'
-          ? sql`s."boardingType" = 'BOTH'`
-          : sql`s."boardingType" IN (${p.boarding}::"BoardingType", 'BOTH')`,
+          ? sql`s."categoryKnown" AND s."boardingType" = 'BOTH'`
+          : sql`s."categoryKnown" AND s."boardingType" IN (${p.boarding}::"BoardingType", 'BOTH')`,
       );
-    if (p.gender && !skip('gender')) w.push(sql`s.gender = ${p.gender}::"Gender"`);
+    if (p.gender && !skip('gender')) w.push(sql`s."categoryKnown" AND s.gender = ${p.gender}::"Gender"`);
     if (p.curriculum?.length && !skip('curriculum'))
       w.push(sql`s.curricula && ${p.curriculum}::"Curriculum"[]`);
     if (p.religion?.length && !skip('religion'))
@@ -477,7 +477,7 @@ export class SearchService {
       const from = sql`FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(w, ' AND ')}`;
       return {
         count: sql`SELECT s.id ${from}`,
-        rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
+        rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, CASE WHEN s."categoryKnown" THEN s."boardingType"::text ELSE '' END AS "boardingType", CASE WHEN s."categoryKnown" THEN s.gender::text ELSE '' END AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district, s.address,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey",
@@ -554,9 +554,9 @@ export class SearchService {
     if (p.tuitionMin !== undefined && !skip('tuitionMin'))
       w.push(sql`pr."tuitionPerSemesterUGX" >= ${p.tuitionMin}`);
     if (p.tuitionMax !== undefined && !skip('tuitionMax'))
-      w.push(sql`pr."tuitionPerSemesterUGX" <= ${p.tuitionMax}`);
+      w.push(sql`pr."tuitionPerSemesterUGX" BETWEEN 1 AND ${p.tuitionMax}`);
     if (p.durationMax !== undefined && !skip('durationMax'))
-      w.push(sql`pr."durationMonths" <= ${p.durationMax}`);
+      w.push(sql`pr."durationMonths" BETWEEN 1 AND ${p.durationMax}`);
     if (p.accredited && !skip('accredited')) w.push(sql`i."isAccredited"`);
     if (p.hostels && !skip('hostels')) w.push(sql`i.hostels`);
     if (p.ratingMin && !skip('ratingMin')) w.push(sql`i."avgRating" >= ${p.ratingMin}`);
@@ -572,7 +572,7 @@ export class SearchService {
     if (u.awards.length)
       c.push(sql`pr."awardLevel" IN (${join(u.awards.map((a) => sql`${a}::"AwardLevel"`))})`);
     if (u.modes.length) c.push(sql`pr."studyModes" && ${u.modes}::"StudyMode"[]`);
-    if (u.maxUGX) c.push(sql`pr."tuitionPerSemesterUGX" <= ${u.maxUGX}`);
+    if (u.maxUGX) c.push(sql`pr."tuitionPerSemesterUGX" BETWEEN 1 AND ${u.maxUGX}`);
     if (u.district)
       c.push(
         sql`(d.slug = ${u.district.slug} OR EXISTS (SELECT 1 FROM "Campus" cp JOIN "District" cd ON cd.id = cp."districtId" WHERE cp."institutionId" = i.id AND cd.slug = ${u.district.slug}))`,
@@ -615,7 +615,7 @@ export class SearchService {
         count: sql`SELECT pr.id ${from}`,
         rows: featuredOnly ? sql`${select} ${from} ORDER BY i.id, score DESC` : sql`${select} ${from}`,
         order: this.orderBy(ctx, {
-          price: sql`"tuitionPerSemesterUGX"`,
+          price: sql`NULLIF("tuitionPerSemesterUGX", 0)`,
           rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
           newest: sql`"createdAt"`,
           popular: sql`"popularity30d"`,
@@ -673,7 +673,7 @@ export class SearchService {
         rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng,
             d.name AS district, i.address, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
-            (SELECT min(pr."tuitionPerSemesterUGX") FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')}) AS "tuitionFrom",
+            (SELECT min(NULLIF(pr."tuitionPerSemesterUGX", 0)) FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')}) AS "tuitionFrom",
             i."logoKey",
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,

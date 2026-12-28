@@ -409,6 +409,8 @@ model OtpCode {
   attempts   Int        @default(0)
   expiresAt  DateTime
   consumedAt DateTime?
+  /// When it was typed in right; consumedAt is also set when a newer code replaces it
+  provenAt   DateTime?
   createdAt  DateTime   @default(now())
 
   @@index([phone, purpose, createdAt])
@@ -480,6 +482,8 @@ model School {
   levels             SchoolLevel[]
   boardingType       BoardingType
   gender             Gender                                @default(MIXED)
+  /// False when the uploaded file did not say day / boarding or boys / girls: then it is not shown or filtered on
+  categoryKnown      Boolean                               @default(true)
   curricula          Curriculum[]
   religion           Religion?
   ownership          SchoolOwnership?
@@ -553,6 +557,10 @@ model School {
 
   @@index([status])
   @@index([type])
+  /// "Manage my school" looks the number of the person logged in up here
+  @@index([phone])
+  @@index([bursarPhone])
+  @@index([directorPhone])
   @@index([districtId])
   @@index([minFeeUGX])
   @@index([avgRating])
@@ -670,6 +678,8 @@ model SchoolApplication {
 
 model Institution {
   id                String                                @id @default(cuid())
+  /// "InstituteID" of the owner's Access file, so the same file can be uploaded again
+  instituteNo       Int?                                  @unique
   name              String
   slug              String                                @unique
   shortName         String?

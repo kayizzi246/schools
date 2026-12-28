@@ -11,24 +11,24 @@ body:has(.dash-super) {
 .dash-super {
   --super-accent: #e8622c;
   --super-accent-text: #a83a0c;
-  --super-card: #f8f9fc;
+  --super-card: #ffffff;
   --super-pill: #ffffff;
-  --super-hover: #f1f3f9;
-  --super-line: #e6e9f2;
-  --super-track: #e3e7f0;
+  --super-hover: #f1ede4;
+  --super-line: #e7e1d5;
+  --super-track: #e8e3d8;
   --super-strong: #232b42;
   --chart-bar-top: #f2905f;
   --chart-bar: #c2480f;
-  --chart-track: #eceff6;
+  --chart-track: #f1ede4;
   --super-strong-text: #ffffff;
 }
 .dash-super.dash-shell,
 .dash-super.dash-drawer {
   --dash-tint: #fdeee6;
   --dash-tint-text: #a83a0c;
-  --color-line: #e6e9f2;
-  --color-page: #f1f3f9;
-  --color-neutral-bg: #e9ecf4;
+  --color-line: #e7e1d5;
+  --color-page: #f1ede4;
+  --color-neutral-bg: #ece7dc;
   --page-on: #c2480f;
 }
 .dash-super.dash-shell.dash-dark,
@@ -59,7 +59,7 @@ html:has(.dash-super),
 .dash-super {
   --scroll-thumb: #a3968e;
   --scroll-thumb-on: #a83a0c;
-  --scroll-track: #ffffff;
+  --scroll-track: #f8f6f0;
 }
 html:has(.dash-super.dash-dark),
 .dash-super.dash-dark,

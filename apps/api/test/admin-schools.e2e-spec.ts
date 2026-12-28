@@ -68,7 +68,7 @@ describe('Admin adds schools (e2e)', () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(res.body as ArrayBuffer);
     const district = wb.getWorksheet('Lists')!.getCell('A2').value as string;
-    wb.getWorksheet('Schools')!.getRow(2).values = [`Template Primary ${tag}`, district, 'Primary'];
+    wb.getWorksheet('Schools')!.getRow(2).values = [`Template Primary ${tag}`, district, 'Primary School'];
     const filled = await upload(Buffer.from(await wb.xlsx.writeBuffer())).expect(201);
     expect(filled.body).toMatchObject({ total: 1, ready: 1 });
   });

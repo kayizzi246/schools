@@ -42,8 +42,10 @@ export function CompareButton({
         data-compare-toggle
         className={className}
         onClick={() =>
-          // Comparing schools, institutions and programmes needs a pass; materials and removing do not.
-          active || unlocked || category === 'materials' ? toggle() : requirePass(toggle)
+          // Comparing institutions and programmes needs a pass; schools, materials and removing do not.
+          active || unlocked || category === 'materials' || category === 'schools'
+            ? toggle()
+            : requirePass(toggle)
         }
       >
         {active ? <Check className="size-4 text-ok" aria-hidden /> : <Plus className="size-4" aria-hidden />}

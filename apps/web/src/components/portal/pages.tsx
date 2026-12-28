@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronRight, Images, School, Wallet } from 'lucide-react';
 import { formatUGX } from '@edu/shared';
 import { Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
+import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
 import { base, type Kind, type SchoolData } from './types';
 import { useListing } from './use-listing';
@@ -20,13 +21,16 @@ export function NeedsListing({
 }) {
   if (error?.status === 404)
     return (
-      <p className="rounded-[12px] border border-line bg-white p-5">
-        First,{' '}
-        <Link href={base(kind)} className="font-semibold text-navy underline">
-          create your {kind} listing
-        </Link>
-        .
-      </p>
+      <>
+        <ManageMine className="mb-4" />
+        <p className="rounded-[12px] border border-line bg-white p-5">
+          First,{' '}
+          <Link href={base(kind)} className="font-semibold text-navy underline">
+            create your {kind} listing
+          </Link>
+          .
+        </p>
+      </>
     );
   return <LoadError error={error} retry={retry} />;
 }

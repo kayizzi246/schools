@@ -1,22 +1,17 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useCallback, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { initials } from '@/lib/format';
+import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
+import { useCallback, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
-
-/** Up to 3 pictures at the top (one large, two stacked beside it) and 5 in the row under them. Phones: 1 + 4. */
-const TOP = 3;
-const ROW = 5;
-const PHONE_SMALL = 4;
 
 type Photo = { url: string; medium?: string; thumb: string; caption: string | null };
 
 /**
- * The cover photos at the top of a profile, as a still grid (owner, 2026-12-23; before: a moving carousel): one large
- * picture with two stacked beside it, and a row of five smaller ones under them. The last one shown says "+N photos"
- * when there are more. Phones: the large picture, then one row of four. Any picture opens a full-screen viewer.
+ * The photos at the top of a profile (owner, 2026-12-28; before: a big one, two beside it and a thin strip that cut
+ * heads off). Every picture keeps a natural 4:3 or 3:2 shape, whatever the number: one alone, two side by side, one
+ * large with two beside it, or one large with a block of four. Phones: the large one, then up to three small ones.
+ * "All N photos" opens the full-screen viewer; so does any picture.
  */
 export function PhotoHero({
   name,
@@ -37,79 +32,57 @@ export function PhotoHero({
   const step = useCallback((d: number) => setAt((i) => (i + d + count) % count), [count]);
   const alt = (i: number) => photos[i]?.caption ?? `${name}, photo ${i + 1} of ${count}`;
 
-  if (count === 0)
-    return (
-      <div
-        aria-hidden
-        className={cn(
-          className,
-          'grid h-[160px] place-items-center rounded-[20px] bg-navy font-display text-6xl font-extrabold text-white/25 sm:h-[200px]',
-        )}
-      >
-        {initials(name)}
-      </div>
-    );
+  // No photos yet: the page starts with the name, not with an empty box.
+  if (count === 0) return null;
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
   };
-  const side = photos.slice(1, TOP);
-  const row = photos.slice(TOP, TOP + ROW);
-  const shown = 1 + side.length + row.length;
-  const phoneSmall = Math.min(count - 1, PHONE_SMALL);
-  /** "+N photos" on the last picture shown: it and every picture after it. */
-  const more = (last: number) => (count > last + 1 ? count - last : 0);
-  const tile = (i: number, extra: string) => (
-    <Tile
-      key={photos[i]!.url}
-      photo={photos[i]!}
-      alt={alt(i)}
-      onOpen={() => show(i)}
-      className={extra}
-      phoneMore={i === phoneSmall ? more(phoneSmall) : 0}
-      wideMore={i === shown - 1 ? more(shown - 1) : 0}
-      hideOnPhone={i > phoneSmall}
-    />
-  );
+  // Four pictures have no even layout: three are shown and the button counts them all.
+  const shown = count >= 5 ? 5 : Math.min(count, 3);
+  const pair = shown === 2;
+  /** Small pictures on phones (under the large one). */
+  const phoneSmall = pair ? 1 : Math.min(shown - 1, 3);
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <section
-        aria-label="Photos"
-        style={{ '--pc': Math.max(phoneSmall, 1), '--rc': Math.max(row.length, 1) } as CSSProperties}
-        className={cn(
-          'grid grid-cols-[repeat(var(--pc),minmax(0,1fr))] gap-1.5 sm:flex sm:flex-col sm:gap-2',
-          className,
-        )}
-      >
+      <section aria-label="Photos" className={cn('relative', className)}>
         <div
           className={cn(
-            'contents sm:grid sm:h-[360px] sm:gap-2 lg:h-[420px]',
-            side.length > 0 && 'sm:grid-cols-[2fr_1fr]',
-            side.length > 1 && 'sm:grid-rows-2',
+            'grid gap-1.5 overflow-hidden rounded-[18px] sm:gap-2 sm:rounded-[22px]',
+            shown === 1 && 'grid-cols-1',
+            pair && 'grid-cols-2',
+            shown === 3 && 'grid-cols-2 sm:grid-cols-[2fr_1fr] sm:grid-rows-2 sm:aspect-[5/2]',
+            shown === 5 && 'grid-cols-3 sm:grid-cols-[2fr_1fr_1fr] sm:grid-rows-2 sm:aspect-[8/3]',
           )}
         >
-          <Tile
-            photo={photos[0]!}
-            alt={alt(0)}
-            onOpen={() => show(0)}
-            eager
-            big
-            className={cn(
-              'col-span-full h-[230px] min-[420px]:h-[260px] sm:col-span-1 sm:h-auto',
-              side.length > 1 && 'sm:row-span-2',
-            )}
-            phoneMore={0}
-            wideMore={shown === 1 ? more(0) : 0}
-            hideOnPhone={false}
-          />
-          {side.map((_, k) => tile(1 + k, 'aspect-[4/3] sm:aspect-auto'))}
+          {photos.slice(0, shown).map((p, i) => (
+            <Tile
+              key={p.url}
+              photo={p}
+              alt={alt(i)}
+              onOpen={() => show(i)}
+              big={i === 0 || pair}
+              className={cn(
+                shown === 1 && 'aspect-[4/3] sm:aspect-[5/2]',
+                pair && 'aspect-[4/3] sm:aspect-[3/2]',
+                shown > 2 &&
+                  (i === 0 ? 'col-span-full aspect-[4/3] sm:col-span-1 sm:row-span-2' : 'aspect-[4/3]'),
+                shown > 2 && 'sm:aspect-auto sm:min-h-0',
+                i > phoneSmall && 'max-sm:hidden',
+              )}
+            />
+          ))}
         </div>
-        {row.length > 0 && (
-          <div className="contents sm:grid sm:h-[110px] sm:grid-cols-[repeat(var(--rc),minmax(0,1fr))] sm:gap-2 lg:h-[130px]">
-            {row.map((_, k) => tile(TOP + k, 'aspect-[4/3] sm:aspect-auto'))}
-          </div>
+        {count > 1 && (
+          <button
+            type="button"
+            onClick={() => show(0)}
+            className="absolute right-2.5 inline-flex max-sm:top-2.5 min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-navy transition-colors hover:bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none sm:right-4 sm:bottom-4 sm:text-[15px]"
+          >
+            <Images className="size-[18px]" aria-hidden /> All {count} photos
+          </button>
         )}
       </section>
 
@@ -189,32 +162,22 @@ function Tile({
   photo,
   alt,
   onOpen,
-  eager,
   big,
   className,
-  phoneMore,
-  wideMore,
-  hideOnPhone,
 }: {
   photo: Photo;
   alt: string;
   onOpen: () => void;
-  eager?: boolean;
   big?: boolean;
   className?: string;
-  /** "+N photos" over this picture on phones / from sm up (0 = none). */
-  phoneMore: number;
-  wideMore: number;
-  hideOnPhone: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={phoneMore || wideMore ? `Show all photos (${alt})` : `Open photo: ${alt}`}
+      aria-label={`Open photo: ${alt}`}
       className={cn(
-        'group relative cursor-zoom-in overflow-hidden rounded-[10px] bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset',
-        hideOnPhone && 'max-sm:hidden',
+        'group relative cursor-zoom-in overflow-hidden bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset',
         className,
       )}
     >
@@ -225,30 +188,13 @@ function Tile({
           src={big ? photo.url : (photo.medium ?? photo.url)}
           alt=""
           draggable={false}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+          loading={big ? 'eager' : 'lazy'}
+          fetchPriority={big ? 'high' : undefined}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </picture>
       <span aria-hidden className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
-      {phoneMore > 0 && <More n={phoneMore} className="sm:hidden" />}
-      {wideMore > 0 && <More n={wideMore} className="max-sm:hidden" />}
     </button>
-  );
-}
-
-/** The dark cover with "+N photos" on the last picture shown. */
-function More({ n, className }: { n: number; className: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'absolute inset-0 grid place-items-center bg-black/55 px-1 text-center text-[15px] font-bold text-white underline underline-offset-2 sm:text-[17px]',
-        className,
-      )}
-    >
-      +{n} photos
-    </span>
   );
 }
 

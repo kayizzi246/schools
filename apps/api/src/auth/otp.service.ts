@@ -14,6 +14,9 @@ const MIN_GAP_MS = 30 * 1000;
 export const MAX_WRONG_PER_DAY = 15;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** How long a right code counts as proof for "Manage my school". */
+const PROOF_MS = 30 * 60 * 1000;
+
 @Injectable()
 export class OtpService {
   constructor(private readonly prisma: PrismaService) {}
@@ -105,9 +108,19 @@ export class OtpService {
     // A right code is not a wrong try, and works once.
     const used = await this.prisma.otpCode.updateMany({
       where: { id: row.id, consumedAt: null },
-      data: { consumedAt: new Date(), attempts: { decrement: 1 } },
+      data: { consumedAt: new Date(), provenAt: new Date(), attempts: { decrement: 1 } },
     });
     if (!used.count) throw new BadRequestException('The code has expired. Request a new one.');
     return true;
+  }
+
+  /** Did the holder of this phone type in an SMS code just now? Password resets do not count: they can go by email. */
+  async provenLately(phone: string) {
+    const since = new Date(Date.now() - PROOF_MS);
+    return (
+      (await this.prisma.otpCode.count({
+        where: { phone, purpose: { not: 'RESET_PASSWORD' }, provenAt: { gte: since } },
+      })) > 0
+    );
   }
 }

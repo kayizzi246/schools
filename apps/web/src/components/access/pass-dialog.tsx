@@ -12,7 +12,7 @@ import {
   Loader2,
   Phone,
   Smartphone,
-  Star,
+  HandCoins,
   Wallet,
   X,
   XCircle,
@@ -54,15 +54,15 @@ interface Plan {
 const BENEFITS = [
   {
     icon: Wallet,
-    title: 'The real fees',
-    text: 'Fees per class or programme, so you can plan before you visit.',
+    title: 'Course fees',
+    text: 'Tuition for every course.',
   },
-  { icon: Phone, title: 'Who to call', text: 'Contacts of the school or university, and how to apply.' },
-  { icon: Star, title: 'Results and reviews', text: 'Exam results, subjects and what other parents say.' },
+  { icon: Phone, title: 'Who to call', text: 'University contacts, and how to apply.' },
+  { icon: HandCoins, title: 'Bursaries', text: 'Who gives them, who can apply and how.' },
   {
     icon: GitCompareArrows,
     title: 'The full list, and Compare',
-    text: 'Every school that fits, and 3 of them side by side.',
+    text: 'Every university and college, 3 side by side.',
   },
 ];
 
@@ -335,7 +335,7 @@ export function PassDialog({
                   <p className="text-[15.5px] leading-relaxed text-muted">
                     {mode === 'mine'
                       ? 'Use the number you paid with.'
-                      : 'Next you choose a pass and pay, and every profile opens. Already have a pass? Use the same number.'}
+                      : 'Then choose a pass and pay. Have a pass? Use the same number.'}
                   </p>
                   <label className="block">
                     <span className="mb-1.5 block text-[15px] font-semibold">Phone number</span>
@@ -571,7 +571,7 @@ function MyPass({ info, onBuy }: { info: PassInfo | null; onBuy: () => void }) {
 }
 
 /** What a pass opens, shown on the pass card and the empty state. */
-const OPENS = ['Every school and university profile', 'Compare up to 3 side by side', 'Full lists, no limit'];
+const OPENS = ['Every university and college', 'Every course and its fees', 'Every bursary and how to apply'];
 
 /** The active pass as a ticket: plan, a live countdown, how much time is left, and when it started and ends. */
 function PassTicket({ info }: { info: PassInfo }) {
@@ -691,7 +691,7 @@ function NoPass() {
       <p className="flex items-center gap-2 text-[16px] font-bold text-ink">
         <Clock className="size-5 text-muted" aria-hidden /> No active pass
       </p>
-      <p className="mt-1 text-[15px] text-muted">Search is free. A pass opens:</p>
+      <p className="mt-1 text-[15px] text-muted">Schools are free. A pass opens:</p>
       <ul className="mt-2 space-y-1 text-[14.5px] text-ink">
         {OPENS.map((t) => (
           <li key={t} className="flex items-center gap-2">

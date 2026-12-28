@@ -4,13 +4,18 @@ import type TestAgent from 'supertest/lib/agent';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, loginAs, randomPhone } from './helpers';
 
-/** Parent / student passes: phone + SMS code → pass → Pesapal (mocked) → profiles and Compare open. */
+/**
+ * Parent / student passes: phone + SMS code → pass → Pesapal (mocked) → universities, courses, their Compare and
+ * bursaries open. Schools are free (owner, 2026-12-28).
+ */
 describe('Access passes (e2e)', () => {
   let app: INestApplication;
   let sms: FakeSms;
   let prisma: PrismaService;
   let schoolSlug: string;
   let schoolId: string;
+  let instSlug: string;
+  let instId: string;
   const SUPER = '+256700000010';
 
   beforeAll(async () => {
@@ -19,8 +24,15 @@ describe('Access passes (e2e)', () => {
     const s = await prisma.school.findFirstOrThrow({ where: { status: 'VERIFIED' } });
     schoolSlug = s.slug;
     schoolId = s.id;
+    const i = await prisma.institution.findFirstOrThrow({ where: { status: 'VERIFIED' } });
+    instSlug = i.slug;
+    instId = i.id;
+    await prisma.school.update({ where: { id: schoolId }, data: { bursariesNote: 'Half bursaries' } });
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await prisma.school.update({ where: { id: schoolId }, data: { bursariesNote: null } });
+    await app.close();
+  });
 
   /** The pop-up's first two steps: phone number, then the SMS code (creates the account on first use). */
   async function signIn(phone = randomPhone()) {
@@ -49,14 +61,49 @@ describe('Access passes (e2e)', () => {
     for (const p of r.body) expect(p.priceUGX).toBeGreaterThan(0);
   });
 
-  it('profiles, programmes and Compare are locked without a pass; search stays free', async () => {
+  it('schools are free: the page, the whole list and Compare; only the bursary details are left out', async () => {
     const anon = request(app.getHttpServer());
-    const locked = await anon.get(`/schools/${schoolSlug}`).expect(402);
+    const page = await anon.get(`/schools/${schoolSlug}`).expect(200);
+    expect(page.body).toMatchObject({ bursariesNote: null, bursariesLocked: true });
+    expect(page.body.bursarPhone).toBeUndefined();
+    const cmp = await anon.get(`/compare?category=schools&ids=${schoolId}`).expect(200);
+    expect(cmp.body[0].rows.Bursaries).toBe('Yes');
+    const all = await anon.get('/search?category=schools').expect(200);
+    expect(all.body.locked).toBeUndefined();
+    // A page of 20, and up to 3 Featured ones above it.
+    expect(all.body.results.length).toBeGreaterThanOrEqual(Math.min(20, all.body.total));
+
+    const { agent } = await signIn();
+    await buy(agent, 'DAY', 'COMPLETED');
+    const paid = await agent.get(`/schools/${schoolSlug}`).expect(200);
+    expect(paid.body).toMatchObject({ bursariesNote: 'Half bursaries', bursariesLocked: false });
+  });
+
+  it('bursaries: without a pass the list does not say who gives them or how to apply', async () => {
+    const anon = await request(app.getHttpServer()).get('/bursaries').expect(200);
+    expect(anon.headers['cache-control']).toContain('no-store');
+    expect(anon.body.locked).toBe(true);
+    for (const b of anon.body.items)
+      expect(b).toMatchObject({ provider: null, eligibility: null, howToApply: null });
+    const { agent } = await signIn();
+    await buy(agent, 'DAY', 'COMPLETED');
+    const paid = await agent.get('/bursaries').expect(200);
+    expect(paid.body.locked).toBe(false);
+    expect(paid.body.items.length).toBeGreaterThan(0);
+    for (const b of paid.body.items) {
+      expect(b.provider.name).toBeTruthy();
+      expect(b.howToApply).toBeTruthy();
+    }
+  });
+
+  it('universities, courses and their Compare are locked without a pass; search stays free', async () => {
+    const anon = request(app.getHttpServer());
+    const locked = await anon.get(`/institutions/${instSlug}`).expect(402);
     expect(locked.body.locked).toBe(true);
     expect(locked.body.teaser.name).toBeTruthy();
     expect(locked.body.fees).toBeUndefined();
     expect(locked.body.phone).toBeUndefined();
-    await anon.get(`/compare?category=schools&ids=${schoolId}`).expect(402);
+    await anon.get(`/compare?category=institutions&ids=${instId}`).expect(402);
     await anon.get('/search?category=schools').expect(200);
 
     const prog = await prisma.programme.findFirst({
@@ -68,19 +115,19 @@ describe('Access passes (e2e)', () => {
     const { agent, body } = await signIn();
     expect(body.user.role).toBe('LEARNER');
     expect(body.pass.unlocked).toBe(false);
-    await agent.get(`/schools/${schoolSlug}`).expect(402);
+    await agent.get(`/institutions/${instSlug}`).expect(402);
   });
 
   it('a paid pass opens profiles and Compare, and shows in My pass; a failed one does not', async () => {
     const { agent } = await signIn();
 
     const failedRef = await buy(agent, 'DAY', 'FAILED');
-    await agent.get(`/schools/${schoolSlug}`).expect(402);
+    await agent.get(`/institutions/${instSlug}`).expect(402);
 
     const ref = await buy(agent, 'WEEK', 'COMPLETED');
-    const profile = await agent.get(`/schools/${schoolSlug}`).expect(200);
-    expect(profile.body.slug).toBe(schoolSlug);
-    await agent.get(`/compare?category=schools&ids=${schoolId}`).expect(200);
+    const profile = await agent.get(`/institutions/${instSlug}`).expect(200);
+    expect(profile.body.slug).toBe(instSlug);
+    await agent.get(`/compare?category=institutions&ids=${instId}`).expect(200);
 
     const me = await agent.get('/access/me').expect(200);
     expect(me.body.unlocked).toBe(true);
@@ -129,18 +176,18 @@ describe('Access passes (e2e)', () => {
     await agent.post('/access/buy').send({ plan: 'YEAR' }).expect(400);
 
     await buy(agent, 'DAY', 'COMPLETED');
-    await agent.get(`/schools/${schoolSlug}`).expect(200);
+    await agent.get(`/institutions/${instSlug}`).expect(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { phone } });
     await prisma.accessPass.updateMany({
       where: { userId: user.id, status: 'ACTIVE' },
       data: { startsAt: new Date(Date.now() - 2 * 864e5), endsAt: new Date(Date.now() - 864e5) },
     });
-    await agent.get(`/schools/${schoolSlug}`).expect(402);
+    await agent.get(`/institutions/${instSlug}`).expect(402);
   });
 
   it('admins and the school’s own team need no pass; buying needs a login', async () => {
     const admin = await loginAs(app, sms, SUPER);
-    await admin.get(`/schools/${schoolSlug}`).expect(200);
+    await admin.get(`/institutions/${instSlug}`).expect(200);
     await request(app.getHttpServer()).post('/access/buy').send({ plan: 'DAY' }).expect(401);
   });
 

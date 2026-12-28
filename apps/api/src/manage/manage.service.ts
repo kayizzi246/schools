@@ -218,6 +218,7 @@ export class ManageService {
         : (s.levels ?? []),
       boardingType: boardingType ?? 'DAY',
       gender: gender ?? 'MIXED',
+      categoryKnown: Boolean(s.category || (s.boardingType && s.gender)),
       curricula: s.curriculum
         ? curriculaOf(s.curriculum)
         : s.curricula?.length
@@ -252,7 +253,7 @@ export class ManageService {
     };
   }
 
-  private institutionData(i: InstitutionProfileInput, districtId: string) {
+  institutionData(i: InstitutionProfileInput, districtId: string) {
     return {
       name: i.name,
       description: i.description,
@@ -406,7 +407,7 @@ export class ManageService {
       profile: {
         name: s.name,
         type: s.type,
-        category: categoryOf(s.gender, s.boardingType),
+        category: s.categoryKnown ? categoryOf(s.gender, s.boardingType) : null,
         religion: s.religion,
         curriculum: curriculumChoice(s.curricula),
         districtSlug: s.district.slug,
@@ -432,8 +433,8 @@ export class ManageService {
         lng: s.lng,
         // What the type, category and curriculum stand for; also keeps an answer that is not on the new lists.
         levels: s.levels,
-        boardingType: s.boardingType,
-        gender: s.gender,
+        boardingType: s.categoryKnown ? s.boardingType : undefined,
+        gender: s.categoryKnown ? s.gender : undefined,
         curricula: s.curricula,
       },
       profileDoc: s.profileDocKey

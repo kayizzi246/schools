@@ -34,10 +34,10 @@ export function tabGroups(kind: Kind): TabGroup[] {
         ],
       },
       {
-        label: 'Plan & stats',
+        label: 'Plan & numbers',
         tabs: [
           { href: `${b}/plans`, label: 'Plan & payments' },
-          { href: `${b}/analytics`, label: 'Visitors & stats' },
+          { href: `${b}/analytics`, label: 'My numbers' },
         ],
       },
     ];
@@ -47,16 +47,16 @@ export function tabGroups(kind: Kind): TabGroup[] {
       tabs: [
         { href: `${b}/profile`, label: 'Details' },
         { href: `${b}/photos`, label: 'Photos & documents' },
-        { href: `${b}/programmes`, label: 'Programmes' },
+        { href: `${b}/programmes`, label: 'Courses' },
         { href: `${b}/campuses`, label: 'Campuses' },
         { href: `${b}/bursaries`, label: 'Bursaries' },
       ],
     },
     {
-      label: 'Plan & stats',
+      label: 'Plan & numbers',
       tabs: [
         { href: `${b}/plans`, label: 'Plan & payments' },
-        { href: `${b}/analytics`, label: 'Visitors & stats' },
+        { href: `${b}/analytics`, label: 'My numbers' },
       ],
     },
   ];

@@ -116,7 +116,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         >
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />
-            {/* Without a pass, a school or university opens its full list instead of the locked profile. */}
+            {/* Without a pass, a university opens its full list instead of the locked profile. */}
             <LockedHrefProvider value={tab.href}>
               <ol className="space-y-3">
                 {tab.results.map((r, i) => (

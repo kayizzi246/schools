@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
-import type { AdminSchoolInput } from '@edu/shared';
+import type { AdminSchoolInput, InstitutionProfileInput } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { ManageService } from '../manage/manage.service';
@@ -46,6 +46,39 @@ export class AdminSchoolsService {
     const r = await this.insert(admin, input, d, 'form');
     this.audit.revalidate(['listings']);
     return r;
+  }
+
+  /** A university or institute from the same form its own team has; live at once, like a school. */
+  async createInstitution(admin: RequestUser, input: InstitutionProfileInput) {
+    const d = await this.prisma.district.findUnique({
+      where: { slug: input.districtSlug },
+      select: { id: true, name: true },
+    });
+    if (!d)
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: [{ path: 'districtSlug', message: 'Choose a district from the list' }],
+      });
+    const twin = await this.prisma.institution.findFirst({
+      where: { name: { equals: input.name, mode: 'insensitive' }, districtId: d.id },
+      select: { id: true },
+    });
+    if (twin) throw new ConflictException(`${input.name} in ${d.name} is already listed`);
+    const slug = await this.manage.uniqueSlug('institution', input.name);
+    const { id } = await this.prisma.institution.create({
+      data: { ...this.manage.institutionData(input, d.id), slug, status: 'VERIFIED', verifiedAt: new Date() },
+      select: { id: true },
+    });
+    await this.audit.log({
+      actorId: admin.id,
+      entity: 'Institution',
+      entityId: id,
+      action: 'create',
+      after: { name: input.name, district: d.name, status: 'VERIFIED', source: 'form' },
+    });
+    await this.manage.refreshScore('institution', id);
+    this.audit.revalidate(['listings']);
+    return { id, slug };
   }
 
   /** The Excel file to fill in, with today's districts in its list. */

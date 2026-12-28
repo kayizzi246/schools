@@ -12,7 +12,6 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
-import { createKeptListing } from '@/lib/onboarding';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
@@ -38,9 +37,8 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
-  const done = async (role: Role, phone = identifier) => {
-    // A school described in the sign-up goes on this account.
-    window.location.href = (await createKeptListing(phone, role)) ?? next ?? homeFor(role);
+  const done = (role: Role) => {
+    window.location.href = next ?? homeFor(role);
   };
 
   function switchTo(m: Mode) {
@@ -87,7 +85,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
         json: { phone: codeSentTo, code },
       }),
     );
-    if (res) await done(res.user.role, codeSentTo);
+    if (res) await done(res.user.role);
   }
 
   const signUp = (

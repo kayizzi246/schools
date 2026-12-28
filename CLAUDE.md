@@ -24,9 +24,9 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 
 ## Users / roles
 
-- PUBLIC (not logged in): search (first 5 results), browse library; full lists, profiles and Compare need a pass (pop-up: phone → SMS code → pass → Pesapal)
-- LEARNER (parent / student): no dashboard and not in the sign-up list; the account is made in the pass pop-up, or by a short sign-up when they save, buy or review (owner, 2026-12-17). Day / Week / Month pass opens profiles and Compare; pass + payments in the "My pass" pop-up; enquiries, reviews, buy materials
-- SCHOOL_ADMIN, SCHOOL_STAFF: manage one school listing, enquiry inbox, plans
+- PUBLIC (not logged in): schools are free (list, pages, Compare; owner, 2026-12-28), browse library; universities, courses and bursary details need a pass (pop-up: phone → SMS code → pass → Pesapal)
+- LEARNER (parent / student): no dashboard and not in the sign-up list; the account is made in the pass pop-up, or by a short sign-up when they save, buy or review (owner, 2026-12-17). Day / Week / Month pass opens universities, courses and bursaries; pass + payments in the "My pass" pop-up; enquiries, reviews, buy materials
+- SCHOOL_ADMIN, SCHOOL_STAFF: manage one school listing, enquiry inbox, plans. "Manage my school" (owner, 2026-12-28): whoever logs in with a number the admin put on a school takes it on with an SMS code (first = owner, next = staff)
 - INSTITUTION_ADMIN, INSTITUTION_STAFF: manage one institution, programmes, enquiry inbox, plans
 - PROVIDER: closed (owner, 2026-12-18). Only the platform sells e-learning: the SUPER_ADMIN uploads and sells in Dashboard → E-learning, on one shared seller profile shown as "SchoolsPortal UG"; nobody signs up as a seller, and old seller accounts can no longer upload or ask for payouts
 - MODERATOR: verify listings/materials/reviews (limited admin)
@@ -58,7 +58,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Spacing: `section-y` / `section-t` / `section-b` (32px phones, 48px from md), `list-y`, `page-end` in `globals.css`.
 - Colours:
   - deep forest green `#14532d` (header, primary dark buttons, links, headings), green-deep `#0f3f22` (footer,
-    dark cards, active nav). No black surfaces, except the top band (hero) of each page that has one (home, search/category pages, bursaries, For schools, How it works): a grainy gradient from deep blue-green #052a1b (left) to leaf green #395f2e (right) (`bg-hero` utility; owner, 2026-12-15). Everything under the top band stays light (owner, 2026-12-12). Dashboards (owner, 2026-12-28; before: a Promage look): a frame in the hero green (`bg-hero`) with the menu on it and one white panel with 34px corners; the active menu item is white and runs into the panel; soft cards `#f8f9fc` with a hairline edge, pastel number cards whose colours take turns (`KpiGrid`), tables with a rounded head and no lines, a greeting in the top bar; dark mode is deep green-black. Styles in `apps/web/src/app/dashboard.css`. The SUPER_ADMIN has the same look with a rust accent and round buttons and fields (`apps/web/src/app/dashboard-super.css`, all under `.dash-super`). Login and sign-up pages: a white form side with a photo side in the hero green (`bg-hero`; `.auth-side` / `.auth-showcase` in globals.css); sign-up is an onboarding with one question per screen (owner, 2026-12-16). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces
+    dark cards, active nav). No black surfaces, except the top band (hero) of each page that has one (home, search/category pages, bursaries, For schools, How it works): a grainy gradient from deep blue-green #052a1b (left) to leaf green #395f2e (right) (`bg-hero` utility; owner, 2026-12-15). Everything under the top band stays light (owner, 2026-12-12). Dashboards (owner, 2026-12-28; before: a Promage look): a frame in the hero green (`bg-hero`) with the menu on it and one off-white panel (`#f8f6f0`, owner 2026-12-28) with 34px corners; the active menu item is off-white and runs into the panel; white cards with a hairline edge; every home starts with four big buttons (`QuickTiles`), charts sit on "My numbers"; pastel number cards whose colours take turns (`KpiGrid`), tables with a rounded head and no lines, a greeting in the top bar; dark mode is deep green-black. Styles in `apps/web/src/app/dashboard.css`. The SUPER_ADMIN has the same look with a rust accent and round buttons and fields (`apps/web/src/app/dashboard-super.css`, all under `.dash-super`). Login and sign-up pages: a white form side with a photo side in the hero green (`bg-hero`; `.auth-side` / `.auth-showcase` in globals.css); sign-up is a few short screens: the person first, then the school, or one tap when their number is already on one (owner, 2026-12-28). (Tokens keep the names `navy` / `navy-deep` in code.) On green surfaces
     add the `on-green` class: orange text there turns light orange `#ffc46e`; faint white text is at least 85%.
   - orange `#f39c32` (primary call-to-action buttons — text on orange is `text-on-orange` `#094a0b` (4.9:1), never white or the brand green)
   - orange-text `#b25a00` (orange text on white, for contrast)
@@ -73,9 +73,10 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 ## Business rules
 
 - Only VERIFIED listings and PUBLISHED materials appear in public search.
-- The SUPER_ADMIN can add schools (Admin → Add a school / Upload schools: form, or a PDF / Excel table); they are VERIFIED at once, with no owner (owner, 2026-12-18).
-- Without a pass a search shows the first 5 schools / institutions (`FREE_RESULTS`) and "View all"; the API does not send the rest (owner, 2026-12-17). Materials stay open.
-- School / institution / programme profiles and Compare open only with an active parent pass (API answers 402 + teaser otherwise). Staff and the listing's own team need none. Pass prices are settings (default 2,000 / 5,000 / 10,000 UGX).
+- The SUPER_ADMIN can add schools (Admin → Add a school / Upload schools: form, or the owner's Access file, Excel or PDF) and institutions; they are VERIFIED at once, with no owner (owner, 2026-12-18). The Access file can be uploaded again: it adds and corrects, but never changes a page that has its own team (docs/DECISIONS.md, 2026-12-28).
+- Primary, secondary and nursery schools are free: full list, page and Compare (owner, 2026-12-28). Materials stay open.
+- Without a pass a search shows the first 5 institutions / programmes (`FREE_RESULTS`) and "View all"; the API does not send the rest (owner, 2026-12-17).
+- Institution / programme profiles and their Compare open only with an active parent pass (API answers 402 + teaser otherwise). Bursaries: without a pass only title, level, cover and deadline; who gives it and how to apply are paid (owner, 2026-12-28). Staff and the listing's own team need none. Pass prices are settings (default 2,000 / 5,000 / 10,000 UGX).
 - Any edit to fees, programmes or documents by a school/institution goes back to "Pending" for re-check (the live version stays visible until approved).
 - Featured listings: max 3 per results page, always labelled "Featured", must match the filters.
 - School fields and drop-downs come from the owner's Access forms (owner, 2026-12-28): `packages/shared/src/school-fields.ts`; institutions and courses: `institute-fields.ts`. Private, never in a public answer: phones of the bursar and director (schools), registrar, vice chancellor and dean (institutions).
@@ -115,7 +116,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Coolify from GitHub (current server): `docker-compose.coolify.yml`, steps in docs/DEPLOY_COOLIFY_GIT.md
 - Demo data on the server: env `SEED_DEMO=true` + redeploy (once; wipes users/listings, adds pictures); see docs/DEPLOY_COOLIFY_GIT.md §6
 - SMS on/off: `SMS_ENABLED=false` (API env) = no SMS and no codes, passwords only (testing). In the Coolify stack SMS is on as soon as `EGOSMS_USERNAME` and `EGOSMS_PASSWORD` are filled in; without them it counts as off. Test: `pnpm --filter @edu/api sms-test 07XXXXXXXX` (prod: `node scripts/sms-test.cjs 07XXXXXXXX` in the api container)
-- Parent pass on/off: `ACCESS_PASS_REQUIRED=false` (API env) = profiles and Compare open to all, no pass pop-up (compose default for now; `true` to bring it back)
+- Parent pass on/off: `ACCESS_PASS_REQUIRED=false` (API env) = universities and bursaries open to all, no pass pop-up (compose default for now; `true` to bring it back)
 - Google Maps in the Location box: on as soon as `GOOGLE_MAPS_API_KEY` (API env) is filled in, else OpenStreetMap; steps in docs/GOOGLE_MAPS.md
 - WhatsApp alerts to schools: `WHATSAPP_PROVIDER=console` in dev (printed in the API log); production set-up and the two Meta templates in docs/WHATSAPP.md
 - Google Search Console: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (web build value); plan for more visitors in docs/GROWTH.md

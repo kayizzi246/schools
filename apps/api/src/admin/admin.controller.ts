@@ -24,11 +24,15 @@ import {
   type AdminSchoolInput,
   type DecisionInput,
   type SiteContent,
+  institutionProfileSchema,
+  type InstitutionProfileInput,
 } from '@edu/shared';
 import { z } from 'zod';
 import { Auth, CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
+import { isAccessFile } from './access-file';
+import { AccessImportService } from './access-import.service';
 import { AdminSchoolsService } from './admin-schools.service';
 import { AdminService } from './admin.service';
 import { ModerationService, type QueueFilter, type QueueKind } from './moderation.service';
@@ -71,13 +75,13 @@ const payoutAction = z.object({
   reference: z.string().trim().min(3).max(80).optional(),
 });
 /** The uploaded table (kept in memory, never stored). */
-const tableUpload = FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
+const tableUpload = FileInterceptor('file', { limits: { fileSize: 60 * 1024 * 1024, files: 1 } });
 interface Upload {
   buffer: Buffer;
   size: number;
 }
 const needFile = (f: Upload | undefined) => {
-  if (!f?.buffer?.length) throw new BadRequestException('Choose a PDF or Excel file');
+  if (!f?.buffer?.length) throw new BadRequestException('Choose an Access, Excel or PDF file');
   return f.buffer;
 };
 const lineList = z
@@ -104,6 +108,7 @@ export class AdminController {
     private readonly moderation: ModerationService,
     private readonly reports: ReportsService,
     private readonly schools: AdminSchoolsService,
+    private readonly access: AccessImportService,
   ) {}
 
   // ───── moderators and super admins ─────
@@ -153,6 +158,15 @@ export class AdminController {
     return this.schools.create(user, b);
   }
 
+  @Post('institutions')
+  @Auth('SUPER_ADMIN')
+  addInstitution(
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodPipe(institutionProfileSchema)) b: InstitutionProfileInput,
+  ) {
+    return this.schools.createInstitution(user, b);
+  }
+
   /** An Excel file with the right headings and lists, to fill in and upload. */
   @Get('schools/upload/template')
   @Auth('SUPER_ADMIN')
@@ -166,12 +180,13 @@ export class AdminController {
       .send(file);
   }
 
-  /** Read a PDF / Excel table of schools and show what would be added. Writes nothing. */
+  /** Read an Access file, or a PDF / Excel table of schools, and show what would be added. Writes nothing. */
   @Post('schools/upload/preview')
   @Auth('SUPER_ADMIN')
   @UseInterceptors(tableUpload)
   previewSchools(@UploadedFile() file?: Upload) {
-    return this.schools.preview(needFile(file));
+    const f = needFile(file);
+    return isAccessFile(f) ? this.access.preview(f) : this.schools.preview(f);
   }
 
   /** Add the ready rows of the same file (optionally only some lines: "3,4,9"). */
@@ -183,7 +198,10 @@ export class AdminController {
     @UploadedFile() file?: Upload,
     @Body('lines') lines?: string,
   ) {
-    return this.schools.importFile(user, needFile(file), lineList.parse(lines));
+    const f = needFile(file);
+    return isAccessFile(f)
+      ? this.access.import(user, f)
+      : this.schools.importFile(user, f, lineList.parse(lines));
   }
 
   @Get('users')

@@ -2,7 +2,19 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { CheckCircle2, Download, ExternalLink, FileUp, TriangleAlert, Upload, X } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileUp,
+  GraduationCap,
+  Loader2,
+  School,
+  TriangleAlert,
+  Upload,
+  X,
+} from 'lucide-react';
 import { PageHeader, Panel } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { FeeLines, feesOf, type FeeLine } from '@/components/portal/fee-lines';
@@ -12,6 +24,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
 import { label, ugx } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 // ───────────────────────── add one school ─────────────────────────
 
@@ -30,27 +43,9 @@ export function AdminAddSchool() {
       <PageHeader
         title="Add a school"
         intro="It goes live when you press Add."
-        actions={
-          <Link href="/dashboard/admin/schools/upload" className={buttonVariants({ variant: 'outline' })}>
-            <Upload className="size-4" aria-hidden /> Upload schools
-          </Link>
-        }
+        actions={<AddTabs on="school" />}
       />
-      {added.length > 0 && (
-        <div className="mb-4">
-          <FormAlert tone="success">
-            Added today:{' '}
-            {added.map((s, i) => (
-              <span key={s.slug}>
-                {i > 0 && ', '}
-                <Link href={`/schools/${s.slug}`} target="_blank" className="font-semibold underline">
-                  {s.name}
-                </Link>
-              </span>
-            ))}
-          </FormAlert>
-        </div>
-      )}
+      <AddedToday list={added} path="/schools" />
       <ProfileForm
         kind="school"
         mode="admin"
@@ -66,6 +61,71 @@ export function AdminAddSchool() {
         }
       />
     </>
+  );
+}
+
+/** The same for a university or institute (owner's Access form "FrmInstitutes"). */
+export function AdminAddInstitution() {
+  const [added, setAdded] = useState<{ name: string; slug: string }[]>([]);
+  return (
+    <>
+      <PageHeader
+        title="Add an institution"
+        intro="It goes live when you press Add."
+        actions={<AddTabs on="institution" />}
+      />
+      <AddedToday list={added} path="/institutions" />
+      <ProfileForm
+        kind="institution"
+        mode="admin"
+        onSaved={(c) => {
+          if (c) setAdded((a) => [{ name: c.name, slug: c.slug }, ...a]);
+        }}
+      />
+    </>
+  );
+}
+
+/** School or institution: two buttons at the top of both forms. */
+function AddTabs({ on }: { on: 'school' | 'institution' }) {
+  return (
+    <nav aria-label="What to add" className="flex flex-wrap gap-2">
+      {(
+        [
+          ['school', 'School', '/dashboard/admin/schools/new', School],
+          ['institution', 'Institution', '/dashboard/admin/institutions/new', GraduationCap],
+          ['upload', 'Upload', '/dashboard/admin/schools/upload', Upload],
+        ] as const
+      ).map(([key, text, href, Icon]) => (
+        <Link
+          key={key}
+          href={href}
+          aria-current={key === on ? 'page' : undefined}
+          className={buttonVariants({ variant: key === on ? 'primary' : 'outline' })}
+        >
+          <Icon className="size-4" aria-hidden /> {text}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function AddedToday({ list, path }: { list: { name: string; slug: string }[]; path: string }) {
+  if (!list.length) return null;
+  return (
+    <div className="mb-4">
+      <FormAlert tone="success">
+        Added:{' '}
+        {list.map((s, i) => (
+          <span key={s.slug}>
+            {i > 0 && ', '}
+            <Link href={`${path}/${s.slug}`} target="_blank" className="font-semibold underline">
+              {s.name}
+            </Link>
+          </span>
+        ))}
+      </FormAlert>
+    </div>
   );
 }
 
@@ -94,36 +154,29 @@ interface Result {
   skipped: { line: number; name: string; reason: string }[];
 }
 
-const USE: Record<string, string> = {
-  name: 'Name',
-  district: 'District',
-  levels: 'Level',
-  boarding: 'Day / boarding',
-  gender: 'Gender',
-  curricula: 'Curriculum',
-  religion: 'Religion',
-  ownership: 'Ownership',
-  address: 'Address',
-  phone: 'Phone',
-  whatsapp: 'WhatsApp',
-  email: 'Email',
-  website: 'Website',
-  fees: 'Fees',
-  feesDay: 'Day fees',
-  feesBoarding: 'Boarding fees',
-  lat: 'Latitude',
-  lng: 'Longitude',
-  foundedYear: 'Year founded',
-  studentsCount: 'Learners',
-  registrationNo: 'Registration no.',
-  description: 'About',
-};
+interface Counts {
+  total: number;
+  new: number;
+  changed: number;
+  same: number;
+  managed: number;
+}
+/** What the owner's Access file does: numbers only, because it has thousands of rows. */
+interface AccessResult {
+  kind: 'access';
+  schools: Counts;
+  institutions: Counts;
+  courses: { new: number };
+  leftOut: { name: string; reason: string }[];
+}
+const isAccess = (r: Preview | Result | AccessResult): r is AccessResult => 'kind' in r;
 
-/** Upload a PDF or Excel table of schools, check each row, then add the good ones (live at once). */
+/** Upload the Access file, an Excel sheet or a PDF: see what it adds, then put it on the site (live at once). */
 export function AdminUploadSchools() {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [access, setAccess] = useState<{ data: AccessResult; done: boolean } | null>(null);
   const [pick, setPick] = useState<Set<number>>(new Set());
   const [result, setResult] = useState<Result | null>(null);
   const { pending, error, run, setError } = useSubmit();
@@ -151,11 +204,15 @@ export function AdminUploadSchools() {
   const check = async (f: File) => {
     setFile(f);
     setPreview(null);
+    setAccess(null);
     setResult(null);
     const body = new FormData();
     body.append('file', f);
-    const p = await run(() => api<Preview>('/admin/schools/upload/preview', { method: 'POST', body }));
-    if (p) {
+    const p = await run(() =>
+      api<Preview | AccessResult>('/admin/schools/upload/preview', { method: 'POST', body }),
+    );
+    if (p && isAccess(p)) setAccess({ data: p, done: false });
+    else if (p) {
       setPreview(p);
       setPick(new Set(p.rows.filter((r) => r.ready).map((r) => r.line)));
     }
@@ -169,8 +226,14 @@ export function AdminUploadSchools() {
     }
   };
 
+  const addAccess = async () => {
+    const r = await run(() => send('/admin/schools/upload') as Promise<AccessResult>);
+    if (r) setAccess({ data: r, done: true });
+  };
+
   const reset = () => {
     setFile(null);
+    setAccess(null);
     setPreview(null);
     setResult(null);
     if (input.current) input.current.value = '';
@@ -181,22 +244,15 @@ export function AdminUploadSchools() {
 
   return (
     <>
-      <PageHeader title="Upload schools" intro="PDF or Excel, one row per school." />
+      <PageHeader title="Upload" intro="Access, Excel or PDF." />
       <div className="space-y-4">
-        {!preview && !result && (
-          <Panel title="1. Choose the file">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="min-w-0 text-[15px] text-ink">
-                <span className="font-medium">No file yet?</span> Fill in our Excel template: it has the right
-                headings, lists to choose from and examples.
-              </p>
-              <Button variant="outline" onClick={() => void template()} disabled={saving}>
-                <Download className="size-4" aria-hidden />
-                {saving ? 'Preparing…' : 'Download Excel template'}
-              </Button>
-            </div>
+        {!preview && !result && !access && (
+          <>
             <label
-              className="flex cursor-pointer flex-col items-center gap-3 rounded-[14px] border-2 border-dashed border-line bg-page px-4 py-7 text-center hover:border-navy/40 focus-within:ring-4 focus-within:ring-[#2a7a4f]/20"
+              className={cn(
+                'dash-card relative flex cursor-pointer flex-col items-center gap-3 border-2 border-dashed border-transparent px-4 py-10 text-center transition-colors focus-within:ring-4 focus-within:ring-[#2a7a4f]/20 hover:border-navy/30 sm:py-16',
+                pending && 'pointer-events-none',
+              )}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -204,15 +260,27 @@ export function AdminUploadSchools() {
                 if (f) void check(f);
               }}
             >
-              <FileUp className="size-9 text-navy" aria-hidden />
-              <span className="text-[17px] font-medium text-ink">
-                {pending ? `Reading ${file?.name ?? 'the file'}…` : 'Choose a PDF or Excel file'}
+              <span className="grid size-20 place-items-center rounded-full bg-navy text-white">
+                {pending ? (
+                  <Loader2 className="size-9 animate-spin" aria-hidden />
+                ) : (
+                  <FileUp className="size-9" aria-hidden />
+                )}
               </span>
-              <span className="text-[14px] text-muted">or drop it here · up to 10 MB, 1,000 schools</span>
+              <span className="text-[23px] leading-tight font-extrabold text-ink" aria-live="polite">
+                {pending ? 'Reading the file…' : 'Choose your file'}
+              </span>
+              <span className="flex flex-wrap justify-center gap-2 text-[14.5px] font-semibold text-ink">
+                {['Access (.accdb)', 'Excel', 'PDF'].map((t) => (
+                  <span key={t} className="rounded-full bg-white px-3 py-1">
+                    {t}
+                  </span>
+                ))}
+              </span>
               <input
                 ref={input}
                 type="file"
-                accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                accept=".accdb,.mdb,.xlsx,.pdf"
                 className="sr-only"
                 disabled={pending}
                 onChange={(e) => {
@@ -221,46 +289,44 @@ export function AdminUploadSchools() {
                 }}
               />
             </label>
-            <div className="mt-3 text-[14.5px] text-muted">
-              <p className="font-medium text-ink">The first row of the table must be headings. Needed:</p>
-              <p className="mt-1">
-                <b>Name</b>, <b>District</b> and <b>Level</b> (Nursery, Primary, O-Level, A-Level). Also read
-                when there: Curriculum, Day / Boarding, Fees, Phone, WhatsApp, Email, Website, Address,
-                Gender, Religion.
-              </p>
-              <p className="mt-1">
-                A scanned PDF (a photo of paper) has no text to read: type the table in Excel instead.
-              </p>
-            </div>
-            {error && (
-              <div className="mt-3">
-                <FormAlert>{error}</FormAlert>
-              </div>
-            )}
-          </Panel>
+            {error && <FormAlert>{error}</FormAlert>}
+            <Button variant="outline" onClick={() => void template()} disabled={saving}>
+              <Download className="size-4" aria-hidden />
+              {saving ? 'Preparing…' : 'Excel template'}
+            </Button>
+          </>
+        )}
+
+        {access && (
+          <AccessSummary
+            data={access.data}
+            done={access.done}
+            pending={pending}
+            error={error}
+            onAdd={() => void addAccess()}
+            onReset={reset}
+          />
         )}
 
         {preview && (
           <>
             <Panel
-              title={`2. Check the rows: ${file?.name ?? ''}`}
-              subtitle="Columns found in the file"
+              title={file?.name ?? 'Your file'}
               actions={
                 <Button variant="outline" size="sm" onClick={reset} disabled={pending}>
                   <X className="size-4" aria-hidden /> Other file
                 </Button>
               }
             >
-              <ul className="flex flex-wrap gap-2">
-                {preview.headings.map((h, i) => (
-                  <li key={i}>
-                    <Badge tone={h.use ? 'green' : 'grey'}>
-                      {h.text || '—'}
-                      {h.use ? ` → ${USE[h.use] ?? h.use}` : ' (not used)'}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
+              {preview.headings.some((h) => h.text && !h.use) && (
+                <p className="text-[14.5px] text-muted">
+                  Not used:{' '}
+                  {preview.headings
+                    .filter((h) => h.text && !h.use)
+                    .map((h) => h.text)
+                    .join(', ')}
+                </p>
+              )}
               <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[15px]">
                 <span className="font-semibold text-ok">{preview.ready} ready</span>
                 {dupes > 0 && <span className="text-muted">{dupes} already listed</span>}
@@ -373,6 +439,119 @@ export function AdminUploadSchools() {
           </Panel>
         )}
       </div>
+    </>
+  );
+}
+
+const NUM = (n: number) => n.toLocaleString('en-US');
+
+/** The Access file in a few big numbers, and one button. */
+function AccessSummary({
+  data,
+  done,
+  pending,
+  error,
+  onAdd,
+  onReset,
+}: {
+  data: AccessResult;
+  done: boolean;
+  pending: boolean;
+  error: string | null;
+  onAdd: () => void;
+  onReset: () => void;
+}) {
+  const { schools, institutions, courses, leftOut } = data;
+  const adds = schools.new + institutions.new + courses.new;
+  const changes = schools.changed + institutions.changed;
+  const managed = schools.managed + institutions.managed;
+  const cards = [
+    { label: 'Schools', icon: School, n: schools.new, c: schools },
+    { label: 'Universities & institutes', icon: GraduationCap, n: institutions.new, c: institutions },
+    { label: 'Courses', icon: BookOpen, n: courses.new, c: null },
+  ];
+  return (
+    <>
+      <div className="on-green rounded-[22px] bg-hero p-5 text-white sm:p-7">
+        <p className="flex items-center gap-2.5 text-[24px] leading-tight font-extrabold text-white sm:text-[30px]">
+          {done && <CheckCircle2 className="size-8 shrink-0 text-[#ffc46e]" aria-hidden />}
+          {done
+            ? 'Done. It is on the site.'
+            : adds + changes
+              ? 'Your file is ready'
+              : 'Nothing new in this file'}
+        </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {cards.map(({ label: text, icon: Icon, n, c }) => (
+            <div key={text} className="rounded-[18px] bg-white/10 p-4">
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-white/90">
+                <Icon className="size-5 text-[#ffc46e]" aria-hidden /> {text}
+              </p>
+              <p className="mt-2 text-[38px] leading-none font-black tabular-nums">{NUM(n)}</p>
+              <p className="mt-1.5 text-[14.5px] text-white/90">
+                {done ? 'added' : 'new'}
+                {c && c.changed > 0 && ` · ${NUM(c.changed)} updated`}
+                {c && c.same > 0 && ` · ${NUM(c.same)} already here`}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {done ? (
+            <Link
+              href="/schools"
+              target="_blank"
+              className="inline-flex min-h-13 items-center gap-2 rounded-full bg-orange px-7 text-[17px] font-bold text-on-orange hover:bg-orange-hover"
+            >
+              See the schools <ExternalLink className="size-4" aria-hidden />
+            </Link>
+          ) : (
+            adds + changes > 0 && (
+              <button
+                type="button"
+                onClick={onAdd}
+                disabled={pending}
+                className="inline-flex min-h-13 cursor-pointer items-center gap-2 rounded-full bg-orange px-7 text-[17px] font-bold text-on-orange hover:bg-orange-hover disabled:opacity-70"
+              >
+                {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+                {pending ? 'Adding, please wait…' : 'Put on the site'}
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={pending}
+            className="inline-flex min-h-13 cursor-pointer items-center rounded-full px-5 text-[16px] font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"
+          >
+            Other file
+          </button>
+        </div>
+      </div>
+      {error && <FormAlert>{error}</FormAlert>}
+      {managed > 0 && (
+        <p className="text-[15px] text-muted">{NUM(managed)} not changed: they manage their own page.</p>
+      )}
+      {leftOut.length > 0 && (
+        <details className="dash-card group p-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+            <TriangleAlert className="size-5 shrink-0 text-warn" aria-hidden />
+            <span className="flex-1">{NUM(leftOut.length)} left out</span>
+            <span className="text-[15px] font-semibold text-navy group-open:hidden">Show</span>
+          </summary>
+          <p className="mt-1 text-[15px] text-muted">
+            Add the district in Access, then upload again. The rest stays as it is.
+          </p>
+          <ul className="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto text-[15px]">
+            {leftOut.map((l, i) => (
+              <li key={i} className="flex justify-between gap-3 py-2">
+                <span className="min-w-0 break-words">{l.name}</span>
+                <span className="shrink-0 text-muted">{l.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }

@@ -41,35 +41,36 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   await page.goto('/register');
   await page.getByRole('button', { name: /^A school/ }).click();
 
-  // Nothing filled in: the mistakes show here, and the screen stays.
-  await expect(page.getByRole('heading', { name: 'Register your school' })).toBeVisible();
-  await next.click();
-  await expect(page.getByText('Enter your location', { exact: true }).last()).toBeVisible();
+  // The person first. Nothing filled in: the mistakes show here, and the screen stays.
+  const create = page.getByRole('button', { name: 'Create my account' });
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+  await create.click();
+  await expect(page.getByText('Enter your name', { exact: true }).last()).toBeVisible();
+  await page.getByLabel('Your name').fill('Amina Test');
+  await page.getByLabel('Phone number').fill(newPhone());
+  await page.getByLabel('Password', { exact: true }).fill('Demo1234');
+  await create.click();
+
+  await expect(page.getByRole('heading', { name: 'Your school' })).toBeVisible();
+  // The account is made: no way back to the name and password.
+  await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
   await page.getByLabel('School name').fill(school);
   // Typed, nothing picked from the list: the district is read from the words.
   await page.getByLabel('Location').fill('Kira, Wakiso');
   await next.click();
 
-  await next.click();
-  await expect(page.getByText('Pick one', { exact: true }).last()).toBeVisible();
+  // One tap goes on by itself.
   await page.getByText('Nursery & Primary', { exact: true }).first().click();
-  await next.click();
-
-  await page.getByText('Mixed Day and Boarding', { exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Who comes to your school?' })).toBeVisible();
   // Back keeps the answers.
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByRole('radio', { name: 'Nursery & Primary', exact: true })).toBeChecked();
   await next.click();
-  await next.click();
-
-  await page.getByLabel('Your full name').fill('Amina Test');
-  await page.getByLabel('Phone number').fill(newPhone());
-  await next.click();
-  await page.getByLabel('Password', { exact: true }).fill('Demo1234');
-  await page.getByRole('button', { name: 'Create my account' }).click();
+  await page.getByText('Mixed Day and Boarding', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Finish' }).click();
 
   await expect(page.getByRole('heading', { name: 'You are in, Amina' })).toBeVisible();
-  await expect(page.getByText(`${school} is saved as a draft`)).toBeVisible();
+  await expect(page.getByText(`${school} is saved.`)).toBeVisible();
   const saved = (await (await page.request.get(`${API}/manage/school`)).json()) as {
     profile: { name: string; type: string; category: string; phone: string | null };
   };
@@ -86,8 +87,8 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
   page,
 }) => {
   await page.goto('/register?type=SCHOOL_ADMIN&phone=0772000111&next=%2Fschools');
-  // Sellers no longer sign up (owner, 2026-12-18): a school link starts at the school's name.
-  await expect(page.getByRole('heading', { name: 'Register your school' })).toBeVisible();
+  // A school link does not ask what they run.
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);
@@ -98,7 +99,7 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
 
 test('sign up: a number that has an account continues with it', async ({ page }) => {
   await page.goto('/register?next=%2Fschools');
-  await page.getByLabel('Your full name').fill('Sarah Test');
+  await page.getByLabel('Your name').fill('Sarah Test');
   await page.getByLabel('Phone number').fill('0700000003');
   await expect(page.getByText('You already have an account')).toBeVisible();
   await page.getByRole('button', { name: 'Continue with your account' }).click();
@@ -115,7 +116,7 @@ test('sign up: no "Parent or student" in the list; a parent who comes from a pag
   await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /parent or student/i })).toHaveCount(0);
   await page.goto('/register?next=%2Fschools');
-  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
   // Pages of the dashboard belong to schools and teachers: ask.
   await page.goto('/register?next=%2Fdashboard');

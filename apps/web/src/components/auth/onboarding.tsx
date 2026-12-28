@@ -11,7 +11,6 @@ import {
   ChevronRight,
   Landmark,
   Loader2,
-  Mail,
   Phone,
   School,
   UserRound,
@@ -41,11 +40,13 @@ import {
   authLink,
   authSubmit,
 } from '@/components/auth/auth-ui';
-import { FieldBox, isEmail, isPhone } from '@/components/auth/field-box';
+import { FieldBox, isPhone } from '@/components/auth/field-box';
 import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
 import { PlaceField } from '@/components/auth/place-field';
 import { PasswordInput } from '@/components/auth/password-input';
 import { ACCOUNT_TYPES } from '@/components/auth/role-chooser';
+import { ManageList } from '@/components/access/manage-list';
+import { useAuth, type Me } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/input';
@@ -53,9 +54,9 @@ import { api } from '@/lib/api';
 import {
   EMPTY,
   createListing,
-  keepListing,
   listingOf,
   isVisitor,
+  pageSteps,
   stepsFor,
   type SignUp,
   type StepId,
@@ -90,14 +91,15 @@ function store(f: SignUp | null) {
 }
 
 /**
- * Sign-up as an onboarding (owner, 2026-12-16: not a form): one short question per screen, other questions for
- * schools, institutions and teachers. Schools and institutions leave with a saved draft of their page, which
- * grows beside the questions while they answer. Answers stay in this browser tab; the password is never stored.
+ * Sign-up in a few short screens (owner, 2026-12-28; an onboarding since 2026-12-16): who you are first, then the
+ * school or institution, unless the admin has it here already with this number. Somebody who is logged in starts at
+ * the school. Answers stay in this browser tab; the password is never stored.
  */
-export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolean; mail: boolean }) {
+export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
+  const { user, loading, reload } = useAuth();
   // Links such as "List my school" already say who it is.
   const asked =
     ACCOUNT_TYPES.find((t) => t.role === params.get('type'))?.role ?? (isVisitor(next) ? 'LEARNER' : '');
@@ -107,10 +109,10 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     phone: (params.get('phone') ?? '').slice(0, 20), // typed on the "For schools" page
   });
   const [password, setPassword] = useState('');
-  const [step, setStep] = useState<StepId>(asked ? stepsFor(asked).find((s) => s !== 'role')! : 'role');
+  const [step, setStep] = useState<StepId>(asked ? 'you' : 'role');
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [done, setDone] = useState<{ home: string; saved: boolean } | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const { pending, error, fieldErrors, run, setError } = useSubmit();
   const box = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
@@ -131,15 +133,26 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     };
   }, [f.phone, known]);
   const hasAccount = Boolean(known) && known === f.phone;
+  const isPage = f.role === 'SCHOOL_ADMIN' || f.role === 'INSTITUTION_ADMIN';
+  /** After the code or the login: a school goes on with its questions, others where they came from. */
+  const after = next ?? (isPage ? pageSteps(f.role) : null);
   const continueWithAccount = () => {
-    keepListing(f); // the school they described goes on that account
     store(null);
-    router.push(`/login?${new URLSearchParams({ phone: f.phone, ...(next && { next }) })}`);
+    router.push(`/login?${new URLSearchParams({ phone: f.phone, ...(after && { next: after }) })}`);
   };
-  const steps = stepsFor(f.role);
+  const mine = user?.manage ?? [];
+  const steps = stepsFor(f.role, mine.length > 0);
   const at = steps.indexOf(step);
+  /** The account is made: going back stops at the questions about the school. */
+  const before = user
+    ? user.role === 'LEARNER' && at > 0 && steps[at - 1] === 'you'
+      ? 'role'
+      : steps[at - 1] === 'you'
+        ? undefined
+        : steps[at - 1]
+    : steps[at - 1];
   const school = f.role === 'SCHOOL_ADMIN';
-  const hasPage = school || f.role === 'INSTITUTION_ADMIN';
+  const hasPage = isPage;
 
   // Back on the page: what was typed before (a link that names the account type or phone wins).
   useEffect(() => {
@@ -156,6 +169,20 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       /* nothing kept */
     }
   }, []);
+
+  // Logged in already (the SMS code comes back here, or a parent taps "List my school"): on to the school.
+  const met = useRef(false);
+  const firstOf = (me: Me): StepId => (me.manage?.length ? 'mine' : 'place');
+  useEffect(() => {
+    if (loading || !user || met.current) return;
+    met.current = true;
+    const own = user.role === 'SCHOOL_ADMIN' || user.role === 'INSTITUTION_ADMIN';
+    if (user.memberships.length || (!own && user.role !== 'LEARNER') || asked === 'LEARNER')
+      return void (window.location.href = next ?? homeFor(user.role));
+    const role = own ? (user.role as SignUp['role']) : asked;
+    setF((x) => ({ ...x, role, name: user.name }));
+    if (role) setStep(firstOf(user));
+  }, [loading, user, asked, next]);
 
   // A new screen: the cursor goes to its first field; on touch screens to the title, so no keyboard jumps up.
   useEffect(() => {
@@ -195,7 +222,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   /** The rules of the API, so a mistake shows on its own screen. */
   const check = (id: StepId): Errors => {
     const bad: Errors = {};
-    const { name, phone, email, password: secret } = registerSchema.shape;
+    const { name, phone, password: secret } = registerSchema.shape;
     switch (id) {
       case 'place':
         if (!schoolProfileFields.shape.name.safeParse(f.listingName).success)
@@ -215,11 +242,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       case 'you':
         if (!name.safeParse(f.name).success) bad.name = 'Enter your name';
         if (!phone.safeParse(f.phone).success) bad.phone = 'Enter a Ugandan phone number, like 0772 123 456';
-        break;
-      case 'password':
-        if (!secret.safeParse(password).success)
+        if (!hasAccount && !secret.safeParse(password).success)
           bad.password = 'Use at least 8 characters with a letter and a number';
-        if (!email.safeParse(f.email).success) bad.email = 'Check this email address';
         break;
     }
     return bad;
@@ -229,9 +253,10 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     e.preventDefault();
     if (pending) return;
     if (step === 'you' && hasAccount) return continueWithAccount();
-    const last = step === 'password';
+    const last = at === steps.length - 1 && step !== 'you';
     // At the end every screen is checked again: an answer may come from an older visit.
     for (const id of last ? steps : [step]) {
+      if (last && id === 'you') continue; // done, and the password is gone
       const bad = check(id);
       if (!Object.keys(bad).length) continue;
       if (id !== step) go(id, true);
@@ -245,47 +270,52 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       );
       return;
     }
+    if (step === 'you') return signUp();
     if (!last) return go(steps[at + 1]!);
+    const listing = listingOf(f);
+    const ok = await run(async () => {
+      // A parent's account becomes the school's first.
+      if (user?.role === 'LEARNER') await api('/me/owner', { method: 'POST', json: { role: f.role } });
+      if (listing) await createListing(listing);
+      return true;
+    });
+    if (!ok) return;
+    store(null);
+    setMoved(true);
+    setDone(homeFor(f.role as Role));
+  }
 
+  async function signUp() {
     const res = await run(() =>
       api<{ phone?: string; user?: { role: Role } }>('/auth/register', {
         method: 'POST',
-        json: { name: f.name, phone: f.phone, email: mail ? f.email : '', password, role: f.role },
+        json: { name: f.name, phone: f.phone, email: '', password, role: f.role },
       }),
     );
     if (!res) return;
-    store(null);
-    const home = next ?? homeFor(f.role as Role);
-    if (res.user) {
-      // SMS switched off: the account is ready and logged in.
-      const listing = listingOf(f);
-      if (next && !listing) return void (window.location.href = next);
-      const saved = !listing || Boolean(await run(() => createListing(listing)));
-      setMoved(true);
-      setDone({ home, saved });
-    } else if (res.phone) {
-      keepListing(f);
+    if (res.phone) {
       const q = new URLSearchParams({ phone: res.phone, purpose: 'VERIFY_PHONE' });
-      if (next) q.set('next', home);
-      router.push(`/verify?${q}`);
+      if (after) q.set('next', after);
+      return router.push(`/verify?${q}`);
     }
+    // SMS switched off: the account is ready and logged in.
+    if (next) return void (window.location.href = next);
+    met.current = true;
+    const me = await reload();
+    if (isPage && me) return go(firstOf(me));
+    setMoved(true);
+    setDone(homeFor(f.role as Role));
   }
 
   const district = DISTRICTS.find((d) => d.slug === f.districtSlug)?.name;
-  const first = f.name.trim().split(/\s+/)[0];
   const titles: Record<StepId, [string, string]> = {
     role: ['Create a free account', 'What do you run?'],
-    place: school
-      ? ['Register your school', 'Its name and where it is.']
-      : ['Register your institution', 'Its name and where it is.'],
-    kind: ['What type of school?', 'Pick one.'],
-    category: ['Who comes to your school?', 'Parents search by this.'],
-    type: ['What is it?', 'Add your courses later.'],
-    you: [
-      hasPage ? 'And you?' : 'What is your name?',
-      hasPage ? 'For your account. Not shown on your page.' : 'For your account.',
-    ],
-    password: [first ? `Almost done, ${first}` : 'Almost done', 'Choose a password.'],
+    you: hasPage ? ['About you', 'You log in with this.'] : ['Create your account', 'It is free.'],
+    mine: ['Is this yours?', 'It is here already, with your number.'],
+    place: [school ? 'Your school' : 'Your institution', 'Its name and place.'],
+    kind: ['What type of school?', 'Tap one.'],
+    category: ['Who comes to your school?', 'Tap one.'],
+    type: ['What is it?', 'Tap one.'],
   };
   const [title, text] = titles[step];
 
@@ -293,37 +323,46 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     return (
       <div ref={box}>
         {hasPage && <LivePage f={f} district={district} />}
-        <Done f={f} {...done} />
+        <Done f={f} home={done} />
+      </div>
+    );
+  // Back from the SMS code: not the first screen again while we look who it is.
+  if (params.has('page') && loading)
+    return (
+      <div className="grid min-h-60 place-items-center" role="status" aria-label="Loading">
+        <Loader2 className="size-9 animate-spin text-navy" aria-hidden />
       </div>
     );
 
   return (
     <div ref={box}>
-      {hasPage && step !== 'role' && <LivePage f={f} district={district} />}
-      {step !== 'role' && (
+      {hasPage && step !== 'role' && step !== 'you' && step !== 'mine' && (
+        <LivePage f={f} district={district} />
+      )}
+      {step !== 'role' && steps.length > 2 && (
         <div className="mb-6 flex items-center gap-3">
-          {at > 0 && (
+          {before && (
             <button
               type="button"
-              onClick={() => go(steps[at - 1]!, true)}
+              onClick={() => go(before, true)}
               className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[16px] font-semibold text-ink hover:bg-page"
             >
               <ArrowLeft className="size-[18px]" aria-hidden /> Back
             </button>
           )}
           <span aria-hidden className="flex flex-1 gap-1.5">
-            {steps.map((s, i) => (
+            {steps.slice(1).map((s, i) => (
               <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
                 <span
                   className="block h-full origin-left rounded-full bg-[#2a7a4f] transition-transform duration-500 motion-reduce:transition-none"
-                  style={{ transform: `scaleX(${i <= at ? 1 : 0})` }}
+                  style={{ transform: `scaleX(${i < at ? 1 : 0})` }}
                 />
               </span>
             ))}
           </span>
           <span className="text-[14.5px] text-muted tabular-nums">
             <span className="sr-only">Step </span>
-            {at + 1} of {steps.length}
+            {at} of {steps.length - 1}
           </span>
         </div>
       )}
@@ -350,7 +389,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                     type="button"
                     onClick={() => {
                       change({ role: t.role });
-                      go(stepsFor(t.role)[1]!);
+                      go(user ? firstOf(user) : 'you');
                     }}
                     className="ob-role group"
                   >
@@ -372,6 +411,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
               ))}
             </ul>
           )}
+
+          {step === 'mine' && <ManageList list={mine} onOther={() => go('place')} />}
 
           {step === 'place' && (
             <>
@@ -410,6 +451,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
               hideLegend
               value={[f.schoolType]}
               onChange={([v = '']) => change({ schoolType: v })}
+              // One tap: a moment to see the choice, then the next screen.
+              onPick={() => setTimeout(() => go('category'), 220)}
               options={plain(SCHOOL_TYPES)}
               error={errors.schoolType}
               className="grid grid-cols-2 gap-2.5"
@@ -453,7 +496,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
           {step === 'you' && (
             <>
               <div>
-                <Label htmlFor="name">Your full name</Label>
+                <Label htmlFor="name">Your name</Label>
                 <FieldBox icon={UserRound}>
                   <Input
                     id="name"
@@ -504,7 +547,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
             </>
           )}
 
-          {step === 'password' && (
+          {step === 'you' && !hasAccount && (
             <>
               <div>
                 <Label htmlFor="password">Password</Label>
@@ -536,29 +579,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                 </ul>
                 <FieldError>{errors.password ?? fieldErrors.password}</FieldError>
               </div>
-              {mail && (
-                <div>
-                  <Label htmlFor="email">Email (optional)</Label>
-                  <FieldBox icon={Mail} ok={isEmail(f.email)}>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      value={f.email}
-                      onChange={(e) => change({ email: e.target.value })}
-                      aria-invalid={!!errors.email}
-                      aria-describedby="email-hint"
-                    />
-                  </FieldBox>
-                  <p id="email-hint" className="mt-1.5 text-[14px] text-muted">
-                    Only if you forget your password.
-                  </p>
-                  <FieldError>{errors.email ?? fieldErrors.email}</FieldError>
-                </div>
-              )}
               <p className="text-[15px] text-muted">
-                By creating an account you agree to our{' '}
+                You agree to our{' '}
                 <Link href="/terms" target="_blank" className={authLink}>
                   Terms
                 </Link>{' '}
@@ -571,16 +593,19 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
             </>
           )}
 
-          {step === 'password' && (
+          {step !== 'role' && step !== 'mine' && (
             <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
               {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
-              {pending ? 'Creating your account…' : 'Create my account'}
-            </Button>
-          )}
-          {step !== 'role' && step !== 'password' && (
-            <Button type="submit" variant="navy" className={authSubmit}>
-              {step === 'you' && hasAccount ? 'Continue with your account' : 'Continue'}
-              <ArrowRight className="size-5" aria-hidden />
+              {step === 'you' && hasAccount
+                ? 'Continue with your account'
+                : step === 'you'
+                  ? pending
+                    ? 'One moment…'
+                    : 'Create my account'
+                  : at === steps.length - 1
+                    ? 'Finish'
+                    : 'Continue'}
+              {!pending && <ArrowRight className="size-5" aria-hidden />}
             </Button>
           )}
         </div>
@@ -592,7 +617,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
           <GoogleButton next={next} label="Sign up with Google" />
         </>
       )}
-      {(at <= 0 || step === 'password') && (
+      {!user && (step === 'role' || step === 'you') && (
         <div className="mt-4">
           {step === 'role' && (
             <SwitchLine text="Parent or student? No account needed." href="/schools">

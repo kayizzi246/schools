@@ -17,6 +17,7 @@ import {
   CURRICULUM_OPTIONS,
   SCHOOL_LEVELS,
   categoryLabel,
+  faithLabel,
   curriculumChoice,
   videoEmbedUrl,
   type SchoolLevel,
@@ -66,6 +67,7 @@ import { initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
+import { ManageHere } from '@/components/access/manage-mine';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { BRAND } from '@/lib/brand';
 
@@ -81,6 +83,7 @@ interface School {
   type: string | null;
   country: string;
   bursariesNote: string | null;
+  bursariesLocked: boolean;
   unebCentre: string | null;
   unebCentreNo: string | null;
   unebRanking: string | null;
@@ -153,7 +156,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return { title: 'School not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const s = g.data;
-  const desc = `${s.name}, ${s.district.name}: ${s.type ? label(s.type) : labels(s.levels)} · ${categoryLabel(s.gender, s.boardingType)}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
+  const desc = `${s.name}, ${s.district.name}: ${s.type ? label(s.type) : labels(s.levels)}${s.gender ? ` · ${categoryLabel(s.gender, s.boardingType)}` : ''}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
   return {
     title: `${s.name}: fees, admissions & reviews`,
     description: desc,
@@ -199,11 +202,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const curriculum = CURRICULUM_OPTIONS.find((o) => o.value === curriculumChoice(s.curricula))?.label;
   const topFacts: Fact[] = [
     { label: 'Type', value: s.type ? label(s.type) : labels(s.levels), icon: GraduationCap },
-    { label: 'Category', value: categoryLabel(s.gender, s.boardingType), icon: Users },
+    // Not on file for every school that came from the owner's Access list.
+    ...(s.gender ? [{ label: 'Category', value: categoryLabel(s.gender, s.boardingType), icon: Users }] : []),
     ...(s.curricula.length
       ? [{ label: 'Curriculum', value: curriculum ?? labels(s.curricula), icon: BookOpen }]
       : []),
-    ...(s.religion ? [{ label: 'Faith', value: label(s.religion), icon: Church }] : []),
+    ...(s.religion ? [{ label: 'Faith', value: faithLabel(s.religion), icon: Church }] : []),
   ];
   const reply = responseTime(s.responseTimeMins);
   const place = s.address ?? s.district.name;
@@ -224,7 +228,10 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       />
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
-      <BackButton fallback="/schools" label="Back to schools" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <BackButton fallback="/schools" label="Back to schools" />
+        <ManageHere kind="school" id={s.id} path={`/schools/${s.slug}`} />
+      </div>
       <PhotoHero name={s.name} photos={s.photos} className="mt-3" />
       {!s.verified && (
         <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
@@ -276,7 +283,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
             <FactRow facts={topFacts} className="mt-4" />
 
-            {s.bursariesNote && (
+            {(s.bursariesNote || s.bursariesLocked) && (
               <div className="mt-4">
                 <BursaryNote text={s.bursariesNote} />
               </div>

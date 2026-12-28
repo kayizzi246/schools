@@ -1249,3 +1249,39 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   - Not on the site: the Access lists of occupations (careers), a subject of their own; and its users and billing tables.
 - Public words cut again, with the words of the Access form: type, category, faith, curriculum, fees (owner, 2026-12-28).
   Terms, privacy and refunds are left in full.
+
+## 2026-12-28 · Schools free, universities and bursaries paid; the Access file; "Manage my school"
+
+- **Free / paid** (owner): school pages, the whole list of schools and their Compare are open to all. Universities,
+  colleges and courses need a pass (402), and their lists stop at `FREE_RESULTS`. Bursaries: without a pass the API
+  leaves out who gives them, who can apply and how (`/bursaries` → `locked: true`, never cached); on a school page only
+  "This school gives bursaries" shows. Without a pass a bursary search looks in the titles only, so it cannot be used
+  to find out who gives one.
+- **Access file** (`apps/api/src/admin/access-file.ts` reads, `access-import.service.ts` saves; Admin → Upload):
+  - `mdb-reader` 2.x (plain JavaScript, no Access needed on the server). Only TblSchools, Schools, TblInstitutes,
+    TblPrograms and TblInstitutes_Programs are opened; the tables with logins are never read. The file stays in memory.
+  - A row is known by its number in the file: `School.schoolNo` = SchoolID (ours start at 20001),
+    `Institution.instituteNo` = InstituteID. So the file can be uploaded again: new rows are added, corrected answers
+    change, an empty cell never removes anything. A page with a team of its own is never changed by the file.
+  - Schools that are only in the older sheet "Schools" (192 in the first file) come too, with the number they would have had.
+  - District: the address wins over the district column, which has wrong matches ("Kagulu, Buyende" as Gulu). No district
+    in either: left out and listed, to be fixed in Access.
+  - Same name and district with no second phone number: one school typed twice, only the fuller row is used.
+  - Fees of 0 mean "not known". The file has no day / boarding or boys / girls for nearly all schools:
+    `School.categoryKnown = false`, so the site neither shows nor filters on a made-up answer. The same for a course's
+    tuition and length (0 = not known, "Ask for tuition").
+  - Ownership "PUBLIC" in capitals stands on every row of whole institute types, private ones too, so it is not used.
+- **"Manage my school"** (`apps/api/src/auth/claim.service.ts`): `/me` returns `manage`, the listings with the person's
+  number on them (public or private one; which one is not told). Because the head teacher's number is public, being
+  logged in is not enough: an SMS code to the number is needed, typed in the last 30 minutes (sign-up, login:
+  `OtpCode.provenAt`) or a new one; without SMS nothing is offered. The first person
+  becomes the owner, the next ones join the team. One account manages one page.
+- Photos on profiles: only 4:3 / 3:2 shapes (1, 2, 3 or 5 pictures) and an "All photos" button; no thin strip any more.
+- The super admin can add an institution by form too (`POST /admin/institutions`).
+- **Sign-up** asks the person first (name, number, password on one screen), then the code. If the number is on a school
+  here: "Is this yours?", one tap, no questions about the school. Otherwise name and place, type (one tap goes on),
+  category. The school is saved at the end, after the account, so nothing has to be kept in the browser over the code.
+  Email is no longer asked. A parent who is logged in and taps "List my school" starts at the school.
+- **Dashboards**: off-white page (#f8f6f0) with white cards; every home starts with four big buttons (`QuickTiles`),
+  then the numbers, then what is new. Charts, goals and message progress moved to "My numbers"; for the super admin
+  they are under "More numbers".

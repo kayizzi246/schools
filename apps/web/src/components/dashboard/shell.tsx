@@ -141,7 +141,7 @@ const listingPages = (base: ListingBase): Item[] => [
   { href: `${base}/bursaries`, label: 'Bursaries', icon: HandCoins },
   { href: `${base}/staff`, label: 'Staff', icon: Users },
   { href: `${base}/plans`, label: 'Plans & payments', icon: CreditCard },
-  { href: `${base}/analytics`, label: 'Analytics', icon: BarChart3 },
+  { href: `${base}/analytics`, label: 'My numbers', icon: BarChart3 },
 ];
 /** E-learning: the super admin only (owner, 2026-12-18); no earnings or payouts any more. */
 const PROVIDER: Item[] = [
@@ -153,11 +153,11 @@ const SUPER = ['SUPER_ADMIN'];
 /** Few items, daily tasks first; the rest under "More" (owner, 2026-12-18: make the super admin super easy). */
 const ADMIN: Item[] = [
   { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/dashboard/admin/queue', label: 'Review queue', icon: ListChecks },
+  { href: '/dashboard/admin/queue', label: 'Check & approve', icon: ListChecks },
   { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus, roles: SUPER, exact: true },
   {
     href: '/dashboard/admin/schools/upload',
-    label: 'Upload schools',
+    label: 'Upload',
     icon: Upload,
     roles: SUPER,
     exact: true,

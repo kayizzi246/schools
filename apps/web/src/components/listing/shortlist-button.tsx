@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The heart. Without a pass it opens the same pop-up as "View" (owner, 2026-12-17) and saves the item right after.
- * Materials need no pass, so there it only asks to log in. Taking something off the list is always possible.
+ * Schools and materials need no pass, so there it only asks to log in. Taking something off the list is always possible.
  */
 export function ShortlistButton({
   targetType,
@@ -52,7 +52,8 @@ export function ShortlistButton({
 
   function press() {
     if (on) return void save(toggleSaved);
-    if (targetType === 'MATERIAL') return user ? void save(toggleSaved) : toAccount();
+    if (targetType === 'MATERIAL' || targetType === 'SCHOOL')
+      return user ? void save(toggleSaved) : toAccount();
     requirePass(() => void save(ensureSaved));
   }
 

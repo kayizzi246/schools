@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { INTER_VAR } from '@/lib/inter';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
+import { ManageProvider } from '@/components/access/manage-button';
 import { Celebration } from '@/components/payments/celebration';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
@@ -61,7 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <NavProgress />
         <AuthProvider>
-          <AccessProvider>{children}</AccessProvider>
+          <AccessProvider>
+            <ManageProvider>{children}</ManageProvider>
+          </AccessProvider>
         </AuthProvider>
         <Celebration />
         <AppShellClient />

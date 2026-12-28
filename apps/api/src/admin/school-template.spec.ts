@@ -1,10 +1,19 @@
 import ExcelJS from 'exceljs';
 import {
+  COMB_TYPES,
+  CURRICULUM_CHOICES,
+  FAITH_OPTIONS,
+  OWNERSHIP_OPTIONS,
+  SCHOOL_CATEGORIES,
+  SCHOOL_TYPES,
+  VOCATIONAL_STATUSES,
+  curriculaOf,
+} from '@edu/shared';
+import { answers } from './access-file';
+import {
   linesFromExcel,
-  readBoarding,
   readCurricula,
-  readGender,
-  readLevels,
+  readOwnership,
   readReligion,
   readRow,
   toTable,
@@ -26,18 +35,29 @@ describe('school template', () => {
     expect(table.columns).toEqual([
       'name',
       'district',
-      'levels',
+      'type',
+      'category',
       'curricula',
-      'boarding',
-      'feesDay',
-      'feesBoarding',
+      'religion',
+      'ownership',
+      'address',
       'phone',
+      'bursarPhone',
+      'directorPhone',
       'whatsapp',
       'email',
       'website',
-      'address',
-      'gender',
-      'religion',
+      'fees',
+      'feesHigh',
+      'bursariesNote',
+      'unebCentre',
+      'unebCentreNo',
+      'unebRanking',
+      'subjectsOLevel',
+      'combinationsALevel',
+      'combType',
+      'vocationalStatus',
+      'vocationalSubjects',
     ]);
     expect(table.rows).toEqual([]);
   });
@@ -52,37 +72,65 @@ describe('school template', () => {
     const rows = table.rows.map((r) => readRow(r.line, table.columns, r.cells, districts, 2026));
     expect(rows).toHaveLength(3);
     expect(rows.flatMap((r) => r.errors)).toEqual([]);
-    expect(rows[1]!.input).toMatchObject({ curricula: ['UNEB', 'CAMBRIDGE'] });
+    expect(rows[1]!.input).toMatchObject({
+      curricula: ['UNEB', 'CAMBRIDGE'],
+      type: 'SECONDARY_O_A_LEVEL',
+      category: 'GIRLS_BOARDING',
+      combinationsALevel: ['PCM', 'PCB'],
+      combType: 'ARTS_SCIENCES',
+      unebCentreNo: 'U0000',
+      fees: [{ classLabel: 'All classes', boardingType: 'BOARDING', tuitionUGX: 1200000 }],
+    });
     expect(rows[0]!.warnings).toEqual([]);
     expect(rows[0]!.input).toMatchObject({
-      levels: ['KINDERGARTEN', 'PRIMARY'],
-      boardingType: 'BOTH',
+      type: 'NURSERY_PRIMARY',
+      category: 'MIXED_DAY_BOARDING',
       phone: '+256772123456',
+      bursarPhone: '+256772123457',
+      directorPhone: '+256772123458',
+      ownership: 'PRIVATE',
+      bursariesNote: 'Half bursaries',
       religion: 'ANGLICAN',
       fees: [{ tuitionUGX: 450000 }, { tuitionUGX: 900000 }],
     });
   });
 
   it('offers only choices the upload understands', async () => {
-    expect(choices('Level').map((c) => readLevels(c).length)).toEqual([1, 1, 2, 1, 1, 2, 3, 4]);
-    expect(choices('Curriculum').map(readCurricula)).toEqual([
-      ['UNEB'],
-      ['CAMBRIDGE'],
-      ['IB'],
-      ['UNEB', 'CAMBRIDGE'],
-      ['CAMBRIDGE', 'IB'],
-    ]);
-    expect(choices('Day / Boarding').map(readBoarding)).toEqual(['DAY', 'BOARDING', 'BOTH']);
-    expect(choices('Gender').map(readGender)).toEqual(['MIXED', 'BOYS', 'GIRLS']);
-    expect(choices('Religion').map(readReligion)).toEqual([
-      'CATHOLIC',
-      'ANGLICAN',
-      'ISLAMIC',
-      'SDA',
-      'PENTECOSTAL',
-      'NON_DENOMINATIONAL',
-      'OTHER',
-    ]);
+    expect(choices('School type').map(answers.type)).toEqual([...SCHOOL_TYPES]);
+    expect(choices('School category').map(answers.category)).toEqual([...SCHOOL_CATEGORIES]);
+    expect(choices('Curriculum').map(readCurricula)).toEqual(CURRICULUM_CHOICES.map(curriculaOf));
+    expect(choices('Faith').map(readReligion)).toEqual(FAITH_OPTIONS.map((o) => o.value));
+    expect(choices('Ownership').map(readOwnership)).toEqual(OWNERSHIP_OPTIONS.map((o) => o.value));
+    expect(choices('Combination type').map(answers.combType)).toEqual([...COMB_TYPES]);
+    expect(choices('Vocational').map(answers.vocational)).toEqual([...VOCATIONAL_STATUSES]);
+  });
+
+  it('never takes the private numbers for the phone parents see, whatever the order of the columns', () => {
+    const table = toTable([
+      [
+        'SchoolID',
+        'Director_Phone',
+        'Bursar_Phone',
+        'School_Name',
+        'School_Type',
+        'School_District',
+        'HM_Phone',
+      ],
+      ['7473', '772000001', '772000002', 'Test Hill', 'International school', 'Gulu', '772000003'],
+      ['7474', '772000004', '772000005', 'Test Low', 'Secondary School', 'Gulu', ''],
+    ])!;
+    const [one, two] = table.rows.map((r) => readRow(r.line, table.columns, r.cells, districts, 2026));
+    expect(one!.name).toBe('Test Hill');
+    expect(one!.input).toMatchObject({
+      type: 'INTERNATIONAL_SCHOOL',
+      phone: '+256772000003',
+      bursarPhone: '+256772000002',
+      directorPhone: '+256772000001',
+    });
+    expect(two!.input).toMatchObject({ phone: null, bursarPhone: '+256772000005' });
+  });
+
+  it('has the districts in its list', async () => {
     const wb = await open();
     expect(wb.getWorksheet('Schools')!.getCell('B2').dataValidation.formulae).toEqual(['Lists!$A$2:$A$4']);
     expect(wb.getWorksheet('Lists')!.getCell('A4').value).toBe('Wakiso');

@@ -18,6 +18,8 @@ export interface Me {
     school: { id: string; name: string; slug: string; status: string } | null;
     institution: { id: string; name: string; slug: string; status: string } | null;
   }[];
+  /** Listings with this person's phone number on them, which they do not manage yet ("Manage my school"). */
+  manage?: { kind: 'school' | 'institution'; id: string; name: string; slug: string; district: string }[];
   providerProfile: { id: string; type: string; displayName: string; balanceUGX: number } | null;
 }
 

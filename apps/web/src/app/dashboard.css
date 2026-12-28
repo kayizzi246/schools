@@ -1,5 +1,5 @@
 /* Dashboard look (owner, 2026-12-28, after a taxi-dashboard picture; before: Promage). A frame in the
-   green of the site's hero with the menu on it, and one white panel with big round corners. The active menu item is part of the panel: a white shape that runs into
+   green of the site's hero with the menu on it, and one off-white panel with big round corners. The active menu item is part of the panel: a white shape that runs into
    it with two inner curves. Soft blue-grey cards, pastel number cards, tables with a rounded head and no lines. Brand
    colours stay green and orange. Every role gets it; the super admin's accent is rust (dashboard-super.css). Loaded by
    app/dashboard/layout.tsx only. */
@@ -15,6 +15,7 @@ body:has(.dash-shell) {
   --font-weight-black: 900;
   --color-ink: #232b42;
   --color-muted: #5b647c;
+  --color-orange-text: #994a00; /* darker than on the site: it stands on off-white here */
   letter-spacing: -0.006em;
 }
 body:has(.dash-shell) :is(h2, h3) {
@@ -45,10 +46,11 @@ body:has(.dash-shell) p {
 
 .dash-shell,
 .dash-drawer {
-  --dash-soft: #f1f3f9;
-  --dash-edge: #e6e9f2;
-  --dash-page: #ffffff;
-  --dash-card: #f8f9fc;
+  /* Off-white page with white cards (owner, 2026-12-28; before: a white page with grey-blue cards). */
+  --dash-soft: #f1ede4;
+  --dash-edge: #e7e1d5;
+  --dash-page: #f8f6f0;
+  --dash-card: #ffffff;
   --dash-tint: #e6f4ea;
   --dash-tint-text: #14532d;
   --panel: var(--dash-page);
@@ -312,7 +314,7 @@ a.kpi:hover .kpi-go {
   align-items: center;
   gap: 0.8rem;
   border-radius: 14px;
-  background-color: var(--panel);
+  background-color: var(--dash-card);
   box-shadow: 0 0 0 1px var(--dash-edge);
   padding: 0.75rem 0.85rem;
   transition:
@@ -366,7 +368,7 @@ a.kpi:hover .kpi-go {
 .lead-chip {
   cursor: grab;
   border-radius: 13px;
-  background-color: var(--panel);
+  background-color: var(--dash-card);
   padding: 0.75rem;
 }
 .lead-chip:active {
@@ -404,6 +406,48 @@ a.kpi:hover .kpi-go {
 }
 .step-tile.is-next {
   box-shadow: 0 0 0 2px #f39c32;
+}
+
+/* The home page's big buttons: one thing to do each. */
+.quick-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  border-radius: 20px;
+  background-color: var(--dash-card);
+  box-shadow: 0 0 0 1px var(--dash-edge);
+  padding: 1.1rem;
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s;
+}
+.quick-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px #f39c32;
+}
+.quick-tile > .quick-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 16px;
+  color: #ffffff;
+}
+@media (min-width: 768px) {
+  .quick-tile {
+    padding: 1.35rem;
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-tile:hover {
+    transform: none;
+  }
 }
 
 /* A person in a list: a square picture, two lines, details on the right. */
@@ -469,7 +513,7 @@ a.kpi:hover .kpi-go {
   place-items: center;
   border: 1px solid var(--dash-edge);
   border-radius: 8px;
-  background-color: var(--panel);
+  background-color: var(--dash-card);
   color: var(--color-ink);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -546,7 +590,7 @@ button.dash-tint:hover {
   background-color: var(--dash-soft);
 }
 
-/* Cards: soft blue-grey with a hairline edge. The edge is part of the shadow, so the flat-look rule cannot hide it. */
+/* Cards: white with a hairline edge. The edge is part of the shadow, so the flat-look rule cannot hide it. */
 .dash-card,
 .lead-card {
   border-radius: 16px;

@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   HandCoins,
+  Lock,
   MapPin,
   School,
   Search,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { BURSARY_LEVELS, bursarySearchSchema, label, type BursaryLevel } from '@edu/shared';
+import { UnlockButton } from '@/components/access/unlock-button';
 import { GlowBand } from '@/components/layout/glow-band';
 import { BursaryQuery } from '@/components/search/bursary-query';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
@@ -30,7 +32,6 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 
 interface Bursary {
   id: string;
-  slug: string;
   title: string;
   levels: string[];
   cover: 'FULL' | 'PARTIAL';
@@ -38,8 +39,9 @@ interface Bursary {
   amountUGX: number | null;
   places: number | null;
   deadline: string | null;
-  eligibility: string;
-  howToApply: string;
+  /** Null without a pass, like the provider. */
+  eligibility: string | null;
+  howToApply: string | null;
   provider: {
     kind: 'school' | 'institution';
     name: string;
@@ -50,6 +52,8 @@ interface Bursary {
   } | null;
 }
 interface Result {
+  /** No pass: the API left out who gives each bursary, who can apply and how. */
+  locked: boolean;
   total: number;
   page: number;
   pageSize: number;
@@ -87,7 +91,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
     Object.entries({ ...p, page: String(p.page) }).filter((e): e is [string, string] => !!e[1]),
   );
   const [data, lists] = await Promise.all([
-    serverApi<Result>(`/bursaries?${qs}`, { revalidate: 300, tags: ['bursaries'] }),
+    serverApi<Result>(`/bursaries?${qs}`, { auth: true }),
     getLists(),
   ]);
   const link = (patch: Record<string, string | undefined>) => {
@@ -328,6 +332,10 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                     alt=""
                                     className="h-full w-full object-contain p-1.5"
                                   />
+                                ) : data.locked ? (
+                                  <span className="grid h-full place-items-center bg-[#f1f7f3] text-navy">
+                                    <Lock className="size-6" aria-hidden />
+                                  </span>
                                 ) : (
                                   <ImageOrPlaceholder
                                     src={b.provider?.imageUrl ?? null}
@@ -410,6 +418,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
                             {/* Actions */}
                             <div className="flex items-center justify-end gap-2 max-xl:[grid-area:act] xl:justify-center">
+                              {data.locked && <UnlockButton label="See details" title={b.title} />}
                               {href && (
                                 <Link
                                   href={href}
@@ -431,29 +440,31 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                           </div>
 
                           {/* Who can apply and how: opens in place, no extra page. */}
-                          <details className="group border-t border-[#eef1f4]">
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-[14.5px] font-semibold text-navy hover:bg-[#f7faf8] [&::-webkit-details-marker]:hidden">
-                              Who can apply and how
-                              <ChevronDown
-                                className="size-4 transition-transform group-open:rotate-180"
-                                aria-hidden
-                              />
-                            </summary>
-                            <div className="grid gap-3 px-4 pb-3 text-[15px] md:grid-cols-2">
-                              <div>
-                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                  Who can apply
-                                </h4>
-                                <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
+                          {b.howToApply && (
+                            <details className="group border-t border-[#eef1f4]">
+                              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-[14.5px] font-semibold text-navy hover:bg-[#f7faf8] [&::-webkit-details-marker]:hidden">
+                                Who can apply and how
+                                <ChevronDown
+                                  className="size-4 transition-transform group-open:rotate-180"
+                                  aria-hidden
+                                />
+                              </summary>
+                              <div className="grid gap-3 px-4 pb-3 text-[15px] md:grid-cols-2">
+                                <div>
+                                  <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                    Who can apply
+                                  </h4>
+                                  <p className="mt-1 whitespace-pre-line text-ink">{b.eligibility}</p>
+                                </div>
+                                <div>
+                                  <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
+                                    How to apply
+                                  </h4>
+                                  <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
+                                </div>
                               </div>
-                              <div>
-                                <h4 className="text-xs font-bold tracking-wide text-muted uppercase">
-                                  How to apply
-                                </h4>
-                                <p className="mt-1 whitespace-pre-line text-ink">{b.howToApply}</p>
-                              </div>
-                            </div>
-                          </details>
+                            </details>
+                          )}
                         </article>
                       </li>
                     );
@@ -503,7 +514,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               </span>
               <ul className="mt-3 space-y-2.5 text-[14.5px] leading-relaxed text-white/90">
                 <li>We check every bursary.</li>
-                <li>Applying is free. Never pay for one.</li>
+                <li>Never pay a school to apply.</li>
                 <li>Closed ones leave the list.</li>
               </ul>
             </div>

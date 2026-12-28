@@ -9,7 +9,7 @@ import type {
 import { CompareButton } from '@/components/listing/compare-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
-import { duration, label, minutes, ugx } from '@/lib/format';
+import { duration, label, minutes, tuition, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ResultLink } from './result-link';
 
@@ -363,8 +363,8 @@ function programme(r: ProgrammeResult): RowData {
       ...r.studyModes.map((m) => label(m)),
     ],
     priceLabel: 'Tuition',
-    price: ugx(r.tuitionPerSemester),
-    priceUnit: '/ semester',
+    price: tuition(r.tuitionPerSemester),
+    priceUnit: r.tuitionPerSemester ? '/ semester' : undefined,
     shortlist: 'PROGRAMME',
     compare: 'programmes',
   };
@@ -391,7 +391,7 @@ function institution(r: InstitutionResult): RowData {
       r.hostels && 'Hostels',
     ],
     priceLabel: 'Tuition from',
-    price: ugx(r.tuitionFrom),
+    price: tuition(r.tuitionFrom),
     priceUnit: r.tuitionFrom === null ? undefined : '/ semester',
     shortlist: 'INSTITUTION',
     compare: 'institutions',

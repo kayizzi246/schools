@@ -49,7 +49,9 @@ function view(i: Item) {
     return {
       href: `/schools/${i.school.slug}`,
       name: i.school.name,
-      details: `${i.school.district.name} · ${labels(i.school.levels)} · ${label(i.school.boardingType)}`,
+      details: [i.school.district.name, labels(i.school.levels), label(i.school.boardingType)]
+        .filter(Boolean)
+        .join(' · '),
       price: i.school.minFeeUGX ? `from ${ugx(i.school.minFeeUGX)} / term` : null,
       imageUrl: i.school.imageUrl,
     };
@@ -58,7 +60,9 @@ function view(i: Item) {
       href: `/programmes/${i.programme.slug}`,
       name: i.programme.name,
       details: `${i.programme.institution.name} · ${label(i.programme.awardLevel)}`,
-      price: `${ugx(i.programme.tuitionPerSemesterUGX)} / semester`,
+      price: i.programme.tuitionPerSemesterUGX
+        ? `${ugx(i.programme.tuitionPerSemesterUGX)} / semester`
+        : null,
     };
   if (i.institution)
     return {

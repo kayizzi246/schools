@@ -35,6 +35,7 @@
     "exceljs": "^4.4.0",
     "helmet": "^8.0.0",
     "ioredis": "^5.4.2",
+    "mdb-reader": "2.2.6",
     "nestjs-pino": "^4.2.0",
     "nodemailer": "^6.9.16",
     "onnxruntime-node": "1.31.1",

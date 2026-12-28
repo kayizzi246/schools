@@ -53,8 +53,8 @@ const AccessContext = createContext<AccessState>({
 });
 
 /**
- * Parent / student passes. School, institution and programme profiles and Compare open only with a pass; search is
- * free. One pop-up does everything: phone number, SMS code, choose a pass, pay with Pesapal inside the pop-up.
+ * Parent / student passes. Institution and programme profiles, their Compare and bursary details open only with a
+ * pass; schools are free. One pop-up does everything: phone number, SMS code, choose a pass, pay with Pesapal inside the pop-up.
  */
 export function AccessProvider({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();

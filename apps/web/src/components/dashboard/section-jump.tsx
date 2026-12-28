@@ -12,7 +12,10 @@ export function SectionJump({ watch }: { watch?: unknown }) {
   const [parts, setParts] = useState<{ id: string; title: string }[]>([]);
   const [active, setActive] = useState('');
   useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>('[data-form-section]')];
+    // Once per id: while the page still streams in, its parts can be in the document twice.
+    const els = [...document.querySelectorAll<HTMLElement>('[data-form-section]')].filter(
+      (e) => document.getElementById(e.id) === e,
+    );
     setParts(els.map((e) => ({ id: e.id, title: e.dataset.formSection! })));
     const io = new IntersectionObserver(
       (seen) => {

@@ -132,9 +132,9 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     }
   });
 
-  it('without a pass: 5 results and the number that is left', async () => {
+  it('without a pass: 5 institutions or courses and the number that is left', async () => {
     jest.spyOn(app.get(AccessService), 'canView').mockResolvedValueOnce(false);
-    const r = await get('category=schools&page=2');
+    const r = await get('category=institutions&page=2');
     expect(r.body.results).toHaveLength(5);
     expect(r.body.locked).toBe(r.body.total - 5);
   });

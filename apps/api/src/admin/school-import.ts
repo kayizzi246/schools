@@ -1,6 +1,13 @@
 import ExcelJS from 'exceljs';
 import PDFParser from 'pdf2json';
-import { adminSchoolSchema, normalizeUgPhone, type AdminSchoolInput } from '@edu/shared';
+import {
+  adminSchoolSchema,
+  categoryParts,
+  curriculaOf,
+  normalizeUgPhone,
+  type AdminSchoolInput,
+} from '@edu/shared';
+import { answers } from './access-file';
 
 /**
  * Reading a table of schools that the super admin uploads (owner, 2026-12-18): a PDF with a table, or an Excel sheet.
@@ -12,6 +19,8 @@ import { adminSchoolSchema, normalizeUgPhone, type AdminSchoolInput } from '@edu
 export type Key =
   | 'name'
   | 'district'
+  | 'type'
+  | 'category'
   | 'levels'
   | 'boarding'
   | 'gender'
@@ -20,10 +29,13 @@ export type Key =
   | 'ownership'
   | 'address'
   | 'phone'
+  | 'bursarPhone'
+  | 'directorPhone'
   | 'whatsapp'
   | 'email'
   | 'website'
   | 'fees'
+  | 'feesHigh'
   | 'feesDay'
   | 'feesBoarding'
   | 'lat'
@@ -31,10 +43,37 @@ export type Key =
   | 'foundedYear'
   | 'studentsCount'
   | 'registrationNo'
+  | 'bursariesNote'
+  | 'unebCentre'
+  | 'unebCentreNo'
+  | 'unebRanking'
+  | 'subjectsOLevel'
+  | 'combinationsALevel'
+  | 'combType'
+  | 'vocationalStatus'
+  | 'vocationalSubjects'
   | 'description';
 
 /** Heading words → column. Checked in order: the first pattern that matches wins. */
-const HEADINGS: [RegExp, Key][] = [
+const HEADINGS: [RegExp, Key | null][] = [
+  // The column names of the owner's Access table first. The bursar's and director's numbers are private, so they must
+  // never be taken for the school's own phone.
+  [/^(school|institute)?[ _]?id$/, null],
+  [/bursar(?!y|ies)/, 'bursarPhone'],
+  [/director/, 'directorPhone'],
+  [/bursar(y|ies)|scholarship/, 'bursariesNote'],
+  [/^school[ _]type$/, 'type'],
+  [/^school[ _]category$/, 'category'],
+  [/uneb.*(no|number)\b|centre ?no|center ?no/, 'unebCentreNo'],
+  [/uneb.*rank/, 'unebRanking'],
+  [/uneb.*cent/, 'unebCentre'],
+  [/voc.*subj/, 'vocationalSubjects'],
+  [/^vocational/, 'vocationalStatus'],
+  [/comb.*type/, 'combType'],
+  [/^combination/, 'combinationsALevel'],
+  [/^subjects/, 'subjectsOLevel'],
+  [/(upper|highest|max).*fee/, 'feesHigh'],
+  [/(lower|lowest|min).*fee/, 'fees'],
   [/^(no|#|s\/?n|sn|number)\.?$/, 'registrationNo'], // a row counter: ignored below
   [/day.*fee|fee.*day/, 'feesDay'],
   [/board.*fee|fee.*board/, 'feesBoarding'],
@@ -304,7 +343,9 @@ type Curricula = NonNullable<AdminSchoolInput['curricula']>;
 export function readCurricula(s: string): Curricula {
   const t = s.toLowerCase();
   const out = new Set<Curricula[number]>();
-  if (/uneb|national|uganda|local|ncdc/.test(t)) out.add('UNEB');
+  const listed = answers.curriculum(s);
+  if (listed) return curriculaOf(listed);
+  if (/uneb|\bnational|uganda|local|ncdc/.test(t)) out.add('UNEB');
   if (/cambridge|igcse|british/.test(t)) out.add('CAMBRIDGE');
   if (/oxford|oxyford/.test(t)) out.add('OXFORD');
   if (/\bib\b|baccalaureate/.test(t)) out.add('IB');
@@ -315,6 +356,8 @@ export function readCurricula(s: string): Curricula {
 export function readReligion(s: string): AdminSchoolInput['religion'] {
   const t = s.toLowerCase();
   if (!t.trim()) return null;
+  const listed = answers.faith(s);
+  if (listed) return listed;
   if (/catholic|\brc\b|roman/.test(t)) return 'CATHOLIC';
   if (/anglican|church of uganda|\bc\.?o\.?u\b|protestant/.test(t)) return 'ANGLICAN';
   if (/islam|muslim|moslem/.test(t)) return 'ISLAMIC';
@@ -326,6 +369,8 @@ export function readReligion(s: string): AdminSchoolInput['religion'] {
 }
 
 export function readOwnership(s: string): AdminSchoolInput['ownership'] {
+  const listed = answers.ownership(s);
+  if (listed) return listed;
   const t = s.toLowerCase();
   if (/aided/.test(t)) return 'GOVERNMENT_AIDED';
   if (/gov|public|state|\buse\b|\bupe\b/.test(t)) return 'GOVERNMENT';
@@ -389,24 +434,35 @@ export function readRow(
   if (!districtText) errors.push('No district');
   else if (!district) errors.push(`District “${districtText}” not found`);
 
-  let levels = readLevels(v('levels'));
+  // The lists of the owner's form: a type stands for levels, a category for day / boarding and boys / girls.
+  const type = answers.type(v('type'));
+  const category = answers.category(v('category'));
+  let levels = readLevels(v('levels') || v('type'));
   if (!levels.length) levels = readLevels(name); // "St Mary's Primary School"
-  if (!levels.length) errors.push('No level (Nursery, Primary, O-Level or A-Level)');
+  if (!levels.length && !type) errors.push('No level (Nursery, Primary, O-Level or A-Level)');
 
-  let boardingType = readBoarding(v('boarding'));
+  let boardingType = category
+    ? categoryParts(category).boardingType
+    : readBoarding(v('boarding') || v('category'));
   if (!boardingType) {
     boardingType = v('feesBoarding') ? (v('feesDay') ? 'BOTH' : 'BOARDING') : 'DAY';
-    if (!v('feesBoarding')) warnings.push('Day or boarding not given: set to Day');
+    if (!v('feesBoarding') && !category) warnings.push('Day or boarding not given: set to Day');
   }
 
-  const contact = (k: 'phone' | 'whatsapp') => {
+  const PHONES = {
+    phone: 'Phone',
+    whatsapp: 'WhatsApp',
+    bursarPhone: 'Bursar’s phone',
+    directorPhone: 'Director’s phone',
+  };
+  const contact = (k: keyof typeof PHONES) => {
     const raw = v(k);
     if (!raw) return null;
     for (const part of raw.split(/[/,;]| or /)) {
       const p = normalizeUgPhone(part);
       if (p) return p;
     }
-    warnings.push(`${k === 'phone' ? 'Phone' : 'WhatsApp'} “${raw}” is not a Ugandan number: left out`);
+    warnings.push(`${PHONES[k]} “${raw}” is not a Ugandan number: left out`);
     return null;
   };
 
@@ -414,6 +470,7 @@ export function readRow(
   const day = readAmounts(v('feesDay'))[0];
   const board = readAmounts(v('feesBoarding'))[0];
   const any = readAmounts(v('fees'))[0];
+  const high = readAmounts(v('feesHigh'))[0];
   if (day)
     fees.push({ classLabel: 'All classes', boardingType: 'DAY', tuitionUGX: day, requirementsUGX: null });
   if (board)
@@ -423,13 +480,13 @@ export function readRow(
       tuitionUGX: board,
       requirementsUGX: null,
     });
-  if (!day && !board && any)
-    fees.push({
-      classLabel: 'All classes',
-      boardingType: boardingType === 'BOARDING' ? 'BOARDING' : 'DAY',
-      tuitionUGX: any,
-      requirementsUGX: null,
-    });
+  const kind = boardingType === 'BOARDING' ? ('BOARDING' as const) : ('DAY' as const);
+  const one = (classLabel: string, tuitionUGX: number) =>
+    fees.push({ classLabel, boardingType: kind, tuitionUGX, requirementsUGX: null });
+  if (!day && !board && any && high && any !== high) {
+    one('Lowest class', Math.min(any, high));
+    one('Highest class', Math.max(any, high));
+  } else if (!day && !board && (any || high)) one('All classes', (any || high)!);
   if ((v('fees') || v('feesDay') || v('feesBoarding')) && !fees.length)
     warnings.push('Fees not read (write them like 450,000)');
 
@@ -438,14 +495,27 @@ export function readRow(
   const raw = {
     name,
     districtSlug: district?.slug ?? '',
+    type,
+    category,
     levels,
     boardingType,
-    gender: readGender(v('gender') || name),
+    gender: readGender(v('gender') || v('category') || name),
     curricula: readCurricula(v('curricula')),
     religion: readReligion(v('religion')),
     ownership: readOwnership(v('ownership')),
     address: v('address') || null,
     phone: contact('phone'),
+    bursarPhone: contact('bursarPhone'),
+    directorPhone: contact('directorPhone'),
+    bursariesNote: v('bursariesNote').slice(0, 255) || null,
+    unebCentre: v('unebCentre').slice(0, 60) || null,
+    unebCentreNo: v('unebCentreNo').slice(0, 20) || null,
+    unebRanking: v('unebRanking').slice(0, 60) || null,
+    subjectsOLevel: answers.list(v('subjectsOLevel'), 40),
+    combinationsALevel: answers.list(v('combinationsALevel'), 40),
+    combType: answers.combType(v('combType')),
+    vocationalStatus: answers.vocational(v('vocationalStatus')),
+    vocationalSubjects: answers.list(v('vocationalSubjects'), 30),
     whatsapp: contact('whatsapp'),
     email: /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email) ? email : null,
     website: /^(https?:\/\/)?[\w-]+(\.[\w-]+)+/i.test(website) ? website : null,

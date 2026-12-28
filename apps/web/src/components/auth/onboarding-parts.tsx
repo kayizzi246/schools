@@ -19,6 +19,7 @@ export function Choices({
   many,
   value,
   onChange,
+  onPick,
   options,
   error,
   className = 'grid grid-cols-2 gap-2.5',
@@ -29,6 +30,8 @@ export function Choices({
   many?: boolean;
   value: string[];
   onChange: (v: string[]) => void;
+  /** A tap or click on a choice (not the arrow keys): lets the screen go on by itself. */
+  onPick?: () => void;
   options: { value: string; label: string; icon?: LucideIcon }[];
   error?: string;
   className?: string;
@@ -42,7 +45,12 @@ export function Choices({
       <legend className={hideLegend ? 'sr-only' : 'mb-2 text-sm font-semibold text-ink'}>{legend}</legend>
       <div className={className}>
         {options.map((o) => (
-          <label key={o.value} className={cn('ob-choice', o.icon && 'has-icon')}>
+          <label
+            key={o.value}
+            // The click a label passes on to its own input comes from the input: not counted twice.
+            onClick={(e) => !(e.target instanceof HTMLInputElement) && onPick?.()}
+            className={cn('ob-choice', o.icon && 'has-icon')}
+          >
             <input
               type={many ? 'checkbox' : 'radio'}
               name={name}
@@ -65,25 +73,18 @@ export function Choices({
 }
 
 /** The last screen: what is ready, and the few things left to do. */
-export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boolean }) {
+export function Done({ f, home }: { f: SignUp; home: string }) {
   const reduce = useReducedMotion();
   const first = f.name.trim().split(/\s+/)[0];
   const listing = listingOf(f);
-  let todo: string[] = [];
-  if (listing)
-    todo = [
-      saved
-        ? listing.kind === 'school'
-          ? 'Add your phone and address'
-          : 'Add a description and phone number'
-        : 'Fill in the details once more',
-      listing.kind === 'school' ? 'Add photos and your fees' : 'Add photos and your courses',
-      'Send it to us. We check it, then it goes live',
-    ];
-  let text = 'Your account is ready.';
-  if (listing && saved) text = `${f.listingName.trim()} is saved as a draft. Three things left:`;
-  else if (listing) text = 'Your account is ready, but we could not save the details of your page.';
-  else if (todo.length) text = 'Your account is ready. This is what comes next.';
+  const todo = listing
+    ? [
+        'Add photos',
+        listing.kind === 'school' ? 'Add your fees' : 'Add your courses',
+        'Send it to us to check',
+      ]
+    : [];
+  const text = listing ? `${f.listingName.trim()} is saved. Next:` : 'Your account is ready.';
   return (
     <div>
       <motion.span

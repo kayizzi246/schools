@@ -73,6 +73,7 @@ export class EngagementService {
             reviewCount: true,
             levels: true,
             boardingType: true,
+            categoryKnown: true,
             district: { select: { name: true } },
             photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
           },
@@ -111,6 +112,7 @@ export class EngagementService {
       school: i.school && {
         ...i.school,
         imageUrl: thumb(i.school.photos[0]),
+        boardingType: i.school.categoryKnown ? i.school.boardingType : '',
         photos: undefined,
       },
       institution: i.institution,

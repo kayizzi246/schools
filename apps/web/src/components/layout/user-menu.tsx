@@ -16,6 +16,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
+import { ManageButton } from '@/components/access/manage-button';
 import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { homeFor } from '@/lib/roles';
@@ -44,6 +45,7 @@ export function AccountActions() {
     <div className={cn('hidden items-center gap-1.5 font-display sm:flex', loading && 'invisible')}>
       {user && isParent(user.role) ? (
         <>
+          <ManageButton className={cn(outline)} />
           {passRequired && (
             <button
               type="button"
@@ -271,6 +273,10 @@ export function MenuDrawer() {
               <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-3 font-display">
                 {user ? (
                   <>
+                    <ManageButton
+                      onOpen={() => setOpen(false)}
+                      className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-orange text-[16px] font-bold text-on-orange"
+                    />
                     {isParent(user.role) ? (
                       passRequired && (
                         <button

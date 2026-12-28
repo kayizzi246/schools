@@ -14,6 +14,11 @@ export function shortName(full: string): string {
 }
 
 const ADMIN = new Set(['MODERATOR', 'SUPER_ADMIN']);
+/** 0 means the tuition is not known yet. */
+const lowest = (xs: number[]) => {
+  const known = xs.filter((x) => x > 0);
+  return known.length ? Math.min(...known) : null;
+};
 
 /** Public read models for profile pages. Only VERIFIED/PUBLISHED content unless the viewer manages it. */
 @Injectable()
@@ -23,13 +28,13 @@ export class PublicService {
     private readonly access: AccessService,
   ) {}
 
-  /** Profiles open with a parent / student pass; the listing's own team and admins always see theirs. */
+  /** Institutions and programmes open with a pass; the listing's own team and admins always see theirs. */
   private async gate(
     user: RequestUser | undefined,
-    kind: 'school' | 'institution',
+    kind: 'institution',
     id: string,
     teaser: {
-      kind: 'school' | 'institution' | 'programme';
+      kind: 'institution' | 'programme';
       name: string;
       district: string;
       photoKey?: string;
@@ -114,12 +119,9 @@ export class PublicService {
     });
     if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
       throw new NotFoundException('School not found');
-    await this.gate(user, 'school', s.id, {
-      kind: 'school',
-      name: s.name,
-      district: s.district.name,
-      photoKey: s.logoKey ?? s.photos[0]?.key,
-    });
+    // School pages are free (owner, 2026-12-28). Only the bursary details on them need a pass.
+    const seeBursaries =
+      !s.bursariesNote || (await this.access.canView(user)) || (await this.canPreview(user, 'school', s.id));
     const latestYear = s.fees[0]?.year;
     // What the school's plan shows parents (owner's subscription model, 2026-12-14). Data a school entered on a
     // higher plan stays saved and shows again when it upgrades.
@@ -143,6 +145,7 @@ export class PublicService {
         minFeeUGX: true,
         levels: true,
         boardingType: true,
+        categoryKnown: true,
         district: { select: { name: true } },
         photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
       },
@@ -154,15 +157,17 @@ export class PublicService {
       status: s.status,
       type: s.type,
       country: s.country,
-      bursariesNote: s.bursariesNote,
+      bursariesNote: seeBursaries ? s.bursariesNote : null,
+      bursariesLocked: !seeBursaries,
       unebCentre: s.unebCentre,
       unebCentreNo: s.unebCentreNo,
       unebRanking: s.unebRanking,
       vocationalStatus: s.vocationalStatus,
       combType: plan.subjects ? s.combType : null,
       levels: s.levels,
-      boardingType: s.boardingType,
-      gender: s.gender,
+      // Empty when the uploaded file did not say.
+      boardingType: s.categoryKnown ? s.boardingType : '',
+      gender: s.categoryKnown ? s.gender : '',
       curricula: s.curricula,
       religion: s.religion,
       ownership: s.ownership,
@@ -239,7 +244,7 @@ export class PublicService {
         reviewCount: x.reviewCount,
         feesFrom: x.minFeeUGX,
         levels: x.levels,
-        boardingType: x.boardingType,
+        boardingType: x.categoryKnown ? x.boardingType : '',
         district: x.district.name,
         imageUrl: x.photos[0] ? publicUrl(x.photos[0].key) : null,
         logoUrl: x.logoKey ? publicUrl(x.logoKey) : null,
@@ -536,10 +541,12 @@ export class PublicService {
     ids: string[],
     user?: RequestUser,
   ) {
-    // Materials have their own prices; listings need a pass.
-    if (category !== 'materials') await this.access.assertCanView(user, { kind: 'compare', name: 'Compare' });
+    // Schools are free and materials have their own prices; institutions and programmes need a pass.
+    if (category === 'institutions' || category === 'programmes')
+      await this.access.assertCanView(user, { kind: 'compare', name: 'Compare' });
     const where = { id: { in: ids.slice(0, 3) } };
     if (category === 'schools') {
+      const seeBursaries = await this.access.canView(user);
       const rows = await this.prisma.school.findMany({
         where: { ...where, status: 'VERIFIED' },
         include: {
@@ -561,11 +568,11 @@ export class PublicService {
           'Highest fees (per term)': s.fees.at(-1)?.tuitionUGX ?? null,
           Type: s.type,
           Levels: s.levels,
-          Category: categoryLabel(s.gender, s.boardingType),
+          Category: s.categoryKnown ? categoryLabel(s.gender, s.boardingType) : null,
           Curriculum: s.curricula,
           Faith: s.religion,
           Ownership: s.ownership,
-          Bursaries: s.bursariesNote,
+          Bursaries: s.bursariesNote && !seeBursaries ? 'Yes' : s.bursariesNote,
           'UNEB ranking': s.unebRanking,
           Rating: s.avgRating,
           Reviews: s.reviewCount,
@@ -587,8 +594,12 @@ export class PublicService {
         rows: {
           Institution: p.institution.name,
           Award: p.awardLevel,
-          'Tuition (per semester)': p.tuitionPerSemesterUGX,
-          'Duration (months)': p.durationMonths,
+          'Tuition (per semester)': p.tuitionPerSemesterUGX || null,
+          Duration: p.duration
+            ? instituteLabel('duration', p.duration)
+            : p.durationMonths
+              ? `${p.durationMonths} months`
+              : null,
           'Study modes': p.studyModes,
           Intakes: p.intakes,
           'Entry requirements': p.entryRequirements,
@@ -614,7 +625,7 @@ export class PublicService {
           Category: i.category && instituteLabel('category', i.category),
           Ownership: i.ownership,
           Programmes: i.programmes.length,
-          'Tuition from (per semester)': Math.min(...i.programmes.map((p) => p.tuitionPerSemesterUGX)),
+          'Tuition from (per semester)': lowest(i.programmes.map((p) => p.tuitionPerSemesterUGX)),
           Accredited: i.isAccredited,
           Hostels: i.hostels,
           Rating: i.avgRating,
@@ -690,6 +701,7 @@ export class PublicService {
           minFeeUGX: true,
           levels: true,
           boardingType: true,
+          categoryKnown: true,
           isFeatured: true,
           featuredUntil: true,
           district: { select: { name: true } },
@@ -785,7 +797,7 @@ export class PublicService {
         reviewCount: s.reviewCount,
         feesFrom: s.minFeeUGX,
         levels: s.levels,
-        boardingType: s.boardingType,
+        boardingType: s.categoryKnown ? s.boardingType : '',
         district: s.district.name,
         featured: s.isFeatured && (!s.featuredUntil || s.featuredUntil > new Date()),
         imageUrl: s.photos[0] ? publicUrl(s.photos[0].key) : null,

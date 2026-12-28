@@ -62,7 +62,7 @@ export class SearchController {
     return sid;
   }
 
-  /** Without a pass: the first few schools or institutions, whatever page is asked for. Materials stay open. */
+  /** Without a pass: the first few institutions or programmes, whatever page is asked for. The rest is free. */
   @Get()
   @Throttle({ default: { limit: 60 * T, ttl: 60_000 } })
   async run(
@@ -71,7 +71,7 @@ export class SearchController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<SearchResponse> {
     const meta = { userId: req.user?.id, sessionId: this.sessionId(req, res) };
-    if (params.category === 'materials' || (await this.access.canView(req.user)))
+    if (params.category !== 'institutions' || (await this.access.canView(req.user)))
       return this.search.search(params, meta);
     const r = await this.search.search({ ...params, page: 1 }, meta);
     const results = r.results.slice(0, FREE_RESULTS);
@@ -84,7 +84,7 @@ export class SearchController {
   @Header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
   top(@Query(new ZodPipe(topSchema)) q: z.infer<typeof topSchema>) {
     // The same answer for everyone (cached), so it must not be a way around the pass.
-    const few = env.ACCESS_PASS_REQUIRED && q.category !== 'materials';
+    const few = env.ACCESS_PASS_REQUIRED && q.category === 'institutions';
     return this.search.topRated(q.category, few ? Math.min(q.limit, FREE_RESULTS) : q.limit);
   }
 

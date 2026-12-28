@@ -1,3 +1,4 @@
+import { UnlockButton } from '@/components/access/unlock-button';
 import {
   Award,
   BookOpen,
@@ -66,16 +67,20 @@ export function SchoolDetails({
 }
 
 /** Bursaries in the school's own words: parents look for this first, so it has its own band. */
-export function BursaryNote({ text }: { text: string }) {
+/** `text` is null without a pass: that there are bursaries is free, the details are not (owner, 2026-12-28). */
+export function BursaryNote({ text }: { text: string | null }) {
   return (
     <div className="flex items-center gap-3.5 rounded-[16px] bg-[#fff1de] px-4 py-3.5">
       <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-orange text-on-orange">
         <Award className="size-[22px]" aria-hidden />
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h2 className="text-[14px] font-bold text-[#8a4b00]">Bursaries</h2>
-        <p className="text-[18px] leading-snug font-extrabold break-words text-ink">{text}</p>
+        <p className="text-[18px] leading-snug font-extrabold break-words text-ink">
+          {text ?? 'This school gives bursaries'}
+        </p>
       </div>
+      {!text && <UnlockButton label="See details" />}
     </div>
   );
 }

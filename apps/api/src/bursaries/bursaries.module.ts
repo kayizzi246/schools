@@ -1,21 +1,23 @@
-import { Controller, Get, Header, Module, Query } from '@nestjs/common';
+import { Controller, Get, Header, Module, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { bursarySearchSchema } from '@edu/shared';
+import { AccessService } from '../access/access.service';
+import type { AppRequest } from '../common/request-user';
 import { BursariesService } from './bursaries.service';
-
-/** Same for every visitor: browsers keep 1 minute, Cloudflare 5 minutes. */
-const SHARED = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
 
 @ApiTags('public')
 @Controller('bursaries')
 export class BursariesController {
-  constructor(private readonly bursaries: BursariesService) {}
+  constructor(
+    private readonly bursaries: BursariesService,
+    private readonly access: AccessService,
+  ) {}
 
-  /** Public directory: published bursaries of verified listings that are still open. */
+  /** Published bursaries of verified listings that are still open. The details need a pass, so it is never cached. */
   @Get()
-  @Header('Cache-Control', SHARED)
-  search(@Query() q: Record<string, unknown>) {
-    return this.bursaries.search(bursarySearchSchema.parse(q));
+  @Header('Cache-Control', 'private, no-store')
+  async search(@Query() q: Record<string, unknown>, @Req() req: AppRequest) {
+    return this.bursaries.search(bursarySearchSchema.parse(q), await this.access.canView(req.user));
   }
 }
 

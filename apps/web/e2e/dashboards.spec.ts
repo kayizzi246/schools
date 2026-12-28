@@ -76,17 +76,21 @@ test('only the super admin sells e-learning: E-learning page and upload form', a
   await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible();
 });
 
-test('admin adds schools: Add a school and Upload schools open from the overview', async ({ page }) => {
+test('admin adds schools: Add a school and Upload open from the overview', async ({ page }) => {
   await login(page, '+256700000010');
   await page.goto('/dashboard/admin');
   await page
     .getByRole('navigation', { name: 'Shortcuts' })
-    .getByRole('link', { name: /Upload schools/ })
+    .getByRole('link', { name: 'Upload', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: 'Upload schools' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Upload', exact: true })).toBeVisible();
   const file = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download Excel template' }).click();
+  await page.getByRole('button', { name: 'Excel template' }).click();
   expect((await file).suggestedFilename()).toBe('schools-template.xlsx');
+  // The owner's Access file (a made-up one): what it would add, in numbers. Nothing is saved here.
+  await page.locator('input[type=file]').setInputFiles('../api/test/fixtures/schools.accdb');
+  await expect(page.getByRole('button', { name: 'Put on the site' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('1 left out')).toBeVisible();
   await page.goto('/dashboard/admin/schools/new');
   await expect(page.getByRole('heading', { name: 'Add a school' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add school (goes live)' })).toBeVisible();
@@ -124,7 +128,7 @@ test('dashboard works at 360px', async ({ page }) => {
 
 test('school owner sees the week, plans, and edits a photo in its pop-up', async ({ page }) => {
   await login(page, '+256700000003');
-  await page.goto('/dashboard/school');
+  await page.goto('/dashboard/school/analytics');
   await expect(page.getByRole('heading', { name: 'Your week' })).toBeVisible();
 
   await page.goto('/dashboard/school/plans');
@@ -174,6 +178,7 @@ test('messages as a board: the arrow moves a card to the next step', async ({ pa
   await page.goto('/dashboard/school/enquiries');
   await page.getByRole('button', { name: 'Board', exact: true }).click();
   const column = (name: string) => page.getByRole('list', { name, exact: true });
+  await expect(column('New').getByRole('listitem').first()).toBeVisible(); // loaded, so the count is right
   const replied = await column('Replied').getByRole('listitem').count();
   await column('New')
     .getByRole('button', { name: /^Move .+ to Replied$/ })
@@ -184,7 +189,11 @@ test('messages as a board: the arrow moves a card to the next step', async ({ pa
 
 test('dashboard home: activity by number and days, and a day in the calendar', async ({ page }) => {
   await login(page, '+256700000003');
+  // The home page says what to do; the charts are on "My numbers".
   await page.goto('/dashboard/school');
+  const todo = page.getByRole('navigation', { name: 'Shortcuts' }).getByRole('link');
+  await expect(todo).toHaveText([/^Messages/, 'Photos', 'School fees', 'School details']);
+  await page.goto('/dashboard/school/analytics');
   const activity = page.getByRole('region', { name: 'Activity' });
   await expect(activity.getByRole('button', { name: /^Page views/ })).toHaveAttribute('aria-pressed', 'true');
   await activity.getByRole('button', { name: /^Messages/ }).click();
@@ -192,7 +201,6 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
   await expect(activity.getByRole('table', { name: 'Messages per day, last 7 days' })).toBeAttached();
   await expect(activity.getByRole('table').getByRole('row')).toHaveCount(8);
 
-  await page.goto('/dashboard/school/analytics');
   const calendar = page.getByRole('region', { name: 'Day by day' });
   const days = calendar.getByRole('list', { name: 'Last 30 days' }).getByRole('button');
   await expect(days).toHaveCount(30);
@@ -205,7 +213,7 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
 
 test('a university reads about students, and its plans list only what it really gets', async ({ page }) => {
   await login(page, '+256700000005');
-  await page.goto('/dashboard/institution');
+  await page.goto('/dashboard/institution/analytics');
   await expect(page.getByRole('heading', { name: 'Your week' })).toBeVisible();
   await expect(page.getByText('Answer every student')).toBeVisible();
   await page.goto('/dashboard/institution/plans');
@@ -218,6 +226,7 @@ test('a university reads about students, and its plans list only what it really 
 test('only the super admin gets the numbers page', async ({ page }) => {
   await login(page, '+256700000010');
   await page.goto('/dashboard/admin');
+  await page.getByText('More numbers').click();
   await expect(page.getByRole('heading', { name: 'Overall progress' })).toBeVisible();
   await expect(page.locator('.dash-super')).toBeVisible();
   await page.getByRole('combobox', { name: 'Period' }).click();

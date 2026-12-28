@@ -7,7 +7,6 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
-import { createKeptListing } from '@/lib/onboarding';
 import { homeFor } from '@/lib/roles';
 
 export function VerifyForm() {
@@ -26,9 +25,7 @@ export function VerifyForm() {
       api<{ user: { role: Role } }>(path, { method: 'POST', json: { phone, code } }),
     );
     if (!res) return;
-    // A school or institution that just signed up: save the page they described.
-    window.location.href =
-      (await createKeptListing(phone, res.user.role)) ?? safeNextPath(next) ?? homeFor(res.user.role);
+    window.location.href = safeNextPath(next) ?? homeFor(res.user.role);
   }
 
   async function resend() {
@@ -39,11 +36,10 @@ export function VerifyForm() {
   return (
     <div className="w-full">
       <h1 className="text-balance text-[35px] leading-[1.08] font-[800] tracking-[-0.025em] md:text-[43px]">
-        {purpose === 'NEW_DEVICE' ? 'Confirm it’s you' : 'Confirm your phone'}
+        Type the code
       </h1>
       <p className="mt-3 text-[17px] leading-relaxed text-muted">
-        Enter the 6-digit code we sent by SMS to{' '}
-        <strong className="text-ink">{phone ? maskPhone(phone) : 'your phone'}</strong>.
+        Sent by SMS to <strong className="text-ink">{phone ? maskPhone(phone) : 'your phone'}</strong>
       </p>
       <form method="post" onSubmit={onSubmit} className="mt-6 space-y-4">
         <FormAlert>{error}</FormAlert>
@@ -66,7 +62,7 @@ export function VerifyForm() {
           {pending ? 'Checking…' : 'Confirm'}
         </Button>
         <Button variant="link" onClick={() => void resend()} disabled={pending} className="w-full">
-          Didn’t get it? Send a new code
+          Send again
         </Button>
       </form>
     </div>

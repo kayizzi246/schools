@@ -1,5 +1,4 @@
 import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, loginAs } from './helpers';
 
@@ -24,7 +23,9 @@ describe('Bursaries (e2e)', () => {
   };
   const listed = async () =>
     (
-      await request(app.getHttpServer())
+      await (
+        await loginAs(app, sms, MODERATOR)
+      ) // staff see everything, like a pass
         .get(`/bursaries?q=${encodeURIComponent(title)}`)
         .expect(200)
     ).body as {

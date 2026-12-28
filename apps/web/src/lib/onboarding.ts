@@ -1,4 +1,4 @@
-import { normalizeUgPhone, type SelfRegisterRole } from '@edu/shared';
+import type { SelfRegisterRole } from '@edu/shared';
 import { api } from '@/lib/api';
 
 /** What sign-up asks, one question per screen (components/auth/onboarding.tsx). */
@@ -20,9 +20,8 @@ export interface SignUp {
   /** The person. */
   name: string;
   phone: string;
-  email: string;
 }
-export type StepId = 'role' | 'place' | 'kind' | 'category' | 'type' | 'you' | 'password';
+export type StepId = 'role' | 'you' | 'mine' | 'place' | 'kind' | 'category' | 'type';
 
 export const EMPTY: SignUp = {
   role: '',
@@ -37,19 +36,23 @@ export const EMPTY: SignUp = {
   type: '',
   name: '',
   phone: '',
-  email: '',
 };
 
 /** A parent or student who wants to save, buy or review something on a public page: no need to ask who they are. */
 export const isVisitor = (next: string | null) => Boolean(next && !/^\/(dashboard|admin)\b/.test(next));
 
-/** The screens for each kind of account. */
-export function stepsFor(role: SignUp['role']): StepId[] {
-  if (role === 'SCHOOL_ADMIN') return ['role', 'place', 'kind', 'category', 'you', 'password'];
-  if (role === 'INSTITUTION_ADMIN') return ['role', 'place', 'type', 'you', 'password'];
-  if (role === 'LEARNER') return ['you', 'password'];
-  return ['role', 'you', 'password'];
+/**
+ * The screens (owner, 2026-12-28: simple steps). The person first: name, number, password. Then, when their number is
+ * already on a school here, that school in one tap ("mine"); only otherwise the few questions about it.
+ */
+export function stepsFor(role: SignUp['role'], mine = false): StepId[] {
+  const own: StepId[] = mine ? ['mine'] : [];
+  if (role === 'SCHOOL_ADMIN') return ['role', 'you', ...own, 'place', 'kind', 'category'];
+  if (role === 'INSTITUTION_ADMIN') return ['role', 'you', ...own, 'place', 'type'];
+  return ['role', 'you'];
 }
+/** Where somebody goes on after the SMS code or the login: the questions about their school. */
+export const pageSteps = (role: string) => `/register?type=${role}&page=1`;
 
 export interface Listing {
   kind: 'school' | 'institution';
@@ -84,44 +87,3 @@ export function listingOf(f: SignUp): Listing | null {
 /** Saves the draft listing of the person who just signed up (needs the login cookies). */
 export const createListing = (l: Listing) =>
   api<{ id: string }>(`/manage/${l.kind}`, { method: 'POST', json: l.body });
-
-const KEY = 'signup-listing';
-
-/** With SMS on, the listing can only be saved after the code: keep it in this tab until then. */
-export function keepListing(f: SignUp) {
-  const listing = listingOf(f);
-  try {
-    if (listing) sessionStorage.setItem(KEY, JSON.stringify({ phone: normalizeUgPhone(f.phone), listing }));
-    else sessionStorage.removeItem(KEY);
-  } catch {
-    /* private mode: the dashboard asks for the details again */
-  }
-}
-
-/**
- * After the code is right, or after somebody with an account logged in from the sign-up: saves the page they described
- * (a parent's account becomes a school's or institution's first). If it fails, the dashboard asks for the details, so
- * nobody is stuck. Returns where to go when there was a page to save.
- */
-export async function createKeptListing(phone: string, role?: string): Promise<string | null> {
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as {
-      phone: string;
-      listing: Listing;
-    } | null;
-    if (!kept || kept.phone !== normalizeUgPhone(phone)) return null;
-    sessionStorage.removeItem(KEY);
-    // An account of another kind (e.g. a university's) keeps to its own dashboard.
-    if (role && role !== 'LEARNER' && role !== `${kept.listing.kind.toUpperCase()}_ADMIN`) return null;
-    const home = `/dashboard/${kept.listing.kind}`;
-    if (role === 'LEARNER')
-      await api('/me/owner', {
-        method: 'POST',
-        json: { role: kept.listing.kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN' },
-      });
-    await createListing(kept.listing).catch(() => undefined);
-    return home;
-  } catch {
-    return null;
-  }
-}

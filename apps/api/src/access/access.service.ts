@@ -16,8 +16,8 @@ export interface Teaser {
 }
 
 /**
- * Parent / student passes (docs/DECISIONS.md): school, institution and programme profiles and Compare open only
- * with an active pass. Search stays free. Moderators and admins never need one.
+ * Parent / student passes (docs/DECISIONS.md): institution and programme profiles, their full lists and Compare, and
+ * the details of bursaries open only with an active pass. Schools are free (owner, 2026-12-28). Moderators and admins never need one.
  */
 @Injectable()
 export class AccessService {

@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   BookOpen,
+  ChartColumn,
+  ChevronDown,
   Building2,
   GraduationCap,
   HandCoins,
@@ -27,6 +29,7 @@ import {
 import { FillBar } from '@/components/dashboard/animated';
 import { MetricArea, Sparkline } from '@/components/dashboard/charts';
 import { Dropdown } from '@/components/dashboard/dropdown';
+import { QuickTiles } from '@/components/dashboard/quick-tiles';
 import { SuperTabs } from '@/components/dashboard/super-tabs';
 import { Empty, KpiGrid, KpiHead, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
@@ -80,8 +83,6 @@ const STATUS: Record<string, { label: string; tone: 'green' | 'amber' | 'red' }>
   REJECTED: { label: 'Sent back', tone: 'red' },
   SUSPENDED: { label: 'Suspended', tone: 'red' },
 };
-const pill =
-  'super-pill inline-flex min-h-11 items-center gap-2 px-4 text-[15px] font-medium whitespace-nowrap';
 
 export function SuperOverview() {
   const [days, setDays] = useState('30');
@@ -97,72 +98,73 @@ export function SuperOverview() {
     <>
       <PageHeader
         title="Overview"
-        actions={
-          <>
-            <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
-              <Link href="/dashboard/admin/schools/upload" className={pill}>
-                <Upload className="size-[18px]" aria-hidden /> Upload schools
-              </Link>
-              <Link href="/dashboard/admin/queue" className={pill}>
-                <ListChecks className="size-[18px]" aria-hidden /> Review queue
-              </Link>
-            </nav>
-            <Filter label="Period" value={days} onChange={setDays} options={PERIODS} />
-          </>
-        }
+        actions={<Filter label="Period" value={days} onChange={setDays} options={PERIODS} />}
       />
       <div className={cn('space-y-4 transition-opacity md:space-y-5', loading && 'opacity-60')}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-4 md:space-y-5">
-            <KpiGrid>
-              <Stat
-                icon={Wallet}
-                color="#3b66f0"
-                label="Payments"
-                value={ugx(data.payments.now)}
-                trend={data.series.map((d) => d.payments)}
-                href="/dashboard/admin/reports"
-                change={<Change now={data.payments.now} before={data.payments.before} span={span} />}
-              />
-              <Stat
-                icon={Building2}
-                color="#e5484d"
-                label="Live listings"
-                value={live.toLocaleString()}
-                trend={data.series.map((d) => d.listings)}
-                of={`/${all.toLocaleString()}`}
-                href="/dashboard/admin/queue"
-                change={<Added n={data.listingsAdded} days={data.days} />}
-              />
-              <Stat
-                icon={MessageSquare}
-                color="#e07b12"
-                label="Leads answered"
-                value={data.leads.answered.toLocaleString()}
-                trend={data.series.map((d) => d.leads)}
-                of={`/${data.leads.now.toLocaleString()}`}
-                change={<Change now={data.leads.now} before={data.leads.before} span={span} what="leads" />}
-              />
-              <Stat
-                icon={Users}
-                color="#1f9d57"
-                label="Users"
-                value={data.users.total.toLocaleString()}
-                trend={data.series.map((d) => d.users)}
-                href="/dashboard/admin/users"
-                change={<Added n={data.users.added} days={data.days} />}
-              />
-            </KpiGrid>
-            <Trends series={data.series} />
-          </div>
-          <div className="min-w-0 space-y-4 md:space-y-5">
-            <Progress progress={progress} />
-            <Districts rows={data.districts} />
-          </div>
-        </div>
-
+        <QuickTiles
+          items={[
+            { href: '/dashboard/admin/schools/upload', label: 'Upload', icon: Upload },
+            { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: School },
+            { href: '/dashboard/admin/queue', label: 'Check & approve', icon: ListChecks },
+            { href: '/dashboard/admin/users', label: 'Users', icon: Users },
+          ]}
+        />
+        <KpiGrid>
+          <Stat
+            icon={Wallet}
+            color="#3b66f0"
+            label="Payments"
+            value={ugx(data.payments.now)}
+            trend={data.series.map((d) => d.payments)}
+            href="/dashboard/admin/reports"
+            change={<Change now={data.payments.now} before={data.payments.before} span={span} />}
+          />
+          <Stat
+            icon={Building2}
+            color="#e5484d"
+            label="Live listings"
+            value={live.toLocaleString()}
+            trend={data.series.map((d) => d.listings)}
+            of={`/${all.toLocaleString()}`}
+            href="/dashboard/admin/queue"
+            change={<Added n={data.listingsAdded} days={data.days} />}
+          />
+          <Stat
+            icon={MessageSquare}
+            color="#e07b12"
+            label="Leads answered"
+            value={data.leads.answered.toLocaleString()}
+            trend={data.series.map((d) => d.leads)}
+            of={`/${data.leads.now.toLocaleString()}`}
+            change={<Change now={data.leads.now} before={data.leads.before} span={span} what="leads" />}
+          />
+          <Stat
+            icon={Users}
+            color="#1f9d57"
+            label="Users"
+            value={data.users.total.toLocaleString()}
+            trend={data.series.map((d) => d.users)}
+            href="/dashboard/admin/users"
+            change={<Added n={data.users.added} days={data.days} />}
+          />
+        </KpiGrid>
         <Tasks />
         <Latest rows={data.latest} />
+        {/* Charts for who wants more; the page starts with what to do. */}
+        <details className="group">
+          <summary className="dash-card flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 text-[19px] font-extrabold text-ink [&::-webkit-details-marker]:hidden">
+            <ChartColumn className="size-6" aria-hidden />
+            <span className="flex-1">More numbers</span>
+            <ChevronDown className="size-6 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
+            <Trends series={data.series} />
+            <div className="min-w-0 space-y-4 md:space-y-5">
+              <Progress progress={progress} />
+              <Districts rows={data.districts} />
+            </div>
+          </div>
+        </details>
       </div>
     </>
   );
@@ -224,7 +226,7 @@ function Stat({
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
       <span className="mt-4 flex items-end justify-between gap-3">
-        <span className="min-w-0 text-[23px] leading-none font-extrabold tracking-[-0.03em] break-words text-ink tabular-nums sm:text-[30px]">
+        <span className="shrink-0 text-[23px] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-ink tabular-nums sm:text-[27px]">
           {value}
           {of && <span className="ml-1 text-[16px] tracking-normal sm:text-[18px]">{of}</span>}
         </span>

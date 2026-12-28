@@ -42,9 +42,10 @@ import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { Badge } from '@/components/ui/badge';
 import { instituteLabel } from '@edu/shared';
-import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { duration, initials, label, labels, responseTime, tuition, ugx } from '@/lib/format';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
+import { ManageHere } from '@/components/access/manage-mine';
 import { LockedProfile } from '@/components/access/locked-profile';
 import { cn } from '@/lib/utils';
 import { BRAND } from '@/lib/brand';
@@ -129,9 +130,8 @@ export default async function InstitutionPage({ params }: Props) {
   // Owner's reference layout (a property-listing page, 2026-12-12), like the school profile: photos; the name and
   // tuition, key facts, key features, description, more facts, programmes, campuses, reviews, contact and the question
   // form; the contact card on the right. Each thing is shown once.
-  const minTuition = i.programmes.length
-    ? Math.min(...i.programmes.map((p) => p.tuitionPerSemesterUGX))
-    : null;
+  const known = i.programmes.map((p) => p.tuitionPerSemesterUGX).filter((n) => n > 0);
+  const minTuition = known.length ? Math.min(...known) : null;
   const intakes = [...new Set(i.programmes.flatMap((p) => p.intakes))];
   const modes = [...new Set(i.programmes.flatMap((p) => p.studyModes))];
   const awards = [...new Set(i.programmes.map((p) => p.awardLevel))];
@@ -180,7 +180,10 @@ export default async function InstitutionPage({ params }: Props) {
       />
       <TrackView targetType="INSTITUTION" targetId={i.id} />
 
-      <BackButton fallback="/institutions" label="Back to universities" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <BackButton fallback="/institutions" label="Back to universities" />
+        <ManageHere kind="institution" id={i.id} path={`/institutions/${i.slug}`} />
+      </div>
       <PhotoHero name={i.name} photos={i.photos} className="mt-3" />
       {!i.verified && (
         <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
@@ -282,7 +285,7 @@ export default async function InstitutionPage({ params }: Props) {
                           <td className="px-3 py-3">{labels(p.studyModes)}</td>
                           <td className="px-3 py-3">{labels(p.intakes)}</td>
                           <td className="px-3 py-3 font-bold whitespace-nowrap text-ink">
-                            {ugx(p.tuitionPerSemesterUGX)}
+                            {tuition(p.tuitionPerSemesterUGX)}
                           </td>
                         </tr>
                       ))}

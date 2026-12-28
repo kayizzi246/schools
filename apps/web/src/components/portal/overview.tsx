@@ -32,15 +32,15 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { Rings, RollNumber } from '@/components/dashboard/animated';
 import { Empty, Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
+import { QuickTiles, type QuickTile } from '@/components/dashboard/quick-tiles';
 import { WhatsAppReply } from '@/components/dashboard/whatsapp-reply';
 import { Badge } from '@/components/ui/badge';
 import { EMPTY, ago, initials, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
+import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
-import { ActivityCard, LeadJourney } from './insights';
-import { WeekHub } from './week-hub';
 import { base, type Kind, type Overview } from './types';
 
 /** Where each profile-strength tip is fixed (the tips come from `profileStrength` in @edu/shared). */
@@ -112,6 +112,16 @@ function Stars({ value }: { value: number }) {
   );
 }
 
+/** The four things people come for most. */
+const tilesFor = (kind: Kind, b: string, fresh: number): QuickTile[] => [
+  { href: `${b}/enquiries`, label: 'Messages', icon: Inbox, badge: fresh },
+  { href: `${b}/photos`, label: 'Photos', icon: ImagePlus },
+  kind === 'school'
+    ? { href: `${b}/fees`, label: 'School fees', icon: Wallet }
+    : { href: `${b}/programmes`, label: 'Courses', icon: GraduationCap },
+  { href: `${b}/profile`, label: kind === 'school' ? 'School details' : 'Details', icon: Building2 },
+];
+
 /**
  * Portal home, task first (owner, 2026-12-11): new leads with one-tap WhatsApp replies, what to do next to get
  * more, a few numbers, and the plan. When the account has no listing yet, it shows the "create" form instead.
@@ -130,6 +140,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           title={kind === 'school' ? 'Add your school' : 'Add your institution'}
           intro="It is free."
         />
+        <ManageMine className="mb-4" />
         <ProfileForm kind={kind} mode="create" onSaved={reload} />
       </>
     );
@@ -257,8 +268,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         {/* Nothing to count before it is online. */}
         {!toPublish && (
           <>
-            {/* ── Numbers and the chart on the left, the newest messages beside them (on phones: right after the numbers) ── */}
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-7">
+            {/* What to do, four numbers, the newest messages. Charts and goals are on "My numbers". */}
+            <QuickTiles items={tilesFor(kind, b, data.pipeline.NEW ?? 0)} />
+            <div className="space-y-5 pt-2 md:space-y-7">
               <section aria-label="Overview">
                 <KpiGrid>
                   <Kpi
@@ -297,10 +309,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </KpiGrid>
               </section>
 
-              <section
-                aria-labelledby="latest-title"
-                className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"
-              >
+              <section aria-labelledby="latest-title" className="min-w-0">
                 <Link
                   href={`${b}/enquiries`}
                   className="group mb-3 flex min-h-11 items-center justify-between gap-3 text-ink"
@@ -316,8 +325,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 {data.recentEnquiries.length === 0 ? (
                   <Empty action={{ href: `${b}/profile`, label: 'Finish your page' }}>No messages yet.</Empty>
                 ) : (
-                  <ul className="space-y-2.5" aria-label="Latest messages">
-                    {data.recentEnquiries.slice(0, 6).map((e) => (
+                  <ul className="grid gap-2.5 lg:grid-cols-2" aria-label="Latest messages">
+                    {data.recentEnquiries.slice(0, 4).map((e) => (
                       <li key={e.id}>
                         <div className="dash-person relative">
                           <span className="dash-face" aria-hidden>
@@ -356,30 +365,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     ))}
                   </ul>
                 )}
-                <div className="mt-5">
-                  <LeadJourney pipeline={data.pipeline} base={b} />
-                </div>
               </section>
-
-              {/* ── Activity: one number at a time, for 7, 14 or 30 days ── */}
-              <div className="min-w-0 [&>section]:h-full">
-                {data.series.length > 1 ? (
-                  <ActivityCard days={data.series} />
-                ) : (
-                  <Empty>
-                    Daily numbers: Standard and Premium.{' '}
-                    <Link
-                      href={`${b}/plans`}
-                      className="font-semibold text-navy underline-offset-2 hover:underline"
-                    >
-                      See plans
-                    </Link>
-                  </Empty>
-                )}
-              </div>
             </div>
-
-            <WeekHub kind={kind} week={data.week} />
           </>
         )}
       </div>

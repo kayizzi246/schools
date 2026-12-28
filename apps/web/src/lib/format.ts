@@ -2,6 +2,8 @@ import { instituteLabel, label, TIMEZONE } from '@edu/shared';
 
 export const ugx = (n: number | null | undefined) =>
   n === null || n === undefined ? EMPTY : `UGX ${Math.round(n).toLocaleString('en-US')}`;
+/** Course tuition: 0 means it is not known yet. */
+export const tuition = (n: number | null | undefined) => (n ? ugx(n) : 'Ask for tuition');
 export { label };
 
 /** Shown where a value is missing (no dashes in the UI). */
@@ -11,6 +13,7 @@ export const labels = (vals: readonly string[] | null | undefined) => (vals ?? [
 /** `code`: a length from the owner's list (institute-fields.ts); needed for courses of a few weeks. */
 export function duration(months: number, code?: string | null) {
   if (code) return instituteLabel('duration', code);
+  if (!months) return ''; // not known yet
   if (months % 12 === 0) return `${months / 12} year${months === 12 ? '' : 's'}`;
   return `${months} months`;
 }

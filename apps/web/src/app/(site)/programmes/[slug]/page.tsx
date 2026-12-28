@@ -41,7 +41,7 @@ import { SummaryCard } from '@/components/listing/summary-card';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { instituteLabel } from '@edu/shared';
-import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { duration, initials, label, labels, responseTime, tuition, ugx } from '@/lib/format';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { LockedProfile } from '@/components/access/locked-profile';
@@ -104,7 +104,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const p = g.data;
   const title = `${p.name} at ${p.institution.name}`;
-  const desc = `${p.name} at ${p.institution.name}: ${duration(p.durationMonths, p.duration)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`;
+  const desc = `${p.name} at ${p.institution.name}: ${[duration(p.durationMonths, p.duration), p.tuitionPerSemesterUGX ? `${ugx(p.tuitionPerSemesterUGX)} per semester` : '', p.intakes.length ? `intakes ${labels(p.intakes)}` : label(p.awardLevel)].filter(Boolean).join(', ')}. Entry requirements and how to apply.`;
   return {
     title,
     description: desc,
@@ -128,7 +128,9 @@ export default async function ProgrammePage({ params }: Props) {
       value: p.award ? instituteLabel('award', p.award) : label(p.awardLevel),
       icon: GraduationCap,
     },
-    { label: 'Duration', value: duration(p.durationMonths, p.duration), icon: Hourglass },
+    ...(p.durationMonths
+      ? [{ label: 'Duration', value: duration(p.durationMonths, p.duration), icon: Hourglass }]
+      : []),
     ...(p.studyModes.length ? [{ label: 'Study modes', value: labels(p.studyModes), icon: Clock }] : []),
     ...(p.intakes.length ? [{ label: 'Intakes', value: labels(p.intakes), icon: CalendarDays }] : []),
   ];
@@ -173,7 +175,7 @@ export default async function ProgrammePage({ params }: Props) {
               }
               title={p.name}
               place={`${inst.name}, ${inst.district.name}`}
-              price={ugx(p.tuitionPerSemesterUGX)}
+              price={p.tuitionPerSemesterUGX ? ugx(p.tuitionPerSemesterUGX) : null}
               priceNote="per semester"
               actions={
                 <>
@@ -369,18 +371,20 @@ export default async function ProgrammePage({ params }: Props) {
             name: p.institution.name,
             sameAs: `${site}/institutions/${p.institution.slug}`,
           },
-          timeRequired: `P${p.durationMonths}M`,
-          offers: {
-            '@type': 'Offer',
-            price: p.tuitionPerSemesterUGX,
-            priceCurrency: 'UGX',
-            category: 'Tuition per semester',
-          },
+          timeRequired: p.durationMonths ? `P${p.durationMonths}M` : undefined,
+          offers: p.tuitionPerSemesterUGX
+            ? {
+                '@type': 'Offer',
+                price: p.tuitionPerSemesterUGX,
+                priceCurrency: 'UGX',
+                category: 'Tuition per semester',
+              }
+            : undefined,
         }}
       />
       <MobileActionBar
         priceLabel="Tuition, per semester"
-        price={ugx(p.tuitionPerSemesterUGX)}
+        price={tuition(p.tuitionPerSemesterUGX)}
         ask="Ask"
         whatsapp={inst.whatsapp}
         name={inst.name}

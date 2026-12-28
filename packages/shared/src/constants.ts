@@ -259,7 +259,7 @@ export const PASS_PLANS = [
 export type PassPlanCode = (typeof PASS_PLANS)[number]['code'];
 
 export const PAGE_SIZE = 20;
-/** Schools or institutions a visitor without a pass sees per search (owner, 2026-12-17). */
+/** Institutions or programmes a visitor without a pass sees per search (owner, 2026-12-17; schools are free since 2026-12-28). */
 export const FREE_RESULTS = 5;
 export const TIMEZONE = 'Africa/Kampala';
 

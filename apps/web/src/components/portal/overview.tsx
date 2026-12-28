@@ -32,8 +32,9 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { Rings, RollNumber } from '@/components/dashboard/animated';
 import { Empty, Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
+import { WhatsAppReply } from '@/components/dashboard/whatsapp-reply';
 import { Badge } from '@/components/ui/badge';
-import { EMPTY, ago, initials } from '@/lib/format';
+import { EMPTY, ago, initials, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
@@ -62,9 +63,10 @@ function stepIcon(tip: string): LucideIcon {
   if (/website/.test(t)) return Globe;
   if (/document|licence|registration/.test(t)) return Upload;
   if (/location|map/.test(t)) return MapPin;
+  if (/address/.test(t)) return MapPin;
+  if (/faith|ownership/.test(t)) return Building2;
   if (/year|founded/.test(t)) return CalendarDays;
   if (/fees/.test(t)) return Wallet;
-  if (/facilit/.test(t)) return Building2;
   if (/admission/.test(t)) return ClipboardList;
   if (/programme/.test(t)) return GraduationCap;
   return Circle;
@@ -83,10 +85,31 @@ function stepName(tip: string) {
   if (/document|licence|registration/.test(t)) return 'Licence';
   if (/year|founded/.test(t)) return 'Year founded';
   if (/fees/.test(t)) return 'Fees';
-  if (/facilit/.test(t)) return 'Facilities';
+  if (/address/.test(t)) return 'Address';
+  if (/faith/.test(t)) return 'Faith';
+  if (/ownership/.test(t)) return 'Ownership';
   if (/admission/.test(t)) return 'Admissions';
   if (/programme/.test(t)) return '3 programmes';
   return tip;
+}
+
+/** The rating as five stars, the last one filled in part. Decorative: the number is above it. */
+function Stars({ value }: { value: number }) {
+  return (
+    <span aria-hidden className="mt-4 flex gap-1">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className="relative size-5">
+          <Star className="absolute inset-0 size-5 fill-[var(--panel)] text-[var(--panel)]" />
+          <span
+            className="absolute inset-0 overflow-hidden"
+            style={{ width: `${Math.max(0, Math.min(1, value - i)) * 100}%` }}
+          >
+            <Star className="size-5 fill-[#f39c32] text-[#f39c32]" />
+          </span>
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /**
@@ -243,6 +266,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     label="Views"
                     hint="30 days"
                     value={<RollNumber value={kpis.views30d} />}
+                    trend={data.series.map((d) => d.views)}
+                    change={{ now: data.week.views, before: data.week.viewsBefore }}
                     href={`${b}/analytics`}
                   />
                   <Kpi
@@ -250,6 +275,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     label="Messages"
                     hint="30 days"
                     value={<RollNumber value={kpis.enquiries30d} />}
+                    trend={data.series.map((d) => d.enquiries)}
+                    change={{ now: data.week.leads, before: data.week.leadsBefore }}
                     href={`${b}/enquiries`}
                   />
                   <Kpi
@@ -257,13 +284,16 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                     label="Saved"
                     hint="All time"
                     value={<RollNumber value={kpis.shortlisted} />}
+                    trend={data.series.map((d) => d.shortlists)}
                   />
                   <Kpi
                     icon={Star}
                     label="Rating"
                     hint={`${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
                     value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
-                  />
+                  >
+                    <Stars value={kpis.reviewCount ? kpis.rating : 0} />
+                  </Kpi>
                 </KpiGrid>
               </section>
 
@@ -289,19 +319,39 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   <ul className="space-y-2.5" aria-label="Latest messages">
                     {data.recentEnquiries.slice(0, 6).map((e) => (
                       <li key={e.id}>
-                        <Link href={`${b}/enquiries/${e.id}`} className="dash-person">
+                        <div className="dash-person relative">
                           <span className="dash-face" aria-hidden>
                             {initials(e.name) || '?'}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[16.5px] font-bold text-ink">{e.name}</span>
-                            <span className="block truncate text-[14.5px] text-muted">{e.message}</span>
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              {/* The whole card opens the conversation; the reply button sits above it. */}
+                              <Link
+                                href={`${b}/enquiries/${e.id}`}
+                                className="text-[16.5px] font-bold text-ink after:absolute after:inset-0 after:rounded-[14px] after:content-['']"
+                              >
+                                {e.name}
+                              </Link>
+                              <Badge status={e.status}>{label(e.status)}</Badge>
+                            </span>
+                            <span className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">
+                              {e.message}
+                            </span>
                           </span>
-                          <span className="flex shrink-0 flex-col items-end gap-1 text-[13.5px] text-muted">
+                          <span className="relative z-10 flex shrink-0 flex-col items-end gap-1.5 text-[13px] text-muted">
                             {ago(e.createdAt)}
-                            {e.status === 'NEW' && <Badge tone="amber">New</Badge>}
+                            <WhatsAppReply
+                              phone={e.phone}
+                              parent={e.name}
+                              from={listing.name}
+                              enquiryId={e.id}
+                              status={e.status}
+                              onReplied={reload}
+                              size="sm"
+                              short
+                            />
                           </span>
-                        </Link>
+                        </div>
                       </li>
                     ))}
                   </ul>

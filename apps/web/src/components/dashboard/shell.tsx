@@ -130,7 +130,7 @@ const listingPages = (base: ListingBase): Item[] => [
         { href: `${base}/personnel`, label: 'Personnel', icon: UserRound },
         { href: `${base}/results`, label: 'UNEB performance', icon: Trophy },
         { href: `${base}/activities`, label: 'Co-curricular', icon: Music },
-        { href: `${base}/fees`, label: 'Fees & classes', icon: Wallet },
+        { href: `${base}/fees`, label: 'School fees', icon: Wallet },
         { href: `${base}/admissions`, label: 'Admissions', icon: ClipboardCheck },
         { href: `${base}/applications`, label: 'Online applications', icon: ClipboardList },
       ]

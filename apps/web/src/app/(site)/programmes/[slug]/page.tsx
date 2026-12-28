@@ -40,6 +40,7 @@ import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
+import { instituteLabel } from '@edu/shared';
 import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
@@ -56,8 +57,13 @@ interface Programme {
   slug: string;
   name: string;
   code: string | null;
+  category: string | null;
+  award: string | null;
+  keySubjects: string | null;
+  remarks: string | null;
   awardLevel: string;
   durationMonths: number;
+  duration?: string | null;
   studyModes: string[];
   intakes: string[];
   tuitionPerSemesterUGX: number;
@@ -98,7 +104,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const p = g.data;
   const title = `${p.name} at ${p.institution.name}`;
-  const desc = `${p.name} at ${p.institution.name}: ${duration(p.durationMonths)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`;
+  const desc = `${p.name} at ${p.institution.name}: ${duration(p.durationMonths, p.duration)}, ${ugx(p.tuitionPerSemesterUGX)} per semester, intakes ${labels(p.intakes)}. Entry requirements and how to apply.`;
   return {
     title,
     description: desc,
@@ -117,12 +123,19 @@ export default async function ProgrammePage({ params }: Props) {
   const inst = p.institution;
   // The same layout as the school and university profiles (owner, 2026-12-19). The pictures are the university's own.
   const topFacts: Fact[] = [
-    { label: 'Award', value: label(p.awardLevel), icon: GraduationCap },
-    { label: 'Duration', value: duration(p.durationMonths), icon: Hourglass },
+    {
+      label: 'Award',
+      value: p.award ? instituteLabel('award', p.award) : label(p.awardLevel),
+      icon: GraduationCap,
+    },
+    { label: 'Duration', value: duration(p.durationMonths, p.duration), icon: Hourglass },
     ...(p.studyModes.length ? [{ label: 'Study modes', value: labels(p.studyModes), icon: Clock }] : []),
     ...(p.intakes.length ? [{ label: 'Intakes', value: labels(p.intakes), icon: CalendarDays }] : []),
   ];
   const moreFacts: Fact[] = [
+    ...(p.category ? [{ label: 'Category', value: instituteLabel('course', p.category) }] : []),
+    ...(p.keySubjects ? [{ label: 'Key subjects', value: p.keySubjects }] : []),
+    ...(p.remarks ? [{ label: 'Remarks', value: p.remarks }] : []),
     ...(p.faculty ? [{ label: 'Faculty', value: p.faculty.name }] : []),
     ...(p.code ? [{ label: 'Course code', value: p.code }] : []),
   ];

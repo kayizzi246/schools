@@ -5,14 +5,22 @@ import {
   BookOpen,
   ClipboardCheck,
   GraduationCap,
-  Home,
+  Church,
   Mail,
   Music,
   Navigation,
   Phone,
   Users,
 } from 'lucide-react';
-import { CLASS_LABELS, SCHOOL_LEVELS, videoEmbedUrl, type SchoolLevel } from '@edu/shared';
+import {
+  CLASS_LABELS,
+  CURRICULUM_OPTIONS,
+  SCHOOL_LEVELS,
+  categoryLabel,
+  curriculumChoice,
+  videoEmbedUrl,
+  type SchoolLevel,
+} from '@edu/shared';
 import { ApplyOnline } from '@/components/listing/apply-online';
 import { JsonLd } from '@/components/listing/json-ld';
 import { LocationMap } from '@/components/listing/location-map';
@@ -23,7 +31,6 @@ import {
   SchoolContact,
   PersonnelGrid,
   ResultsBlock,
-  SubjectsBlock,
   type Activity,
   type ExamResult,
   type Person,
@@ -32,7 +39,6 @@ import {
   ContactCard,
   FactRow,
   Fold,
-  KeyFeatures,
   ListingColumns,
   ListingHead,
   Part,
@@ -43,7 +49,7 @@ import {
 import { ProfileLogo, ProfilePage, profileAction } from '@/components/listing/profile-parts';
 import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
-import { SummaryCard } from '@/components/listing/summary-card';
+import { BursaryNote, SchoolDetails, SchoolSubjects } from '@/components/listing/school-details';
 import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
@@ -72,14 +78,20 @@ interface School {
   name: string;
   status: string;
   verified: boolean;
+  type: string | null;
+  country: string;
+  bursariesNote: string | null;
+  unebCentre: string | null;
+  unebCentreNo: string | null;
+  unebRanking: string | null;
+  vocationalStatus: string | null;
+  combType: string | null;
   levels: SchoolLevel[];
   boardingType: string;
   gender: string;
   curricula: string[];
   religion: string | null;
   ownership: string | null;
-  foundedYear: number | null;
-  description: string | null;
   address: string | null;
   district: { name: string; slug: string };
   lat: number | null;
@@ -93,15 +105,12 @@ interface School {
   videoFile?: { url: string; poster: string | null } | null;
   canApply: boolean;
   canChat: boolean;
-  studentsCount: number | null;
-  registrationNo: string | null;
   isFeatured: boolean;
   logoUrl: string | null;
   avgRating: number;
   reviewCount: number;
   responseTimeMins: number | null;
   minFeeUGX: number | null;
-  facilities: { slug: string; name: string }[];
   photos: { url: string; thumb: string; caption: string | null; facilitySlug: string | null }[];
   subjectsOLevel: string[];
   combinationsALevel: string[];
@@ -144,7 +153,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return { title: 'School not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const s = g.data;
-  const desc = `${s.name}, ${s.district.name}: ${labels(s.levels)} · ${label(s.boardingType)}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
+  const desc = `${s.name}, ${s.district.name}: ${s.type ? label(s.type) : labels(s.levels)} · ${categoryLabel(s.gender, s.boardingType)}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
   return {
     title: `${s.name}: fees, admissions & reviews`,
     description: desc,
@@ -184,30 +193,24 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const video = s.videoUrl ? videoEmbedUrl(s.videoUrl) : null;
   const classOptions = s.levels.flatMap((l) => [...CLASS_LABELS[l]]);
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
-  // Owner's reference layout (a property-listing page, 2026-12-12): photos; then the name and fees, key facts, key
-  // features, description, more facts, fees table, fold-out rows, reviews and contact; the contact card on the
-  // right. Each thing is shown once; empty parts are left out.
-  const genderText = s.gender === 'MIXED' ? 'Boys and girls' : label(s.gender);
+  // Owner's reference layout (a property-listing page, 2026-12-12) with the fields of the owner's Access form
+  // (2026-12-28): photos; then the name and fees, type / category / curriculum / faith, bursaries, school details,
+  // video, fees table, subjects, fold-out rows, reviews and contact; the contact card on the right. Each thing is shown once; empty parts are left out.
+  const curriculum = CURRICULUM_OPTIONS.find((o) => o.value === curriculumChoice(s.curricula))?.label;
   const topFacts: Fact[] = [
-    { label: 'Level', value: labels(s.levels), icon: GraduationCap },
-    { label: 'Type', value: label(s.boardingType), icon: Home },
-    { label: 'Gender', value: genderText, icon: Users },
-    ...(s.curricula.length ? [{ label: 'Curriculum', value: labels(s.curricula), icon: BookOpen }] : []),
+    { label: 'Type', value: s.type ? label(s.type) : labels(s.levels), icon: GraduationCap },
+    { label: 'Category', value: categoryLabel(s.gender, s.boardingType), icon: Users },
+    ...(s.curricula.length
+      ? [{ label: 'Curriculum', value: curriculum ?? labels(s.curricula), icon: BookOpen }]
+      : []),
+    ...(s.religion ? [{ label: 'Faith', value: label(s.religion), icon: Church }] : []),
   ];
-  const moreFacts: Fact[] = (
-    [
-      ['Religion', s.religion ? label(s.religion) : null],
-      ['Ownership', s.ownership ? label(s.ownership) : null],
-      ['Founded', s.foundedYear ? String(s.foundedYear) : null],
-      ['Students', s.studentsCount?.toLocaleString() ?? null],
-      ['Reg. no.', s.registrationNo],
-    ] as [string, string | null][]
-  )
-    .filter((f): f is [string, string] => Boolean(f[1]))
-    .map(([l, v]) => ({ label: l, value: v }));
   const reply = responseTime(s.responseTimeMins);
   const place = s.address ?? s.district.name;
-  const hasSubjects = s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0;
+  const topFee = Math.max(0, ...s.fees.map((f) => f.tuitionUGX));
+  const hasSubjects =
+    s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0 ||
+    Boolean(s.combType && s.combType !== 'NOT_APPLICABLE');
 
   return (
     <ProfilePage narrow>
@@ -242,7 +245,9 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               title={s.name}
               place={place}
               price={s.minFeeUGX !== null ? ugx(s.minFeeUGX) : null}
-              priceNote="per term, lowest class"
+              priceNote={
+                topFee > (s.minFeeUGX ?? 0) ? `to ${ugx(topFee)} per term` : 'per term, lowest class'
+              }
               actions={
                 <>
                   <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
@@ -271,17 +276,15 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
             <FactRow facts={topFacts} className="mt-4" />
 
-            {s.facilities.length > 0 && (
-              <Part id="facilities" title="Key features">
-                <KeyFeatures items={s.facilities.map((f) => f.name)} />
-              </Part>
+            {s.bursariesNote && (
+              <div className="mt-4">
+                <BursaryNote text={s.bursariesNote} />
+              </div>
             )}
 
-            {s.description && (
-              <Part id="about" title="Description">
-                <SummaryCard plain text={s.description} />
-              </Part>
-            )}
+            <Part id="about" title="School details">
+              <SchoolDetails s={s} />
+            </Part>
 
             {s.videoFile && (
               <Part id="video" title="Video">
@@ -314,11 +317,20 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </Part>
             )}
 
-            <FactRow facts={moreFacts} className="mt-5" />
-
             <Part id="fees" title="School fees">
               <FeesPivot fees={s.fees} year={s.feesYear} />
             </Part>
+
+            {hasSubjects && (
+              <Part id="subjects" title="Subjects">
+                <SchoolSubjects
+                  subjects={s.subjectsOLevel}
+                  combinations={s.combinationsALevel}
+                  combType={s.combType}
+                  vocational={s.vocationalSubjects}
+                />
+              </Part>
+            )}
 
             <div className="mt-5 space-y-2">
               <Fold id="apply" title="Applications" icon={ClipboardCheck} count={s.admissions.length}>
@@ -327,17 +339,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               {s.personnel.length > 0 && (
                 <Fold id="personnel" title="School personnel" icon={Users} count={s.personnel.length}>
                   <PersonnelGrid people={s.personnel} />
-                </Fold>
-              )}
-              {hasSubjects && (
-                <Fold id="subjects" title="Subjects and combinations" icon={BookOpen}>
-                  <SubjectsBlock
-                    rows={[
-                      { title: 'O-Level subjects', items: s.subjectsOLevel },
-                      { title: 'A-Level combinations', items: s.combinationsALevel },
-                      { title: 'Vocational subjects', items: s.vocationalSubjects },
-                    ]}
-                  />
                 </Fold>
               )}
               {s.results.length > 0 && (
@@ -374,6 +375,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 info={{
                   address: s.address,
                   district: s.district.name,
+                  country: label(s.country),
                   phone: s.phone,
                   email: s.email,
                   website: s.website,
@@ -476,12 +478,11 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           url: `${site}/schools/${s.slug}`,
           telephone: s.phone ?? undefined,
           email: s.email ?? undefined,
-          foundingDate: s.foundedYear ? String(s.foundedYear) : undefined,
           address: {
             '@type': 'PostalAddress',
             streetAddress: s.address ?? undefined,
             addressLocality: s.district.name,
-            addressCountry: 'UG',
+            addressCountry: { KENYA: 'KE', RWANDA: 'RW', TANZANIA: 'TZ' }[s.country] ?? 'UG',
           },
           geo: s.lat !== null ? { '@type': 'GeoCoordinates', latitude: s.lat, longitude: s.lng } : undefined,
           image: s.photos.map((p) => p.url),

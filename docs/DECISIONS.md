@@ -1221,3 +1221,31 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   (Cloudflare). It now uses `S3_INTERNAL_ENDPOINT` for its own requests; `S3_ENDPOINT` only signs links for browsers. Trouble
   with storage is logged and said, no longer reported as "not found". The storage CORS rules also cover `www.`.
 - The dashboard menu shows the all-white logo without a card (owner, 2026-12-28).
+- Dashboard home, richer (owner, 2026-12-28): number cards with a trend line and this week next to the one before; the chart
+  has total, daily average and best day, and for 7 and 14 days the period before as a dashed line; messages show their step
+  and a WhatsApp reply; message progress as one bar in parts (closed messages are left out); the next goal has a button.
+- **School form from the owner's Access form (owner, 2026-12-28).** One list of fields in `packages/shared/src/school-fields.ts`,
+  used by the dashboard, "Add a school", sign-up, the review page and the public page: School ID, name, type (14), category
+  (6), faith, curriculum, district, ownership, country, bursaries (text), UNEB centre, centre number and ranking, subjects, combination type,
+  combinations, vocational status and subjects, address, email, website, phones of the head teacher, bursar and director, and
+  the class + term fees table. WhatsApp and the map pin stay (owner). Photos and videos stay.
+  - Removed from the form and the public page: about, year founded, number of students, registration number, facilities. The
+    columns and what was saved are kept. "School facilities" left the plan table.
+  - Type, category and curriculum are translated to the old columns (levels, boarding, gender, curricula), so search works as
+    before. New filters: type of school, ownership. The facilities filter is gone.
+  - The phones of the bursar and the director are never sent by the public API.
+  - School IDs of the site start at 20001, so they never clash with the Access numbers (last one 15370).
+  - Lowest and highest fees (two columns of the Access table) are worked out from the class fees, not typed.
+  - Districts use our own official list: the Access list has doubles and typing mistakes. The 7,614 Access schools are not
+    imported (owner: only the form for now).
+- **Universities, institutes and courses from the same Access file (owner, 2026-12-28).** `packages/shared/src/institute-fields.ts`:
+  institute type (28), awarding category (3), ownership, country, awards, academic units, phones for inquiries (public),
+  registrar, vice chancellor and dean (private); courses: category (16), award (6), class (4), duration (13), study programme
+  (6), study format (3), key subjects, remarks. Stored as codes in text columns, checked by zod.
+  - Institute type sets our group (university / college / technical); award sets the class; course category sets the field of
+    study; duration sets the months. So search, filters and the old pages keep working. A course of weeks counts as 1 month.
+  - Sign-up still asks one of three groups; the exact type is chosen in the dashboard.
+  - About, year founded, students, accreditation and hostels stay for institutions: the owner removed them for schools only.
+  - Not on the site: the Access lists of occupations (careers), a subject of their own; and its users and billing tables.
+- Public words cut again, with the words of the Access form: type, category, faith, curriculum, fees (owner, 2026-12-28).
+  Terms, privacy and refunds are left in full.

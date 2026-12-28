@@ -18,16 +18,16 @@ const COLS: Group[][] = [
       title: 'Find & compare',
       links: [
         ['All schools', q({ category: 'schools' })],
-        ['Top-rated this year', q({ category: 'schools', sort: 'rating' })],
+        ['Top rated', q({ category: 'schools', sort: 'rating' })],
         ['Boarding schools', q({ category: 'schools', boarding: 'BOARDING' })],
-        ['International schools', q({ category: 'schools', curriculum: 'CAMBRIDGE,IB' })],
-        ['Compare side by side', '#compare'],
+        ['International schools', q({ category: 'schools', curriculum: 'CAMBRIDGE,OXFORD,IB' })],
+        ['Compare', '#compare'],
       ],
     },
     {
       title: 'By level',
       links: [
-        ['Nursery & kindergarten', q({ category: 'schools', level: 'KINDERGARTEN' })],
+        ['Daycare & nursery', q({ category: 'schools', level: 'KINDERGARTEN' })],
         ['Primary schools', q({ category: 'schools', level: 'PRIMARY' })],
         ['O-Level schools', q({ category: 'schools', level: 'O_LEVEL' })],
         ['A-Level schools', q({ category: 'schools', level: 'A_LEVEL' })],
@@ -36,7 +36,7 @@ const COLS: Group[][] = [
   ],
   [
     {
-      title: 'Universities & colleges',
+      title: 'Universities & institutes',
       links: [
         ['All institutions', q({ category: 'institutions' })],
         ['Degrees', q({ category: 'institutions', award: 'DEGREE' })],
@@ -221,9 +221,9 @@ export function SiteFooter({ content }: { content: SiteContent }) {
             id="footer-cta"
             className="mx-auto mt-3 max-w-xl font-heading text-[25px] leading-tight font-extrabold text-white md:text-[31px]"
           >
-            Save, compare and get replies
+            Save and compare
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px]">Everything in one free account.</p>
+          <p className="mx-auto mt-3 max-w-md text-[15px]">One free account.</p>
           <div className="mt-5 flex justify-center">
             <GetStartedButton />
           </div>

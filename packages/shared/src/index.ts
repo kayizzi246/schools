@@ -7,3 +7,5 @@ export * from './schemas';
 export * from './manage';
 export * from './plans';
 export * from './site-content';
+export * from './school-fields';
+export * from './institute-fields';

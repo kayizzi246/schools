@@ -20,7 +20,7 @@ export function tabGroups(kind: Kind): TabGroup[] {
         tabs: [
           { href: `${b}/profile`, label: 'Details' },
           { href: `${b}/photos`, label: 'Photos & documents' },
-          { href: `${b}/fees`, label: 'Fees & classes' },
+          { href: `${b}/fees`, label: 'School fees' },
           { href: `${b}/admissions`, label: 'Admissions' },
         ],
       },

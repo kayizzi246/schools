@@ -397,6 +397,15 @@ a.kpi:hover .kpi-go {
   }
 }
 
+/* A goal of the week: done is green, the one to do now has an orange edge. */
+.step-tile.is-done {
+  background-color: var(--dash-tint);
+  box-shadow: none;
+}
+.step-tile.is-next {
+  box-shadow: 0 0 0 2px #f39c32;
+}
+
 /* A person in a list: a square picture, two lines, details on the right. */
 .dash-person {
   display: flex;

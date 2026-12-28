@@ -54,6 +54,7 @@ test('a11y profile pages', async ({ page, request }) => {
 });
 
 test('a11y dashboards', async ({ page }) => {
+  test.slow(); // three logins and eight pages
   await login(page, '+256700000003');
   await audit(page, '/dashboard/school');
   await audit(page, '/dashboard/school/enquiries');

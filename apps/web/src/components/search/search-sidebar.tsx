@@ -16,20 +16,20 @@ type Help = { title: string; href: string; Icon: LucideIcon; tone: string };
 
 const CTA: Record<Category, { title: string; text: string; button: string; href: string }> = {
   schools: {
-    title: 'Not sure which one?',
-    text: 'Up to 3, side by side.',
+    title: 'Compare schools',
+    text: 'Up to 3.',
     button: 'Compare schools',
     href: '#compare',
   },
   institutions: {
-    title: 'Choosing a course?',
-    text: 'Up to 3, side by side.',
+    title: 'Compare courses',
+    text: 'Up to 3.',
     button: 'Compare programmes',
     href: '#compare',
   },
   materials: {
     title: 'Revise for free',
-    text: 'Papers, notes and guides.',
+    text: 'Papers and notes.',
     button: 'Free materials',
     href: '/materials?price=FREE',
   },
@@ -44,7 +44,7 @@ const HELP: (Help & { not?: Category })[] = [
     not: 'schools',
   },
   {
-    title: 'Universities & colleges',
+    title: 'Universities & institutes',
     href: '/institutions',
     Icon: GraduationCap,
     tone: 'bg-[#e7e2fb] text-[#4b2fa3]',
@@ -57,7 +57,7 @@ const HELP: (Help & { not?: Category })[] = [
     tone: 'bg-[#fdf0df] text-[#8a4b00]',
   },
   {
-    title: 'Compare side by side',
+    title: 'Compare',
     href: '#compare',
     Icon: GitCompareArrows,
     tone: 'bg-[#dff3e6] text-[#1d6b37]',

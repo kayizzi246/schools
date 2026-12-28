@@ -18,7 +18,7 @@ describe('Dashboards (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  async function newAccount(role: 'SCHOOL_ADMIN') {
+  async function newAccount(role: 'SCHOOL_ADMIN' | 'INSTITUTION_ADMIN') {
     const phone = randomPhone();
     const agent = request.agent(app.getHttpServer());
     await agent
@@ -95,6 +95,138 @@ describe('Dashboards (e2e)', () => {
     expect(log.map((l) => l.action)).toEqual(
       expect.arrayContaining(['create', 'update_profile', 'submit', 'reject', 'verify']),
     );
+  });
+
+  it('the school form: type, category and curriculum are translated; private phones stay private', async () => {
+    const { agent } = await newAccount('SCHOOL_ADMIN');
+    const form = {
+      name: 'Access Form Test School',
+      type: 'SECONDARY_SCHOOL',
+      category: 'GIRLS_BOARDING',
+      religion: 'CHRISTIAN',
+      curriculum: 'UNEB_OXFORD',
+      districtSlug: 'mukono',
+      ownership: 'CHURCH_OWNED',
+      country: 'UGANDA',
+      bursariesNote: 'Half bursaries',
+      unebCentre: 'Seeta Centre',
+      unebCentreNo: 'U0123',
+      unebRanking: '12',
+      subjectsOLevel: ['Physics'],
+      combType: 'SCIENCES_ONLY',
+      combinationsALevel: ['PCM'],
+      vocationalStatus: 'NON_VOCATIONAL',
+      vocationalSubjects: [],
+      address: 'Seeta',
+      phone: '0772000222',
+      bursarPhone: '0772000333',
+      directorPhone: '0772000444',
+    };
+    await agent
+      .post('/manage/school')
+      .send({ ...form, category: null })
+      .expect(400);
+    const { id } = (await agent.post('/manage/school').send(form).expect(201)).body as { id: string };
+    const s = await prisma.school.update({
+      where: { id },
+      data: { status: 'VERIFIED', description: 'Kept from before', planCode: 'STANDARD' },
+    });
+    expect(s).toMatchObject({
+      levels: ['O_LEVEL', 'A_LEVEL'],
+      gender: 'GIRLS',
+      boardingType: 'BOARDING',
+      curricula: ['UNEB', 'OXFORD'],
+      religion: 'CHRISTIAN',
+      ownership: 'CHURCH_OWNED',
+    });
+    expect(s.schoolNo).toBeGreaterThan(20000);
+
+    // What the dashboard gets can be sent back as it is; fields the form no longer asks are not emptied.
+    const mine = (await agent.get('/manage/school').expect(200)).body;
+    expect(mine.profile).toMatchObject({
+      ...form,
+      phone: '+256772000222',
+      bursarPhone: '+256772000333',
+      directorPhone: '+256772000444',
+    });
+    await agent.patch('/manage/school/profile').send(mine.profile).expect(200);
+    const again = await prisma.school.findUniqueOrThrow({ where: { id } });
+    expect(again).toMatchObject({ description: 'Kept from before', levels: ['O_LEVEL', 'A_LEVEL'] });
+
+    const page = JSON.stringify((await agent.get(`/schools/${s.slug}`).expect(200)).body);
+    expect(page).toContain('Half bursaries');
+    expect(page).not.toMatch(/772000333|772000444|bursarPhone|directorPhone/);
+    const found = await request(app.getHttpServer())
+      .get('/search?category=schools&schoolType=SECONDARY_SCHOOL&ownership=CHURCH_OWNED&religion=CHRISTIAN')
+      .expect(200);
+    expect(found.body.results.map((r: { id: string }) => r.id)).toEqual([id]);
+    await prisma.school.delete({ where: { id } });
+  });
+
+  it('the institute form: type group follows the list, courses of weeks, private phones, filters', async () => {
+    const { agent } = await newAccount('INSTITUTION_ADMIN');
+    const form = {
+      name: 'Access Form Test Institute',
+      type: 'UNIVERSITY',
+      instituteType: 'NURSING_MIDWIFERY',
+      category: 'DIPLOMA_AWARDING',
+      ownership: 'CHURCH_OWNED',
+      country: 'UGANDA',
+      academicUnits: ['Nursing'],
+      awards: ['Diplomas', 'Certificates'],
+      districtSlug: 'mukono',
+      phone: '0772000555',
+      registrarPhone: '0772000666',
+      vcPhone: '0772000777',
+      deanPhone: '0772000888',
+    };
+    const { id } = (await agent.post('/manage/institution').send(form).expect(201)).body as { id: string };
+    const course = {
+      name: 'First Aid Course',
+      category: 'MEDICAL',
+      award: 'CERTIFICATE_AWARD',
+      duration: 'WEEKS_2',
+      keySubjects: 'Biology',
+      remarks: 'Bring a uniform',
+      awardLevel: 'CERTIFICATE',
+      durationMonths: 1,
+      studyModes: ['HOLIDAY', 'ON_SITE'],
+      intakes: ['JAN'],
+      tuitionPerSemesterUGX: 200000,
+    };
+    await agent.post('/manage/institution/programmes').send(course).expect(201);
+    await agent
+      .post('/manage/institution/programmes')
+      .send({ ...course, name: 'Another', category: 'NOT_ON_THE_LIST' })
+      .expect(400);
+    const i = await prisma.institution.update({ where: { id }, data: { status: 'VERIFIED' } });
+    expect(i.type).toBe('COLLEGE');
+
+    const mine = (await agent.get('/manage/institution').expect(200)).body;
+    expect(mine.profile).toMatchObject({
+      ...form,
+      type: 'COLLEGE',
+      phone: '+256772000555',
+      registrarPhone: '+256772000666',
+      vcPhone: '+256772000777',
+      deanPhone: '+256772000888',
+    });
+    expect(mine.programmes[0]).toMatchObject(course);
+    await agent.patch('/manage/institution/profile').send(mine.profile).expect(200);
+
+    const page = JSON.stringify((await agent.get(`/institutions/${i.slug}`).expect(200)).body);
+    expect(page).toContain('NURSING_MIDWIFERY');
+    expect(page).not.toMatch(/77200066|77200077|77200088|registrarPhone|vcPhone|deanPhone/);
+    for (const q of [
+      'instituteType=NURSING_MIDWIFERY&awarding=DIPLOMA_AWARDING&ownership=CHURCH_OWNED',
+      'courseCategory=MEDICAL&mode=HOLIDAY',
+    ]) {
+      const found = await request(app.getHttpServer())
+        .get(`/search?category=institutions&view=institutions&${q}`)
+        .expect(200);
+      expect(found.body.results.map((r: { id: string }) => r.id)).toEqual([id]);
+    }
+    await prisma.institution.delete({ where: { id } });
   });
 
   it('fees on a live school go to review; the public keeps the old fees until approved', async () => {

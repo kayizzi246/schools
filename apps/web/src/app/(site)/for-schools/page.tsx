@@ -30,8 +30,8 @@ const FALLBACK: Plan[] = [
 ];
 
 const STEPS = [
-  { title: 'Create a free account', body: 'Add fees, photos and contacts.' },
-  { title: 'We check it', body: 'Within about 2 working days.' },
+  { title: 'Fill in the form', body: 'Type, category, fees, photos.' },
+  { title: 'We check it', body: 'About 2 working days.' },
   { title: 'Parents message you', body: 'Reply from your phone.' },
 ];
 
@@ -65,7 +65,7 @@ export default async function ForSchools() {
             List my school for free
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
-            Parents find you and message you.
+            Parents message you.
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"

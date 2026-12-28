@@ -5,17 +5,17 @@ const ITEMS: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: ShieldCheck,
     title: 'Verified',
-    text: 'We check every listing',
+    text: 'Every school',
   },
   {
     icon: Search,
     title: 'Free',
-    text: 'Search at no cost',
+    text: 'To search',
   },
   {
     icon: MessagesSquare,
-    title: 'Direct contact',
-    text: 'Call or WhatsApp the school',
+    title: 'Direct',
+    text: 'Call or WhatsApp',
   },
   {
     icon: Star,

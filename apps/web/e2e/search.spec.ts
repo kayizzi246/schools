@@ -46,7 +46,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Location', 'Religion', 'Fees per term', 'Type', 'Gender'];
+  const all = ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding', 'Gender'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
@@ -54,8 +54,8 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
     : width >= 1280
       ? all
       : width >= 1024
-        ? ['Level', 'Location', 'Religion', 'Fees per term', 'Type']
-        : ['Level', 'Religion', 'Fees per term'];
+        ? ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding']
+        : ['Level', 'Faith', 'Fees per term'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(nameBox(page)).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
@@ -224,7 +224,7 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   const panel = page.getByTestId('search-panel');
   await choose(page, 'Gender', 'Mixed');
   await expect(page).toHaveURL(/gender=MIXED/);
-  await choose(page, 'Religion', 'Catholic');
+  await choose(page, 'Faith', 'Catholic');
   await expect(page).toHaveURL(/religion=CATHOLIC.*gender=MIXED/);
   await expect(dropdown(panel, 'Gender')).toContainText('Mixed');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -235,7 +235,7 @@ test('each category has its own search page; old /search links redirect', async 
   await page.goto('/search?category=institutions&q=nursing');
   await expect(page).toHaveURL(/\/institutions\?q=nursing$/);
   await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText(
-    /Universities & colleges/i,
+    /Universities & institutes/i,
   );
   await page.goto('/materials');
   await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText(/E-Learning/i);
@@ -251,7 +251,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   await searchButton(page).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
-  await choose(page, 'Type', 'Boarding');
+  await choose(page, 'Boarding', 'Boarding');
   await expect(page).toHaveURL(/\/schools\/primary\?.*boarding=BOARDING/);
 });
 

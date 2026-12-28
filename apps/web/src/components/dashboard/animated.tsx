@@ -89,14 +89,15 @@ export function GaugeMeter({ value, children }: { value: number; children?: Reac
 export function Rings({
   rings,
   size = 168,
+  stroke = 13,
   children,
 }: {
   rings: { value: number; color: string }[];
   size?: number;
+  stroke?: number;
   children?: React.ReactNode;
 }) {
   const reduce = useReducedMotion();
-  const stroke = 13;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg aria-hidden viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, ImagePlus, MapPin, type LucideIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { label } from '@edu/shared';
+import { CATEGORY_OPTIONS, CURRICULUM_OPTIONS, label } from '@edu/shared';
 import { AuthHeading, authSubmit } from '@/components/auth/auth-ui';
 import { buttonVariants } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/input';
@@ -72,7 +72,11 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
   let todo: string[] = [];
   if (listing)
     todo = [
-      saved ? 'Add a description and phone number' : 'Fill in the details once more',
+      saved
+        ? listing.kind === 'school'
+          ? 'Add your phone and address'
+          : 'Add a description and phone number'
+        : 'Fill in the details once more',
       listing.kind === 'school' ? 'Add photos and your fees' : 'Add photos and your courses',
       'Send it to us. We check it, then it goes live',
     ];
@@ -124,8 +128,13 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
   if (!slot) return null;
   const school = f.role === 'SCHOOL_ADMIN';
   const chips = school
-    ? [...f.levels, ...(f.levels.length ? f.curricula : []), f.boardingType, f.gender]
-    : [f.type];
+    ? [
+        f.schoolType && label(f.schoolType),
+        CATEGORY_OPTIONS.find((o) => o.value === f.category)?.label,
+        // UNEB is chosen for them: shown once they are at that question.
+        f.category && CURRICULUM_OPTIONS.find((o) => o.value === f.curriculum)?.label,
+      ]
+    : [f.type && label(f.type)];
   return createPortal(
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 24 }}
@@ -162,7 +171,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
                 animate={{ scale: 1, opacity: 1 }}
                 className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[14px] font-medium text-[#14532d]"
               >
-                {label(c)}
+                {c}
               </motion.li>
             ))}
           </ul>

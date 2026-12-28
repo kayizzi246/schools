@@ -32,7 +32,7 @@ const PARENTS: Step[] = [
     Icon: Search,
     text: (
       <>
-        <b>Search</b> by level, place and fees.
+        <b>Search</b> by type, district and fees.
       </>
     ),
   },
@@ -40,7 +40,7 @@ const PARENTS: Step[] = [
     Icon: BadgeCheck,
     text: (
       <>
-        <b>Trust it</b>. We verify every listing.
+        <b>Verified</b> by us.
       </>
     ),
   },
@@ -48,7 +48,7 @@ const PARENTS: Step[] = [
     Icon: Heart,
     text: (
       <>
-        <b>Save</b> the ones you like.
+        <b>Save</b> what you like.
       </>
     ),
   },
@@ -56,7 +56,7 @@ const PARENTS: Step[] = [
     Icon: GitCompare,
     text: (
       <>
-        <b>Compare</b> up to 3 side by side.
+        <b>Compare</b> up to 3.
       </>
     ),
   },
@@ -64,7 +64,7 @@ const PARENTS: Step[] = [
     Icon: MessageSquare,
     text: (
       <>
-        <b>Send a message</b>, free. The school sees your name and phone.
+        <b>Message</b>, free. The school sees your name and phone.
       </>
     ),
   },
@@ -72,7 +72,7 @@ const PARENTS: Step[] = [
     Icon: Star,
     text: (
       <>
-        <b>Review</b> it. We read reviews before they show.
+        <b>Review</b> it.
       </>
     ),
   },
@@ -83,7 +83,7 @@ const SCHOOLS: Step[] = [
     Icon: Building2,
     text: (
       <>
-        <b>List it</b> free: fees, photos and contacts.
+        <b>List it</b> free.
       </>
     ),
   },
@@ -91,7 +91,7 @@ const SCHOOLS: Step[] = [
     Icon: ClipboardCheck,
     text: (
       <>
-        <b>We check it</b>, then it goes live. We also check later changes.
+        <b>We check it</b>, then it goes live.
       </>
     ),
   },
@@ -99,7 +99,7 @@ const SCHOOLS: Step[] = [
     Icon: Inbox,
     text: (
       <>
-        <b>Get messages</b> and reply from your inbox.
+        <b>Get messages</b> and reply.
       </>
     ),
   },
@@ -109,14 +109,14 @@ const PROMISES: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: ShieldCheck,
     title: 'Verified only',
-    body: 'Only checked listings show.',
+    body: 'We check every listing.',
   },
   {
     Icon: Tag,
     title: 'Featured is labelled',
-    body: 'Paid places always say “Featured”.',
+    body: 'Paid places say “Featured”.',
   },
-  { Icon: Star, title: 'Moderated reviews', body: 'One per person, read first.' },
+  { Icon: Star, title: 'Moderated reviews', body: 'One per person.' },
 ];
 
 /** Numbered steps down a dashed line, like a checklist. */
@@ -217,7 +217,7 @@ export default function HowItWorksPage() {
         <Block
           id="parents"
           eyebrow="Parents & students"
-          title="Find the right school or course"
+          title="Find a school or course"
           steps={PARENTS}
           cta={
             <>

@@ -14,6 +14,7 @@ export type PopularProgramme = {
   awardLevel: string;
   tuitionPerSemesterUGX: number;
   durationMonths: number;
+  duration?: string | null;
   institutionName: string;
 };
 export type PopularMaterial = {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Eye, Flame, Inbox, Star, Trophy, type LucideIcon } from 'lucide-react';
 import { Confetti, FillBar, Rings } from '@/components/dashboard/animated';
+import { cn } from '@/lib/utils';
 import { base, people, type Kind, type Week } from './types';
 
 const ratio = (g: { done: number; total: number }) => (g.total ? g.done / g.total : 1);
@@ -41,12 +42,15 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
     {
       color: '#3b66f0',
       title: 'Finish your profile',
-      text: `${profile.done}%`,
+      text: profile.done < 100 ? `${100 - profile.done}% left` : '',
       value: ratio(profile),
       href: `${b}/profile`,
     },
   ];
-  const allDone = goals.every((g) => g.value >= 1);
+  const done = goals.filter((g) => g.value >= 1).length;
+  const allDone = done === goals.length;
+  /** The first goal that is still open is the one to do now. */
+  const next = goals.findIndex((g) => g.value < 1);
 
   const [party, setParty] = useState(false);
   useEffect(() => {
@@ -73,32 +77,60 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
         <h2 id="week-title" className="text-[18px] text-ink md:text-[20px]">
           Your week
         </h2>
-        {week.streak > 0 && (
-          <p className="flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
-            <Flame className="size-4 shrink-0 text-orange-text" aria-hidden />
-            {week.streak}-week streak
-          </p>
-        )}
+        <div className="flex items-center gap-4">
+          {week.streak > 0 && (
+            <p className="flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
+              <Flame className="size-4 shrink-0 text-orange-text" aria-hidden />
+              {week.streak}-week streak
+            </p>
+          )}
+          <span aria-hidden className="flex gap-1.5 max-sm:hidden">
+            {goals.map((g) => (
+              <span
+                key={g.title}
+                className={cn(
+                  'h-2 w-8 rounded-full',
+                  g.value >= 1 ? 'bg-[#22a559]' : 'dark-track bg-[#e3e8ee]',
+                )}
+              />
+            ))}
+          </span>
+          <span className="text-[15px] font-bold text-ink tabular-nums">
+            {done} of {goals.length} done
+          </span>
+        </div>
       </div>
       <ul className="mt-4 grid gap-3 md:grid-cols-3" aria-label="Goals">
-        {goals.map((g) => {
+        {goals.map((g, i) => {
           const ok = g.value >= 1;
           return (
             <li key={g.title}>
-              <Link href={g.href} className="step-tile">
-                <Rings size={52} rings={[{ value: g.value, color: g.color }]}>
-                  {ok && <Check className="size-5 text-ok" aria-hidden />}
+              <Link href={g.href} className={cn('step-tile', ok && 'is-done', i === next && 'is-next')}>
+                <Rings size={62} stroke={7} rings={[{ value: g.value, color: ok ? '#22a559' : g.color }]}>
+                  {ok ? (
+                    <Check className="size-6 text-ok" strokeWidth={3} aria-hidden />
+                  ) : (
+                    <span className="text-[14px] font-extrabold text-ink tabular-nums">
+                      {Math.round(g.value * 100)}%
+                    </span>
+                  )}
                 </Rings>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] leading-tight font-medium text-ink">
+                  <span className="block text-[16.5px] leading-tight font-bold text-ink">
                     {g.title}
                     <span className="sr-only">{ok ? ' (done)' : ' (not done yet)'}</span>
                   </span>
-                  {g.text && (
+                  {g.text && !ok && (
                     <span className="mt-0.5 block text-[14.5px] text-muted tabular-nums">{g.text}</span>
                   )}
                 </span>
-                <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                {i === next ? (
+                  <span className="dash-cta inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-[14px] font-bold">
+                    Do it <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                ) : (
+                  <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+                )}
               </Link>
             </li>
           );

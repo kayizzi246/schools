@@ -298,6 +298,15 @@ export function ListingRow({
   );
 }
 
+const TELLING_TYPES = new Set([
+  'DAYCARE_NURSERY',
+  'DAYCARE_NURSERY_PRIMARY',
+  'INTERNATIONAL_SCHOOL',
+  'JUNIOR_SCHOOL',
+  'SPECIAL_NEEDS_SCHOOL',
+  'VOCATIONAL_SCHOOL',
+]);
+
 /** Schools with both secondary levels get one chip instead of two. */
 function levelChips(levels: string[]): string[] {
   const both = levels.includes('O_LEVEL') && levels.includes('A_LEVEL');
@@ -318,6 +327,8 @@ function school(r: SchoolResult): RowData {
       </span>
     ),
     chips: [
+      // Only the types the levels do not tell.
+      r.type && TELLING_TYPES.has(r.type) && label(r.type),
       ...levelChips(r.levels),
       label(r.boardingType),
       // Mixed schools and UNEB are the usual case: only the others are named.
@@ -346,7 +357,11 @@ function programme(r: ProgrammeResult): RowData {
         {r.distanceKm !== null && ` · ${r.distanceKm} km`}
       </span>
     ),
-    chips: [label(r.awardLevel), duration(r.durationMonths), ...r.studyModes.map((m) => label(m))],
+    chips: [
+      label(r.awardLevel),
+      duration(r.durationMonths, r.duration),
+      ...r.studyModes.map((m) => label(m)),
+    ],
     priceLabel: 'Tuition',
     price: ugx(r.tuitionPerSemester),
     priceUnit: '/ semester',

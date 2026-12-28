@@ -11,17 +11,18 @@ export interface SignUp {
   address: string;
   lat: number | null;
   lng: number | null;
-  levels: string[];
-  curricula: string[];
-  boardingType: string;
-  gender: string;
+  /** Schools: the lists of the school form (packages/shared/src/school-fields.ts). */
+  schoolType: string;
+  category: string;
+  curriculum: string;
+  /** Institutions. */
   type: string;
   /** The person. */
   name: string;
   phone: string;
   email: string;
 }
-export type StepId = 'role' | 'place' | 'levels' | 'days' | 'type' | 'you' | 'password';
+export type StepId = 'role' | 'place' | 'kind' | 'category' | 'type' | 'you' | 'password';
 
 export const EMPTY: SignUp = {
   role: '',
@@ -30,10 +31,9 @@ export const EMPTY: SignUp = {
   address: '',
   lat: null,
   lng: null,
-  levels: [],
-  curricula: ['UNEB'],
-  boardingType: '',
-  gender: '',
+  schoolType: '',
+  category: '',
+  curriculum: 'UNEB_ONLY',
   type: '',
   name: '',
   phone: '',
@@ -45,7 +45,7 @@ export const isVisitor = (next: string | null) => Boolean(next && !/^\/(dashboar
 
 /** The screens for each kind of account. */
 export function stepsFor(role: SignUp['role']): StepId[] {
-  if (role === 'SCHOOL_ADMIN') return ['role', 'place', 'levels', 'days', 'you', 'password'];
+  if (role === 'SCHOOL_ADMIN') return ['role', 'place', 'kind', 'category', 'you', 'password'];
   if (role === 'INSTITUTION_ADMIN') return ['role', 'place', 'type', 'you', 'password'];
   if (role === 'LEARNER') return ['you', 'password'];
   return ['role', 'you', 'password'];
@@ -72,10 +72,9 @@ export function listingOf(f: SignUp): Listing | null {
       kind: 'school',
       body: {
         ...base,
-        levels: f.levels,
-        curricula: f.curricula,
-        boardingType: f.boardingType,
-        gender: f.gender,
+        type: f.schoolType,
+        category: f.category,
+        curriculum: f.curriculum,
       },
     };
   if (f.role === 'INSTITUTION_ADMIN') return { kind: 'institution', body: { ...base, type: f.type } };

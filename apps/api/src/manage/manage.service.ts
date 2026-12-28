@@ -16,8 +16,15 @@ import {
   planFor,
   schoolPlan,
   INSTITUTION_PHOTO_LIMIT,
+  categoryOf,
+  categoryParts,
+  curriculaOf,
+  curriculumChoice,
+  levelsOfType,
   profileStrength,
+  typeOfLevels,
   programmeSchema,
+  institutionGroup,
   slugify,
   type ActivitiesInput,
   type AdmissionsInput,
@@ -171,7 +178,7 @@ export class ManageService {
             ...this.schoolData(s, d.id),
             slug,
             status: 'DRAFT',
-            facilities: { connect: s.facilities.map((f) => ({ slug: f })) },
+            facilities: { connect: (s.facilities ?? []).map((f) => ({ slug: f })) },
           },
         });
       } else {
@@ -192,30 +199,56 @@ export class ManageService {
     return { id, slug };
   }
 
+  /**
+   * The form's answers as columns (packages/shared/src/school-fields.ts): search works on levels, boarding, gender and
+   * curricula, so the type, category and curriculum are translated. `undefined` leaves a column as it is.
+   */
   schoolData(s: SchoolProfileInput, districtId: string) {
+    const type = s.type ?? typeOfLevels(s.levels ?? []);
+    const { boardingType, gender } = s.category ? categoryParts(s.category) : s;
     return {
       name: s.name,
-      description: s.description,
-      address: s.address,
+      type,
+      levels: type
+        ? levelsOfType(type, {
+            levels: s.levels,
+            combinations: s.combinationsALevel,
+            combType: s.combType,
+          })
+        : (s.levels ?? []),
+      boardingType: boardingType ?? 'DAY',
+      gender: gender ?? 'MIXED',
+      curricula: s.curriculum
+        ? curriculaOf(s.curriculum)
+        : s.curricula?.length
+          ? s.curricula
+          : ['UNEB' as const],
+      religion: s.religion ?? null,
+      ownership: s.ownership ?? null,
+      country: s.country,
       districtId,
-      lat: s.lat,
-      lng: s.lng,
+      bursariesNote: s.bursariesNote,
+      unebCentre: s.unebCentre,
+      unebCentreNo: s.unebCentreNo,
+      unebRanking: s.unebRanking,
+      subjectsOLevel: s.subjectsOLevel,
+      combType: s.combType ?? null,
+      combinationsALevel: s.combinationsALevel,
+      vocationalStatus: s.vocationalStatus ?? null,
+      vocationalSubjects: s.vocationalSubjects,
+      address: s.address,
       phone: s.phone,
+      bursarPhone: s.bursarPhone,
+      directorPhone: s.directorPhone,
       email: s.email,
       website: s.website,
       whatsapp: s.whatsapp,
+      lat: s.lat,
+      lng: s.lng,
+      description: s.description,
       foundedYear: s.foundedYear,
       studentsCount: s.studentsCount,
-      levels: s.levels,
-      boardingType: s.boardingType,
-      gender: s.gender,
-      curricula: s.curricula,
-      religion: s.religion ?? null,
-      ownership: s.ownership ?? null,
       registrationNo: s.registrationNo,
-      subjectsOLevel: s.subjectsOLevel,
-      combinationsALevel: s.combinationsALevel,
-      vocationalSubjects: s.vocationalSubjects,
     };
   }
 
@@ -234,7 +267,16 @@ export class ManageService {
       foundedYear: i.foundedYear,
       studentsCount: i.studentsCount,
       shortName: i.shortName,
-      type: i.type,
+      type: (i.instituteType && institutionGroup(i.instituteType)) || i.type,
+      instituteType: i.instituteType,
+      category: i.category,
+      ownership: i.ownership,
+      country: i.country,
+      academicUnits: i.academicUnits,
+      awards: i.awards,
+      registrarPhone: i.registrarPhone,
+      vcPhone: i.vcPhone,
+      deanPhone: i.deanPhone,
       accreditationNo: i.accreditationNo,
       hostels: i.hostels,
     };
@@ -359,30 +401,40 @@ export class ManageService {
       logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
       logoAi: /-ai\.webp$/.test(s.logoKey ?? ''),
       imageAi: MediaService.aiEnabled(),
+      /** "SchoolID" on the form. */
+      schoolNo: s.schoolNo,
       profile: {
         name: s.name,
-        description: s.description,
-        address: s.address,
+        type: s.type,
+        category: categoryOf(s.gender, s.boardingType),
+        religion: s.religion,
+        curriculum: curriculumChoice(s.curricula),
         districtSlug: s.district.slug,
-        lat: s.lat,
-        lng: s.lng,
-        phone: s.phone,
+        ownership: s.ownership,
+        country: s.country,
+        bursariesNote: s.bursariesNote,
+        unebCentre: s.unebCentre,
+        unebCentreNo: s.unebCentreNo,
+        unebRanking: s.unebRanking,
+        subjectsOLevel: s.subjectsOLevel,
+        combType: s.combType,
+        combinationsALevel: s.combinationsALevel,
+        vocationalStatus: s.vocationalStatus,
+        vocationalSubjects: s.vocationalSubjects,
+        address: s.address,
         email: s.email,
         website: s.website,
+        phone: s.phone,
+        bursarPhone: s.bursarPhone,
+        directorPhone: s.directorPhone,
         whatsapp: s.whatsapp,
-        foundedYear: s.foundedYear,
-        studentsCount: s.studentsCount,
+        lat: s.lat,
+        lng: s.lng,
+        // What the type, category and curriculum stand for; also keeps an answer that is not on the new lists.
         levels: s.levels,
         boardingType: s.boardingType,
         gender: s.gender,
         curricula: s.curricula,
-        religion: s.religion,
-        ownership: s.ownership,
-        registrationNo: s.registrationNo,
-        facilities: s.facilities.map((f) => f.slug),
-        subjectsOLevel: s.subjectsOLevel,
-        combinationsALevel: s.combinationsALevel,
-        vocationalSubjects: s.vocationalSubjects,
       },
       profileDoc: s.profileDocKey
         ? { name: s.profileDocName ?? 'School profile', url: publicUrl(s.profileDocKey) }
@@ -464,6 +516,15 @@ export class ManageService {
         name: i.name,
         shortName: i.shortName,
         type: i.type,
+        instituteType: i.instituteType,
+        category: i.category,
+        ownership: i.ownership,
+        country: i.country,
+        academicUnits: i.academicUnits,
+        awards: i.awards,
+        registrarPhone: i.registrarPhone,
+        vcPhone: i.vcPhone,
+        deanPhone: i.deanPhone,
         accreditationNo: i.accreditationNo,
         hostels: i.hostels,
         description: i.description,
@@ -498,6 +559,11 @@ export class ManageService {
         code: p.code,
         facultyName: p.faculty?.name ?? null,
         facultyField: p.faculty?.field ?? null,
+        category: p.category,
+        award: p.award,
+        duration: p.duration,
+        keySubjects: p.keySubjects,
+        remarks: p.remarks,
         awardLevel: p.awardLevel,
         durationMonths: p.durationMonths,
         studyModes: p.studyModes,
@@ -692,7 +758,7 @@ export class ManageService {
         where: { id },
         include: {
           _count: {
-            select: { photos: true, documents: true, fees: true, admissions: true, facilities: true },
+            select: { photos: true, documents: true, fees: true, admissions: true },
           },
           photos: { where: { isCover: true }, select: { id: true } },
         },
@@ -705,7 +771,6 @@ export class ManageService {
           documents: s._count.documents,
           fees: s._count.fees,
           admissions: s._count.admissions,
-          facilities: s._count.facilities,
         },
         'school',
       );
@@ -758,7 +823,10 @@ export class ManageService {
       });
       await this.prisma.school.update({
         where: { id },
-        data: { ...this.schoolData(s, d.id), facilities: { set: s.facilities.map((f) => ({ slug: f })) } },
+        data: {
+          ...this.schoolData(s, d.id),
+          ...(s.facilities && { facilities: { set: s.facilities.map((f) => ({ slug: f })) } }),
+        },
       });
       await this.audit.log({
         actorId: user.id,
@@ -808,7 +876,10 @@ export class ManageService {
         : await this.prisma.institution.findUniqueOrThrow({ where: { id } });
     const missing = [
       !full.phone && 'a phone number',
-      (full.description?.length ?? 0) < 50 && 'a description (at least 50 characters)',
+      // The school form has no description (owner, 2026-12-28).
+      kind === 'institution' &&
+        (full.description?.length ?? 0) < 50 &&
+        'a description (at least 50 characters)',
     ].filter(Boolean);
     if (missing.length) throw new BadRequestException(`Before submitting, add ${missing.join(' and ')}.`);
     if (kind === 'school')
@@ -1318,6 +1389,11 @@ export class ManageService {
       code: prog.code,
       facultyName: prog.faculty?.name ?? null,
       facultyField: prog.faculty?.field ?? null,
+      category: prog.category as ProgrammeInput['category'],
+      award: prog.award as ProgrammeInput['award'],
+      duration: prog.duration as ProgrammeInput['duration'],
+      keySubjects: prog.keySubjects,
+      remarks: prog.remarks,
       awardLevel: prog.awardLevel,
       durationMonths: prog.durationMonths,
       studyModes: prog.studyModes,

@@ -18,7 +18,23 @@ import {
   SCHOOL_OWNERSHIPS,
   STUDY_MODES,
 } from './constants';
+import {
+  COURSE_AWARDS,
+  COURSE_CATEGORIES,
+  COURSE_DURATIONS,
+  INSTITUTE_CATEGORIES,
+  INSTITUTE_TYPES,
+} from './institute-fields';
+import { normalizeUgPhone } from './phone';
 import { phoneSchema } from './schemas';
+import {
+  COMB_TYPES,
+  COUNTRIES,
+  CURRICULUM_CHOICES,
+  SCHOOL_CATEGORIES,
+  SCHOOL_TYPES,
+  VOCATIONAL_STATUSES,
+} from './school-fields';
 
 /** Schemas for the school / institution / provider / admin dashboards (shared by web forms and API pipes). */
 
@@ -59,6 +75,20 @@ const optPhone = z
   .nullable()
   .transform((v) => (v ? v : null))
   .pipe(phoneSchema.nullable());
+/** A school may be in Kenya, Rwanda or Tanzania too (the Country list of the form). */
+const schoolPhone = z
+  .string()
+  .max(20)
+  .optional()
+  .nullable()
+  .transform((v, ctx) => {
+    if (!v?.trim()) return null;
+    const near = v.replace(/[\s\-().]/g, '').match(/^(?:\+|00)(25[045]\d{9})$/);
+    const phone = near ? `+${near[1]}` : normalizeUgPhone(v);
+    if (phone) return phone;
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid phone number, like 0772 123 456' });
+    return z.NEVER;
+  });
 const coord = (min: number, max: number) =>
   z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
@@ -88,26 +118,80 @@ const listingBase = {
   studentsCount: optInt(0, 200_000),
 };
 
-export const schoolProfileSchema = z.object({
-  ...listingBase,
-  levels: z.array(z.enum(SCHOOL_LEVELS)).min(1, 'Pick at least one level'),
-  boardingType: z.enum(BOARDING_TYPES),
-  gender: z.enum(GENDERS),
-  curricula: z.array(z.enum(CURRICULA)).min(1, 'Pick at least one curriculum'),
-  religion: z.enum(RELIGIONS).nullable().optional(),
-  registrationNo: optText(60),
-  ownership: z.enum(SCHOOL_OWNERSHIPS).nullable().optional(),
-  facilities: z.array(z.string().max(60)).max(40).default([]),
+const pick = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess((v) => (v === '' ? null : v), z.enum(values).nullable().optional());
+
+/**
+ * A school, field by field as in the owner's Access form (owner, 2026-12-28; school-fields.ts), with WhatsApp and the
+ * map pin. The fields after "Before the new form" are no longer asked: left out, they stay as they were saved.
+ */
+export const schoolProfileFields = z.object({
+  name: listingBase.name,
+  type: pick(SCHOOL_TYPES),
+  category: pick(SCHOOL_CATEGORIES),
+  religion: pick(RELIGIONS),
+  curriculum: pick(CURRICULUM_CHOICES),
+  districtSlug: listingBase.districtSlug,
+  ownership: pick(SCHOOL_OWNERSHIPS),
+  country: z.enum(COUNTRIES).default('UGANDA'),
+  bursariesNote: optText(255),
+  unebCentre: optText(60),
+  unebCentreNo: optText(20),
+  unebRanking: optText(60),
   subjectsOLevel: names(40),
+  combType: pick(COMB_TYPES),
   combinationsALevel: names(40),
+  vocationalStatus: pick(VOCATIONAL_STATUSES),
   vocationalSubjects: names(30),
+  address: listingBase.address,
+  email: listingBase.email,
+  website: listingBase.website,
+  /** The head teacher's phone: the one parents see. */
+  phone: schoolPhone,
+  /** For us and the school only, never on the public page. */
+  bursarPhone: schoolPhone,
+  directorPhone: schoolPhone,
+  whatsapp: schoolPhone,
+  lat: listingBase.lat,
+  lng: listingBase.lng,
+  /** Asked only for types that do not say it (international, special needs, vocational). */
+  levels: z.array(z.enum(SCHOOL_LEVELS)).optional(),
+  // Before the new form (uploads and older pages still send them).
+  boardingType: z.enum(BOARDING_TYPES).optional(),
+  gender: z.enum(GENDERS).optional(),
+  curricula: z.array(z.enum(CURRICULA)).optional(),
+  description: listingBase.description.optional(),
+  foundedYear: listingBase.foundedYear.optional(),
+  studentsCount: listingBase.studentsCount.optional(),
+  registrationNo: optText(60).optional(),
+  facilities: z.array(z.string().max(60)).max(40).optional(),
 });
+type SchoolFieldValues = z.infer<typeof schoolProfileFields>;
+/** The type and the category are needed; older requests give the levels and the boarding type instead. */
+const schoolNeeds = (s: SchoolFieldValues, ctx: z.RefinementCtx) => {
+  const need = (path: string, message: string) =>
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+  if (!s.type && !s.levels?.length) need('type', 'Choose the type');
+  if (!s.category && !s.boardingType) need('category', 'Choose the category');
+};
+export const schoolProfileSchema = schoolProfileFields.superRefine(schoolNeeds);
 export type SchoolProfileInput = z.infer<typeof schoolProfileSchema>;
 
 export const institutionProfileSchema = z.object({
   ...listingBase,
   shortName: optText(20),
   type: z.enum(INSTITUTION_TYPES),
+  /** The owner's Access form (institute-fields.ts); `type` above follows the institute type. */
+  instituteType: pick(INSTITUTE_TYPES),
+  category: pick(INSTITUTE_CATEGORIES),
+  ownership: pick(SCHOOL_OWNERSHIPS),
+  country: z.enum(COUNTRIES).default('UGANDA'),
+  academicUnits: names(60),
+  awards: names(20),
+  /** `phone` is the one for inquiries. These three are for us and the institution only. */
+  registrarPhone: schoolPhone,
+  vcPhone: schoolPhone,
+  deanPhone: schoolPhone,
   accreditationNo: optText(60),
   hostels: z.boolean().default(false),
 });
@@ -132,10 +216,12 @@ export type FeesInput = z.infer<typeof feesSchema>;
  * A school the super admin adds (one form, or one row of an uploaded PDF / Excel table). It goes live at once:
  * no owner, status VERIFIED (owner, 2026-12-18). Fees are optional: one row per class, for one year.
  */
-export const adminSchoolSchema = schoolProfileSchema.extend({
-  feeYear: z.coerce.number().int().min(2020).max(2100).optional(),
-  fees: z.array(feeRowSchema).max(60).default([]),
-});
+export const adminSchoolSchema = schoolProfileFields
+  .extend({
+    feeYear: z.coerce.number().int().min(2020).max(2100).optional(),
+    fees: z.array(feeRowSchema).max(60).default([]),
+  })
+  .superRefine(schoolNeeds);
 export type AdminSchoolInput = z.infer<typeof adminSchoolSchema>;
 /** Many at once, after the admin checked the upload preview. */
 export const adminSchoolsImportSchema = z.object({
@@ -253,6 +339,12 @@ export const programmeSchema = z.object({
   code: optText(30),
   facultyName: optText(120),
   facultyField: z.string().max(40).nullable().optional(),
+  category: pick(COURSE_CATEGORIES),
+  award: pick(COURSE_AWARDS),
+  duration: pick(COURSE_DURATIONS),
+  keySubjects: optText(200).optional(),
+  remarks: optText(500).optional(),
+  /** "Class" on the form. */
   awardLevel: z.enum(AWARD_LEVELS),
   durationMonths: z.coerce.number().int().min(1).max(96),
   studyModes: z.array(z.enum(STUDY_MODES)).min(1, 'Pick at least one study mode'),
@@ -349,6 +441,10 @@ export type DecisionInput = z.infer<typeof decisionSchema>;
 /** Profile strength 0–100 with tips (shown in dashboards and used as a ranking signal). */
 export interface StrengthInput {
   description?: string | null;
+  address?: string | null;
+  /** Schools: the faith. */
+  religion?: string | null;
+  ownership?: string | null;
   phone?: string | null;
   email?: string | null;
   website?: string | null;
@@ -357,7 +453,6 @@ export interface StrengthInput {
   hasCover: boolean;
   fees?: number; // schools: fee rows
   admissions?: number;
-  facilities?: number;
   programmes?: number; // institutions
   documents: number;
   foundedYear?: number | null;
@@ -367,7 +462,6 @@ export function profileStrength(
   kind: 'school' | 'institution',
 ): { score: number; tips: string[] } {
   const checks: [boolean, number, string][] = [
-    [(x.description?.length ?? 0) >= 150, 15, 'Write a description of at least 150 characters'],
     [x.photos >= 3, 15, 'Add at least 3 photos'],
     [x.hasCover, 5, 'Choose a cover photo'],
     [Boolean(x.phone), 10, 'Add a phone number'],
@@ -375,16 +469,21 @@ export function profileStrength(
     [Boolean(x.website), 5, 'Add your website'],
     [x.lat !== null && x.lat !== undefined, 10, 'Set your location on the map'],
     [x.documents > 0, 10, 'Upload your registration or licence document'],
-    [Boolean(x.foundedYear), 5, 'Add the year you were founded'],
   ];
   if (kind === 'school') {
     checks.push(
       [(x.fees ?? 0) > 0, 10, 'Add fees for each class'],
-      [(x.facilities ?? 0) >= 3, 5, 'Tick your facilities'],
+      [Boolean(x.address), 10, 'Add your address'],
+      [Boolean(x.religion), 5, 'Choose your faith'],
+      [Boolean(x.ownership), 5, 'Choose your ownership'],
       [(x.admissions ?? 0) > 0, 5, 'Add admissions information'],
     );
   } else {
-    checks.push([(x.programmes ?? 0) >= 3, 20, 'Add your programmes (at least 3)']);
+    checks.push(
+      [(x.description?.length ?? 0) >= 150, 15, 'Write a description of at least 150 characters'],
+      [Boolean(x.foundedYear), 5, 'Add the year you were founded'],
+      [(x.programmes ?? 0) >= 3, 20, 'Add your programmes (at least 3)'],
+    );
   }
   const total = checks.reduce((a, [, w]) => a + w, 0);
   const got = checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0);

@@ -2,9 +2,17 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Eye, Heart, Inbox, type LucideIcon } from 'lucide-react';
+import {
+  CalendarCheck,
+  ChevronRight,
+  Eye,
+  GraduationCap,
+  Heart,
+  Inbox,
+  MessageCircleReply,
+  type LucideIcon,
+} from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { FillBar } from '@/components/dashboard/animated';
 import { MetricArea } from '@/components/dashboard/charts';
 import { label } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -42,6 +50,15 @@ export function ActivityCard({ days }: { days: Day[] }) {
   const m = METRICS.find((x) => x.key === metric)!;
   const shown = days.slice(-range);
   const total = sum(shown, metric);
+  const best = shown.reduce((a, d) => (d[metric] > a[metric] ? d : a), shown[0]!);
+  // The page has 30 days, so 7 and 14 days can be laid over the ones before.
+  const earlier = days.length >= range * 2 ? days.slice(-range * 2, -range) : null;
+  const daily = total / shown.length;
+  const facts: [string, string][] = [
+    ['Total', total.toLocaleString()],
+    ['A day', daily >= 10 ? Math.round(daily).toLocaleString() : daily.toFixed(1)],
+    ['Best day', `${best[metric].toLocaleString()} · ${fmt(best.date, { day: 'numeric', month: 'short' })}`],
+  ];
 
   return (
     <section aria-labelledby="stat-title" className="dash-card p-3 md:p-5">
@@ -93,64 +110,109 @@ export function ActivityCard({ days }: { days: Day[] }) {
           No {m.many} yet.
         </p>
       )}
+      {total > 0 && (
+        <dl className="mt-4 grid grid-cols-[1fr_1fr_1.35fr] gap-2 sm:gap-2.5">
+          {facts.map(([name, value]) => (
+            <div
+              key={name}
+              className="min-w-0 rounded-[12px] bg-[var(--panel)] px-2.5 py-2.5 sm:px-3.5 ring-1 ring-[var(--dash-edge)]"
+            >
+              <dt className="text-[13px] text-muted">{name}</dt>
+              <dd className="mt-0.5 text-[15px] leading-tight font-extrabold whitespace-nowrap text-ink tabular-nums sm:text-[17px] md:text-[20px]">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="mt-3">
         <MetricArea
           key={`${metric}-${range}`}
           name={m.name}
           color={m.color}
           label={`${m.name} per day, last ${range} days`}
-          data={shown.map((d) => ({
+          data={shown.map((d, i) => ({
             label: fmt(d.date, { day: 'numeric', month: 'short' }),
             value: d[metric],
+            ...(earlier && { before: earlier[i]![metric] }),
           }))}
         />
+        {earlier && (
+          <p className="mt-1 flex items-center justify-end gap-2 text-[13.5px] text-muted">
+            <span aria-hidden className="w-6 border-t-2 border-dashed border-[#8a93a8]" /> The {range} days
+            before
+          </p>
+        )}
       </div>
     </section>
   );
 }
 
-const STEP_BAR: Record<string, string> = {
-  NEW: 'bg-[#f59331]',
-  REPLIED: 'bg-[#8cc152]',
-  VISIT_BOOKED: 'bg-[#0f766e]',
-  ADMITTED: 'bg-[#22a559]',
+const STAGE: Record<string, { icon: LucideIcon; bar: string; tile: string }> = {
+  NEW: { icon: Inbox, bar: 'bg-[#3b66f0]', tile: 'bg-[#dfe8ff] text-[#2447a8]' },
+  REPLIED: { icon: MessageCircleReply, bar: 'bg-[#e5484d]', tile: 'bg-[#ffdfe2] text-[#a3202f]' },
+  VISIT_BOOKED: { icon: CalendarCheck, bar: 'bg-[#e07b12]', tile: 'bg-[#ffead2] text-[#8a4300]' },
+  ADMITTED: { icon: GraduationCap, bar: 'bg-[#1f9d57]', tile: 'bg-[#dcf5e5] text-[#17603a]' },
 };
 
-/** Where all messages stand on the way to admission. Each row opens that list. */
+/**
+ * Where the open messages stand on the way to admission: one bar in parts, then a row per step with its share. The
+ * colours are those of the Messages page. Each row opens that list.
+ */
 export function LeadJourney({ pipeline, base }: { pipeline: Record<string, number>; base: string }) {
-  const total = Object.values(pipeline).reduce((a, n) => a + n, 0);
+  const reduce = useReducedMotion();
+  const total = STEPS.reduce((a, s) => a + (pipeline[s] ?? 0), 0);
+  const share = (s: string) => (total ? ((pipeline[s] ?? 0) / total) * 100 : 0);
   return (
-    <section aria-labelledby="journey-title" className="dash-card p-3 md:p-4">
-      <h2 id="journey-title" className="px-1 text-[18px] text-ink md:text-[20px]">
-        Message progress
-      </h2>
-      <ul className="mt-3 space-y-0.5">
-        {STEPS.map((s) => (
-          <li key={s}>
-            <Link
-              href={`${base}/enquiries?status=${s}`}
-              className="group block rounded-[12px] px-1 py-2.5 hover:bg-[#f2f4f7]"
-            >
-              <span className="flex items-center justify-between gap-3 text-[15px]">
-                <span className="font-medium text-ink">{label(s)}</span>
-                <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
-                  {(pipeline[s] ?? 0).toLocaleString()}
-                  <ChevronRight
-                    className="size-4 text-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                    aria-hidden
-                  />
-                </span>
-              </span>
-              <span className="mt-2 block">
-                <FillBar
-                  value={total ? ((pipeline[s] ?? 0) / total) * 100 : 0}
-                  className={STEP_BAR[s]!}
-                  track="bg-[#e3e8ee] dark-track"
-                />
-              </span>
-            </Link>
-          </li>
+    <section aria-labelledby="journey-title" className="dash-card p-4 md:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="journey-title" className="text-[18px] text-ink md:text-[20px]">
+          Message progress
+        </h2>
+        <span className="text-[14.5px] font-bold text-muted tabular-nums">{total.toLocaleString()} open</span>
+      </div>
+      <div
+        aria-hidden
+        className="dark-track mt-4 flex h-3.5 gap-0.5 overflow-hidden rounded-full bg-[#e3e8ee]"
+      >
+        {STEPS.map((s, i) => (
+          <motion.span
+            key={s}
+            className={cn('block h-full', STAGE[s]!.bar)}
+            initial={reduce ? false : { width: 0 }}
+            animate={{ width: `${share(s)}%` }}
+            transition={{ duration: 0.8, delay: i * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
+          />
         ))}
+      </div>
+      <ul className="mt-3">
+        {STEPS.map((s) => {
+          const { icon: Icon, tile } = STAGE[s]!;
+          return (
+            <li key={s}>
+              <Link
+                href={`${base}/enquiries?status=${s}`}
+                className="dash-row group -mx-2 flex min-h-13 items-center gap-3 rounded-[12px] px-2 py-1.5"
+              >
+                <span
+                  aria-hidden
+                  className={cn('grid size-9 shrink-0 place-items-center rounded-[11px]', tile)}
+                >
+                  <Icon className="size-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1 text-[15.5px] font-semibold text-ink">{label(s)}</span>
+                <span className="text-[14px] text-muted tabular-nums">{Math.round(share(s))}%</span>
+                <span className="min-w-8 text-right text-[18px] font-extrabold text-ink tabular-nums">
+                  {(pipeline[s] ?? 0).toLocaleString()}
+                </span>
+                <ChevronRight
+                  className="size-4 text-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

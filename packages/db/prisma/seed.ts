@@ -30,6 +30,7 @@ import {
   FACULTIES,
   SUBJECTS,
   slugify,
+  typeOfLevels,
 } from '@edu/shared';
 
 const prisma = new PrismaClient();
@@ -593,6 +594,7 @@ async function schools(schoolAdminId: string, schoolStaffId: string) {
         name,
         slug: slugify(`${name} ${district.name}`),
         levels: kind.levels,
+        type: typeOfLevels(kind.levels),
         boardingType: boarding,
         gender,
         curricula,

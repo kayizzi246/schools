@@ -1,4 +1,4 @@
-import { label, TIMEZONE } from '@edu/shared';
+import { instituteLabel, label, TIMEZONE } from '@edu/shared';
 
 export const ugx = (n: number | null | undefined) =>
   n === null || n === undefined ? EMPTY : `UGX ${Math.round(n).toLocaleString('en-US')}`;
@@ -8,7 +8,9 @@ export { label };
 export const EMPTY = 'Not given';
 export const labels = (vals: readonly string[] | null | undefined) => (vals ?? []).map(label).join(' · ');
 
-export function duration(months: number) {
+/** `code`: a length from the owner's list (institute-fields.ts); needed for courses of a few weeks. */
+export function duration(months: number, code?: string | null) {
+  if (code) return instituteLabel('duration', code);
   if (months % 12 === 0) return `${months / 12} year${months === 12 ? '' : 's'}`;
   return `${months} months`;
 }

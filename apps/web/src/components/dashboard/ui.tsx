@@ -3,13 +3,23 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AlertTriangle, ChevronRight, Folder, Inbox, Loader2, type LucideIcon } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  Folder,
+  Inbox,
+  Loader2,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
 import type { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 // Charts live in ./charts (Recharts); re-exported so pages keep importing them from here.
+import { Sparkline } from './charts';
 export { AreaChart, BarChart, DonutChart, Sparkline } from './charts';
 
 /** The first two parts of a dashboard address: the section's home (e.g. /dashboard/school). */
@@ -133,16 +143,42 @@ export function KpiHead({
   );
 }
 
-/** One number card. */
+/** This week next to the one before: an arrow and the change. Nothing when both are zero. */
+function Change({ now, before }: { now: number; before: number }) {
+  if (!now && !before) return null;
+  const up = now >= before;
+  const Icon = up ? ArrowUpRight : ArrowDownRight;
+  const text = before ? `${Math.round((Math.abs(now - before) / before) * 100)}%` : `+${now}`;
+  return (
+    <span
+      title="This week, next to the week before"
+      className="inline-flex items-center gap-0.5 rounded-full bg-[var(--panel)] py-0.5 pr-2 pl-1.5 text-[13px] font-bold text-ink tabular-nums"
+    >
+      <Icon className={cn('size-3.5', up ? 'text-ok' : 'text-bad')} strokeWidth={3} aria-hidden />
+      <span className="sr-only">{up ? 'Up ' : 'Down '}</span>
+      {text}
+      <span className="sr-only"> on the week before</span>
+    </span>
+  );
+}
+
+/** One number card; with `trend` a small line of the last days, with `change` this week next to the one before. */
 export function Kpi({
   label,
   value,
   hint,
   href,
   icon,
+  trend,
+  change,
+  children,
 }: {
   label: string;
   value: React.ReactNode;
+  trend?: number[];
+  change?: { now: number; before: number };
+  /** Under the number, where the others have their line. */
+  children?: React.ReactNode;
   hint?: string;
   href?: string;
   icon?: LucideIcon;
@@ -150,12 +186,23 @@ export function Kpi({
   const body = (
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
-      <span className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <span className="mt-4 block">
         <span className="text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
           {value}
         </span>
-        {hint && <span className="text-[13.5px] text-[var(--k-ink)]">{hint}</span>}
       </span>
+      {(hint || change) && (
+        <span className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
+          {hint && <span className="text-[13.5px] text-[var(--k-ink)]">{hint}</span>}
+          {change && <Change {...change} />}
+        </span>
+      )}
+      {trend?.some(Boolean) && (
+        <span className="mt-2 -mb-1 block">
+          <Sparkline data={trend} color="var(--k)" />
+        </span>
+      )}
+      {children}
     </>
   );
   return href ? (

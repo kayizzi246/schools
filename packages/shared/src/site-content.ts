@@ -11,12 +11,12 @@ export const SITE_CONTENT_DEFAULTS = {
   /** Drawn in light green with the orange stroke. */
   heroHighlight: 'right school',
   heroAfter: 'for your child',
-  heroText: 'Real fees, reviews and results. All verified.',
-  heroTextPhone: 'Real fees, reviews and results. All verified.',
+  heroText: 'Fees, faith, curriculum and bursaries.',
+  heroTextPhone: 'Fees, faith, curriculum and bursaries.',
   /* Home: strip above the menu */
   stripOn: true,
   stripTitle: 'New year, new students.',
-  stripText: 'List my school free, verified within 2 working days',
+  stripText: 'List my school free',
   stripTextPhone: 'List my school free',
   stripButton: 'List now',
   /* Contacts: footer, legal pages and the dashboard's help link */
@@ -29,7 +29,7 @@ export const SITE_CONTENT_DEFAULTS = {
   linkedin: '',
   youtube: '',
   /* Footer */
-  footerText: 'Verified schools and colleges in Uganda.',
+  footerText: 'Schools and institutes in Uganda.',
 };
 export type SiteContent = typeof SITE_CONTENT_DEFAULTS;
 

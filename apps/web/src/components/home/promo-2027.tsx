@@ -25,10 +25,10 @@ export function Promo2027() {
       <div className="flex flex-1 flex-col gap-2 px-4 pt-4 pb-20 md:flex-row md:items-center md:justify-between md:gap-7 md:px-8 md:pt-5 md:pb-24 xl:px-16">
         <div className="md:max-w-[520px] xl:max-w-[640px]">
           <h3 className="text-[24px] text-white leading-[1.1] font-[800] tracking-[-0.02em] text-balance md:text-[32px] xl:text-[40px]">
-            Start 2027 at the right school
+            New school for 2027
           </h3>
           <p className="mt-2.5 text-[16px] leading-relaxed text-white/85 md:text-[17px] xl:text-[19px]">
-            See fees, read reviews, ask the school.
+            Day or boarding. UNEB or Cambridge.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
             <Link

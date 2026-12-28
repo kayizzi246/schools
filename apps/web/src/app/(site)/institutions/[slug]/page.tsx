@@ -41,6 +41,7 @@ import { TrackView } from '@/components/listing/track-view';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { Badge } from '@/components/ui/badge';
+import { instituteLabel } from '@edu/shared';
 import { duration, initials, label, labels, responseTime, ugx } from '@/lib/format';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
@@ -59,6 +60,12 @@ interface Institution {
   type: string;
   status: string;
   verified: boolean;
+  instituteType: string | null;
+  category: string | null;
+  ownership: string | null;
+  country: string;
+  academicUnits: string[];
+  awards: string[];
   accreditationNo: string | null;
   isAccredited: boolean;
   hostels: boolean;
@@ -86,6 +93,7 @@ interface Institution {
     name: string;
     awardLevel: string;
     durationMonths: number;
+    duration?: string | null;
     studyModes: string[];
     intakes: string[];
     tuitionPerSemesterUGX: number;
@@ -128,7 +136,11 @@ export default async function InstitutionPage({ params }: Props) {
   const modes = [...new Set(i.programmes.flatMap((p) => p.studyModes))];
   const awards = [...new Set(i.programmes.map((p) => p.awardLevel))];
   const topFacts: Fact[] = [
-    { label: 'Type', value: label(i.type), icon: Landmark },
+    {
+      label: 'Type',
+      value: i.instituteType ? instituteLabel('type', i.instituteType) : label(i.type),
+      icon: Landmark,
+    },
     { label: 'Programmes', value: String(i.programmes.length), icon: GraduationCap },
     ...(modes.length ? [{ label: 'Study modes', value: labels(modes), icon: Clock }] : []),
     ...(intakes.length ? [{ label: 'Intakes', value: labels(intakes), icon: CalendarDays }] : []),
@@ -137,10 +149,14 @@ export default async function InstitutionPage({ params }: Props) {
     i.isAccredited ? `Accredited${i.accreditationNo ? ` (${i.accreditationNo})` : ''}` : null,
     i.hostels ? 'Hostels available' : null,
     i.campuses.length > 1 ? `${i.campuses.length} campuses` : null,
-    awards.length ? `Awards: ${labels(awards)}` : null,
+    i.awards.length ? `Awards: ${i.awards.join(', ')}` : awards.length ? `Awards: ${labels(awards)}` : null,
   ].filter((x): x is string => Boolean(x));
   const moreFacts: Fact[] = (
     [
+      ['Category', i.category && instituteLabel('category', i.category)],
+      ['Ownership', i.ownership && label(i.ownership)],
+      ['Country', label(i.country)],
+      ['Academic units', i.academicUnits.join(', ') || null],
       ['Founded', i.foundedYear ? String(i.foundedYear) : null],
       ['Students', i.studentsCount?.toLocaleString() ?? null],
       ['Hostels', i.hostels ? 'Yes' : 'No'],
@@ -262,7 +278,7 @@ export default async function InstitutionPage({ params }: Props) {
                           <td className="px-3 py-3">
                             <Badge tone="blue">{label(p.awardLevel)}</Badge>
                           </td>
-                          <td className="px-3 py-3">{duration(p.durationMonths)}</td>
+                          <td className="px-3 py-3">{duration(p.durationMonths, p.duration)}</td>
                           <td className="px-3 py-3">{labels(p.studyModes)}</td>
                           <td className="px-3 py-3">{labels(p.intakes)}</td>
                           <td className="px-3 py-3 font-bold whitespace-nowrap text-ink">

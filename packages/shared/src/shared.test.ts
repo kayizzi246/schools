@@ -12,6 +12,14 @@ import {
   bursarySchema,
   SITE_CONTENT_DEFAULTS,
   siteContentSchema,
+  instituteOptions,
+  STUDY_PROGRAMMES,
+  STUDY_FORMATS,
+  COURSE_CLASS_OPTIONS,
+  COURSE_CATEGORIES,
+  FACULTIES,
+  fieldOfCategory,
+  durationOf,
 } from './index';
 
 describe('normalizeUgPhone', () => {
@@ -83,6 +91,28 @@ import {
   videoEmbedUrl,
   videoUrlSchema,
 } from './index';
+import {
+  COMB_TYPES,
+  COUNTRIES,
+  CURRICULUM_CHOICES,
+  FAITH_OPTIONS,
+  OWNERSHIP_OPTIONS,
+  RELIGIONS,
+  SCHOOL_CATEGORIES,
+  SCHOOL_OWNERSHIPS,
+  SCHOOL_TYPES,
+  VOCATIONAL_STATUSES,
+  categoryLabel,
+  categoryOf,
+  categoryParts,
+  curriculaOf,
+  curriculumChoice,
+  feeClassText,
+  label,
+  levelsOfType,
+  readFeeClass,
+  typeOfLevels,
+} from './index';
 import { feesSchema, materialSchema, parseCsv, profileStrength, schoolProfileSchema } from './manage';
 
 describe('manage schemas', () => {
@@ -145,7 +175,9 @@ describe('manage schemas', () => {
     expect(r.tips).toContain('Add at least 3 photos');
     const full = profileStrength(
       {
-        description: 'x'.repeat(200),
+        address: 'Kira Road',
+        religion: 'SDA',
+        ownership: 'PRIVATE',
         phone: '1',
         email: 'a',
         website: 'w',
@@ -154,13 +186,74 @@ describe('manage schemas', () => {
         hasCover: true,
         fees: 4,
         admissions: 1,
-        facilities: 5,
         documents: 1,
-        foundedYear: 1990,
       },
       'school',
     );
     expect(full).toEqual({ score: 100, tips: [] });
+  });
+});
+
+describe('school form (the lists of the Access form)', () => {
+  const base = { name: 'Test School', districtSlug: 'kampala' };
+  it('needs a type and a category; older requests may give levels and boarding instead', () => {
+    const paths = (x: object) =>
+      schoolProfileSchema.safeParse(x).error?.issues.map((i) => i.path.join('.')) ?? [];
+    expect(paths(base)).toEqual(['type', 'category']);
+    expect(paths({ ...base, type: 'PRIMARY_SCHOOL', category: 'MIXED_DAY' })).toEqual([]);
+    expect(paths({ ...base, levels: ['PRIMARY'], boardingType: 'DAY' })).toEqual([]);
+    expect(paths({ ...base, type: 'Primary School', category: 'MIXED_DAY' })).toContain('type');
+  });
+  it('leaves out what the form no longer asks, so it stays as saved', () => {
+    const r = schoolProfileSchema.parse({ ...base, type: 'PRIMARY_SCHOOL', category: 'MIXED_DAY' });
+    for (const k of ['description', 'foundedYear', 'studentsCount', 'registrationNo', 'facilities'])
+      expect(r).not.toHaveProperty(k);
+    expect(r).toMatchObject({ country: 'UGANDA', bursarPhone: null });
+  });
+  it('takes phones of the four countries', () => {
+    const phone = (bursarPhone: string) =>
+      schoolProfileSchema.safeParse({ ...base, type: 'PRIMARY_SCHOOL', category: 'MIXED_DAY', bursarPhone })
+        .data?.bursarPhone;
+    expect(phone('772 869343')).toBe('+256772869343');
+    expect(phone('+254 712 345678')).toBe('+254712345678');
+    expect(phone('12345')).toBeUndefined();
+  });
+  it('every type gives levels, and levels give the type back', () => {
+    for (const t of SCHOOL_TYPES)
+      expect(levelsOfType(t, { levels: ['PRIMARY'] }).length, t).toBeGreaterThan(0);
+    expect(levelsOfType('SECONDARY_SCHOOL')).toEqual(['O_LEVEL']);
+    expect(levelsOfType('SECONDARY_SCHOOL', { combinations: ['PCM'] })).toEqual(['O_LEVEL', 'A_LEVEL']);
+    expect(levelsOfType('PRIMARY_SCHOOL', { combinations: ['PCM'] })).toEqual(['PRIMARY']);
+    for (const t of ['NURSERY_SCHOOL', 'NURSERY_PRIMARY', 'PRIMARY_SCHOOL', 'SECONDARY_O_A_LEVEL'] as const)
+      expect(typeOfLevels(levelsOfType(t))).toBe(t);
+    expect(typeOfLevels(['PRIMARY', 'O_LEVEL'])).toBeNull();
+  });
+  it('category and curriculum go there and back', () => {
+    for (const c of SCHOOL_CATEGORIES) {
+      const p = categoryParts(c);
+      expect(categoryOf(p.gender, p.boardingType)).toBe(c);
+    }
+    for (const c of CURRICULUM_CHOICES) expect(curriculumChoice(curriculaOf(c))).toBe(c);
+    expect(categoryOf('MIXED', 'BOARDING')).toBeNull();
+    expect(categoryLabel('MIXED', 'BOARDING')).toBe('Mixed Boarding');
+    expect(curriculumChoice(['IB'])).toBeNull();
+  });
+  it('every option has its own words', () => {
+    for (const v of [...SCHOOL_TYPES, ...COUNTRIES, ...COMB_TYPES, ...VOCATIONAL_STATUSES])
+      expect(label(v)).not.toBe(v);
+    expect(FAITH_OPTIONS.map((o) => o.value).sort()).toEqual([...RELIGIONS].sort());
+    expect(OWNERSHIP_OPTIONS.map((o) => o.value).sort()).toEqual([...SCHOOL_OWNERSHIPS].sort());
+  });
+  it('fees: the class says day or boarding', () => {
+    expect(readFeeClass('P1 Boarding', 'BOTH')).toEqual({ classLabel: 'P1', boardingType: 'BOARDING' });
+    expect(readFeeClass('S1 – S2 (Day)', 'BOTH')).toEqual({ classLabel: 'S1 – S2', boardingType: 'DAY' });
+    expect(readFeeClass('P7', 'BOARDING')).toEqual({ classLabel: 'P7', boardingType: 'BOARDING' });
+    expect(readFeeClass('Boarding', 'BOTH')).toEqual({ classLabel: 'Boarding', boardingType: 'DAY' });
+    for (const b of ['DAY', 'BOARDING', 'BOTH'])
+      for (const boardingType of ['DAY', 'BOARDING'] as const) {
+        const fee = { classLabel: 'P1', boardingType };
+        expect(readFeeClass(feeClassText(fee, b), b)).toEqual(fee);
+      }
   });
 });
 
@@ -252,12 +345,7 @@ describe('school plans (owner subscription model, 2026-12-14)', () => {
     expect(planFor('video')).toBe('FEATURED');
     expect(planFor('map')).toBe('FEATURED');
     expect(planFor('fees')).toBe('FREE');
-    expect(schoolPlanFeatureList('FREE')).toEqual([
-      'Contact info',
-      'Fees structure',
-      'School facilities',
-      'Up to 2 photos',
-    ]);
+    expect(schoolPlanFeatureList('FREE')).toEqual(['Contact info', 'Fees structure', 'Up to 2 photos']);
   });
   it('video links: YouTube, Vimeo and Facebook embed; anything else is refused', () => {
     expect(videoEmbedUrl('https://www.youtube.com/watch?v=abcdefghijk&t=3')).toBe(
@@ -293,5 +381,22 @@ describe('school plans (owner subscription model, 2026-12-14)', () => {
     expect(schoolApplicationSchema.parse({ ...base, childDob: '' }).childDob).toBeNull();
     expect(schoolApplicationSchema.safeParse({ ...base, childDob: '2999-01-01' }).success).toBe(false);
     expect(schoolApplicationSchema.safeParse({ ...base, childName: 'A' }).success).toBe(false);
+  });
+});
+
+describe("institute lists (the owner's Access file)", () => {
+  it('has every entry of each drop-down', () => {
+    const n = (l: Parameters<typeof instituteOptions>[0]) => instituteOptions(l).length;
+    expect([n('type'), n('category'), n('course'), n('award'), n('duration')]).toEqual([28, 3, 16, 6, 13]);
+    expect([STUDY_PROGRAMMES.length, STUDY_FORMATS.length, COURSE_CLASS_OPTIONS.length]).toEqual([6, 3, 4]);
+  });
+  it('every course category has a field of study the search knows', () => {
+    const fields = FACULTIES.map((f) => f.slug) as string[];
+    for (const c of COURSE_CATEGORIES) expect(fields).toContain(fieldOfCategory(c));
+  });
+  it('reads a length from months, never as weeks', () => {
+    expect(durationOf(36)).toBe('YEARS_3');
+    expect(durationOf(1)).toBeNull();
+    expect(durationOf(18)).toBeNull();
   });
 });

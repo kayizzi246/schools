@@ -6,21 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  Baby,
-  Backpack,
-  BedDouble,
-  BookOpen,
   Building2,
   Check,
   ChevronRight,
-  GraduationCap,
-  House,
   Landmark,
   Loader2,
   Mail,
   Phone,
   School,
-  Sun,
   UserRound,
   UserRoundCheck,
   Wrench,
@@ -28,17 +21,16 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  BOARDING_TYPES,
-  CURRICULA,
+  CATEGORY_OPTIONS,
+  CURRICULUM_OPTIONS,
   DISTRICTS,
-  GENDERS,
   INSTITUTION_TYPES,
-  SCHOOL_LEVELS,
+  SCHOOL_TYPES,
   homeFor,
   label,
   registerSchema,
   safeNextPath,
-  schoolProfileSchema,
+  schoolProfileFields,
   type Role,
 } from '@edu/shared';
 import {
@@ -74,13 +66,6 @@ const DRAFT = 'signup';
 type Errors = Partial<Record<keyof SignUp | 'password', string>>;
 
 const ICONS: Record<string, LucideIcon> = {
-  KINDERGARTEN: Baby,
-  PRIMARY: Backpack,
-  O_LEVEL: BookOpen,
-  A_LEVEL: GraduationCap,
-  DAY: Sun,
-  BOARDING: BedDouble,
-  BOTH: House,
   UNIVERSITY: Landmark,
   COLLEGE: Building2,
   TECHNICAL: Wrench,
@@ -213,17 +198,16 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     const { name, phone, email, password: secret } = registerSchema.shape;
     switch (id) {
       case 'place':
-        if (!schoolProfileSchema.shape.name.safeParse(f.listingName).success)
+        if (!schoolProfileFields.shape.name.safeParse(f.listingName).success)
           bad.listingName = school ? 'Enter the full name of the school' : 'Enter the full name';
         if (!f.districtSlug) bad.districtSlug = f.address ? 'Pick the district' : 'Enter your location';
         break;
-      case 'levels':
-        if (!f.levels.length) bad.levels = 'Pick at least one level';
-        if (!f.curricula.length) bad.curricula = 'Pick at least one curriculum';
+      case 'kind':
+        if (!f.schoolType) bad.schoolType = 'Pick one';
         break;
-      case 'days':
-        if (!f.boardingType) bad.boardingType = 'Pick one';
-        if (!f.gender) bad.gender = 'Pick one';
+      case 'category':
+        if (!f.category) bad.category = 'Pick one';
+        if (!f.curriculum) bad.curriculum = 'Pick one';
         break;
       case 'type':
         if (!f.type) bad.type = 'Pick one';
@@ -294,8 +278,8 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
     place: school
       ? ['Register your school', 'Its name and where it is.']
       : ['Register your institution', 'Its name and where it is.'],
-    levels: ['Which levels do you teach?', 'Pick all you have.'],
-    days: ['Who comes to your school?', 'Parents search by this.'],
+    kind: ['What type of school?', 'Pick one.'],
+    category: ['Who comes to your school?', 'Parents search by this.'],
     type: ['What is it?', 'Add your courses later.'],
     you: [
       hasPage ? 'And you?' : 'What is your name?',
@@ -419,49 +403,36 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
             </>
           )}
 
-          {step === 'levels' && (
-            <>
-              <Choices
-                many
-                name="levels"
-                legend="Levels"
-                value={f.levels}
-                onChange={(levels) => change({ levels })}
-                options={opts(SCHOOL_LEVELS)}
-                error={errors.levels}
-              />
-              <Choices
-                many
-                name="curricula"
-                legend="Curriculum"
-                value={f.curricula}
-                onChange={(curricula) => change({ curricula })}
-                options={plain(CURRICULA)}
-                error={errors.curricula}
-                className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-              />
-            </>
+          {step === 'kind' && (
+            <Choices
+              name="school-type"
+              legend={title}
+              hideLegend
+              value={[f.schoolType]}
+              onChange={([v = '']) => change({ schoolType: v })}
+              options={plain(SCHOOL_TYPES)}
+              error={errors.schoolType}
+              className="grid grid-cols-2 gap-2.5"
+            />
           )}
 
-          {step === 'days' && (
+          {step === 'category' && (
             <>
               <Choices
-                name="boarding"
-                legend="Day or boarding"
-                value={[f.boardingType]}
-                onChange={([v = '']) => change({ boardingType: v })}
-                options={opts(BOARDING_TYPES)}
-                error={errors.boardingType}
-                className="grid gap-2.5 sm:grid-cols-3"
+                name="category"
+                legend="Category"
+                value={[f.category]}
+                onChange={([v = '']) => change({ category: v })}
+                options={CATEGORY_OPTIONS}
+                error={errors.category}
               />
               <Choices
-                name="gender"
-                legend="Boys or girls"
-                value={[f.gender]}
-                onChange={([v = '']) => change({ gender: v })}
-                options={plain(GENDERS)}
-                error={errors.gender}
-                className="grid grid-cols-3 gap-2.5"
+                name="curriculum"
+                legend="Curriculum"
+                value={[f.curriculum]}
+                onChange={([v = '']) => change({ curriculum: v })}
+                options={CURRICULUM_OPTIONS}
+                error={errors.curriculum}
               />
             </>
           )}

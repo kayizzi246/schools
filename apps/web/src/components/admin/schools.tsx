@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { CheckCircle2, Download, ExternalLink, FileUp, TriangleAlert, Upload, X } from 'lucide-react';
 import { PageHeader, Panel } from '@/components/dashboard/ui';
-import { TextField } from '@/components/dashboard/fields';
 import { FormAlert, useSubmit } from '@/components/forms';
+import { FeeLines, feesOf, type FeeLine } from '@/components/portal/fee-lines';
 import { ProfileForm } from '@/components/portal/profile-form';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -13,22 +13,16 @@ import { api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
 import { label, ugx } from '@/lib/format';
 
-const digits = (v: string) => Number(v.replace(/[^\d]/g, '')) || 0;
-
 // ───────────────────────── add one school ─────────────────────────
+
+const NO_FEES: FeeLine[] = [{ classText: '', amount: '', requirementsUGX: null }];
 
 /** The super admin adds a school; it is live at once (owner, 2026-12-18). */
 export function AdminAddSchool() {
-  const [day, setDay] = useState('');
-  const [boarding, setBoarding] = useState('');
+  const [lines, setLines] = useState<FeeLine[]>(NO_FEES);
   const [added, setAdded] = useState<{ name: string; slug: string }[]>([]);
-  const fees = () => {
-    const rows = [
-      ...(digits(day) ? [{ classLabel: 'All classes', boardingType: 'DAY', tuitionUGX: digits(day) }] : []),
-      ...(digits(boarding)
-        ? [{ classLabel: 'All classes', boardingType: 'BOARDING', tuitionUGX: digits(boarding) }]
-        : []),
-    ];
+  const fees = (boardingType: string) => {
+    const rows = feesOf(lines, boardingType);
     return rows.length ? { fees: rows, feeYear: new Date().getFullYear() } : {};
   };
   return (
@@ -62,26 +56,12 @@ export function AdminAddSchool() {
         mode="admin"
         onSaved={(c) => {
           if (c) setAdded((a) => [{ name: c.name, slug: c.slug }, ...a]);
-          setDay('');
-          setBoarding('');
+          setLines(NO_FEES);
         }}
         extraPayload={fees}
         extra={
-          <Panel title="Fees per term" subtitle="Optional, e.g. 450,000">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label="Day fees (UGX)"
-                inputMode="numeric"
-                value={day}
-                onChange={(v) => setDay(v.replace(/[^\d,]/g, ''))}
-              />
-              <TextField
-                label="Boarding fees (UGX)"
-                inputMode="numeric"
-                value={boarding}
-                onChange={(v) => setBoarding(v.replace(/[^\d,]/g, ''))}
-              />
-            </div>
+          <Panel title="School fees structure" subtitle="For one term, in UGX">
+            <FeeLines lines={lines} onChange={setLines} both />
           </Panel>
         }
       />

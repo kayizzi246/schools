@@ -8,28 +8,28 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
   {
     href: '/schools',
     title: 'Schools',
-    text: 'Nursery to A-Level',
+    text: 'Daycare to A-Level',
     icon: School,
     tone: 'bg-[#facc15] text-[#422006]',
   },
   {
     href: '/institutions',
-    title: 'Universities & colleges',
-    text: 'Courses and tuition',
+    title: 'Universities & institutes',
+    text: 'Courses and fees',
     icon: GraduationCap,
     tone: 'bg-[#38bdf8] text-[#082f49]',
   },
   {
     href: '/materials',
     title: 'Past papers & notes',
-    text: 'From verified teachers',
+    text: 'PLE, UCE, UACE',
     icon: BookOpen,
     tone: 'bg-[#f472b6] text-[#500724]',
   },
   {
     href: '/bursaries',
     title: 'Bursaries',
-    text: 'Help with fees',
+    text: 'Half or full',
     icon: HandCoins,
     tone: 'bg-[#fb923c] text-[#431407]',
   },
@@ -48,7 +48,7 @@ export function ExploreBlocks() {
           id="explore-title"
           className="text-center text-[25px] leading-[1.15] font-[800] tracking-[-0.02em] text-[#111111] md:text-[33px]"
         >
-          What are you looking for?
+          Start here
         </h2>
         {/* Larger since 2026-12-17 (owner: "make it bigger"); it was 1200px with lower tiles. */}
         <div className="mx-auto max-w-[1480px]">

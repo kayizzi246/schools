@@ -58,7 +58,7 @@ const BENEFITS = [
     text: 'Fees per class or programme, so you can plan before you visit.',
   },
   { icon: Phone, title: 'Who to call', text: 'Contacts of the school or university, and how to apply.' },
-  { icon: Star, title: 'Results and reviews', text: 'Exam results, facilities and what other parents say.' },
+  { icon: Star, title: 'Results and reviews', text: 'Exam results, subjects and what other parents say.' },
   {
     icon: GitCompareArrows,
     title: 'The full list, and Compare',

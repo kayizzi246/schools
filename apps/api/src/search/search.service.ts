@@ -416,6 +416,10 @@ export class SearchService {
       w.push(sql`s.curricula && ${p.curriculum}::"Curriculum"[]`);
     if (p.religion?.length && !skip('religion'))
       w.push(sql`s.religion IN (${join(p.religion.map((r) => sql`${r}::"Religion"`))})`);
+    if (p.schoolType?.length && !skip('schoolType'))
+      w.push(sql`s.type IN (${join(p.schoolType.map((t) => sql`${t}::"SchoolType"`))})`);
+    if (p.ownership?.length && !skip('ownership'))
+      w.push(sql`s.ownership IN (${join(p.ownership.map((o) => sql`${o}::"SchoolOwnership"`))})`);
     if (p.ratingMin && !skip('ratingMin')) w.push(sql`s."avgRating" >= ${p.ratingMin}`);
     if (p.facilities?.length && !skip('facilities'))
       w.push(
@@ -473,7 +477,7 @@ export class SearchService {
       const from = sql`FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(w, ' AND ')}`;
       return {
         count: sql`SELECT s.id ${from}`,
-        rows: sql`SELECT s.id, s.slug, s.name, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
+        rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, s."boardingType"::text AS "boardingType", s.gender::text AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district, s.address,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey",
@@ -503,6 +507,7 @@ export class SearchService {
       lng: r.lng as number | null,
       district: r.district as string,
       address: (r.address as string | null) || null,
+      type: r.type as string | null,
       levels: r.levels as string[],
       boardingType: r.boardingType as string,
       gender: r.gender as string,
@@ -531,6 +536,13 @@ export class SearchService {
     const types = p.type?.filter((t) => (INSTITUTION_TYPES as readonly string[]).includes(t));
     if (types?.length && !skip('type'))
       w.push(sql`i.type IN (${join(types.map((t) => sql`${t}::"InstitutionType"`))})`);
+    if (p.instituteType?.length && !skip('instituteType'))
+      w.push(sql`i."instituteType" IN (${join(p.instituteType)})`);
+    if (p.awarding?.length && !skip('awarding')) w.push(sql`i.category IN (${join(p.awarding)})`);
+    if (p.ownership?.length && !skip('ownership'))
+      w.push(sql`i.ownership IN (${join(p.ownership.map((o) => sql`${o}::"SchoolOwnership"`))})`);
+    if (p.courseCategory?.length && !skip('courseCategory'))
+      w.push(sql`pr.category IN (${join(p.courseCategory)})`);
     if (p.award?.length && !skip('award'))
       w.push(sql`pr."awardLevel" IN (${join(p.award.map((a) => sql`${a}::"AwardLevel"`))})`);
     if (p.faculty?.length && !skip('faculty'))
@@ -593,7 +605,7 @@ export class SearchService {
       if (excludeIds.length) w.push(sql`pr.id NOT IN (${join(excludeIds)})`);
       // Featured: at most one programme per institution so one institution can't take all slots.
       const from = sql`FROM "Programme" pr JOIN "Institution" i ON i.id = pr."institutionId" JOIN "District" d ON d.id = i."districtId" WHERE ${join(w, ' AND ')}`;
-      const select = sql`SELECT ${featuredOnly ? sql`DISTINCT ON (i.id)` : empty} pr.id, pr.slug, pr.name, pr."awardLevel"::text AS "awardLevel", pr."durationMonths",
+      const select = sql`SELECT ${featuredOnly ? sql`DISTINCT ON (i.id)` : empty} pr.id, pr.slug, pr.name, pr."awardLevel"::text AS "awardLevel", pr."durationMonths", pr.duration,
           pr."studyModes"::text[] AS "studyModes", pr.intakes::text[] AS intakes, pr."tuitionPerSemesterUGX", pr."createdAt", pr."popularity30d",
           i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
           ${dist} AS "distanceKm", ${score} AS score,
@@ -628,6 +640,7 @@ export class SearchService {
       institutionSlug: r.institutionSlug as string,
       awardLevel: r.awardLevel as string,
       durationMonths: Number(r.durationMonths),
+      duration: r.duration as string | null,
       studyModes: r.studyModes as string[],
       intakes: r.intakes as string[],
       tuitionPerSemester: Number(r.tuitionPerSemesterUGX),

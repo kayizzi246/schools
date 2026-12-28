@@ -63,6 +63,7 @@ export function ProgrammeMiniCard({
     awardLevel: string;
     tuitionPerSemesterUGX: number;
     durationMonths: number;
+    duration?: string | null;
     studyModes: string[];
     institutionName: string;
     district: string;
@@ -83,7 +84,11 @@ export function ProgrammeMiniCard({
               {p.institutionName} · {p.district}
             </span>
           ),
-          chips: [label(p.awardLevel), duration(p.durationMonths), ...p.studyModes.map((m) => label(m))],
+          chips: [
+            label(p.awardLevel),
+            duration(p.durationMonths, p.duration),
+            ...p.studyModes.map((m) => label(m)),
+          ],
           priceLabel: 'Tuition',
           price: ugx(p.tuitionPerSemesterUGX),
           priceUnit: '/ semester',

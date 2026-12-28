@@ -67,6 +67,7 @@ enum Gender {
 enum Curriculum {
   UNEB
   CAMBRIDGE
+  OXFORD
   IB
   OTHER
 }
@@ -74,6 +75,7 @@ enum Curriculum {
 enum Religion {
   CATHOLIC
   ANGLICAN
+  CHRISTIAN
   ISLAMIC
   SDA
   PENTECOSTAL
@@ -86,9 +88,50 @@ enum SchoolOwnership {
   GOVERNMENT
   GOVERNMENT_AIDED
   COMMUNITY
+  CHURCH_OWNED
+  CULTURAL_INSTITUTION
+  PUBLIC
 }
 
 /// UNEB exams: PLE (end of primary), UCE (O-Level), UACE (A-Level)
+/// The lists of the owner's Access form (packages/shared/src/school-fields.ts)
+enum SchoolType {
+  DAYCARE_NURSERY
+  DAYCARE_NURSERY_PRIMARY
+  INTERNATIONAL_SCHOOL
+  JUNIOR_SCHOOL
+  NURSERY_PRIMARY
+  NURSERY_SCHOOL
+  NURSERY_PRIMARY_SECONDARY
+  PRIMARY_SCHOOL
+  SECONDARY_SCHOOL
+  SECONDARY_A_LEVEL
+  SECONDARY_O_A_LEVEL
+  SECONDARY_O_LEVEL
+  SPECIAL_NEEDS_SCHOOL
+  VOCATIONAL_SCHOOL
+}
+
+enum Country {
+  UGANDA
+  KENYA
+  RWANDA
+  TANZANIA
+}
+
+enum CombType {
+  ARTS_SCIENCES
+  ARTS_ONLY
+  NOT_APPLICABLE
+  SCIENCES_ONLY
+}
+
+enum VocationalStatus {
+  NON_VOCATIONAL
+  NOT_APPLICABLE
+  VOCATIONAL
+}
+
 enum ExamKind {
   PLE
   UCE
@@ -126,6 +169,10 @@ enum StudyMode {
   EVENING
   WEEKEND
   ONLINE
+  HOLIDAY
+  PART_TIME
+  SELF_STUDY
+  ON_SITE
 }
 
 enum Intake {
@@ -414,8 +461,22 @@ model Subject {
 
 model School {
   id                 String                                @id @default(cuid())
+  /// "SchoolID" on the form: a short number people can say on the phone. Starts at 20001 (the Access file ends at 15370).
+  schoolNo           Int                                   @unique @default(autoincrement())
   name               String
   slug               String                                @unique
+  type               SchoolType?
+  country            Country                               @default(UGANDA)
+  /// "Half bursaries": the words on the form; bursaries with a deadline are in Bursary
+  bursariesNote      String?
+  unebCentre         String?
+  unebCentreNo         String?
+  unebRanking        String?
+  combType           CombType?
+  vocationalStatus   VocationalStatus?
+  /// Never public: for the admin and the school itself
+  bursarPhone        String?
+  directorPhone      String?
   levels             SchoolLevel[]
   boardingType       BoardingType
   gender             Gender                                @default(MIXED)
@@ -491,6 +552,7 @@ model School {
   providerProfiles ProviderProfile[]
 
   @@index([status])
+  @@index([type])
   @@index([districtId])
   @@index([minFeeUGX])
   @@index([avgRating])
@@ -612,6 +674,17 @@ model Institution {
   slug              String                                @unique
   shortName         String?
   type              InstitutionType
+  /// The owner's Access lists: codes in packages/shared/src/institute-fields.ts
+  instituteType     String?
+  category          String?
+  ownership         SchoolOwnership?
+  country           Country                               @default(UGANDA)
+  academicUnits     String[]                              @default([])
+  awards            String[]                              @default([])
+  /// Private, never on the public page (the public one is "phone", for inquiries)
+  registrarPhone    String?
+  vcPhone           String?
+  deanPhone         String?
   accreditationNo   String?
   isAccredited      Boolean                               @default(false)
   hostels           Boolean                               @default(false)
@@ -703,6 +776,12 @@ model Programme {
   name                  String
   slug                  String                   @unique
   code                  String?
+  /// Access lists, as on Institution: category, award, duration
+  category              String?
+  award                 String?
+  duration              String?
+  keySubjects           String?
+  remarks               String?
   awardLevel            AwardLevel
   durationMonths        Int
   studyModes            StudyMode[]

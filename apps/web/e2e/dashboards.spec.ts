@@ -13,6 +13,51 @@ test('school owner sees overview, enquiries and fees', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/fees/i);
 });
 
+/** The school form has the fields and lists of the owner's Access form, and nothing from before (2026-12-28). */
+test('school details: every field of the form, its lists, and saving', async ({ page }) => {
+  await login(page, '+256700000003');
+  await page.goto('/dashboard/school/profile');
+  const form = page.locator('form').filter({ has: page.getByLabel('School name') });
+  for (const name of [
+    'Type',
+    'Category',
+    'Faith',
+    'Curriculum',
+    'District',
+    'Ownership',
+    'Country',
+    'Bursaries',
+    'UNEB centre',
+    'UNEB centre number',
+    'UNEB ranking',
+    'School email',
+    'School website',
+    'Head teacher’s phone',
+    'Bursar’s phone',
+    'Director’s phone',
+    'Address',
+  ])
+    await expect(form.getByLabel(name, { exact: true }).first(), name).toBeVisible();
+  await expect(page.getByText('School ID')).toBeVisible();
+  for (const old of ['About', 'Year founded', 'Number of students', 'Registration number'])
+    await expect(form.getByLabel(old, { exact: true })).toHaveCount(0);
+
+  await form.getByLabel('Type', { exact: true }).click();
+  await expect(page.getByRole('option').filter({ hasNotText: 'Choose' })).toHaveCount(14);
+  await page.keyboard.press('Escape');
+
+  const note = form.getByLabel('Bursaries', { exact: true });
+  const before = await note.inputValue();
+  await note.fill('Half bursaries for girls');
+  await page.getByRole('button', { name: /^Save/ }).click();
+  await expect(page.getByText('Saved. Changes are live.')).toBeVisible();
+  await page.reload();
+  await expect(note).toHaveValue('Half bursaries for girls');
+  await note.fill(before);
+  await page.getByRole('button', { name: /^Save/ }).click();
+  await expect(page.getByText('Saved. Changes are live.')).toBeVisible();
+});
+
 test('institution owner manages programmes', async ({ page }) => {
   await login(page, '+256700000005');
   await page.goto('/dashboard/institution/programmes');

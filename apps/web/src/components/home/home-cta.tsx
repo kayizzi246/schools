@@ -9,16 +9,16 @@ import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-rea
 /** Wording for the parent side: schools (home, schools pages) or universities & colleges. */
 const COPY = {
   schools: {
-    title: 'Find the right school today',
-    body: 'Real fees. Real reviews. Free for parents.',
+    title: 'Find a school',
+    body: 'Compare fees, category and faith. Free.',
     href: '/schools',
-    button: 'Find a school',
+    button: 'See schools',
   },
   institutions: {
-    title: 'Find the right course today',
-    body: 'Tuition, intakes and reviews. Free for students.',
+    title: 'Find a course',
+    body: 'Compare fees, award and duration. Free.',
     href: '/institutions',
-    button: 'Find a course',
+    button: 'See courses',
   },
 } as const;
 
@@ -38,7 +38,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
 
         <div>
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13.5px] font-bold text-orange-text shadow-sm">
-            <BadgeCheck className="size-4" aria-hidden /> Verified schools
+            <BadgeCheck className="size-4" aria-hidden /> Verified
           </p>
           <h2
             id="home-cta"
@@ -49,7 +49,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted md:text-[18px]">{copy.body}</p>
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
             <li className="inline-flex items-center gap-1.5">
-              <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare 3 at once
+              <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare 3
             </li>
             <li className="inline-flex items-center gap-1.5">
               <MessageCircle className="size-4 text-[#2a7a4f]" aria-hidden /> Apply online
@@ -76,16 +76,14 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
             <School className="size-6" aria-hidden />
           </span>
           <h3 className="mt-3 text-[21px] leading-tight font-[800] tracking-[-0.01em] text-[#111111] md:text-[23px]">
-            Run a school or college?
+            Your school here
           </h3>
-          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
-            List it free and get messages from parents.
-          </p>
+          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">Free. Parents message you.</p>
           <Link
             href="/for-schools"
             className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
           >
-            List my school free <ArrowRight className="size-4" aria-hidden />
+            List my school <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
       </div>

@@ -22,17 +22,26 @@ export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
 export const BOARDING_TYPES = ['DAY', 'BOARDING', 'BOTH'] as const;
 export type BoardingType = (typeof BOARDING_TYPES)[number];
 export const GENDERS = ['MIXED', 'GIRLS', 'BOYS'] as const;
-export const CURRICULA = ['UNEB', 'CAMBRIDGE', 'IB', 'OTHER'] as const;
+export const CURRICULA = ['UNEB', 'CAMBRIDGE', 'OXFORD', 'IB', 'OTHER'] as const;
 export const RELIGIONS = [
   'CATHOLIC',
   'ANGLICAN',
+  'CHRISTIAN',
   'ISLAMIC',
   'SDA',
   'PENTECOSTAL',
   'NON_DENOMINATIONAL',
   'OTHER',
 ] as const;
-export const SCHOOL_OWNERSHIPS = ['PRIVATE', 'GOVERNMENT', 'GOVERNMENT_AIDED', 'COMMUNITY'] as const;
+export const SCHOOL_OWNERSHIPS = [
+  'PRIVATE',
+  'GOVERNMENT',
+  'GOVERNMENT_AIDED',
+  'COMMUNITY',
+  'CHURCH_OWNED',
+  'CULTURAL_INSTITUTION',
+  'PUBLIC',
+] as const;
 /** UNEB exams by level: PLE ends primary, UCE ends O-Level, UACE ends A-Level. */
 export const EXAM_KINDS = ['PLE', 'UCE', 'UACE'] as const;
 export type ExamKind = (typeof EXAM_KINDS)[number];
@@ -43,7 +52,16 @@ export type BursaryLevel = (typeof BURSARY_LEVELS)[number];
 export const BURSARY_COVERS = ['FULL', 'PARTIAL'] as const;
 export const INSTITUTION_TYPES = ['UNIVERSITY', 'COLLEGE', 'TECHNICAL'] as const;
 export const AWARD_LEVELS = ['CERTIFICATE', 'DIPLOMA', 'DEGREE', 'POSTGRAD'] as const;
-export const STUDY_MODES = ['DAY', 'EVENING', 'WEEKEND', 'ONLINE'] as const;
+export const STUDY_MODES = [
+  'DAY',
+  'EVENING',
+  'WEEKEND',
+  'ONLINE',
+  'HOLIDAY',
+  'PART_TIME',
+  'SELF_STUDY',
+  'ON_SITE',
+] as const;
 export const INTAKES = ['JAN', 'MAY', 'AUG'] as const;
 export const MATERIAL_TYPES = ['PAST_PAPER', 'NOTES', 'REVISION_GUIDE', 'EBOOK', 'VIDEO', 'COURSE'] as const;
 export const MATERIAL_LEVELS = ['PRIMARY', 'O_LEVEL', 'A_LEVEL', 'TERTIARY'] as const;
@@ -121,18 +139,48 @@ export const LABELS: Record<string, string> = {
   BOYS: 'Boys',
   UNEB: 'UNEB',
   CAMBRIDGE: 'Cambridge',
+  OXFORD: 'Oxford',
   IB: 'IB',
   OTHER: 'Other',
   CATHOLIC: 'Catholic',
   ANGLICAN: 'Anglican',
-  ISLAMIC: 'Islamic',
-  SDA: 'Seventh-day Adventist',
+  CHRISTIAN: 'Christian',
+  ISLAMIC: 'Muslim',
+  SDA: 'SDA',
   PENTECOSTAL: 'Pentecostal',
-  NON_DENOMINATIONAL: 'Non-denominational',
+  NON_DENOMINATIONAL: 'Universal',
   PRIVATE: 'Private',
   GOVERNMENT: 'Government',
-  GOVERNMENT_AIDED: 'Government-aided',
-  COMMUNITY: 'Community',
+  GOVERNMENT_AIDED: 'Government-Aided',
+  COMMUNITY: 'Community School',
+  CHURCH_OWNED: 'Church-Owned',
+  CULTURAL_INSTITUTION: 'Cultural Institution',
+  PUBLIC: 'Public',
+  // School form (school-fields.ts)
+  DAYCARE_NURSERY: 'Daycare & Nursery',
+  DAYCARE_NURSERY_PRIMARY: 'Daycare, Nursery & Primary',
+  INTERNATIONAL_SCHOOL: 'International School',
+  JUNIOR_SCHOOL: 'Junior School',
+  NURSERY_PRIMARY: 'Nursery & Primary',
+  NURSERY_SCHOOL: 'Nursery School',
+  NURSERY_PRIMARY_SECONDARY: 'Nursery, Primary & Secondary',
+  PRIMARY_SCHOOL: 'Primary School',
+  SECONDARY_SCHOOL: 'Secondary School',
+  SECONDARY_A_LEVEL: 'Secondary School - A Level',
+  SECONDARY_O_A_LEVEL: 'Secondary School - O and A Level',
+  SECONDARY_O_LEVEL: 'Secondary School - O Level',
+  SPECIAL_NEEDS_SCHOOL: 'Special Needs School',
+  VOCATIONAL_SCHOOL: 'Vocational School',
+  UGANDA: 'Uganda',
+  KENYA: 'Kenya',
+  RWANDA: 'Rwanda',
+  TANZANIA: 'Tanzania',
+  ARTS_SCIENCES: 'Arts and Sciences',
+  ARTS_ONLY: 'Arts only',
+  SCIENCES_ONLY: 'Sciences only',
+  NOT_APPLICABLE: 'Not applicable',
+  VOCATIONAL: 'Vocational',
+  NON_VOCATIONAL: 'Non-Vocational',
   PLE: 'PLE',
   UCE: 'UCE (O-Level)',
   UACE: 'UACE (A-Level)',
@@ -152,6 +200,10 @@ export const LABELS: Record<string, string> = {
   EVENING: 'Evening',
   WEEKEND: 'Weekend',
   ONLINE: 'Online',
+  HOLIDAY: 'Holiday',
+  PART_TIME: 'Part-time',
+  SELF_STUDY: 'Self-study',
+  ON_SITE: 'On-site',
   JAN: 'January',
   MAY: 'May',
   AUG: 'August',

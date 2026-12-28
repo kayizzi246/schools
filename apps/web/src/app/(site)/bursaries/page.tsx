@@ -150,7 +150,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             {p.level ? `${label(p.level)} bursaries` : 'Bursaries & scholarships'}
           </h1>
           <p className="mt-1.5 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
-            Help with fees from verified schools.
+            Half or full, from verified schools.
           </p>
         </div>
       </GlowBand>
@@ -502,7 +502,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <ShieldCheck className="size-5 text-orange" aria-hidden />
               </span>
               <ul className="mt-3 space-y-2.5 text-[14.5px] leading-relaxed text-white/90">
-                <li>Every bursary is checked by us.</li>
+                <li>We check every bursary.</li>
                 <li>Applying is free. Never pay for one.</li>
                 <li>Closed ones leave the list.</li>
               </ul>

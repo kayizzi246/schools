@@ -52,6 +52,8 @@ async function openPlans(page: Page, phone: string) {
   await page.goto('/refunds');
   const myPass = page.getByRole('button', { name: 'My pass' }).filter({ visible: true }).first();
   const menu = page.getByRole('button', { name: /menu/i }).filter({ visible: true }).first();
+  // On a wide screen the button comes once the account is loaded; the menu button is there before it.
+  if (test.info().project.name === 'desktop') await expect(myPass).toBeVisible({ timeout: 15_000 });
   await expect(myPass.or(menu).first()).toBeVisible();
   if (!(await myPass.isVisible())) await menu.click();
   await myPass.click();

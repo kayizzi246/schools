@@ -87,6 +87,7 @@ export function InfoTable({ rows }: { rows: [string, React.ReactNode][] }) {
 export interface SchoolInfo {
   address: string | null;
   district: string;
+  country?: string;
   phone: string | null;
   email: string | null;
   website: string | null;
@@ -106,7 +107,7 @@ export interface SchoolInfo {
 export function SchoolContact({
   info,
 }: {
-  info: Pick<SchoolInfo, 'address' | 'district' | 'phone' | 'email' | 'website'>;
+  info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
   return (
     <div className={cn(box, 'overflow-hidden')}>
@@ -131,14 +132,18 @@ export function SchoolInfoCard({ info, contact = true }: { info: SchoolInfo; con
 function ContactList({
   info,
 }: {
-  info: Pick<SchoolInfo, 'address' | 'district' | 'phone' | 'email' | 'website'>;
+  info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
   const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const contacts: { icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }[] = [
     {
       icon: MapPin,
       label: 'Address',
-      value: [info.address, info.address?.includes(info.district) ? null : info.district, 'Uganda']
+      value: [
+        info.address,
+        info.address?.includes(info.district) ? null : info.district,
+        info.country ?? 'Uganda',
+      ]
         .filter(Boolean)
         .join(', '),
     },

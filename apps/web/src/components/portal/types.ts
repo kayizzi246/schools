@@ -79,8 +79,13 @@ export interface Programme {
   code: string | null;
   facultyName: string | null;
   facultyField: string | null;
+  category: string | null;
+  award: string | null;
+  keySubjects: string | null;
+  remarks: string | null;
   awardLevel: string;
   durationMonths: number;
+  duration?: string | null;
   studyModes: string[];
   intakes: string[];
   tuitionPerSemesterUGX: number;
@@ -120,6 +125,8 @@ interface Base {
 }
 export interface SchoolData extends Base {
   kind: 'school';
+  /** "School ID" */
+  schoolNo: number;
   profile: Record<string, unknown>;
   feesYear: number | null;
   fees: FeeRow[];

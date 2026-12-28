@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export const PLAN_ORDER: ListingPlanCode[] = ['FREE', 'STANDARD', 'FEATURED'];
 
 const SCHOOL_LINE: Record<ListingPlanCode, string> = {
-  FREE: 'Be found by parents, with your contacts, fees and facilities.',
+  FREE: 'Be found by parents, with your contacts, fees and photos.',
   STANDARD: 'Give parents what they need to choose you and apply online.',
   FEATURED: 'Top of matching searches, with your video, flier and map.',
 };

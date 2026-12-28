@@ -3,7 +3,23 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Pencil, Plus, Upload } from 'lucide-react';
-import { AWARD_LEVELS, FACULTIES, INTAKES, STUDY_MODES, label, programmeSchema } from '@edu/shared';
+import {
+  COURSE_CLASS_OPTIONS,
+  INTAKES,
+  STUDY_FORMATS,
+  STUDY_PROGRAMMES,
+  classOfAward,
+  durationOf,
+  fieldOfCategory,
+  instituteLabel,
+  instituteOptions,
+  label,
+  monthsOf,
+  programmeSchema,
+  type CourseAward,
+  type CourseCategory,
+  type CourseDuration,
+} from '@edu/shared';
 import { CheckGroup, SelectField, TextField } from '@/components/dashboard/fields';
 import {
   ConfirmButton,
@@ -35,6 +51,11 @@ const blank: Draft = {
   code: '',
   facultyName: '',
   facultyField: '',
+  category: '',
+  award: '',
+  duration: '',
+  keySubjects: '',
+  remarks: '',
   awardLevel: 'DEGREE',
   durationMonths: '',
   studyModes: ['DAY'],
@@ -135,8 +156,8 @@ export function ProgrammesManager() {
                       <p className="font-semibold">{p.name}</p>
                       {p.facultyName && <p className="text-xs text-muted">{p.facultyName}</p>}
                     </Td>
-                    <Td>{label(p.awardLevel)}</Td>
-                    <Td className="whitespace-nowrap">{duration(p.durationMonths)}</Td>
+                    <Td>{p.award ? instituteLabel('award', p.award) : label(p.awardLevel)}</Td>
+                    <Td className="whitespace-nowrap">{duration(p.durationMonths, p.duration)}</Td>
                     <Td>
                       {labels(p.studyModes)}
                       <br />
@@ -165,6 +186,11 @@ export function ProgrammesManager() {
                                 code: p.code ?? '',
                                 facultyName: p.facultyName ?? '',
                                 facultyField: p.facultyField ?? '',
+                                category: p.category ?? '',
+                                award: p.award ?? '',
+                                duration: p.duration ?? durationOf(p.durationMonths) ?? '',
+                                keySubjects: p.keySubjects ?? '',
+                                remarks: p.remarks ?? '',
                                 entryRequirements: p.entryRequirements ?? '',
                                 description: p.description ?? '',
                                 careers: p.careers ?? '',
@@ -254,19 +280,53 @@ function ProgrammeForm({
           />
           <TextField label="Code (optional)" value={f.code} onChange={set('code')} error={e.code} />
           <SelectField
+            label="Category"
+            value={f.category ?? ''}
+            onChange={(v) =>
+              setF((p) => ({
+                ...p,
+                category: v,
+                facultyField: v ? fieldOfCategory(v as CourseCategory) : p.facultyField,
+              }))
+            }
+            placeholder="Choose…"
+            options={instituteOptions('course')}
+            error={e.category}
+          />
+          <SelectField
             label="Award"
+            value={f.award ?? ''}
+            onChange={(v) =>
+              setF((p) => ({
+                ...p,
+                award: v,
+                awardLevel: v ? classOfAward(v as CourseAward) : p.awardLevel,
+              }))
+            }
+            placeholder="Choose…"
+            options={instituteOptions('award')}
+            error={e.award}
+          />
+          <SelectField
+            label="Class"
             value={f.awardLevel}
             onChange={set('awardLevel')}
-            options={opts(AWARD_LEVELS)}
+            options={COURSE_CLASS_OPTIONS}
             error={e.awardLevel}
           />
-          <TextField
-            label="Duration (months)"
-            inputMode="numeric"
-            value={f.durationMonths}
-            onChange={set('durationMonths')}
-            error={e.durationMonths}
-            hint="e.g. 36 for 3 years"
+          <SelectField
+            label="Duration"
+            value={f.duration ?? ''}
+            onChange={(v) =>
+              setF((p) => ({
+                ...p,
+                duration: v,
+                durationMonths: v ? monthsOf(v as CourseDuration) : p.durationMonths,
+              }))
+            }
+            placeholder={f.durationMonths ? duration(Number(f.durationMonths)) : 'Choose…'}
+            options={instituteOptions('duration')}
+            error={e.duration ?? (e.durationMonths && 'Choose the duration')}
           />
           <TextField
             label="Tuition per semester (UGX)"
@@ -287,21 +347,28 @@ function ProgrammeForm({
               <option key={n} value={n} />
             ))}
           </datalist>
-          <SelectField
-            label="Field (for search)"
-            value={f.facultyField}
-            onChange={set('facultyField')}
-            placeholder="Choose…"
-            options={FACULTIES.map((x) => ({ value: x.slug, label: x.name }))}
+          <TextField
+            label="Key subjects"
+            value={f.keySubjects}
+            onChange={set('keySubjects')}
+            error={e.keySubjects}
+            placeholder="e.g. Biology, Chemistry"
           />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <CheckGroup
-            legend="Study modes"
-            options={opts(STUDY_MODES)}
+            legend="Study programmes"
+            options={STUDY_PROGRAMMES}
             value={f.studyModes}
             onChange={set('studyModes')}
             error={e.studyModes}
+          />
+          <CheckGroup
+            legend="Study format"
+            options={STUDY_FORMATS}
+            value={f.studyModes}
+            onChange={set('studyModes')}
+            columns={3}
           />
           <CheckGroup
             legend="Intakes"
@@ -323,7 +390,7 @@ function ProgrammeForm({
             placeholder="e.g. UACE with 2 principal passes in Biology and Chemistry"
           />
           <TextField
-            label="Careers"
+            label="Employment prospects"
             multiline
             rows={3}
             value={f.careers}
@@ -337,7 +404,14 @@ function ProgrammeForm({
             value={f.description}
             onChange={set('description')}
             error={e.description}
-            className="md:col-span-2"
+          />
+          <TextField
+            label="Remarks"
+            multiline
+            rows={4}
+            value={f.remarks}
+            onChange={set('remarks')}
+            error={e.remarks}
           />
         </div>
         <div className="flex gap-2">

@@ -3,52 +3,67 @@
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import {
+  Award,
   Backpack,
   Baby,
-  BedDouble,
   BookOpen,
   Building2,
   CalendarDays,
   CheckCircle2,
+  Church,
   FileText,
+  Flag,
   Globe,
   GraduationCap,
+  HandCoins,
   Hash,
-  House,
+  Landmark,
   LocateFixed,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   School,
-  Sun,
+  Trophy,
   Users,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import {
-  BOARDING_TYPES,
-  CURRICULA,
-  GENDERS,
-  INSTITUTION_TYPES,
-  RELIGIONS,
+  CATEGORY_OPTIONS,
+  COMBINATIONS,
+  COMB_TYPES,
+  COUNTRIES,
+  CURRICULUM_OPTIONS,
+  FAITH_OPTIONS,
+  OWNERSHIP_OPTIONS,
   SCHOOL_LEVELS,
-  SCHOOL_OWNERSHIPS,
+  SCHOOL_TYPES,
+  SUBJECT_SUGGESTIONS,
+  VOCATIONAL_STATUSES,
+  categoryLabel,
+  categoryParts,
   institutionProfileSchema,
   label,
   schoolPlan,
   schoolProfileSchema,
+  typeAsksLevels,
+  type SchoolCategory,
+  AWARD_SUGGESTIONS,
+  FACULTIES,
+  instituteOptions,
+  institutionGroup,
+  type InstituteType,
 } from '@edu/shared';
 import {
   CheckGroup,
   FormSection,
-  RadioGroup,
   SelectField,
   TagField,
   TextField,
   Toggle,
   num,
 } from '@/components/dashboard/fields';
-import { featureIcon } from '@/lib/feature-icons';
 import { SectionJump } from '@/components/dashboard/section-jump';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -66,34 +81,12 @@ const ICONS: Record<string, LucideIcon> = {
   PRIMARY: Backpack,
   O_LEVEL: BookOpen,
   A_LEVEL: GraduationCap,
-  DAY: Sun,
-  BOARDING: BedDouble,
-  BOTH: House,
 };
 const opts = (v: readonly string[]) => v.map((x) => ({ value: x, label: label(x), icon: ICONS[x] }));
-/** One-click suggestions under the subject fields (common in Uganda). */
+/** One-click suggestions under the subject fields: the owner's lists; any other can be typed. */
 const SUGGEST = {
-  subjectsOLevel: [
-    'English',
-    'Mathematics',
-    'Physics',
-    'Chemistry',
-    'Biology',
-    'Geography',
-    'History',
-    'CRE',
-    'IRE',
-    'Agriculture',
-    'Entrepreneurship',
-    'ICT',
-    'Literature',
-    'Kiswahili',
-    'Fine Art',
-    'Luganda',
-    'French',
-    'Physical Education',
-  ],
-  combinationsALevel: ['PCM', 'PCB', 'PEM', 'BCM', 'BCG', 'MEG', 'HEG', 'HEL', 'HGL', 'DEG', 'LEG', 'MPG'],
+  subjectsOLevel: SUBJECT_SUGGESTIONS,
+  combinationsALevel: Object.keys(COMBINATIONS),
   vocationalSubjects: [
     'Carpentry',
     'Cookery',
@@ -107,7 +100,13 @@ const SUGGEST = {
   ],
 } as const;
 /** Subject lists are edited as comma-separated text and sent as arrays. */
-const LIST_FIELDS = ['subjectsOLevel', 'combinationsALevel', 'vocationalSubjects'] as const;
+const LIST_FIELDS = [
+  'subjectsOLevel',
+  'combinationsALevel',
+  'vocationalSubjects',
+  'academicUnits',
+  'awards',
+] as const;
 const toList = (v: unknown) =>
   String(v ?? '')
     .split(/[,;\n]/)
@@ -116,7 +115,7 @@ const toList = (v: unknown) =>
 
 type Form = Record<string, unknown> & {
   name: string;
-  description: string;
+  description?: string;
   address: string;
   districtSlug: string;
   lat: number | null;
@@ -125,14 +124,13 @@ type Form = Record<string, unknown> & {
   email: string;
   website: string;
   whatsapp: string;
-  foundedYear: string | number | null;
-  studentsCount: string | number | null;
+  foundedYear?: string | number | null;
+  studentsCount?: string | number | null;
 };
 
 const EMPTY: Record<Kind, Form> = {
   school: {
     name: '',
-    description: '',
     address: '',
     districtSlug: '',
     lat: null,
@@ -141,19 +139,24 @@ const EMPTY: Record<Kind, Form> = {
     email: '',
     website: '',
     whatsapp: '',
-    foundedYear: '',
-    studentsCount: '',
-    levels: [],
-    boardingType: 'DAY',
-    gender: 'MIXED',
-    curricula: ['UNEB'],
+    type: '',
+    category: '',
     religion: '',
+    curriculum: 'UNEB_ONLY',
     ownership: '',
-    registrationNo: '',
-    facilities: [],
+    country: 'UGANDA',
+    levels: [],
+    bursariesNote: '',
+    unebCentre: '',
+    unebCentreNo: '',
+    unebRanking: '',
     subjectsOLevel: '',
+    combType: '',
     combinationsALevel: '',
+    vocationalStatus: '',
     vocationalSubjects: '',
+    bursarPhone: '',
+    directorPhone: '',
   },
   institution: {
     name: '',
@@ -170,6 +173,15 @@ const EMPTY: Record<Kind, Form> = {
     studentsCount: '',
     shortName: '',
     type: 'UNIVERSITY',
+    instituteType: '',
+    category: '',
+    ownership: '',
+    country: 'UGANDA',
+    academicUnits: '',
+    awards: '',
+    registrarPhone: '',
+    vcPhone: '',
+    deanPhone: '',
     accreditationNo: '',
     hostels: false,
   },
@@ -187,6 +199,7 @@ export function ProfileForm({
   plan,
   extra,
   extraPayload,
+  head,
 }: {
   kind: Kind;
   initial?: Record<string, unknown>;
@@ -194,7 +207,9 @@ export function ProfileForm({
   onSaved: (created?: { id: string; slug: string; name: string }) => void;
   /** Admin: more fields above the save bar (fees), and what they add to the request. */
   extra?: React.ReactNode;
-  extraPayload?: () => Record<string, unknown>;
+  extraPayload?: (boardingType: string) => Record<string, unknown>;
+  /** Schools: logo and number, at the top of the form. */
+  head?: React.ReactNode;
   /** Schools: the current plan, to explain sections parents don't see yet. */
   plan?: 'FREE' | 'STANDARD' | 'FEATURED';
 }) {
@@ -220,16 +235,22 @@ export function ProfileForm({
 
   const payload = () => ({
     ...f,
-    foundedYear: typeof f.foundedYear === 'string' ? num(f.foundedYear) : f.foundedYear,
-    studentsCount: typeof f.studentsCount === 'string' ? num(f.studentsCount) : f.studentsCount,
+    ...Object.fromEntries(LIST_FIELDS.filter((k) => k in f).map((k) => [k, toList(f[k])])),
     ...(kind === 'school'
       ? {
-          religion: f.religion || null,
-          ownership: f.ownership || null,
-          ...Object.fromEntries(LIST_FIELDS.map((k) => [k, toList(f[k])])),
+          // An answer from before the lists changed (e.g. mixed boarding) stays until another is chosen.
+          ...(f.curriculum ? { curricula: undefined } : {}),
+          ...(f.category ? { boardingType: undefined, gender: undefined } : {}),
         }
-      : {}),
+      : {
+          foundedYear: typeof f.foundedYear === 'string' ? num(f.foundedYear) : f.foundedYear,
+          studentsCount: typeof f.studentsCount === 'string' ? num(f.studentsCount) : f.studentsCount,
+        }),
   });
+
+  const boardingType = f.category
+    ? categoryParts(f.category as SchoolCategory).boardingType
+    : String(f.boardingType ?? 'DAY');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,7 +267,7 @@ export function ProfileForm({
       const created = await run(() =>
         api<{ id: string; slug: string }>('/admin/schools', {
           method: 'POST',
-          json: { ...payload(), ...extraPayload?.() },
+          json: { ...payload(), ...extraPayload?.(boardingType) },
         }),
       );
       if (created) {
@@ -297,72 +318,116 @@ export function ProfileForm({
     <form onSubmit={submit} className="space-y-5" noValidate>
       <SectionJump watch={kind} />
       <FormAlert>{error}</FormAlert>
-      <FormSection icon={FileText} step={1} title="Basics">
-        <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
-          <TextField
-            label={`${name} name`}
-            value={f.name}
-            onChange={set('name')}
-            error={errors.name}
-            className="md:col-span-2"
-            icon={kind === 'school' ? School : Building2}
-            required
-          />
-          {kind === 'institution' && (
+      {kind === 'school' && (
+        <SchoolParts
+          f={f}
+          set={set}
+          errors={errors}
+          plan={plan}
+          head={head}
+          districts={lists.data?.districts ?? []}
+        />
+      )}
+      {kind === 'institution' && (
+        <FormSection icon={FileText} step={1} title="Basics">
+          <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
             <TextField
-              label="Short name (e.g. LSU)"
-              value={f.shortName as string}
-              onChange={set('shortName')}
-              error={errors.shortName}
+              label={`${name} name`}
+              value={f.name}
+              onChange={set('name')}
+              error={errors.name}
+              className="md:col-span-2"
+              icon={Building2}
+              required
             />
-          )}
-          {kind === 'institution' && (
-            <RadioGroup
-              legend="Type"
-              options={opts(INSTITUTION_TYPES)}
-              value={f.type as string}
-              onChange={set('type')}
-              error={errors.type}
+            {kind === 'institution' && (
+              <TextField
+                label="Short name (e.g. LSU)"
+                value={f.shortName as string}
+                onChange={set('shortName')}
+                error={errors.shortName}
+              />
+            )}
+            {kind === 'institution' && (
+              <SelectField
+                label="Type"
+                icon={GraduationCap}
+                value={f.instituteType as string}
+                onChange={(v) =>
+                  setF((prev) => ({
+                    ...prev,
+                    instituteType: v,
+                    type: (v && institutionGroup(v as InstituteType)) || prev.type,
+                  }))
+                }
+                options={instituteOptions('type')}
+                placeholder="Choose…"
+                error={errors.instituteType ?? errors.type}
+              />
+            )}
+            {(
+              [
+                ['category', 'Category', Award, instituteOptions('category')],
+                ['ownership', 'Ownership', Landmark, [...OWNERSHIP_OPTIONS]],
+                ['country', 'Country', Flag, opts(COUNTRIES)],
+              ] as const
+            ).map(([k, text, icon, options]) => (
+              <SelectField
+                key={k}
+                label={text}
+                icon={icon}
+                value={f[k] as string}
+                onChange={set(k)}
+                options={[...options]}
+                placeholder="Choose…"
+                error={errors[k]}
+              />
+            ))}
+            <TagField
+              label="Awards"
+              value={f.awards as string}
+              onChange={set('awards')}
+              error={errors.awards}
+              placeholder="e.g. Bachelors"
+              suggestions={[...AWARD_SUGGESTIONS]}
             />
-          )}
-          <TextField
-            label="About"
-            value={f.description}
-            onChange={set('description')}
-            error={errors.description}
-            multiline
-            rows={6}
-            className="md:col-span-2"
-            hint="What makes you different? 150+ characters."
-            maxLength={4000}
-          />
-          <TextField
-            label="Year founded"
-            inputMode="numeric"
-            value={f.foundedYear}
-            onChange={set('foundedYear')}
-            error={errors.foundedYear}
-            icon={CalendarDays}
-            placeholder="e.g. 1995"
-          />
-          <TextField
-            label="Number of students"
-            inputMode="numeric"
-            value={f.studentsCount}
-            onChange={set('studentsCount')}
-            error={errors.studentsCount}
-            icon={Users}
-            suffix={kind === 'school' ? 'learners' : 'students'}
-          />
-          {kind === 'school' ? (
+            <TagField
+              label="Academic units"
+              value={f.academicUnits as string}
+              onChange={set('academicUnits')}
+              error={errors.academicUnits}
+              placeholder="e.g. Engineering"
+              suggestions={FACULTIES.map((x) => x.name)}
+            />
             <TextField
-              label="Registration number"
-              value={f.registrationNo as string}
-              onChange={set('registrationNo')}
-              error={errors.registrationNo}
-              icon={Hash}
+              label="About"
+              value={f.description}
+              onChange={set('description')}
+              error={errors.description}
+              multiline
+              rows={6}
+              className="md:col-span-2"
+              hint="What makes you different? 150+ characters."
+              maxLength={4000}
             />
-          ) : (
+            <TextField
+              label="Year founded"
+              inputMode="numeric"
+              value={f.foundedYear}
+              onChange={set('foundedYear')}
+              error={errors.foundedYear}
+              icon={CalendarDays}
+              placeholder="e.g. 1995"
+            />
+            <TextField
+              label="Number of students"
+              inputMode="numeric"
+              value={f.studentsCount}
+              onChange={set('studentsCount')}
+              error={errors.studentsCount}
+              icon={Users}
+              suffix="students"
+            />
             <TextField
               label="Accreditation number (NCHE)"
               value={f.accreditationNo as string}
@@ -371,122 +436,19 @@ export function ProfileForm({
               icon={Hash}
               hint="Shown after our check."
             />
-          )}
-          {kind === 'institution' && (
-            <Toggle label="We have hostels" checked={Boolean(f.hostels)} onChange={set('hostels')} />
-          )}
-        </div>
-      </FormSection>
-
-      {kind === 'school' && (
-        <FormSection icon={GraduationCap} tone="blue" step={2} title="School type">
-          <div className="grid gap-x-5 gap-y-5 lg:grid-cols-2">
-            <CheckGroup
-              legend="Levels"
-              options={opts(SCHOOL_LEVELS)}
-              value={f.levels as string[]}
-              onChange={set('levels')}
-              error={errors.levels}
-            />
-            <CheckGroup
-              legend="Curriculum"
-              options={opts(CURRICULA)}
-              value={f.curricula as string[]}
-              onChange={set('curricula')}
-              error={errors.curricula}
-            />
-            <RadioGroup
-              legend="Day or boarding"
-              options={opts(BOARDING_TYPES)}
-              value={f.boardingType as string}
-              onChange={set('boardingType')}
-              error={errors.boardingType}
-            />
-            <RadioGroup
-              legend="Gender"
-              options={opts(GENDERS)}
-              value={f.gender as string}
-              onChange={set('gender')}
-              error={errors.gender}
-            />
-            <SelectField
-              label="Religious founding body"
-              value={f.religion as string}
-              onChange={set('religion')}
-              options={opts(RELIGIONS)}
-              placeholder="None / not applicable"
-            />
-            <SelectField
-              label="Ownership"
-              value={f.ownership as string}
-              onChange={set('ownership')}
-              options={opts(SCHOOL_OWNERSHIPS)}
-              placeholder="Choose…"
-              error={errors.ownership}
-            />
-          </div>
-          <div className="pt-1">
-            <CheckGroup
-              legend="Facilities"
-              columns={3}
-              options={(lists.data?.facilities ?? []).map((x) => ({
-                value: x.slug,
-                label: x.name,
-                icon: featureIcon(x.name),
-              }))}
-              value={f.facilities as string[]}
-              onChange={set('facilities')}
-            />
+            {kind === 'institution' && (
+              <Toggle label="We have hostels" checked={Boolean(f.hostels)} onChange={set('hostels')} />
+            )}
           </div>
         </FormSection>
       )}
 
-      {kind === 'school' && (
-        <FormSection
-          icon={BookOpen}
-          tone="purple"
-          step={3}
-          title="Subjects"
-          description="Type and press Enter, or tap one."
-        >
-          <PlanGate
-            plan={plan ?? 'FEATURED'}
-            feature="subjects"
-            title="Show your subjects"
-            text="What you saved stays saved."
-          >
-            <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
-              <TagField
-                label="O-Level subjects"
-                value={f.subjectsOLevel as string}
-                onChange={set('subjectsOLevel')}
-                error={errors.subjectsOLevel}
-                className="md:col-span-2"
-                placeholder="e.g. Chemistry"
-                suggestions={SUGGEST.subjectsOLevel}
-              />
-              <TagField
-                label="A-Level combinations"
-                value={f.combinationsALevel as string}
-                onChange={set('combinationsALevel')}
-                error={errors.combinationsALevel}
-                placeholder="e.g. PCM"
-                suggestions={SUGGEST.combinationsALevel}
-              />
-              <TagField
-                label="Vocational subjects"
-                value={f.vocationalSubjects as string}
-                onChange={set('vocationalSubjects')}
-                error={errors.vocationalSubjects}
-                placeholder="e.g. Carpentry"
-                suggestions={SUGGEST.vocationalSubjects}
-              />
-            </div>
-          </PlanGate>
-        </FormSection>
-      )}
-
-      <FormSection icon={MapPin} tone="orange" step={kind === 'school' ? 4 : 2} title="Contact & location">
+      <FormSection
+        icon={MapPin}
+        tone="orange"
+        step={kind === 'school' ? 4 : 2}
+        title={kind === 'school' ? 'Contact info' : 'Contact & location'}
+      >
         {kind === 'school' && plan && (
           <>
             <PlanGate
@@ -507,7 +469,8 @@ export function ProfileForm({
         )}
         <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
           <TextField
-            label="Phone"
+            label={kind === 'school' ? 'Head teacher’s phone' : 'Inquiries phone'}
+            hint={kind === 'school' ? 'Parents see this one.' : 'Students see this one.'}
             icon={Phone}
             type="tel"
             inputMode="tel"
@@ -516,6 +479,30 @@ export function ProfileForm({
             error={errors.phone}
             placeholder="07XX XXX XXX"
           />
+          {(kind === 'school'
+            ? [
+                ['bursarPhone', 'Bursar’s phone'],
+                ['directorPhone', 'Director’s phone'],
+              ]
+            : [
+                ['registrarPhone', 'Registrar’s phone'],
+                ['vcPhone', 'Vice Chancellor’s phone'],
+                ['deanPhone', 'Dean’s phone'],
+              ]
+          ).map(([k = '', text = '']) => (
+            <TextField
+              key={k}
+              label={text}
+              hint={`Only for our team. ${kind === 'school' ? 'Parents' : 'Students'} never see it.`}
+              icon={Phone}
+              type="tel"
+              inputMode="tel"
+              value={f[k] as string}
+              onChange={set(k)}
+              error={errors[k]}
+              placeholder="07XX XXX XXX"
+            />
+          ))}
           {(kind !== 'school' || !plan || schoolPlan(plan).chat) && (
             <TextField
               label="WhatsApp number"
@@ -530,7 +517,7 @@ export function ProfileForm({
             />
           )}
           <TextField
-            label="Email"
+            label={kind === 'school' ? 'School email' : 'Email'}
             type="email"
             icon={Mail}
             placeholder="office@yourschool.ug"
@@ -539,24 +526,26 @@ export function ProfileForm({
             error={errors.email}
           />
           <TextField
-            label="Website"
+            label={kind === 'school' ? 'School website' : 'Website'}
             icon={Globe}
             value={f.website}
             onChange={set('website')}
             error={errors.website}
             placeholder="www.example.ug"
           />
-          <SelectField
-            label="District"
-            icon={MapPin}
-            value={f.districtSlug}
-            onChange={set('districtSlug')}
-            error={errors.districtSlug}
-            placeholder="Choose…"
-            options={(lists.data?.districts ?? []).map((d) => ({ value: d.slug, label: d.name }))}
-          />
+          {kind === 'institution' && (
+            <SelectField
+              label="District"
+              icon={MapPin}
+              value={f.districtSlug}
+              onChange={set('districtSlug')}
+              error={errors.districtSlug}
+              placeholder="Choose…"
+              options={(lists.data?.districts ?? []).map((d) => ({ value: d.slug, label: d.name }))}
+            />
+          )}
           <TextField
-            label="Address / directions"
+            label={kind === 'school' ? 'Address' : 'Address / directions'}
             icon={MapPin}
             value={f.address}
             onChange={set('address')}
@@ -646,5 +635,157 @@ export function ProfileForm({
         </div>
       </div>
     </form>
+  );
+}
+
+/** The parts only a school has, in the order of the owner's Access form (2026-12-28; packages/shared/src/school-fields.ts). */
+function SchoolParts({
+  f,
+  set,
+  errors,
+  plan,
+  head,
+  districts,
+}: {
+  f: Form;
+  set: (k: string) => (v: unknown) => void;
+  errors: Record<string, string | undefined>;
+  plan?: 'FREE' | 'STANDARD' | 'FEATURED';
+  head?: React.ReactNode;
+  districts: { slug: string; name: string }[];
+}) {
+  const select = (
+    k: string,
+    text: string,
+    icon: LucideIcon,
+    options: readonly { value: string; label: string }[],
+    placeholder = 'Choose…',
+  ) => (
+    <SelectField
+      label={text}
+      icon={icon}
+      value={f[k] as string}
+      onChange={set(k)}
+      options={[...options]}
+      placeholder={placeholder}
+      error={errors[k]}
+    />
+  );
+  const field = (k: string, text: string, icon: LucideIcon, placeholder: string, className?: string) => (
+    <TextField
+      label={text}
+      icon={icon}
+      value={f[k] as string}
+      onChange={set(k)}
+      error={errors[k]}
+      placeholder={placeholder}
+      className={className}
+    />
+  );
+  return (
+    <>
+      <FormSection icon={School} step={1} title="School">
+        {head}
+        <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
+          <TextField
+            label="School name"
+            value={f.name}
+            onChange={set('name')}
+            error={errors.name}
+            className="md:col-span-2"
+            icon={School}
+            maxLength={120}
+            required
+          />
+          {select('type', 'Type', GraduationCap, opts(SCHOOL_TYPES))}
+          {select(
+            'category',
+            'Category',
+            Users,
+            CATEGORY_OPTIONS,
+            // Saved before the list changed, e.g. "Mixed Boarding": shown until another is chosen.
+            f.gender && f.boardingType && !f.category
+              ? categoryLabel(String(f.gender), String(f.boardingType))
+              : undefined,
+          )}
+          {typeAsksLevels(f.type as string) && (
+            <div className="md:col-span-2">
+              <CheckGroup
+                legend="Which levels do you teach?"
+                columns={4}
+                options={opts(SCHOOL_LEVELS)}
+                value={(f.levels as string[]) ?? []}
+                onChange={set('levels')}
+                error={errors.levels}
+              />
+            </div>
+          )}
+          {select('religion', 'Faith', Church, FAITH_OPTIONS)}
+          {select('curriculum', 'Curriculum', BookOpen, CURRICULUM_OPTIONS)}
+          {select(
+            'districtSlug',
+            'District',
+            MapPin,
+            districts.map((d) => ({ value: d.slug, label: d.name })),
+          )}
+          {select('ownership', 'Ownership', Landmark, OWNERSHIP_OPTIONS)}
+          {select('country', 'Country', Flag, opts(COUNTRIES))}
+        </div>
+      </FormSection>
+
+      <FormSection icon={Award} tone="blue" step={2} title="Bursaries & UNEB">
+        <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
+          {field('bursariesNote', 'Bursaries', HandCoins, 'e.g. Half bursaries', 'md:col-span-2')}
+          {field('unebCentre', 'UNEB centre', Landmark, 'Name of the centre')}
+          {field('unebCentreNo', 'UNEB centre number', Hash, 'e.g. U0512')}
+          {field('unebRanking', 'UNEB ranking', Trophy, 'e.g. 12th in the district')}
+        </div>
+      </FormSection>
+
+      <FormSection
+        icon={BookOpen}
+        tone="purple"
+        step={3}
+        title="Subjects"
+        description="Type and press Enter, or tap one."
+      >
+        <PlanGate
+          plan={plan ?? 'FEATURED'}
+          feature="subjects"
+          title="Show your subjects"
+          text="What you saved stays saved."
+        >
+          <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
+            <TagField
+              label="Subjects"
+              value={f.subjectsOLevel as string}
+              onChange={set('subjectsOLevel')}
+              error={errors.subjectsOLevel}
+              className="md:col-span-2"
+              placeholder="e.g. Chemistry"
+              suggestions={SUGGEST.subjectsOLevel}
+            />
+            {select('combType', 'Combination type', GraduationCap, opts(COMB_TYPES))}
+            <TagField
+              label="Combinations"
+              value={f.combinationsALevel as string}
+              onChange={set('combinationsALevel')}
+              error={errors.combinationsALevel}
+              placeholder="e.g. PCM"
+              suggestions={SUGGEST.combinationsALevel}
+            />
+            {select('vocationalStatus', 'Vocational status', Wrench, opts(VOCATIONAL_STATUSES))}
+            <TagField
+              label="Vocational subjects"
+              value={f.vocationalSubjects as string}
+              onChange={set('vocationalSubjects')}
+              error={errors.vocationalSubjects}
+              placeholder="e.g. Carpentry"
+              suggestions={SUGGEST.vocationalSubjects}
+            />
+          </div>
+        </PlanGate>
+      </FormSection>
+    </>
   );
 }

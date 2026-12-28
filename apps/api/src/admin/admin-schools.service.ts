@@ -178,7 +178,7 @@ export class AdminSchoolsService {
           slug,
           status: 'VERIFIED',
           verifiedAt: new Date(),
-          facilities: { connect: input.facilities.map((f) => ({ slug: f })) },
+          facilities: { connect: (input.facilities ?? []).map((f) => ({ slug: f })) },
         },
         select: { id: true },
       });

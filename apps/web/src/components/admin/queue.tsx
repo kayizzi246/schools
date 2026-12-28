@@ -14,7 +14,7 @@ import {
   School,
   Star,
 } from 'lucide-react';
-import { FACILITIES, decisionSchema } from '@edu/shared';
+import { FACILITIES, categoryLabel, decisionSchema } from '@edu/shared';
 import { RadioGroup, TextField } from '@/components/dashboard/fields';
 import {
   Empty,
@@ -371,10 +371,9 @@ const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
 /** School review in the order of the school page template, so the moderator checks what parents will see. */
 function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: SchoolData }) {
   const p = s.profile;
-  const facilitySlugs = list(p.facilities);
   const subjects = [
-    { title: 'O-Level subjects', items: list(p.subjectsOLevel) },
-    { title: 'A-Level combinations', items: list(p.combinationsALevel) },
+    { title: 'Subjects', items: list(p.subjectsOLevel) },
+    { title: 'Combinations', items: list(p.combinationsALevel) },
     { title: 'Vocational subjects', items: list(p.vocationalSubjects) },
   ];
   const fees = s.fees.length ? s.fees : (s.pendingFees?.fees ?? []);
@@ -387,22 +386,28 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
         </div>
         <InfoTable
           rows={[
+            ['School ID', String(s.schoolNo)],
             ['Name', text(p.name)],
-            ['Address', text(p.address)],
-            ['Phone', text(p.phone)],
-            ['Email', text(p.email)],
-            ['Country', 'Uganda'],
-            ['District', p.districtSlug ? label(String(p.districtSlug)) : null],
-            ['Website', text(p.website)],
-            ['Type', list(p.levels).length ? labels(list(p.levels)) : null],
+            ['Type', p.type ? label(String(p.type)) : labels(list(p.levels)) || null],
+            ['Category', categoryLabel(String(p.gender), String(p.boardingType))],
+            ['Faith', p.religion ? label(String(p.religion)) : null],
             ['Curriculum', list(p.curricula).length ? labels(list(p.curricula)) : null],
+            ['District', p.districtSlug ? label(String(p.districtSlug)) : null],
             ['Ownership', p.ownership ? label(String(p.ownership)) : null],
-            ['Category', p.boardingType ? label(String(p.boardingType)) : null],
-            ['Gender', p.gender ? label(String(p.gender)) : null],
-            ['Religious leaning', p.religion ? label(String(p.religion)) : null],
-            ['Founded', show(p.foundedYear)],
-            ['Students', show(p.studentsCount)],
-            ['Registration no.', text(p.registrationNo)],
+            ['Country', label(String(p.country))],
+            ['Bursaries', text(p.bursariesNote)],
+            ['UNEB centre', text(p.unebCentre)],
+            ['UNEB centre number', text(p.unebCentreNo)],
+            ['UNEB ranking', text(p.unebRanking)],
+            ['Combination type', p.combType ? label(String(p.combType)) : null],
+            ['Vocational status', p.vocationalStatus ? label(String(p.vocationalStatus)) : null],
+            ['Address', text(p.address)],
+            ['School email', text(p.email)],
+            ['School website', text(p.website)],
+            ['Head teacher’s phone', text(p.phone)],
+            ['Bursar’s phone (private)', text(p.bursarPhone)],
+            ['Director’s phone (private)', text(p.directorPhone)],
+            ['WhatsApp', text(p.whatsapp)],
             ['Map pin', p.lat && p.lng ? `${String(p.lat)}, ${String(p.lng)}` : null],
             [
               'School profile',
@@ -410,14 +415,14 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
             ],
           ]}
         />
-        {text(p.description) && (
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{text(p.description)}</p>
-        )}
       </Panel>
-      <Panel title={`2. Facilities (${facilitySlugs.length}) and photos (${s.photos.length})`}>
+      <Panel title={`2. Photos (${s.photos.length})`}>
         <FacilitiesGallery
-          facilities={FACILITIES.filter((f) => facilitySlugs.includes(f.slug))}
-          photos={s.photos}
+          facilities={[]}
+          photos={s.photos.map((x) => ({
+            ...x,
+            facilitySlug: FACILITIES.find((f) => f.slug === x.facilitySlug)?.name ?? 'Photo',
+          }))}
         />
       </Panel>
       <Panel title={`3. Personnel (${s.personnel.length})`}>

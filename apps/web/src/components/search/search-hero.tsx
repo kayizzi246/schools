@@ -8,17 +8,17 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
   schools: {
     tab: 'Schools',
     title: 'Find a school',
-    sub: 'Nursery, primary and secondary, all verified.',
+    sub: 'By type, category, faith and curriculum.',
   },
   institutions: {
     tab: 'Universities & colleges',
-    title: 'Universities & colleges',
-    sub: 'Courses, tuition and intakes.',
+    title: 'Universities & institutes',
+    sub: 'Courses, awards and fees.',
   },
   materials: {
     tab: 'E-Learning',
     title: 'E-Learning materials',
-    sub: 'Past papers, notes and video lessons.',
+    sub: 'Past papers, notes, videos.',
   },
 };
 

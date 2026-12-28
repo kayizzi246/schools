@@ -101,7 +101,6 @@ export const INSTITUTION_PLAN_ADDS: Record<ListingPlanCode, string[]> = {
 export const SCHOOL_PLAN_ROWS: { key: keyof SchoolPlanFeatures; label: string }[] = [
   { key: 'contact', label: 'Contact info' },
   { key: 'fees', label: 'Fees structure' },
-  { key: 'facilities', label: 'School facilities' },
   { key: 'subjects', label: 'Subjects / combinations' },
   { key: 'results', label: 'UNEB results' },
   { key: 'chat', label: 'Live chat (WhatsApp)' },

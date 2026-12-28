@@ -51,15 +51,14 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   await next.click();
 
   await next.click();
-  await expect(page.getByText('Pick at least one level')).toBeVisible();
-  await page.getByText('Primary', { exact: true }).first().click();
+  await expect(page.getByText('Pick one', { exact: true }).last()).toBeVisible();
+  await page.getByText('Nursery & Primary', { exact: true }).first().click();
   await next.click();
 
-  await page.getByText('Day & Boarding', { exact: true }).first().click();
-  await page.getByText('Mixed', { exact: true }).first().click();
+  await page.getByText('Mixed Day and Boarding', { exact: true }).first().click();
   // Back keeps the answers.
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page.getByRole('checkbox', { name: 'Primary' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Nursery & Primary', exact: true })).toBeChecked();
   await next.click();
   await next.click();
 
@@ -72,9 +71,13 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   await expect(page.getByRole('heading', { name: 'You are in, Amina' })).toBeVisible();
   await expect(page.getByText(`${school} is saved as a draft`)).toBeVisible();
   const saved = (await (await page.request.get(`${API}/manage/school`)).json()) as {
-    profile: { name: string; levels: string[]; boardingType: string; phone: string | null };
+    profile: { name: string; type: string; category: string; phone: string | null };
   };
-  expect(saved.profile).toMatchObject({ name: school, levels: ['PRIMARY'], boardingType: 'BOTH' });
+  expect(saved.profile).toMatchObject({
+    name: school,
+    type: 'NURSERY_PRIMARY',
+    category: 'MIXED_DAY_BOARDING',
+  });
   // The person's own number is not made public.
   expect(saved.profile.phone).toBeFalsy();
 });

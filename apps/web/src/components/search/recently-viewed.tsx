@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ago, clearRecent, onRecentChange, readRecent, type RecentItem } from '@/lib/recently-viewed';
 
-/** "Pick up where you left off": the profiles this browser opened lately. Hidden when there are none. */
+/** "Seen before": the profiles this browser opened lately. Hidden when there are none. */
 export function RecentlyViewed() {
   const [items, setItems] = useState<RecentItem[]>([]);
   useEffect(() => {

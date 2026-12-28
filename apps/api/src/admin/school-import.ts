@@ -267,9 +267,10 @@ export interface ParsedRow {
 
 const clean = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
-export function readLevels(s: string): AdminSchoolInput['levels'] {
+type Levels = NonNullable<AdminSchoolInput['levels']>;
+export function readLevels(s: string): Levels {
   const t = s.toLowerCase();
-  const out = new Set<AdminSchoolInput['levels'][number]>();
+  const out = new Set<Levels[number]>();
   if (/nursery|kinder|\bkg\b|pre-?primary|day ?care|\becd\b|baby|top class/.test(t)) out.add('KINDERGARTEN');
   if (/primary|\bple\b|\bp\.? ?[1-7]\b/.test(t.replace(/pre-?primary/g, ''))) out.add('PRIMARY');
   if (/o[\s.-]*level|ordinary|\buce\b|\bs\.? ?[1-4]\b/.test(t)) out.add('O_LEVEL');
@@ -280,7 +281,7 @@ export function readLevels(s: string): AdminSchoolInput['levels'] {
   return [...out];
 }
 
-export function readBoarding(s: string): AdminSchoolInput['boardingType'] | null {
+export function readBoarding(s: string): NonNullable<AdminSchoolInput['boardingType']> | null {
   const t = s.toLowerCase();
   const day = /\bday\b/.test(t);
   const board = /board/.test(t);
@@ -299,11 +300,13 @@ export function readGender(s: string): AdminSchoolInput['gender'] {
   return 'MIXED';
 }
 
-export function readCurricula(s: string): AdminSchoolInput['curricula'] {
+type Curricula = NonNullable<AdminSchoolInput['curricula']>;
+export function readCurricula(s: string): Curricula {
   const t = s.toLowerCase();
-  const out = new Set<AdminSchoolInput['curricula'][number]>();
+  const out = new Set<Curricula[number]>();
   if (/uneb|national|uganda|local|ncdc/.test(t)) out.add('UNEB');
   if (/cambridge|igcse|british/.test(t)) out.add('CAMBRIDGE');
+  if (/oxford|oxyford/.test(t)) out.add('OXFORD');
   if (/\bib\b|baccalaureate/.test(t)) out.add('IB');
   if (!out.size && t.trim()) out.add('OTHER');
   return out.size ? [...out] : ['UNEB'];
@@ -317,7 +320,8 @@ export function readReligion(s: string): AdminSchoolInput['religion'] {
   if (/islam|muslim|moslem/.test(t)) return 'ISLAMIC';
   if (/\bsda\b|adventist/.test(t)) return 'SDA';
   if (/pentecost|born again|evangel/.test(t)) return 'PENTECOSTAL';
-  if (/non|none|secular|inter/.test(t)) return 'NON_DENOMINATIONAL';
+  if (/non|none|secular|inter|universal/.test(t)) return 'NON_DENOMINATIONAL';
+  if (/christian/.test(t)) return 'CHRISTIAN';
   return 'OTHER';
 }
 
@@ -325,6 +329,8 @@ export function readOwnership(s: string): AdminSchoolInput['ownership'] {
   const t = s.toLowerCase();
   if (/aided/.test(t)) return 'GOVERNMENT_AIDED';
   if (/gov|public|state|\buse\b|\bupe\b/.test(t)) return 'GOVERNMENT';
+  if (/church/.test(t)) return 'CHURCH_OWNED';
+  if (/cultural/.test(t)) return 'CULTURAL_INSTITUTION';
   if (/communit/.test(t)) return 'COMMUNITY';
   if (/private/.test(t)) return 'PRIVATE';
   return null;

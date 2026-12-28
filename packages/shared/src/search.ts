@@ -11,10 +11,13 @@ import {
   MATERIAL_TYPES,
   PROVIDER_TYPES,
   RELIGIONS,
+  SCHOOL_OWNERSHIPS,
   SCHOOL_LEVELS,
   STUDY_MODES,
   type Category,
 } from './constants';
+import { COURSE_CATEGORIES, INSTITUTE_CATEGORIES, INSTITUTE_TYPES } from './institute-fields';
+import { SCHOOL_TYPES } from './school-fields';
 
 export const SORTS = [
   'relevance',
@@ -99,8 +102,13 @@ export const searchParamsSchema = z.object({
   gender: one(GENDERS),
   curriculum: list(CURRICULA),
   religion: list(RELIGIONS),
+  schoolType: list(SCHOOL_TYPES),
+  ownership: list(SCHOOL_OWNERSHIPS),
   facilities: list(),
-  // institutions
+  // institutions (and `ownership` above)
+  instituteType: list(INSTITUTE_TYPES),
+  awarding: list(INSTITUTE_CATEGORIES),
+  courseCategory: list(COURSE_CATEGORIES),
   type: list([...INSTITUTION_TYPES, ...MATERIAL_TYPES] as const),
   award: list(AWARD_LEVELS),
   faculty: list(),
@@ -138,8 +146,13 @@ export const FILTER_KEYS = [
   'gender',
   'curriculum',
   'religion',
+  'schoolType',
+  'ownership',
   'facilities',
   'type',
+  'instituteType',
+  'awarding',
+  'courseCategory',
   'award',
   'faculty',
   'mode',
@@ -180,6 +193,8 @@ export interface SchoolResult extends SearchResultBase {
   district: string;
   /** Full street address when the school has one (e.g. "Nateete Business Centre, Wakaliga Road, Kampala"). */
   address: string | null;
+  /** SCHOOL_TYPES; null for a school saved with levels no type fits. */
+  type: string | null;
   levels: string[];
   boardingType: string;
   gender: string;
@@ -193,6 +208,8 @@ export interface ProgrammeResult extends SearchResultBase {
   institutionSlug: string;
   awardLevel: string;
   durationMonths: number;
+  /** Set for a length from the list; needed for courses of a few weeks. */
+  duration: string | null;
   studyModes: string[];
   intakes: string[];
   tuitionPerSemester: number;

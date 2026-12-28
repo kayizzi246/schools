@@ -261,7 +261,8 @@ export function MetricArea({
   format = fmt,
   axisFormat = fmt,
 }: {
-  data: { label: string; value: number }[];
+  /** `before`: the same day of the period before, drawn as a dashed line. */
+  data: { label: string; value: number; before?: number }[];
   name: string;
   color: string;
   label: string;
@@ -327,6 +328,18 @@ export function MetricArea({
                 />
               )}
             />
+            {data.some((d) => d.before !== undefined) && (
+              <Area
+                type="monotone"
+                dataKey="before"
+                name="Before"
+                stroke="#8a93a8"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                fill="none"
+                animationDuration={900}
+              />
+            )}
             <Area
               type="monotone"
               dataKey="value"

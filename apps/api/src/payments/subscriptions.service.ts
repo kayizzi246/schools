@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { startWaitingTerms, waiting } from './waiting-terms';
 
 const DAY = 864e5;
 const kampala = (d: Date) =>
@@ -24,6 +25,7 @@ export class SubscriptionsService {
   ) {}
 
   async daily(now = new Date()) {
+    await this.startWaiting(now);
     const reminders7 = await this.remind(now, 7, 'reminder7SentAt', ['email', 'inApp']);
     const reminders3 = await this.remind(now, 3, 'reminder3SentAt', ['sms', 'inApp']);
     const expired = await this.expire(now);
@@ -31,6 +33,25 @@ export class SubscriptionsService {
       `Subscriptions: ${reminders7} 7-day and ${reminders3} 3-day reminders, ${expired} expired`,
     );
     return { reminders7, reminders3, expired };
+  }
+
+  /** Safety net: a paid term that still waits although its listing is verified (e.g. verified another way). */
+  private async startWaiting(now: Date) {
+    const subs = await this.prisma.subscription.findMany({
+      where: {
+        ...waiting,
+        OR: [{ school: { status: 'VERIFIED' } }, { institution: { status: 'VERIFIED' } }],
+      },
+      select: { schoolId: true, institutionId: true },
+    });
+    for (const s of subs)
+      await this.prisma.$transaction((tx) =>
+        startWaitingTerms(
+          tx,
+          s.schoolId ? { schoolId: s.schoolId } : { institutionId: s.institutionId! },
+          now,
+        ),
+      );
   }
 
   /** Owners of listings whose last active term ends within `days` and that have not renewed. */

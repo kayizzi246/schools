@@ -16,6 +16,7 @@ import {
   GraduationCap,
   House,
   Landmark,
+  Loader2,
   Mail,
   Phone,
   School,
@@ -192,10 +193,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       case 'place':
         if (!schoolProfileSchema.shape.name.safeParse(f.listingName).success)
           bad.listingName = school ? 'Enter the full name of the school' : 'Enter the full name';
-        if (!f.districtSlug)
-          bad.districtSlug = f.address
-            ? 'Pick the district'
-            : 'Search for your location and pick it from the list';
+        if (!f.districtSlug) bad.districtSlug = f.address ? 'Pick the district' : 'Enter your location';
         break;
       case 'levels':
         if (!f.levels.length) bad.levels = 'Pick at least one level';
@@ -269,18 +267,18 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   const district = DISTRICTS.find((d) => d.slug === f.districtSlug)?.name;
   const first = f.name.trim().split(/\s+/)[0];
   const titles: Record<StepId, [string, string]> = {
-    role: ['Welcome. Who are you?', 'We ask a few short questions and set things up for you. It is free.'],
+    role: ['Create a free account', 'What do you run?'],
     place: school
-      ? ['Register your school', 'Write the full name, the way parents know it.']
-      : ['Register your institution', 'Write the full name, the way students know it.'],
-    levels: ['Which levels do you teach?', 'Pick all that you have.'],
-    days: ['Who comes to your school?', 'Parents filter on this when they search.'],
-    type: ['What kind of place is it?', 'You can add your courses in the dashboard.'],
+      ? ['Register your school', 'Its name and where it is.']
+      : ['Register your institution', 'Its name and where it is.'],
+    levels: ['Which levels do you teach?', 'Pick all you have.'],
+    days: ['Who comes to your school?', 'Parents search by this.'],
+    type: ['What is it?', 'Add your courses later.'],
     you: [
-      hasPage ? 'And what is your name?' : 'What is your name?',
-      hasPage ? 'This is for your account. It does not go on your page.' : 'This is for your account.',
+      hasPage ? 'And you?' : 'What is your name?',
+      hasPage ? 'For your account. Not shown on your page.' : 'For your account.',
     ],
-    password: [first ? `Almost done, ${first}` : 'Almost done', 'Pick a password and your account is ready.'],
+    password: [first ? `Almost done, ${first}` : 'Almost done', 'Choose a password.'],
   };
   const [title, text] = titles[step];
 
@@ -488,7 +486,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                   />
                 </FieldBox>
                 <p id="phone-hint" className="mt-1.5 text-[14px] text-muted">
-                  You log in with this number.{sms && ' We send a code by SMS to confirm it.'}
+                  {sms ? 'We send a code to this number.' : 'You log in with this number.'}
                 </p>
                 <FieldError>{errors.phone}</FieldError>
               </div>
@@ -543,7 +541,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                     />
                   </FieldBox>
                   <p id="email-hint" className="mt-1.5 text-[14px] text-muted">
-                    We can send a link here if you forget your password.
+                    Only if you forget your password.
                   </p>
                   <FieldError>{errors.email ?? fieldErrors.email}</FieldError>
                 </div>
@@ -564,6 +562,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
 
           {step === 'password' && (
             <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
+              {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
               {pending ? 'Creating your account…' : 'Create my account'}
             </Button>
           )}
@@ -585,7 +584,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
       {(at <= 0 || step === 'password') && (
         <div className="mt-4">
           {step === 'role' && (
-            <SwitchLine text="Parent or student? You can search without an account." href="/schools">
+            <SwitchLine text="Parent or student? No account needed." href="/schools">
               Find a school
             </SwitchLine>
           )}

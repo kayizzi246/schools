@@ -200,6 +200,8 @@ export interface Overview {
     createdAt: string;
   }[];
   subscription: { plan: string; code: string; endsAt: string } | null;
+  /** A plan that is paid and starts the day we verify the listing. */
+  waitingPlan: string | null;
   /** All leads by status. */
   pipeline: Record<string, number>;
   topProgrammes: { name: string; enquiries: number }[];

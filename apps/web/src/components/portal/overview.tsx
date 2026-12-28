@@ -157,7 +157,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           <Panel>
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <h2 className="text-[21px] leading-tight text-ink md:text-[25px]">Put your {noun} online</h2>
+                <h2 className="text-[23px] leading-tight text-ink md:text-[29px]">Put your {noun} online</h2>
                 <p className="mt-1.5 text-[15.5px] text-muted tabular-nums">
                   {strength.tips.length
                     ? `${strength.tips.length} ${strength.tips.length === 1 ? 'step' : 'steps'} left`
@@ -165,7 +165,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </p>
               </div>
               <Rings size={84} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
-                <span className="text-[18px] leading-none font-medium text-ink tabular-nums">
+                <span className="text-[18px] leading-none font-extrabold text-ink tabular-nums">
                   <RollNumber value={strength.score} />%
                 </span>
               </Rings>
@@ -192,7 +192,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                         >
                           <Icon className="size-5" strokeWidth={1.75} />
                         </span>
-                        <span className="min-w-0 flex-1 text-[15.5px] leading-tight font-medium text-ink">
+                        <span className="min-w-0 flex-1 text-[16px] leading-tight font-bold text-ink">
                           {stepName(t)}
                         </span>
                         <Plus
@@ -284,7 +284,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   />
                 </Link>
                 {data.recentEnquiries.length === 0 ? (
-                  <Empty>No messages yet.</Empty>
+                  <Empty action={{ href: `${b}/profile`, label: 'Finish your page' }}>No messages yet.</Empty>
                 ) : (
                   <ul className="space-y-2.5" aria-label="Latest messages">
                     {data.recentEnquiries.slice(0, 6).map((e) => (
@@ -294,9 +294,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                             {initials(e.name) || '?'}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[16.5px] font-medium text-ink">
-                              {e.name}
-                            </span>
+                            <span className="block truncate text-[16.5px] font-bold text-ink">{e.name}</span>
                             <span className="block truncate text-[14.5px] text-muted">{e.message}</span>
                           </span>
                           <span className="flex shrink-0 flex-col items-end gap-1 text-[13.5px] text-muted">

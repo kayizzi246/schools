@@ -97,11 +97,12 @@ export function PlaceField({
     if (places.length) return places;
     // Only as a safety net — when the map is down or finds nothing, and we are not still searching — offer
     // matching districts so the box always works. (The district of a picked place is read from its name.)
-    if (q.length < 3 || looking) return [];
+    // The districts show at once, also while the map is still searching.
+    if (q.length < 3) return [];
     return DISTRICTS.filter((d) => d.name.toLowerCase().includes(q))
       .slice(0, 6)
       .map((d) => ({ key: `d:${d.slug}`, label: d.name, area: 'District', district: d.slug }));
-  }, [text, found, looking]);
+  }, [text, found]);
 
   async function pick(r: Row) {
     setOpen(false);
@@ -163,12 +164,21 @@ export function PlaceField({
             setText(e.target.value);
             setOpen(true);
             setActive(0);
-            if (value.address || value.districtSlug)
+            // Also with an error on screen: it goes away now, not when Continue is pressed (the button would jump).
+            if (value.address || value.districtSlug || invalid)
               onChange({ address: '', districtSlug: '', lat: null, lng: null });
             setAskDistrict(false);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+          onBlur={() => {
+            window.setTimeout(() => setOpen(false), 250);
+            // Typed but nothing picked: keep the words, and ask only for the district if it is not in them.
+            const typed = text.trim();
+            if (value.districtSlug || typed.length < 3) return;
+            const slug = districtOf(typed);
+            setAskDistrict(!slug);
+            onChange({ address: typed, districtSlug: slug ?? '', lat: null, lng: null });
+          }}
           onKeyDown={onKey}
         />
       </FieldBox>
@@ -176,7 +186,8 @@ export function PlaceField({
         <ul
           id={list}
           role="listbox"
-          className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-line bg-white p-1.5 shadow-lg"
+          // In the flow, not floating: it must never cover the Continue button under it.
+          className="mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-line bg-white p-1.5"
         >
           {rows.map((r, i) => (
             <li

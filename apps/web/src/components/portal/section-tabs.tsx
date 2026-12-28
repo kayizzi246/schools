@@ -84,7 +84,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
                 aria-current={on ? 'page' : undefined}
                 className={cn(
                   'inline-flex min-h-10 items-center rounded-[8px] px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
-                  on ? 'dash-tint' : 'dash-row',
+                  on ? 'bg-navy text-white' : 'dash-row',
                 )}
               >
                 {t.label}

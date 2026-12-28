@@ -574,16 +574,6 @@ body h1:is(h1) {
 .auth-showcase:has(#auth-live > *) .auth-photo {
   display: none;
 }
-/* The green side: light at the top, deep where the words are, so white text stays readable. */
-.auth-showcase {
-  background-color: #1c5a33;
-  background-image:
-    radial-gradient(75% 60% at 0% 0%, #c3da86 0%, rgb(195 218 134 / 0) 100%),
-    radial-gradient(70% 55% at 100% 0%, #b4bfc0 0%, rgb(180 191 192 / 0) 100%),
-    radial-gradient(90% 45% at 30% 108%, #0f3b1c 0%, rgb(15 59 28 / 0) 100%),
-    linear-gradient(160deg, #7fa85c 0%, #3f7d42 42%, #1f5f35 62%, #1c6a3b 100%);
-}
-
 /* Laptops and desktops: the whole page drawn 5% smaller (text, spacing, images), like a browser zoom-out, so
    more fits on screen. Phones and tablets keep full size: smaller fields would make iOS zoom in on typing. */
 @media (min-width: 1024px) {

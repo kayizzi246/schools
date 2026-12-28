@@ -684,7 +684,7 @@ function Greeting({ name, fresh }: { name: string; fresh: { n: number; what: str
   const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
   return (
     <div className="dash-hello flex min-w-0 items-baseline gap-x-5 max-lg:hidden">
-      <p className="truncate text-[24px] tracking-[-0.02em] text-ink xl:text-[27px]">
+      <p className="truncate text-[24px] font-[900] tracking-[-0.03em] text-ink xl:text-[27px]">
         Good {part}, <em>{firstName(name)}</em>{' '}
         <span className="dash-wave" aria-hidden>
           👋

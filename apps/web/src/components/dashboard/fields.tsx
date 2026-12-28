@@ -446,8 +446,13 @@ export function FormSection({
 }) {
   const hid = useId();
   return (
-    <section id={id} aria-labelledby={hid} className="dash-card min-w-0 rounded-[12px] bg-card">
-      <div className="grid gap-4 p-4 md:p-5 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-7">
+    <section
+      id={id ?? `part-${title.toLowerCase().replace(/[^a-z]+/g, '-')}`}
+      data-form-section={title}
+      aria-labelledby={hid}
+      className="dash-card min-w-0 rounded-[12px] bg-card"
+    >
+      <div className="grid gap-4 p-4 md:p-5 xl:grid-cols-[190px_minmax(0,1fr)] xl:gap-7">
         <header className="flex items-start gap-3.5 xl:sticky xl:top-24 xl:block xl:self-start">
           <span
             aria-hidden
@@ -456,10 +461,8 @@ export function FormSection({
             <Icon className="size-5" />
           </span>
           <div className="min-w-0 xl:mt-3.5">
-            {step !== undefined && (
-              <p className="text-[12.5px] font-bold tracking-[0.08em] text-muted uppercase">Step {step}</p>
-            )}
-            <h2 id={hid} className="text-[18px] leading-tight font-bold text-ink md:text-[19px]">
+            {step !== undefined && <p className="text-[13.5px] font-bold text-muted">Step {step}</p>}
+            <h2 id={hid} className="text-[20px] leading-tight text-ink md:text-[22px]">
               {title}
             </h2>
             {description && <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{description}</p>}

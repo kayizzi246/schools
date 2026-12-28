@@ -23,25 +23,44 @@ async function refresh(): Promise<boolean> {
   return refreshing;
 }
 
+/** Could not reach the server at all (no answer, or the browser blocked it). */
+export class NetworkError extends Error {}
+
 export async function api<T = unknown>(
   path: string,
   init: RequestInit & { json?: unknown } = {},
   retry = true,
 ): Promise<T> {
   const { json, headers, ...rest } = init;
-  const res = await fetch(`${API_URL}${path}`, {
-    credentials: 'include',
-    ...rest,
-    headers: { ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-  });
+  const method = (rest.method ?? 'GET').toUpperCase();
+  const read = method === 'GET' || method === 'HEAD';
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      credentials: 'include',
+      ...rest,
+      headers: { ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    });
+  } catch (e) {
+    if (rest.signal?.aborted) throw e;
+    // Mobile data drops for a second: try once more. Only reads and a password login, which do no harm twice.
+    if (retry && (read || path === '/auth/login')) {
+      await new Promise((r) => setTimeout(r, 900));
+      return api<T>(path, init, false);
+    }
+    throw new NetworkError(
+      typeof navigator !== 'undefined' && navigator.onLine === false
+        ? 'You are offline. Connect to the internet, then try again.'
+        : 'We could not reach our server. Please try again in a moment.',
+    );
+  }
   if (res.status === 401 && retry && !path.startsWith('/auth/')) {
     if (await refresh()) return api<T>(path, init, false);
   }
   // A gateway/overload blip (502/503/504) often clears at once. Retry a safe request once; never a POST, which
   // could run twice (e.g. a second sign-up). The user retries the rest by hand after the clearer error below.
-  const method = (rest.method ?? 'GET').toUpperCase();
-  if (retry && (method === 'GET' || method === 'HEAD') && [502, 503, 504].includes(res.status)) {
+  if (retry && read && [502, 503, 504].includes(res.status)) {
     await new Promise((r) => setTimeout(r, 400));
     return api<T>(path, init, false);
   }

@@ -72,13 +72,12 @@ export function Done({ f, home, saved }: { f: SignUp; home: string; saved: boole
   let todo: string[] = [];
   if (listing)
     todo = [
-      saved ? 'Describe it in a few lines and add a public phone number' : 'Fill in the details once more',
+      saved ? 'Add a description and phone number' : 'Fill in the details once more',
       listing.kind === 'school' ? 'Add photos and your fees' : 'Add photos and your courses',
-      'Send it to us: our team checks it before it goes live',
+      'Send it to us. We check it, then it goes live',
     ];
   let text = 'Your account is ready.';
-  if (listing && saved)
-    text = `${f.listingName.trim()} is saved as a draft. Three things are left before people can find it.`;
+  if (listing && saved) text = `${f.listingName.trim()} is saved as a draft. Three things left:`;
   else if (listing) text = 'Your account is ready, but we could not save the details of your page.';
   else if (todo.length) text = 'Your account is ready. This is what comes next.';
   return (
@@ -135,7 +134,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
       className="w-[min(100%,440px)]"
     >
       <div className="overflow-hidden rounded-[18px] bg-white text-ink">
-        <div className="bg-hero relative grid h-44 place-items-center text-white">
+        <div className="relative grid h-44 place-items-center bg-[#dff3e6] text-[#14532d]">
           <span className="flex flex-col items-center gap-2 text-[15px]">
             <ImagePlus className="size-8" strokeWidth={1.5} aria-hidden /> Your photo goes here
           </span>
@@ -146,7 +145,7 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
         <div className="p-4">
           <p
             className={cn(
-              'font-heading text-[23px] leading-tight font-semibold break-words',
+              'font-heading text-[24px] leading-tight font-[800] tracking-[-0.02em] break-words',
               !f.listingName.trim() && 'text-muted',
             )}
           >

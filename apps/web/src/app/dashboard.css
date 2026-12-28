@@ -7,17 +7,21 @@
 /* On the body, so menus, pop-ups and the phone drawer (they open outside .dash-shell) get the same type. */
 body:has(.dash-shell) {
   --font-heading: var(--font-sans); /* headings too; on the public site they are Geist */
-  --font-weight-medium: 500;
-  --font-weight-semibold: 500;
-  --font-weight-bold: 500;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 700;
+  /* Bold where it counts (owner, 2026-12-28; before: 500 everywhere): numbers and titles 800, names and buttons 700. */
+  --font-weight-medium: 600;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
   --color-ink: #232b42;
   --color-muted: #5b647c;
   letter-spacing: -0.006em;
 }
-body:has(.dash-shell) :is(h2, h3, h4, h5, h6, strong, b) {
-  font-weight: 500;
+body:has(.dash-shell) :is(h2, h3) {
+  font-weight: 800;
+}
+body:has(.dash-shell) :is(h4, h5, h6, strong, b) {
+  font-weight: 700;
 }
 body:has(.dash-shell) :is(h1, h2, h3) {
   letter-spacing: -0.015em;
@@ -32,7 +36,7 @@ body:has(.dash-shell) p {
 .dash-main :is(label.mb-1\.5, legend, .seg-option, .tag-chip, .tag-suggest),
 .dash-main .seg-option:has(:checked),
 .dash-main .dd-option[aria-selected='true'] {
-  font-weight: 500;
+  font-weight: 600;
 }
 .dash-main :is(input, select, textarea):is(input, select, textarea) {
   border-radius: 8px;
@@ -82,7 +86,6 @@ body:has(.dash-shell) p {
 }
 .dash-hello em {
   font-style: normal;
-  font-weight: 500;
 }
 .dash-wave {
   display: inline-block;
@@ -296,6 +299,31 @@ a.kpi:hover .kpi-go {
   }
 }
 
+/* A number card that filters a list: a ring in its own colour while it is on. */
+.kpi.is-on {
+  box-shadow: inset 0 0 0 2.5px var(--k);
+}
+.kpi-bar {
+  background-color: color-mix(in srgb, var(--k) 18%, var(--k-bg));
+}
+.kpi-bar > * {
+  background-color: var(--k);
+}
+/* Quick links of a long form, on the page's own colour while the form scrolls under them. */
+.section-jump {
+  margin-inline: -0.75rem;
+  background-color: var(--panel);
+  padding: 0.6rem 0.75rem;
+}
+[data-form-section] {
+  scroll-margin-top: 5.5rem;
+}
+@media (max-width: 1023px) {
+  [data-form-section] {
+    scroll-margin-top: 9rem;
+  }
+}
+
 /* A person in a list: a square picture, two lines, details on the right. */
 .dash-person {
   display: flex;
@@ -319,7 +347,7 @@ a.kpi:hover .kpi-go {
   background-color: var(--dash-tint);
   color: var(--dash-tint-text);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 /* Tables: a soft rounded head, rows without lines. */
@@ -335,7 +363,7 @@ a.kpi:hover .kpi-go {
   border-bottom: 0;
   background-color: var(--dash-soft);
   color: var(--color-ink);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -465,7 +493,7 @@ a.dash-card:hover {
 /* Buttons: flat, 8px corners, weight 500; the main one in the orange gradient. */
 .dash-shell .btn:not(.btn-link) {
   border-radius: 10px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: inherit;
   transition:
     background-color 0.15s,

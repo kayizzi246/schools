@@ -233,6 +233,53 @@ describe('Payments (e2e)', () => {
     expect((await prisma.school.findUniqueOrThrow({ where: { id: school.id } })).planCode).toBe('FREE');
   });
 
+  it('a school we have not verified pays now; the term starts the day we verify it, and only once', async () => {
+    const owner = await loginAs(app, sms, SCHOOL_OWNER);
+    const school = await prisma.school.findFirstOrThrow({
+      where: { memberships: { some: { user: { phone: SCHOOL_OWNER }, role: 'OWNER' } } },
+    });
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'FEATURED' } });
+    await prisma.subscription.updateMany({ where: { schoolId: school.id }, data: { status: 'CANCELLED' } });
+    const reset = { planCode: 'FREE' as const, isFeatured: false, featuredUntil: null };
+    await prisma.school.update({ where: { id: school.id }, data: { ...reset, status: 'PENDING' } });
+    try {
+      const r = await owner.post('/subscriptions').send({ kind: 'school', planCode: 'FEATURED' }).expect(201);
+      const tid = await trackingOf(r.body.merchantRef);
+      await owner.post(`/payments/mock/${tid}`).send({ result: 'COMPLETED' }).expect(201);
+      const paid = async () =>
+        (
+          await prisma.order.findUniqueOrThrow({
+            where: { merchantRef: r.body.merchantRef },
+            include: { subscription: true },
+          })
+        ).subscription!;
+      expect(await paid()).toMatchObject({ status: 'ACTIVE', startsAt: null, endsAt: null });
+      const waiting = await prisma.school.findUniqueOrThrow({ where: { id: school.id } });
+      expect(waiting).toMatchObject({ planCode: 'FEATURED', isFeatured: false });
+      const overview = await owner.get('/manage/school/overview').expect(200);
+      expect(overview.body).toMatchObject({ waitingPlan: plan.name, subscription: null });
+      // No second payment while the first one waits, and the daily job leaves it alone.
+      await owner.post('/subscriptions').send({ kind: 'school', planCode: 'STANDARD' }).expect(409);
+      const admin = await loginAs(app, sms, SUPER);
+      await admin.post('/admin/jobs/subscriptions/run').expect(201);
+      expect((await paid()).startsAt).toBeNull();
+
+      const at = Date.now();
+      await admin.post(`/admin/queue/school/${school.id}/decision`).send({ decision: 'approve' }).expect(201);
+      const started = await paid();
+      expect(started.startsAt!.getTime()).toBeGreaterThanOrEqual(at - 5000);
+      expect(Math.round((started.endsAt!.getTime() - started.startsAt!.getTime()) / 864e5)).toBe(
+        plan.periodDays,
+      );
+      const live = await prisma.school.findUniqueOrThrow({ where: { id: school.id } });
+      expect(live).toMatchObject({ status: 'VERIFIED', planCode: 'FEATURED', isFeatured: true });
+      expect(live.featuredUntil!.getTime()).toBe(started.endsAt!.getTime());
+    } finally {
+      await prisma.subscription.updateMany({ where: { schoolId: school.id }, data: { status: 'CANCELLED' } });
+      await prisma.school.update({ where: { id: school.id }, data: { ...reset, status: 'VERIFIED' } });
+    }
+  });
+
   it('reconciliation report lists payments with checks', async () => {
     const admin = await loginAs(app, sms, SUPER);
     const csv = await admin.get('/admin/reports/reconciliation?format=csv').expect(200);

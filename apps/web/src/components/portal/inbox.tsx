@@ -16,7 +16,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ENQUIRY_STATUSES, type EnquiryStatus } from '@edu/shared';
 import { RollNumber } from '@/components/dashboard/animated';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
-import { Empty, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
+import { Empty, KpiHead, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
 import { Input } from '@/components/ui/input';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -24,12 +24,12 @@ import { cn } from '@/lib/utils';
 import { LeadCard, STEPS } from './lead-card';
 import { base, type Kind } from './types';
 
-/** One icon and bar colour per step (the same colours as on the home page). */
-const STAGE: Record<string, { icon: LucideIcon; bar: string }> = {
-  NEW: { icon: Inbox, bar: 'bg-[#f59331]' },
-  REPLIED: { icon: MessageCircleReply, bar: 'bg-[#8cc152]' },
-  VISIT_BOOKED: { icon: CalendarCheck, bar: 'bg-[#0f766e]' },
-  ADMITTED: { icon: GraduationCap, bar: 'bg-[#22a559]' },
+/** One icon per step; the colours come from .kpi-grid. */
+const STAGE: Record<string, LucideIcon> = {
+  NEW: Inbox,
+  REPLIED: MessageCircleReply,
+  VISIT_BOOKED: CalendarCheck,
+  ADMITTED: GraduationCap,
 };
 
 /** The way from first message to admission: four cards with counts that also filter the list. */
@@ -45,9 +45,8 @@ function Pipeline({
   const reduce = useReducedMotion();
   const most = Math.max(1, ...STEPS.map((s) => counts[s] ?? 0));
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Messages by step">
+    <ul className="kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Messages by step">
       {STEPS.map((s, i) => {
-        const t = STAGE[s]!;
         const n = counts[s] ?? 0;
         const on = active === s;
         return (
@@ -57,21 +56,15 @@ function Pipeline({
               href={hrefOf(on ? '' : s)}
               scroll={false}
               aria-current={on ? 'page' : undefined}
-              className={cn('dash-card block p-3 transition-colors', on && 'is-on')}
+              className={cn('kpi', on && 'is-on')}
             >
-              <span className={'flex items-center gap-2.5 text-[15.5px] text-ink'}>
-                <t.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-                <span className="truncate">{label(s)}</span>
-              </span>
-              <span className="mt-2 block text-[27px] leading-none font-bold text-ink tabular-nums">
+              <KpiHead icon={STAGE[s]} label={label(s)} />
+              <span className="mt-4 block text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
                 <RollNumber value={n} />
               </span>
-              <span
-                aria-hidden
-                className="mt-3 block h-1.5 overflow-hidden rounded-full bg-[#e9ecec] dark-track"
-              >
+              <span aria-hidden className="kpi-bar mt-3 block h-1.5 overflow-hidden rounded-full">
                 <motion.span
-                  className={cn('block h-full rounded-full', t.bar)}
+                  className="block h-full rounded-full"
                   initial={reduce ? false : { width: 0 }}
                   animate={{ width: `${(n / most) * 100}%` }}
                   transition={{ duration: 0.8, delay: i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
@@ -109,7 +102,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader title="Messages" intro="Reply fast. New ones also come to your WhatsApp." />
+      <PageHeader title="Messages" intro="New ones also come to your WhatsApp." />
       <Pipeline counts={counts} active={status} hrefOf={hrefOf} />
 
       <div className="mt-4 mb-3 flex flex-wrap items-center gap-3">
@@ -166,7 +159,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       ) : error || !data ? (
         <LoadError error={error} retry={reload} />
       ) : data.items.length === 0 ? (
-        <Empty>
+        <Empty action={!query && !status ? { href: `${b}/profile`, label: 'Finish your page' } : undefined}>
           {query
             ? `No message matches “${query}”.`
             : status

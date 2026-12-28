@@ -224,7 +224,7 @@ function Stat({
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
       <span className="mt-4 flex items-end justify-between gap-3">
-        <span className="min-w-0 text-[22px] leading-none font-medium tracking-[-0.02em] break-words text-ink tabular-nums sm:text-[28px]">
+        <span className="min-w-0 text-[23px] leading-none font-extrabold tracking-[-0.03em] break-words text-ink tabular-nums sm:text-[30px]">
           {value}
           {of && <span className="ml-1 text-[16px] tracking-normal sm:text-[18px]">{of}</span>}
         </span>

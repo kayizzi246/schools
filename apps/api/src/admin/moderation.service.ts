@@ -8,6 +8,7 @@ import { RatingsService } from '../engagement/ratings.service';
 import { ManageService } from '../manage/manage.service';
 import { MediaQueue } from '../media/media.queue';
 import { NotificationService } from '../notifications/notification.service';
+import { startWaitingTerms } from '../payments/waiting-terms';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
@@ -334,6 +335,8 @@ export class ModerationService {
     await this.prisma.$transaction(async (tx) => {
       if (kind === 'school') await tx.school.update({ where: { id }, data });
       else await tx.institution.update({ where: { id }, data });
+      // A plan paid for while they waited starts today.
+      if (approve) await startWaitingTerms(tx, kind === 'school' ? { schoolId: id } : { institutionId: id });
       await this.audit.log(
         {
           actorId: admin.id,

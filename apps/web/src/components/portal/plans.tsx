@@ -40,7 +40,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
     if (!code) return;
     window.history.replaceState(null, '', window.location.pathname);
     const plan = plans.data?.find((p) => p.code === code && p.priceUGX > 0);
-    if (plan && overview.data?.listing.status === 'VERIFIED') setBuying(code);
+    if (plan && overview.data?.listing.status !== 'SUSPENDED' && !overview.data?.waitingPlan) setBuying(code);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps -- run once when the data is in
 
   if ((plans.loading && !plans.data) || (overview.loading && !overview.data)) return <Loading />;
@@ -48,6 +48,9 @@ export function PlansPage({ kind }: { kind: Kind }) {
     return <LoadError error={plans.error ?? overview.error} retry={() => void overview.reload()} />;
   const current = overview.data.listing.planCode;
   const verified = overview.data.listing.status === 'VERIFIED';
+  /** Paid before we verified them; the term starts the day we do. */
+  const { waitingPlan } = overview.data;
+  const blocked = overview.data.listing.status === 'SUSPENDED' || Boolean(waitingPlan);
 
   const sub = overview.data.subscription;
   const subPlan = plans.data.find((p) => p.code === sub?.code);
@@ -65,7 +68,11 @@ export function PlansPage({ kind }: { kind: Kind }) {
       />
       {!verified && (
         <p className="mb-3 rounded-[9px] bg-info-bg p-3 text-sm text-info">
-          You can upgrade once your listing is verified.
+          {waitingPlan
+            ? `${waitingPlan} is paid. It starts the day we verify you.`
+            : blocked
+              ? 'Your listing is suspended. Please contact us.'
+              : 'Pay now. Your term starts the day we verify you, so you lose no days.'}
         </p>
       )}
       {sub && subPlan && (
@@ -73,11 +80,11 @@ export function PlansPage({ kind }: { kind: Kind }) {
           name={subPlan.name}
           endsAt={sub.endsAt}
           periodDays={subPlan.periodDays}
-          disabled={!verified}
+          disabled={blocked}
           onRenew={() => setBuying(subPlan.code)}
         />
       )}
-      <PlanCards kind={kind} plans={plans.data} current={current} disabled={!verified} onBuy={setBuying} />
+      <PlanCards kind={kind} plans={plans.data} current={current} disabled={blocked} onBuy={setBuying} />
       <p className="mt-3 text-sm text-muted">
         Featured: top of matching searches, max 3 per page, always labelled.
       </p>
@@ -98,8 +105,12 @@ export function PlansPage({ kind }: { kind: Kind }) {
             side: planSide(kind, p.code),
           }))}
         initial={buying ?? undefined}
-        promise="Never renews by itself"
-        doneText="Your plan is active now (or starts when your current term ends). Your page shows the new features."
+        promise={verified ? 'Never renews by itself' : 'Starts the day we verify you'}
+        doneText={
+          verified
+            ? 'Your plan is active now (or starts when your current term ends).'
+            : 'Paid. Your plan starts the day we verify you.'
+        }
         order={(planCode) => api<Checkout>('/subscriptions', { method: 'POST', json: { kind, planCode } })}
         onClose={() => setBuying(null)}
         onPaid={() => {

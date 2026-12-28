@@ -1200,3 +1200,14 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   chart, messages, this week. Before a listing is sent, home shows only the steps left, in one or two words each. The
   30-day calendar and the milestones moved to "Visitors & stats"; the audit list left the super admin home (it is under
   More). Page intros cut to one short line. Page headings are 900 everywhere.
+- Paying before we verify (owner, 2026-12-28; before: only verified listings could buy a plan): the payment pop-up opens for
+  every listing that is not suspended. The paid term waits (`Subscription` ACTIVE with no dates) and starts the day the admin
+  verifies the listing (`payments/waiting-terms.ts`; the daily job is a safety net). One waiting plan at a time. A listing
+  that is never verified must be refunded by hand.
+- "Check your connection" at sign-up and login (2026-12-28): the live API allowed only the apex domain, so everybody on
+  `www.` was blocked. `WEB_ORIGIN` now always allows an address with and without `www.` (`config/origins.ts`, CORS and CSRF).
+  The web app retries a dropped read or password login once and says what is wrong (offline, or our server).
+- Log in: two tabs (SMS code / Password), "Use email" and "Forgot it?" beside the fields. Sign-up: shorter words; a typed
+  location that was not picked from the list is kept, and only the district is asked if it is not in the words.
+- Dashboards: bold numbers and titles (800), names and buttons 700; message steps as coloured cards; `SectionJump` chips on
+  the profile form; `Empty` can offer the next thing to do.

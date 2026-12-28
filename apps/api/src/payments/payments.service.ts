@@ -17,6 +17,7 @@ import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { PesapalClient, type PesapalStatus } from './pesapal.client';
+import { waiting } from './waiting-terms';
 
 type Tx = Prisma.TransactionClient;
 export type ListingKind = 'school' | 'institution';
@@ -84,8 +85,17 @@ export class PaymentsService {
   async buyPlan(user: RequestUser, kind: ListingKind, planCode: PlanCode) {
     if (planCode === 'FREE') throw new BadRequestException('The Free plan needs no payment');
     const listing = await this.myListing(user, kind);
-    if (listing.status !== 'VERIFIED')
-      throw new BadRequestException('You can choose a paid plan once your listing is verified');
+    // Not verified yet: they can pay now, and the term starts the day we verify them (owner, 2026-12-28).
+    if (listing.status === 'SUSPENDED')
+      throw new BadRequestException('Your listing is suspended. Please contact us first');
+    const paid = await this.prisma.subscription.count({
+      where: {
+        ...(kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id }),
+        ...waiting,
+      },
+    });
+    if (paid)
+      throw new ConflictException('You have paid already. Your plan starts the day we verify your listing');
     const plan = await this.prisma.plan.findUnique({ where: { code: planCode } });
     if (!plan || !plan.active) throw new NotFoundException('Plan not available');
     const sub = await this.prisma.subscription.create({
@@ -315,6 +325,22 @@ export class PaymentsService {
       include: { plan: true },
     });
     const listing = sub.schoolId ? { schoolId: sub.schoolId } : { institutionId: sub.institutionId! };
+    // The row is locked, so a payment and our "verify" at the same moment cannot miss each other.
+    const [row] = sub.schoolId
+      ? await tx.$queryRaw<
+          { status: string }[]
+        >`SELECT status::text FROM "School" WHERE id = ${sub.schoolId} FOR UPDATE`
+      : await tx.$queryRaw<
+          { status: string }[]
+        >`SELECT status::text FROM "Institution" WHERE id = ${sub.institutionId} FOR UPDATE`;
+    if (row?.status !== 'VERIFIED') {
+      // Paid before we verified them: the plan's features open now, the days start with startWaitingTerms().
+      await tx.subscription.update({ where: { id: sub.id }, data: { status: 'ACTIVE' } });
+      const data = { planCode: sub.plan.code };
+      if (sub.schoolId) await tx.school.update({ where: { id: sub.schoolId }, data });
+      else await tx.institution.update({ where: { id: sub.institutionId! }, data });
+      return;
+    }
     const now = new Date();
     const current = await tx.subscription.findFirst({
       where: { ...listing, status: 'ACTIVE', endsAt: { gt: now }, id: { not: sub.id } },
@@ -382,7 +408,7 @@ export class PaymentsService {
         ? order.items.map((i) => `${i.material.title}: ${formatUGX(i.priceUGX)}`).join('<br>')
         : pass
           ? `${passName(pass.plan)} until ${until(pass.endsAt)}`
-          : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} until ${order.subscription?.endsAt?.toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala', day: 'numeric', month: 'long', year: 'numeric' })}`;
+          : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} ${order.subscription?.endsAt ? `until ${until(order.subscription.endsAt)}` : '(starts the day we verify you)'}`;
     await this.notify.send({
       userId: order.userId,
       template: 'receipt',

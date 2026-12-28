@@ -105,6 +105,9 @@ curl -sS -D - -o /dev/null -H "Origin: https://www.schoolsportalug.com" \
 
 No line printed = that origin is not allowed.
 
+**Since 2026-12-28** the API allows each address in `WEB_ORIGIN` with and without `www.` by itself
+(`apps/api/src/config/origins.ts`), so this can only happen for a different domain or an older version.
+
 **Fix (env, then restart the API):**
 
 ```

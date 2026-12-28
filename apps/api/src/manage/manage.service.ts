@@ -40,6 +40,7 @@ import { env } from '../config/env';
 import { MediaQueue } from '../media/media.queue';
 import { MediaService, SMALL_PHOTO } from '../media/media.service';
 import { NotificationService } from '../notifications/notification.service';
+import { waiting } from '../payments/waiting-terms';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 import { ScanService } from '../storage/scan.service';
@@ -574,7 +575,7 @@ export class ManageService {
       }),
       this.strength(kind, id),
       this.prisma.subscription.findFirst({
-        where: { ...this.where(kind, id), status: 'ACTIVE' },
+        where: { ...this.where(kind, id), status: 'ACTIVE', endsAt: { not: null } },
         orderBy: { endsAt: 'desc' },
         include: { plan: { select: { name: true, code: true } } },
       }),
@@ -607,6 +608,10 @@ export class ManageService {
       : [];
     const fullAnalytics = l.planCode !== 'FREE';
     const week = await this.week(kind, id, strength.score, l.reviewCount);
+    const paid = await this.prisma.subscription.findFirst({
+      where: { ...this.where(kind, id), ...waiting },
+      select: { plan: { select: { name: true } } },
+    });
     return {
       week,
       listing: l,
@@ -637,6 +642,8 @@ export class ManageService {
         status: e.status,
         createdAt: e.createdAt,
       })),
+      /** A plan that is paid and starts the day we verify the listing. */
+      waitingPlan: paid?.plan.name ?? null,
       subscription: subscription
         ? { plan: subscription.plan.name, code: subscription.plan.code, endsAt: subscription.endsAt }
         : null,

@@ -125,7 +125,7 @@ export function KpiHead({
       <span className="kpi-folder max-[430px]:hidden" aria-hidden>
         <Icon className="size-[18px]" strokeWidth={2} />
       </span>
-      <span className="min-w-0 flex-1 text-[14.5px] leading-tight font-medium text-[var(--k-ink)] sm:text-[15.5px]">
+      <span className="min-w-0 flex-1 text-[14.5px] leading-tight font-bold text-[var(--k-ink)] sm:text-[15.5px]">
         {label}
       </span>
       {go && <ChevronRight className="kpi-go size-5 shrink-0 text-ink" aria-hidden />}
@@ -151,7 +151,7 @@ export function Kpi({
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
       <span className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-[25px] leading-none font-medium tracking-[-0.02em] text-ink tabular-nums md:text-[29px]">
+        <span className="text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
           {value}
         </span>
         {hint && <span className="text-[13.5px] text-[var(--k-ink)]">{hint}</span>}
@@ -278,13 +278,30 @@ export function LoadError({ error, retry }: { error: ApiError | null; retry?: ()
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
+/** Nothing to show yet: a large picture tile, one bold line and, when it helps, the thing to do next. */
+export function Empty({
+  children,
+  action,
+  icon: Icon = Inbox,
+}: {
+  children: React.ReactNode;
+  action?: { href: string; label: string };
+  icon?: LucideIcon;
+}) {
   return (
-    <div className="flex flex-col items-center gap-2.5 rounded-[12px] border border-dashed border-[#d5dbe2] bg-page/60 px-5 py-7 text-center text-[14.5px] text-muted">
-      <span className="grid size-12 place-items-center rounded-[12px] bg-white text-[#2a7a4f] shadow-[0_2px_8px_-2px_rgba(16,24,40,.12)]">
-        <Inbox className="size-6" aria-hidden />
+    <div className="flex flex-col items-center gap-4 rounded-[16px] bg-[var(--dash-card)] px-5 py-10 text-center text-[16px] font-semibold text-ink ring-1 ring-[var(--dash-edge)]">
+      <span className="dash-tint grid size-16 place-items-center rounded-[20px]">
+        <Icon className="size-8" strokeWidth={1.75} aria-hidden />
       </span>
-      <p className="max-w-md">{children}</p>
+      <div className="max-w-md">{children}</div>
+      {action && (
+        <Link
+          href={action.href}
+          className="dash-cta inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-bold"
+        >
+          {action.label} <ChevronRight className="size-4" aria-hidden />
+        </Link>
+      )}
     </div>
   );
 }
@@ -343,7 +360,7 @@ export function Tabs({
                 aria-current={on ? 'page' : undefined}
                 className={cn(
                   'inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3.5 text-[14px] font-semibold whitespace-nowrap transition-colors',
-                  on ? 'dash-tint' : 'dash-row',
+                  on ? 'bg-navy text-white' : 'dash-row',
                 )}
               >
                 {t.label}
@@ -351,7 +368,7 @@ export function Tabs({
                   <span
                     className={cn(
                       'min-w-6 rounded-full px-1.5 py-px text-center text-[13px] font-bold tabular-nums',
-                      on ? 'bg-navy text-white' : 'bg-[#eceff3] text-muted',
+                      on ? 'bg-white/20 text-white' : 'bg-[#eceff3] text-muted',
                     )}
                   >
                     {t.count}

@@ -14,7 +14,7 @@ export function AuthShowcase({ className }: { className?: string }) {
     <aside
       aria-label="About the site"
       className={cn(
-        'auth-showcase flex-col items-center justify-center overflow-hidden px-8 py-6',
+        'auth-showcase bg-hero flex-col items-center justify-center overflow-hidden px-8 py-6',
         className,
       )}
     >

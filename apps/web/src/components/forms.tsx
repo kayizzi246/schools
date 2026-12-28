@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ApiError } from '@/lib/api';
+import { ApiError, NetworkError } from '@/lib/api';
 
 /** Small helper for forms: tracks submitting state, a top-level error and per-field errors from the API. */
 export function useSubmit() {
@@ -19,7 +19,7 @@ export function useSubmit() {
       if (e instanceof ApiError) {
         setFieldErrors(e.fieldErrors());
         setError(e.body.errors?.length ? 'Please check the highlighted fields.' : e.message);
-      } else setError('Something went wrong. Check your connection and try again.');
+      } else setError(e instanceof NetworkError ? e.message : 'Something went wrong. Please try again.');
       return undefined;
     } finally {
       setPending(false);

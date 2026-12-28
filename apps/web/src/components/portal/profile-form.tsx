@@ -49,6 +49,7 @@ import {
   num,
 } from '@/components/dashboard/fields';
 import { featureIcon } from '@/lib/feature-icons';
+import { SectionJump } from '@/components/dashboard/section-jump';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -294,6 +295,7 @@ export function ProfileForm({
   const name = kind === 'school' ? 'School' : 'Institution';
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
+      <SectionJump watch={kind} />
       <FormAlert>{error}</FormAlert>
       <FormSection icon={FileText} step={1} title="Basics">
         <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">

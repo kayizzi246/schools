@@ -44,10 +44,10 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   // Nothing filled in: the mistakes show here, and the screen stays.
   await expect(page.getByRole('heading', { name: 'Register your school' })).toBeVisible();
   await next.click();
-  await expect(page.getByText('Pick a district', { exact: true }).last()).toBeVisible();
+  await expect(page.getByText('Enter your location', { exact: true }).last()).toBeVisible();
   await page.getByLabel('School name').fill(school);
-  await page.getByRole('combobox', { name: /district/i }).click();
-  await page.getByRole('option', { name: 'Wakiso', exact: true }).click();
+  // Typed, nothing picked from the list: the district is read from the words.
+  await page.getByLabel('Location').fill('Kira, Wakiso');
   await next.click();
 
   await next.click();
@@ -88,7 +88,8 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);
-  await page.getByRole('button', { name: /email/i }).click();
+  await withPassword(page);
+  await page.getByRole('button', { name: 'Use email' }).click();
   await expect(page.getByLabel(/^email\*?$/i)).toBeVisible();
 });
 

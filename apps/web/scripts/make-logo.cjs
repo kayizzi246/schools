@@ -74,6 +74,13 @@ async function cutOut(area) {
       .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
       .toFile(path.join(outDir, 'logo-full-white.png'));
   }
+  // What the pages load: the same pictures at nearly 3x their largest size on screen, as WebP (the large PNGs were the
+  // heaviest file on most pages).
+  for (const f of ['logo-full', 'logo-full-white', 'logo-mark'])
+    await sharp(path.join(outDir, `${f}.png`))
+      .resize({ height: 192, withoutEnlargement: true })
+      .webp({ quality: 82, alphaQuality: 80, effort: 6 })
+      .toFile(path.join(outDir, `${f}.webp`));
   // Favicon art: the magnifier with the school (gold ring centred at 763,361, radius ~150), cut round.
   const R = 153;
   const disc = Buffer.from(

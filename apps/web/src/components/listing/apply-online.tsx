@@ -174,10 +174,15 @@ export function ApplyOnline({
     } catch {
       /* private mode */
     }
-    if (window.location.hash === '#apply') {
+    // From a link with #apply, or the "Apply" button in the bar at the bottom of phones.
+    const openFromHash = () => {
+      if (window.location.hash !== '#apply') return;
       setOpen(true);
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
   }, [draftKey]);
 
   useEffect(() => {

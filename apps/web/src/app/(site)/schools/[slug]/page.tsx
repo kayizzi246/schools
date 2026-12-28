@@ -498,7 +498,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             : undefined,
         }}
       />
-      <FloatingContact whatsapp={wa} phone={s.phone} name={s.name} />
+      <FloatingContact whatsapp={wa} phone={s.phone} name={s.name} apply={s.canApply} />
     </ProfilePage>
   );
 }

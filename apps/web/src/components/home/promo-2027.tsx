@@ -19,14 +19,17 @@ export function Promo2027() {
   const days = useDaysToNewYear();
 
   return (
-    <div className="on-green relative isolate mt-3 flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:mt-4 md:min-h-[290px] xl:min-h-[320px]">
+    <div className="on-green relative isolate flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:min-h-[290px] xl:min-h-[320px]">
       <Fireworks bursts={BURSTS} />
 
       <div className="flex flex-1 flex-col gap-2 px-4 pt-4 pb-20 md:flex-row md:items-center md:justify-between md:gap-7 md:px-8 md:pt-5 md:pb-24 xl:px-16">
         <div className="md:max-w-[520px] xl:max-w-[640px]">
-          <h3 className="text-[24px] text-white leading-[1.1] font-[800] tracking-[-0.02em] text-balance md:text-[32px] xl:text-[40px]">
+          <h2
+            id="promo-title"
+            className="text-[24px] text-white leading-[1.1] font-[800] tracking-[-0.02em] text-balance md:text-[32px] xl:text-[40px]"
+          >
             New school for 2027
-          </h3>
+          </h2>
           <p className="mt-2.5 text-[16px] leading-relaxed text-white/85 md:text-[17px] xl:text-[19px]">
             Day or boarding. UNEB or Cambridge.
           </p>

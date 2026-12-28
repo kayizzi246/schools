@@ -211,11 +211,11 @@ export function PanelSelect({
               aria-haspopup="listbox"
               aria-labelledby={`${id}-label ${id}-value`}
               className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
                 chosen
-                  ? 'border-navy text-navy'
-                  : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
-                open && 'border-navy',
+                  ? 'border-navy text-navy max-md:border-[#2a7a4f]'
+                  : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
+                open && 'border-navy max-md:border-[#2a7a4f]',
               )}
             >
               <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
@@ -343,11 +343,11 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
-                ? 'border-navy text-navy'
-                : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
-              open && 'border-navy',
+                ? 'border-navy text-navy max-md:border-[#2a7a4f]'
+                : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
+              open && 'border-navy max-md:border-[#2a7a4f]',
               Icon && [
                 'md:h-[54px] md:items-end md:rounded-[10px] md:border-0 md:pr-2.5 md:pb-2 md:pl-3 md:hover:bg-[#f1f7f3] md:focus-visible:ring-2 md:focus-visible:ring-[#2a7a4f]/50',
                 (chosen || open) && 'md:bg-[#e6f4e9] md:hover:bg-[#e6f4e9]',

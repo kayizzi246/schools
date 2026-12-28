@@ -557,6 +557,6 @@ const COLS = 'xl:grid-cols-[44px_minmax(0,2.2fr)_128px_minmax(0,1.3fr)_minmax(17
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-3';
 /** Search-bar field, the same box as the schools and universities search bar. */
 const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none md:h-[54px] md:rounded-[10px] md:border-0 md:pt-[22px] md:pb-1 md:text-[15px] md:font-[600] md:hover:bg-[#f1f7f3]';
+  'h-12 w-full rounded-full border-[1.5px] border-[#8a95a1] bg-white px-4 text-[16px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none md:h-[54px] md:rounded-[10px] md:border-0 md:pt-[22px] md:pb-1 md:text-[15px] md:font-[600] md:hover:bg-[#f1f7f3]';
 const fieldLabel =
   'max-md:sr-only md:pointer-events-none md:absolute md:top-1.5 md:left-3 md:z-10 md:flex md:items-center md:gap-1.5 md:text-[13px] md:leading-4 md:text-muted';

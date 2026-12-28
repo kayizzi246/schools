@@ -33,9 +33,12 @@ const NEAR_ME = /\b(near ?me|near ?by|close to me)\b/i;
 export function HeroSearch({
   category,
   params,
+  live = true,
 }: {
   category: Category;
   params: Record<string, string | undefined>;
+  /** Search while typing. Off on the home page: moving to the results page mid-word would close the keyboard. */
+  live?: boolean;
 }) {
   const router = useRouter();
   const id = useId();
@@ -107,10 +110,10 @@ export function HeroSearch({
   });
   useEffect(() => {
     const text = q.trim();
-    if (text === sentQ.trim() || text.length === 1) return;
+    if (!live || text === sentQ.trim() || text.length === 1) return;
     const t = window.setTimeout(() => searchTyped.current(), 450);
     return () => window.clearTimeout(t);
-  }, [q, sentQ]);
+  }, [q, sentQ, live]);
 
   return (
     <form

@@ -73,3 +73,21 @@ test('not logged in: the form asks to log in and comes back to it', async ({ pag
   const link = page.getByRole('dialog').getByRole('link', { name: /log in/i });
   await expect(link).toHaveAttribute('href', /%23apply$/);
 });
+
+test('phones: Apply is in the bar at the bottom of a school page and opens the form', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await login(page, '+256700000001');
+  await page.goto(await schoolPath(page));
+  await page.waitForLoadState('networkidle');
+  const apply = page
+    .getByRole('navigation', { name: 'Contact the school' })
+    .getByRole('link', { name: 'Apply' });
+  const popup = page.getByRole('dialog');
+  // Twice: closing the form must not leave the button dead.
+  for (let i = 0; i < 2; i++) {
+    await apply.click();
+    await expect(popup.getByRole('heading', { name: 'Who is the child?' })).toBeVisible();
+    await popup.getByRole('button', { name: 'Close' }).click();
+    await expect(popup).toBeHidden();
+  }
+});

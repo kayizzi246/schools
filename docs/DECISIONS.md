@@ -1288,3 +1288,9 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - Seen after the first day (owner): "Manage my school" on a public page shows only to that school's own people, never to
   other visitors; "Faith" reads **Religion** everywhere (codes and `FAITH_OPTIONS` keep their names); the Location box
   asks for a district, with the popular ones first, and forgives spellings ("Luwero", "Ssembabule").
+- **Quicker to use on phones** (owner, 2026-12-28: "easy to understand, direct, fast"): the home page has the school
+  name search under its title (it searches on the button or Enter, not while typing: the change of page would close the
+  keyboard); the bar at the bottom of a school page also has "Apply" when the school takes online applications
+  (link `#apply`, which `ApplyOnline` listens to); pages load the logo as a small WebP (26 KB, was a 71 KB PNG), made by
+  `make-logo`.
+- The "Start here" tiles left the home page (owner, 2026-12-28): the directory in the hero has the same links. The 2027 promo stays.

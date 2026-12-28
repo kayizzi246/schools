@@ -67,7 +67,7 @@ export function Directory() {
           id="directory"
           className="text-[16px] font-extrabold whitespace-nowrap min-[380px]:text-[17px] text-white md:text-[18px]"
         >
-          Browse the directory
+          Or choose a type
         </h2>
         <div className="flex items-center gap-2">
           <span className="text-[14px] whitespace-nowrap text-white/80 tabular-nums" aria-live="polite">

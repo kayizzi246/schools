@@ -1,4 +1,5 @@
 import type { SiteContent } from '@edu/shared';
+import { HeroSearch } from '@/components/search/search-box';
 import { Directory } from './directory';
 import { HeroIcons } from './hero-icons';
 
@@ -42,7 +43,10 @@ export function Hero({ content }: { content: SiteContent }) {
           </p>
         </div>
 
-        <div className="mt-8 md:mt-12">
+        {/* Many people come with a school's name in mind: the search is the first thing to use. */}
+        <HeroSearch category="schools" params={{}} live={false} />
+
+        <div className="mt-6 md:mt-10">
           <Directory />
         </div>
       </div>

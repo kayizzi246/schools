@@ -262,7 +262,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
 test('International schools: from the home page; a level keeps you there', async ({ page }) => {
   await page.goto('/');
   await page
-    .getByRole('navigation', { name: 'Browse the directory' })
+    .getByRole('navigation', { name: 'Or choose a type' })
     .getByRole('link', { name: /International/ })
     .click();
   await expect(page).toHaveURL(/\/schools\/international$/);
@@ -338,4 +338,16 @@ test('searches while typing, keeps the letters and the focus', async ({ page }) 
   await expect(name).toHaveValue('lakeview');
   await name.fill('');
   await expect(page).toHaveURL(/\/schools$/);
+});
+
+test('home page: type a school name and press Search', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await nameBox(page).fill('Lakeview');
+  // No jump while typing: only the button (or Enter) moves to the results.
+  await page.waitForTimeout(800);
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByTestId('hero-search').getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/\/schools\?q=Lakeview$/);
+  await expect(page.getByTestId('result-card').first()).toContainText('Lakeview');
 });

@@ -751,7 +751,7 @@ body h1:is(h1) {
 
 /* Form fields (components/ui/input.tsx): accent and focus-glow colours, swapped in dashboard dark mode. */
 :root {
-  /* Border of every form field: black (owner, 2026-12-12). */
+  /* Border of every form field: black (owner, 2026-12-12); the search filters on phones are light grey (owner, 2026-12-28). */
   --field-border: #0b0f14;
   --field-accent: #14532d;
   --field-ring: rgb(20 83 45 / 0.12);

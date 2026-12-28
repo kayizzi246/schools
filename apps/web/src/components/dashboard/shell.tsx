@@ -31,6 +31,7 @@ import {
   Menu,
   Plus,
   Rocket,
+  School,
   MessageSquare,
   Moon,
   Music,
@@ -68,6 +69,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
+import { ADMIN_SCHOOLS, actingSchool } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, nextPlan, useSales, type Sales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
@@ -154,6 +156,7 @@ const SUPER = ['SUPER_ADMIN'];
 const ADMIN: Item[] = [
   { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
   { href: '/dashboard/admin/queue', label: 'Check & approve', icon: ListChecks },
+  { href: ADMIN_SCHOOLS, label: 'Schools', icon: School, roles: SUPER },
   { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus, roles: SUPER, exact: true },
   {
     href: '/dashboard/admin/schools/upload',
@@ -183,12 +186,21 @@ const ADMIN: Item[] = [
 ];
 
 /** The super admin's one menu, the same on every page: E-learning opens in place, "Add a school" is the big button. */
-const SUPER_NAV: Item[] = ADMIN.filter((i) => i.href !== '/dashboard/admin/schools/new').map((i) =>
+const SUPER_NAV: Item[] = ADMIN.filter((i) => !i.href.startsWith(`${ADMIN_SCHOOLS}/`)).map((i) =>
   i.href === '/dashboard/admin'
     ? { ...i, label: 'Dashboard' }
-    : i.href === '/dashboard/provider'
-      ? { ...i, sub: PROVIDER.map((p) => ({ href: p.href, label: p.href === i.href ? 'Sales' : p.label })) }
-      : i,
+    : i.href === ADMIN_SCHOOLS
+      ? {
+          ...i,
+          sub: [
+            { href: ADMIN_SCHOOLS, label: 'All schools' },
+            { href: `${ADMIN_SCHOOLS}/new`, label: 'Add a school' },
+            { href: `${ADMIN_SCHOOLS}/upload`, label: 'Upload schools' },
+          ],
+        }
+      : i.href === '/dashboard/provider'
+        ? { ...i, sub: PROVIDER.map((p) => ({ href: p.href, label: p.href === i.href ? 'Sales' : p.label })) }
+        : i,
 );
 
 function navFor(pathname: string, role: string, newLeads?: number): { title: string; items: Item[] } {
@@ -752,6 +764,8 @@ export function DashboardShell({
   const panel = useRef<HTMLDivElement>(null);
   const role = user?.role ?? (roleHint || 'LEARNER');
   const superLook = role === 'SUPER_ADMIN';
+  /** The school the super admin is editing: its plan and prices are needed there too. */
+  const acting = superLook ? actingSchool(pathname) : null;
   const portal = pathname.startsWith('/dashboard/school')
     ? 'school'
     : pathname.startsWith('/dashboard/institution')
@@ -760,7 +774,7 @@ export function DashboardShell({
   const { data: leads, reload: reloadLeads } = useApi<{ counts: Record<string, number> }>(
     user && portal ? `/enquiries/inbox/${portal}?status=NEW` : null,
   );
-  const sales = useSales(user && portal ? portal : null);
+  const sales = useSales(user ? (acting ? 'school' : portal) : null, acting);
   // Moving between pages (e.g. back from paying on Plans): refresh the plan, so reminders never go stale.
   const salesReload = useRef(sales.reload);
   salesReload.current = sales.reload;

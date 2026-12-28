@@ -860,7 +860,7 @@ function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
 }
 
 /** Super admin: link the owner's account to a listing that has none (bulk-imported listings). */
-function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string }) {
+export function OwnerForm({ kind, id }: { kind: 'school' | 'institution'; id: string }) {
   const { user } = useAuth();
   const [phone, setPhone] = useState('');
   const [done, setDone] = useState<string | null>(null);

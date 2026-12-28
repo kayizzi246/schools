@@ -1,0 +1,17 @@
+import { SchoolEditor } from '@/components/admin/school-editor';
+
+/** The super admin edits one school with the school's own pages (owner, 2026-12-28). */
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return (
+    <SchoolEditor key={id} id={id}>
+      {children}
+    </SchoolEditor>
+  );
+}

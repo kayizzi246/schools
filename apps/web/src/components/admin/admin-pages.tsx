@@ -178,7 +178,7 @@ interface Paged<T> {
   items: T[];
 }
 
-function Pager({
+export function Pager({
   page,
   total,
   size,

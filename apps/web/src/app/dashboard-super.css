@@ -218,6 +218,21 @@ html:has(.dash-super.dash-dark),
   background-color: #c2480f;
 }
 
+/* ── Schools: the cards that filter the list, the sections of one school ── */
+.gap-card {
+  transition: box-shadow 0.15s;
+}
+.dash-super .gap-card:hover {
+  box-shadow: 0 0 0 1.5px var(--super-accent);
+}
+.dash-super .gap-card[aria-pressed='true'] {
+  box-shadow: 0 0 0 2.5px var(--super-accent);
+}
+.school-tab[aria-current] {
+  background-color: var(--super-strong);
+  color: var(--super-strong-text);
+}
+
 /* ── Charts ── */
 .super-track {
   stroke: var(--super-track);

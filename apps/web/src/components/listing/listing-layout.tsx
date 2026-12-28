@@ -50,8 +50,8 @@ export function ListingHead({
   placeIcon?: LucideIcon;
   /** e.g. "UGX 1,480,000" (null: no price published). */
   price: string | null;
-  /** e.g. "per term, lowest class". */
-  priceNote: string;
+  /** e.g. "per semester". */
+  priceNote?: string;
   actions: React.ReactNode;
   /** A small line under the price (reply time, links). */
   meta?: React.ReactNode;
@@ -73,8 +73,8 @@ export function ListingHead({
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
         {price ? (
           <>
-            <span className="text-[25px] font-black text-ink tabular-nums md:text-[29px]">{price}</span>
-            <span className="text-[15px] text-muted">{priceNote}</span>
+            <span className="text-[19px] font-extrabold text-ink tabular-nums md:text-[22px]">{price}</span>
+            {priceNote && <span className="text-[15px] text-muted">{priceNote}</span>}
           </>
         ) : (
           <span className="text-[17px] font-bold text-ink">Ask about fees</span>

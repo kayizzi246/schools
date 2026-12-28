@@ -40,7 +40,8 @@ export function StaffPage({ kind }: { kind: Kind }) {
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind={kind} error={error} retry={reload} />;
-  const isOwner = data.staff.some((s) => s.userId === user?.id && s.role === 'OWNER');
+  const isOwner =
+    user?.role === 'SUPER_ADMIN' || data.staff.some((s) => s.userId === user?.id && s.role === 'OWNER');
 
   const invite = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -7,6 +7,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { api } from '@/lib/api';
+import { actingSchool } from '@/lib/acting';
 import { NeedsListing } from './pages';
 import { FeeLines, feesOf, fillClasses, linesOf, type FeeLine } from './fee-lines';
 import { useListing } from './use-listing';
@@ -102,7 +103,11 @@ export function SchoolFees() {
         />
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => void save()} disabled={pending}>
-            {pending ? 'Saving…' : data.status === 'VERIFIED' ? 'Send fees for review' : 'Save fees'}
+            {pending
+              ? 'Saving…'
+              : data.status === 'VERIFIED' && !actingSchool()
+                ? 'Send fees for review'
+                : 'Save fees'}
           </Button>
           <p className="text-sm text-muted">Classes without fees are left out.</p>
         </div>

@@ -1,3 +1,4 @@
+import { ADMIN_SCHOOLS, actingSchool } from '@/lib/acting';
 export type Kind = 'school' | 'institution';
 
 export interface Photo {
@@ -220,4 +221,7 @@ export const people = (kind: Kind) =>
     ? { one: 'parent', many: 'parents', Many: 'Parents' }
     : { one: 'student', many: 'students', Many: 'Students' };
 
-export const base = (kind: Kind) => `/dashboard/${kind}`;
+export const base = (kind: Kind) => {
+  const id = kind === 'school' ? actingSchool() : null;
+  return id ? `${ADMIN_SCHOOLS}/${id}` : `/dashboard/${kind}`;
+};

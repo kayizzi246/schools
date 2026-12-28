@@ -73,6 +73,13 @@ for (const theme of ['light', 'dark'])
     test.slow();
     await login(page, '+256700000010');
     await page.addInitScript((t) => localStorage.setItem('dash-theme', t), theme);
-    for (const path of ['/admin', '/admin/users', '/admin/schools/new', '/admin/reports', '/provider'])
+    for (const path of [
+      '/admin',
+      '/admin/users',
+      '/admin/schools',
+      '/admin/schools/new',
+      '/admin/reports',
+      '/provider',
+    ])
       await audit(page, `/dashboard${path}`);
   });

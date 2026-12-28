@@ -37,13 +37,15 @@ export class EnquiriesController {
   }
 
   @Get('inbox/school')
-  @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF')
+  @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF', 'SUPER_ADMIN')
   async schoolInbox(
     @CurrentUser() user: RequestUser,
     @Query('status') status?: string,
     @Query('q') q?: string,
+    @Query('id') id?: string,
   ) {
-    const schoolId = await this.own.mySchoolId(user);
+    // The super admin opens any school's messages to help it; nobody else may choose.
+    const schoolId = id && user.role === 'SUPER_ADMIN' ? id : await this.own.mySchoolId(user);
     return this.enquiries.inbox(user, { schoolId }, this.status(status), q);
   }
 

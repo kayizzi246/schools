@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { AlertTriangle, ArrowRight, Clock, CreditCard, X } from 'lucide-react';
 import { SCHOOL_PLAN_ROWS, schoolPlan, type ListingPlanCode, type SchoolPlanFeatures } from '@edu/shared';
 import { ugx } from '@/lib/format';
+import { actingSchool, forSchool } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { base, type Kind, type Overview } from './types';
@@ -53,10 +54,10 @@ function gains(from: ListingPlanCode, to: ListingPlanCode): string[] {
 }
 
 /** The numbers and plan data the sales parts need, fetched once (the dashboard shell keeps it for every page). */
-export function useSales(kind: Kind | null) {
-  const overview = useApi<Overview>(kind ? `/manage/${kind}/overview` : null);
+export function useSales(kind: Kind | null, id: string | null = null) {
+  const overview = useApi<Overview>(kind ? forSchool(`/manage/${kind}/overview`, id) : null);
   const plans = useApi<PlanRow[]>(kind ? '/plans' : null);
-  const history = useApi<Payments>(kind ? `/subscriptions/mine?kind=${kind}` : null);
+  const history = useApi<Payments>(kind ? forSchool(`/subscriptions/mine?kind=${kind}`, id) : null);
   return {
     kind,
     overview: overview.data,
@@ -96,7 +97,8 @@ type Alert = {
 /** Plan ending soon, plan just ended, unfinished payment: each one a reason a school might stop paying. */
 function alertsFor(sales: Sales, now: number): Alert[] {
   const { kind, overview, plans, history } = sales;
-  if (!kind || !overview) return [];
+  // Reminders to pay are for the school, not for the super admin who helps it.
+  if (!kind || !overview || actingSchool()) return [];
   const out: Alert[] = [];
   const codeOf = (name: string | null) => plans?.find((p) => p.name === name)?.code ?? null;
   const sub = overview.subscription;

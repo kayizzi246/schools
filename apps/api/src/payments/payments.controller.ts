@@ -75,14 +75,18 @@ export class PaymentsController {
 
   @Post('subscriptions')
   @Auth('SCHOOL_ADMIN', 'INSTITUTION_ADMIN', 'SUPER_ADMIN')
-  subscribe(@CurrentUser() user: RequestUser, @Body(new ZodPipe(planSchema)) b: z.infer<typeof planSchema>) {
-    return this.payments.buyPlan(user, b.kind, b.planCode);
+  subscribe(
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodPipe(planSchema)) b: z.infer<typeof planSchema>,
+    @Query('id') id?: string,
+  ) {
+    return this.payments.buyPlan(user, b.kind, b.planCode, id);
   }
 
   @Get('subscriptions/mine')
   @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF', 'INSTITUTION_ADMIN', 'INSTITUTION_STAFF', 'SUPER_ADMIN')
-  mySubscriptions(@CurrentUser() user: RequestUser, @Query('kind') kind?: string) {
-    return this.payments.mySubscriptionPayments(user, kindQuery.parse(kind));
+  mySubscriptions(@CurrentUser() user: RequestUser, @Query('kind') kind?: string, @Query('id') id?: string) {
+    return this.payments.mySubscriptionPayments(user, kindQuery.parse(kind), id);
   }
 
   /**

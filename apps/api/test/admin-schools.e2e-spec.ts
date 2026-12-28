@@ -46,6 +46,65 @@ describe('Admin adds schools (e2e)', () => {
     await admin.post('/admin/schools').send(body).expect(409);
   });
 
+  it('lists every school with what is missing, for the super admin only', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    await moderator.get('/admin/schools').expect(403);
+    const { body } = await admin.get('/admin/schools').query({ q: tag }).expect(200);
+    expect(body.total).toBe(1);
+    expect(body.items[0]).toMatchObject({ status: 'VERIFIED', minFeeUGX: 420000, photos: 0, team: 0 });
+    expect(body.counts.all).toBeGreaterThan(1);
+    const total = async (query: object) =>
+      (await admin.get('/admin/schools').query({ q: tag, ...query })).body.total as number;
+    expect(await total({ missing: 'photos' })).toBe(1);
+    expect(await total({ missing: 'fees' })).toBe(0);
+    expect(await total({ status: 'DRAFT' })).toBe(0);
+    const no = body.items[0].schoolNo as number;
+    const byNo = await admin
+      .get('/admin/schools')
+      .query({ q: String(no) })
+      .expect(200);
+    expect(byNo.body.items.map((s: { schoolNo: number }) => s.schoolNo)).toContain(no);
+    // Nonsense in the address never breaks the page.
+    await admin.get('/admin/schools').query({ page: 'x', sort: 'y', missing: 'z' }).expect(200);
+  });
+
+  it('edits any school like its own team, live at once; nobody else can', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    const owner = await loginAs(app, sms, '+256700000003');
+    const { id } = await prisma.school.findFirstOrThrow({ where: { name: { contains: tag } } });
+    const fees = {
+      year: 2026,
+      fees: [{ classLabel: 'P1', boardingType: 'DAY', tuitionUGX: 510000 }],
+    };
+    const r = await admin.put('/manage/school/fees').query({ id }).send(fees).expect(200);
+    expect(r.body).toMatchObject({ applied: true, pending: false });
+    const s = await prisma.school.findUniqueOrThrow({ where: { id }, include: { fees: true } });
+    expect(s).toMatchObject({ status: 'VERIFIED', minFeeUGX: 510000, hasPendingChanges: false });
+    expect(s.fees).toHaveLength(1);
+
+    for (const path of [
+      '/manage/school',
+      '/manage/school/overview',
+      '/manage/school/bursaries',
+      '/enquiries/inbox/school',
+      '/applications/school',
+    ])
+      await admin.get(path).query({ id }).expect(200);
+    await admin.get('/subscriptions/mine').query({ kind: 'school', id }).expect(200);
+
+    // A school that asks for another one gets its own; a moderator cannot touch the team or the payments.
+    const own = await owner.get('/manage/school').query({ id }).expect(200);
+    expect(own.body.id).not.toBe(id);
+    const person = { name: 'Not Allowed', phone: '0772 999111' };
+    expect((await moderator.post('/manage/school/staff').query({ id }).send(person)).status).toBeGreaterThan(
+      399,
+    );
+    await moderator.get('/subscriptions/mine').query({ kind: 'school', id }).expect(403);
+    expect(await prisma.membership.count({ where: { schoolId: id } })).toBe(0);
+  });
+
   it('gives an Excel template that can be filled in and uploaded; empty it says so', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const moderator = await loginAs(app, sms, '+256700000009');

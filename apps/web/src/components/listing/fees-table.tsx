@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { BadgeCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type FeeRow = {
@@ -28,10 +27,10 @@ const TONE: Record<string, { head: string; chip: string; pill: string }> = {
 
 /**
  * School fees as a full table (owner, 2026-12-12: "advanced tables"; colours 2026-12-14): a Per term / Per year switch
- * (orange when chosen), each column in its own colour (header and amount chips), class names as green pills, the
- * cheapest class in each column in green with a "Lowest" badge, a "Boarding extra" column when the school has both,
- * and coloured "from" pills in a warm footer. Phones: tight cells, so Day and Boarding are both on the screen at once
- * (the "Lowest" badge and "UGX" are left out there; the lowest amount is still green).
+ * (orange when chosen), each column in its own colour (header and amount chips), class names as green pills, a
+ * "Boarding extra" column when the school has both, and coloured "from" pills in a warm footer (no "Lowest" marks:
+ * owner, 2026-12-28). Phones: tight cells, so Day and Boarding are both on the screen at once
+ * ("UGX" is left out there).
  */
 export function FeesTable({
   fees,
@@ -78,13 +77,6 @@ export function FeesTable({
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[13.5px] text-muted">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12.5px] font-bold text-white">
-            <BadgeCheck className="size-3.5" aria-hidden /> Lowest
-          </span>
-          <span className="max-sm:hidden">cheapest class in each column</span>
-          <span className="sm:hidden">is in green</span>
-        </span>
       </div>
 
       <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
@@ -133,17 +125,10 @@ export function FeesTable({
                         {f ? (
                           <>
                             <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
-                              {f.tuitionUGX === lowest[t] && classes.length > 1 && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d] px-2 py-0.5 text-[12px] font-bold text-white max-sm:sr-only">
-                                  <BadgeCheck className="size-3" aria-hidden /> Lowest
-                                </span>
-                              )}
                               <span
                                 className={cn(
                                   'inline-flex items-baseline gap-1 rounded-[10px] px-2 py-1.5 sm:px-3',
-                                  f.tuitionUGX === lowest[t] && classes.length > 1
-                                    ? 'bg-[#dcfce7] text-[#14532d] ring-1 ring-[#16a34a]/30'
-                                    : TONE[t]!.chip,
+                                  TONE[t]!.chip,
                                 )}
                               >
                                 <span className="text-[12px] font-semibold max-sm:sr-only">UGX</span>

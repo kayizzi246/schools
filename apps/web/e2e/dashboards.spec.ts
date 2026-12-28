@@ -39,6 +39,12 @@ test('school details: every field of the form, its lists, and saving', async ({ 
     await expect(form.getByLabel(name, { exact: true }).first(), name).toBeVisible();
   // O-Level, A-Level and vocational each have a box of their own.
   const aLevel = form.getByRole('region', { name: 'A-Level', exact: true });
+  // The demo school is a nursery: no A-Level box, until it is a secondary school.
+  const type = form.getByLabel('Type', { exact: true });
+  const was = (await type.textContent())!.trim();
+  await expect(aLevel).toHaveCount(0);
+  await type.click();
+  await page.getByRole('option', { name: 'Secondary School', exact: true }).click();
   await expect(aLevel.getByLabel('A-Level combinations')).toBeVisible();
   await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
   await expect(aLevel.getByLabel(/O-Level|Vocational/)).toHaveCount(0);
@@ -51,7 +57,7 @@ test('school details: every field of the form, its lists, and saving', async ({ 
 
   await form.getByLabel('Type', { exact: true }).click();
   await expect(page.getByRole('option').filter({ hasNotText: 'Choose' })).toHaveCount(14);
-  await page.keyboard.press('Escape');
+  await page.getByRole('option', { name: was, exact: true }).click();
 
   const note = form.getByLabel('Bursaries', { exact: true });
   const before = await note.inputValue();
@@ -63,6 +69,48 @@ test('school details: every field of the form, its lists, and saving', async ({ 
   await note.fill(before);
   await page.getByRole('button', { name: /^Save/ }).click();
   await expect(page.getByText('Saved. Changes are live.')).toBeVisible();
+});
+
+/** The super admin has every page of a school's own dashboard (owner, 2026-12-28). */
+test('super admin finds a school and edits everything on it', async ({ page }) => {
+  test.slow();
+  await login(page, '+256700000010');
+  await page.goto('/dashboard/admin/schools');
+  await page.getByLabel('Search schools').fill('a');
+  await expect(page).toHaveURL(/q=a/);
+  const edit = page.getByRole('list', { name: 'Schools' }).getByRole('link', { name: /^Edit / });
+  await expect(edit.first()).toBeVisible();
+  await edit.first().click();
+  await expect(page).toHaveURL(/admin\/schools\/[^/]+\/profile/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
+  const root = new URL(page.url()).pathname.replace(/\/profile$/, '');
+  for (const [path, heading] of [
+    ['', /./],
+    ['/photos', /photos/i],
+    ['/fees', /fees/i],
+    ['/admissions', /admission/i],
+    ['/results', /UNEB/],
+    ['/activities', /co-curricular/i],
+    ['/personnel', /personnel/i],
+    ['/bursaries', /bursaries/i],
+    ['/enquiries', /messages/i],
+    ['/applications', /applications/i],
+    ['/staff', /staff/i],
+    ['/plans', /plans/i],
+    ['/analytics', /./],
+  ] as const) {
+    await page.goto(root + path);
+    await expect(page.getByRole('region', { name: 'School', exact: true }), path).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 }), path).toContainText(heading);
+    await expect(page.getByText(/create your school listing|sent for review|could not load/i)).toHaveCount(0);
+    // Links stay inside this school, never the "my school" pages.
+    await expect(page.locator('main a[href^="/dashboard/school"]'), path).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThan(
+      2,
+    );
+  }
+  await page.goto(root + '/fees');
+  await expect(page.getByRole('button', { name: 'Save fees' })).toBeVisible();
 });
 
 test('institution owner manages programmes', async ({ page }) => {

@@ -11,8 +11,7 @@ export type TabGroup = { label: string; tabs: { href: string; label: string }[] 
  * Pages that sit together under one menu item, shown as tabs at the top of each (owner, 2026-12-11: a short,
  * task-first menu). The menu links to the first tab; every tab keeps its own URL.
  */
-export function tabGroups(kind: Kind): TabGroup[] {
-  const b = `/dashboard/${kind}`;
+export function tabGroups(kind: Kind, b = `/dashboard/${kind}`): TabGroup[] {
   if (kind === 'school')
     return [
       {

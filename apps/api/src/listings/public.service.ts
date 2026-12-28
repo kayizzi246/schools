@@ -152,6 +152,7 @@ export class PublicService {
     });
     return {
       id: s.id,
+      schoolNo: s.schoolNo,
       slug: s.slug,
       name: s.name,
       status: s.status,
@@ -164,6 +165,8 @@ export class PublicService {
       unebRanking: s.unebRanking,
       vocationalStatus: s.vocationalStatus,
       combType: plan.subjects ? s.combType : null,
+      /** False: the plan hides the subjects, so an empty list does not mean "not given". */
+      showsSubjects: plan.subjects,
       levels: s.levels,
       // Empty when the uploaded file did not say.
       boardingType: s.categoryKnown ? s.boardingType : '',

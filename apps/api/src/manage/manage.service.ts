@@ -105,7 +105,8 @@ export class ManageService {
 
   /** The listing this user manages (admins may pass an id to help a school). */
   async resolve(user: RequestUser, kind: Kind, id?: string, opts: { ownerOnly?: boolean } = {}) {
-    if (id && ADMIN.has(user.role)) return id;
+    // The team and sending in for review: the owner or the super admin, not a moderator.
+    if (id && (user.role === 'SUPER_ADMIN' || (ADMIN.has(user.role) && !opts.ownerOnly))) return id;
     const listingId =
       kind === 'school' ? await this.own.mySchoolId(user) : await this.own.myInstitutionId(user);
     if (kind === 'school') await this.own.assertSchool(user, listingId, opts);
@@ -921,9 +922,23 @@ export class ManageService {
     after: unknown,
     apply: (tx: Tx) => Promise<void>,
   ) {
-    if (!target.live) {
+    // The super admin is the one who checks: what they change is live at once (owner, 2026-12-28).
+    const own = target.live && user.role === 'SUPER_ADMIN';
+    if (!target.live || own) {
       await this.prisma.$transaction(async (tx) => {
         await apply(tx);
+        if (own) {
+          await tx.changeRequest.updateMany({
+            where: { entity: target.entity, entityId: target.id, section, status: 'PENDING' },
+            data: {
+              status: 'REJECTED',
+              reason: 'Changed by our team',
+              reviewedAt: new Date(),
+              reviewedById: user.id,
+            },
+          });
+          await this.refreshPending(tx, target.kind, target.listingId);
+        }
         await this.audit.log(
           {
             actorId: user.id,
@@ -936,6 +951,7 @@ export class ManageService {
           tx,
         );
       });
+      if (own) this.revalidate(target.kind, await this.listing(target.kind, target.listingId));
       return { applied: true, pending: false };
     }
     await this.prisma.$transaction(async (tx) => {
@@ -971,6 +987,20 @@ export class ManageService {
       );
     });
     return { applied: false, pending: true };
+  }
+
+  /** "Changes waiting" on the listing: true while any change of it (or of its programmes) is still to be checked. */
+  private async refreshPending(tx: Tx, kind: Kind, id: string) {
+    const programmes =
+      kind === 'institution'
+        ? await tx.programme.findMany({ where: { institutionId: id }, select: { id: true } })
+        : [];
+    const left = await tx.changeRequest.count({
+      where: { status: 'PENDING', entityId: { in: [id, ...programmes.map((x) => x.id)] } },
+    });
+    const data = { hasPendingChanges: left > 0 };
+    if (kind === 'school') await tx.school.update({ where: { id }, data });
+    else await tx.institution.update({ where: { id }, data });
   }
 
   // ───────────────────────── fees & admissions (schools) ─────────────────────────
@@ -1809,7 +1839,7 @@ export class ManageService {
       data: { ...this.where(kind, id), key: input.key, name: input.name, kind: input.docKind },
     });
     const after = { documentId: doc.id, name: input.name, kind: input.docKind };
-    if (l.status === 'VERIFIED') {
+    if (l.status === 'VERIFIED' && user.role !== 'SUPER_ADMIN') {
       await this.viaReview(
         user,
         { entity: ENTITY[kind], id, kind, listingId: id, live: true },

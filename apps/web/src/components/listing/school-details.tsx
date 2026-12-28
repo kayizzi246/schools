@@ -5,6 +5,8 @@ import {
   Flag,
   GraduationCap,
   Hash,
+  House,
+  IdCard,
   Landmark,
   MapPin,
   Trophy,
@@ -14,15 +16,27 @@ import {
 import { COMBINATIONS, label } from '@edu/shared';
 
 /**
- * The school's own answers on its public page (the owner's Access form, 2026-12-28). Only what was filled in shows;
+ * The school's own answers on its public page: every field of the owner's Access file (2026-12-28: "don't leave out any
+ * field"), "Not given" when it is empty. UNEB and subjects only where the level has them;
  * the bursar's and director's phones are never sent to the page.
  */
 export function SchoolDetails({
   s,
+  facts,
 }: {
+  /** Type, category, curriculum and religion: first in the list. The levels are left out: the type says them. */
+  facts: { label: string; value: React.ReactNode; icon?: LucideIcon }[];
   s: {
-    levels: string[];
     ownership: string | null;
+    schoolNo: number;
+    address: string | null;
+    levels: string[];
+    showsSubjects: boolean;
+    subjectsOLevel: string[];
+    combinationsALevel: string[];
+    vocationalSubjects: string[];
+    bursariesNote: string | null;
+    bursariesLocked: boolean;
     district: { name: string };
     country: string;
     unebCentre: string | null;
@@ -31,37 +45,52 @@ export function SchoolDetails({
     vocationalStatus: string | null;
   };
 }) {
-  const rows: [LucideIcon, string, string | null][] = [
-    [GraduationCap, 'Levels', s.levels.map(label).join(', ') || null],
+  const secondary = s.levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL');
+  const nurseryOnly = s.levels.length > 0 && s.levels.every((l) => l === 'KINDERGARTEN');
+  const rows: [LucideIcon, string, React.ReactNode][] = [
+    ...facts.map((f): [LucideIcon, string, React.ReactNode] => [f.icon ?? BookOpen, f.label, f.value]),
     [Landmark, 'Ownership', s.ownership && label(s.ownership)],
     [MapPin, 'District', s.district.name],
+    [House, 'Address', s.address],
     [Flag, 'Country', label(s.country)],
-    // One answer (owner, 2026-12-28): the number; the name only while a school has no number yet.
-    s.unebCentreNo ? [Hash, 'UNEB centre number', s.unebCentreNo] : [Landmark, 'UNEB centre', s.unebCentre],
-    [Trophy, 'UNEB ranking', s.unebRanking],
-    [
-      Wrench,
-      'Vocational',
-      s.vocationalStatus && s.vocationalStatus !== 'NOT_APPLICABLE' ? label(s.vocationalStatus) : null,
-    ],
+    [IdCard, 'School ID', s.schoolNo],
   ];
+  if (!nurseryOnly || s.unebCentreNo || s.unebCentre || s.unebRanking)
+    rows.push(
+      // One answer (owner, 2026-12-28): the number; the name only while a school has no number yet.
+      !s.unebCentreNo && s.unebCentre
+        ? [Hash, 'UNEB centre', s.unebCentre]
+        : [Hash, 'UNEB centre number', s.unebCentreNo],
+      [Trophy, 'UNEB ranking', s.unebRanking],
+    );
+  rows.push([Wrench, 'Vocational', s.vocationalStatus && label(s.vocationalStatus)]);
+  // What is filled in has a part of its own on the page; here only that it is missing.
+  if (!s.bursariesNote && !s.bursariesLocked) rows.push([Award, 'Bursaries', null]);
+  if (s.showsSubjects) {
+    if (!nurseryOnly && !s.subjectsOLevel.length)
+      rows.push([BookOpen, secondary ? 'O-Level subjects' : 'Subjects', null]);
+    if (secondary && !s.combinationsALevel.length) rows.push([GraduationCap, 'A-Level combinations', null]);
+    if (s.vocationalStatus === 'VOCATIONAL' && !s.vocationalSubjects.length)
+      rows.push([Wrench, 'Vocational subjects', null]);
+  }
   return (
-    <dl className="grid gap-2 min-[420px]:grid-cols-2 lg:grid-cols-3">
-      {rows
-        .filter(([, , v]) => v)
-        .map(([Icon, k, v]) => (
-          <div key={k} className="relative min-w-0 rounded-[14px] bg-[#f3f6f4] py-3 pr-3.5 pl-12">
-            <dt className="text-[13.5px] text-muted">
-              <Icon
-                className="absolute top-1/2 left-3.5 size-[22px] -translate-y-1/2 text-navy"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              {k}
-            </dt>
-            <dd className="text-[16px] leading-snug font-bold break-words text-ink">{v}</dd>
-          </div>
-        ))}
+    <dl className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-[20px] bg-[#f3f6f4] p-3.5 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-5 sm:p-5">
+      {rows.map(([Icon, k, v]) => (
+        <div key={k} className="relative min-h-10 min-w-0 pl-12 sm:min-h-11 sm:pl-14">
+          <dt className="text-[13.5px] leading-tight text-muted">
+            <span
+              className="absolute top-0 left-0 grid size-10 place-items-center rounded-[12px] bg-white text-navy sm:size-11"
+              aria-hidden
+            >
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            {k}
+          </dt>
+          <dd className="mt-0.5 text-[15.5px] leading-snug font-bold break-words text-ink sm:text-[16px]">
+            {v || <span className="font-medium text-muted">Not given</span>}
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }

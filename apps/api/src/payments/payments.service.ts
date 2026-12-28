@@ -82,9 +82,9 @@ export class PaymentsService {
     return this.checkout(user, order, description);
   }
 
-  async buyPlan(user: RequestUser, kind: ListingKind, planCode: PlanCode) {
+  async buyPlan(user: RequestUser, kind: ListingKind, planCode: PlanCode, id?: string) {
     if (planCode === 'FREE') throw new BadRequestException('The Free plan needs no payment');
-    const listing = await this.myListing(user, kind);
+    const listing = await this.myListing(user, kind, id);
     // Not verified yet: they can pay now, and the term starts the day we verify them (owner, 2026-12-28).
     if (listing.status === 'SUSPENDED')
       throw new BadRequestException('Your listing is suspended. Please contact us first');
@@ -175,16 +175,18 @@ export class PaymentsService {
     return { orderId: order.id, merchantRef: order.merchantRef, redirectUrl: r.redirectUrl };
   }
 
-  private async myListing(user: RequestUser, kind: ListingKind) {
+  /** The caller's own listing; `asked` counts for the super admin only, who can pay for any school. */
+  private async myListing(user: RequestUser, kind: ListingKind, asked?: string) {
+    const chosen = user.role === 'SUPER_ADMIN' ? asked : undefined;
     if (kind === 'school') {
-      const id = await this.own.mySchoolId(user);
+      const id = chosen ?? (await this.own.mySchoolId(user));
       await this.own.assertSchool(user, id);
       return this.prisma.school.findUniqueOrThrow({
         where: { id },
         select: { id: true, name: true, slug: true, status: true, planCode: true },
       });
     }
-    const id = await this.own.myInstitutionId(user);
+    const id = chosen ?? (await this.own.myInstitutionId(user));
     await this.own.assertInstitution(user, id);
     return this.prisma.institution.findUniqueOrThrow({
       where: { id },
@@ -517,8 +519,8 @@ export class PaymentsService {
     }));
   }
 
-  async mySubscriptionPayments(user: RequestUser, kind: ListingKind) {
-    const listing = await this.myListing(user, kind);
+  async mySubscriptionPayments(user: RequestUser, kind: ListingKind, id?: string) {
+    const listing = await this.myListing(user, kind, id);
     const orders = await this.prisma.order.findMany({
       where: {
         type: 'SUBSCRIPTION',

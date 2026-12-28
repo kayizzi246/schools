@@ -16,6 +16,7 @@ import { useApi } from '@/lib/use-api';
 import { waLink } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
 import { UpgradeCard } from './plan-lock';
+import { base } from './types';
 
 export interface Application {
   id: string;
@@ -54,7 +55,7 @@ export function SchoolApplications() {
     planName: string;
   }>(`/applications/school${status ? `?status=${status}` : ''}`);
   const total = data ? Object.values(data.counts).reduce((a, c) => a + c, 0) : undefined;
-  const b = '/dashboard/school/applications';
+  const b = `${base('school')}/applications`;
 
   return (
     <>

@@ -65,7 +65,7 @@ export class BursariesService {
         ...this.data(input),
         ...owner(kind, id),
         slug: await this.uniqueSlug(`${input.title} ${listing}`),
-        status: 'PENDING',
+        ...this.statusFor(user, null),
       },
     });
     await this.audit.log({
@@ -73,9 +73,17 @@ export class BursariesService {
       entity: 'Bursary',
       entityId: b.id,
       action: 'create',
-      after: { title: b.title },
+      after: { title: b.title, status: b.status },
     });
+    if (b.status === 'PUBLISHED') this.audit.revalidate(['bursaries']);
     return this.dashboardView(b);
+  }
+
+  /** The super admin's own bursaries need no check: listed at once (owner, 2026-12-28). */
+  private statusFor(user: RequestUser, publishedAt: Date | null) {
+    return user.role === 'SUPER_ADMIN'
+      ? { status: 'PUBLISHED' as const, publishedAt: publishedAt ?? new Date() }
+      : { status: 'PENDING' as const };
   }
 
   /** Any edit goes back to Pending: it leaves the directory until a moderator checks it again. */
@@ -83,7 +91,7 @@ export class BursariesService {
     const before = await this.mine(kind, id, bursaryId);
     const b = await this.prisma.bursary.update({
       where: { id: bursaryId },
-      data: { ...this.data(input), status: 'PENDING', rejectionReason: null },
+      data: { ...this.data(input), ...this.statusFor(user, before.publishedAt), rejectionReason: null },
     });
     await this.audit.log({
       actorId: user.id,
@@ -93,7 +101,7 @@ export class BursariesService {
       before: { title: before.title, status: before.status },
       after: { title: b.title, status: b.status },
     });
-    if (before.status === 'PUBLISHED') this.audit.revalidate(['bursaries']);
+    if ([before.status, b.status].includes('PUBLISHED')) this.audit.revalidate(['bursaries']);
     return this.dashboardView(b);
   }
 

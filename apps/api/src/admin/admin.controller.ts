@@ -33,7 +33,7 @@ import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
 import { isAccessFile } from './access-file';
 import { AccessImportService } from './access-import.service';
-import { AdminSchoolsService } from './admin-schools.service';
+import { AdminSchoolsService, adminSchoolList } from './admin-schools.service';
 import { AdminService } from './admin.service';
 import { ModerationService, type QueueFilter, type QueueKind } from './moderation.service';
 import { REPORTS, ReportsService } from './reports.service';
@@ -150,6 +150,13 @@ export class AdminController {
   }
 
   // ───── super admin only ─────
+
+  /** Every school, to find and edit. The edit pages use /manage/school?id=. */
+  @Get('schools')
+  @Auth('SUPER_ADMIN')
+  listSchools(@Query() query: Record<string, string>) {
+    return this.schools.list(adminSchoolList.parse(query));
+  }
 
   /** Add one school; it is live at once (owner, 2026-12-18). */
   @Post('schools')

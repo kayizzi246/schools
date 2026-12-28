@@ -139,8 +139,8 @@ export class ManageController {
   }
 
   @Post('submit')
-  async submit(@CurrentUser() user: RequestUser, @Param('kind') raw: string) {
-    const { kind, id } = await this.ctx(user, raw, undefined, true);
+  async submit(@CurrentUser() user: RequestUser, @Param('kind') raw: string, @Query('id') qid?: string) {
+    const { kind, id } = await this.ctx(user, raw, qid, true);
     return this.manage.submit(user, kind, id);
   }
 
@@ -505,8 +505,9 @@ export class ManageController {
     @CurrentUser() user: RequestUser,
     @Param('kind') raw: string,
     @Body(new ZodPipe(staffInviteSchema)) b: z.infer<typeof staffInviteSchema>,
+    @Query('id') qid?: string,
   ) {
-    const { kind, id } = await this.ctx(user, raw, undefined, true);
+    const { kind, id } = await this.ctx(user, raw, qid, true);
     return this.manage.inviteStaff(user, kind, id, b);
   }
 
@@ -515,8 +516,9 @@ export class ManageController {
     @CurrentUser() user: RequestUser,
     @Param('kind') raw: string,
     @Param('userId') userId: string,
+    @Query('id') qid?: string,
   ) {
-    const { kind, id } = await this.ctx(user, raw, undefined, true);
+    const { kind, id } = await this.ctx(user, raw, qid, true);
     return this.manage.removeStaff(user, kind, id, userId);
   }
 

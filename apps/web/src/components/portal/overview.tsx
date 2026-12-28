@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { actingSchool } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { Rings, RollNumber } from '@/components/dashboard/animated';
 import { Empty, Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
@@ -146,6 +147,8 @@ export function PortalOverview({ kind }: { kind: Kind }) {
     );
   if (error || !data) return <LoadError error={error} retry={reload} />;
 
+  /** The super admin has the school's name, state and "Put online" in the band above. */
+  const helping = Boolean(actingSchool());
   const { listing, kpis, strength } = data;
   const live = listing.status === 'VERIFIED';
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;
@@ -160,22 +163,25 @@ export function PortalOverview({ kind }: { kind: Kind }) {
     <>
       {/* ── Welcome band: where the listing stands, and the public page ── */}
       <PageHeader
-        title="Dashboard"
-        welcome
+        title={helping ? 'Summary' : 'Dashboard'}
+        welcome={!helping}
         intro={
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>{listing.name}</span>
-            {live ? (
-              <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="size-4" aria-hidden /> Live
-              </span>
-            ) : (
-              <span>Not live yet</span>
-            )}
-          </span>
+          helping ? undefined : (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{listing.name}</span>
+              {live ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <BadgeCheck className="size-4" aria-hidden /> Live
+                </span>
+              ) : (
+                <span>Not live yet</span>
+              )}
+            </span>
+          )
         }
         actions={
-          live && (
+          live &&
+          !helping && (
             <Link
               href={publicHref}
               className="dash-band-btn inline-flex min-h-12 items-center gap-2.5 rounded-[8px] px-4 text-[16.5px] font-medium"
@@ -195,7 +201,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 <p className="mt-1.5 text-[15.5px] text-muted tabular-nums">
                   {strength.tips.length
                     ? `${strength.tips.length} ${strength.tips.length === 1 ? 'step' : 'steps'} left`
-                    : 'All done. Send it to us.'}
+                    : helping
+                      ? 'All done. Put it online.'
+                      : 'All done. Send it to us.'}
                 </p>
               </div>
               <Rings size={84} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
@@ -240,13 +248,19 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               </ul>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Button onClick={() => void submitListing()} disabled={sub.pending} className="dash-cta gap-2">
-                <Rocket className="size-5" aria-hidden />
-                {sub.pending ? 'Sending…' : 'Send for checking'}
-              </Button>
-              <span className="text-[14.5px] text-muted">Takes about 2 days</span>
-            </div>
+            {!helping && (
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button
+                  onClick={() => void submitListing()}
+                  disabled={sub.pending}
+                  className="dash-cta gap-2"
+                >
+                  <Rocket className="size-5" aria-hidden />
+                  {sub.pending ? 'Sending…' : 'Send for checking'}
+                </Button>
+                <span className="text-[14.5px] text-muted">Takes about 2 days</span>
+              </div>
+            )}
             <FormAlert>{sub.error}</FormAlert>
           </Panel>
         </div>

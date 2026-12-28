@@ -73,6 +73,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 ## Business rules
 
 - Only VERIFIED listings and PUBLISHED materials appear in public search.
+- Dashboard → Schools (owner, 2026-12-28): the SUPER_ADMIN finds any school and edits every page the school has itself (`/dashboard/admin/schools/<id>`, the same parts; `lib/acting.ts` adds the id). Changes go live at once. A new page in the school dashboard must be added to `school-sections-list.ts` too.
 - The SUPER_ADMIN can add schools (Admin → Add a school / Upload schools: form, or the owner's Access file, Excel or PDF) and institutions; they are VERIFIED at once, with no owner (owner, 2026-12-18). The Access file can be uploaded again: it adds and corrects, but never changes a page that has its own team (docs/DECISIONS.md, 2026-12-28).
 - Primary, secondary and nursery schools are free: full list, page and Compare (owner, 2026-12-28). Materials stay open.
 - Without a pass a search shows the first 5 institutions / programmes (`FREE_RESULTS`) and "View all"; the API does not send the rest (owner, 2026-12-17).

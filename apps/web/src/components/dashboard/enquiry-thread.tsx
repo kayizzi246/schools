@@ -56,7 +56,8 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
   if (loading && !data) return <Loading />;
   if (error || !data) return <LoadError error={error} retry={reload} />;
 
-  const mineIsTarget = data.side === 'target';
+  // The super admin sees it as the school does, without writing in its name.
+  const mineIsTarget = data.side !== 'sender';
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!body.trim()) return;
@@ -149,6 +150,22 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
             );
           })}
         </ol>
+        {data.side === 'admin' && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <FormAlert>{sendError}</FormAlert>
+            {(ACTIONS[data.status] ?? []).map((a) => (
+              <Button
+                key={a.to}
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => void setStatus(a.to)}
+              >
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
         {data.side !== 'admin' && (
           <form onSubmit={send} className="mt-3 space-y-2">
             <FormAlert>{sendError}</FormAlert>

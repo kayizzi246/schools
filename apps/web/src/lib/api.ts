@@ -1,4 +1,6 @@
 /** Browser-side API client. Sends cookies; on 401 tries one silent refresh, then retries. */
+import { forSchool } from './acting';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export class ApiError extends Error {
@@ -27,10 +29,11 @@ async function refresh(): Promise<boolean> {
 export class NetworkError extends Error {}
 
 export async function api<T = unknown>(
-  path: string,
+  address: string,
   init: RequestInit & { json?: unknown } = {},
   retry = true,
 ): Promise<T> {
+  const path = forSchool(address);
   const { json, headers, ...rest } = init;
   const method = (rest.method ?? 'GET').toUpperCase();
   const read = method === 'GET' || method === 'HEAD';

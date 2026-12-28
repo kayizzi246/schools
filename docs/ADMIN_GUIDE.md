@@ -49,6 +49,15 @@ Listings loaded in bulk (see [IMPORT_GUIDE.md](IMPORT_GUIDE.md)) arrive in the q
 3. A **super admin** opens the listing in the queue. In the **Owner account** box, enter the owner's phone number
    and click **Link owner**. One account can manage one school and/or one institution.
 
+### Edit any school (super admin)
+
+1. Open **Schools** in the menu. Search by name, school ID or phone, or tap a card such as **No fees** or **No photos**.
+2. Press **Edit**. All pages of the school are there: details, photos, fees, admissions, UNEB, co-curricular, personnel,
+   bursaries, messages, applications, team, plan and numbers.
+3. Save. Your changes are live at once. A school that is not online yet has a **Put online** button at the top.
+
+You can read a school's messages and change their stage, but not write to a parent in the school's name.
+
 ## 2. Plans and commission (super admin)
 
 ![Plans and commission](img/admin-plans.png)

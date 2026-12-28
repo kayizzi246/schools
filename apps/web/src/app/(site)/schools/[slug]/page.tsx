@@ -38,7 +38,6 @@ import {
 } from '@/components/listing/school-sections';
 import {
   ContactCard,
-  FactRow,
   Fold,
   ListingColumns,
   ListingHead,
@@ -76,6 +75,8 @@ export const dynamic = 'force-dynamic';
 
 interface School {
   id: string;
+  schoolNo: number;
+  showsSubjects: boolean;
   slug: string;
   name: string;
   status: string;
@@ -202,12 +203,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const curriculum = CURRICULUM_OPTIONS.find((o) => o.value === curriculumChoice(s.curricula))?.label;
   const topFacts: Fact[] = [
     { label: 'Type', value: s.type ? label(s.type) : labels(s.levels), icon: GraduationCap },
-    // Not on file for every school that came from the owner's Access list.
-    ...(s.gender ? [{ label: 'Category', value: categoryLabel(s.gender, s.boardingType), icon: Users }] : []),
-    ...(s.curricula.length
-      ? [{ label: 'Curriculum', value: curriculum ?? labels(s.curricula), icon: BookOpen }]
-      : []),
-    ...(s.religion ? [{ label: 'Religion', value: faithLabel(s.religion), icon: Church }] : []),
+    { label: 'Category', value: s.gender ? categoryLabel(s.gender, s.boardingType) : null, icon: Users },
+    {
+      label: 'Curriculum',
+      value: s.curricula.length ? (curriculum ?? labels(s.curricula)) : null,
+      icon: BookOpen,
+    },
+    { label: 'Religion', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
   ];
   const reply = responseTime(s.responseTimeMins);
   const place = s.address ?? s.district.name;
@@ -251,9 +253,13 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               }
               title={s.name}
               place={place}
-              price={s.minFeeUGX !== null ? ugx(s.minFeeUGX) : null}
-              priceNote={
-                topFee > (s.minFeeUGX ?? 0) ? `to ${ugx(topFee)} per term` : 'per term, lowest class'
+              // Lowest to highest, one size, no "per term" (owner, 2026-12-28); the fees table says it.
+              price={
+                s.minFeeUGX === null
+                  ? null
+                  : topFee > s.minFeeUGX
+                    ? `${ugx(s.minFeeUGX)} to ${ugx(topFee)}`
+                    : ugx(s.minFeeUGX)
               }
               actions={
                 <>
@@ -281,17 +287,16 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               }
             />
 
-            <FactRow facts={topFacts} className="mt-4" />
+            {/* One block straight after the name (owner, 2026-12-28; before: coloured boxes, then more below). */}
+            <Part id="about" title="School details">
+              <SchoolDetails s={s} facts={topFacts} />
+            </Part>
 
             {(s.bursariesNote || s.bursariesLocked) && (
               <div className="mt-4">
                 <BursaryNote text={s.bursariesNote} />
               </div>
             )}
-
-            <Part id="about" title="School details">
-              <SchoolDetails s={s} />
-            </Part>
 
             {s.videoFile && (
               <Part id="video" title="Video">
@@ -380,6 +385,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
             <Part id="location" title="Contact & location">
               <SchoolContact
+                showAll
                 info={{
                   address: s.address,
                   district: s.district.name,

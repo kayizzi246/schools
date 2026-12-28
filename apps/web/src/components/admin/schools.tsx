@@ -24,6 +24,7 @@ import { FeeLines, feesOf, fillClasses, newLine, type FeeLine } from '@/componen
 import { ProfileForm } from '@/components/portal/profile-form';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { ADMIN_SCHOOLS } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
 import { label, ugx } from '@/lib/format';
@@ -36,7 +37,7 @@ const NO_FEES: FeeLine[] = [newLine()];
 /** The super admin adds a school; it is live at once (owner, 2026-12-18). */
 export function AdminAddSchool() {
   const [lines, setLines] = useState<FeeLine[]>(NO_FEES);
-  const [added, setAdded] = useState<{ name: string; slug: string }[]>([]);
+  const [added, setAdded] = useState<{ id: string; name: string; slug: string }[]>([]);
   const fees = () => {
     const rows = feesOf(lines);
     return rows.length ? { fees: rows, feeYear: new Date().getFullYear() } : {};
@@ -53,7 +54,7 @@ export function AdminAddSchool() {
         kind="school"
         mode="admin"
         onSaved={(c) => {
-          if (c) setAdded((a) => [{ name: c.name, slug: c.slug }, ...a]);
+          if (c) setAdded((a) => [{ id: c.id, name: c.name, slug: c.slug }, ...a]);
           setLines(NO_FEES);
         }}
         extraPayload={fees}
@@ -138,7 +139,7 @@ function AddTabs({ on }: { on: 'school' | 'institution' }) {
   );
 }
 
-function AddedToday({ list, path }: { list: { name: string; slug: string }[]; path: string }) {
+function AddedToday({ list, path }: { list: { id?: string; name: string; slug: string }[]; path: string }) {
   if (!list.length) return null;
   return (
     <div className="mb-4">
@@ -150,6 +151,16 @@ function AddedToday({ list, path }: { list: { name: string; slug: string }[]; pa
             <Link href={`${path}/${s.slug}`} target="_blank" className="font-semibold underline">
               {s.name}
             </Link>
+            {s.id && (
+              <>
+                {' '}
+                (
+                <Link href={`${ADMIN_SCHOOLS}/${s.id}/photos`} className="font-semibold underline">
+                  add photos and more
+                </Link>
+                )
+              </>
+            )}
           </span>
         ))}
       </FormAlert>

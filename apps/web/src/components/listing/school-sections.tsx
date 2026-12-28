@@ -106,12 +106,15 @@ export interface SchoolInfo {
 /** Contact tiles (address, phone, email, website), each one a link. Shown low on the profile, by Location. */
 export function SchoolContact({
   info,
+  showAll,
 }: {
+  /** Phone, email and website also when they are empty: "Not given". */
+  showAll?: boolean;
   info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
   return (
     <div className={cn(box, 'overflow-hidden')}>
-      <ContactList info={info} />
+      <ContactList info={info} showAll={showAll} />
     </div>
   );
 }
@@ -131,10 +134,14 @@ export function SchoolInfoCard({ info, contact = true }: { info: SchoolInfo; con
 
 function ContactList({
   info,
+  showAll,
 }: {
+  showAll?: boolean;
   info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
   const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const none = (icon: LucideIcon, name: string) =>
+    showAll ? [{ icon, label: name, value: 'Not given' }] : [];
   const contacts: { icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }[] = [
     {
       icon: MapPin,
@@ -149,11 +156,13 @@ function ContactList({
     },
     ...(info.phone
       ? [{ icon: Phone, label: 'Phone', value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}` }]
-      : []),
-    ...(info.email ? [{ icon: Mail, label: 'Email', value: info.email, href: `mailto:${info.email}` }] : []),
+      : none(Phone, 'Phone')),
+    ...(info.email
+      ? [{ icon: Mail, label: 'Email', value: info.email, href: `mailto:${info.email}` }]
+      : none(Mail, 'Email')),
     ...(info.website && site
       ? [{ icon: Globe, label: 'Website', value: site, href: info.website, external: true }]
-      : []),
+      : none(Globe, 'Website')),
   ];
   return (
     <ul className="grid sm:grid-cols-2" aria-label="Contact">
@@ -170,7 +179,11 @@ function ContactList({
               <span
                 className={cn(
                   'block truncate text-[15.5px] font-bold',
-                  c.href ? 'text-navy group-hover:underline' : 'text-ink',
+                  c.href
+                    ? 'text-navy group-hover:underline'
+                    : c.value === 'Not given'
+                      ? 'font-medium text-muted'
+                      : 'text-ink',
                 )}
                 title={c.value}
               >

@@ -288,7 +288,8 @@ export class EnquiriesService {
 
   async setStatus(user: RequestUser, id: string, status: EnquiryStatus) {
     const { e, side } = await this.access(user, id);
-    if (side !== 'target')
+    // The super admin helps a school with its inbox (owner, 2026-12-28).
+    if (side !== 'target' && !(side === 'admin' && user.role === 'SUPER_ADMIN'))
       throw new ForbiddenException('Only the school or institution can change the status');
     if (!NEXT_ALLOWED[e.status].includes(status))
       throw new BadRequestException(`Cannot move from ${e.status} to ${status}`);

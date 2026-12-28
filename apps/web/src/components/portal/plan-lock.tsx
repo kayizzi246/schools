@@ -13,7 +13,7 @@ import {
 } from '@edu/shared';
 import { ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { SalesContext } from './sales';
+import { SalesContext, buyHref } from './sales';
 import type { Kind } from './types';
 
 type Feature = Exclude<keyof SchoolPlanFeatures, 'photos'>;
@@ -86,7 +86,7 @@ export function UpgradeCard({
         </div>
         <div className="flex flex-col items-stretch gap-1.5 max-sm:w-full">
           <Link
-            href={`/dashboard/${kind}/plans?buy=${to}`}
+            href={buyHref(kind, to)}
             className={cn(
               'dash-cta inline-flex items-center justify-center gap-2 rounded-full font-bold focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none',
               compact ? 'min-h-11 px-4 text-[14.5px]' : 'min-h-12 px-6 text-[16px]',

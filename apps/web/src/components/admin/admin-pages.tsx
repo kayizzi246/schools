@@ -264,10 +264,7 @@ export function AdminUsers() {
 
   return (
     <>
-      <PageHeader
-        title="Users"
-        intro="Everyone with an account. Change what someone is (their role), or block them: blocked people cannot log in."
-      />
+      <PageHeader title="Users" intro="Change a role or block someone." />
       <form
         className="mb-3 flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -386,10 +383,7 @@ export function AdminLists() {
   if (error || !data) return <LoadError error={error} retry={reload} />;
   return (
     <>
-      <PageHeader
-        title="Categories & lists"
-        intro="Subjects (for materials) and facilities (for schools). Items in use cannot be removed. Districts follow the official list."
-      />
+      <PageHeader title="Categories & lists" intro="Items in use cannot be removed." />
       <div className="grid gap-4 lg:grid-cols-2">
         <ListEditor kind="subjects" title="Subjects" items={data.subjects} reload={reload} />
         <ListEditor kind="facilities" title="Facilities" items={data.facilities} reload={reload} />
@@ -532,7 +526,7 @@ export function AdminFeatured() {
     <>
       <PageHeader
         title="Featured listings"
-        intro={`Featured listings appear at the top of searches they match, at most ${data.featuredPerPage} per results page, always labelled “Featured”. Paying Featured-plan listings are added automatically; use this page for manual placements.`}
+        intro={`At most ${data.featuredPerPage} per page, always labelled “Featured”.`}
       />
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <Panel title={`Featured now (${data.items.length})`}>
@@ -667,10 +661,7 @@ export function AdminPlans() {
     return <LoadError error={plans.error ?? settings.error} retry={() => void plans.reload()} />;
   return (
     <>
-      <PageHeader
-        title="Plans & commission"
-        intro="Changes apply to new payments only. Every change is written to the audit log."
-      />
+      <PageHeader title="Plans & commission" intro="For new payments only." />
       <div className="space-y-4">
         <SettingsForm key={JSON.stringify(settings.data)} initial={settings.data} onSaved={settings.reload} />
         <div className="grid gap-4 xl:grid-cols-3">
@@ -936,10 +927,7 @@ export function AdminPayouts() {
 
   return (
     <>
-      <PageHeader
-        title="Payouts"
-        intro="1. Approve the request. 2. Send the money by Mobile Money or bank. 3. Mark it paid with the transaction reference."
-      />
+      <PageHeader title="Payouts" intro="Approve, send the money, mark it paid." />
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {['REQUESTED', 'APPROVED', 'PAID', 'REJECTED', ''].map((s) => (
           <Button
@@ -1115,10 +1103,7 @@ export function AdminReports() {
 
   return (
     <>
-      <PageHeader
-        title="Reports"
-        intro="Download as CSV (opens in Excel) or PDF. Dates are in Kampala time."
-      />
+      <PageHeader title="Reports" intro="Download as CSV or PDF." />
       <div className="mb-3 flex flex-wrap gap-3">
         <TextField label="From" type="date" value={from} onChange={setFrom} max={to} />
         <TextField label="To" type="date" value={to} onChange={setTo} min={from} max={today} />
@@ -1281,7 +1266,7 @@ export function AdminSearch() {
     <>
       <PageHeader
         title="Search analytics"
-        intro="What people look for, and what they cannot find. Zero-result searches show where to recruit listings."
+        intro="What people look for and cannot find."
         actions={
           <SelectField
             label="Period"

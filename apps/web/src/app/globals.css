@@ -314,6 +314,11 @@ html:has(.dash-dark),
   @apply mx-auto w-full max-w-[1600px] px-4 md:px-6 xl:px-8;
 }
 
+/* Page headings: 900 on every page, dashboards too (owner, 2026-12-28). Unlayered, so it wins over the utilities. */
+body h1:is(h1) {
+  font-weight: 900;
+}
+
 /* One vertical rhythm for the public pages (owner, 2026-12-28): 32px between sections on phones, 48px from md up. */
 @utility section-y {
   @apply py-8 md:py-12;

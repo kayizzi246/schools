@@ -102,7 +102,7 @@ export function AdminQueue() {
     <>
       <PageHeader
         title="Review queue"
-        intro="Oldest first. Nothing goes live until it is approved here."
+        intro="Oldest first."
         actions={
           <Button variant="outline" onClick={() => void reload()}>
             Refresh

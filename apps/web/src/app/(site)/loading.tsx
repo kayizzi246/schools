@@ -13,7 +13,7 @@ export default function Loading() {
           <div className="h-4 w-5/6 max-w-xl rounded-full bg-white/10" />
         </div>
       </div>
-      <div className="bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)]">
+      <div className="bg-white">
         <div className="container-wide flex gap-3 py-3">
           <div className="h-12 flex-1 rounded-full bg-[#eef1f4]" />
           <div className="hidden h-12 w-32 rounded-full bg-[#eef1f4] md:block" />

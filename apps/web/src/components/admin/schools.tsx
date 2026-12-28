@@ -35,7 +35,7 @@ export function AdminAddSchool() {
     <>
       <PageHeader
         title="Add a school"
-        intro="Fill in what you know. The school shows on the site as soon as you press Add. Many schools at once? Use Upload schools."
+        intro="It goes live when you press Add."
         actions={
           <Link href="/dashboard/admin/schools/upload" className={buttonVariants({ variant: 'outline' })}>
             <Upload className="size-4" aria-hidden /> Upload schools
@@ -67,10 +67,7 @@ export function AdminAddSchool() {
         }}
         extraPayload={fees}
         extra={
-          <Panel
-            title="Fees per term"
-            subtitle="Optional. Whole shillings, e.g. 450,000. Add class by class later."
-          >
+          <Panel title="Fees per term" subtitle="Optional, e.g. 450,000">
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
                 label="Day fees (UGX)"
@@ -204,10 +201,7 @@ export function AdminUploadSchools() {
 
   return (
     <>
-      <PageHeader
-        title="Upload schools"
-        intro="A PDF or Excel file with a table: one row per school. You see every row before anything is added."
-      />
+      <PageHeader title="Upload schools" intro="PDF or Excel, one row per school." />
       <div className="space-y-4">
         {!preview && !result && (
           <Panel title="1. Choose the file">

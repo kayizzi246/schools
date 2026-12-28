@@ -385,7 +385,7 @@ export function SearchPanel({
       className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
       {/* The dropdowns + Filters + Search in one joined bar. The name search sits in the hero band above. */}
-      <div className="md:flex md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5 md:shadow-[0_10px_28px_-18px_rgba(15,63,34,.45)]">
+      <div className="md:flex md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5">
         {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
           {fields.map((f) => (

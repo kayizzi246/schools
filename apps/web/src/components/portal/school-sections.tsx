@@ -387,10 +387,7 @@ export function SchoolResults() {
 
   return (
     <>
-      <PageHeader
-        title="UNEB performance"
-        intro="First grades: Division 1 / principal passes. Parents see the two latest years."
-      />
+      <PageHeader title="UNEB performance" intro="Parents see the two latest years." />
       <PlanGate
         plan={data?.planCode ?? 'FEATURED'}
         feature="results"

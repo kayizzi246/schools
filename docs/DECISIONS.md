@@ -1187,7 +1187,7 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   show "Featured" on the photo; profile names use the full width with Save / Compare / Share above them; Bursaries has
   the joined search bar; headings on For schools and How it works match the home page (900, #111111).
 - Spacing (owner, 2026-12-28): one scale in globals.css for the public pages: `section-y` / `section-t` / `section-b` (32px
-  phones, 48px from md), `list-y` (list pages), `page-end` (own background down to the footer). The home hero is much lower.
+  phones, 48px from md), `list-y` (list pages), `page-end` (own background down to the footer). The home hero is lower than before (80px above and below on computers).
 - Dashboards (owner, 2026-12-28, after a taxi-dashboard picture; before: Promage): a black frame with the menu, one white
   panel with 34px corners, and an active menu item that runs into the panel. Same for every role; the super admin keeps a
   rust accent. Greeting, new-message count and log-out in the top bar; pastel number cards whose colours take turns
@@ -1195,3 +1195,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   left, a list on the right. Public site: gold, silver and bronze for the top 3 on the home page (rank by reviews).
 - One font (owner, 2026-12-28): Inter everywhere, headings 800. Geist, Archivo and Host Grotesk are no longer loaded (they
   were sent to every visitor without being used). Public texts cut to short, direct lines; more room in the search pages.
+- Dashboards, simpler (owner, 2026-12-28): frame and menu in the green of the hero; the button in the menu is "Upgrade now"
+  (hidden on the top plan) and the other upgrade cards are gone from the menu, the top bar and the home page. Home: numbers,
+  chart, messages, this week. Before a listing is sent, home shows only the steps left, in one or two words each. The
+  30-day calendar and the milestones moved to "Visitors & stats"; the audit list left the super admin home (it is under
+  More). Page intros cut to one short line. Page headings are 900 everywhere.

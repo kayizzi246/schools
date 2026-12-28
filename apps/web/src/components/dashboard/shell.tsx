@@ -30,6 +30,7 @@ import {
   Map,
   Menu,
   Plus,
+  Rocket,
   MessageSquare,
   Moon,
   Music,
@@ -68,7 +69,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { useApi } from '@/lib/use-api';
-import { PlanAlerts, SalesContext, SidebarPromo, UpgradeButton, useSales } from '@/components/portal/sales';
+import { PlanAlerts, SalesContext, nextPlan, useSales, type Sales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
 import { SuperLook, firstName, sectionRoot } from './ui';
 
@@ -541,12 +542,14 @@ function ProfileMenu({
   name,
   sub,
   dark,
+  helpEmail,
   onTheme,
   onLogout,
 }: {
   name: string;
   sub: string;
   dark: boolean;
+  helpEmail: string;
   onTheme: () => void;
   onLogout: () => void;
 }) {
@@ -573,6 +576,11 @@ function ProfileMenu({
           <Link href="/">
             <ExternalLink aria-hidden /> View site
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={`mailto:${helpEmail}`}>
+            <CircleHelp aria-hidden /> Help
+          </a>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={onTheme} className="sm:hidden">
           {dark ? <Sun aria-hidden /> : <Moon aria-hidden />} {dark ? 'Light mode' : 'Dark mode'}
@@ -629,7 +637,7 @@ function PersonSwitch({
     <>
       <span
         aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[16px] font-medium text-on-orange ring-2 ring-white/90 ring-offset-2 ring-offset-[#0b0b0d]"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[16px] font-medium text-on-orange ring-2 ring-white/90 ring-offset-2 ring-offset-[#052a1b]"
       >
         {initials(name) || <UserRound className="size-5" />}
       </span>
@@ -695,17 +703,19 @@ function Greeting({ name, fresh }: { name: string; fresh: { n: number; what: str
   );
 }
 
-/** The one main button at the top of the sidebar, per section. */
+/** The one main button at the foot of the menu. Schools and universities: the next plan (none on the top plan). */
 function mainAction(
   pathname: string,
   superLook: boolean,
-): { href: string; label: string; icon: typeof Bell } {
+  { kind, overview }: Sales,
+): { href: string; label: string; icon: typeof Bell } | null {
   if (superLook) return { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus };
   if (pathname.startsWith('/dashboard/admin'))
     return { href: '/dashboard/admin/queue', label: 'Review the queue', icon: ListChecks };
-  for (const base of ['/dashboard/school', '/dashboard/institution'])
-    if (pathname.startsWith(base))
-      return { href: `${base}/enquiries?status=NEW`, label: 'Answer messages', icon: MessageSquare };
+  if (kind)
+    return overview && nextPlan(kind, overview.listing.planCode)
+      ? { href: `/dashboard/${kind}/plans`, label: 'Upgrade now', icon: Rocket }
+      : null;
   if (pathname.startsWith('/dashboard/provider'))
     return { href: '/dashboard/provider/materials/new', label: 'Upload material', icon: Plus };
   return { href: '/schools', label: 'Find schools', icon: Search };
@@ -781,7 +791,7 @@ export function DashboardShell({
 
   // Home pages start on the welcome band: no space above it, and the plan reminders come after it.
   const home = !superLook && pathname === sectionRoot(pathname);
-  const action = mainAction(pathname, superLook);
+  const action = mainAction(pathname, superLook, sales);
   const fresh = portal
     ? { n: leads?.counts.NEW ?? 0, what: 'message', href: `/dashboard/${portal}/enquiries?status=NEW` }
     : { n: notes?.unread ?? 0, what: 'notification', href: '/dashboard/notifications' };
@@ -809,21 +819,18 @@ export function DashboardShell({
         <NavList items={nav.items} pathname={pathname} collapsed={small} onNavigate={onNavigate} />
       </nav>
       <div className="shrink-0 pt-2 lg:pr-3.5">
-        {!small && (
-          <div className="pb-3 lg:[@media(max-height:860px)]:hidden">
-            <SidebarPromo sales={sales} onNavigate={onNavigate} />
-          </div>
+        {action && (
+          <Link
+            href={action.href}
+            onClick={onNavigate}
+            aria-label={small ? action.label : undefined}
+            title={small ? action.label : undefined}
+            className="dash-cta flex min-h-12 items-center justify-center gap-3 rounded-full px-3 text-[16.5px] font-medium"
+          >
+            <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
+            {!small && action.label}
+          </Link>
         )}
-        <Link
-          href={action.href}
-          onClick={onNavigate}
-          aria-label={small ? action.label : undefined}
-          title={small ? action.label : undefined}
-          className="dash-cta flex min-h-12 items-center justify-center gap-3 rounded-full px-3 text-[16.5px] font-medium"
-        >
-          <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
-          {!small && action.label}
-        </Link>
       </div>
     </>
   );
@@ -833,7 +840,7 @@ export function DashboardShell({
       <MotionConfig reducedMotion="user">
         <div
           className={cn(
-            'dash-shell min-h-dvh lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden',
+            'dash-shell min-h-dvh lg:bg-hero lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden',
             collapsed ? 'lg:grid-cols-[92px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,1fr)]',
             dark && 'dash-dark',
             superLook && 'dash-super',
@@ -847,7 +854,11 @@ export function DashboardShell({
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className={cn('dash-drawer px-3 pt-4 pb-4', dark && 'dash-dark', superLook && 'dash-super')}
+                className={cn(
+                  'dash-drawer bg-hero px-3 pt-4 pb-4',
+                  dark && 'dash-dark',
+                  superLook && 'dash-super',
+                )}
                 closeLabel="Close menu"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
@@ -870,7 +881,6 @@ export function DashboardShell({
             <Logo dark={!dark} height="h-9" className="lg:hidden" />
             <Greeting name={user?.name ?? ''} fresh={fresh} />
             <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-              <UpgradeButton sales={sales} />
               <button
                 type="button"
                 onClick={() => setSearching(true)}
@@ -880,14 +890,6 @@ export function DashboardShell({
               >
                 <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
               </button>
-              <a
-                href={`mailto:${helpEmail}`}
-                className={cn(iconBtn, 'max-lg:hidden')}
-                aria-label="Help & support"
-                title="Help & support"
-              >
-                <CircleHelp className="size-[21px]" strokeWidth={1.75} aria-hidden />
-              </a>
               {user && <NotificationsBell notes={notes} dark={dark} />}
               <button
                 type="button"
@@ -908,6 +910,7 @@ export function DashboardShell({
                   name={user.name}
                   sub={user.email ?? user.phone}
                   dark={dark}
+                  helpEmail={helpEmail}
                   onTheme={toggle}
                   onLogout={() => void logout()}
                 />

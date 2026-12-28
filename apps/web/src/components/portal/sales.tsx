@@ -2,19 +2,12 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, Clock, CreditCard, Rocket, X } from 'lucide-react';
-import {
-  PLAN_NAMES,
-  SCHOOL_PLAN_ROWS,
-  schoolPlan,
-  INSTITUTION_PLAN_ADDS,
-  type ListingPlanCode,
-  type SchoolPlanFeatures,
-} from '@edu/shared';
+import { AlertTriangle, ArrowRight, Clock, CreditCard, X } from 'lucide-react';
+import { SCHOOL_PLAN_ROWS, schoolPlan, type ListingPlanCode, type SchoolPlanFeatures } from '@edu/shared';
 import { ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
-import { base, people, type Kind, type Overview } from './types';
+import { base, type Kind, type Overview } from './types';
 
 /**
  * Selling plans from the dashboard (owner, 2026-12-14: "add features that can increase sales, and not lose any
@@ -84,89 +77,10 @@ export function HomeAlerts() {
   return sales ? <PlanAlerts sales={sales} /> : null;
 }
 
-const planName = (code: string) => PLAN_NAMES[code as ListingPlanCode] ?? code;
-
 /** The plan a listing should move to next (Basic → Standard → Premium). */
 export function nextPlan(kind: Kind, current: string): ListingPlanCode | null {
   if (current === 'FEATURED') return null;
   return current === 'FREE' ? 'STANDARD' : 'FEATURED';
-}
-
-/** Small "Upgrade" button for the top bar (all dashboard pages), hidden on the top plan. */
-export function UpgradeButton({ sales }: { sales: Sales }) {
-  const { kind, overview } = sales;
-  if (!kind || !overview) return null;
-  const to = nextPlan(kind, overview.listing.planCode);
-  if (!to) return null;
-  return (
-    <Link
-      href={`${base(kind)}/plans`}
-      className="dash-tint inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[15.5px] font-medium whitespace-nowrap transition-colors max-md:hidden"
-    >
-      <Rocket className="size-[18px]" strokeWidth={1.75} aria-hidden />
-      Upgrade
-    </Link>
-  );
-}
-
-/** What moving up adds, as a short list for a sentence. */
-const adds = (kind: Kind, from: string, to: ListingPlanCode) =>
-  kind === 'school'
-    ? [
-        ...gains(from as ListingPlanCode, to),
-        ...(to === 'FEATURED' ? ['a Featured place in matching searches'] : []),
-      ]
-    : INSTITUTION_PLAN_ADDS[to];
-
-const PROMO = 'dash-promo-hidden';
-
-/** Card at the bottom of the sidebar: the next plan. Can be closed; it comes back after 7 days. */
-export function SidebarPromo({ sales, onNavigate }: { sales: Sales; onNavigate?: () => void }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    try {
-      setShow(Date.now() - Number(localStorage.getItem(PROMO) ?? 0) > 7 * DAY);
-    } catch {
-      setShow(true);
-    }
-  }, []);
-  const { kind, overview, plans } = sales;
-  if (!show || !kind || !overview) return null;
-  const to = nextPlan(kind, overview.listing.planCode);
-  if (!to) return null;
-  const price = plans?.find((p) => p.code === to)?.priceUGX;
-  const hide = () => {
-    setShow(false);
-    try {
-      localStorage.setItem(PROMO, String(Date.now()));
-    } catch {
-      /* private mode */
-    }
-  };
-  return (
-    <section aria-label={`${planName(to)} plan`} className="dash-promo relative rounded-[10px] p-3">
-      <button
-        type="button"
-        onClick={hide}
-        className="dash-raise absolute top-1 right-1 grid size-9 cursor-pointer place-items-center rounded-[8px]"
-        aria-label="Hide for a week"
-        title="Hide for a week"
-      >
-        <X className="size-4" aria-hidden />
-      </button>
-      <p className="pr-9 text-[15.5px] leading-snug font-medium text-ink">Get {planName(to)}</p>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-ink">
-        {price ? `${ugx(price)} a term` : adds(kind, overview.listing.planCode, to)[0]}
-      </p>
-      <Link
-        href={`${base(kind)}/plans`}
-        onClick={onNavigate}
-        className="dash-raise mt-3 flex min-h-10 items-center justify-center rounded-[8px] text-[15.5px] font-medium"
-      >
-        See plans
-      </Link>
-    </section>
-  );
 }
 
 type Alert = {
@@ -305,54 +219,5 @@ export function PlanAlerts({ sales }: { sales: Sales }) {
         </div>
       ))}
     </div>
-  );
-}
-
-/**
- * The upgrade strip on the dashboard home, in few words (owner, 2026-12-21): three things the next plan adds, a
- * button with the price that opens the payment, and one to compare all plans.
- */
-export function UpgradeCard({ kind, data, plans }: { kind: Kind; data: Overview; plans?: PlanRow[] }) {
-  const current = data.listing.planCode;
-  const to = nextPlan(kind, current);
-  if (!to) return null;
-  const target = plans?.find((p) => p.code === to);
-
-  const live = data.listing.status === 'VERIFIED';
-
-  return (
-    <section
-      aria-labelledby="up-title"
-      className="dash-strip flex flex-wrap items-center gap-x-4 gap-y-3 p-3 md:px-4"
-    >
-      <span className="dash-cta grid size-11 shrink-0 place-items-center rounded-[10px]">
-        <Rocket className="size-6" strokeWidth={1.75} aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1 basis-72">
-        <h2 id="up-title" className="text-[17px] leading-snug text-white">
-          Show {people(kind).many} more with {planName(to)}
-        </h2>
-        <p className="mt-1 text-[15px] leading-relaxed text-white/90">
-          {live ? adds(kind, current, to).slice(0, 3).join(' · ') : 'After your listing is verified.'}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {live && (
-          <Link
-            href={buyHref(kind, to)}
-            className="dash-cta inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
-          >
-            Upgrade
-            {target && <span className="whitespace-nowrap">&nbsp;· {ugx(target.priceUGX)}</span>}
-          </Link>
-        )}
-        <Link
-          href={`${base(kind)}/plans`}
-          className="dash-band-btn inline-flex min-h-11 items-center rounded-[8px] px-4 text-[15.5px] font-medium"
-        >
-          Compare
-        </Link>
-      </div>
-    </section>
   );
 }

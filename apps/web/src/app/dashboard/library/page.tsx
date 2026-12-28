@@ -43,10 +43,7 @@ export default function Library() {
   };
   return (
     <>
-      <PageHeader
-        title="My Library"
-        intro="Everything you bought or saved for free. Open it here any time."
-      />
+      <PageHeader title="My Library" intro="Everything you bought or saved." />
       {loading && !data ? (
         <Loading />
       ) : error || !data ? (

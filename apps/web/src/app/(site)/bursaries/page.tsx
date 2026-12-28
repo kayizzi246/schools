@@ -156,12 +156,12 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
       </GlowBand>
 
       {/* Full-width white search bar that sticks under the header, like the other directories. */}
-      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)]">
+      <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white">
         <div className="container-wide py-3 md:py-3.5">
           {/* md up: the same joined bar as the schools and universities search (owner, 2026-12-28). */}
           <form
             action="/bursaries"
-            className="flex flex-col gap-2 md:flex-row md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5 md:shadow-[0_10px_28px_-18px_rgba(15,63,34,.45)]"
+            className="flex flex-col gap-2 md:flex-row md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5"
           >
             {p.level && <input type="hidden" name="level" value={p.level} />}
             <div className="relative min-w-0 md:flex-[1_1_320px]">

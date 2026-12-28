@@ -58,7 +58,7 @@ export async function SeoLanding({
       />
 
       <div
-        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)] transition-[top] duration-300 motion-reduce:transition-none`}
+        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white transition-[top] duration-300 motion-reduce:transition-none`}
       >
         <div className="container-wide">
           <SearchPanel category={category} params={start} keep={keep} lists={lists} />

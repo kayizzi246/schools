@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight,
   ArrowUpRight,
   ArrowDownRight,
   BookOpen,
@@ -31,7 +30,7 @@ import { Dropdown } from '@/components/dashboard/dropdown';
 import { SuperTabs } from '@/components/dashboard/super-tabs';
 import { Empty, KpiGrid, KpiHead, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
-import { date, dateTime, initials, ugx } from '@/lib/format';
+import { date, initials, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 
@@ -65,10 +64,6 @@ interface DashboardData {
   districts: { name: string; count: number }[];
   series: ({ day: string } & Record<Metric, number>)[];
 }
-interface Activity {
-  kpis: { publishedMaterials: number; payoutsWaiting: number };
-  recent: { id: string; actor: string; entity: string; action: string; createdAt: string }[];
-}
 
 const PERIODS = [
   { value: '7', label: 'Last 7 days' },
@@ -91,7 +86,6 @@ const pill =
 export function SuperOverview() {
   const [days, setDays] = useState('30');
   const { data, error, loading, reload } = useApi<DashboardData>(`/admin/dashboard?days=${days}`);
-  const { data: activity } = useApi<Activity>('/admin/overview');
   if (loading && !data) return <Loading />;
   if (error || !data) return <LoadError error={error} retry={reload} />;
   const { progress } = data;
@@ -159,61 +153,16 @@ export function SuperOverview() {
                 change={<Added n={data.users.added} days={data.days} />}
               />
             </KpiGrid>
-            <Trends series={data.series} days={data.days} />
+            <Trends series={data.series} />
           </div>
           <div className="min-w-0 space-y-4 md:space-y-5">
             <Progress progress={progress} />
-            <Districts rows={data.districts} days={data.days} />
-            <Panel title="Also">
-              <ul className="super-lines text-[15px]">
-                {(
-                  [
-                    [
-                      'E-learning on sale',
-                      activity?.kpis.publishedMaterials,
-                      '/dashboard/provider/materials',
-                    ],
-                    ['Payouts to handle', activity?.kpis.payoutsWaiting, '/dashboard/admin/payouts'],
-                  ] as const
-                ).map(([name, n, href]) => (
-                  <li key={name}>
-                    <Link href={href} className="group flex min-h-12 items-center justify-between gap-3">
-                      <span className="group-hover:underline">{name}</span>
-                      <span className="flex items-center gap-2 text-[19px] font-medium tabular-nums">
-                        {n?.toLocaleString() ?? '…'}
-                        <ArrowRight className="size-4 text-muted" aria-hidden />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+            <Districts rows={data.districts} />
           </div>
         </div>
 
+        <Tasks />
         <Latest rows={data.latest} />
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
-          <Tasks />
-          <div className="grid min-w-0 content-start gap-4 md:gap-5">
-            <Panel title="Recent activity" actions={<Link href="/dashboard/admin/audit">Audit log</Link>}>
-              {activity?.recent.length ? (
-                <ul className="super-lines text-[15px]">
-                  {activity.recent.slice(0, 5).map((a) => (
-                    <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-                      <span className="min-w-0">
-                        <strong>{a.actor}</strong> {a.action.replace(/_/g, ' ')} · {a.entity}
-                      </span>
-                      <span className="shrink-0 text-muted">{dateTime(a.createdAt)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>Nothing yet.</Empty>
-              )}
-            </Panel>
-          </div>
-        </div>
       </div>
     </>
   );
@@ -352,7 +301,7 @@ const METRIC_TABS = (Object.keys(METRICS) as Metric[]).map((value) => ({
   icon: METRICS[value].icon,
 }));
 
-function Trends({ series, days }: { series: DashboardData['series']; days: number }) {
+function Trends({ series }: { series: DashboardData['series'] }) {
   const [metric, setMetric] = useState<Metric>('payments');
   const m = METRICS[metric];
   const rows = useMemo(
@@ -366,7 +315,7 @@ function Trends({ series, days }: { series: DashboardData['series']; days: numbe
   const total = rows.reduce((a, r) => a + r.value, 0);
   const best = rows.reduce((a, r) => (r.value > a.value ? r : a), { label: '', value: 0 });
   return (
-    <Panel title="Day by day" subtitle={`The last ${days} days`}>
+    <Panel title="Day by day">
       <SuperTabs
         label="What to show"
         value={metric}
@@ -798,10 +747,10 @@ function Tasks() {
 
 // ───────────────────────── leads by district ─────────────────────────
 
-function Districts({ rows, days }: { rows: DashboardData['districts']; days: number }) {
+function Districts({ rows }: { rows: DashboardData['districts'] }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <Panel title="Leads by district" subtitle={`The busiest districts, last ${days} days`}>
+    <Panel title="Leads by district">
       {rows.length === 0 ? (
         <Empty>No leads in these days.</Empty>
       ) : (

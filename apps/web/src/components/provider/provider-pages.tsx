@@ -68,7 +68,7 @@ export function ProviderOverviewPage() {
     <>
       <PageHeader
         title="E-learning"
-        intro="Only SchoolsPortal UG sells e-learning. What you upload is live at once, and all the money is the platform's."
+        intro="Uploads go live at once."
         actions={
           <Link href="/dashboard/provider/materials/new" className={buttonVariants()}>
             <Plus className="size-4" aria-hidden /> Upload material
@@ -235,10 +235,7 @@ export function ProviderEarningsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Earnings & payouts"
-        intro="Your share of each sale = price − platform commission − payment fee. Money is added to your balance when the payment is confirmed."
-      />
+      <PageHeader title="Earnings & payouts" intro="Your share after commission and fees." />
       <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Available balance" value={ugx(data.kpis.balanceUGX)} />
@@ -371,10 +368,7 @@ export function ProviderProfilePage() {
   if (error || !data) return <LoadError error={error} retry={reload} />;
   return (
     <>
-      <PageHeader
-        title="Provider profile"
-        intro="Your name and bio appear on your materials. Payout details are private."
-      />
+      <PageHeader title="Provider profile" intro="Payout details stay private." />
       <ProviderProfileForm key={data.profile?.id ?? 'new'} initial={data.profile} onSaved={reload} />
     </>
   );

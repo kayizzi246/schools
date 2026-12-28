@@ -133,6 +133,7 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
   await expect(activity.getByRole('table', { name: 'Messages per day, last 7 days' })).toBeAttached();
   await expect(activity.getByRole('table').getByRole('row')).toHaveCount(8);
 
+  await page.goto('/dashboard/school/analytics');
   const calendar = page.getByRole('region', { name: 'Day by day' });
   const days = calendar.getByRole('list', { name: 'Last 30 days' }).getByRole('button');
   await expect(days).toHaveCount(30);

@@ -2,49 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowDownRight,
-  ArrowRight,
-  Circle,
-  ArrowUpRight,
-  Check,
-  Eye,
-  Flame,
-  Inbox,
-  Star,
-  Trophy,
-  type LucideIcon,
-} from 'lucide-react';
-import { Confetti, FillBar, Rings, RollNumber } from '@/components/dashboard/animated';
-import { cn } from '@/lib/utils';
+import { ArrowRight, Check, Eye, Flame, Inbox, Star, Trophy, type LucideIcon } from 'lucide-react';
+import { Confetti, FillBar, Rings } from '@/components/dashboard/animated';
 import { base, people, type Kind, type Week } from './types';
 
 const ratio = (g: { done: number; total: number }) => (g.total ? g.done / g.total : 1);
-
-/** "up 12%" against the 7 days before. */
-function Delta({ now, before }: { now: number; before: number }) {
-  if (!before || now === before) return null;
-  const up = now > before;
-  const Icon = up ? ArrowUpRight : ArrowDownRight;
-  return (
-    <span className={cn('inline-flex items-center gap-0.5', up ? 'text-ok' : 'text-warn')}>
-      <Icon className="size-3.5" aria-hidden />
-      <span className="sr-only">{up ? 'up' : 'down'} </span>
-      <span className="font-bold tabular-nums">{Math.round((Math.abs(now - before) / before) * 100)}%</span>
-      <span className="sr-only"> on the week before</span>
-    </span>
-  );
-}
-
-/** The most useful true thing to say about this week. */
-function headline(w: Week, who: ReturnType<typeof people>) {
-  const open = w.goals.answered.total - w.goals.answered.done;
-  if (w.bestWeek) return `Best week so far: ${w.views.toLocaleString()} views`;
-  if (open > 0) return `${open} ${open === 1 ? `${who.one} is` : `${who.many} are`} waiting`;
-  if (w.viewsBefore > 0 && w.views > w.viewsBefore) return `More ${who.many} saw you`;
-  if (w.goals.profile.done < 100) return 'Next: finish your profile';
-  return `Every ${who.one} has an answer`;
-}
 
 const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; one: string; many: string }> =
   {
@@ -53,74 +15,38 @@ const MILESTONE: Record<Week['milestones'][number]['key'], { icon: LucideIcon; o
     reviews: { icon: Star, one: 'review', many: 'reviews' },
   };
 
-/** Behind "Your week": two soft lights that drift and small gold specks that rise. Still with reduced motion. */
-function WeekSky() {
-  return (
-    <div aria-hidden className="week-sky">
-      <i />
-      <i />
-      {Array.from({ length: 14 }, (_, i) => (
-        <b
-          key={i}
-          style={{
-            left: `${(i * 37 + 5) % 100}%`,
-            width: 3 + (i % 3),
-            height: 3 + (i % 3),
-            animationDuration: `${11 + ((i * 5) % 9)}s`,
-            // A negative start, so the specks are already spread over the card when it opens.
-            animationDelay: `-${(i * 13) % 20}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /**
- * "Your week" on the dashboard home, on the green of the site's hero with slow moving light (one wide button for the next step):
- * three goals as rings, the reply streak, 7 days against the 7 before, and milestones. All from real numbers
- * (apps/api/src/manage/momentum.ts). A burst of paper the first time all three rings are full in a week.
+ * "Your week" on the dashboard home: three goals, each with its own ring (owner, 2026-12-28: very simple; before: a
+ * green band). All from real numbers (apps/api/src/manage/momentum.ts). A burst of paper the first time all three are
+ * full in a week.
  */
 export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   const b = base(kind);
   const { answered, fast, profile } = week.goals;
   const goals = [
     {
-      color: '#ffb54d',
+      color: '#f39c32',
       title: `Answer every ${people(kind).one}`,
       text: answered.total ? `${answered.done} of ${answered.total}` : '',
       value: ratio(answered),
       href: `${b}/enquiries${answered.done < answered.total ? '?status=NEW' : ''}`,
     },
     {
-      color: '#5ee08f',
+      color: '#22a559',
       title: 'Reply within 2 days',
       text: fast.total ? `${fast.done} of ${fast.total}` : '',
       value: ratio(fast),
       href: `${b}/enquiries`,
     },
     {
-      color: '#7fd8d2',
-      title: 'Complete your profile',
+      color: '#3b66f0',
+      title: 'Finish your profile',
       text: `${profile.done}%`,
       value: ratio(profile),
       href: `${b}/profile`,
     },
   ];
-  const full = goals.filter((g) => g.value >= 1).length;
-  const allDone = full === goals.length;
-  // The one next step: people who wait come first, then the profile.
-  const open = answered.total - answered.done;
-  const cta =
-    open > 0
-      ? {
-          text: `Answer ${open.toLocaleString()} ${open === 1 ? 'message' : 'messages'}`,
-          href: `${b}/enquiries?status=NEW`,
-          icon: Inbox,
-        }
-      : profile.done < 100
-        ? { text: 'Finish profile', href: `${b}/profile`, icon: ArrowUpRight }
-        : { text: 'See messages', href: `${b}/enquiries`, icon: Inbox };
+  const allDone = goals.every((g) => g.value >= 1);
 
   const [party, setParty] = useState(false);
   useEffect(() => {
@@ -141,98 +67,43 @@ export function WeekHub({ kind, week }: { kind: Kind; week: Week }) {
   }, [allDone, kind]);
 
   return (
-    <section aria-labelledby="week-title" className="dash-week bg-hero on-green p-3 md:p-4">
-      <WeekSky />
+    <section aria-labelledby="week-title" className="dash-card relative overflow-hidden p-4 md:p-5">
       {party && <Confetti />}
-      <h2
-        id="week-title"
-        className="dash-cta inline-flex min-h-7 items-center rounded-[6px] px-2.5 text-[13.5px] tracking-[0.04em] uppercase"
-        style={{ fontWeight: 700 }}
-      >
-        Your week
-      </h2>
-      <div className="mt-3.5 grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-6">
-        <div className="min-w-0">
-          <div className="dash-card flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-3">
-            <div className="min-w-0 flex-1 basis-56">
-              <p className="text-[17px] leading-snug font-medium text-ink">{headline(week, people(kind))}</p>
-              {week.streak > 0 && (
-                <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
-                  <Flame className="size-4 shrink-0 text-orange-text" aria-hidden />
-                  {week.streak}-week streak
-                </p>
-              )}
-            </div>
-            <dl className="flex gap-6">
-              {(
-                [
-                  ['Views', week.views, week.viewsBefore],
-                  ['Messages', week.leads, week.leadsBefore],
-                ] as const
-              ).map(([name, now, before]) => (
-                <div key={name}>
-                  <dt className="text-[14px] text-muted">{name}</dt>
-                  <dd className="mt-1 flex items-baseline gap-2 text-[21px] leading-none font-medium text-ink tabular-nums">
-                    <RollNumber value={now} />
-                    <span className="text-[13.5px] font-normal text-muted">
-                      <Delta now={now} before={before} />
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <ul className="mt-2" aria-label="Goals">
-            {goals.map((g) => {
-              const ok = g.value >= 1;
-              const Icon = ok ? Check : Circle;
-              return (
-                <li key={g.title}>
-                  <Link
-                    href={g.href}
-                    className="dash-row group flex min-h-11 items-center gap-3 rounded-[8px] px-2 py-1.5"
-                  >
-                    <Icon
-                      className="size-[18px] shrink-0"
-                      style={{ color: ok ? '#5ee08f' : g.color }}
-                      strokeWidth={2}
-                      aria-hidden
-                    />
-                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 text-[16px]">
-                      <span className="font-medium text-ink">
-                        {g.title}
-                        <span className="sr-only">{ok ? ' (done)' : ' (not done yet)'}</span>
-                      </span>
-                      <span className="text-[14.5px] text-muted tabular-nums">{g.text}</span>
-                    </span>
-                    <ArrowRight
-                      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="grid place-items-center max-xl:hidden xl:pr-4">
-          <Rings size={164} rings={goals.map((g) => ({ value: g.value, color: g.color }))}>
-            <span>
-              <span className="block text-[23px] leading-none font-medium text-ink tabular-nums">
-                {full}/3
-              </span>
-              <span className="mt-1 block text-[13.5px] text-muted">goals</span>
-            </span>
-          </Rings>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="week-title" className="text-[18px] text-ink md:text-[20px]">
+          Your week
+        </h2>
+        {week.streak > 0 && (
+          <p className="flex items-center gap-1.5 text-[15px] text-muted tabular-nums">
+            <Flame className="size-4 shrink-0 text-orange-text" aria-hidden />
+            {week.streak}-week streak
+          </p>
+        )}
       </div>
-      <Link
-        href={cta.href}
-        className="dash-cta mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 text-center text-[16.5px]"
-        style={{ fontWeight: 700 }}
-      >
-        <cta.icon className="size-[18px]" aria-hidden /> {cta.text}
-      </Link>
+      <ul className="mt-4 grid gap-3 md:grid-cols-3" aria-label="Goals">
+        {goals.map((g) => {
+          const ok = g.value >= 1;
+          return (
+            <li key={g.title}>
+              <Link href={g.href} className="step-tile">
+                <Rings size={52} rings={[{ value: g.value, color: g.color }]}>
+                  {ok && <Check className="size-5 text-ok" aria-hidden />}
+                </Rings>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] leading-tight font-medium text-ink">
+                    {g.title}
+                    <span className="sr-only">{ok ? ' (done)' : ' (not done yet)'}</span>
+                  </span>
+                  {g.text && (
+                    <span className="mt-0.5 block text-[14.5px] text-muted tabular-nums">{g.text}</span>
+                  )}
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

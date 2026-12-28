@@ -81,10 +81,7 @@ export function ProgrammeImport() {
       >
         <ArrowLeft className="size-4" aria-hidden /> Programmes
       </Link>
-      <PageHeader
-        title="Import programmes"
-        intro="Add many programmes at once from a spreadsheet. We check every row before anything is saved."
-      />
+      <PageHeader title="Import programmes" intro="Many at once, from a spreadsheet." />
       <div className="space-y-4">
         <Panel title="1. Get the template">
           <p className="mb-3 text-sm text-muted">

@@ -67,8 +67,8 @@ export function ProgrammesManager() {
         title="Programmes"
         intro={
           data.status === 'VERIFIED'
-            ? 'New programmes and changes to live ones are checked by our team before students see them.'
-            : 'Programmes go live together with your institution once it is verified.'
+            ? 'We check changes before they show.'
+            : 'They go live with your institution.'
         }
         actions={
           <>

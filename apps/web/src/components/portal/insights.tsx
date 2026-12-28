@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Eye, Heart, Inbox, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Eye, Heart, Inbox, type LucideIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { FillBar, RollNumber } from '@/components/dashboard/animated';
+import { FillBar } from '@/components/dashboard/animated';
 import { MetricArea } from '@/components/dashboard/charts';
 import { label } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -42,10 +42,6 @@ export function ActivityCard({ days }: { days: Day[] }) {
   const m = METRICS.find((x) => x.key === metric)!;
   const shown = days.slice(-range);
   const total = sum(shown, metric);
-  // Only compare when the days before are there too (the page has 30 days).
-  const earlier = days.length >= range * 2 ? sum(days.slice(-range * 2, -range), metric) : null;
-  const best = shown.reduce((a, d) => (d[metric] > a[metric] ? d : a), shown[0]!);
-  const diff = earlier === null ? 0 : total - earlier;
 
   return (
     <section aria-labelledby="stat-title" className="dash-card p-3 md:p-5">
@@ -71,7 +67,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
         </div>
       </div>
 
-      <div role="group" aria-label="Number shown" className="mt-3 grid grid-cols-3 gap-2 md:gap-3">
+      <div role="group" aria-label="Number shown" className="mt-4 flex flex-wrap gap-2">
         {METRICS.map((x) => {
           const on = x.key === metric;
           return (
@@ -80,54 +76,23 @@ export function ActivityCard({ days }: { days: Day[] }) {
               type="button"
               aria-pressed={on}
               onClick={() => setMetric(x.key)}
-              className={cn('metric-tab cursor-pointer rounded-[12px] p-3 text-left md:p-3', on && 'is-on')}
-              style={{ '--tone': x.color } as React.CSSProperties}
+              className={cn(
+                'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 text-[14.5px] font-medium text-ink ring-1 transition-colors',
+                on ? 'dash-tint ring-[#2a7a4f]' : 'ring-[var(--dash-edge)] hover:bg-[var(--dash-soft)]',
+              )}
             >
-              <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink md:text-[14.5px]">
-                <x.icon className="metric-icon size-[18px] shrink-0 max-sm:hidden" aria-hidden />
-                <span className="truncate">{x.name}</span>
-              </span>
-              <span className="mt-1.5 block text-[23px] leading-none font-bold text-ink tabular-nums md:text-[27px]">
-                <RollNumber value={sum(shown, x.key)} />
-              </span>
+              <span className="size-2.5 rounded-full" style={{ background: x.color }} aria-hidden />
+              {x.name}
             </button>
           );
         })}
       </div>
 
-      <p
-        aria-live="polite"
-        className="mt-3 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px] text-muted"
-      >
-        {total === 0 ? (
-          `No ${m.many} in these ${range} days.`
-        ) : (
-          <>
-            <span>
-              Best day:{' '}
-              <strong className="font-semibold text-ink">
-                {fmt(best.date, { weekday: 'long', day: 'numeric', month: 'short' })}
-              </strong>
-              , {count(best[metric], m.one, m.many)}
-            </span>
-            {earlier !== null && diff !== 0 && (
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 font-semibold',
-                  diff > 0 ? 'text-ok' : 'text-warn',
-                )}
-              >
-                {diff > 0 ? (
-                  <ArrowUpRight className="size-4" aria-hidden />
-                ) : (
-                  <ArrowDownRight className="size-4" aria-hidden />
-                )}
-                {Math.abs(diff).toLocaleString()} {diff > 0 ? 'more' : 'fewer'} than before
-              </span>
-            )}
-          </>
-        )}
-      </p>
+      {total === 0 && (
+        <p aria-live="polite" className="mt-3 text-[14.5px] text-muted">
+          No {m.many} yet.
+        </p>
+      )}
       <div className="mt-3">
         <MetricArea
           key={`${metric}-${range}`}

@@ -67,10 +67,7 @@ export function NewMaterialPage() {
   return (
     <>
       {back}
-      <PageHeader
-        title="Upload a material"
-        intro="Step 1: describe it. Step 2: upload the file. Step 3: send it for review. We check every material before learners see it."
-      />
+      <PageHeader title="Upload a material" intro="Describe it, then add the file." />
       <MaterialForm
         initial={blank}
         onSaved={(id) => router.push(`/dashboard/provider/materials/${id}?created=1`)}

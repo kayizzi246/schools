@@ -18,10 +18,7 @@ export function AdminWebsite() {
   if (error || !data) return <LoadError error={error} retry={() => void reload()} />;
   return (
     <>
-      <PageHeader
-        title="Website"
-        intro="Change the contacts and the words on the home page. They show on the site as soon as you save."
-      />
+      <PageHeader title="Website" intro="Contacts and home page words." />
       <WebsiteForm initial={data} />
     </>
   );
@@ -64,7 +61,7 @@ function WebsiteForm({ initial }: { initial: SiteContent }) {
             type="email"
             required
             {...bind('email')}
-            hint="Also used for every “Contact us” link and on the Terms, Privacy and Refunds pages."
+            hint="Used for every “Contact us” link."
           />
           <TextField label="Phone" type="tel" placeholder="0772 123456" {...bind('phone')} />
           <TextField label="WhatsApp" type="tel" placeholder="0772 123456" {...bind('whatsapp')} />

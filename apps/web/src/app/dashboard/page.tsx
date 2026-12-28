@@ -38,7 +38,6 @@ export default function LearnerHome() {
       <PageHeader
         title="Overview"
         welcome
-        intro="Your saved schools, messages and learning materials in one place."
         actions={
           <Link href="/schools" className={buttonVariants()}>
             <Search className="size-4" aria-hidden /> Find schools & courses

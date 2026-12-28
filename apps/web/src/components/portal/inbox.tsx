@@ -5,6 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Archive,
+  Columns3,
+  List,
+  MailOpen,
   CalendarCheck,
   GraduationCap,
   Inbox,
@@ -14,6 +17,7 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ENQUIRY_STATUSES, type EnquiryStatus } from '@edu/shared';
+import { Dropdown } from '@/components/dashboard/dropdown';
 import { RollNumber } from '@/components/dashboard/animated';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
 import { Empty, KpiHead, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
@@ -21,7 +25,9 @@ import { Input } from '@/components/ui/input';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
+import { LeadBoard } from './lead-board';
 import { LeadCard, STEPS } from './lead-card';
+import { NoMessages } from './share-page';
 import { base, type Kind } from './types';
 
 /** One icon per step; the colours come from .kpi-grid. */
@@ -43,7 +49,7 @@ function Pipeline({
   hrefOf: (s: string) => string;
 }) {
   const reduce = useReducedMotion();
-  const most = Math.max(1, ...STEPS.map((s) => counts[s] ?? 0));
+  const sum = STEPS.reduce((a, s) => a + (counts[s] ?? 0), 0);
   return (
     <ul className="kpi-grid grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Messages by step">
       {STEPS.map((s, i) => {
@@ -61,12 +67,17 @@ function Pipeline({
               <KpiHead icon={STAGE[s]} label={label(s)} />
               <span className="mt-4 block text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
                 <RollNumber value={n} />
+                {sum > 0 && (
+                  <span className="ml-2 text-[15px] font-bold tracking-normal text-[var(--k-ink)]">
+                    {Math.round((n / sum) * 100)}%
+                  </span>
+                )}
               </span>
               <span aria-hidden className="kpi-bar mt-3 block h-1.5 overflow-hidden rounded-full">
                 <motion.span
                   className="block h-full rounded-full"
                   initial={reduce ? false : { width: 0 }}
-                  animate={{ width: `${(n / most) * 100}%` }}
+                  animate={{ width: `${sum ? (n / sum) * 100 : 0}%` }}
                   transition={{ duration: 0.8, delay: i * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
                 />
               </span>
@@ -84,6 +95,15 @@ export function PortalInbox({ kind }: { kind: Kind }) {
   const status = (ENQUIRY_STATUSES as readonly string[]).includes(raw) ? (raw as EnquiryStatus) : '';
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('newest');
+  const [unread, setUnread] = useState(false);
+  // List or board; remembered on this device. The board needs a wide screen.
+  const [board, setBoard] = useState(false);
+  useEffect(() => setBoard(localStorage.getItem('inbox-view') === 'board'), []);
+  const show = (b: boolean) => {
+    setBoard(b);
+    localStorage.setItem('inbox-view', b ? 'board' : 'list');
+  };
   const path = `/enquiries/inbox/${kind}?${new URLSearchParams({ ...(status && { status }), ...(query && { q: query }) })}`;
   const { data, error, loading, reload } = useApi<{
     items: EnquirySummary[];
@@ -93,6 +113,14 @@ export function PortalInbox({ kind }: { kind: Kind }) {
   const counts = data?.counts ?? {};
   const total = Object.values(counts).reduce((a, c) => a + c, 0);
   const hrefOf = (s: string) => `${b}/enquiries${s ? `?status=${s}` : ''}`;
+
+  const items = (data?.items ?? [])
+    .filter((e) => !unread || e.unreadForTarget)
+    .sort((a, b2) => {
+      const d = Date.parse(b2.lastMessageAt) - Date.parse(a.lastMessageAt);
+      return order === 'newest' ? d : -d;
+    });
+  const waiting = (data?.items ?? []).filter((e) => e.unreadForTarget).length;
 
   // Search by itself a moment after the last letter.
   useEffect(() => {
@@ -151,44 +179,113 @@ export function PortalInbox({ kind }: { kind: Kind }) {
               <span className="tabular-nums">{n}</span>
             </Link>
           ))}
+          <button
+            type="button"
+            aria-pressed={unread}
+            onClick={() => setUnread((x) => !x)}
+            className={cn(
+              'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors',
+              unread ? 'bg-navy text-white' : 'text-ink ring-1 ring-[#dfe5ea] hover:bg-page',
+            )}
+          >
+            <MailOpen className="size-4" aria-hidden /> Unread
+            <span className="tabular-nums">{waiting}</span>
+          </button>
         </nav>
+        <div className="flex items-center gap-2 lg:ml-auto">
+          <div className="w-[150px]">
+            <Dropdown
+              aria-label="Order"
+              compact
+              value={order}
+              onChange={setOrder}
+              options={[
+                { value: 'newest', label: 'Newest first' },
+                { value: 'oldest', label: 'Oldest first' },
+              ]}
+            />
+          </div>
+          <div
+            role="group"
+            aria-label="View"
+            className="flex rounded-full p-1 ring-1 ring-[var(--dash-edge)] max-lg:hidden"
+          >
+            {(
+              [
+                [false, 'List', List],
+                [true, 'Board', Columns3],
+              ] as const
+            ).map(([b2, text, Icon]) => (
+              <button
+                key={text}
+                type="button"
+                aria-pressed={board === b2}
+                onClick={() => show(b2)}
+                className={cn(
+                  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold transition-colors',
+                  board === b2 ? 'bg-navy text-white' : 'text-ink',
+                )}
+              >
+                <Icon className="size-4" aria-hidden /> {text}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {loading && !data ? (
         <Loading />
       ) : error || !data ? (
         <LoadError error={error} retry={reload} />
-      ) : data.items.length === 0 ? (
-        <Empty action={!query && !status ? { href: `${b}/profile`, label: 'Finish your page' } : undefined}>
+      ) : total === 0 ? (
+        <NoMessages kind={kind} />
+      ) : items.length === 0 ? (
+        <Empty>
           {query
-            ? `No message matches “${query}”.`
-            : status
-              ? `No ${label(status).toLowerCase()} messages.`
-              : 'No messages yet.'}
+            ? `No match for “${query}”`
+            : unread
+              ? 'All read'
+              : status
+                ? `No ${label(status).toLowerCase()} messages`
+                : 'No messages'}
         </Empty>
       ) : (
-        <ul className="grid items-stretch gap-3 md:gap-3 xl:grid-cols-2" aria-label="Messages">
-          {data.items.map((e, i) => (
-            <LeadCard
-              key={e.id}
-              index={i}
-              href={`${b}/enquiries/${e.id}`}
-              from={e.target?.name}
-              onChange={() => void reload()}
-              lead={{
-                id: e.id,
-                name: e.contactName,
-                phone: e.contactPhone,
-                message: e.message,
-                about: e.programme?.name ?? e.classLabel,
-                status: e.status,
-                createdAt: e.createdAt,
-                at: e.lastMessageAt,
-                unread: e.unreadForTarget,
-              }}
-            />
-          ))}
-        </ul>
+        <>
+          {board && !status && (
+            <div className="max-lg:hidden">
+              <LeadBoard
+                items={items}
+                hrefOf={(id) => `${b}/enquiries/${id}`}
+                onChange={() => void reload()}
+              />
+            </div>
+          )}
+          <ul
+            className={cn(board && !status && 'lg:hidden', 'grid items-stretch gap-3 xl:grid-cols-2')}
+            aria-label="Messages"
+          >
+            {items.map((e, i) => (
+              <LeadCard
+                key={e.id}
+                index={i}
+                href={`${b}/enquiries/${e.id}`}
+                from={e.target?.name}
+                onChange={() => void reload()}
+                lead={{
+                  id: e.id,
+                  name: e.contactName,
+                  phone: e.contactPhone,
+                  message: e.message,
+                  about: e.programme?.name ?? e.classLabel,
+                  status: e.status,
+                  createdAt: e.createdAt,
+                  at: e.lastMessageAt,
+                  unread: e.unreadForTarget,
+                }}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </>
   );

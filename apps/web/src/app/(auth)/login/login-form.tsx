@@ -12,6 +12,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { createKeptListing } from '@/lib/onboarding';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
@@ -29,13 +30,18 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
   const [mode, setMode] = useState<Mode>(sms ? 'code' : 'phone');
-  const [identifier, setIdentifier] = useState('');
+  // From the sign-up, when the number already has an account.
+  const known = (params.get('phone') ?? '').slice(0, 20);
+  const [identifier, setIdentifier] = useState(known);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
-  const done = (role: Role) => (window.location.href = next ?? homeFor(role));
+  const done = async (role: Role, phone = identifier) => {
+    // A school described in the sign-up goes on this account.
+    window.location.href = (await createKeptListing(phone, role)) ?? next ?? homeFor(role);
+  };
 
   function switchTo(m: Mode) {
     setMode(m);
@@ -60,7 +66,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
       router.push(`/verify?${q}`);
       return;
     }
-    done(res.user!.role);
+    await done(res.user!.role);
   }
 
   async function sendCode() {
@@ -81,7 +87,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
         json: { phone: codeSentTo, code },
       }),
     );
-    if (res) done(res.user.role);
+    if (res) await done(res.user.role, codeSentTo);
   }
 
   const signUp = (
@@ -156,7 +162,10 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
 
   return (
     <div>
-      <AuthHeading title="Log in" text="Welcome back." />
+      <AuthHeading
+        title={known ? 'Continue with your account' : 'Log in'}
+        text={known ? 'Your number is already registered.' : 'Welcome back.'}
+      />
 
       {/* Two ways in, one tap apart (only with SMS on). */}
       {sms && (

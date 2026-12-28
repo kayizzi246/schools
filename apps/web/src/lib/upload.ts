@@ -30,7 +30,14 @@ export async function uploadFile(
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
     xhr.onload = () =>
       xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status})`));
-    xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'));
+    xhr.onerror = () =>
+      reject(
+        new Error(
+          navigator.onLine === false
+            ? 'You are offline. Connect, then try again.'
+            : 'Upload failed. Try again.',
+        ),
+      );
     xhr.send(file);
   });
   return p.key;

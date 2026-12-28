@@ -96,6 +96,14 @@ export class AuthController {
     return this.startSession(out.user, req, res);
   }
 
+  /** Does this number have an account? Only yes or no, and few times a minute. */
+  @Post('auth/phone-check')
+  @HttpCode(200)
+  @Throttle(strict)
+  async phoneCheck(@Body(new ZodPipe(z.object({ phone: phoneSchema }))) body: { phone: string }) {
+    return { registered: await this.auth.hasAccount(body.phone) };
+  }
+
   @Post('auth/verify-phone')
   @HttpCode(200)
   @Throttle(otpLimit)
@@ -363,6 +371,20 @@ export class AuthController {
     }
     await this.prisma.user.update({ where: { id: user.id }, data: body });
     return this.auth.me(user.id);
+  }
+
+  /** A parent who wants to list a school or institution with the account they already have. */
+  @Post('me/owner')
+  @HttpCode(200)
+  @Auth()
+  async becomeOwner(
+    @CurrentUser() user: RequestUser,
+    @Body(new ZodPipe(z.object({ role: z.enum(['SCHOOL_ADMIN', 'INSTITUTION_ADMIN']) })))
+    body: { role: 'SCHOOL_ADMIN' | 'INSTITUTION_ADMIN' },
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.startSession(await this.auth.becomeOwner(user.id, body.role), req, res);
   }
 
   @Post('me/password')

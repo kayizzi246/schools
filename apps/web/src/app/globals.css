@@ -574,6 +574,68 @@ body h1:is(h1) {
 .auth-showcase:has(#auth-live > *) .auth-photo {
   display: none;
 }
+/* Slow, endless motion on that side (auth-showcase.tsx). */
+.sc-photo {
+  transform-box: fill-box;
+  transform-origin: 55% 45%;
+  animation: sc-breathe 16s ease-in-out infinite alternate;
+}
+.sc-float {
+  animation: sc-float 5s ease-in-out infinite alternate;
+}
+.sc-late {
+  animation-duration: 6.5s;
+  animation-direction: alternate-reverse;
+}
+.sc-scale {
+  animation: sc-tip 4s ease-in-out infinite alternate;
+}
+.sc-window {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.sc-track {
+  display: flex;
+  width: max-content;
+  animation: sc-glide 34s linear infinite;
+}
+.sc-window:hover .sc-track {
+  animation-play-state: paused;
+}
+@keyframes sc-breathe {
+  to {
+    transform: scale(1.09) translate(-1.5%, 1%);
+  }
+}
+@keyframes sc-float {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+@keyframes sc-tip {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes sc-glide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-photo,
+  .sc-float,
+  .sc-scale,
+  .sc-track {
+    animation: none;
+  }
+}
 /* Laptops and desktops: the whole page drawn 5% smaller (text, spacing, images), like a browser zoom-out, so
    more fits on screen. Phones and tablets keep full size: smaller fields would make iOS zoom in on typing. */
 @media (min-width: 1024px) {

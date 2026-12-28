@@ -168,34 +168,44 @@ describe('Auth flow (e2e)', () => {
       .expect(200);
   });
 
-  it('re-registers an existing number with a new password; blocks a super admin number', async () => {
+  it('a number with an account cannot register again: nobody can take it over by signing up', async () => {
     const phone = randomPhone();
-    // First sign-up: a verified learner.
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({ name: 'First Owner', phone, password: 'Secret123', role: 'LEARNER' })
-      .expect(201);
-    await request(app.getHttpServer())
+    const http = () => request(app.getHttpServer());
+    const signUp = (password: string, role = 'LEARNER') =>
+      http().post('/auth/register').send({ name: 'First Owner', phone, password, role });
+    const registered = async () =>
+      (await http().post('/auth/phone-check').send({ phone }).expect(200)).body.registered as boolean;
+
+    expect(await registered()).toBe(false);
+    await signUp('Secret123').expect(201);
+    // Not confirmed yet: an abandoned sign-up may start again.
+    expect(await registered()).toBe(false);
+    await prisma.otpCode.deleteMany({ where: { phone } }); // one code a minute per number
+    await signUp('Secret456').expect(201);
+    const agent = request.agent(app.getHttpServer());
+    await agent
       .post('/auth/verify-phone')
       .send({ phone, code: sms.lastCode(phone) })
       .expect(200);
+    expect(await registered()).toBe(true);
 
-    // The same number may register again as a school, with a new password and role.
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({ name: 'New Owner', phone, password: 'NewPass456', role: 'SCHOOL_ADMIN' })
-      .expect(201);
-    await request(app.getHttpServer())
-      .post('/auth/verify-phone')
-      .send({ phone, code: sms.lastCode(phone) })
-      .expect(200);
-    await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ identifier: phone, password: 'NewPass456' })
-      .expect(200);
-    expect((await prisma.user.findUniqueOrThrow({ where: { phone } })).role).toBe('SCHOOL_ADMIN');
+    const before = await prisma.user.findUniqueOrThrow({ where: { phone } });
+    const again = await signUp('Stolen789', 'SCHOOL_ADMIN').expect(409);
+    expect(again.body.message).toMatch(/already has an account/);
+    const after = await prisma.user.findUniqueOrThrow({ where: { phone } });
+    expect(after.passwordHash).toBe(before.passwordHash);
+    expect(after.role).toBe('LEARNER');
+    await http().post('/auth/login').send({ identifier: phone, password: 'Stolen789' }).expect(401);
 
-    // A super admin number can never be taken over by a sign-up.
+    // The parent, logged in, lists a school with the same account; that opens no other role.
+    await http().post('/me/owner').send({ role: 'SCHOOL_ADMIN' }).expect(401);
+    await agent.post('/me/owner').send({ role: 'SUPER_ADMIN' }).expect(400);
+    await agent.post('/me/owner').send({ role: 'SCHOOL_ADMIN' }).expect(200);
+    expect((await agent.get('/me').expect(200)).body.role).toBe('SCHOOL_ADMIN');
+    await agent.post('/me/owner').send({ role: 'INSTITUTION_ADMIN' }).expect(200);
+    expect((await agent.get('/me').expect(200)).body.role).toBe('SCHOOL_ADMIN');
+
+    // A super admin number says no more than any other.
     const adminPhone = randomPhone();
     await prisma.user.create({
       data: {
@@ -206,11 +216,11 @@ describe('Auth flow (e2e)', () => {
         isPhoneVerified: true,
       },
     });
-    const blocked = await request(app.getHttpServer())
+    const blocked = await http()
       .post('/auth/register')
       .send({ name: 'Imposter', phone: adminPhone, password: 'Secret123', role: 'SCHOOL_ADMIN' })
       .expect(409);
-    expect(blocked.body.message).toMatch(/administrator account/);
+    expect(blocked.body.message).toMatch(/already has an account/);
   });
 
   it('role guard: learner cannot reach admin-only notification of others', async () => {

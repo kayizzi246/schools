@@ -122,6 +122,15 @@ so every visitor ends up on one canonical origin, and `WEB_ORIGIN` only ever nee
 
 ---
 
+## 3b. Photos or logos do not upload
+
+- "Upload not found" or "We could not save this file just now": the API cannot reach storage. Look for `Could not check` in
+  the api log. In the Coolify stack `S3_INTERNAL_ENDPOINT` must be `http://storage:8333` (the default); empty for R2.
+- "Upload failed": the browser was blocked. The storage CORS rules are written by the `migrate` container at every deploy
+  from `WEB_ORIGIN`; its log must say `ok CORS on …` for the address the visitor uses.
+
+---
+
 ## 4. Build or deploy fails
 
 - **`next/font/google` cannot fetch at build** (no internet on the build host): the site font is loaded from a local

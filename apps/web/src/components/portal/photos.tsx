@@ -1,13 +1,20 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { FileText, ImagePlus, Rocket, Upload } from 'lucide-react';
-import { UPLOAD_KINDS, label } from '@edu/shared';
+import { FileText, ImagePlus, Upload } from 'lucide-react';
+import {
+  INSTITUTION_PHOTO_LIMIT,
+  PLAN_NAMES,
+  UPLOAD_KINDS,
+  label,
+  schoolPlan,
+  type ListingPlanCode,
+} from '@edu/shared';
+import { FillBar } from '@/components/dashboard/animated';
 import { SelectField, TextField } from '@/components/dashboard/fields';
 import { ConfirmButton, Loading, PageHeader, Panel, Toast } from '@/components/dashboard/ui';
 import { FormAlert } from '@/components/forms';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { ApiError, api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { MB, uploadFile } from '@/lib/upload';
@@ -20,6 +27,8 @@ import { SchoolVideo } from './school-video';
 import { base, type Kind } from './types';
 import { useListing } from './use-listing';
 
+const photoLimit = (kind: Kind, plan: ListingPlanCode) =>
+  kind === 'school' ? schoolPlan(plan).photos : INSTITUTION_PHOTO_LIMIT[plan];
 const msg = (e: unknown) =>
   e instanceof ApiError || e instanceof Error ? e.message : 'Something went wrong';
 
@@ -45,6 +54,7 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const later = data.imageAi
     ? 'AI is now making it clearer. Look again in a few minutes.'
     : 'Smaller versions are being prepared.';
+  const next = nextPlan(kind, data.planCode);
   const locked = data.kind === 'school' && !data.planFeatures.video && !data.planFeatures.flier;
 
   const upload = async (files: FileList | File[]) => {
@@ -130,137 +140,137 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <PageHeader
-        title="Photos & documents"
-        intro="The first photo is your cover."
-        actions={
-          room > 0 && data.planCode !== 'FEATURED' ? (
-            <Link href={`${base(kind)}/plans`} className={buttonVariants({ variant: 'outline' })}>
-              <Rocket className="size-4" aria-hidden /> More photos
-            </Link>
-          ) : null
-        }
-      />
+      <PageHeader title="Photos & documents" intro="The first photo is your cover." />
       <div className="space-y-4">
         <FormAlert>{err}</FormAlert>
         <Toast>{ok}</Toast>
         {busy && <Toast tone="info">{busy}</Toast>}
 
-        <Panel title="Logo">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[12px] border border-line bg-white p-1.5">
-              {data.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
-                <img src={data.logoUrl} alt="Your logo" className="h-full w-full object-contain" />
-              ) : (
-                <ImagePlus className="size-8 text-muted" aria-hidden />
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-sm text-muted">
-                Square, PNG, JPG or WebP, under {UPLOAD_KINDS.logo.maxMB} MB.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="navy" onClick={() => logoInput.current?.click()} disabled={Boolean(busy)}>
-                  <Upload className="size-4" aria-hidden /> {data.logoUrl ? 'Replace logo' : 'Upload logo'}
-                </Button>
-                {data.logoUrl && (
-                  <ConfirmButton
-                    variant="danger"
-                    confirmLabel="Remove"
-                    onConfirm={() =>
-                      act(() => api(`/manage/${kind}/logo`, { method: 'DELETE' }), 'Logo removed')
-                    }
-                  >
-                    Remove
-                  </ConfirmButton>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-5">
+          <Panel title="Logo">
+            <div className="flex flex-wrap items-center gap-4 xl:flex-col xl:items-stretch">
+              <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-[18px] border border-line bg-white p-2 xl:mx-auto xl:size-40">
+                {data.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
+                  <img src={data.logoUrl} alt="Your logo" className="h-full w-full object-contain" />
+                ) : (
+                  <ImagePlus className="size-8 text-muted" aria-hidden />
                 )}
               </div>
-              {data.logoAi && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
-                  <span>Made clearer with AI. Please check the words.</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      void act(
-                        () => api(`/manage/${kind}/logo/ai`, { method: 'DELETE' }),
-                        'Your own logo is back',
-                      )
-                    }
-                  >
-                    Use my own logo
+              <div className="min-w-0 flex-1 space-y-2">
+                <p className="text-sm text-muted xl:text-center">
+                  Square picture, up to {UPLOAD_KINDS.logo.maxMB} MB
+                </p>
+                <div className="flex flex-wrap gap-2 xl:justify-center">
+                  <Button variant="navy" onClick={() => logoInput.current?.click()} disabled={Boolean(busy)}>
+                    <Upload className="size-4" aria-hidden /> {data.logoUrl ? 'Replace logo' : 'Upload logo'}
                   </Button>
+                  {data.logoUrl && (
+                    <ConfirmButton
+                      variant="danger"
+                      confirmLabel="Remove"
+                      onConfirm={() =>
+                        act(() => api(`/manage/${kind}/logo`, { method: 'DELETE' }), 'Logo removed')
+                      }
+                    >
+                      Remove
+                    </ConfirmButton>
+                  )}
                 </div>
-              )}
+                {data.logoAi && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
+                    <span>Made clearer with AI. Please check the words.</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        void act(
+                          () => api(`/manage/${kind}/logo/ai`, { method: 'DELETE' }),
+                          'Your own logo is back',
+                        )
+                      }
+                    >
+                      Use my own logo
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-          <input
-            ref={logoInput}
-            type="file"
-            aria-label="Choose a logo"
-            accept={UPLOAD_KINDS.logo.types.join(',')}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (!file) return;
-              if (!(UPLOAD_KINDS.logo.types as readonly string[]).includes(file.type))
-                return setErr('Logo: use a PNG, JPG or WebP picture');
-              if (file.size > UPLOAD_KINDS.logo.maxMB * MB)
-                return setErr(`Logo: the picture must be under ${UPLOAD_KINDS.logo.maxMB} MB`);
-              setBusy(`Uploading ${file.name}…`);
-              void act(
-                async () => {
-                  const key = await uploadFile(`/manage/${kind}/uploads`, 'logo', file, (p) =>
-                    setBusy(`Uploading ${file.name}… ${p}%`),
-                  );
-                  await api(`/manage/${kind}/logo`, { method: 'PUT', json: { key } });
-                },
-                data.imageAi ? `Logo saved. ${later}` : 'Logo saved',
-              ).finally(() => setBusy(null));
-            }}
-          />
-        </Panel>
+            <input
+              ref={logoInput}
+              type="file"
+              aria-label="Choose a logo"
+              accept={UPLOAD_KINDS.logo.types.join(',')}
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                if (!(UPLOAD_KINDS.logo.types as readonly string[]).includes(file.type))
+                  return setErr('Logo: use a PNG, JPG or WebP picture');
+                if (file.size > UPLOAD_KINDS.logo.maxMB * MB)
+                  return setErr(`Logo: the picture must be under ${UPLOAD_KINDS.logo.maxMB} MB`);
+                setBusy(`Uploading ${file.name}…`);
+                void act(
+                  async () => {
+                    const key = await uploadFile(`/manage/${kind}/uploads`, 'logo', file, (p) =>
+                      setBusy(`Uploading ${file.name}… ${p}%`),
+                    );
+                    await api(`/manage/${kind}/logo`, { method: 'PUT', json: { key } });
+                  },
+                  data.imageAi ? `Logo saved. ${later}` : 'Logo saved',
+                ).finally(() => setBusy(null));
+              }}
+            />
+          </Panel>
 
-        <Panel
-          title="Photos"
-          actions={
-            <span className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[14px] font-bold text-[#14532d] tabular-nums">
-              {photos.length} of {data.photoLimit}
-            </span>
-          }
-        >
-          <PhotoGallery
-            kind={kind}
-            photos={photos}
-            limit={data.photoLimit}
-            facilities={lists.data?.facilities ?? []}
-            accept={rule.types}
-            maxMB={rule.maxMB}
-            uploading={uploading}
-            onUpload={(files) => void upload(files)}
-            onOrder={(ids) => void saveOrder(ids)}
-            act={act}
-          />
-          {room <= 0 && data.planCode !== 'FEATURED' && (
-            <UpgradeCard
+          <Panel
+            title="Photos"
+            actions={
+              <span className="flex items-center gap-3">
+                <span className="w-24 max-sm:hidden">
+                  <FillBar
+                    value={(photos.length / data.photoLimit) * 100}
+                    className="bg-[#22a559]"
+                    track="bg-[#e3e8ee] dark-track"
+                  />
+                </span>
+                <span className="text-[15px] font-extrabold text-ink tabular-nums">
+                  {photos.length} of {data.photoLimit}
+                </span>
+              </span>
+            }
+          >
+            <PhotoGallery
               kind={kind}
-              to={nextPlan(kind, data.planCode) ?? 'FEATURED'}
-              title="Add more photos"
-              className="mt-3"
-            >
-              All {data.photoLimit} are used.
-            </UpgradeCard>
-          )}
-        </Panel>
+              photos={photos}
+              limit={data.photoLimit}
+              facilities={lists.data?.facilities ?? []}
+              accept={rule.types}
+              maxMB={rule.maxMB}
+              uploading={uploading}
+              onUpload={(files) => void upload(files)}
+              onOrder={(ids) => void saveOrder(ids)}
+              more={
+                next && photoLimit(kind, next) > data.photoLimit
+                  ? {
+                      count: photoLimit(kind, next) - data.photoLimit,
+                      plan: PLAN_NAMES[next],
+                      href: `${base(kind)}/plans?buy=${next}`,
+                    }
+                  : undefined
+              }
+              act={act}
+            />
+          </Panel>
+        </div>
 
         {/* Flier and video come with the same plan: one card instead of two locked panels. */}
         {locked && (
-          <UpgradeCard to="FEATURED" title="Add a video and a flier">
-            Shown on your school page.
+          <UpgradeCard to="FEATURED" title="Show your school in a video">
+            Plus a flier parents can download.
           </UpgradeCard>
         )}
 
@@ -338,8 +348,8 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
 
         <Panel title="Documents (private)">
           <p className="mb-3 text-sm text-muted">
-            Certificate, licence or {kind === 'school' ? 'UNEB centre letter' : 'NCHE accreditation'}. Only
-            our team sees these.
+            Certificate, licence or {kind === 'school' ? 'UNEB centre letter' : 'NCHE accreditation'}. Only we
+            see them.
           </p>
           {data.documents.length > 0 && (
             <ul className="mb-3 divide-y divide-line rounded-[9px] border border-line">

@@ -27,8 +27,8 @@ export function VerifyForm() {
     );
     if (!res) return;
     // A school or institution that just signed up: save the page they described.
-    if (purpose === 'VERIFY_PHONE') await createKeptListing(phone);
-    window.location.href = safeNextPath(next) ?? homeFor(res.user.role);
+    window.location.href =
+      (await createKeptListing(phone, res.user.role)) ?? safeNextPath(next) ?? homeFor(res.user.role);
   }
 
   async function resend() {

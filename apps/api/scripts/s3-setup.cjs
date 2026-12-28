@@ -18,7 +18,19 @@ const s3 = new S3Client({
   forcePathStyle: env.S3_FORCE_PATH_STYLE === 'true',
   credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
 });
-const origins = (env.WEB_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean);
+// Each address with and without "www.", like the API (src/config/origins.ts): on the one left out, uploads were blocked.
+const origins = [
+  ...new Set(
+    (env.WEB_ORIGIN || '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/$/, ''))
+      .filter(Boolean)
+      .flatMap((o) => {
+        const m = /^(https?:\/\/)(www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(:\d+)?$/i.exec(o);
+        return m && !/^[\d.]+$/.test(m[3]) ? [o, `${m[1]}${m[2] ? '' : 'www.'}${m[3]}${m[4] || ''}`] : [o];
+      }),
+  ),
+];
 
 async function step(label, fn) {
   try {

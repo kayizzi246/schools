@@ -93,6 +93,18 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
   await expect(page.getByLabel(/^email\*?$/i)).toBeVisible();
 });
 
+test('sign up: a number that has an account continues with it', async ({ page }) => {
+  await page.goto('/register?next=%2Fschools');
+  await page.getByLabel('Your full name').fill('Sarah Test');
+  await page.getByLabel('Phone number').fill('0700000003');
+  await expect(page.getByText('You already have an account')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue with your account' }).click();
+  await expect(page).toHaveURL(/\/login\?phone=0700000003&next=%2Fschools/);
+  await expect(page.getByRole('heading', { name: 'Continue with your account' })).toBeVisible();
+  await withPassword(page);
+  await expect(page.getByLabel(/^phone number\*?$/i)).toHaveValue('0700000003');
+});
+
 test('sign up: no "Parent or student" in the list; a parent who comes from a page goes straight on', async ({
   page,
 }) => {

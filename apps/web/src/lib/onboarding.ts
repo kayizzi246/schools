@@ -99,17 +99,30 @@ export function keepListing(f: SignUp) {
   }
 }
 
-/** After the code is right. If it fails, the dashboard asks for the details, so nobody is stuck. */
-export async function createKeptListing(phone: string) {
+/**
+ * After the code is right, or after somebody with an account logged in from the sign-up: saves the page they described
+ * (a parent's account becomes a school's or institution's first). If it fails, the dashboard asks for the details, so
+ * nobody is stuck. Returns where to go when there was a page to save.
+ */
+export async function createKeptListing(phone: string, role?: string): Promise<string | null> {
   try {
     const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as {
       phone: string;
       listing: Listing;
     } | null;
-    if (!kept || kept.phone !== normalizeUgPhone(phone)) return;
-    await createListing(kept.listing);
+    if (!kept || kept.phone !== normalizeUgPhone(phone)) return null;
     sessionStorage.removeItem(KEY);
+    // An account of another kind (e.g. a university's) keeps to its own dashboard.
+    if (role && role !== 'LEARNER' && role !== `${kept.listing.kind.toUpperCase()}_ADMIN`) return null;
+    const home = `/dashboard/${kept.listing.kind}`;
+    if (role === 'LEARNER')
+      await api('/me/owner', {
+        method: 'POST',
+        json: { role: kept.listing.kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN' },
+      });
+    await createListing(kept.listing).catch(() => undefined);
+    return home;
   } catch {
-    /* see above */
+    return null;
   }
 }

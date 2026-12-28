@@ -168,8 +168,8 @@ export function LivePage({ f, district }: { f: SignUp; district?: string }) {
           </ul>
         </div>
       </div>
-      <p className="mt-5 text-[21px] leading-snug font-semibold text-white">Your page, as you build it</p>
-      <p className="mt-2 text-[17px] leading-relaxed text-white">
+      <p className="mt-5 text-[18px] leading-snug font-bold text-white">Your page, as you build it</p>
+      <p className="mt-1 text-[14.5px] leading-relaxed text-white/85">
         Only you can see it until our team has checked it.
       </p>
     </motion.div>,

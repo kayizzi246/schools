@@ -27,6 +27,14 @@ const schema = z.object({
     .string()
     .optional()
     .transform((v) => v || undefined),
+  /**
+   * Storage as our own server reaches it (http://storage:8333 in the Coolify stack). S3_ENDPOINT is the public address
+   * for browser uploads; going there from the server passes through Cloudflare, which breaks signed requests.
+   */
+  S3_INTERNAL_ENDPOINT: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
   S3_PUBLIC_URL: z.string().default('http://localhost:9000'),
   S3_REGION: z.string().default('us-east-1'),
   S3_ACCESS_KEY: z.string().default(''),

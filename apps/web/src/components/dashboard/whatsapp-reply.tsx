@@ -25,6 +25,7 @@ export function WhatsAppReply({
   status,
   onReplied,
   size = 'md',
+  short,
   className,
 }: {
   phone: string;
@@ -35,6 +36,8 @@ export function WhatsAppReply({
   status?: string;
   onReplied?: () => void;
   size?: 'sm' | 'md';
+  /** Only "Reply" is written; the full name stays for screen readers. */
+  short?: boolean;
   className?: string;
 }) {
   const first = parent.split(' ')[0] || parent;
@@ -57,7 +60,9 @@ export function WhatsAppReply({
       )}
     >
       <WhatsAppIcon className={size === 'sm' ? 'size-4' : 'size-[18px]'} />
-      Reply on WhatsApp
+      <span>
+        Reply<span className={short ? 'sr-only' : undefined}> on WhatsApp</span>
+      </span>
       <span className="sr-only"> (opens WhatsApp)</span>
     </a>
   );

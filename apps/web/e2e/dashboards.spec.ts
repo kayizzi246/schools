@@ -123,6 +123,20 @@ test('a lead moves to the next step with one tap', async ({ page }) => {
   await expect.poll(count).toBe(before + 1);
 });
 
+test('messages as a board: the arrow moves a card to the next step', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the board needs a wide screen');
+  await login(page, '+256700000003');
+  await page.goto('/dashboard/school/enquiries');
+  await page.getByRole('button', { name: 'Board', exact: true }).click();
+  const column = (name: string) => page.getByRole('list', { name, exact: true });
+  const replied = await column('Replied').getByRole('listitem').count();
+  await column('New')
+    .getByRole('button', { name: /^Move .+ to Replied$/ })
+    .first()
+    .click();
+  await expect(column('Replied').getByRole('listitem')).toHaveCount(replied + 1);
+});
+
 test('dashboard home: activity by number and days, and a day in the calendar', async ({ page }) => {
   await login(page, '+256700000003');
   await page.goto('/dashboard/school');

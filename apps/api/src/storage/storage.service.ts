@@ -9,7 +9,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import type { Readable } from 'stream';
 import { randomToken } from '../common/crypto';
 import { env } from '../config/env';
@@ -17,19 +17,25 @@ import { publicUrl } from './storage.util';
 
 export type Bucket = 'public' | 'private';
 
-/** S3-compatible storage (SeaweedFS/MinIO in dev and self-hosted, Cloudflare R2 in the cloud). */
-@Injectable()
-export class StorageService implements OnModuleInit {
-  private readonly logger = new Logger(StorageService.name);
-  readonly s3 = new S3Client({
+const client = (endpoint: string | undefined, pathStyle: boolean) =>
+  new S3Client({
     region: env.S3_REGION,
-    endpoint: env.S3_ENDPOINT,
-    forcePathStyle: env.S3_FORCE_PATH_STYLE,
+    endpoint,
+    forcePathStyle: pathStyle || env.S3_FORCE_PATH_STYLE,
     credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
     // Newer SDKs add CRC32 checksums to presigned URLs by default; SeaweedFS/MinIO/R2 reject those browser uploads.
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
   });
+
+/** S3-compatible storage (SeaweedFS/MinIO in dev and self-hosted, Cloudflare R2 in the cloud). */
+@Injectable()
+export class StorageService implements OnModuleInit {
+  private readonly logger = new Logger(StorageService.name);
+  /** What the server itself reads, writes and checks: straight to storage when there is an address inside the network. */
+  readonly s3 = client(env.S3_INTERNAL_ENDPOINT ?? env.S3_ENDPOINT, Boolean(env.S3_INTERNAL_ENDPOINT));
+  /** Only for links given to browsers: those are signed for the public address. */
+  private readonly signer = client(env.S3_ENDPOINT, false);
 
   bucket(b: Bucket) {
     return b === 'public' ? env.S3_BUCKET_PUBLIC : env.S3_BUCKET_PRIVATE;
@@ -84,7 +90,7 @@ export class StorageService implements OnModuleInit {
    */
   presignPut(b: Bucket, key: string, contentType: string, size: number, maxAgeSec = 600) {
     return getSignedUrl(
-      this.s3,
+      this.signer,
       new PutObjectCommand({
         Bucket: this.bucket(b),
         Key: key,
@@ -98,7 +104,7 @@ export class StorageService implements OnModuleInit {
   /** Short-lived signed GET (paid files: 5 minutes). */
   presignGet(b: Bucket, key: string, maxAgeSec = 300, downloadName?: string) {
     return getSignedUrl(
-      this.s3,
+      this.signer,
       new GetObjectCommand({
         Bucket: this.bucket(b),
         Key: key,
@@ -110,12 +116,16 @@ export class StorageService implements OnModuleInit {
     );
   }
 
+  /** Size and type of a file, or null when it is not there. Any other trouble is said, not taken for "not there". */
   async head(b: Bucket, key: string) {
     try {
       const h = await this.s3.send(new HeadObjectCommand({ Bucket: this.bucket(b), Key: key }));
       return { size: h.ContentLength ?? 0, contentType: h.ContentType ?? 'application/octet-stream' };
-    } catch {
-      return null;
+    } catch (e) {
+      const status = (e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+      if (status === 404) return null;
+      this.logger.error(`Could not check ${key}: ${(e as Error).name} (${status ?? 'no answer'})`);
+      throw new ServiceUnavailableException('We could not save this file just now. Please try again.');
     }
   }
 

@@ -46,7 +46,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
-import { Logo, LogoMark } from '@/components/layout/logo';
+import { Logo } from '@/components/layout/logo';
 import { tabGroups } from '@/components/portal/section-tabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -721,18 +721,9 @@ function mainAction(
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
 
-/** Top of the menu: the whole logo on a white card; in the folded menu only the emblem on a round white tile. */
+/** Top of the menu: the all-white logo straight on the green (owner, 2026-12-28; before: on a white card). */
 function MenuLogo({ small }: { small?: boolean }) {
-  if (!small) return <Logo height="h-10" />;
-  return (
-    <Link
-      href="/"
-      aria-label="SchoolsPortal UG, home"
-      className="mx-auto grid size-11 place-items-center rounded-full bg-white"
-    >
-      <LogoMark className="h-auto w-8" />
-    </Link>
-  );
+  return <Logo white height={small ? 'h-8' : 'h-14'} className={small ? 'flex justify-center' : 'ml-1.5'} />;
 }
 
 export function DashboardShell({

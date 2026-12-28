@@ -22,6 +22,7 @@ import {
   School,
   Sun,
   UserRound,
+  UserRoundCheck,
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
@@ -129,6 +130,27 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   const box = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
   const reduce = useReducedMotion();
+  /** The number that was found to have an account: offer to continue with it. */
+  const [known, setKnown] = useState('');
+  useEffect(() => {
+    if (!isPhone(f.phone) || f.phone === known) return;
+    let stale = false;
+    const t = setTimeout(() => {
+      api<{ registered: boolean }>('/auth/phone-check', { method: 'POST', json: { phone: f.phone } })
+        .then((r) => !stale && setKnown(r.registered ? f.phone : ''))
+        .catch(() => undefined); // the sign-up itself checks again
+    }, 350);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
+  }, [f.phone, known]);
+  const hasAccount = Boolean(known) && known === f.phone;
+  const continueWithAccount = () => {
+    keepListing(f); // the school they described goes on that account
+    store(null);
+    router.push(`/login?${new URLSearchParams({ phone: f.phone, ...(next && { next }) })}`);
+  };
   const steps = stepsFor(f.role);
   const at = steps.indexOf(step);
   const school = f.role === 'SCHOOL_ADMIN';
@@ -222,6 +244,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
+    if (step === 'you' && hasAccount) return continueWithAccount();
     const last = step === 'password';
     // At the end every screen is checked again: an answer may come from an older visit.
     for (const id of last ? steps : [step]) {
@@ -351,8 +374,10 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                       <t.icon className="size-[22px]" strokeWidth={1.75} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] font-semibold text-ink">{t.title}</span>
-                      <span className="block text-[14.5px] text-muted">{t.text}</span>
+                      <span className="block text-[18px] leading-tight font-[800] tracking-[-0.01em] text-ink">
+                        {t.title}
+                      </span>
+                      <span className="mt-1 block text-[14.5px] font-[600] text-muted">{t.text}</span>
                     </span>
                     <ChevronRight
                       className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
@@ -489,6 +514,21 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
                   {sms ? 'We send a code to this number.' : 'You log in with this number.'}
                 </p>
                 <FieldError>{errors.phone}</FieldError>
+                <div aria-live="polite">
+                  {hasAccount && (
+                    <div className="mt-3 flex items-center gap-3 rounded-[14px] bg-[#e6f4ea] p-3.5 text-[#14532d]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+                        <UserRoundCheck className="size-5" aria-hidden />
+                      </span>
+                      <p className="text-[15px] leading-snug">
+                        <strong className="block text-[16.5px] font-[800]">
+                          You already have an account
+                        </strong>
+                        {hasPage ? 'Log in and we add this page to it.' : 'Log in to go on.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </>
           )}
@@ -568,7 +608,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
           )}
           {step !== 'role' && step !== 'password' && (
             <Button type="submit" variant="navy" className={authSubmit}>
-              Continue
+              {step === 'you' && hasAccount ? 'Continue with your account' : 'Continue'}
               <ArrowRight className="size-5" aria-hidden />
             </Button>
           )}

@@ -1211,3 +1211,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   location that was not picked from the list is kept, and only the district is asked if it is not in the words.
 - Dashboards: bold numbers and titles (800), names and buttons 700; message steps as coloured cards; `SectionJump` chips on
   the profile form; `Empty` can offer the next thing to do.
+- **Security (2026-12-28):** a phone number with a confirmed account can no longer be registered again. Since 2026-12-26
+  `POST /auth/register` replaced the password and role of any account but a super admin's, so a stranger could take over a
+  school. Now it answers 409, and the sign-up page asks `POST /auth/phone-check` and offers "Continue with your account"
+  (owner). That tells whether a number has an account: accepted, yes or no only, 10 tries a minute. A parent who logs in
+  from the sign-up of a school becomes its owner with `POST /me/owner` and the page they described is saved.
+- Messages: list or board (drag, or an arrow button), unread filter, order; with no messages, share the page.
+- Uploads (2026-12-28): photos were refused with "Upload not found": the API checked the file through the public address
+  (Cloudflare). It now uses `S3_INTERNAL_ENDPOINT` for its own requests; `S3_ENDPOINT` only signs links for browsers. Trouble
+  with storage is logged and said, no longer reported as "not found". The storage CORS rules also cover `www.`.
+- The dashboard menu shows the all-white logo without a card (owner, 2026-12-28).

@@ -30,6 +30,8 @@ const NO_SMS = 'SMS codes are switched off for now. Please use your password.';
 const ADMIN_PHONE_BLOCK =
   'This number belongs to an administrator account and cannot be used to register. Please log in to the dashboard instead.';
 
+const HAS_ACCOUNT = 'This number already has an account. Log in to continue with it.';
+
 export type LoginOutcome =
   | { kind: 'ok'; user: User }
   | { kind: 'verify_phone'; phone: string }
@@ -51,9 +53,7 @@ export class AuthService {
 
   async register(input: RegisterInput) {
     const existing = await this.prisma.user.findUnique({ where: { phone: input.phone } });
-    // Any other number may register (and re-register, resetting its password) — only a super admin is protected.
-    if (existing?.role === 'SUPER_ADMIN') throw new ConflictException(ADMIN_PHONE_BLOCK);
-    if (existing) await this.assertNotInvited(existing.id);
+    if (existing) await this.assertMayRegister(existing);
     if (input.email) {
       const byEmail = await this.prisma.user.findUnique({ where: { email: input.email } });
       if (byEmail && byEmail.id !== existing?.id)
@@ -61,12 +61,32 @@ export class AuthService {
     }
     const passwordHash = await this.hashPassword(input.password);
     const data = { name: input.name, email: input.email ?? null, role: input.role, passwordHash };
-    // An existing account (abandoned sign-up, or a learner / staff number) can be re-registered with the same
-    // phone: its password and role are overwritten here (super admin numbers were already refused above).
+    // Only a sign-up that was never finished (phone not confirmed) starts again with the same number.
     const user = existing
       ? await this.prisma.user.update({ where: { id: existing.id }, data })
       : await this.prisma.user.create({ data: { ...data, phone: input.phone } });
     return this.afterSignUp(user);
+  }
+
+  /**
+   * A number with a confirmed account logs in; it never registers again. (From 2026-12-26 to 28 it could: anybody who
+   * typed a school's number at sign-up replaced its password.)
+   */
+  private async assertMayRegister(existing: User) {
+    if (existing.isPhoneVerified) throw new ConflictException(HAS_ACCOUNT);
+    if (existing.role === 'SUPER_ADMIN') throw new ConflictException(ADMIN_PHONE_BLOCK);
+    await this.assertNotInvited(existing.id);
+  }
+
+  /** Sign-up asks this when the number is typed, to offer "Continue with your account" (owner, 2026-12-28). */
+  async hasAccount(phone: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { phone, isPhoneVerified: true } })) > 0;
+  }
+
+  /** A parent who logs in from the sign-up of a school or institution. Other roles stay as they are. */
+  async becomeOwner(userId: string, role: 'SCHOOL_ADMIN' | 'INSTITUTION_ADMIN'): Promise<User> {
+    await this.prisma.user.updateMany({ where: { id: userId, role: 'LEARNER' }, data: { role } });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
   }
 
   /**
@@ -326,8 +346,7 @@ export class AuthService {
   /** Creates the account on a first Google sign-in, then confirms the phone by SMS like a normal sign-up. */
   async googleRegister(g: GoogleProfile, phone: string, role: SelfRegisterRole) {
     const existing = await this.prisma.user.findUnique({ where: { phone } });
-    if (existing?.role === 'SUPER_ADMIN') throw new ConflictException(ADMIN_PHONE_BLOCK);
-    if (existing) await this.assertNotInvited(existing.id);
+    if (existing) await this.assertMayRegister(existing);
     const linked = await this.prisma.user.findUnique({ where: { googleId: g.sub } });
     if (linked && linked.id !== existing?.id)
       throw new ConflictException('This Google account is already linked to another account.');

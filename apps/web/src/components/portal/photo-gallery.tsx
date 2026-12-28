@@ -1,8 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowLeft, ArrowRight, Building2, Check, ImagePlus, Pencil, Star, Trash2, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Crown,
+  ImagePlus,
+  Pencil,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SelectField, TextField } from '@/components/dashboard/fields';
 import { ConfirmButton } from '@/components/dashboard/ui';
@@ -37,6 +49,7 @@ export function PhotoGallery({
   uploading,
   onUpload,
   onOrder,
+  more,
   act,
 }: {
   kind: Kind;
@@ -48,6 +61,8 @@ export function PhotoGallery({
   uploading: UploadState | null;
   onUpload: (files: FileList) => void;
   onOrder: (ids: string[]) => void;
+  /** What the next plan adds; none on the top plan. */
+  more?: { count: number; plan: string; href: string };
   act: (fn: () => Promise<unknown>, success?: string) => Promise<void>;
 }) {
   const reduce = useReducedMotion();
@@ -106,7 +121,10 @@ export function PhotoGallery({
           e.target.value = '';
         }}
       />
-      <ol className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3" aria-label="Photos in display order">
+      <ol
+        className="grid grid-flow-row-dense grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3"
+        aria-label="Photos in display order"
+      >
         {photos.map((p, i) => (
           <motion.li
             key={p.id}
@@ -153,14 +171,19 @@ export function PhotoGallery({
           </motion.li>
         ))}
         {(room > 0 || uploading) && (
-          <li className={cn('min-w-0', photos.length === 0 && 'col-span-2 md:col-span-4')}>
+          <li
+            className={cn(
+              'min-w-0',
+              photos.length === 0 && (more ? 'col-span-2 md:col-span-3' : 'col-span-2 md:col-span-4'),
+            )}
+          >
             <button
               type="button"
               disabled={Boolean(uploading)}
               onClick={() => input.current?.click()}
               className={cn(
-                'add-photo group relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[12px] p-3 text-center focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default',
-                photos.length === 0 ? 'min-h-[220px]' : 'aspect-[4/3] h-full',
+                'add-photo group relative flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[16px] p-3 text-center focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default',
+                photos.length === 0 ? 'h-full min-h-[240px]' : 'aspect-[4/3] h-full',
                 over && 'is-over',
               )}
             >
@@ -187,16 +210,43 @@ export function PhotoGallery({
                   <span className="grid size-11 place-items-center rounded-full bg-orange text-on-orange transition-transform group-hover:scale-110">
                     <ImagePlus className="size-5" aria-hidden />
                   </span>
-                  <span className="text-[15px] font-bold text-ink">
-                    {over ? 'Let go to add them' : 'Add photos'}
+                  <span
+                    className={cn(
+                      'font-extrabold text-ink',
+                      photos.length === 0 ? 'text-[20px]' : 'text-[15.5px]',
+                    )}
+                  >
+                    {over
+                      ? 'Let go to add them'
+                      : photos.length === 0
+                        ? 'Add your first photo'
+                        : 'Add photos'}
                   </span>
                   <span className="text-[13.5px] leading-snug text-muted">
                     {room} more {room === 1 ? 'fits' : 'fit'}
-                    {photos.length === 0 && `. JPG, PNG or WebP up to ${maxMB} MB. Real photos work best.`}
+                    {photos.length === 0 && ` · up to ${maxMB} MB each`}
                   </span>
                 </>
               )}
             </button>
+          </li>
+        )}
+        {/* The places the next plan opens, where the next photo would go. */}
+        {more && !uploading && (
+          <li className={cn('min-w-0', photos.length === 0 && 'col-span-2 md:col-span-1')}>
+            <Link
+              href={more.href}
+              className={cn(
+                'on-green group flex h-full w-full flex-col items-center justify-center gap-1 rounded-[16px] bg-hero p-3 text-center text-white focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none',
+                photos.length === 0 ? 'min-h-[150px]' : 'aspect-[4/3]',
+              )}
+            >
+              <span className="dash-cta grid size-11 place-items-center rounded-full transition-transform group-hover:scale-110 motion-reduce:transition-none">
+                <Crown className="size-5" aria-hidden />
+              </span>
+              <span className="mt-1 text-[18px] leading-tight font-[800]">+{more.count} photos</span>
+              <span className="text-[14px] text-white/85">with {more.plan}</span>
+            </Link>
           </li>
         )}
       </ol>

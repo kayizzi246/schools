@@ -64,7 +64,7 @@ function stepIcon(tip: string): LucideIcon {
   if (/document|licence|registration/.test(t)) return Upload;
   if (/location|map/.test(t)) return MapPin;
   if (/address/.test(t)) return MapPin;
-  if (/faith|ownership/.test(t)) return Building2;
+  if (/religion|ownership/.test(t)) return Building2;
   if (/year|founded/.test(t)) return CalendarDays;
   if (/fees/.test(t)) return Wallet;
   if (/admission/.test(t)) return ClipboardList;
@@ -86,7 +86,7 @@ function stepName(tip: string) {
   if (/year|founded/.test(t)) return 'Year founded';
   if (/fees/.test(t)) return 'Fees';
   if (/address/.test(t)) return 'Address';
-  if (/faith/.test(t)) return 'Faith';
+  if (/religion/.test(t)) return 'Religion';
   if (/ownership/.test(t)) return 'Ownership';
   if (/admission/.test(t)) return 'Admissions';
   if (/programme/.test(t)) return '3 programmes';

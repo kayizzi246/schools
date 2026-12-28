@@ -8,7 +8,7 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
   schools: {
     tab: 'Schools',
     title: 'Find a school',
-    sub: 'By type, category, faith and curriculum.',
+    sub: 'By type, category, religion and curriculum.',
   },
   institutions: {
     tab: 'Universities & colleges',

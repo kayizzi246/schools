@@ -207,7 +207,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     ...(s.curricula.length
       ? [{ label: 'Curriculum', value: curriculum ?? labels(s.curricula), icon: BookOpen }]
       : []),
-    ...(s.religion ? [{ label: 'Faith', value: faithLabel(s.religion), icon: Church }] : []),
+    ...(s.religion ? [{ label: 'Religion', value: faithLabel(s.religion), icon: Church }] : []),
   ];
   const reply = responseTime(s.responseTimeMins);
   const place = s.address ?? s.district.name;
@@ -230,7 +230,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <BackButton fallback="/schools" label="Back to schools" />
-        <ManageHere kind="school" id={s.id} path={`/schools/${s.slug}`} />
+        <ManageHere kind="school" id={s.id} />
       </div>
       <PhotoHero name={s.name} photos={s.photos} className="mt-3" />
       {!s.verified && (

@@ -37,7 +37,12 @@ export const TEMPLATE_COLUMNS: { heading: string; width: number; help: string; c
     help: 'Empty means UNEB.',
     choices: CURRICULUM_OPTIONS.map((o) => o.label),
   },
-  { heading: 'Faith', width: 16, help: 'Choose from the list.', choices: FAITH_OPTIONS.map((o) => o.label) },
+  {
+    heading: 'Religion',
+    width: 16,
+    help: 'Choose from the list.',
+    choices: FAITH_OPTIONS.map((o) => o.label),
+  },
   {
     heading: 'Ownership',
     width: 20,

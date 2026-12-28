@@ -21,7 +21,7 @@ test('school details: every field of the form, its lists, and saving', async ({ 
   for (const name of [
     'Type',
     'Category',
-    'Faith',
+    'Religion',
     'Curriculum',
     'District',
     'Ownership',

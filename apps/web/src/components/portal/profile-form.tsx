@@ -720,7 +720,7 @@ function SchoolParts({
               />
             </div>
           )}
-          {select('religion', 'Faith', Church, FAITH_OPTIONS)}
+          {select('religion', 'Religion', Church, FAITH_OPTIONS)}
           {select('curriculum', 'Curriculum', BookOpen, CURRICULUM_OPTIONS)}
           {select(
             'districtSlug',

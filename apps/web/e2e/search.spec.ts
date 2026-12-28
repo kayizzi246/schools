@@ -46,7 +46,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding', 'Gender'];
+  const all = ['Level', 'Location', 'Religion', 'Fees per term', 'Boarding', 'Gender'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
@@ -54,8 +54,8 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
     : width >= 1280
       ? all
       : width >= 1024
-        ? ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding']
-        : ['Level', 'Faith', 'Fees per term'];
+        ? ['Level', 'Location', 'Religion', 'Fees per term', 'Boarding']
+        : ['Level', 'Religion', 'Fees per term'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(nameBox(page)).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
@@ -113,7 +113,11 @@ test('Location: a place on the map is searched round its own point', async ({ pa
   await page.waitForLoadState('networkidle');
   const box = dropdown(page.getByTestId('search-panel'), 'Location');
   await box.click();
-  await page.getByPlaceholder('Town, area or road…').fill('kampala ro');
+  // The popular districts first; another spelling finds the district, and says that it is one.
+  await expect(page.getByText('Popular districts')).toBeVisible();
+  await page.getByPlaceholder('Type a district or town').fill('luwero');
+  await expect(page.getByRole('option').first()).toHaveText('LuweeroDistrict');
+  await page.getByPlaceholder('Type a district or town').fill('kampala ro');
   await expect(page.getByText('Google Maps', { exact: true })).toBeVisible();
   await page.getByRole('option', { name: 'Kampala Road · Kampala' }).click();
   await expect(page).toHaveURL(/where=kampala(\+|%20)road/);
@@ -224,7 +228,7 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   const panel = page.getByTestId('search-panel');
   await choose(page, 'Gender', 'Mixed');
   await expect(page).toHaveURL(/gender=MIXED/);
-  await choose(page, 'Faith', 'Catholic');
+  await choose(page, 'Religion', 'Catholic');
   await expect(page).toHaveURL(/religion=CATHOLIC.*gender=MIXED/);
   await expect(dropdown(panel, 'Gender')).toContainText('Mixed');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

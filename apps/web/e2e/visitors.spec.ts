@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { login } from './auth';
 
 /** What parents and students ran into when they tried the site (2026-12-19). */
 
@@ -122,4 +123,20 @@ test('share: on a computer it opens WhatsApp with the link', async ({ page }) =>
   });
   await page.getByRole('button', { name: 'Share' }).click();
   await expect(page).toHaveTitle(/^https:\/\/wa\.me\/\?text=.*emerald-nursery-primary-school-jinja/);
+});
+
+test('"Manage my school" shows only to the people of that school', async ({ page }) => {
+  const manage = page.getByRole('link', { name: 'Manage my school' });
+  const open = async (slug: string) => {
+    await page.goto(`/schools/${slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+  };
+  await open('lakeview-nursery-school-kampala');
+  await expect(manage).toHaveCount(0);
+  await login(page, '+256700000003'); // runs Lakeview
+  await open('lakeview-nursery-school-kampala');
+  await expect(manage).toBeVisible();
+  await open('crane-college-wakiso');
+  await expect(manage).toHaveCount(0);
 });

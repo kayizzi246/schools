@@ -99,7 +99,7 @@ describe('school template', () => {
     expect(choices('School type').map(answers.type)).toEqual([...SCHOOL_TYPES]);
     expect(choices('School category').map(answers.category)).toEqual([...SCHOOL_CATEGORIES]);
     expect(choices('Curriculum').map(readCurricula)).toEqual(CURRICULUM_CHOICES.map(curriculaOf));
-    expect(choices('Faith').map(readReligion)).toEqual(FAITH_OPTIONS.map((o) => o.value));
+    expect(choices('Religion').map(readReligion)).toEqual(FAITH_OPTIONS.map((o) => o.value));
     expect(choices('Ownership').map(readOwnership)).toEqual(OWNERSHIP_OPTIONS.map((o) => o.value));
     expect(choices('Combination type').map(answers.combType)).toEqual([...COMB_TYPES]);
     expect(choices('Vocational').map(answers.vocational)).toEqual([...VOCATIONAL_STATUSES]);

@@ -45,20 +45,14 @@ const link =
   'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] font-bold focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none';
 
 /**
- * On the public page of a school or institution. Its own team goes to the dashboard; the person whose number is on it
- * takes it on; a visitor who is not logged in can log in here; anybody else sees nothing.
+ * On the public page of a school or institution, only for its own people (owner, 2026-12-28): its team goes to the
+ * dashboard, and somebody logged in with a number that is on it can take it on. Everybody else sees nothing.
  */
-export function ManageHere({ kind, id, path }: { kind: 'school' | 'institution'; id: string; path: string }) {
+export function ManageHere({ kind, id }: { kind: 'school' | 'institution'; id: string }) {
   const { user, loading } = useAuth();
   const { list, open } = useManage();
   const text = kind === 'school' ? 'Manage my school' : 'Manage my institution';
-  if (loading) return null;
-  if (!user)
-    return (
-      <Link href={`/login?next=${encodeURIComponent(path)}`} className={cn(link, 'text-navy hover:bg-white')}>
-        <Settings2 className="size-4" aria-hidden /> {text}
-      </Link>
-    );
+  if (loading || !user) return null;
   if (user.memberships.some((m) => (m.school ?? m.institution)?.id === id))
     return (
       <Link href={homeFor(user.role)} className={cn(link, 'bg-navy text-white hover:bg-navy-deep')}>

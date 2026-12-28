@@ -3,7 +3,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import { Check, ChevronDown, LocateFixed, MapPin, Search, X, type LucideIcon } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '@/lib/api';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
@@ -31,7 +31,23 @@ export interface PlaceSearch {
   current?: string | null;
 }
 
-type Row = Opt & { kind: 'opt' | 'near' | 'place'; place?: PlaceRow };
+type Row = Opt & {
+  kind: 'opt' | 'near' | 'place';
+  place?: PlaceRow;
+  /** Location box: a small heading above this row. */
+  head?: string;
+  /** Location box: says beside the name that it is a district. */
+  tag?: boolean;
+};
+
+/** Most looked for, so they stand first in the Location box. */
+const POPULAR = ['kampala', 'wakiso', 'mukono', 'jinja', 'mbarara', 'gulu'];
+/** "Luwero" finds Luweero and "Ssembabule" finds Sembabule: capitals, spaces and double letters do not count. */
+const plain = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/(.)\1+/g, '$1');
 
 /** Letters typed and the pick after them belong to one Google search (a new id each time the box opens). */
 const newSession = () =>
@@ -102,22 +118,34 @@ export function PanelSelect({
       window.clearTimeout(t);
     };
   }, [filter, hasPlaces]);
+  /** The Location box before anything is typed: near me, all, the popular districts, then every district. */
+  const start = useMemo<Row[]>(() => {
+    const rows = all.map((o): Row => ({ ...o, kind: 'opt' }));
+    if (!hasPlaces) return rows;
+    const popular = POPULAR.flatMap((p) => rows.filter((o) => o.value === p));
+    const rest = rows.slice(1).filter((o) => !popular.includes(o));
+    return [
+      { value: '__near', label: 'Near me', kind: 'near' },
+      rows[0]!,
+      ...popular.map((o, i) => (i ? o : { ...o, head: 'Popular districts' })),
+      ...rest.map((o, i) => (i ? o : { ...o, head: 'All districts' })),
+    ];
+  }, [all, hasPlaces]);
   const shown = useMemo<Row[]>(() => {
-    const f = filter.trim().toLowerCase();
-    const opts: Row[] = (f ? all.filter((o) => o.value && o.label.toLowerCase().includes(f)) : all).map(
-      (o) => ({
-        ...o,
-        kind: 'opt',
-      }),
-    );
-    if (!places) return opts;
-    const near: Row[] = f ? [] : [{ value: '__near', label: 'Near me', kind: 'near' }];
+    const f = plain(filter);
+    if (!f) return start;
+    // Names that begin with what is typed come first.
+    const opts = all
+      .filter((o) => o.value && plain(o.label).includes(f))
+      .sort((a, b) => Number(plain(b.label).startsWith(f)) - Number(plain(a.label).startsWith(f)))
+      .map((o): Row => ({ ...o, kind: 'opt', tag: hasPlaces }));
+    if (!hasPlaces) return opts;
     const names = new Set(opts.map((o) => o.label.toLowerCase()));
     const spots: Row[] = found
       .filter((x) => !names.has(x.name.toLowerCase()))
       .map((x, i) => ({ value: `__place${i}`, label: x.name, place: x, kind: 'place' }));
-    return [...near, ...opts, ...spots];
-  }, [all, filter, places, found]);
+    return [...opts, ...spots];
+  }, [all, filter, hasPlaces, found, start]);
   const source = shown.find((o) => o.place)?.place?.source;
   const current = places?.current
     ? { value: '__current', label: places.current }
@@ -142,14 +170,13 @@ export function PanelSelect({
     if (o) {
       setFilter('');
       session.current = newSession();
-      // "Near me" sits above the list in the Location box.
       setActive(
         places?.current
           ? 0
           : Math.max(
               0,
-              all.findIndex((x) => x.value === value),
-            ) + (places ? 1 : 0),
+              start.findIndex((x) => x.value === value),
+            ),
       );
     }
   };
@@ -245,7 +272,7 @@ export function PanelSelect({
                   aria-controls={`${id}-list`}
                   aria-activedescendant={shown[active] ? optionId(active) : undefined}
                   aria-label={`Find ${label.toLowerCase()}`}
-                  placeholder={places ? 'Town, area or road…' : `Find ${label.toLowerCase()}…`}
+                  placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
                   value={filter}
                   onChange={(e) => {
                     setFilter(e.target.value);
@@ -272,24 +299,26 @@ export function PanelSelect({
                   ? o.label === places.current && o.kind !== 'opt'
                   : o.kind === 'opt' && o.value === value;
                 return (
-                  <li
-                    key={`${o.kind}${o.value || '_any'}`}
-                    id={optionId(i)}
-                    data-i={i}
-                    role="option"
-                    aria-selected={sel}
-                    onClick={() => pick(o)}
-                    onMouseMove={() => setActive(i)}
-                    className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
-                      i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
-                      sel && 'font-medium text-navy',
-                      o.kind === 'opt' && !o.value && !sel && 'text-muted',
-                    )}
-                  >
-                    <RowLabel o={o} />
-                    {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
-                  </li>
+                  <Fragment key={`${o.kind}${o.value || '_any'}`}>
+                    {o.head && <RowHead text={o.head} />}
+                    <li
+                      id={optionId(i)}
+                      data-i={i}
+                      role="option"
+                      aria-selected={sel}
+                      onClick={() => pick(o)}
+                      onMouseMove={() => setActive(i)}
+                      className={cn(
+                        'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
+                        i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
+                        sel && 'font-medium text-navy',
+                        o.kind === 'opt' && !o.value && !sel && 'text-muted',
+                      )}
+                    >
+                      <RowLabel o={o} />
+                      {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
+                    </li>
+                  </Fragment>
                 );
               })}
               {shown.length === 0 && (
@@ -377,7 +406,7 @@ export function PanelSelect({
                 aria-controls={`${id}-list`}
                 aria-activedescendant={shown[active] ? optionId(active) : undefined}
                 aria-label={`Find ${label.toLowerCase()}`}
-                placeholder={places ? 'Town, area or road…' : `Find ${label.toLowerCase()}…`}
+                placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
                 value={filter}
                 onChange={(e) => {
                   setFilter(e.target.value);
@@ -404,24 +433,26 @@ export function PanelSelect({
                 ? o.label === places.current && o.kind !== 'opt'
                 : o.kind === 'opt' && o.value === value;
               return (
-                <li
-                  key={`${o.kind}${o.value || '_any'}`}
-                  id={optionId(i)}
-                  data-i={i}
-                  role="option"
-                  aria-selected={sel}
-                  onClick={() => pick(o)}
-                  onMouseMove={() => setActive(i)}
-                  className={cn(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
-                    i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
-                    sel && 'font-medium text-navy',
-                    o.kind === 'opt' && !o.value && !sel && 'text-muted',
-                  )}
-                >
-                  <RowLabel o={o} />
-                  {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
-                </li>
+                <Fragment key={`${o.kind}${o.value || '_any'}`}>
+                  {o.head && <RowHead text={o.head} />}
+                  <li
+                    id={optionId(i)}
+                    data-i={i}
+                    role="option"
+                    aria-selected={sel}
+                    onClick={() => pick(o)}
+                    onMouseMove={() => setActive(i)}
+                    className={cn(
+                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
+                      i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
+                      sel && 'font-medium text-navy',
+                      o.kind === 'opt' && !o.value && !sel && 'text-muted',
+                    )}
+                  >
+                    <RowLabel o={o} />
+                    {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
+                  </li>
+                </Fragment>
               );
             })}
             {shown.length === 0 && (
@@ -446,6 +477,15 @@ function PlaceCredit({ source }: { source: PlaceRow['source'] }) {
   );
 }
 
+/** "Popular districts" above the first of them. */
+function RowHead({ text }: { text: string }) {
+  return (
+    <li role="presentation" className="px-3 pt-3 pb-1 text-[13px] font-bold text-muted">
+      {text}
+    </li>
+  );
+}
+
 /** One row: "Near me" with a locate icon, a place with its area under it, or a plain choice. */
 function RowLabel({ o }: { o: Row }) {
   if (o.kind === 'near')
@@ -464,5 +504,10 @@ function RowLabel({ o }: { o: Row }) {
         </span>
       </span>
     );
-  return <span className="min-w-0 flex-1 truncate">{o.label}</span>;
+  return (
+    <>
+      <span className="min-w-0 flex-1 truncate">{o.label}</span>
+      {o.tag && <span className="shrink-0 text-[13px] text-muted">District</span>}
+    </>
+  );
 }

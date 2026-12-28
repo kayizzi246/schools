@@ -1285,3 +1285,6 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
 - **Dashboards**: off-white page (#f8f6f0) with white cards; every home starts with four big buttons (`QuickTiles`),
   then the numbers, then what is new. Charts, goals and message progress moved to "My numbers"; for the super admin
   they are under "More numbers".
+- Seen after the first day (owner): "Manage my school" on a public page shows only to that school's own people, never to
+  other visitors; "Faith" reads **Religion** everywhere (codes and `FAITH_OPTIONS` keep their names); the Location box
+  asks for a district, with the popular ones first, and forgives spellings ("Luwero", "Ssembabule").

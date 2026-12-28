@@ -44,15 +44,45 @@ export function ExploreBlocks() {
     // An off-white band behind the strong tiles, the same as on the profile pages (owner, 2026-12-15).
     <section aria-labelledby="explore-title" className="section-y bg-[#f8f7f3]">
       <div className="container-page">
+        {/* Designed words (owner, 2026-12-28): "here" on an orange brush stroke, and an arrow drawn to the tiles. */}
         <h2
           id="explore-title"
-          className="text-center text-[25px] leading-[1.15] font-[800] tracking-[-0.02em] text-[#111111] md:text-[33px]"
+          className="flex items-end justify-center text-[38px] leading-none font-[900] tracking-[-0.045em] text-[#111111] md:text-[56px]"
         >
-          Start here
+          <span>
+            Start{' '}
+            <span className="relative isolate inline-block px-[0.12em] text-navy">
+              <svg
+                aria-hidden
+                viewBox="0 0 200 60"
+                preserveAspectRatio="none"
+                className="absolute inset-x-0 bottom-[0.02em] -z-10 h-[0.46em] w-full text-orange"
+              >
+                <path
+                  d="M4 34 C 40 20, 120 12, 197 18 C 190 26, 196 34, 188 44 C 130 40, 60 46, 8 56 C 12 48, 2 42, 4 34 Z"
+                  fill="currentColor"
+                />
+              </svg>
+              here
+            </span>
+          </span>
+          <svg
+            aria-hidden
+            viewBox="0 0 64 72"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="-mr-[1.1em] ml-[0.18em] h-[1em] w-[0.9em] translate-y-[0.35em] text-navy"
+          >
+            <path d="M6 10 C 34 4, 52 22, 44 60" />
+            <path d="M28 48 L 43 63 L 57 46" />
+          </svg>
         </h2>
         {/* Larger since 2026-12-17 (owner: "make it bigger"); it was 1200px with lower tiles. */}
         <div className="mx-auto max-w-[1480px]">
-          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4">
+          <ul className="mt-7 grid grid-cols-2 gap-3 md:mt-9 md:gap-4 lg:grid-cols-4">
             {TILES.map((t) => (
               <li key={t.href}>
                 <Link

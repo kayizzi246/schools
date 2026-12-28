@@ -10,7 +10,7 @@ import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-rea
 const COPY = {
   schools: {
     title: 'Find a school',
-    body: 'Compare fees, category and faith. Free.',
+    body: 'Compare fees, category and religion. Free.',
     href: '/schools',
     button: 'See schools',
   },

@@ -182,7 +182,7 @@ export default async function InstitutionPage({ params }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <BackButton fallback="/institutions" label="Back to universities" />
-        <ManageHere kind="institution" id={i.id} path={`/institutions/${i.slug}`} />
+        <ManageHere kind="institution" id={i.id} />
       </div>
       <PhotoHero name={i.name} photos={i.photos} className="mt-3" />
       {!i.verified && (

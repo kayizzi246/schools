@@ -66,7 +66,7 @@ export const FILTERS: Record<Category, FilterDef[]> = {
     { kind: 'single', key: 'boarding', label: 'Day or boarding', options: o(BOARDING_TYPES) },
     { kind: 'single', key: 'gender', label: 'Gender', options: o(GENDERS) },
     { kind: 'multi', key: 'curriculum', label: 'Curriculum', options: o(CURRICULA) },
-    { kind: 'multi', key: 'religion', label: 'Faith', options: [...FAITH_OPTIONS], collapsed: true },
+    { kind: 'multi', key: 'religion', label: 'Religion', options: [...FAITH_OPTIONS], collapsed: true },
     {
       kind: 'multi',
       key: 'ownership',

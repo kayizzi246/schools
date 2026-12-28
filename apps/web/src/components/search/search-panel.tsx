@@ -91,15 +91,15 @@ const FIELDS: Record<Category, Field[]> = {
     {
       key: 'district',
       label: 'Location',
-      any: 'All locations',
+      any: 'All districts',
       options: 'districts',
       at: 'lg',
       Icon: MapPin,
     },
     {
       key: 'religion',
-      label: 'Faith',
-      any: 'Any faith',
+      label: 'Religion',
+      any: 'Any religion',
       options: [...FAITH_OPTIONS],
       at: 'md',
       Icon: Church,
@@ -128,7 +128,7 @@ const FIELDS: Record<Category, Field[]> = {
     {
       key: 'district',
       label: 'Location',
-      any: 'All locations',
+      any: 'All districts',
       options: 'districts',
       at: 'lg',
       Icon: MapPin,

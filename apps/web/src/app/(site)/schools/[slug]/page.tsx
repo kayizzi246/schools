@@ -62,7 +62,7 @@ import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
-import { initials, label, labels, responseTime, ugx } from '@/lib/format';
+import { initials, label, labels, ugx } from '@/lib/format';
 import { getLists, runSearch } from '@/lib/search-data';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
@@ -211,7 +211,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     },
     { label: 'Religion', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
   ];
-  const reply = responseTime(s.responseTimeMins);
   const place = s.address ?? s.district.name;
   const topFee = Math.max(0, ...s.fees.map((f) => f.tuitionUGX));
   const hasSubjects =
@@ -273,16 +272,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                     className={profileAction}
                   />
                   <ShareButton title={s.name} path={`/schools/${s.slug}`} className={profileAction} />
-                </>
-              }
-              meta={
-                <>
-                  <a href="#reviews" className="font-semibold text-navy hover:underline">
-                    {s.reviewCount
-                      ? `${s.avgRating.toFixed(1)} ★ · ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'}`
-                      : 'No reviews yet'}
-                  </a>
-                  {reply && <span>Replies {reply}</span>}
                 </>
               }
             />

@@ -63,7 +63,7 @@ const HELP: (Help & { not?: Category })[] = [
     tone: 'bg-[#dff3e6] text-[#1d6b37]',
   },
   {
-    title: 'List your school',
+    title: 'List my school',
     href: '/for-schools',
     Icon: Store,
     tone: 'bg-[#fbe3e1] text-[#a3261b]',

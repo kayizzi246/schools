@@ -8,6 +8,7 @@ import { searchHref } from '@/lib/search-url';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { RollingHint } from './rolling-hint';
+import { NAME_TAKEN } from './typed-name';
 
 /** The name search that sits in the hero band; the dropdowns and Filters are the bar below (SearchPanel). */
 const NAME_LABEL: Record<Category, string> = {
@@ -17,13 +18,8 @@ const NAME_LABEL: Record<Category, string> = {
 };
 const HINTS: Record<Category, string[]> = {
   schools: ['Search school name…', 'e.g. St. Joseph’s', 'e.g. Greenfields', 'Type any part of a name'],
-  institutions: ['Search a university or college…', 'e.g. Makerere', 'e.g. nursing', 'A name or a course'],
-  materials: [
-    'Notes, past papers, a topic…',
-    'e.g. Biology S4',
-    'e.g. UACE past papers',
-    'A subject or class',
-  ],
+  institutions: ['Find a university…', 'e.g. Makerere', 'e.g. nursing', 'A name or a course'],
+  materials: ['Notes, past papers…', 'e.g. Biology S4', 'e.g. UACE past papers', 'A subject or class'],
 };
 const NO_LOC = { lat: '', lng: '', radiusKm: '', where: '' };
 const NEAR_ME_KM = '5';
@@ -58,6 +54,12 @@ export function HeroSearch({
       setSentQ(urlQ);
     }
   }
+  // The bar below took the letters along with its own choice: do not send them a second time.
+  useEffect(() => {
+    const taken = () => setSentQ(q);
+    window.addEventListener(NAME_TAKEN, taken);
+    return () => window.removeEventListener(NAME_TAKEN, taken);
+  }, [q]);
   useEffect(() => {
     if (!pending) return;
     const t = window.setTimeout(() => setPending(false), 15_000);

@@ -17,8 +17,8 @@ export const SITE_CONTENT_DEFAULTS = {
   /* Home: strip above the menu */
   stripOn: true,
   stripTitle: 'New year, new students.',
-  stripText: 'List your school free, verified within 2 working days',
-  stripTextPhone: 'List your school free',
+  stripText: 'List my school free, verified within 2 working days',
+  stripTextPhone: 'List my school free',
   stripButton: 'List now',
   /* Contacts: footer, legal pages and the dashboard's help link */
   email: 'support@example.ug',

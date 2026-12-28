@@ -63,7 +63,13 @@ export function SearchHero({
                   : 'text-white/85 hover:bg-white/10 hover:text-white',
               )}
             >
-              {CATEGORY_HEADING[c].tab}
+              {/* Phones: "Universities" on one line; the full name stays for screen readers. */}
+              <span>
+                {CATEGORY_HEADING[c].tab.split(' & ')[0]}
+                {CATEGORY_HEADING[c].tab.includes(' & ') && (
+                  <span className="max-md:sr-only"> & {CATEGORY_HEADING[c].tab.split(' & ')[1]}</span>
+                )}
+              </span>
             </Link>
           ))}
         </nav>

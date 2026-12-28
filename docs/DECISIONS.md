@@ -1176,3 +1176,13 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   always show); places on the map come from `/search/places` (Google Maps when `GOOGLE_MAPS_API_KEY` is set, else
   OpenStreetMap). The district is read from the picked place's name and area; if it cannot be, a district list asks.
   The place text and map point are saved on the draft listing as `address` / `lat` / `lng`.
+- Header links (owner, 2026-12-28): "E-Learning" left the top bar (still in the menu, home page and footer);
+  "Institutions" (`/institutions`, all) took its place and "Universities" now opens `/universities`. "List your school"
+  reads "List my school" everywhere on the site.
+- Search bar (owner, 2026-12-28): from md up the dropdowns, Filters, Clear and Search are one joined bar; each dropdown is
+  a segment with an icon and its label above the choice. Schools order: Level, Location, Religion, Fees, Type, Gender.
+  Curriculum left the bar and is in Filters (phones have no Filters button, so not there). Phones keep the sideways row
+  of pills, without the green Search button.
+- Design check of the public pages (owner, 2026-12-28). Result cards on phones keep the place and rating on one line and
+  show "Featured" on the photo; profile names use the full width with Save / Compare / Share above them; Bursaries has
+  the joined search bar; headings on For schools and How it works match the home page (900, #111111).

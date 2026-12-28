@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { featureIcon } from '@/lib/feature-icons';
 import { ChevronDown, MapPin, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -28,7 +29,10 @@ export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: 
   );
 }
 
-/** Badges, the name, the place, the price line and the Save / Compare buttons on the right. */
+/**
+ * Badges with the Save / Compare / Share buttons on the right, then the name across the full width, the place and the
+ * price line. On phones the buttons come under the place.
+ */
 export function ListingHead({
   badges,
   title,
@@ -57,9 +61,9 @@ export function ListingHead({
 }) {
   return (
     <header>
-      {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
-      <div className="mt-2 flex items-start gap-3 max-sm:flex-col">
-        <div className="min-w-0 flex-1">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3">
+        <div className="flex flex-wrap gap-1.5">{badges}</div>
+        <div className="min-w-0 sm:col-span-2 sm:row-start-2">
           <h1
             className={cn(
               'text-[25px] leading-[1.15] break-words text-ink sm:text-[29px] md:text-[33px]',
@@ -72,7 +76,7 @@ export function ListingHead({
             <PlaceIcon className="size-4 shrink-0 text-orange" aria-hidden /> {place}
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
+        <div className="flex flex-wrap gap-2 max-sm:mt-1 sm:col-start-2 sm:row-start-1">{actions}</div>
       </div>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
         {price ? (
@@ -105,6 +109,20 @@ const PALETTE = [
 ] as const;
 const tone = (i: number) => PALETTE[i % PALETTE.length]!;
 
+/** "O-Level · A-Level": breaks only between the parts, never inside one. */
+function Joined({ text }: { text: string }) {
+  const parts = text.split(' · ');
+  if (parts.length < 2) return text;
+  return parts.map((p, i) => (
+    <Fragment key={p}>
+      <span className="inline-block">
+        {p}
+        {i < parts.length - 1 && ' ·'}
+      </span>{' '}
+    </Fragment>
+  ));
+}
+
 /** Up to four facts as coloured cards: a solid icon tile, a small capital label and the value under it. */
 export function FactRow({ facts, className }: { facts: Fact[]; className?: string }) {
   if (!facts.length) return null;
@@ -132,7 +150,9 @@ export function FactRow({ facts, className }: { facts: Fact[]; className?: strin
             )}
             {label}
           </dt>
-          <dd className="mt-0.5 text-[16px] font-extrabold break-words text-ink">{value}</dd>
+          <dd className="mt-0.5 text-[16px] font-extrabold break-words text-ink">
+            {typeof value === 'string' ? <Joined text={value} /> : value}
+          </dd>
         </div>
       ))}
     </dl>

@@ -22,7 +22,7 @@ import { ResultLink } from './result-link';
  * facts that tell listings apart, and the price without the label the column title already gives.
  */
 export const RANK_COLS =
-  'xl:grid-cols-[44px_minmax(0,2.2fr)_104px_minmax(0,1.3fr)_minmax(188px,0.8fr)_194px] 2xl:grid-cols-[44px_minmax(0,2.2fr)_112px_minmax(0,1.4fr)_minmax(192px,0.9fr)_232px]';
+  'xl:grid-cols-[62px_minmax(0,2.4fr)_104px_minmax(0,1.3fr)_minmax(188px,0.8fr)_194px] 2xl:grid-cols-[62px_minmax(0,2.4fr)_112px_minmax(0,1.4fr)_minmax(192px,0.9fr)_232px]';
 /**
  * Phones and tablets (owner, 2026-12-11: "direct and easy"): each row becomes a stacked card instead of a table that
  * scrolls sideways: logo + name across the full width (Featured or the rank in the small line under it), key facts,
@@ -132,29 +132,35 @@ export function ListingRow({
 
       {/* Logo, name, place */}
       <div className={cn('flex min-w-0 items-center gap-3 max-xl:[grid-area:name]')}>
-        <ResultLink
-          id={result.id}
-          href={d.href}
-          className={cn(
-            'block size-16 shrink-0 overflow-hidden rounded-[12px] bg-white text-base ring-1 ring-black/5 xl:size-[72px]',
+        <div className="relative shrink-0 self-start overflow-hidden rounded-[12px] ring-1 ring-black/5 xl:self-center">
+          <ResultLink
+            id={result.id}
+            href={d.href}
+            className="block size-16 overflow-hidden bg-white text-base xl:size-[72px]"
+            tabIndex={-1}
+            aria-hidden
+          >
+            {result.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
+              <img
+                src={result.logoUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full bg-white object-contain p-1.5 [image-rendering:-webkit-optimize-contrast]"
+              />
+            ) : (
+              <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy" />
+            )}
+          </ResultLink>
+          {/* Phones and tablets: on the photo, so every card's small line has room for the place and the rating. */}
+          {result.featured && (
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-warn-bg py-0.5 text-center text-[12px] leading-4 font-bold text-warn xl:hidden">
+              Featured
+            </span>
           )}
-          tabIndex={-1}
-          aria-hidden
-        >
-          {result.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-            <img
-              src={result.logoUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full bg-white object-contain p-1.5 [image-rendering:-webkit-optimize-contrast]"
-            />
-          ) : (
-            <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy" />
-          )}
-        </ResultLink>
-        <div className="min-w-0">
+        </div>
+        <div className="min-w-0 flex-1">
           <h3
             className={cn(
               'font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
@@ -167,28 +173,21 @@ export function ListingRow({
             </ResultLink>
           </h3>
           {/* relative: keeps the hidden "stars from" text inside the clipped line, or it widens the page on phones. */}
-          <p className="relative mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px] whitespace-nowrap text-muted max-xl:overflow-hidden">
-            {result.featured ? (
-              <span className="rounded-[6px] bg-warn-bg px-1.5 py-px text-[12px] font-bold text-warn xl:hidden">
-                Featured
+          <p className="relative mt-0.5 flex items-center gap-x-2 text-[13.5px] whitespace-nowrap text-muted overflow-hidden">
+            {!result.featured && numbered && rank !== null && (
+              <span className="shrink-0 font-extrabold text-navy xl:hidden" aria-label={`Rank ${rank}`}>
+                #{rank}
               </span>
-            ) : (
-              numbered &&
-              rank !== null && (
-                <span className="font-extrabold text-navy xl:hidden" aria-label={`Rank ${rank}`}>
-                  #{rank}
-                </span>
-              )
             )}
             {d.verified && (
-              <span className="inline-flex items-center text-ok" title="Verified">
+              <span className="inline-flex shrink-0 items-center text-ok" title="Verified">
                 <BadgeCheck className="size-4" aria-hidden />
                 <span className="sr-only">Verified</span>
               </span>
             )}
             {d.subtitle}
             {result.reviewCount > 0 && (
-              <span className="inline-flex items-center gap-0.5 font-semibold text-ink xl:hidden">
+              <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-ink xl:hidden">
                 <Star className="size-3.5 fill-orange text-orange" aria-hidden />
                 {(Math.round(result.rating * 10) / 10).toFixed(1)}
                 <span className="font-normal text-muted">({result.reviewCount})</span>
@@ -320,15 +319,13 @@ function programme(r: ProgrammeResult): RowData {
     href: `/programmes/${r.slug}`,
     kindLabel: 'Programme',
     subtitle: (
-      <>
+      <span className="min-w-0 truncate" title={`${r.institutionName} · ${r.district}`}>
         <a href={`/institutions/${r.institutionSlug}`} className="font-medium text-navy hover:underline">
           {r.institutionName}
-        </a>
-        <span>
-          · {r.district}
-          {r.distanceKm !== null && ` · ${r.distanceKm} km`}
-        </span>
-      </>
+        </a>{' '}
+        · {r.district}
+        {r.distanceKm !== null && ` · ${r.distanceKm} km`}
+      </span>
     ),
     chips: [label(r.awardLevel), duration(r.durationMonths), ...r.studyModes.map((m) => label(m))],
     priceLabel: 'Tuition',
@@ -373,9 +370,11 @@ function material(r: MaterialResult): RowData {
     href: `/materials/${r.slug}`,
     kindLabel: 'Material',
     subtitle: (
-      <span className="inline-flex items-center gap-1">
-        <Icon className="size-3.5" aria-hidden />
-        {r.pages ? `${r.pages} pages` : minutes(r.videoDurationSec)} · by {r.providerName}
+      <span className="inline-flex min-w-0 items-center gap-1">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
+        <span className="truncate">
+          {r.pages ? `${r.pages} pages` : minutes(r.videoDurationSec)} · by {r.providerName}
+        </span>
       </span>
     ),
     chips: [label(r.type), label(r.level), r.classLabel, r.subject],
@@ -427,8 +426,8 @@ export function RankedHeader({ category }: { category: string }) {
       <span className="text-center">#</span>
       <span>{name}</span>
       <span className="text-center">Rating</span>
-      <span>Details</span>
-      <span>{price}</span>
+      <span className="pl-3">Details</span>
+      <span className="pl-3">{price}</span>
       <span className="text-center">Actions</span>
     </div>
   );

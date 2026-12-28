@@ -91,8 +91,8 @@ const PROVIDERS: Group[] = [
   {
     title: 'Schools & institutions',
     links: [
-      ['List your school', '/register?type=SCHOOL_ADMIN'],
-      ['List your institution', '/register?type=INSTITUTION_ADMIN'],
+      ['List my school', '/register?type=SCHOOL_ADMIN'],
+      ['List my institution', '/register?type=INSTITUTION_ADMIN'],
     ],
   },
   { title: 'Plans', links: [['Plans & pricing', '/for-schools']] },
@@ -278,7 +278,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
             href="/register?type=SCHOOL_ADMIN"
             className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-4 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
           >
-            List your school
+            List my school
           </Link>
         </div>
 

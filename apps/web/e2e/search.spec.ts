@@ -46,18 +46,16 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Fees per term', 'Curriculum', 'Type', 'Gender', 'Religion', 'Location'];
+  const all = ['Level', 'Location', 'Religion', 'Fees per term', 'Type', 'Gender'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
     ? all
-    : width >= 1536
+    : width >= 1280
       ? all
-      : width >= 1280
-        ? ['Level', 'Fees per term', 'Curriculum', 'Type', 'Location']
-        : width >= 1024
-          ? ['Level', 'Fees per term', 'Type', 'Location']
-          : ['Level', 'Fees per term'];
+      : width >= 1024
+        ? ['Level', 'Location', 'Religion', 'Fees per term', 'Type']
+        : ['Level', 'Religion', 'Fees per term'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(nameBox(page)).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
@@ -212,6 +210,10 @@ test('AT-10 nonsense query shows the empty state with suggestions', async ({ pag
   await expect(empty.getByRole('link').first()).toBeVisible();
 });
 
+/** Phones have only the Search button of the name box; wider screens also have the one beside the dropdowns. */
+const searchButton = (page: Page) =>
+  page.getByTestId(isPhone(page) ? 'hero-search' : 'search-panel').getByRole('button', { name: /^search$/i });
+
 // The owner replaced the filter sheet with three dropdowns above the list (2026-12-10).
 test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', async ({ page }) => {
   test.skip(!isPhone(page), 'phone layout only');
@@ -223,7 +225,7 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   await choose(page, 'Gender', 'Mixed');
   await expect(page).toHaveURL(/gender=MIXED/);
   await choose(page, 'Religion', 'Catholic');
-  await expect(page).toHaveURL(/gender=MIXED.*religion=CATHOLIC/);
+  await expect(page).toHaveURL(/religion=CATHOLIC.*gender=MIXED/);
   await expect(dropdown(panel, 'Gender')).toContainText('Mixed');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -246,7 +248,7 @@ test('section pages: searching on /schools/primary stays there', async ({ page }
   const panel = page.getByTestId('search-panel');
   await expect(dropdown(panel, 'Level')).toContainText('Primary');
   await nameBox(page).fill('school');
-  await panel.getByRole('button', { name: /^search$/i }).click();
+  await searchButton(page).click();
   await expect(page).toHaveURL(/\/schools\/primary\?q=school$/);
   await page.waitForLoadState('networkidle');
   await choose(page, 'Type', 'Boarding');
@@ -311,12 +313,11 @@ test('Filters: live count, sliders, chosen chips, and a close without applying c
 test('a name search on the same page always finishes', async ({ page }) => {
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
-  const panel = page.getByTestId('search-panel');
   for (const word of ['Primary', 'College', 'Nursery']) {
     await nameBox(page).fill(word);
-    await panel.getByRole('button', { name: /^search$/i }).click();
+    await searchButton(page).click();
     await expect(page).toHaveURL(new RegExp(`q=${word}`));
-    await expect(panel.getByRole('button', { name: /^search$/i })).toBeEnabled();
+    await expect(searchButton(page)).toBeEnabled();
   }
 });
 

@@ -70,7 +70,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
                   )}
                 >
                   <Icon
-                    className={cn('size-4 shrink-0 max-[380px]:hidden', on ? 'text-orange' : '')}
+                    className={cn('size-4 shrink-0 max-[430px]:hidden', on ? 'text-orange' : '')}
                     aria-hidden
                   />
                   <span className="truncate sm:hidden">{t.label.split(' & ')[0]}</span>

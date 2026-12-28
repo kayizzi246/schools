@@ -3,11 +3,28 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Loader2, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import {
+  Award,
+  BedDouble,
+  BookOpen,
+  Church,
+  Clock,
+  FileText,
+  GraduationCap,
+  Landmark,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
-  CURRICULA,
   GENDERS,
   INSTITUTION_TYPES,
   label,
@@ -24,6 +41,7 @@ import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
+import { takeTypedName } from './typed-name';
 import { PanelSelect, type Opt, type PlaceRow, type PlaceSearch } from './panel-select';
 
 /** Where the search is: the phone's location (lat/lng) or a place name. Kept when other boxes change. */
@@ -41,6 +59,7 @@ type Field = {
   any: string;
   options: Opt[] | 'districts' | 'subjects';
   at: At;
+  Icon: LucideIcon;
   /** Phones have no Filters button, so the fees are a dropdown there; wider screens have them in Filters. */
   phoneOnly?: boolean;
   /** Also kept in the Filters dialog (the fees: the dialog has the min–max range with sliders). */
@@ -61,44 +80,88 @@ const LEVELS: Opt[] = [
 
 /**
  * The one search on every search page (owner, 2026-12-11; one row like a property site's search bar, 2026-12-12):
- * name box, the dropdowns (as many as fit), "Filters" for the rest and the advanced filters, then Search.
+ * the dropdowns (as many as fit), "Filters" for the rest and the advanced filters, then Search. From md up they are
+ * one joined bar (owner, 2026-12-28): each dropdown a segment with an icon and its label above the choice.
  * Phones keep all dropdowns in one row (no Filters button, owner 2026-12-12/18) that scrolls sideways, with the name box under it; the
  * whole bar sticks to the top on every screen (owner, 2026-12-18).
  */
 const FIELDS: Record<Category, Field[]> = {
   schools: [
-    { key: 'level', label: 'Level', any: 'All levels', options: LEVELS, at: 'md' },
-    { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
+    { key: 'level', label: 'Level', any: 'All levels', options: LEVELS, at: 'md', Icon: GraduationCap },
+    {
+      key: 'district',
+      label: 'Location',
+      any: 'All locations',
+      options: 'districts',
+      at: 'lg',
+      Icon: MapPin,
+    },
+    {
+      key: 'religion',
+      label: 'Religion',
+      any: 'All religions',
+      options: o(RELIGIONS),
+      at: 'md',
+      Icon: Church,
+    },
     {
       key: 'feesMax',
       label: 'Fees per term',
       any: 'Any fees',
       options: upTo([300_000, 500_000, 800_000, 1_000_000, 1_500_000, 2_500_000]),
       at: 'md', // in the bar on every screen (owner, 2026-12-26)
+      Icon: Wallet,
       alsoInDialog: true,
     },
-    { key: 'curriculum', label: 'Curriculum', any: 'All curricula', options: o(CURRICULA), at: 'xl' },
-    { key: 'boarding', label: 'Type', any: 'Day or boarding', options: o(BOARDING_TYPES), at: 'lg' },
-    { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: '2xl' },
-    { key: 'religion', label: 'Religion', any: 'All religions', options: o(RELIGIONS), at: '2xl' },
+    {
+      key: 'boarding',
+      label: 'Type',
+      any: 'Day or boarding',
+      options: o(BOARDING_TYPES),
+      at: 'lg',
+      Icon: BedDouble,
+    },
+    { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl', Icon: Users },
   ],
   institutions: [
-    { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md' },
-    { key: 'district', label: 'Location', any: 'All locations', options: 'districts', at: 'lg' },
+    { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md', Icon: Landmark },
+    {
+      key: 'district',
+      label: 'Location',
+      any: 'All locations',
+      options: 'districts',
+      at: 'lg',
+      Icon: MapPin,
+    },
     {
       key: 'tuitionMax',
       label: 'Fees per semester',
       any: 'Any fees',
       options: upTo([500_000, 800_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000]),
       at: 'md',
+      Icon: Wallet,
       phoneOnly: true,
     },
-    { key: 'award', label: 'Award', any: 'All awards', options: o(AWARD_LEVELS), at: 'lg' },
-    { key: 'mode', label: 'Study mode', any: 'All study modes', options: o(STUDY_MODES), at: 'xl' },
+    { key: 'award', label: 'Award', any: 'All awards', options: o(AWARD_LEVELS), at: 'lg', Icon: Award },
+    {
+      key: 'mode',
+      label: 'Study mode',
+      any: 'All study modes',
+      options: o(STUDY_MODES),
+      at: 'xl',
+      Icon: Clock,
+    },
   ],
   materials: [
-    { key: 'type', label: 'Type', any: 'All types', options: o(MATERIAL_TYPES), at: 'md' },
-    { key: 'level', label: 'Level', any: 'All levels', options: o(MATERIAL_LEVELS), at: 'lg' },
+    { key: 'type', label: 'Type', any: 'All types', options: o(MATERIAL_TYPES), at: 'md', Icon: FileText },
+    {
+      key: 'level',
+      label: 'Level',
+      any: 'All levels',
+      options: o(MATERIAL_LEVELS),
+      at: 'lg',
+      Icon: GraduationCap,
+    },
     {
       key: 'price',
       label: 'Price',
@@ -108,8 +171,9 @@ const FIELDS: Record<Category, Field[]> = {
         { value: 'PAID', label: 'Paid' },
       ],
       at: 'xl',
+      Icon: Tag,
     },
-    { key: 'subject', label: 'Subject', any: 'All subjects', options: 'subjects', at: 'lg' },
+    { key: 'subject', label: 'Subject', any: 'All subjects', options: 'subjects', at: 'lg', Icon: BookOpen },
   ],
 };
 
@@ -136,8 +200,9 @@ const DIALOG_GRID: Record<At, string> = {
 };
 const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
-const outlineBtn =
-  'inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-3.5 text-[16px] md:text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none';
+/** Filters and Clear inside the joined bar. */
+const barBtn =
+  'inline-flex h-[54px] min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-3.5 text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -205,14 +270,16 @@ export function SearchPanel({
 
   const go = (
     next: Record<string, string>,
-    query: string,
+    /** The name to search for; null = none (Clear). */
+    query: string | null,
     more: Record<string, string> = {},
     typing = false,
   ) => {
     const rest = Object.fromEntries(Object.entries(keep).filter(([k]) => !fields.some((f) => f.key === k)));
+    const name = query === null ? '' : query === q ? takeTypedName(q) : query;
     const loc = Object.fromEntries(LOC_KEYS.map((k) => [k, params[k] ?? '']));
     const href = searchHref(
-      { ...rest, ...loc, ...more, ...next, q: query.trim() || undefined, page: undefined },
+      { ...rest, ...loc, ...more, ...next, q: name.trim() || undefined, page: undefined },
       category,
     );
     setPending(href !== window.location.pathname + window.location.search);
@@ -317,8 +384,8 @@ export function SearchPanel({
       }}
       className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
-      {/* The dropdowns + Filters + Search, centred in the page. The name search sits in the hero band above. */}
-      <div className="md:flex md:items-end md:justify-center md:gap-2 xl:gap-2.5">
+      {/* The dropdowns + Filters + Search in one joined bar. The name search sits in the hero band above. */}
+      <div className="md:flex md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5 md:shadow-[0_10px_28px_-18px_rgba(15,63,34,.45)]">
         {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
         <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
           {fields.map((f) => (
@@ -326,6 +393,7 @@ export function SearchPanel({
               key={f.key}
               label={f.label}
               any={f.any}
+              Icon={f.Icon}
               options={optionsOf(f)}
               value={values[f.key] ?? ''}
               onChange={(v) => {
@@ -336,8 +404,9 @@ export function SearchPanel({
               }}
               places={f.key === 'district' ? places : undefined}
               className={cn(
-                'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:max-w-[240px] md:min-w-[120px] md:flex-[0_1_auto] md:shrink',
+                'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:min-w-0 md:flex-auto',
                 IN_BAR[f.at],
+                f.label.length > 11 && 'md:min-w-[150px]',
                 f.phoneOnly && 'md:hidden',
                 // Room for a long label ("Fees per semester") on one line.
                 f.label.length > 14 && 'max-md:min-w-[168px]',
@@ -346,7 +415,8 @@ export function SearchPanel({
           ))}
         </div>
 
-        <div className="mt-2 flex gap-2 md:mt-0 md:contents">
+        {/* Not on phones (owner, 2026-12-28): each dropdown filters at once and the name box has its own Search. */}
+        <div className="hidden md:contents">
           <Dialog.Root
             open={open}
             onOpenChange={(v) => {
@@ -356,11 +426,10 @@ export function SearchPanel({
             }}
           >
             <Dialog.Trigger asChild>
-              <button type="button" className={cn(outlineBtn, 'max-md:hidden')} data-testid="filters-button">
+              <button type="button" className={barBtn} data-testid="filters-button">
                 <SlidersHorizontal className="size-[18px]" aria-hidden />
                 <span className="md:max-lg:sr-only">Filters</span>
                 {/* One badge per width range, matching what the dialog holds there. */}
-                <span className="md:hidden">{badge(activeExtras)}</span>
                 {ORDER.slice(1).map((at, i) => (
                   <span
                     key={at}
@@ -418,18 +487,6 @@ export function SearchPanel({
             />
           </Dialog.Root>
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-3.5 text-[16px] md:text-[15px] font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80 max-md:flex-1 min-[420px]:px-5"
-          >
-            {pending ? (
-              <Loader2 className="size-[18px] animate-spin" aria-hidden />
-            ) : (
-              <Search className="size-[18px]" aria-hidden />
-            )}
-            <span className="max-[419px]:sr-only">Search</span>
-          </button>
           {dirty && (
             <button
               type="button"
@@ -437,14 +494,27 @@ export function SearchPanel({
               onClick={() => {
                 const empty = Object.fromEntries(fields.map((f) => [f.key, '']));
                 setValues(empty);
-                go(empty, '');
+                go(empty, null);
               }}
-              className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--field-border)] text-navy hover:bg-page max-md:hidden"
+              className={barBtn}
             >
               <RotateCcw className="size-4" aria-hidden />
               <span className="sr-only">Clear search</span>
             </button>
           )}
+
+          <button
+            type="submit"
+            disabled={pending}
+            className="ml-1 inline-flex h-[54px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-[15px] xl:px-6 font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80"
+          >
+            {pending ? (
+              <Loader2 className="size-[18px] animate-spin" aria-hidden />
+            ) : (
+              <Search className="size-[18px]" aria-hidden />
+            )}
+            <span>Search</span>
+          </button>
         </div>
       </div>
     </form>

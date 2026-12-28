@@ -86,7 +86,7 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
             href="/for-schools"
             className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
           >
-            List your school free <ArrowRight className="size-4" aria-hidden />
+            List my school free <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
       </div>

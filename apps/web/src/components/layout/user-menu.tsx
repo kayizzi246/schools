@@ -324,7 +324,7 @@ export function MenuDrawer() {
                       href="/register?type=SCHOOL_ADMIN"
                       className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[16px] font-bold text-white"
                     >
-                      List your school, free <ArrowRight className="size-4" aria-hidden />
+                      List my school, free <ArrowRight className="size-4" aria-hidden />
                     </Link>
                   </>
                 )}

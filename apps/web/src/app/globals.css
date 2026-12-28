@@ -1310,6 +1310,25 @@ body:has(.profile-page) {
   color: inherit;
   font-weight: inherit;
 }
+/* A segment of the joined search bar (bursaries, md up): no box of its own, the label sits inside above the choice. */
+@media (min-width: 768px) {
+  .dd-pill.dd-seg {
+    min-height: 54px;
+    border: 0;
+    border-radius: 10px;
+    padding: 22px 0.75rem 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .dd-pill.dd-seg:hover:not(:disabled),
+  .dd-pill.dd-seg[data-open] {
+    background: #f1f7f3;
+    box-shadow: none;
+  }
+  .dd-pill.dd-seg .dd-chevron {
+    margin-top: -18px;
+  }
+}
 .dd-panel {
   position: fixed;
   inset: auto;

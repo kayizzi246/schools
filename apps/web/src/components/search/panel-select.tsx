@@ -2,7 +2,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { Check, ChevronDown, LocateFixed, MapPin, Search, X } from 'lucide-react';
+import { Check, ChevronDown, LocateFixed, MapPin, Search, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '@/lib/api';
 import { INTER_TEXT } from '@/lib/inter';
@@ -53,6 +53,7 @@ export function PanelSelect({
   onChange,
   className,
   places,
+  Icon,
 }: {
   label: string;
   /** The "no filter" choice, shown first, e.g. "All districts". */
@@ -62,6 +63,8 @@ export function PanelSelect({
   onChange: (value: string) => void;
   className?: string;
   places?: PlaceSearch;
+  /** From md up: a segment of the joined search bar, with this icon beside the label (without it: a box of its own). */
+  Icon?: LucideIcon;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -304,7 +307,7 @@ export function PanelSelect({
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       {/* Label on the box's top border on phones; above the box, like a form field, from md up. */}
-      <div className={cn('relative md:flex md:flex-col md:gap-1.5', className)}>
+      <div className={cn('relative', Icon ? 'md:px-1' : 'md:flex md:flex-col md:gap-1.5', className)}>
         <Popover.Trigger asChild>
           <button
             type="button"
@@ -316,6 +319,10 @@ export function PanelSelect({
                 ? 'border-navy text-navy'
                 : 'border-[var(--field-border)] text-[#111111] hover:border-navy',
               open && 'border-navy',
+              Icon && [
+                'md:h-[54px] md:items-end md:rounded-[10px] md:border-0 md:pr-2.5 md:pb-2 md:pl-3 md:hover:bg-[#f1f7f3] md:focus-visible:ring-2 md:focus-visible:ring-[#2a7a4f]/50',
+                (chosen || open) && 'md:bg-[#e6f4e9] md:hover:bg-[#e6f4e9]',
+              ],
             )}
           >
             <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
@@ -324,6 +331,7 @@ export function PanelSelect({
             <ChevronDown
               className={cn(
                 'size-[18px] shrink-0 text-navy transition-transform duration-200',
+                Icon && 'md:self-center',
                 open && 'rotate-180',
               )}
               strokeWidth={2.5}
@@ -333,8 +341,14 @@ export function PanelSelect({
         </Popover.Trigger>
         <span
           id={`${id}-label`}
-          className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
+          className={cn(
+            'pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:bg-transparent md:px-0',
+            Icon
+              ? 'md:top-1.5 md:right-3 md:left-4 md:flex md:items-center md:gap-1.5 md:text-[13px] md:whitespace-nowrap md:text-muted'
+              : 'md:static md:order-first md:text-[13.5px] md:leading-5',
+          )}
         >
+          {Icon && <Icon className="hidden size-3.5 shrink-0 text-navy md:block" aria-hidden />}
           {label}
         </span>
       </div>

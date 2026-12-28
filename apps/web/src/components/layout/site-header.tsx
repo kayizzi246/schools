@@ -26,15 +26,15 @@ const LINKS: NavLink[] = [
   },
   {
     label: 'Universities',
-    href: '/institutions',
-    on: (w) =>
-      cat(w) === 'institutions' ||
-      /^\/(institutions|universities|colleges|vocational|programmes|courses)(\/|$)/.test(w.path),
+    href: '/universities',
+    on: (w) => w.path === '/universities',
   },
   {
-    label: 'E-Learning',
-    href: '/materials',
-    on: (w) => cat(w) === 'materials' || w.path.startsWith('/materials'),
+    label: 'Institutions',
+    href: '/institutions',
+    on: (w) =>
+      w.path !== '/universities' &&
+      (cat(w) === 'institutions' || /^\/(institutions|programmes|courses)(\/|$)/.test(w.path)),
   },
   { label: 'Bursaries', href: '/bursaries', on: (w) => w.path.startsWith('/bursaries') },
   {

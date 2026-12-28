@@ -132,14 +132,16 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   )}
                 >
                   {l ? label(l) : 'All levels'}
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 text-[12px] leading-[18px] tabular-nums',
-                      on ? 'bg-white/20' : 'bg-white/10',
-                    )}
-                  >
-                    {n}
-                  </span>
+                  {n > 0 && (
+                    <span
+                      className={cn(
+                        'rounded-full px-1.5 text-[12px] leading-[18px] tabular-nums',
+                        on ? 'bg-white/20' : 'bg-white/10',
+                      )}
+                    >
+                      {n}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -155,19 +157,21 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
       {/* Full-width white search bar that sticks under the header, like the other directories. */}
       <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white shadow-[0_6px_16px_-12px_rgba(15,63,34,.35)]">
-        <div className="container-wide">
+        <div className="container-wide py-3 md:py-3.5">
+          {/* md up: the same joined bar as the schools and universities search (owner, 2026-12-28). */}
           <form
             action="/bursaries"
-            className="flex flex-col gap-2 py-3 md:flex-row md:items-end md:gap-2.5 md:py-3"
+            className="flex flex-col gap-2 md:flex-row md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5 md:shadow-[0_10px_28px_-18px_rgba(15,63,34,.45)]"
           >
             {p.level && <input type="hidden" name="level" value={p.level} />}
-            <div className="relative min-w-0 md:flex md:flex-[1_1_320px] md:flex-col md:gap-1.5">
+            <div className="relative min-w-0 md:flex-[1_1_320px]">
               <label htmlFor="bursary-q" className={fieldLabel}>
-                School or keyword
+                <Search className="size-3.5 text-navy" aria-hidden />
+                Search by name
               </label>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted md:hidden"
                   aria-hidden
                 />
                 <BursaryQuery
@@ -175,14 +179,15 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   defaultValue={p.q}
                   className={cn(
                     box,
-                    'pl-11 placeholder:font-extrabold placeholder:text-[#111111] [&::-webkit-search-cancel-button]:appearance-none',
+                    'pl-11 placeholder:font-extrabold placeholder:text-[#111111] md:pl-3 md:placeholder:font-[600] [&::-webkit-search-cancel-button]:appearance-none',
                   )}
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 md:contents">
-              <div className="md:flex md:w-[210px] md:flex-col md:gap-1.5">
+              <div className="relative md:w-[210px]">
                 <label htmlFor="bursary-district" className={fieldLabel}>
+                  <MapPin className="size-3.5 text-navy" aria-hidden />
                   District
                 </label>
                 <DropdownInput
@@ -191,12 +196,13 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   name="district"
                   defaultValue={p.district}
                   placeholder="All districts"
-                  className="dd-pill"
+                  className="dd-pill dd-seg"
                   options={lists.districts.map((d) => ({ value: d.slug, label: d.name }))}
                 />
               </div>
-              <div className="md:flex md:w-[190px] md:flex-col md:gap-1.5">
+              <div className="relative md:w-[190px]">
                 <label htmlFor="bursary-cover" className={fieldLabel}>
+                  <HandCoins className="size-3.5 text-navy" aria-hidden />
                   Covers
                 </label>
                 <DropdownInput
@@ -205,7 +211,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                   name="cover"
                   defaultValue={p.cover}
                   placeholder="Any cover"
-                  className="dd-pill"
+                  className="dd-pill dd-seg"
                   options={[
                     { value: 'FULL', label: 'Full fees' },
                     { value: 'PARTIAL', label: 'Part of fees' },
@@ -215,7 +221,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
             </div>
             <button
               type="submit"
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[16px] font-extrabold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-5 text-[16px] font-[600] text-white md:h-[54px] md:rounded-[10px] md:text-[15px] xl:px-6 transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
             >
               <Search className="size-[18px]" aria-hidden /> Search
             </button>
@@ -513,7 +519,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 href="/for-schools"
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
               >
-                List your school free <ArrowRight className="size-4" aria-hidden />
+                List my school free <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
           </aside>
@@ -542,5 +548,6 @@ const COLS = 'xl:grid-cols-[44px_minmax(0,2.2fr)_128px_minmax(0,1.3fr)_minmax(17
 const col = 'flex flex-col justify-center self-stretch xl:border-l xl:border-[#e3e8ee] xl:pl-3';
 /** Search-bar field, the same box as the schools and universities search bar. */
 const box =
-  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none';
-const fieldLabel = 'max-md:sr-only md:text-[13px] md:leading-5 md:font-semibold md:text-ink';
+  'h-12 w-full rounded-full border-2 border-[var(--field-border)] bg-white px-4 text-[16px] font-extrabold text-[#111111] transition-colors hover:border-navy/50 focus-visible:border-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/15 focus-visible:outline-none md:h-[54px] md:rounded-[10px] md:border-0 md:pt-[22px] md:pb-1 md:text-[15px] md:font-[600] md:hover:bg-[#f1f7f3]';
+const fieldLabel =
+  'max-md:sr-only md:pointer-events-none md:absolute md:top-1.5 md:left-3 md:z-10 md:flex md:items-center md:gap-1.5 md:text-[13px] md:leading-4 md:text-muted';

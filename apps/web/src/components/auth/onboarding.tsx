@@ -111,7 +111,7 @@ export function Onboarding({ google, sms, mail }: { google: boolean; sms: boolea
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
-  // Links such as "List your school" already say who it is.
+  // Links such as "List my school" already say who it is.
   const asked =
     ACCOUNT_TYPES.find((t) => t.role === params.get('type'))?.role ?? (isVisitor(next) ? 'LEARNER' : '');
   const [f, setF] = useState<SignUp>({

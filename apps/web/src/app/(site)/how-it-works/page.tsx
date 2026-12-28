@@ -83,7 +83,7 @@ const SCHOOLS: Step[] = [
     Icon: Building2,
     text: (
       <>
-        <b>List your school for free</b>: fees, levels, admissions, photos and contacts.
+        <b>List my school for free</b>: fees, levels, admissions, photos and contacts.
       </>
     ),
   },
@@ -169,7 +169,10 @@ function Block({
     >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
-        <h2 id={`${id}-t`} className="mt-2 text-[25px] font-extrabold tracking-tight text-ink md:text-[29px]">
+        <h2
+          id={`${id}-t`}
+          className="mt-2 text-[25px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]"
+        >
           {title}
         </h2>
       </div>
@@ -192,7 +195,7 @@ export default function HowItWorksPage() {
       <GlowBand>
         <header className="mx-auto max-w-2xl px-3 pt-8 pb-7 text-center md:pt-10">
           <h1 className="text-[35px] leading-tight font-[900] tracking-tight text-white md:text-[45px]">
-            How It Works
+            How it works
           </h1>
           <p className="mt-3 text-[16px] text-white/85 md:text-[17px]">
             Find the school or course that fits your child, with verified listings, clear fees and easy
@@ -244,13 +247,13 @@ export default function HowItWorksPage() {
                 href="/register?type=SCHOOL_ADMIN"
                 className={`${btn} bg-navy text-white hover:bg-navy-deep`}
               >
-                List your school <ArrowRight className="size-4" aria-hidden />
+                List my school <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/register?type=INSTITUTION_ADMIN"
                 className={`${btn} border border-line text-navy hover:bg-page`}
               >
-                List your institution
+                List my institution
               </Link>
               <Link href="/for-schools" className={`${btn} text-navy hover:underline`}>
                 Plans & pricing
@@ -263,7 +266,10 @@ export default function HowItWorksPage() {
           aria-labelledby="promises-t"
           className="my-3 rounded-[24px] bg-[#f4f7f5] px-4 py-8 md:px-6 md:py-10"
         >
-          <h2 id="promises-t" className="text-center text-[23px] font-extrabold tracking-tight text-ink">
+          <h2
+            id="promises-t"
+            className="text-center text-[25px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]"
+          >
             What you can trust
           </h2>
           <ul className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-3">
@@ -282,7 +288,7 @@ export default function HowItWorksPage() {
           <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
             Verified schools and easy comparisons
           </p>
-          <h2 className="mx-auto mt-3 max-w-md text-[27px] leading-tight font-extrabold tracking-tight text-ink md:text-[31px]">
+          <h2 className="mx-auto mt-3 max-w-md text-[27px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]">
             Your next school is just a search away!
           </h2>
           <Link href="/schools" className={`${btn} mt-5 bg-navy text-white hover:bg-navy-deep`}>

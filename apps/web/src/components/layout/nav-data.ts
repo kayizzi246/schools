@@ -88,7 +88,7 @@ export const NAV: NavEntry[] = [
       eyebrow: 'Run a school?',
       title: 'List it for free and get messages from parents.',
       href: '/register?type=SCHOOL_ADMIN',
-      cta: 'List your school',
+      cta: 'List my school',
     },
   },
   {

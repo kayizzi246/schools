@@ -59,7 +59,7 @@ export function GoldYear({ className }: { className?: string }) {
   return (
     <p
       aria-hidden
-      className={cn(className, 'font-heading leading-none font-[800] tracking-[-0.05em] tabular-nums')}
+      className={cn(className, 'font-heading leading-none font-[900] tracking-[-0.05em] tabular-nums')}
     >
       <span className="inline-flex">
         {['2', '0', '2'].map((d, i) => (

@@ -14,7 +14,7 @@ export function Hero({ content }: { content: SiteContent }) {
       <HeroIcons />
       <div className="container-page pt-10 pb-12 md:pt-14 md:pb-16 lg:pt-20 lg:pb-20">
         <div className="mx-auto text-center">
-          <h1 className="text-[34px] leading-[1.05] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[40px] lg:text-[52px] xl:text-[60px]">
+          <h1 className="text-[29px] leading-[1.1] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[34px] lg:text-[42px] xl:text-[48px]">
             {content.heroBefore}{' '}
             <span className="relative inline-block whitespace-nowrap text-[#6ee7a0]">
               {content.heroHighlight}

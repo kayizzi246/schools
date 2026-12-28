@@ -5,7 +5,7 @@
   /* Geist for headings, Inter for all other text (owner, 2026-12-26; before: one family, Open Sans). */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
@@ -146,8 +146,8 @@ html:has(.dash-dark),
   h3,
   h4 {
     @apply font-heading text-ink;
-    /* Headings in Geist at the heaviest weight (owner, 2026-12-26). */
-    font-weight: 900;
+    /* One font for everything: Inter (owner, 2026-12-28; before: Geist for headings). */
+    font-weight: 800;
   }
   h5,
   h6 {
@@ -314,6 +314,25 @@ html:has(.dash-dark),
   @apply mx-auto w-full max-w-[1600px] px-4 md:px-6 xl:px-8;
 }
 
+/* One vertical rhythm for the public pages (owner, 2026-12-28): 32px between sections on phones, 48px from md up. */
+@utility section-y {
+  @apply py-8 md:py-12;
+}
+@utility section-t {
+  @apply pt-8 md:pt-12;
+}
+@utility section-b {
+  @apply pb-8 md:pb-12;
+}
+/* A page with its own background: carries it over the layout's bottom padding, down to the footer. */
+@utility page-end {
+  @apply -mb-8 pb-8 md:-mb-12 md:pb-12;
+}
+/* The body of a list page (schools, universities, materials, bursaries). */
+@utility list-y {
+  @apply py-4 md:py-6;
+}
+
 /* Same width and side padding as container-wide (owner, 2026-12-14: "nice alignment"), so every page's content
    lines up with the header, the search pages and the footer. */
 @utility container-page {
@@ -338,7 +357,7 @@ html:has(.dash-dark),
   --text-3xl--line-height: 2.1875rem;
 }
 
-/* Inter for the text (headings stay Geist via --font-heading): search pages and the footer (owner, 2026-12-26). */
+/* Inter, like the rest of the site; kept for the parts that set it themselves (search pages, footer). */
 .inter-text {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);

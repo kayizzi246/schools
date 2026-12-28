@@ -32,7 +32,7 @@ const PARENTS: Step[] = [
     Icon: Search,
     text: (
       <>
-        <b>Search</b> by level, district, fees and boarding, or for courses and study materials.
+        <b>Search</b> by level, place and fees.
       </>
     ),
   },
@@ -40,7 +40,7 @@ const PARENTS: Step[] = [
     Icon: BadgeCheck,
     text: (
       <>
-        Every result is a <b>verified listing</b>, checked by our team before it goes live.
+        <b>Trust it</b>. We verify every listing.
       </>
     ),
   },
@@ -48,7 +48,7 @@ const PARENTS: Step[] = [
     Icon: Heart,
     text: (
       <>
-        <b>Save</b> the ones you like and come back to them from any phone or computer.
+        <b>Save</b> the ones you like.
       </>
     ),
   },
@@ -56,7 +56,7 @@ const PARENTS: Step[] = [
     Icon: GitCompare,
     text: (
       <>
-        <b>Compare up to 3</b> side by side: fees, levels, facilities and reviews.
+        <b>Compare</b> up to 3 side by side.
       </>
     ),
   },
@@ -64,7 +64,7 @@ const PARENTS: Step[] = [
     Icon: MessageSquare,
     text: (
       <>
-        <b>Send a free message</b>. The school sees your name, phone and message and replies to you.
+        <b>Send a message</b>, free. The school sees your name and phone.
       </>
     ),
   },
@@ -72,7 +72,7 @@ const PARENTS: Step[] = [
     Icon: Star,
     text: (
       <>
-        <b>Leave a review</b>: one per person for each school or material, read by our team before it shows.
+        <b>Review</b> it. We read reviews before they show.
       </>
     ),
   },
@@ -83,7 +83,7 @@ const SCHOOLS: Step[] = [
     Icon: Building2,
     text: (
       <>
-        <b>List my school for free</b>: fees, levels, admissions, photos and contacts.
+        <b>List it</b> free: fees, photos and contacts.
       </>
     ),
   },
@@ -91,8 +91,7 @@ const SCHOOLS: Step[] = [
     Icon: ClipboardCheck,
     text: (
       <>
-        <b>We check it</b> before it goes live. Later changes to fees, programmes or documents are checked
-        again; the approved version stays visible meanwhile.
+        <b>We check it</b>, then it goes live. We also check later changes.
       </>
     ),
   },
@@ -100,7 +99,7 @@ const SCHOOLS: Step[] = [
     Icon: Inbox,
     text: (
       <>
-        <b>Get messages</b> from parents and students and answer them from your inbox.
+        <b>Get messages</b> and reply from your inbox.
       </>
     ),
   },
@@ -110,14 +109,14 @@ const PROMISES: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: ShieldCheck,
     title: 'Verified only',
-    body: 'Only checked listings and materials appear in search.',
+    body: 'Only checked listings show.',
   },
   {
     Icon: Tag,
     title: 'Featured is labelled',
-    body: 'Paid places say “Featured”, match your search and are never part of rankings.',
+    body: 'Paid places always say “Featured”.',
   },
-  { Icon: Star, title: 'Moderated reviews', body: 'Read before publishing, one per person for each item.' },
+  { Icon: Star, title: 'Moderated reviews', body: 'One per person, read first.' },
 ];
 
 /** Numbered steps down a dashed line, like a checklist. */
@@ -165,13 +164,13 @@ function Block({
     <section
       id={id}
       aria-labelledby={`${id}-t`}
-      className={cn('scroll-mt-28 py-8 md:py-10', tint && 'my-3 rounded-[24px] bg-[#f4f7f5] px-4 md:px-6')}
+      className={cn('section-y scroll-mt-28', tint && 'mb-4 rounded-[24px] bg-[#f4f7f5] px-4 md:px-6')}
     >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
         <h2
           id={`${id}-t`}
-          className="mt-2 text-[25px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]"
+          className="mt-2 text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]"
         >
           {title}
         </h2>
@@ -190,17 +189,14 @@ const btn =
 export default function HowItWorksPage() {
   return (
     // White right down to the footer (covers the layout's bottom padding).
-    <div className="-mb-10 bg-white pb-10">
+    <div className="page-end bg-white">
       {/* Black and green top band (owner, 2026-12-12). */}
       <GlowBand>
-        <header className="mx-auto max-w-2xl px-3 pt-8 pb-7 text-center md:pt-10">
-          <h1 className="text-[35px] leading-tight font-[900] tracking-tight text-white md:text-[45px]">
+        <header className="mx-auto max-w-2xl px-3 pt-6 pb-6 text-center md:pt-8 md:pb-8">
+          <h1 className="text-[35px] leading-tight font-[800] tracking-tight text-white md:text-[45px]">
             How it works
           </h1>
-          <p className="mt-3 text-[16px] text-white/85 md:text-[17px]">
-            Find the school or course that fits your child, with verified listings, clear fees and easy
-            comparisons.
-          </p>
+          <p className="mt-3 text-[16px] text-white/85 md:text-[17px]">Search, compare, contact.</p>
           <nav aria-label="On this page" className="mt-5 flex flex-wrap justify-center gap-2 text-[14px]">
             {[
               ['#parents', 'Parents & students'],
@@ -262,13 +258,10 @@ export default function HowItWorksPage() {
           }
         />
 
-        <section
-          aria-labelledby="promises-t"
-          className="my-3 rounded-[24px] bg-[#f4f7f5] px-4 py-8 md:px-6 md:py-10"
-        >
+        <section aria-labelledby="promises-t" className="section-y rounded-[24px] bg-[#f4f7f5] px-4 md:px-6">
           <h2
             id="promises-t"
-            className="text-center text-[25px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]"
+            className="text-center text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]"
           >
             What you can trust
           </h2>
@@ -284,15 +277,12 @@ export default function HowItWorksPage() {
         </section>
 
         {/* Closing call to action, soft light from both sides */}
-        <section className="relative isolate overflow-hidden rounded-[18px] border border-line bg-white px-5 py-10 text-center">
-          <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">
-            Verified schools and easy comparisons
-          </p>
-          <h2 className="mx-auto mt-3 max-w-md text-[27px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] md:text-[31px]">
-            Your next school is just a search away!
+        <section className="relative isolate section-t overflow-hidden bg-white px-5 text-center">
+          <h2 className="mx-auto max-w-md text-[27px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]">
+            Ready to find a school?
           </h2>
           <Link href="/schools" className={`${btn} mt-5 bg-navy text-white hover:bg-navy-deep`}>
-            Get started <ArrowRight className="size-4" aria-hidden />
+            Start searching <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>
       </div>

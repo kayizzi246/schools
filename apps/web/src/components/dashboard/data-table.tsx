@@ -13,9 +13,14 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { cn } from '@/lib/utils';
 
 export type { ColumnDef } from '@tanstack/react-table';
+
+/** Up to three page numbers round the open one (so it fits a 360px phone). */
+function pagesAround(at: number, count: number) {
+  const from = Math.max(0, Math.min(at - 1, count - 3));
+  return Array.from({ length: Math.min(3, count) }, (_, i) => from + i);
+}
 
 /**
  * Data table (owner, 2026-12-14: "TanStack Table"): shadcn/ui table look with a search box, sortable columns (click a
@@ -83,9 +88,9 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[12px] ring-1 ring-[#e6eaef]">
+      <div className="dash-table">
         <Table style={{ minWidth }}>
-          <TableHeader className="bg-[#f7f9fa]">
+          <TableHeader>
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id} className="hover:bg-transparent">
                 {hg.headers.map((h) => {
@@ -100,7 +105,7 @@ export function DataTable<T>({
                         <button
                           type="button"
                           onClick={h.column.getToggleSortingHandler()}
-                          className="-mx-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[6px] px-1 uppercase hover:text-ink"
+                          className="-mx-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[6px] px-1"
                         >
                           {flexRender(h.column.columnDef.header, h.getContext())}
                           {sort === 'asc' ? (
@@ -145,28 +150,35 @@ export function DataTable<T>({
           <p aria-live="polite">
             {from}–{to} of {total}
           </p>
-          <div className="flex gap-2">
-            {(
-              [
-                ['Previous page', ChevronLeft, () => table.previousPage(), !table.getCanPreviousPage()],
-                ['Next page', ChevronRight, () => table.nextPage(), !table.getCanNextPage()],
-              ] as const
-            ).map(([text, Icon, go, off]) => (
+          <nav aria-label="Pages" className="dash-pages flex gap-2">
+            <button
+              type="button"
+              aria-label="Previous page"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            {pagesAround(pageIndex, table.getPageCount()).map((p) => (
               <button
-                key={text}
+                key={p}
                 type="button"
-                aria-label={text}
-                onClick={go}
-                disabled={off}
-                className={cn(
-                  'grid size-10 cursor-pointer place-items-center rounded-[10px] bg-white text-ink ring-1 ring-[#e1e6eb] hover:bg-[#f6f7f9]',
-                  'disabled:cursor-default disabled:opacity-40',
-                )}
+                aria-label={`Page ${p + 1}`}
+                aria-current={p === pageIndex ? 'page' : undefined}
+                onClick={() => table.setPageIndex(p)}
               >
-                <Icon className="size-4" aria-hidden />
+                {p + 1}
               </button>
             ))}
-          </div>
+            <button
+              type="button"
+              aria-label="Next page"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          </nav>
         </div>
       )}
     </div>

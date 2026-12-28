@@ -16,20 +16,20 @@ type Help = { title: string; href: string; Icon: LucideIcon; tone: string };
 
 const CTA: Record<Category, { title: string; text: string; button: string; href: string }> = {
   schools: {
-    title: 'Not sure which school fits?',
-    text: 'Compare up to 3 side by side.',
+    title: 'Not sure which one?',
+    text: 'Up to 3, side by side.',
     button: 'Compare schools',
     href: '#compare',
   },
   institutions: {
     title: 'Choosing a course?',
-    text: 'Compare up to 3 side by side.',
+    text: 'Up to 3, side by side.',
     button: 'Compare programmes',
     href: '#compare',
   },
   materials: {
     title: 'Revise for free',
-    text: 'Past papers, notes and guides.',
+    text: 'Papers, notes and guides.',
     button: 'Free materials',
     href: '/materials?price=FREE',
   },

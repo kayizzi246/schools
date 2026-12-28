@@ -11,9 +11,8 @@ export const SITE_CONTENT_DEFAULTS = {
   /** Drawn in light green with the orange stroke. */
   heroHighlight: 'right school',
   heroAfter: 'for your child',
-  heroText:
-    'Compare schools, universities and colleges across Uganda, with real fees, reviews and results, all checked by our team.',
-  heroTextPhone: 'Real fees, reviews and results, checked by our team.',
+  heroText: 'Real fees, reviews and results. All verified.',
+  heroTextPhone: 'Real fees, reviews and results. All verified.',
   /* Home: strip above the menu */
   stripOn: true,
   stripTitle: 'New year, new students.',
@@ -30,7 +29,7 @@ export const SITE_CONTENT_DEFAULTS = {
   linkedin: '',
   youtube: '',
   /* Footer */
-  footerText: 'Verified schools, universities, colleges and study materials across Uganda.',
+  footerText: 'Verified schools and colleges in Uganda.',
 };
 export type SiteContent = typeof SITE_CONTENT_DEFAULTS;
 

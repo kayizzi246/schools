@@ -282,7 +282,7 @@ export function MetricArea({
             accessibilityLayer={false}
             data={data}
             // Labels like "360K" need the whole width; plain small numbers do not.
-            margin={{ top: 10, right: 10, bottom: 0, left: axisFormat === fmt ? -18 : -2 }}
+            margin={{ top: 10, right: 20, bottom: 0, left: axisFormat === fmt ? -18 : -2 }}
           >
             <defs>
               <linearGradient id={`metric-${id}`} x1="0" x2="0" y1="0" y2="1">
@@ -317,7 +317,7 @@ export function MetricArea({
               />
             )}
             <Tooltip
-              cursor={{ stroke: color, strokeOpacity: 0.35, strokeWidth: 2 }}
+              cursor={{ stroke: 'var(--chart-column, #8a93a8)', strokeOpacity: 0.22, strokeWidth: 34 }}
               content={(p) => (
                 <ChartTooltip
                   active={p.active}

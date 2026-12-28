@@ -113,7 +113,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
     <>
       {/* Dark band like the schools and universities pages: level switch (with counts), title, one line. */}
       <GlowBand>
-        <div className="container-page py-3 md:py-5 md:text-center">
+        <div className="container-page py-4 md:py-7 md:text-center">
           <nav
             aria-label="Level"
             className="flex gap-1 overflow-x-auto rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none] md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
@@ -146,11 +146,11 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               );
             })}
           </nav>
-          <h1 className="mt-3 text-[22px] leading-tight font-[900] tracking-[-0.02em] text-white md:text-[30px]">
+          <h1 className="mt-4 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[34px]">
             {p.level ? `${label(p.level)} bursaries` : 'Bursaries & scholarships'}
           </h1>
-          <p className="mt-1 max-w-2xl text-[14px] text-white/85 md:mx-auto md:text-[15px]">
-            Help with school and university fees from verified schools, universities and colleges in Uganda.
+          <p className="mt-1.5 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
+            Help with fees from verified schools.
           </p>
         </div>
       </GlowBand>
@@ -229,12 +229,12 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
         </div>
       </div>
 
-      <div className="container-wide py-3">
+      <div className="container-wide list-y">
         <h2 className="sr-only">
           {p.level ? `${label(p.level)} bursaries` : 'Open bursaries'} ({data?.total ?? 0})
         </h2>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
           <div className="min-w-0 space-y-3">
             {(p.q || p.district || p.cover) && (
               <div className="flex flex-wrap items-center gap-2">
@@ -271,7 +271,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <p className="mt-1 text-muted">
                   {filtered
                     ? 'Try another level or district, or clear the search.'
-                    : 'Schools add them during the year. You can also ask a school if it helps with fees.'}
+                    : 'Check again soon, or ask a school.'}
                 </p>
                 <Link
                   href={filtered ? '/bursaries' : '/schools'}
@@ -502,9 +502,9 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <ShieldCheck className="size-5 text-orange" aria-hidden />
               </span>
               <ul className="mt-3 space-y-2.5 text-[14.5px] leading-relaxed text-white/90">
-                <li>Every bursary here is checked by our team, and only verified schools can list one.</li>
-                <li>Applying is free. Never pay anyone to “secure” a bursary.</li>
-                <li>Closed bursaries leave the list after their deadline.</li>
+                <li>Every bursary is checked by us.</li>
+                <li>Applying is free. Never pay for one.</li>
+                <li>Closed ones leave the list.</li>
               </ul>
             </div>
             <div className="rounded-[14px] p-4 ring-1 ring-[#e3e8ee]">
@@ -512,9 +512,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 <School className="size-5" aria-hidden />
               </span>
               <p className="mt-3 text-[17px] font-extrabold text-ink">Do you offer bursaries?</p>
-              <p className="mt-1 text-[14.5px] text-muted">
-                Schools and universities add them in their dashboard under Bursaries.
-              </p>
+              <p className="mt-1 text-[14.5px] text-muted">Add them in your dashboard.</p>
               <Link
                 href="/for-schools"
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"

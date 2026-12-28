@@ -68,6 +68,12 @@ export interface RowData {
   compare: Parameters<typeof CompareButton>[0]['category'];
 }
 
+const MEDALS = [
+  'bg-[linear-gradient(145deg,#ffe08a,#f2b01e)] text-[#5a3b00] shadow-[inset_0_0_0_2px_rgba(255,255,255,.55)]',
+  'bg-[linear-gradient(145deg,#f3f5f8,#c3cbd6)] text-[#2f3a47] shadow-[inset_0_0_0_2px_rgba(255,255,255,.6)]',
+  'bg-[linear-gradient(145deg,#f6cba4,#d98e55)] text-[#4a2300] shadow-[inset_0_0_0_2px_rgba(255,255,255,.45)]',
+];
+
 /** One star, "4.7" and the number of reviews, on one line. */
 function Rating({ value, count }: { value: number; count: number }) {
   if (!count) return <p className="text-[13.5px] text-muted">No reviews</p>;
@@ -94,19 +100,23 @@ export function ListingRow({
   rank,
   d,
   numbered = true,
+  medals = false,
 }: {
   item: RowItem;
   rank: number | null;
   d: RowData;
   numbered?: boolean;
+  /** Gold, silver and bronze for the first three: only where the rank is by reviews (the home page). */
+  medals?: boolean;
 }) {
   const showLead = numbered || !!result.featured;
   const chips = d.chips.filter(Boolean) as string[];
   const more = chips.length - 4;
+  const medal = medals && rank !== null ? MEDALS[rank - 1] : undefined;
   return (
     <article
       className={cn(
-        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-colors xl:px-3 xl:py-1.5',
+        'grid items-center gap-x-3 rounded-[16px] text-ink ring-1 transition-[transform,box-shadow] duration-200 hover:shadow-[0_14px_28px_-20px_rgba(15,63,34,.55)] motion-safe:hover:-translate-y-0.5 xl:px-3 xl:py-1.5',
         CARD_SM,
         showLead ? RANK_COLS : PLAIN_COLS,
         'bg-white ring-[#e3e8ee]',
@@ -122,7 +132,10 @@ export function ListingRow({
           </span>
         ) : (
           <span
-            className="inline-flex size-8 items-center justify-center rounded-full bg-page text-[14px] font-extrabold text-navy"
+            className={cn(
+              'inline-flex items-center justify-center rounded-full font-extrabold',
+              medal ? `size-10 text-[16px] ${medal}` : 'size-8 bg-page text-[14px] text-navy',
+            )}
             aria-label={`Rank ${rank}`}
           >
             {rank}
@@ -175,7 +188,13 @@ export function ListingRow({
           {/* relative: keeps the hidden "stars from" text inside the clipped line, or it widens the page on phones. */}
           <p className="relative mt-0.5 flex items-center gap-x-2 text-[13.5px] whitespace-nowrap text-muted overflow-hidden">
             {!result.featured && numbered && rank !== null && (
-              <span className="shrink-0 font-extrabold text-navy xl:hidden" aria-label={`Rank ${rank}`}>
+              <span
+                className={cn(
+                  'shrink-0 font-extrabold xl:hidden',
+                  medal ? `rounded-full px-2 leading-5 ${medal}` : 'text-navy',
+                )}
+                aria-label={`Rank ${rank}`}
+              >
                 #{rank}
               </span>
             )}
@@ -385,7 +404,15 @@ function material(r: MaterialResult): RowData {
   };
 }
 
-export function ResultCard({ result, rank = null }: { result: SearchResult; rank?: number | null }) {
+export function ResultCard({
+  result,
+  rank = null,
+  medals,
+}: {
+  result: SearchResult;
+  rank?: number | null;
+  medals?: boolean;
+}) {
   const d =
     result.kind === 'school'
       ? school(result)
@@ -394,7 +421,7 @@ export function ResultCard({ result, rank = null }: { result: SearchResult; rank
         : result.kind === 'institution'
           ? institution(result)
           : material(result);
-  return <ListingRow item={result} rank={result.featured ? null : rank} d={d} />;
+  return <ListingRow item={result} rank={result.featured ? null : rank} d={d} medals={medals} />;
 }
 
 /** Column titles above the ranked list (desktop only; each row also reads well on its own). */

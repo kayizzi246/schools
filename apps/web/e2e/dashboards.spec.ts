@@ -146,7 +146,7 @@ test('dashboard home: activity by number and days, and a day in the calendar', a
 test('a university reads about students, and its plans list only what it really gets', async ({ page }) => {
   await login(page, '+256700000005');
   await page.goto('/dashboard/institution');
-  await expect(page.getByRole('heading', { name: 'Get more students' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your week' })).toBeVisible();
   await expect(page.getByText('Answer every student')).toBeVisible();
   await page.goto('/dashboard/institution/plans');
   const premium = page.getByRole('region', { name: 'Premium' });
@@ -155,7 +155,7 @@ test('a university reads about students, and its plans list only what it really 
   await expect(page.locator('main')).not.toContainText('FEATURED');
 });
 
-test('only the super admin gets the dark menu and the numbers page', async ({ page }) => {
+test('only the super admin gets the numbers page', async ({ page }) => {
   await login(page, '+256700000010');
   await page.goto('/dashboard/admin');
   await expect(page.getByRole('heading', { name: 'Overall progress' })).toBeVisible();
@@ -179,6 +179,6 @@ test('only the super admin gets the dark menu and the numbers page', async ({ pa
   await page.context().clearCookies();
   await login(page, '+256700000009'); // a moderator
   await page.goto('/dashboard/admin');
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('.dash-super')).toHaveCount(0);
 });

@@ -8,17 +8,17 @@ export const CATEGORY_HEADING: Record<Category, { tab: string; title: string; su
   schools: {
     tab: 'Schools',
     title: 'Find a school',
-    sub: 'Nursery, primary and secondary schools across Uganda, checked by our team.',
+    sub: 'Nursery, primary and secondary, all verified.',
   },
   institutions: {
     tab: 'Universities & colleges',
     title: 'Universities & colleges',
-    sub: 'Programmes and courses at universities, colleges and institutes, with tuition and intakes.',
+    sub: 'Courses, tuition and intakes.',
   },
   materials: {
     tab: 'E-Learning',
     title: 'E-Learning materials',
-    sub: 'Notes, past papers, revision guides, e-books and video lessons from verified teachers.',
+    sub: 'Past papers, notes and video lessons.',
   },
 };
 
@@ -46,7 +46,7 @@ export function SearchHero({
   const head = CATEGORY_HEADING[category];
   return (
     <GlowBand>
-      <div className="container-page py-3 md:py-5 md:text-center">
+      <div className="container-page py-4 md:py-7 md:text-center">
         <nav
           aria-label="Directories"
           className="grid grid-cols-3 gap-1 rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
@@ -86,12 +86,12 @@ export function SearchHero({
           </nav>
         )}
         <h1
-          className="mt-3 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-white md:text-[28px]"
+          className="mt-4 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[34px]"
           data-testid="search-heading"
         >
           {title ?? section?.title ?? head.title}
         </h1>
-        <p className="mt-1 max-w-2xl text-[14px] text-white/85 md:mx-auto md:text-[15px]">
+        <p className="mt-1.5 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
           {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
         {search}

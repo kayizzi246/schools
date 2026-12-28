@@ -158,7 +158,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       />
       {/* ── First thing until it is online: the steps to publish, and what is still missing ── */}
       {toPublish && (
-        <div className="mt-3">
+        <div className="mb-5">
           <Panel className="!p-0">
             {/* Header: what this is + a progress ring, like an onboarding checklist. */}
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-4 md:p-6">
@@ -263,42 +263,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      <section aria-label="Overview">
-        <KpiGrid>
-          <Kpi
-            icon={Eye}
-            tone="blue"
-            label="Views"
-            hint="30 days"
-            value={<RollNumber value={kpis.views30d} />}
-            href={`${b}/analytics`}
-          />
-          <Kpi
-            icon={Inbox}
-            tone="green"
-            label="Messages"
-            hint="30 days"
-            value={<RollNumber value={kpis.enquiries30d} />}
-            href={`${b}/enquiries`}
-          />
-          <Kpi
-            icon={Heart}
-            tone="orange"
-            label="Saved"
-            hint="All time"
-            value={<RollNumber value={kpis.shortlisted} />}
-          />
-          <Kpi
-            icon={Star}
-            tone="amber"
-            label="Rating"
-            hint={`${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
-            value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
-          />
-        </KpiGrid>
-      </section>
-
-      <div className="mt-3 space-y-3 md:space-y-4">
+      <div className="space-y-4 md:space-y-5">
         <ListingStatus
           kind={kind}
           status={listing.status}
@@ -310,74 +275,106 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           hideDraft={toPublish}
         />
         <HomeAlerts />
-        <WeekHub kind={kind} week={data.week} />
-        <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
-        <div className="grid gap-3 md:gap-4 2xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
-          <div className="min-w-0 space-y-3 md:space-y-4">
-            {/* ── Latest leads, one row each ── */}
-            <Panel title="Latest messages" actions={<Link href={`${b}/enquiries`}>All messages</Link>}>
-              {data.recentEnquiries.length === 0 ? (
-                <Empty>No messages yet.</Empty>
-              ) : (
-                <ul
-                  className="dash-lines overflow-hidden rounded-[10px] ring-1 ring-[var(--dash-edge)]"
-                  aria-label="Latest messages"
+        {/* ── Numbers and the chart on the left, the newest messages beside them (on phones: right after the numbers) ── */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-7">
+          <section aria-label="Overview">
+            <KpiGrid>
+              <Kpi
+                icon={Eye}
+                label="Views"
+                hint="30 days"
+                value={<RollNumber value={kpis.views30d} />}
+                href={`${b}/analytics`}
+              />
+              <Kpi
+                icon={Inbox}
+                label="Messages"
+                hint="30 days"
+                value={<RollNumber value={kpis.enquiries30d} />}
+                href={`${b}/enquiries`}
+              />
+              <Kpi
+                icon={Heart}
+                label="Saved"
+                hint="All time"
+                value={<RollNumber value={kpis.shortlisted} />}
+              />
+              <Kpi
+                icon={Star}
+                label="Rating"
+                hint={`${kpis.reviewCount} ${kpis.reviewCount === 1 ? 'review' : 'reviews'}`}
+                value={kpis.reviewCount ? kpis.rating.toFixed(1) : EMPTY}
+              />
+            </KpiGrid>
+          </section>
+
+          <section
+            aria-labelledby="latest-title"
+            className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+          >
+            <Link
+              href={`${b}/enquiries`}
+              className="group mb-3 flex min-h-11 items-center justify-between gap-3 text-ink"
+            >
+              <h2 id="latest-title" className="text-[20px] leading-tight md:text-[23px]">
+                Latest messages
+              </h2>
+              <ChevronRight
+                className="size-5 transition-transform group-hover:translate-x-1"
+                aria-label="All messages"
+              />
+            </Link>
+            {data.recentEnquiries.length === 0 ? (
+              <Empty>No messages yet.</Empty>
+            ) : (
+              <ul className="space-y-2.5" aria-label="Latest messages">
+                {data.recentEnquiries.slice(0, 6).map((e) => (
+                  <li key={e.id}>
+                    <Link href={`${b}/enquiries/${e.id}`} className="dash-person">
+                      <span className="dash-face" aria-hidden>
+                        {initials(e.name) || '?'}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[16.5px] font-medium text-ink">{e.name}</span>
+                        <span className="block truncate text-[14.5px] text-muted">{e.message}</span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1 text-[13.5px] text-muted">
+                        {ago(e.createdAt)}
+                        {e.status === 'NEW' && <Badge tone="amber">New</Badge>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-5">
+              <LeadJourney pipeline={data.pipeline} base={b} />
+            </div>
+          </section>
+
+          {/* ── Activity: one number at a time, for 7, 14 or 30 days ── */}
+          <div className="min-w-0">
+            {data.series.length > 1 ? (
+              <ActivityCard days={data.series} />
+            ) : (
+              <Empty>
+                Daily numbers: Standard and Premium.{' '}
+                <Link
+                  href={`${b}/plans`}
+                  className="font-semibold text-navy underline-offset-2 hover:underline"
                 >
-                  {data.recentEnquiries.slice(0, 4).map((e) => (
-                    <li key={e.id}>
-                      <Link
-                        href={`${b}/enquiries/${e.id}`}
-                        className="dash-row flex min-h-[72px] items-center gap-3 px-4 py-3 md:px-4"
-                      >
-                        <span
-                          className="dash-tint grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-medium"
-                          aria-hidden
-                        >
-                          {initials(e.name) || '?'}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[16.5px] font-medium text-ink">
-                            {e.name}
-                            {e.about && <span className="font-normal text-muted"> · {e.about}</span>}
-                          </span>
-                          <span className="block truncate text-[15px] text-muted">{e.message}</span>
-                        </span>
-                        <span className="flex shrink-0 items-center gap-3">
-                          {e.status === 'NEW' && <Badge tone="amber">New</Badge>}
-                          <span className="text-[14px] text-muted max-sm:hidden">{ago(e.createdAt)}</span>
-                          <ChevronRight className="size-[18px] text-ink" aria-hidden />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-          </div>
-
-          <div className="min-w-0 space-y-3 md:space-y-4">
-            <LeadJourney pipeline={data.pipeline} base={b} />
+                  See plans
+                </Link>
+              </Empty>
+            )}
           </div>
         </div>
 
-        {/* ── Activity: one number at a time, for 7, 14 or 30 days ── */}
-        {data.series.length > 1 ? (
-          <ActivityCard days={data.series} />
-        ) : (
-          <Empty>
-            Daily numbers: Standard and Premium.{' '}
-            <Link href={`${b}/plans`} className="font-semibold text-navy underline-offset-2 hover:underline">
-              See plans
-            </Link>
-          </Empty>
-        )}
+        <WeekHub kind={kind} week={data.week} />
+        <UpgradeCard kind={kind} data={data} plans={plans.data} />
 
-        {data.series.length > 0 && <DayCalendar days={data.series} writer={people(kind).one} />}
-
-        <Milestones week={data.week} />
-
-        <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 md:gap-5 lg:grid-cols-2">
           {/* ── Overall progress: a gauge of the profile, then what is left to add ── */}
           <Panel title="Overall progress">
             <GaugeMeter value={strength.score}>
@@ -453,6 +450,10 @@ export function PortalOverview({ kind }: { kind: Kind }) {
             )}
           </Panel>
         </div>
+
+        {data.series.length > 0 && <DayCalendar days={data.series} writer={people(kind).one} />}
+
+        <Milestones week={data.week} />
 
         {kind === 'institution' && data.topProgrammes.length > 0 && (
           <Panel title="Most-asked-about programmes (90 days)">

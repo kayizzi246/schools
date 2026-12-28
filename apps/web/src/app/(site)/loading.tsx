@@ -23,7 +23,7 @@ export default function Loading() {
         </div>
       </div>
       <div className="bg-[#f4f7f5]">
-        <div className="container-wide grid gap-5 py-6 md:py-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="container-wide list-y grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-3">
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i} className="flex items-center gap-3 rounded-[16px] bg-white p-3">

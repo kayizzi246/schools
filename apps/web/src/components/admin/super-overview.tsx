@@ -29,9 +29,9 @@ import { FillBar } from '@/components/dashboard/animated';
 import { MetricArea, Sparkline } from '@/components/dashboard/charts';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { SuperTabs } from '@/components/dashboard/super-tabs';
-import { Empty, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
+import { Empty, KpiGrid, KpiHead, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
-import { date, dateTime, ugx } from '@/lib/format';
+import { date, dateTime, initials, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 
@@ -118,69 +118,52 @@ export function SuperOverview() {
         }
       />
       <div className={cn('space-y-4 transition-opacity md:space-y-5', loading && 'opacity-60')}>
-        <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-          <Stat
-            icon={Wallet}
-            color="#b06fd0"
-            label="Payments"
-            value={ugx(data.payments.now)}
-            trend={data.series.map((d) => d.payments)}
-            href="/dashboard/admin/reports"
-            change={<Change now={data.payments.now} before={data.payments.before} span={span} />}
-          />
-          <Stat
-            icon={Building2}
-            color="#d9693f"
-            label="Live listings"
-            value={live.toLocaleString()}
-            trend={data.series.map((d) => d.listings)}
-            of={`/${all.toLocaleString()}`}
-            href="/dashboard/admin/queue"
-            change={<Added n={data.listingsAdded} days={data.days} />}
-          />
-          <Stat
-            icon={MessageSquare}
-            color="#4a86d8"
-            label="Leads answered"
-            value={data.leads.answered.toLocaleString()}
-            trend={data.series.map((d) => d.leads)}
-            of={`/${data.leads.now.toLocaleString()}`}
-            change={<Change now={data.leads.now} before={data.leads.before} span={span} what="leads" />}
-          />
-          <Stat
-            icon={Users}
-            color="#b9831f"
-            label="Users"
-            value={data.users.total.toLocaleString()}
-            trend={data.series.map((d) => d.users)}
-            href="/dashboard/admin/users"
-            change={<Added n={data.users.added} days={data.days} />}
-          />
-        </div>
-
-        <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
-          <Trends series={data.series} days={data.days} />
-          <Progress progress={progress} />
-          <Tasks />
-          <Districts rows={data.districts} days={data.days} />
-          <Latest rows={data.latest} />
-          <div className="grid min-w-0 content-start gap-4 md:gap-5">
-            <Panel title="Recent activity" actions={<Link href="/dashboard/admin/audit">Audit log</Link>}>
-              {activity?.recent.length ? (
-                <ul className="super-lines text-[15px]">
-                  {activity.recent.slice(0, 5).map((a) => (
-                    <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-                      <span className="min-w-0">
-                        <strong>{a.actor}</strong> {a.action.replace(/_/g, ' ')} · {a.entity}
-                      </span>
-                      <span className="shrink-0 text-muted">{dateTime(a.createdAt)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>Nothing yet.</Empty>
-              )}
-            </Panel>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4 md:space-y-5">
+            <KpiGrid>
+              <Stat
+                icon={Wallet}
+                color="#3b66f0"
+                label="Payments"
+                value={ugx(data.payments.now)}
+                trend={data.series.map((d) => d.payments)}
+                href="/dashboard/admin/reports"
+                change={<Change now={data.payments.now} before={data.payments.before} span={span} />}
+              />
+              <Stat
+                icon={Building2}
+                color="#e5484d"
+                label="Live listings"
+                value={live.toLocaleString()}
+                trend={data.series.map((d) => d.listings)}
+                of={`/${all.toLocaleString()}`}
+                href="/dashboard/admin/queue"
+                change={<Added n={data.listingsAdded} days={data.days} />}
+              />
+              <Stat
+                icon={MessageSquare}
+                color="#e07b12"
+                label="Leads answered"
+                value={data.leads.answered.toLocaleString()}
+                trend={data.series.map((d) => d.leads)}
+                of={`/${data.leads.now.toLocaleString()}`}
+                change={<Change now={data.leads.now} before={data.leads.before} span={span} what="leads" />}
+              />
+              <Stat
+                icon={Users}
+                color="#1f9d57"
+                label="Users"
+                value={data.users.total.toLocaleString()}
+                trend={data.series.map((d) => d.users)}
+                href="/dashboard/admin/users"
+                change={<Added n={data.users.added} days={data.days} />}
+              />
+            </KpiGrid>
+            <Trends series={data.series} days={data.days} />
+          </div>
+          <div className="min-w-0 space-y-4 md:space-y-5">
+            <Progress progress={progress} />
+            <Districts rows={data.districts} days={data.days} />
             <Panel title="Also">
               <ul className="super-lines text-[15px]">
                 {(
@@ -204,6 +187,30 @@ export function SuperOverview() {
                   </li>
                 ))}
               </ul>
+            </Panel>
+          </div>
+        </div>
+
+        <Latest rows={data.latest} />
+
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
+          <Tasks />
+          <div className="grid min-w-0 content-start gap-4 md:gap-5">
+            <Panel title="Recent activity" actions={<Link href="/dashboard/admin/audit">Audit log</Link>}>
+              {activity?.recent.length ? (
+                <ul className="super-lines text-[15px]">
+                  {activity.recent.slice(0, 5).map((a) => (
+                    <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
+                      <span className="min-w-0">
+                        <strong>{a.actor}</strong> {a.action.replace(/_/g, ' ')} · {a.entity}
+                      </span>
+                      <span className="shrink-0 text-muted">{dateTime(a.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>Nothing yet.</Empty>
+              )}
             </Panel>
           </div>
         </div>
@@ -245,7 +252,7 @@ function Filter({
 // ───────────────────────── number cards ─────────────────────────
 
 function Stat({
-  icon: Icon,
+  icon,
   color,
   label,
   value,
@@ -266,34 +273,27 @@ function Stat({
 }) {
   const body = (
     <>
-      <span className="flex w-full items-center justify-between gap-4">
-        <span
-          className="grid size-11 shrink-0 place-items-center rounded-[14px] text-white"
-          style={{ background: color }}
-        >
-          <Icon className="size-[21px]" strokeWidth={1.75} aria-hidden />
+      <KpiHead icon={icon} label={label} go={!!href} />
+      <span className="mt-4 flex items-end justify-between gap-3">
+        <span className="min-w-0 text-[22px] leading-none font-medium tracking-[-0.02em] break-words text-ink tabular-nums sm:text-[28px]">
+          {value}
+          {of && <span className="ml-1 text-[16px] tracking-normal sm:text-[18px]">{of}</span>}
         </span>
         {trend.some(Boolean) && (
-          <span className="block w-full max-w-[130px] min-w-0">
+          <span className="block w-full max-w-[110px] min-w-0 max-sm:hidden">
             <Sparkline data={trend} color={color} />
           </span>
         )}
       </span>
-      <span className="mt-4 text-[15px] text-muted">{label}</span>
-      <span className="mt-1 text-[22px] leading-tight font-medium tracking-[-0.02em] break-words text-ink tabular-nums sm:text-[28px]">
-        {value}
-        {of && <span className="ml-1 text-[16px] tracking-normal sm:text-[18px]">{of}</span>}
-      </span>
-      <span className="mt-2 flex items-start gap-1 text-[13.5px] leading-snug text-ink">{change}</span>
+      <span className="mt-2.5 flex items-start gap-1 text-[13.5px] leading-snug text-ink">{change}</span>
     </>
   );
-  const cls = 'dash-card flex min-w-0 flex-col items-start p-4 md:p-5';
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} className="kpi">
       {body}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className="kpi">{body}</div>
   );
 }
 
@@ -456,17 +456,22 @@ function Latest({ rows }: { rows: DashboardData['latest'] }) {
                   const s = STATUS[r.status] ?? { label: r.status, tone: 'amber' as const };
                   return (
                     <tr key={r.id}>
-                      <td className="max-w-[260px]">
-                        <Link
-                          href={
-                            r.status === 'VERIFIED'
-                              ? `/${r.kind === 'school' ? 'schools' : 'institutions'}/${r.slug}`
-                              : `/dashboard/admin/queue/${r.kind}/${r.id}`
-                          }
-                          className="font-medium text-ink hover:underline"
-                        >
-                          {r.name}
-                        </Link>
+                      <td className="max-w-[340px]">
+                        <span className="flex items-center gap-3">
+                          <span className="dash-face !size-10" aria-hidden>
+                            {initials(r.name) || '?'}
+                          </span>
+                          <Link
+                            href={
+                              r.status === 'VERIFIED'
+                                ? `/${r.kind === 'school' ? 'schools' : 'institutions'}/${r.slug}`
+                                : `/dashboard/admin/queue/${r.kind}/${r.id}`
+                            }
+                            className="font-medium text-ink hover:underline"
+                          >
+                            {r.name}
+                          </Link>
+                        </span>
                       </td>
                       <td className={cn(!r.owner && 'text-muted')}>{r.owner ?? 'No owner yet'}</td>
                       <td className="whitespace-nowrap">{date(r.createdAt)}</td>

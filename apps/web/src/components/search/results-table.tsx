@@ -29,9 +29,9 @@ export function ResultsTable({
   head?: boolean;
 }) {
   return (
-    <RankScroll className="space-y-2">
+    <RankScroll className="space-y-3">
       {head && <RankedHeader category={HEADER_CATEGORY[kind]} />}
-      <ol className="space-y-2" aria-label="Results">
+      <ol className="space-y-3" aria-label="Results">
         {results.map((r, i) => (
           <li key={r.id}>
             <ResultCard result={r} rank={numbers[i] ?? null} />

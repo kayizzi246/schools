@@ -42,15 +42,12 @@ export function ListingHead({
   actions,
   meta,
   placeIcon: PlaceIcon = MapPin,
-  titleWeight = 'font-[900]',
 }: {
   badges?: React.ReactNode;
   title: string;
   place: string;
   /** Icon before `place` (a pin by default; a person for a material's provider). */
   placeIcon?: LucideIcon;
-  /** Weight of the name: 900 for schools and universities, 800 for materials (owner, 2026-12-12). */
-  titleWeight?: 'font-[900]' | 'font-[800]';
   /** e.g. "UGX 1,480,000" (null: no price published). */
   price: string | null;
   /** e.g. "per term, lowest class". */
@@ -64,12 +61,7 @@ export function ListingHead({
       <div className="grid grid-cols-[minmax(0,1fr)] gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3">
         <div className="flex flex-wrap gap-1.5">{badges}</div>
         <div className="min-w-0 sm:col-span-2 sm:row-start-2">
-          <h1
-            className={cn(
-              'text-[25px] leading-[1.15] break-words text-ink sm:text-[29px] md:text-[33px]',
-              titleWeight,
-            )}
-          >
+          <h1 className="text-[25px] leading-[1.15] font-[800] tracking-[-0.02em] break-words text-ink sm:text-[29px] md:text-[33px]">
             {title}
           </h1>
           <p className="mt-1 flex items-center gap-1 text-[15px] text-muted">
@@ -329,7 +321,7 @@ export function SimilarStrip({
 }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="similar-title" className="mt-7">
+    <section aria-labelledby="similar-title" className="mt-8">
       <h2 id="similar-title" className="mb-3 text-[19px] font-extrabold text-ink">
         {title}
       </h2>

@@ -30,9 +30,9 @@ const FALLBACK: Plan[] = [
 ];
 
 const STEPS = [
-  { title: 'Create a free account', body: 'Add your fees, levels, photos and contacts.' },
-  { title: 'We check it', body: 'Usually within 2 working days. Then you are live in search.' },
-  { title: 'Parents message you', body: 'Reply from your phone or computer.' },
+  { title: 'Create a free account', body: 'Add fees, photos and contacts.' },
+  { title: 'We check it', body: 'Within about 2 working days.' },
+  { title: 'Parents message you', body: 'Reply from your phone.' },
 ];
 
 /** Kept to the sides, away from the words. */
@@ -46,7 +46,7 @@ const BURSTS: Burst[] = [
 ];
 
 const h2 =
-  'text-center text-[25px] leading-tight font-[900] tracking-[-0.02em] text-[#111111] sm:text-[31px]';
+  'text-center text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] sm:text-[31px]';
 
 /**
  * Kept very simple (owner, 2026-12-19): one message, three steps, the prices. The same day the owner asked for
@@ -56,16 +56,16 @@ export default async function ForSchools() {
   const plans = (await serverApi<Plan[]>('/plans', { revalidate: 3600 }).catch(() => null)) ?? FALLBACK;
   return (
     // White right down to the footer (covers the layout's bottom padding).
-    <div className="-mb-10 bg-white pb-10">
+    <div className="page-end bg-white">
       <GlowBand className="on-green relative isolate overflow-hidden">
         <Fireworks bursts={BURSTS} />
-        <section className="container-page pt-7 pb-28 text-center sm:pt-10 sm:pb-32">
-          <GoldYear className="text-[72px] sm:text-[96px] lg:text-[120px]" />
-          <h1 className="mt-3 text-[32px] leading-[1.06] font-[900] tracking-[-0.02em] text-balance text-white sm:text-[42px] lg:text-[50px]">
+        <section className="container-page pt-6 pb-24 text-center sm:pt-8 sm:pb-28">
+          <GoldYear className="text-[64px] sm:text-[80px] lg:text-[96px]" />
+          <h1 className="mt-3 text-[32px] leading-[1.06] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[42px] lg:text-[50px]">
             List my school for free
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
-            Parents find you, see your fees and send you their questions.
+            Parents find you and message you.
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
@@ -88,9 +88,9 @@ export default async function ForSchools() {
       </GlowBand>
 
       <SectionReveal>
-        <section id="how" className="container-page scroll-mt-24 pt-8 sm:pt-10">
+        <section id="how" className="container-page section-t scroll-mt-24">
           <h2 className={h2}>How it works</h2>
-          <ol className="mx-auto mt-6 grid max-w-4xl gap-5 md:grid-cols-3 md:gap-6">
+          <ol className="mx-auto mt-5 grid max-w-4xl gap-5 md:grid-cols-3 md:gap-6">
             {STEPS.map(({ title, body }, i) => (
               <li key={title} className="flex gap-3 md:flex-col md:items-center md:gap-3 md:text-center">
                 <StepArt step={i} />
@@ -107,12 +107,10 @@ export default async function ForSchools() {
       </SectionReveal>
 
       <SectionReveal>
-        <section id="plans" className="container-page scroll-mt-24 pt-10 sm:pt-14">
+        <section id="plans" className="container-page section-t scroll-mt-24">
           <h2 className={h2}>Prices</h2>
-          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
-            Start free. Pay per term with Mobile Money or card.
-          </p>
-          <div className="mx-auto mt-6 grid max-w-5xl gap-3 lg:grid-cols-3">
+          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">Start free. Pay per term.</p>
+          <div className="mx-auto mt-5 grid max-w-5xl md:mt-6 gap-3 lg:grid-cols-3">
             {plans.slice(0, 3).map((p) => {
               const main = p.code === 'STANDARD';
               return (

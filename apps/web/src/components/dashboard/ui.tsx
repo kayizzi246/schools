@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AlertTriangle, Inbox, Loader2, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Folder, Inbox, Loader2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
 import type { ApiError } from '@/lib/api';
@@ -44,15 +44,14 @@ function useToday() {
 const TITLE = /^(dr|prof|mr|mrs|ms|miss|rev|fr|sr|eng|hon|hajji|hajjat)\.?\s+/i;
 
 /** "Sarah", or "Dr. Ruth" when the name starts with a title. */
-function firstName(name: string) {
+export function firstName(name: string) {
   const [first = '', second] = name.trim().split(/\s+/);
   return second && TITLE.test(name.trim()) ? `${first} ${second}` : first;
 }
 
 /**
- * Page header (owner's reference, 2026-12-16). On a section's home page: the deep green band, with "Welcome, Sarah"
- * when `welcome` is set, and the next block over its lower edge. On every other page: a plain title with the page's
- * actions on the right.
+ * Page header: the title with the page's actions on the right. On a section's home page `welcome` makes it "Welcome,
+ * Sarah" on phones and tablets; wide screens have the greeting in the top bar.
  */
 export function PageHeader({
   title,
@@ -78,7 +77,17 @@ export function PageHeader({
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="min-w-0">
           <h1 className="text-[25px] leading-tight text-ink md:text-[27px]">
-            {!welcome ? title : ready && user ? `Welcome, ${firstName(user.name)}` : 'Welcome'}
+            {welcome ? (
+              // Wide screens greet in the top bar already.
+              <>
+                <span className="lg:hidden">
+                  {ready && user ? `Welcome, ${firstName(user.name)}` : 'Welcome'}
+                </span>
+                <span className="max-lg:hidden">{title || 'Dashboard'}</span>
+              </>
+            ) : (
+              title
+            )}
           </h1>
           {sub && (
             <div className={cn('mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted', home && 'min-h-6')}>
@@ -92,56 +101,69 @@ export function PageHeader({
   );
 }
 
-/** The number cards: four separate cards (two per row on phones, four on wide screens). */
+/** The number cards: pastel, two per row, four when there is room. The colours take turns (.kpi-grid, dashboard.css). */
 export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">{children}</div>;
+  return (
+    <div className="@container">
+      <div className="kpi-grid grid grid-cols-2 gap-3 @3xl:grid-cols-4 @3xl:gap-4">{children}</div>
+    </div>
+  );
 }
 
-const KPI_TONES: Record<string, string> = {
-  green: 'bg-[#e4f5ea] text-[#1d6b37]',
-  orange: 'bg-[#fdebd8] text-[#b25a00]',
-  blue: 'bg-[#e3ebf8] text-[#22488f]',
-  amber: 'bg-[#fdf0df] text-[#8a4b00]',
-  purple: 'bg-[#eee9fb] text-[#4b2fa3]',
-};
+/** The top line of a number card: a folder with the icon, the label, and an arrow when it opens a page. */
+export function KpiHead({
+  icon: Icon = Folder,
+  label,
+  go,
+}: {
+  icon?: LucideIcon;
+  label: string;
+  go?: boolean;
+}) {
+  return (
+    <span className="flex items-center gap-2.5 pt-1.5 sm:gap-3">
+      <span className="kpi-folder max-[430px]:hidden" aria-hidden>
+        <Icon className="size-[18px]" strokeWidth={2} />
+      </span>
+      <span className="min-w-0 flex-1 text-[14.5px] leading-tight font-medium text-[var(--k-ink)] sm:text-[15.5px]">
+        {label}
+      </span>
+      {go && <ChevronRight className="kpi-go size-5 shrink-0 text-ink" aria-hidden />}
+    </span>
+  );
+}
 
-/** One number card: a round tinted icon on top, the label, the big number, then a small note. */
+/** One number card. */
 export function Kpi({
   label,
   value,
   hint,
   href,
-  icon: Icon,
-  tone = 'green',
+  icon,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: string;
   href?: string;
   icon?: LucideIcon;
-  tone?: keyof typeof KPI_TONES;
 }) {
   const body = (
-    <div className="flex flex-col gap-2.5">
-      {Icon && (
-        <span className={cn('grid size-11 place-items-center rounded-full', KPI_TONES[tone])} aria-hidden>
-          <Icon className="size-5" strokeWidth={1.75} />
+    <>
+      <KpiHead icon={icon} label={label} go={!!href} />
+      <span className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-[25px] leading-none font-medium tracking-[-0.02em] text-ink tabular-nums md:text-[29px]">
+          {value}
         </span>
-      )}
-      <span className="mt-0.5 block text-[14.5px] text-muted">{label}</span>
-      <span className="block text-[26px] leading-none font-semibold text-ink tabular-nums md:text-[30px]">
-        {value}
+        {hint && <span className="text-[13.5px] text-[var(--k-ink)]">{hint}</span>}
       </span>
-      {hint && <span className="block text-[13px] text-muted">{hint}</span>}
-    </div>
+    </>
   );
-  const cls = 'dash-card p-4 md:p-5';
   return href ? (
-    <Link href={href} className={cn(cls, 'block transition-colors hover:bg-[var(--dash-soft)]')}>
+    <Link href={href} className="kpi">
       {body}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className="kpi">{body}</div>
   );
 }
 

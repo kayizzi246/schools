@@ -1,7 +1,8 @@
-/* Dashboard look (owner, 2026-12-26: a Promage UI-kit look, kept in the green/orange brand). Warm beige page, a top
-   bar over the full width, a black menu with a white active pill (orange text), and cream cards with a soft lift
-   and a hairline edge (16px radius). Type follows the site font (Open Sans); text 400, titles, menu and buttons
-   500, the one main button of a block 700. Loaded by app/dashboard/layout.tsx only. */
+/* Dashboard look (owner, 2026-12-28, after a taxi-dashboard picture; before: Promage). A black frame with the menu on it
+   and one white panel with big round corners. The active menu item is part of the panel: a white shape that runs into
+   it with two inner curves. Soft blue-grey cards, pastel number cards, tables with a rounded head and no lines. Brand
+   colours stay green and orange. Every role gets it; the super admin's accent is rust (dashboard-super.css). Loaded by
+   app/dashboard/layout.tsx only. */
 
 /* On the body, so menus, pop-ups and the phone drawer (they open outside .dash-shell) get the same type. */
 body:has(.dash-shell) {
@@ -11,8 +12,8 @@ body:has(.dash-shell) {
   --font-weight-bold: 500;
   --font-weight-extrabold: 700;
   --font-weight-black: 700;
-  --color-ink: #0a1616;
-  --color-muted: #5c6666;
+  --color-ink: #232b42;
+  --color-muted: #5b647c;
   letter-spacing: -0.006em;
 }
 body:has(.dash-shell) :is(h1, h2, h3, h4, h5, h6, strong, b) {
@@ -37,55 +38,311 @@ body:has(.dash-shell) p {
 
 .dash-shell,
 .dash-drawer {
-  --dash-soft: #efe7db;
-  --dash-edge: #e7ddcf;
-  --dash-page: #faf6f0; /* cards: warm cream */
-  --dash-tint: #effaf1;
+  --dash-soft: #f1f3f9;
+  --dash-edge: #e6e9f2;
+  --dash-page: #ffffff;
+  --dash-card: #f8f9fc;
+  --dash-tint: #e6f4ea;
   --dash-tint-text: #14532d;
-  background-color: #efe4d8; /* page: warm beige (Promage look) */
+  --panel: var(--dash-page);
+  background-color: var(--panel);
   color: var(--color-ink);
 }
 .dash-shell.dash-dark,
 .dash-drawer.dash-dark {
-  --dash-soft: #162222;
-  --dash-edge: #243131;
-  --dash-page: #0a1616;
+  --dash-soft: #1b2a2a;
+  --dash-edge: #2a3a3a;
+  --dash-page: #101c1c;
+  --dash-card: #162424;
   --dash-tint: #0d3527;
   --dash-tint-text: #c9f5d8;
-  background-color: var(--dash-page);
 }
 
-/* Top bar and sidebar. */
+/* Top bar and page: one white panel inside the black frame (from lg up). */
 .dash-bar {
   border-bottom: 1px solid var(--dash-edge);
-  background-color: var(--dash-page);
+  background-color: var(--panel);
 }
-/* The menu: black with white text and a white active pill with orange text (owner, 2026-12-26: Promage look;
-   before: white). On phones too. The super admin's is also dark: dashboard-super.css. */
+@media (min-width: 1024px) {
+  .dash-shell.dash-shell {
+    background-color: #0b0b0d;
+  }
+  .dash-bar {
+    margin: 14px 14px 0 0;
+    border-radius: 34px 34px 0 0;
+  }
+  .dash-panel {
+    margin: 0 14px 14px 0;
+    border-radius: 0 0 34px 34px;
+    background-color: var(--panel);
+  }
+}
+.dash-hello em {
+  font-style: normal;
+  font-weight: 500;
+}
+.dash-wave {
+  display: inline-block;
+  transform-origin: 70% 80%;
+  animation: dash-wave 1.6s ease-in-out 0.4s 2;
+}
+@keyframes dash-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  45% {
+    transform: rotate(16deg);
+  }
+  30% {
+    transform: rotate(-10deg);
+  }
+}
+
+/* The menu: black, white text. On phones it is a drawer. */
 .dash-side,
 .dash-drawer.dash-drawer {
   --color-ink: #f4f4f5;
-  --color-muted: #9aa0a6;
-  --dash-soft: rgb(255 255 255 / 0.08);
-  --dash-edge: rgb(255 255 255 / 0.1);
+  --color-muted: #a3a8b3;
+  --dash-soft: rgb(255 255 255 / 0.09);
+  --dash-edge: rgb(255 255 255 / 0.12);
   --dash-page: #0b0b0d;
   --scroll-thumb: #3f3f46;
   --scroll-thumb-on: #f39c32;
   --scroll-track: #0b0b0d;
+  --menu-on: #a84f00;
   border: 0;
   background-color: #0b0b0d;
   color: #f4f4f5;
 }
-:is(.dash-side, .dash-drawer) .dash-row[aria-current='page'] {
-  background-color: #ffffff;
-  color: #b25a00;
+:is(.dash-side, .dash-drawer) .dash-row {
+  border-radius: 999px;
 }
-:is(.dash-side, .dash-drawer) .dash-row[aria-current='page'] svg {
+:is(.dash-side, .dash-drawer) .dash-row:is([aria-current='page'], [data-on]) {
+  background-color: #ffffff;
+  color: var(--menu-on);
+}
+:is(.dash-side, .dash-drawer) .dash-row:is([aria-current='page'], [data-on]) svg {
   color: #f39c32;
 }
 :is(.dash-side, .dash-drawer) :is(a, button):focus-visible {
   outline: 3px solid #ffc46e;
-  outline-offset: 2px;
+  outline-offset: -3px;
+}
+/* The active item runs into the panel. */
+.dash-side {
+  margin-right: -1px; /* no hairline between the item and the panel when the page is drawn at 95% */
+}
+.dash-side .dash-nav {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-block: 26px;
+}
+.dash-side .dash-nav .dash-row {
+  width: calc(100% - 14px);
+}
+.dash-side .dash-nav .dash-row:is([aria-current='page'], [data-on]) {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 999px 0 0 999px;
+  background-color: var(--panel);
+}
+.dash-side .dash-nav .dash-row:is([aria-current='page'], [data-on])::before,
+.dash-side .dash-nav .dash-row:is([aria-current='page'], [data-on])::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+.dash-side .dash-nav .dash-row:is([aria-current='page'], [data-on])::before {
+  bottom: calc(100% - 0.5px);
+  background: radial-gradient(circle at 0 0, transparent 25.5px, var(--panel) 26px);
+}
+.dash-side .dash-nav .dash-row:is([aria-current='page'], [data-on])::after {
+  top: calc(100% - 0.5px);
+  background: radial-gradient(circle at 0 100%, transparent 25.5px, var(--panel) 26px);
+}
+/* The logo keeps its white card in dark mode: its dark green words need it. */
+.dash-dark :is(.dash-side, .dash-bar) a.bg-white,
+.dash-drawer.dash-dark a.bg-white {
+  background-color: #ffffff;
+}
+.dash-dark .dash-side {
+  --menu-on: #ffc678;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-wave {
+    animation: none;
+  }
+}
+
+/* Number cards: pastel, each in its own colour (they take turns). */
+.kpi-grid > * {
+  --k: #3b66f0;
+  --k-bg: #dfe8ff;
+  --k-ink: #2447a8;
+}
+.kpi-grid > :nth-child(4n + 2) {
+  --k: #e5484d;
+  --k-bg: #ffdfe2;
+  --k-ink: #a3202f;
+}
+.kpi-grid > :nth-child(4n + 3) {
+  --k: #e07b12;
+  --k-bg: #ffead2;
+  --k-ink: #8a4300;
+}
+.kpi-grid > :nth-child(4n + 4) {
+  --k: #1f9d57;
+  --k-bg: #dcf5e5;
+  --k-ink: #17603a;
+}
+.dash-dark .kpi-grid > * {
+  --k-bg: color-mix(in srgb, var(--k) 20%, var(--panel));
+  --k-ink: color-mix(in srgb, var(--k) 40%, #ffffff);
+}
+.kpi {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--k-bg);
+  padding: 1rem;
+}
+a.kpi {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+a.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px -18px var(--k);
+}
+a.kpi:hover .kpi-go {
+  transform: translateX(3px);
+}
+.kpi-go {
+  transition: transform 0.2s;
+}
+/* A folder: a paler back with a tab, and the icon on its front. */
+.kpi-folder {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  background-color: var(--k);
+  color: #ffffff;
+}
+.kpi-folder::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 4px;
+  z-index: -1;
+  width: 26px;
+  height: 18px;
+  border-radius: 7px;
+  background-color: color-mix(in srgb, var(--k) 45%, var(--k-bg));
+}
+.kpi > * {
+  position: relative;
+  z-index: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  a.kpi:hover {
+    transform: none;
+  }
+}
+
+/* A person in a list: a square picture, two lines, details on the right. */
+.dash-person {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border-radius: 14px;
+  background-color: var(--dash-card);
+  padding: 0.8rem 0.9rem;
+  transition: background-color 0.15s;
+}
+.dash-person:hover {
+  background-color: var(--dash-soft);
+}
+.dash-face {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  background-color: var(--dash-tint);
+  color: var(--dash-tint-text);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Tables: a soft rounded head, rows without lines. */
+.dash-shell .dash-table {
+  --tw-ring-color: transparent;
+  border-radius: 0;
+}
+.dash-shell .dash-table thead,
+.dash-shell .dash-table thead tr {
+  background: transparent;
+}
+.dash-shell .dash-table thead th {
+  border-bottom: 0;
+  background-color: var(--dash-soft);
+  color: var(--color-ink);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dash-shell .dash-table thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.dash-shell .dash-table thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.dash-shell .dash-table tbody :is(tr, td) {
+  border-color: transparent;
+}
+.dash-shell .dash-table tbody tr:hover {
+  background-color: var(--dash-soft);
+}
+.dash-pages button {
+  display: grid;
+  min-width: 40px;
+  height: 40px;
+  cursor: pointer;
+  place-items: center;
+  border: 1px solid var(--dash-edge);
+  border-radius: 8px;
+  background-color: var(--panel);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-pages button:hover:not(:disabled, [aria-current]) {
+  background-color: var(--dash-soft);
+}
+.dash-pages button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.dash-pages button[aria-current] {
+  border-color: transparent;
+  background-color: var(--page-on, #14532d);
+  color: #ffffff;
 }
 .dash-soft {
   background-color: var(--dash-soft);
@@ -119,15 +376,6 @@ button.dash-tint:hover {
 .dash-row[aria-current='page'] {
   background-color: var(--dash-soft);
 }
-.dash-handle {
-  border: 1px solid #e4e4e7;
-  background-color: #ffffff;
-  color: #14532d;
-}
-.dash-handle:hover {
-  background-color: #effaf1;
-}
-
 /* The main action: our orange running into gold (text #094a0b, 4.9:1 or better). */
 .dash-cta {
   background-color: #f39c32;
@@ -141,7 +389,7 @@ button.dash-tint:hover {
 
 /* Welcome header: a clean white header (owner, 2026-12-26; before: a deep-green band the number bar sat over). */
 .dash-band {
-  padding: 0.25rem 0 1.25rem;
+  padding: 0 0 1.1rem;
 }
 .dash-band :is(h1, p) {
   color: var(--color-ink);
@@ -156,16 +404,12 @@ button.dash-tint:hover {
   background-color: var(--dash-soft);
 }
 
-/* Cards: white, rounded, a hairline edge and a soft lift (owner, 2026-12-26: HR-dashboard look; before: flat).
-   The edge is part of the shadow, so the flat-look rule cannot hide it. */
+/* Cards: soft blue-grey with a hairline edge. The edge is part of the shadow, so the flat-look rule cannot hide it. */
 .dash-card,
 .lead-card {
   border-radius: 16px;
-  background-color: var(--dash-page, #ffffff);
-  box-shadow:
-    0 1px 2px rgb(16 24 40 / 0.04),
-    0 1px 3px rgb(16 24 40 / 0.06),
-    0 0 0 1px var(--dash-edge, #e4e4e7);
+  background-color: var(--dash-card, #ffffff);
+  box-shadow: 0 0 0 1px var(--dash-edge, #e6e9f2);
 }
 a.dash-card:hover {
   background-color: var(--dash-soft);
@@ -178,7 +422,7 @@ a.dash-card:hover {
   background-color: var(--dash-edge);
 }
 .dash-cells > * {
-  background-color: var(--dash-page);
+  background-color: var(--dash-card);
 }
 .dash-cells > a:hover {
   background-color: var(--dash-soft);
@@ -273,7 +517,7 @@ a.dash-card:hover {
 
 /* Buttons: flat, 8px corners, weight 500; the main one in the orange gradient. */
 .dash-shell .btn:not(.btn-link) {
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 500;
   letter-spacing: inherit;
   transition:

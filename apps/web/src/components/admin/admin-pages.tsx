@@ -27,7 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError, api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
-import { EMPTY, date, dateTime, label, ugx } from '@/lib/format';
+import { EMPTY, date, dateTime, initials, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { SuperOverview } from './super-overview';
 
@@ -319,7 +319,10 @@ export function AdminUsers() {
                 key={u.id}
                 className="grid gap-3 py-3 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-4"
               >
-                <div className="min-w-0">
+                <div className="relative min-h-[46px] min-w-0 pl-[60px]">
+                  <span className="dash-face absolute top-0 left-0" aria-hidden>
+                    {initials(u.name) || '?'}
+                  </span>
                   <p className="font-medium text-ink">{u.name}</p>
                   <p className="text-[14.5px] text-muted">
                     {u.phone} {u.isPhoneVerified && <Badge tone="green">Phone checked</Badge>}

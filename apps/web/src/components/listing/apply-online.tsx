@@ -344,7 +344,7 @@ export function ApplyOnline({
                 <h2
                   ref={heading}
                   tabIndex={-1}
-                  className="mt-1 text-[23px] leading-tight font-[900] tracking-[-0.02em] text-ink outline-none sm:text-[26px]"
+                  className="mt-1 text-[23px] leading-tight font-[800] tracking-[-0.02em] text-ink outline-none sm:text-[26px]"
                 >
                   {done ? 'Application sent' : form ? STEPS[step]!.title : 'Log in to apply'}
                 </h2>

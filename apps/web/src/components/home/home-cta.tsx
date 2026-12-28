@@ -9,14 +9,14 @@ import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-rea
 /** Wording for the parent side: schools (home, schools pages) or universities & colleges. */
 const COPY = {
   schools: {
-    title: 'Find the right school for your child, today.',
-    body: 'Compare real fees, read parents’ reviews and message the admissions office on WhatsApp. Free for parents.',
+    title: 'Find the right school today',
+    body: 'Real fees. Real reviews. Free for parents.',
     href: '/schools',
     button: 'Find a school',
   },
   institutions: {
-    title: 'Find the right university or college, today.',
-    body: 'Compare tuition, programmes and intakes, read student reviews and message the admissions office on WhatsApp. Free for students.',
+    title: 'Find the right course today',
+    body: 'Tuition, intakes and reviews. Free for students.',
     href: '/institutions',
     button: 'Find a course',
   },
@@ -25,7 +25,7 @@ const COPY = {
 export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY }) {
   const copy = COPY[audience];
   return (
-    <section aria-labelledby="home-cta" className="container-page pt-8 md:pt-14">
+    <section aria-labelledby="home-cta" className="container-page section-t">
       <div className="relative isolate grid gap-5 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-5 ring-1 ring-[#f1e2c8] md:p-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-7 lg:p-10">
         <span
           aria-hidden
@@ -38,21 +38,21 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
 
         <div>
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13.5px] font-bold text-orange-text shadow-sm">
-            <BadgeCheck className="size-4" aria-hidden /> Every school checked by our team
+            <BadgeCheck className="size-4" aria-hidden /> Verified schools
           </p>
           <h2
             id="home-cta"
-            className="mt-3 text-[25px] leading-[1.1] font-[900] tracking-[-0.025em] text-[#111111] md:text-[33px]"
+            className="mt-3 text-[25px] leading-[1.1] font-[800] tracking-[-0.025em] text-[#111111] md:text-[33px]"
           >
             {copy.title}
           </h2>
           <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted md:text-[18px]">{copy.body}</p>
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
             <li className="inline-flex items-center gap-1.5">
-              <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare up to 3 schools
+              <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare 3 at once
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <MessageCircle className="size-4 text-[#2a7a4f]" aria-hidden /> Ask, visit and apply online
+              <MessageCircle className="size-4 text-[#2a7a4f]" aria-hidden /> Apply online
             </li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -75,12 +75,11 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
             <School className="size-6" aria-hidden />
           </span>
-          <h3 className="mt-3 text-[21px] leading-tight font-[900] tracking-[-0.01em] text-[#111111] md:text-[23px]">
+          <h3 className="mt-3 text-[21px] leading-tight font-[800] tracking-[-0.01em] text-[#111111] md:text-[23px]">
             Run a school or college?
           </h3>
           <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
-            List it free. Parents find you by fees, level and district, and their messages come straight to
-            your WhatsApp.
+            List it free and get messages from parents.
           </p>
           <Link
             href="/for-schools"

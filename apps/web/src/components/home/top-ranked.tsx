@@ -33,7 +33,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
   return (
-    <section className="bg-[#f8f7f3] pt-3 pb-8 md:pt-5 md:pb-14" aria-labelledby="top-ranked">
+    <section className="section-b bg-[#f8f7f3]" aria-labelledby="top-ranked">
       <div className="container-page">
         {/* A light runs round the border (a conic gradient spins behind a 3px gap (owner, 2026-12-18: bigger, so the light shows); still with reduced motion).
             All three tabs share one row, also on a 360px phone. */}
@@ -84,7 +84,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
           <h2
             id="top-ranked"
-            className="text-[23px] leading-[1.15] font-[900] tracking-[-0.03em] text-[#111111] sm:text-[28px] lg:text-[33px]"
+            className="text-[23px] leading-[1.15] font-[800] tracking-[-0.03em] text-[#111111] sm:text-[28px] lg:text-[33px]"
           >
             Top {tab.title}{' '}
             <span className="relative inline-block whitespace-nowrap text-navy">
@@ -108,7 +108,12 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
           </h2>
         </div>
 
-        <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab.key}`} className="mt-6 space-y-3">
+        <div
+          id="tr-panel"
+          role="tabpanel"
+          aria-labelledby={`tr-tab-${tab.key}`}
+          className="mt-5 space-y-3 md:mt-6"
+        >
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />
             {/* Without a pass, a school or university opens its full list instead of the locked profile. */}
@@ -116,7 +121,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               <ol className="space-y-3">
                 {tab.results.map((r, i) => (
                   <li key={r.id} className={i >= 7 ? 'max-md:hidden' : undefined}>
-                    <ResultCard result={r} rank={i + 1} />
+                    <ResultCard result={r} rank={i + 1} medals />
                   </li>
                 ))}
               </ol>

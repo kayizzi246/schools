@@ -155,7 +155,6 @@ export default async function MaterialPage({ params }: Props) {
                   title={m.title}
                   place={`by ${m.provider.displayName} · ${m.subject.name}`}
                   placeIcon={UserRound}
-                  titleWeight="font-[800]"
                   price={price}
                   priceNote={m.priceUGX ? 'one-time price' : 'free download'}
                   actions={
@@ -242,7 +241,7 @@ export default async function MaterialPage({ params }: Props) {
               <p className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
                 {m.priceUGX ? 'One-time price' : 'Free download'}
               </p>
-              <p className="text-[31px] leading-none font-[900] text-ink tabular-nums">{price}</p>
+              <p className="text-[31px] leading-none font-[800] text-ink tabular-nums">{price}</p>
               <MaterialActions
                 id={m.id}
                 title={m.title}
@@ -273,7 +272,7 @@ export default async function MaterialPage({ params }: Props) {
       />
 
       {m.more.length > 0 && (
-        <section aria-labelledby="more-title" className="mt-7">
+        <section aria-labelledby="more-title" className="mt-8">
           <h2 id="more-title" className="mb-3 text-[19px] font-extrabold text-ink">
             More from {m.provider.displayName}
           </h2>

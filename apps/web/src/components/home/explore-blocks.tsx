@@ -15,7 +15,7 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
   {
     href: '/institutions',
     title: 'Universities & colleges',
-    text: 'Courses, tuition and intakes',
+    text: 'Courses and tuition',
     icon: GraduationCap,
     tone: 'bg-[#38bdf8] text-[#082f49]',
   },
@@ -29,7 +29,7 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
   {
     href: '/bursaries',
     title: 'Bursaries',
-    text: 'Help with school fees',
+    text: 'Help with fees',
     icon: HandCoins,
     tone: 'bg-[#fb923c] text-[#431407]',
   },
@@ -42,17 +42,17 @@ const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone
 export function ExploreBlocks() {
   return (
     // An off-white band behind the strong tiles, the same as on the profile pages (owner, 2026-12-15).
-    <section aria-labelledby="explore-title" className="bg-[#f8f7f3] py-6 md:py-8">
+    <section aria-labelledby="explore-title" className="section-y bg-[#f8f7f3]">
       <div className="container-page">
         <h2
           id="explore-title"
-          className="text-center text-[25px] leading-[1.15] font-[900] tracking-[-0.02em] text-[#111111] md:text-[33px]"
+          className="text-center text-[25px] leading-[1.15] font-[800] tracking-[-0.02em] text-[#111111] md:text-[33px]"
         >
           What are you looking for?
         </h2>
         {/* Larger since 2026-12-17 (owner: "make it bigger"); it was 1200px with lower tiles. */}
         <div className="mx-auto max-w-[1480px]">
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4">
+          <ul className="mt-5 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4">
             {TILES.map((t) => (
               <li key={t.href}>
                 <Link

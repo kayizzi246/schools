@@ -8,7 +8,6 @@ import {
   ArrowLeftRight,
   BarChart3,
   ChevronDown,
-  ChevronsLeft,
   CircleHelp,
   CornerDownLeft,
   ExternalLink,
@@ -71,7 +70,7 @@ import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, SidebarPromo, UpgradeButton, useSales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
-import { SuperLook, sectionRoot } from './ui';
+import { SuperLook, firstName, sectionRoot } from './ui';
 
 type Item = {
   href: string;
@@ -261,11 +260,10 @@ function activeHref(items: Pick<Item, 'href' | 'exact' | 'sub'>[], pathname: str
     .sort((a, b) => b.len - a.len)[0]?.href;
 }
 
-const navRow =
-  'dash-row flex min-h-12 w-full items-center gap-3.5 rounded-[8px] px-3 text-[16.5px] font-medium';
+const navRow = 'dash-row flex min-h-12 w-full items-center gap-3.5 px-4 text-[16.5px] font-medium';
 
 /**
- * Sidebar links (owner's reference, 2026-12-16): roomy rows with a thin icon, the active one on light grey. Items with
+ * Sidebar links (owner's reference, 2026-12-28): roomy rows; the active one runs into the page panel. Items with
  * pages under them open and close in place. Collapsed, only the icons show, with the name in a tooltip.
  */
 function NavList({
@@ -318,6 +316,7 @@ function NavList({
               <button
                 type="button"
                 aria-expanded={open}
+                data-on={(on && !open) || undefined}
                 onClick={() => setOpened((o) => ({ ...o, [i.href]: !open }))}
                 className={cn(navRow, 'cursor-pointer text-left')}
               >
@@ -330,14 +329,14 @@ function NavList({
                 />
               </button>
               {open && (
-                <ul className="mt-0.5 space-y-0.5 pl-[34px]">
+                <ul className="mt-1 space-y-1 pl-[34px]">
                   {i.sub.map((t) => (
                     <li key={t.href}>
                       <Link
                         href={t.href}
                         onClick={onNavigate}
                         aria-current={activeHref(i.sub!, pathname) === t.href ? 'page' : undefined}
-                        className="dash-row flex min-h-10 items-center rounded-[8px] px-3 text-[15.5px]"
+                        className="dash-row flex min-h-10 items-center px-4 text-[15.5px]"
                       >
                         {t.label}
                       </Link>
@@ -373,18 +372,10 @@ function NavList({
 }
 
 /** Bell in the top bar: the latest notifications in a dropdown menu (shadcn/ui). */
-function NotificationsBell({
-  notes,
-  dark,
-  superLook,
-}: {
-  notes: Notes | undefined;
-  dark: boolean;
-  superLook: boolean;
-}) {
+function NotificationsBell({ notes, dark }: { notes: Notes | undefined; dark: boolean }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(iconBtn, superLook && 'super-pill')}>
+      <DropdownMenuTrigger className={iconBtn}>
         <span className="sr-only">Notifications</span>
         <Bell className="size-[21px]" strokeWidth={1.75} aria-hidden />
         {notes?.unread ? (
@@ -550,35 +541,21 @@ function ProfileMenu({
   name,
   sub,
   dark,
-  superLook,
   onTheme,
   onLogout,
 }: {
   name: string;
   sub: string;
   dark: boolean;
-  superLook: boolean;
   onTheme: () => void;
   onLogout: () => void;
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(
-          'ml-1 shrink-0 cursor-pointer rounded-full',
-          superLook && 'super-pill flex items-center gap-2.5 text-left xl:p-1 xl:pr-4',
-        )}
-      >
+      <DropdownMenuTrigger className={cn('ml-1 shrink-0 cursor-pointer rounded-full')}>
         <Avatar className="size-9">
           <AvatarFallback className="dash-cta text-[15px] font-medium">{initials(name)}</AvatarFallback>
         </Avatar>
-        {superLook && (
-          <span aria-hidden className="max-w-[170px] leading-tight max-xl:hidden">
-            <span className="block truncate text-[15px]">{name}</span>
-            <span className="block text-[13px] text-muted">Super admin</span>
-          </span>
-        )}
-        {superLook && <ChevronDown className="size-4 max-xl:hidden" aria-hidden />}
         <span className="sr-only">Account menu for {name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={cn('w-64', dark && 'dash-dark')}>
@@ -625,38 +602,50 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 /**
- * Which section this is, as a soft green pill in the top bar (on phones: at the top of the drawer). When the user can
- * switch to other sections (a school admin who also sells materials), it opens them in a dropdown menu.
+ * Who is logged in and which section this is, at the top of the menu. When the user can switch to other sections (a
+ * school admin's own account), it opens them in a dropdown menu.
  */
-function SectionSwitch({
+function PersonSwitch({
+  name,
   title,
   role,
   other,
   dark,
-  className,
+  small,
 }: {
+  name: string;
   title: string;
   role: string;
   other: { href: string; label: string }[];
   dark: boolean;
-  className?: string;
+  /** Folded menu: only the initials. */
+  small?: boolean;
 }) {
   const box = cn(
-    'dash-tint h-10 items-center gap-2.5 rounded-[8px] px-4 text-[16px] font-medium whitespace-nowrap',
-    className,
+    'dash-row flex min-h-14 w-full items-center gap-3 text-left',
+    small ? 'justify-center' : 'px-1.5',
   );
   const inner = (
     <>
-      <Building2 className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> {title}
+      <span
+        aria-hidden
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[16px] font-medium text-on-orange ring-2 ring-white/90 ring-offset-2 ring-offset-[#0b0b0d]"
+      >
+        {initials(name) || <UserRound className="size-5" />}
+      </span>
+      <span className={cn('min-w-0 flex-1 leading-tight', small && 'sr-only')}>
+        <span className="block truncate text-[17px] font-medium">{name || ROLE_LABEL[role]}</span>
+        <span className="block truncate text-[14px] text-muted">{title}</span>
+      </span>
     </>
   );
-  if (!other.length) return <div className={box}>{inner}</div>;
+  if (!other.length) return <div className={cn(box, 'pointer-events-none')}>{inner}</div>;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(box, 'cursor-pointer')}>
         {inner}
         <span className="sr-only">: switch section</span>
-        <ChevronDown className="size-4 shrink-0" aria-hidden />
+        {!small && <ChevronDown className="mr-2 size-4 shrink-0" aria-hidden />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className={cn('w-60', dark && 'dash-dark')}>
         <DropdownMenuLabel className="text-muted">{ROLE_LABEL[role] ?? role}. Switch to</DropdownMenuLabel>
@@ -669,6 +658,40 @@ function SectionSwitch({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** "Good morning, Sarah" by the clock in Kampala, and what is new. In the top bar on wide screens. */
+function Greeting({ name, fresh }: { name: string; fresh: { n: number; what: string; href: string } }) {
+  // After mounting, so server and browser draw the same first page.
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => {
+    setHour(
+      Number(
+        new Date().toLocaleString('en-GB', { timeZone: 'Africa/Kampala', hour: '2-digit', hour12: false }),
+      ) % 24,
+    );
+  }, []);
+  if (hour === null || !name) return null;
+  const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+  return (
+    <div className="dash-hello flex min-w-0 items-baseline gap-x-5 max-lg:hidden">
+      <p className="truncate text-[24px] tracking-[-0.02em] text-ink xl:text-[27px]">
+        Good {part}, <em>{firstName(name)}</em>{' '}
+        <span className="dash-wave" aria-hidden>
+          👋
+        </span>
+      </p>
+      {fresh.n > 0 && (
+        <p className="shrink-0 text-[15.5px] text-muted max-xl:hidden">
+          you have{' '}
+          <Link href={fresh.href} className="font-medium text-orange-text hover:underline">
+            {fresh.n} new {fresh.what}
+            {fresh.n === 1 ? '' : 's'}
+          </Link>
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -688,22 +711,17 @@ function mainAction(
   return { href: '/schools', label: 'Find schools', icon: Search };
 }
 
-/**
- * Top of the super admin's menu: the whole logo on a white card; in the folded (narrow) menu only the emblem on a
- * round white tile, because the whole logo does not fit there.
- */
-function SuperLogo({ small }: { small?: boolean }) {
-  if (!small) return <Logo height="h-11" />;
+/** Top of the menu: the whole logo on a white card; in the folded menu only the emblem on a round white tile. */
+function MenuLogo({ small }: { small?: boolean }) {
+  if (!small) return <Logo height="h-10" />;
   return (
-    <div className="flex h-11 shrink-0 items-center justify-center">
-      <Link
-        href="/"
-        aria-label="SchoolsPortal UG, home"
-        className="grid size-10 place-items-center rounded-full bg-white"
-      >
-        <LogoMark className="h-auto w-8" />
-      </Link>
-    </div>
+    <Link
+      href="/"
+      aria-label="SchoolsPortal UG, home"
+      className="mx-auto grid size-11 place-items-center rounded-full bg-white"
+    >
+      <LogoMark className="h-auto w-8" />
+    </Link>
   );
 }
 
@@ -764,41 +782,49 @@ export function DashboardShell({
   // Home pages start on the welcome band: no space above it, and the plan reminders come after it.
   const home = !superLook && pathname === sectionRoot(pathname);
   const action = mainAction(pathname, superLook);
+  const fresh = portal
+    ? { n: leads?.counts.NEW ?? 0, what: 'message', href: `/dashboard/${portal}/enquiries?status=NEW` }
+    : { n: notes?.unread ?? 0, what: 'notification', href: '/dashboard/notifications' };
   const side = (small: boolean, onNavigate?: () => void) => (
     <>
-      {superLook && (
-        <div className="mb-5">
-          <SuperLogo small={small} />
+      <div className="shrink-0 lg:pr-3.5">
+        <MenuLogo small={small} />
+        <div className="mt-4">
+          <PersonSwitch
+            name={user?.name ?? ''}
+            title={nav.title}
+            role={role}
+            other={other}
+            dark={dark}
+            small={small}
+          />
         </div>
-      )}
-      <Link
-        href={action.href}
-        onClick={onNavigate}
-        aria-label={small ? action.label : undefined}
-        title={small ? action.label : undefined}
-        className="dash-cta mb-4 flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[8px] px-3 text-[16.5px] font-medium"
+      </div>
+      <p
+        className={cn('mt-5 px-3 text-[13.5px] font-medium tracking-[0.04em] text-muted', small && 'sr-only')}
       >
-        <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
-        {!small && action.label}
-      </Link>
-      <nav aria-label="Dashboard" className="min-h-0 flex-1 lg:overflow-y-auto">
+        MAIN MENU
+      </p>
+      <nav aria-label="Dashboard" className="dash-nav min-h-0 flex-1 max-lg:pt-3">
         <NavList items={nav.items} pathname={pathname} collapsed={small} onNavigate={onNavigate} />
       </nav>
-      {!small && (
-        <div className="shrink-0 pt-3 lg:[@media(max-height:780px)]:hidden">
-          <SidebarPromo sales={sales} onNavigate={onNavigate} />
-        </div>
-      )}
-      {superLook && !onNavigate && (
-        <a
-          href={`mailto:${helpEmail}`}
-          aria-label="Help & support"
-          title="Help & support"
-          className="mt-3 grid size-12 shrink-0 place-items-center rounded-full bg-[#c2480f] text-white hover:bg-[#a83a0c]"
+      <div className="shrink-0 pt-2 lg:pr-3.5">
+        {!small && (
+          <div className="pb-3 lg:[@media(max-height:860px)]:hidden">
+            <SidebarPromo sales={sales} onNavigate={onNavigate} />
+          </div>
+        )}
+        <Link
+          href={action.href}
+          onClick={onNavigate}
+          aria-label={small ? action.label : undefined}
+          title={small ? action.label : undefined}
+          className="dash-cta flex min-h-12 items-center justify-center gap-3 rounded-full px-3 text-[16.5px] font-medium"
         >
-          <CircleHelp className="size-6" strokeWidth={1.75} aria-hidden />
-        </a>
-      )}
+          <action.icon className="size-5" strokeWidth={1.75} aria-hidden />
+          {!small && action.label}
+        </Link>
+      </div>
     </>
   );
 
@@ -808,95 +834,68 @@ export function DashboardShell({
         <div
           className={cn(
             'dash-shell min-h-dvh lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden',
-            collapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[274px_minmax(0,1fr)]',
+            collapsed ? 'lg:grid-cols-[92px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,1fr)]',
             dark && 'dash-dark',
             superLook && 'dash-super',
           )}
         >
-          {/* ── Top bar, over the full width ── */}
-          <header
-            className={cn(
-              'dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:h-[74px] lg:px-5',
-              superLook ? 'lg:col-start-2 lg:row-start-1 lg:pl-8' : 'lg:col-span-2',
-            )}
-          >
+          {/* ── Top bar: the top of the white panel ── */}
+          <header className="dash-bar sticky top-0 z-30 flex h-16 items-center gap-1 px-2 sm:gap-1.5 sm:px-4 lg:col-start-2 lg:row-start-1 lg:h-[82px] lg:gap-3 lg:px-7">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger className={cn(iconBtn, 'lg:hidden')} aria-label="Open menu">
                 <Menu className="size-[22px]" strokeWidth={1.75} aria-hidden />
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className={cn('dash-drawer px-3 pt-3 pb-4', dark && 'dash-dark', superLook && 'dash-super')}
+                className={cn('dash-drawer px-3 pt-4 pb-4', dark && 'dash-dark', superLook && 'dash-super')}
                 closeLabel="Close menu"
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
-                {!superLook && (
-                  <>
-                    <Logo className="mt-1.5 mb-4" height="h-11" />
-                    <SectionSwitch
-                      title={nav.title}
-                      role={role}
-                      other={other}
-                      dark={dark}
-                      className="mb-3 flex w-full"
-                    />
-                  </>
-                )}
                 {side(false, () => setOpen(false))}
-                <a href={`mailto:${helpEmail}`} className={cn(navRow, 'mt-3 shrink-0')}>
+                <a href={`mailto:${helpEmail}`} className={cn(navRow, 'mt-2 shrink-0')}>
                   <CircleHelp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> Help & support
                 </a>
               </SheetContent>
             </Sheet>
-            <Logo dark={!dark} height="h-9 lg:h-11" className={cn('lg:mr-7', superLook && 'lg:hidden')} />
-            {superLook ? (
-              <p className="text-[28px] font-medium tracking-[-0.02em] max-lg:hidden">Dashboard</p>
-            ) : (
-              <SectionSwitch
-                title={nav.title}
-                role={role}
-                other={other}
-                dark={dark}
-                className="hidden md:inline-flex"
-              />
-            )}
-            <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className={cn(iconBtn, '-ml-2 max-lg:hidden')}
+              aria-label={collapsed ? 'Show the full menu' : 'Show only icons in the menu'}
+              aria-pressed={collapsed}
+              title={collapsed ? 'Full menu' : 'Icons only'}
+            >
+              <Menu className="size-6" strokeWidth={2} aria-hidden />
+            </button>
+            <Logo dark={!dark} height="h-9" className="lg:hidden" />
+            <Greeting name={user?.name ?? ''} fresh={fresh} />
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
               <UpgradeButton sales={sales} />
               <button
                 type="button"
                 onClick={() => setSearching(true)}
-                className={cn(
-                  iconBtn,
-                  'md:ml-2',
-                  superLook &&
-                    'super-pill lg:flex lg:w-[300px] lg:items-center lg:justify-start lg:gap-3 lg:px-4',
-                )}
-                aria-label={superLook ? 'Search for any page…' : 'Search pages (Ctrl K)'}
+                className={iconBtn}
+                aria-label="Search pages (Ctrl K)"
                 title="Search (Ctrl K)"
               >
                 <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
-                {superLook && (
-                  <span aria-hidden className="text-[15px] text-muted max-lg:hidden">
-                    Search for any page…
-                  </span>
-                )}
               </button>
               <a
                 href={`mailto:${helpEmail}`}
-                className={cn(iconBtn, 'max-lg:hidden', superLook && 'hidden')}
+                className={cn(iconBtn, 'max-lg:hidden')}
                 aria-label="Help & support"
                 title="Help & support"
               >
                 <CircleHelp className="size-[21px]" strokeWidth={1.75} aria-hidden />
               </a>
-              {user && <NotificationsBell notes={notes} dark={dark} superLook={superLook} />}
+              {user && <NotificationsBell notes={notes} dark={dark} />}
               <button
                 type="button"
                 onClick={toggle}
                 aria-pressed={dark}
                 aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={dark ? 'Light mode' : 'Dark mode'}
-                className={cn(iconBtn, 'max-sm:hidden', superLook && 'super-pill')}
+                className={cn(iconBtn, 'max-sm:hidden')}
               >
                 {dark ? (
                   <Sun className="size-[21px]" strokeWidth={1.75} aria-hidden />
@@ -909,43 +908,38 @@ export function DashboardShell({
                   name={user.name}
                   sub={user.email ?? user.phone}
                   dark={dark}
-                  superLook={superLook}
                   onTheme={toggle}
                   onLogout={() => void logout()}
                 />
               )}
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className={cn(iconBtn, 'max-lg:hidden')}
+                  aria-label="Log out"
+                  title="Log out"
+                >
+                  <LogOut className="size-[22px]" strokeWidth={1.75} aria-hidden />
+                </button>
+              )}
             </div>
           </header>
 
-          {/* ── Sidebar, with the round handle on its edge ── */}
-          <aside
-            className={cn(
-              'dash-side relative z-20 hidden min-h-0 flex-col px-3 py-4 lg:flex',
-              superLook && 'lg:z-40 lg:col-start-1 lg:row-span-2 lg:row-start-1',
-            )}
-          >
+          {/* ── The menu, on the black frame ── */}
+          <aside className="dash-side relative z-20 hidden min-h-0 flex-col py-5 pl-3.5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex">
             {side(collapsed)}
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              className={cn(
-                'dash-handle absolute -right-3.5 grid h-8 w-7 cursor-pointer place-items-center rounded-full',
-                superLook ? 'top-[22px] w-8' : 'top-1/2',
-              )}
-              aria-label={collapsed ? 'Show the full menu' : 'Show only icons in the menu'}
-              aria-pressed={collapsed}
-              title={collapsed ? 'Expand menu' : 'Collapse menu'}
-            >
-              <ChevronsLeft className={cn('size-4', collapsed && 'rotate-180')} aria-hidden />
-            </button>
           </aside>
 
           {/* ── The page; on desktop it scrolls on its own ── */}
-          <div ref={panel} className="dash-panel relative min-w-0 overflow-x-clip lg:overflow-y-auto">
+          <div
+            ref={panel}
+            className="dash-panel relative min-w-0 overflow-x-clip lg:col-start-2 lg:row-start-2 lg:overflow-y-auto"
+          >
             <DashCommand role={role} open={searching} setOpen={setSearching} />
-            <main id="main" className="dash-main px-3 pb-8 sm:px-4 lg:px-5">
+            <main id="main" className="dash-main px-3 pb-8 sm:px-4 lg:px-7">
               {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
-              <div className={cn('max-w-[1580px]', !home && 'pt-5 md:pt-6')}>
+              <div className={'max-w-[1580px] pt-5 md:pt-6'}>
                 {!home && <PlanAlerts sales={sales} />}
                 <SuperLook value={superLook}>
                   <SalesContext value={sales}>{children}</SalesContext>

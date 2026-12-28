@@ -12,9 +12,9 @@ export function Hero({ content }: { content: SiteContent }) {
   return (
     <section className="relative isolate -mt-[var(--header-h)] bg-hero pt-[var(--header-h)] text-white">
       <HeroIcons />
-      <div className="container-page pt-14 pb-24 md:pt-20 md:pb-32 lg:pt-28 lg:pb-40">
+      <div className="container-page pt-7 pb-8 md:pt-10 md:pb-10 lg:pt-12 lg:pb-12">
         <div className="mx-auto text-center">
-          <h1 className="text-[34px] leading-[1.05] font-[900] tracking-[-0.02em] text-balance text-white sm:text-[40px] lg:text-[52px] xl:text-[60px]">
+          <h1 className="text-[34px] leading-[1.05] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[40px] lg:text-[52px] xl:text-[60px]">
             {content.heroBefore}{' '}
             <span className="relative inline-block whitespace-nowrap text-[#6ee7a0]">
               {content.heroHighlight}
@@ -36,13 +36,13 @@ export function Hero({ content }: { content: SiteContent }) {
             </span>{' '}
             {content.heroAfter}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-white/85 md:mt-5 md:text-[18px]">
+          <p className="mx-auto mt-3 max-w-2xl text-[16px] leading-relaxed text-white/85 md:mt-4 md:text-[18px]">
             <span className="sm:hidden">{content.heroTextPhone}</span>
             <span className="max-sm:hidden">{content.heroText}</span>
           </p>
         </div>
 
-        <div className="mt-10 md:mt-16">
+        <div className="mt-6 md:mt-8">
           <Directory />
         </div>
       </div>

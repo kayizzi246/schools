@@ -4,23 +4,23 @@ import { MessagesSquare, Search, ShieldCheck, Star, type LucideIcon } from 'luci
 const ITEMS: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: ShieldCheck,
-    title: 'Checked by our team',
-    text: 'Every listing is verified before it goes live',
+    title: 'Verified',
+    text: 'We check every listing',
   },
   {
     icon: Search,
-    title: 'Free to search',
-    text: 'Browse schools, courses and materials at no cost',
+    title: 'Free',
+    text: 'Search at no cost',
   },
   {
     icon: MessagesSquare,
-    title: 'Contact directly',
-    text: 'Call or WhatsApp a school straight from its page',
+    title: 'Direct contact',
+    text: 'Call or WhatsApp the school',
   },
   {
     icon: Star,
     title: 'Real reviews',
-    text: 'Moderated, one review per parent or student',
+    text: 'One per person',
   },
 ];
 
@@ -31,7 +31,7 @@ const ITEMS: { icon: LucideIcon; title: string; text: string }[] = [
 export function TrustStrip() {
   return (
     <section aria-label="Why SchoolsPortal UG" className="border-b border-line bg-white">
-      <div className="container-page py-5 md:py-7">
+      <div className="container-page py-5 md:py-6">
         <ul className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-6">
           {ITEMS.map((it) => (
             <li key={it.title} className="flex items-start gap-3">

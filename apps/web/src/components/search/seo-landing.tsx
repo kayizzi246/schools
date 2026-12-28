@@ -66,11 +66,11 @@ export async function SeoLanding({
       </div>
 
       <div className={`${INTER_TEXT} bg-[#f4f7f5]`}>
-        <div className="container-wide py-6 md:py-8">
+        <div className="container-wide list-y">
           <h2 className="sr-only">
             {title} ({data.total.toLocaleString()})
           </h2>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
             <div className="min-w-0 space-y-3">
               {links && links.length > 0 && (
                 <nav aria-label="Narrow down" className="flex flex-wrap gap-2">

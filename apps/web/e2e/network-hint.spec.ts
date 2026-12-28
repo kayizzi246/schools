@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// The production build has a service worker, which would answer before the fake replies below.
+test.use({ serviceWorkers: 'block' });
+
 /**
  * The payment pop-up says which mobile money network the account's number belongs to. The API's answers are stubbed, so
  * this needs no login or data, and no order is made.

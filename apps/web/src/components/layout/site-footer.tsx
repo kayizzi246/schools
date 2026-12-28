@@ -208,7 +208,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',
       }}
     >
-      <div className="container-page pt-7">
+      <div className="container-page section-t">
         {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
@@ -221,11 +221,9 @@ export function SiteFooter({ content }: { content: SiteContent }) {
             id="footer-cta"
             className="mx-auto mt-3 max-w-xl font-heading text-[25px] leading-tight font-extrabold text-white md:text-[31px]"
           >
-            Save schools, compare them and get replies from admissions
+            Save, compare and get replies
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px]">
-            Create a free account to save schools and follow your messages in one place.
-          </p>
+          <p className="mx-auto mt-3 max-w-md text-[15px]">Everything in one free account.</p>
           <div className="mt-5 flex justify-center">
             <GetStartedButton />
           </div>
@@ -270,8 +268,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           <p className="flex items-start gap-2 text-[14px] sm:items-center">
             <span>
               <span className="font-bold text-orange">Free listing</span>
-              <span className="font-bold text-white"> for schools.</span> Add your fees, photos and
-              admissions; we verify within 2 working days and parents can enquire straight away.
+              <span className="font-bold text-white"> for schools.</span> Verified within 2 working days.
             </span>
           </p>
           <Link

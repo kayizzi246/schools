@@ -16,20 +16,19 @@ export const shortClass = (c: string) => c.replace(/\bSenior\s+/g, 'S').replace(
 const TERMS_PER_YEAR = 3;
 const COL_LABEL: Record<string, string> = { DAY: 'Day', BOARDING: 'Boarding' };
 /** One colour per column (owner, 2026-12-14: "different colours"): Day blue, Boarding purple; text on each 7:1+. */
-const TONE: Record<string, { head: string; chip: string; pill: string }> = {
-  DAY: { head: 'bg-[#0369a1]', chip: 'bg-[#e0f2fe] text-[#075985]', pill: 'bg-[#e0f2fe] text-[#075985]' },
+const TONE: Record<string, { head: string; chip: string }> = {
+  DAY: { head: 'bg-[#0369a1]', chip: 'bg-[#e0f2fe] text-[#075985]' },
   BOARDING: {
     head: 'bg-[#6d28d9]',
     chip: 'bg-[#ede9fe] text-[#4c1d95]',
-    pill: 'bg-[#ede9fe] text-[#4c1d95]',
   },
 };
 
 /**
  * School fees as a full table (owner, 2026-12-12: "advanced tables"; colours 2026-12-14): a Per term / Per year switch
  * (orange when chosen), each column in its own colour (header and amount chips), class names as green pills, a
- * "Boarding extra" column when the school has both, and coloured "from" pills in a warm footer (no "Lowest" marks:
- * owner, 2026-12-28). Phones: tight cells, so Day and Boarding are both on the screen at once
+ * "Boarding extra" column when the school has both. No "Lowest" marks and no line under
+ * the table (owner, 2026-12-28). Phones: tight cells, so Day and Boarding are both on the screen at once
  * ("UGX" is left out there).
  */
 export function FeesTable({
@@ -48,9 +47,6 @@ export function FeesTable({
   const cell = (c: string, t: string) => fees.find((f) => f.classLabel === c && f.boardingType === t);
   const both = cols.length === 2;
   const anyReq = requirements && fees.some((f) => f.requirementsUGX);
-  const lowest = Object.fromEntries(
-    cols.map((t) => [t, Math.min(...fees.filter((f) => f.boardingType === t).map((f) => f.tuitionUGX))]),
-  ) as Record<string, number>;
   const money = (n: number) => (n * k).toLocaleString();
   const th =
     'px-2.5 py-3.5 text-[13px] font-extrabold tracking-[0.06em] text-white uppercase max-sm:tracking-normal sm:px-4';
@@ -82,7 +78,8 @@ export function FeesTable({
       <div tabIndex={0} className="overflow-x-auto" aria-label="Fees per class">
         <table className="w-full text-left text-[15px] tabular-nums">
           <caption className="sr-only">
-            School fees per class, {perYear ? 'per year (3 terms)' : 'per term'}, in UGX
+            School fees per class{year ? ` for ${year}` : ''}, {perYear ? 'per year (3 terms)' : 'per term'},
+            in UGX
           </caption>
           <thead>
             <tr>
@@ -161,20 +158,11 @@ export function FeesTable({
         </table>
       </div>
 
-      <div className="flex flex-col gap-2 bg-[#fff7ea] px-4 py-3.5 text-[13.5px] text-[#6b4a1f] sm:flex-row sm:items-center sm:justify-between sm:px-4">
-        <p>
-          {year ? `${year} fees. ` : ''}Amounts in UGX,{' '}
-          {perYear ? 'per year (3 terms, estimate)' : 'per term'}, as given by the school.
-          {anyReq ? ' “req.” is the extra cost of requirements (uniform, books, etc.), per term.' : ''}
+      {anyReq && (
+        <p className="px-4 py-3 text-[13.5px] text-muted">
+          “req.” is the extra cost of requirements (uniform, books, etc.), per term.
         </p>
-        <p className="flex flex-wrap gap-1.5">
-          {cols.map((t) => (
-            <span key={t} className={cn('rounded-full px-3 py-1 text-[13.5px] font-bold', TONE[t]!.pill)}>
-              {COL_LABEL[t]} from UGX {money(lowest[t]!)}
-            </span>
-          ))}
-        </p>
-      </div>
+      )}
     </div>
   );
 }

@@ -61,11 +61,13 @@ test('school details: every field of the form, its lists, and saving', async ({ 
 
   const note = form.getByLabel('Bursaries', { exact: true });
   const before = await note.inputValue();
-  await note.fill('Half bursaries for girls');
+  // New each time: a run that stopped half-way may have left its text here.
+  const words = 'Half bursaries for girls ' + Date.now();
+  await note.fill(words);
   await page.getByRole('button', { name: /^Save/ }).click();
   await expect(page.getByText('Saved. Changes are live.')).toBeVisible();
   await page.reload();
-  await expect(note).toHaveValue('Half bursaries for girls');
+  await expect(note).toHaveValue(words);
   await note.fill(before);
   await page.getByRole('button', { name: /^Save/ }).click();
   await expect(page.getByText('Saved. Changes are live.')).toBeVisible();

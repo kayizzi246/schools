@@ -149,10 +149,15 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-5">
           <Panel title="Logo">
             <div className="flex flex-wrap items-center gap-4 xl:flex-col xl:items-stretch">
-              <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-[18px] border border-line bg-white p-2 xl:mx-auto xl:size-40">
+              <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-[18px] border border-line bg-white p-2 xl:mx-auto xl:size-40">
                 {data.logoUrl ? (
+                  // Out of the flow: a tall or wide logo is shown whole and never grows out of its box.
                   // eslint-disable-next-line @next/next/no-img-element -- logo from storage, small
-                  <img src={data.logoUrl} alt="Your logo" className="h-full w-full object-contain" />
+                  <img
+                    src={data.logoUrl}
+                    alt="Your logo"
+                    className="absolute inset-0 size-full object-contain p-2.5 xl:p-3.5"
+                  />
                 ) : (
                   <ImagePlus className="size-8 text-muted" aria-hidden />
                 )}

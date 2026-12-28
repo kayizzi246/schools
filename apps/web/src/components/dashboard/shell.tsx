@@ -637,13 +637,21 @@ function PersonSwitch({
     <>
       <span
         aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[16px] font-medium text-on-orange ring-2 ring-white/90 ring-offset-2 ring-offset-[#052a1b]"
+        className="dash-orbit relative m-1 grid size-11 shrink-0 place-items-center rounded-full bg-orange text-[16px] font-bold text-on-orange"
       >
         {initials(name) || <UserRound className="size-5" />}
       </span>
       <span className={cn('min-w-0 flex-1 leading-tight', small && 'sr-only')}>
-        <span className="block truncate text-[17px] font-medium">{name || ROLE_LABEL[role]}</span>
-        <span className="block truncate text-[14px] text-muted">{title}</span>
+        {/* The whole name, on two or three lines when it is long (owner, 2026-12-28); never cut off. */}
+        <span
+          className={cn(
+            'block font-bold break-words',
+            name.length > 34 ? 'text-[14px]' : name.length > 18 ? 'text-[15.5px]' : 'text-[17px]',
+          )}
+        >
+          {name || ROLE_LABEL[role]}
+        </span>
+        <span className="mt-0.5 block text-[14px] text-muted">{title}</span>
       </span>
     </>
   );

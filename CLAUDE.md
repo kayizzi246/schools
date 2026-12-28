@@ -115,7 +115,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Docker images: `docker build -f apps/api/Dockerfile -t edu-api .` / `docker build -f apps/web/Dockerfile -t edu-web .` (from repo root)
 - Vercel (one project, web + api): `vercel.json`, steps in docs/DEPLOY_VERCEL.md
 - Coolify from GitHub (current server): `docker-compose.coolify.yml`, steps in docs/DEPLOY_COOLIFY_GIT.md
-- Demo data on the server: env `SEED_DEMO=true` + redeploy (once; wipes users/listings, adds pictures); see docs/DEPLOY_COOLIFY_GIT.md §6
+- Demo data on the server: removed for good on the next deploy (owner, 2026-12-28), by `apps/api/scripts/remove-demo.cjs` (`--dry-run` only counts; in the api container: `node scripts/remove-demo.cjs`). Only on a new, empty server: env `SEED_DEMO=true` + redeploy (once; wipes users/listings, adds pictures); see docs/DEPLOY_COOLIFY_GIT.md §6
 - SMS on/off: `SMS_ENABLED=false` (API env) = no SMS and no codes, passwords only (testing). In the Coolify stack SMS is on as soon as `EGOSMS_USERNAME` and `EGOSMS_PASSWORD` are filled in; without them it counts as off. Test: `pnpm --filter @edu/api sms-test 07XXXXXXXX` (prod: `node scripts/sms-test.cjs 07XXXXXXXX` in the api container)
 - Parent pass on/off: `ACCESS_PASS_REQUIRED=false` (API env) = universities and bursaries open to all, no pass pop-up (compose default for now; `true` to bring it back)
 - Google Maps in the Location box: on as soon as `GOOGLE_MAPS_API_KEY` (API env) is filled in, else OpenStreetMap; steps in docs/GOOGLE_MAPS.md

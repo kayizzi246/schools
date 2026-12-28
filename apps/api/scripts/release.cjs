@@ -4,8 +4,10 @@
 //   3. demo data, only with SEED_DEMO=true and only once (while the demo admin +256700000010 does not exist).
 //      The demo seed WIPES ALL USERS AND LISTINGS first, so it never runs again by itself. Then demo pictures
 //      (scripts/demo-images.cjs).                                     — failure only warns
+//      Never after the demo data was removed, and never over schools or institutions that are not demo.
 //   4. your admin from ADMIN_PHONE / ADMIN_NAME / ADMIN_PASSWORD, created if that phone has no account
 //      (so it is restored right after the demo seed)                 — failure only warns
+//   5. the demo data goes, once (scripts/remove-demo.cjs; owner, 2026-12-28), after your admin is there — failure only warns
 // S3_INTERNAL_ENDPOINT (e.g. http://storage:8333) is used for step 2 so it does not depend on the public domain.
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
@@ -26,6 +28,30 @@ async function demoSeeded() {
   const prisma = createPrismaClient();
   try {
     return (await prisma.user.count({ where: { phone: DEMO_ADMIN_PHONE } })) > 0;
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** The seed wipes everything: only into a site without listings, and never again once the demo data was removed. */
+async function maySeed() {
+  const { createPrismaClient } = require('@edu/db');
+  const prisma = createPrismaClient();
+  try {
+    if (await prisma.setting.findUnique({ where: { key: 'demo.removed' } })) return false;
+    return (await prisma.school.count()) + (await prisma.institution.count()) === 0;
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+/** Demo data loaded on purpose by this deploy stays: step 5 is for the demo data from before 2026-12-28. */
+async function keepNewDemo() {
+  const { createPrismaClient } = require('@edu/db');
+  const prisma = createPrismaClient();
+  try {
+    const value = 'kept: loaded on a new site';
+    await prisma.setting.upsert({ where: { key: 'demo.removed' }, update: { value }, create: { key: 'demo.removed', value } });
   } finally {
     await prisma.$disconnect();
   }
@@ -63,11 +89,14 @@ async function main() {
   if (process.env.SEED_DEMO === 'true') {
     if (await demoSeeded()) {
       console.log('Demo data already loaded: skipping the demo seed.');
+    } else if (!(await maySeed())) {
+      console.log('SEED_DEMO=true is ignored: this site has its own data. Remove the variable.');
     } else {
       console.log('SEED_DEMO=true: loading demo data (wipes existing users and listings)...');
       const seed = path.join(__dirname, '..', 'dist-seed', 'seed.js');
       if (run(seed) !== 0) console.warn('WARNING: the demo seed failed.');
       else {
+        await keepNewDemo();
         await lockDemoStaff();
         // Pictures for the demo listings and materials (only right after seeding, never for real listings).
         if (run(script('demo-images.cjs'), [], s3Env) !== 0) console.warn('WARNING: the demo images failed.');
@@ -83,6 +112,7 @@ async function main() {
     const args = ['--phone', process.env.ADMIN_PHONE, '--name', process.env.ADMIN_NAME || 'Admin', '--only-if-missing'];
     if (run(script('create-admin.cjs'), args) !== 0) console.warn('WARNING: your admin login was not created.');
   }
+  if (run(script('remove-demo.cjs'), ['--once'], s3Env) !== 0) console.warn('WARNING: the demo data was not removed.');
   process.exit(0);
 }
 

@@ -138,6 +138,12 @@ SMS (EgoSMS), payments (Pesapal), email (Brevo) and Google sign-in: docs/DEPLOY.
 
 ## 6. Demo data (optional, for showing the site)
 
+**On the live site the demo data is removed for good (2026-12-28).** The release job runs
+`scripts/remove-demo.cjs --once`, which takes out only the rows of the demo seed; `SEED_DEMO=true` is ignored there from
+then on, so remove the variable. The demo super admin stays only while there is no other super admin: set `ADMIN_PHONE`
+and `ADMIN_PASSWORD`, redeploy, then run `node scripts/remove-demo.cjs` in the api container. The rest of this section
+is for a new, empty server.
+
 Add `SEED_DEMO=true` to the environment variables and redeploy. The release job then, **once** (it checks for the
 demo admin `+256700000010`):
 

@@ -331,6 +331,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             {hasSubjects && (
               <Part id="subjects" title="Subjects">
                 <SchoolSubjects
+                  oLevel={s.levels.includes('O_LEVEL')}
                   subjects={s.subjectsOLevel}
                   combinations={s.combinationsALevel}
                   combType={s.combType}

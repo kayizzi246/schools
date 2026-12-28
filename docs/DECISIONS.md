@@ -1294,3 +1294,6 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   (link `#apply`, which `ApplyOnline` listens to); pages load the logo as a small WebP (26 KB, was a 71 KB PNG), made by
   `make-logo`.
 - The "Start here" tiles left the home page (owner, 2026-12-28): the directory in the hero has the same links. The 2027 promo stays.
+- UNEB: the school form asks only for the centre number, no longer the name of the centre as well (owner, 2026-12-28). Saved names are kept; the public page shows a name only when there is no number.
+- Subjects in the school form: three boxes, O-Level, A-Level (combination type and combinations) and Vocational, never mixed; the public page and the review say "O-Level subjects" too when the school teaches O-Level (owner, 2026-12-28).
+- Fees form: one line per class with Day and Boarding side by side; the class is a drop-down with the classes of the levels taught (owner, 2026-12-28; before: one text box, "P1 Boarding"). Stored as before, one `SchoolFee` per class and kind. A day school sees no Boarding column. Older names such as "Senior 1 – Senior 2" stay until changed.

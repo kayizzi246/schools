@@ -47,8 +47,11 @@ import {
   label,
   schoolPlan,
   schoolProfileSchema,
+  levelsOfType,
   typeAsksLevels,
   type SchoolCategory,
+  type SchoolLevel,
+  type SchoolType,
   AWARD_SUGGESTIONS,
   FACULTIES,
   instituteOptions,
@@ -187,6 +190,16 @@ const EMPTY: Record<Kind, Form> = {
   },
 };
 
+/** The levels that follow from what is chosen in the form; none until there is a type. */
+const levelsOf = (f: Form): SchoolLevel[] =>
+  f.type
+    ? levelsOfType(f.type as SchoolType, {
+        levels: (f.levels as SchoolLevel[]) ?? [],
+        combinations: toList(f.combinationsALevel),
+        combType: f.combType as string,
+      })
+    : [];
+
 /**
  * School / institution profile editor. Also used to create the listing (mode="create"), and by the super admin to
  * add a school that is live at once (mode="admin": POST /admin/schools; the form empties for the next one).
@@ -205,9 +218,9 @@ export function ProfileForm({
   initial?: Record<string, unknown>;
   mode: 'create' | 'edit' | 'admin';
   onSaved: (created?: { id: string; slug: string; name: string }) => void;
-  /** Admin: more fields above the save bar (fees), and what they add to the request. */
-  extra?: React.ReactNode;
-  extraPayload?: (boardingType: string) => Record<string, unknown>;
+  /** Admin: the fees, step 2 of the school form (owner, 2026-12-28: above the bursaries), and what they add to the request. */
+  extra?: (school: { levels: SchoolLevel[]; boardingType: string }) => React.ReactNode;
+  extraPayload?: () => Record<string, unknown>;
   /** Schools: logo and number, at the top of the form. */
   head?: React.ReactNode;
   /** Schools: the current plan, to explain sections parents don't see yet. */
@@ -250,7 +263,7 @@ export function ProfileForm({
 
   const boardingType = f.category
     ? categoryParts(f.category as SchoolCategory).boardingType
-    : String(f.boardingType ?? 'DAY');
+    : String(f.boardingType || 'BOTH');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -267,7 +280,7 @@ export function ProfileForm({
       const created = await run(() =>
         api<{ id: string; slug: string }>(kind === 'school' ? '/admin/schools' : '/admin/institutions', {
           method: 'POST',
-          json: { ...payload(), ...extraPayload?.(boardingType) },
+          json: { ...payload(), ...extraPayload?.() },
         }),
       );
       if (created) {
@@ -320,6 +333,7 @@ export function ProfileForm({
       <FormAlert>{error}</FormAlert>
       {kind === 'school' && (
         <SchoolParts
+          fees={extra?.({ levels: levelsOf(f), boardingType })}
           f={f}
           set={set}
           errors={errors}
@@ -446,7 +460,7 @@ export function ProfileForm({
       <FormSection
         icon={MapPin}
         tone="orange"
-        step={kind === 'school' ? 4 : 2}
+        step={kind === 'school' ? (extra ? 5 : 4) : 2}
         title={kind === 'school' ? 'Contact info' : 'Contact & location'}
       >
         {kind === 'school' && plan && (
@@ -588,8 +602,6 @@ export function ProfileForm({
         </div>
       </FormSection>
 
-      {extra}
-
       <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[12px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">
         <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold" aria-live="polite">
           {dirty ? (
@@ -623,7 +635,7 @@ export function ProfileForm({
             {pending ? (
               'Saving…'
             ) : mode === 'admin' ? (
-              `Add ${kind} (goes live)`
+              'Save and go live'
             ) : mode === 'create' ? (
               `Create ${name.toLowerCase()}`
             ) : (
@@ -646,14 +658,25 @@ function SchoolParts({
   plan,
   head,
   districts,
+  fees,
 }: {
   f: Form;
   set: (k: string) => (v: unknown) => void;
   errors: Record<string, string | undefined>;
   plan?: 'FREE' | 'STANDARD' | 'FEATURED';
   head?: React.ReactNode;
+  /** Between "School" and "Bursaries & UNEB". */
+  fees?: React.ReactNode;
   districts: { slug: string; name: string }[];
 }) {
+  // A primary school has just "Subjects"; until a type is chosen the box reads O-Level.
+  const levels = levelsOf(f);
+  const oLevel = !levels.length || levels.includes('O_LEVEL');
+  // Not for a nursery or primary school, unless something is saved there.
+  const aLevel =
+    !levels.length ||
+    levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL') ||
+    Boolean(f.combinationsALevel || (f.combType && f.combType !== 'NOT_APPLICABLE'));
   const select = (
     k: string,
     text: string,
@@ -733,10 +756,11 @@ function SchoolParts({
         </div>
       </FormSection>
 
-      <FormSection icon={Award} tone="blue" step={2} title="Bursaries & UNEB">
+      {fees}
+
+      <FormSection icon={Award} tone="blue" step={fees ? 3 : 2} title="Bursaries & UNEB">
         <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
           {field('bursariesNote', 'Bursaries', HandCoins, 'e.g. Half bursaries', 'md:col-span-2')}
-          {field('unebCentre', 'UNEB centre', Landmark, 'Name of the centre')}
           {field('unebCentreNo', 'UNEB centre number', Hash, 'e.g. U0512')}
           {field('unebRanking', 'UNEB ranking', Trophy, 'e.g. 12th in the district')}
         </div>
@@ -745,7 +769,7 @@ function SchoolParts({
       <FormSection
         icon={BookOpen}
         tone="purple"
-        step={3}
+        step={fees ? 4 : 3}
         title="Subjects"
         description="Type and press Enter, or tap one."
       >
@@ -755,37 +779,76 @@ function SchoolParts({
           title="Show your subjects"
           text="What you saved stays saved."
         >
-          <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">
-            <TagField
-              label="Subjects"
-              value={f.subjectsOLevel as string}
-              onChange={set('subjectsOLevel')}
-              error={errors.subjectsOLevel}
-              className="md:col-span-2"
-              placeholder="e.g. Chemistry"
-              suggestions={SUGGEST.subjectsOLevel}
-            />
-            {select('combType', 'Combination type', GraduationCap, opts(COMB_TYPES))}
-            <TagField
-              label="Combinations"
-              value={f.combinationsALevel as string}
-              onChange={set('combinationsALevel')}
-              error={errors.combinationsALevel}
-              placeholder="e.g. PCM"
-              suggestions={SUGGEST.combinationsALevel}
-            />
-            {select('vocationalStatus', 'Vocational status', Wrench, opts(VOCATIONAL_STATUSES))}
-            <TagField
-              label="Vocational subjects"
-              value={f.vocationalSubjects as string}
-              onChange={set('vocationalSubjects')}
-              error={errors.vocationalSubjects}
-              placeholder="e.g. Carpentry"
-              suggestions={SUGGEST.vocationalSubjects}
-            />
+          {/* One block per level, never mixed (owner, 2026-12-28). */}
+          <div className="space-y-4">
+            <SubjectBlock
+              icon={BookOpen}
+              title={oLevel ? 'O-Level' : 'Subjects'}
+              text={oLevel ? 'S1 to S4' : undefined}
+            >
+              <TagField
+                label={oLevel ? 'O-Level subjects' : 'Subjects taught'}
+                value={f.subjectsOLevel as string}
+                onChange={set('subjectsOLevel')}
+                error={errors.subjectsOLevel}
+                className="md:col-span-2"
+                placeholder="e.g. Chemistry"
+                suggestions={SUGGEST.subjectsOLevel}
+              />
+            </SubjectBlock>
+            {aLevel && (
+              <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
+                {select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
+                <TagField
+                  label="A-Level combinations"
+                  value={f.combinationsALevel as string}
+                  onChange={set('combinationsALevel')}
+                  error={errors.combinationsALevel}
+                  placeholder="e.g. PCM"
+                  suggestions={SUGGEST.combinationsALevel}
+                />
+              </SubjectBlock>
+            )}
+            <SubjectBlock icon={Wrench} title="Vocational" text="Hands-on skills">
+              {select('vocationalStatus', 'Vocational status', Wrench, opts(VOCATIONAL_STATUSES))}
+              <TagField
+                label="Vocational subjects"
+                value={f.vocationalSubjects as string}
+                onChange={set('vocationalSubjects')}
+                error={errors.vocationalSubjects}
+                placeholder="e.g. Carpentry"
+                suggestions={SUGGEST.vocationalSubjects}
+              />
+            </SubjectBlock>
           </div>
         </PlanGate>
       </FormSection>
     </>
+  );
+}
+
+/** One level inside "Subjects": its own box with a heading, so O-Level and A-Level are never mixed up. */
+function SubjectBlock({
+  icon: Icon,
+  title,
+  text,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="rounded-[18px] bg-[color-mix(in_srgb,currentColor_5%,transparent)] p-4"
+    >
+      <h3 className="mb-4 flex flex-wrap items-center gap-x-2 text-[17px] font-bold text-ink">
+        <Icon className="size-5 shrink-0" aria-hidden /> {title}
+        {text && <span className="text-[14px] font-normal text-muted">{text}</span>}
+      </h3>
+      <div className="grid gap-x-3 gap-y-4 md:grid-cols-2">{children}</div>
+    </section>
   );
 }

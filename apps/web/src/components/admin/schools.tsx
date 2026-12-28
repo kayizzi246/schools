@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { SchoolLevel } from '@edu/shared';
 import {
+  Banknote,
   BookOpen,
   CheckCircle2,
   Download,
@@ -15,9 +17,10 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { FormSection } from '@/components/dashboard/fields';
 import { PageHeader, Panel } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
-import { FeeLines, feesOf, type FeeLine } from '@/components/portal/fee-lines';
+import { FeeLines, feesOf, fillClasses, newLine, type FeeLine } from '@/components/portal/fee-lines';
 import { ProfileForm } from '@/components/portal/profile-form';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -28,21 +31,21 @@ import { cn } from '@/lib/utils';
 
 // ───────────────────────── add one school ─────────────────────────
 
-const NO_FEES: FeeLine[] = [{ classText: '', amount: '', requirementsUGX: null }];
+const NO_FEES: FeeLine[] = [newLine()];
 
 /** The super admin adds a school; it is live at once (owner, 2026-12-18). */
 export function AdminAddSchool() {
   const [lines, setLines] = useState<FeeLine[]>(NO_FEES);
   const [added, setAdded] = useState<{ name: string; slug: string }[]>([]);
-  const fees = (boardingType: string) => {
-    const rows = feesOf(lines, boardingType);
+  const fees = () => {
+    const rows = feesOf(lines);
     return rows.length ? { fees: rows, feeYear: new Date().getFullYear() } : {};
   };
   return (
     <>
       <PageHeader
         title="Add a school"
-        intro="It goes live when you press Add."
+        intro="It goes live when you save."
         actions={<AddTabs on="school" />}
       />
       <AddedToday list={added} path="/schools" />
@@ -54,13 +57,38 @@ export function AdminAddSchool() {
           setLines(NO_FEES);
         }}
         extraPayload={fees}
-        extra={
-          <Panel title="School fees structure" subtitle="For one term, in UGX">
-            <FeeLines lines={lines} onChange={setLines} both />
-          </Panel>
-        }
+        extra={(school) => <NewSchoolFees {...school} lines={lines} onChange={setLines} />}
       />
     </>
+  );
+}
+
+/** The classes follow the type chosen at the top of the form; what was typed stays. */
+function NewSchoolFees({
+  levels,
+  boardingType,
+  lines,
+  onChange,
+}: {
+  levels: SchoolLevel[];
+  boardingType: string;
+  lines: FeeLine[];
+  onChange: React.Dispatch<React.SetStateAction<FeeLine[]>>;
+}) {
+  const key = levels.join();
+  useEffect(() => {
+    onChange((now) => fillClasses(now, key ? (key.split(',') as SchoolLevel[]) : []));
+  }, [key, onChange]);
+  return (
+    <FormSection
+      icon={Banknote}
+      tone="orange"
+      step={2}
+      title="School fees structure"
+      description="For one term. Leave a class empty if it has no fees."
+    >
+      <FeeLines lines={lines} onChange={onChange} levels={levels} boardingType={boardingType} />
+    </FormSection>
   );
 }
 
@@ -71,7 +99,7 @@ export function AdminAddInstitution() {
     <>
       <PageHeader
         title="Add an institution"
-        intro="It goes live when you press Add."
+        intro="It goes live when you save."
         actions={<AddTabs on="institution" />}
       />
       <AddedToday list={added} path="/institutions" />

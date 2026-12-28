@@ -36,8 +36,8 @@ export function SchoolDetails({
     [Landmark, 'Ownership', s.ownership && label(s.ownership)],
     [MapPin, 'District', s.district.name],
     [Flag, 'Country', label(s.country)],
-    [Landmark, 'UNEB centre', s.unebCentre],
-    [Hash, 'UNEB centre number', s.unebCentreNo],
+    // One answer (owner, 2026-12-28): the number; the name only while a school has no number yet.
+    s.unebCentreNo ? [Hash, 'UNEB centre number', s.unebCentreNo] : [Landmark, 'UNEB centre', s.unebCentre],
     [Trophy, 'UNEB ranking', s.unebRanking],
     [
       Wrench,
@@ -93,7 +93,10 @@ export function SchoolSubjects({
   combinations,
   combType,
   vocational,
+  oLevel,
 }: {
+  /** The school teaches O-Level: its subjects are named so (a primary school has just "Subjects"). */
+  oLevel: boolean;
   subjects: string[];
   combinations: string[];
   combType: string | null;
@@ -116,7 +119,7 @@ export function SchoolSubjects({
     );
   return (
     <div className="space-y-3">
-      {group('Subjects', BookOpen, subjects)}
+      {group(oLevel ? 'O-Level subjects' : 'Subjects', BookOpen, subjects)}
       {(combinations.length > 0 || (combType && combType !== 'NOT_APPLICABLE')) && (
         <div className="rounded-[18px] bg-[#f5f3ff] p-4">
           <h3 className="flex flex-wrap items-center gap-2 text-[16px] font-[800] text-ink">

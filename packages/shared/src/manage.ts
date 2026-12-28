@@ -135,7 +135,8 @@ export const schoolProfileFields = z.object({
   ownership: pick(SCHOOL_OWNERSHIPS),
   country: z.enum(COUNTRIES).default('UGANDA'),
   bursariesNote: optText(255),
-  unebCentre: optText(60),
+  // No longer asked in the form; kept as saved. As long as the Access file allows, so an old name never blocks saving.
+  unebCentre: optText(120),
   unebCentreNo: optText(20),
   unebRanking: optText(60),
   subjectsOLevel: names(40),

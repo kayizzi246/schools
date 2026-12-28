@@ -1,127 +1,164 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
-import { CLASS_LABELS, feeClassText, readFeeClass, type SchoolLevel } from '@edu/shared';
+import { CLASS_LABELS, type SchoolLevel } from '@edu/shared';
+import { Dropdown } from '@/components/dashboard/dropdown';
 import { TableBox, Td, Th } from '@/components/dashboard/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { FeeRow } from './types';
 
-/** One line of the school fees structure (owner's Access form, 2026-12-28): a class and its fees for one term. */
+type Kind = FeeRow['boardingType'];
+const KINDS: { kind: Kind; title: string }[] = [
+  { kind: 'DAY', title: 'Day' },
+  { kind: 'BOARDING', title: 'Boarding' },
+];
+
+/** One line of the fees table (owner, 2026-12-28): a class, then its Day and its Boarding fees for one term. */
 export interface FeeLine {
-  classText: string;
-  amount: string;
+  classLabel: string;
+  DAY: string;
+  BOARDING: string;
   /** Older schools also gave the cost of requirements: no longer asked, but not lost when the fees are saved. */
-  requirementsUGX: FeeRow['requirementsUGX'];
+  requirements: Partial<Record<Kind, FeeRow['requirementsUGX']>>;
 }
 
 const digits = (v: string | number | null | undefined) => String(v ?? '').replace(/\D/g, '');
 /** 850000 → 850,000 while typing. */
 const grouped = (v: string) => (digits(v) ? Number(digits(v)).toLocaleString('en-US') : '');
+const hasFees = (l: FeeLine) => Boolean(l.DAY || l.BOARDING);
 
-export const linesOf = (fees: FeeRow[], boardingType: string): FeeLine[] =>
-  fees.map((f) => ({
-    classText: feeClassText(f, boardingType),
-    amount: digits(f.tuitionUGX),
-    requirementsUGX: f.requirementsUGX,
-  }));
+export const newLine = (classLabel = ''): FeeLine => ({
+  classLabel,
+  DAY: '',
+  BOARDING: '',
+  requirements: {},
+});
+export const classesOf = (levels: readonly SchoolLevel[]): string[] =>
+  levels.flatMap((l) => [...CLASS_LABELS[l]]);
 
-/** One empty line for each class the school teaches; two when it has day and boarding pupils. */
-export function emptyLines(levels: SchoolLevel[], boardingType: string): FeeLine[] {
-  const kinds = boardingType === 'BOTH' ? ['DAY', 'BOARDING'] : [boardingType];
-  return levels
-    .flatMap((l) => [...CLASS_LABELS[l]])
-    .flatMap((classLabel) =>
-      kinds.map((k) => ({
-        classText: feeClassText({ classLabel, boardingType: k }, boardingType),
-        amount: '',
-        requirementsUGX: null,
-      })),
-    );
+/** Saved fees: Day and Boarding of one class come together on one line. */
+export function linesOf(fees: FeeRow[]): FeeLine[] {
+  const lines: FeeLine[] = [];
+  for (const f of fees) {
+    // The same class and kind twice (older uploads) keeps a line of its own: nothing is lost.
+    let line = lines.find((l) => l.classLabel === f.classLabel && !l[f.boardingType]);
+    if (!line) lines.push((line = newLine(f.classLabel)));
+    line[f.boardingType] = digits(f.tuitionUGX);
+    line.requirements[f.boardingType] = f.requirementsUGX;
+  }
+  return lines;
 }
 
-/** The lines with an amount, as the API takes them. */
-export const feesOf = (lines: FeeLine[], boardingType: string) =>
-  lines
-    .filter((l) => digits(l.amount))
-    .map((l) => ({
-      ...readFeeClass(l.classText, boardingType),
-      tuitionUGX: digits(l.amount),
-      requirementsUGX: l.requirementsUGX === '' ? null : l.requirementsUGX,
-    }));
+/** A line for every class of these levels, with what was typed already; other lines stay only if they have fees. */
+export function fillClasses(lines: FeeLine[], levels: readonly SchoolLevel[]): FeeLine[] {
+  const classes = classesOf(levels);
+  const rest = lines.filter((l) => hasFees(l) && !classes.includes(l.classLabel));
+  const own = classes.map((c) => lines.find((l) => l.classLabel === c) ?? newLine(c));
+  return own.length + rest.length ? [...own, ...rest] : [newLine()];
+}
+
+/** The amounts, as the API takes them: one row per class and kind. */
+export const feesOf = (lines: FeeLine[]) =>
+  lines.flatMap((l) =>
+    KINDS.filter(({ kind }) => l[kind]).map(({ kind }) => ({
+      classLabel: l.classLabel,
+      boardingType: kind,
+      tuitionUGX: l[kind],
+      requirementsUGX: l.requirements[kind] || null,
+    })),
+  );
 
 export function FeeLines({
   lines,
   onChange,
-  both,
+  levels,
+  boardingType,
 }: {
   lines: FeeLine[];
   onChange: (lines: FeeLine[]) => void;
-  /** Day and boarding pupils: say how to write the class. */
-  both: boolean;
+  /** What the school teaches: the classes in the list. */
+  levels: readonly SchoolLevel[];
+  /** A day school has no Boarding column, and the other way round, unless there are such fees already. */
+  boardingType: string;
 }) {
+  const classes = classesOf(levels);
+  const taken = new Set(lines.map((l) => l.classLabel));
+  const free = classes.filter((c) => !taken.has(c));
+  const kinds = KINDS.filter(
+    ({ kind }) => boardingType === 'BOTH' || boardingType === kind || lines.some((l) => l[kind]),
+  );
   const update = (i: number, patch: Partial<FeeLine>) =>
     onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   return (
     <>
-      <TableBox minWidth={300}>
+      <TableBox minWidth={kinds.length > 1 ? 336 : 280}>
         <thead>
           <tr>
-            <Th>Class</Th>
-            <Th>Term fees (UGX)</Th>
+            <Th className="max-sm:px-2">Class</Th>
+            {kinds.map(({ kind, title }) => (
+              <Th key={kind} className="max-sm:px-2">
+                {title}
+                <span className="max-sm:sr-only"> (UGX)</span>
+              </Th>
+            ))}
             <Th>
               <span className="sr-only">Remove</span>
             </Th>
           </tr>
         </thead>
         <tbody>
-          {lines.map((l, i) => (
-            <tr key={i}>
-              <Td>
-                <Input
-                  aria-label={`Class, row ${i + 1}`}
-                  value={l.classText}
-                  maxLength={70}
-                  onChange={(e) => update(i, { classText: e.target.value })}
-                  aria-invalid={(Boolean(digits(l.amount)) && !l.classText.trim()) || undefined}
-                  placeholder={both ? 'P1 Boarding' : 'P1'}
-                />
-              </Td>
-              <Td>
-                <Input
-                  aria-label={`Term fees, ${l.classText || `row ${i + 1}`}`}
-                  inputMode="numeric"
-                  value={grouped(l.amount)}
-                  onChange={(e) => update(i, { amount: digits(e.target.value) })}
-                  placeholder="0"
-                  className="font-semibold tabular-nums"
-                />
-              </Td>
-              <Td>
-                <Button
-                  variant="outline"
-                  className="w-11 px-0"
-                  aria-label={`Remove row ${i + 1}`}
-                  onClick={() => onChange(lines.filter((_, j) => j !== i))}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </Button>
-              </Td>
-            </tr>
-          ))}
+          {lines.map((l, i) => {
+            // Its own class, and those no other line has.
+            const options = classes.filter((c) => c === l.classLabel || !taken.has(c));
+            // Names from before the list, e.g. "Senior 1 – Senior 2".
+            if (l.classLabel && !options.includes(l.classLabel)) options.unshift(l.classLabel);
+            return (
+              <tr key={i}>
+                <Td className="max-sm:px-1">
+                  <Dropdown
+                    className="max-sm:!gap-1 max-sm:!px-2 max-sm:text-[14px]"
+                    aria-label={`Class, row ${i + 1}`}
+                    value={l.classLabel}
+                    onChange={(classLabel) => update(i, { classLabel })}
+                    options={options.map((c) => ({ value: c, label: c }))}
+                    placeholder={classes.length ? 'Choose class' : 'Choose the type first'}
+                    disabled={!options.length}
+                    invalid={hasFees(l) && !l.classLabel}
+                  />
+                </Td>
+                {kinds.map(({ kind, title }) => (
+                  <Td key={kind} className="max-sm:px-1">
+                    <Input
+                      aria-label={`${title} fees, ${l.classLabel || `row ${i + 1}`}`}
+                      inputMode="numeric"
+                      value={grouped(l[kind])}
+                      onChange={(e) => update(i, { [kind]: digits(e.target.value) })}
+                      placeholder="0"
+                      className="font-semibold tabular-nums max-sm:px-2 max-sm:text-[14px]"
+                    />
+                  </Td>
+                ))}
+                <Td className="max-sm:px-1">
+                  <Button
+                    variant="outline"
+                    className="w-11 !px-0 max-sm:w-9"
+                    aria-label={`Remove ${l.classLabel || `row ${i + 1}`}`}
+                    onClick={() => onChange(lines.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 className="size-4 shrink-0" aria-hidden />
+                  </Button>
+                </Td>
+              </tr>
+            );
+          })}
         </tbody>
       </TableBox>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          onClick={() => onChange([...lines, { classText: '', amount: '', requirementsUGX: null }])}
-        >
+      {free.length > 0 && (
+        <Button variant="outline" className="mt-3" onClick={() => onChange([...lines, newLine(free[0])])}>
           <Plus className="size-4" aria-hidden /> Add class
         </Button>
-        {both && (
-          <p className="text-[13.5px] text-muted">Write “P1 Day” and “P1 Boarding” when the fees differ.</p>
-        )}
-      </div>
+      )}
     </>
   );
 }

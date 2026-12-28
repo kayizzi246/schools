@@ -372,8 +372,11 @@ const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
 function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: SchoolData }) {
   const p = s.profile;
   const subjects = [
-    { title: 'Subjects', items: list(p.subjectsOLevel) },
-    { title: 'Combinations', items: list(p.combinationsALevel) },
+    {
+      title: list(p.levels).includes('O_LEVEL') ? 'O-Level subjects' : 'Subjects',
+      items: list(p.subjectsOLevel),
+    },
+    { title: 'A-Level combinations', items: list(p.combinationsALevel) },
     { title: 'Vocational subjects', items: list(p.vocationalSubjects) },
   ];
   const fees = s.fees.length ? s.fees : (s.pendingFees?.fees ?? []);

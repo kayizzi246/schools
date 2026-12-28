@@ -107,10 +107,8 @@ import {
   categoryParts,
   curriculaOf,
   curriculumChoice,
-  feeClassText,
   label,
   levelsOfType,
-  readFeeClass,
   typeOfLevels,
 } from './index';
 import { feesSchema, materialSchema, parseCsv, profileStrength, schoolProfileSchema } from './manage';
@@ -243,17 +241,6 @@ describe('school form (the lists of the Access form)', () => {
       expect(label(v)).not.toBe(v);
     expect(FAITH_OPTIONS.map((o) => o.value).sort()).toEqual([...RELIGIONS].sort());
     expect(OWNERSHIP_OPTIONS.map((o) => o.value).sort()).toEqual([...SCHOOL_OWNERSHIPS].sort());
-  });
-  it('fees: the class says day or boarding', () => {
-    expect(readFeeClass('P1 Boarding', 'BOTH')).toEqual({ classLabel: 'P1', boardingType: 'BOARDING' });
-    expect(readFeeClass('S1 – S2 (Day)', 'BOTH')).toEqual({ classLabel: 'S1 – S2', boardingType: 'DAY' });
-    expect(readFeeClass('P7', 'BOARDING')).toEqual({ classLabel: 'P7', boardingType: 'BOARDING' });
-    expect(readFeeClass('Boarding', 'BOTH')).toEqual({ classLabel: 'Boarding', boardingType: 'DAY' });
-    for (const b of ['DAY', 'BOARDING', 'BOTH'])
-      for (const boardingType of ['DAY', 'BOARDING'] as const) {
-        const fee = { classLabel: 'P1', boardingType };
-        expect(readFeeClass(feeClassText(fee, b), b)).toEqual(fee);
-      }
   });
 });
 

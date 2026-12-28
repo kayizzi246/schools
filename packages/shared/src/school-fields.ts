@@ -214,27 +214,3 @@ export const COMBINATIONS: Record<string, string> = {
   PCM: 'Physics, Chemistry, Maths',
   PEM: 'Physics, Economics, Maths',
 };
-
-// ───────────────────────── Fees: class and term fees ─────────────────────────
-
-type FeeType = 'DAY' | 'BOARDING';
-const FEE_END = /[\s–—-]*\(?\b(day|boarding)\b\)?\s*$/i;
-
-/**
- * The fees table has two columns, Class and Term fees. A school with day and boarding pupils writes "P1 Boarding";
- * we keep the class and the kind apart, so parents still see the two side by side and can filter by them.
- */
-export function readFeeClass(
-  text: string,
-  boardingType: string,
-): { classLabel: string; boardingType: FeeType } {
-  const said = FEE_END.exec(text);
-  const classLabel = text.replace(FEE_END, '').trim();
-  if (said && classLabel)
-    return { classLabel, boardingType: said[1]!.toLowerCase() === 'day' ? 'DAY' : 'BOARDING' };
-  return { classLabel: text.trim(), boardingType: boardingType === 'BOARDING' ? 'BOARDING' : 'DAY' };
-}
-export const feeClassText = (fee: { classLabel: string; boardingType: string }, boardingType: string) =>
-  boardingType === 'BOTH' || (boardingType === 'BOARDING' ? 'BOARDING' : 'DAY') !== fee.boardingType // an older row of the other kind
-    ? `${fee.classLabel} ${fee.boardingType === 'BOARDING' ? 'Boarding' : 'Day'}`
-    : fee.classLabel;

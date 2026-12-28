@@ -27,7 +27,6 @@ test('school details: every field of the form, its lists, and saving', async ({ 
     'Ownership',
     'Country',
     'Bursaries',
-    'UNEB centre',
     'UNEB centre number',
     'UNEB ranking',
     'School email',
@@ -38,8 +37,16 @@ test('school details: every field of the form, its lists, and saving', async ({ 
     'Address',
   ])
     await expect(form.getByLabel(name, { exact: true }).first(), name).toBeVisible();
+  // O-Level, A-Level and vocational each have a box of their own.
+  const aLevel = form.getByRole('region', { name: 'A-Level', exact: true });
+  await expect(aLevel.getByLabel('A-Level combinations')).toBeVisible();
+  await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
+  await expect(aLevel.getByLabel(/O-Level|Vocational/)).toHaveCount(0);
+  await expect(
+    form.getByRole('region', { name: 'Vocational' }).getByLabel('Vocational subjects'),
+  ).toBeVisible();
   await expect(page.getByText('School ID')).toBeVisible();
-  for (const old of ['About', 'Year founded', 'Number of students', 'Registration number'])
+  for (const old of ['About', 'Year founded', 'Number of students', 'Registration number', 'UNEB centre'])
     await expect(form.getByLabel(old, { exact: true })).toHaveCount(0);
 
   await form.getByLabel('Type', { exact: true }).click();
@@ -93,7 +100,30 @@ test('admin adds schools: Add a school and Upload open from the overview', async
   await expect(page.getByText('1 left out')).toBeVisible();
   await page.goto('/dashboard/admin/schools/new');
   await expect(page.getByRole('heading', { name: 'Add a school' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add school (goes live)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save and go live' })).toBeVisible();
+
+  // Fees come before the bursaries.
+  expect(
+    (await page.locator('[data-form-section] h2').allTextContents()).map((t) => t.trim()).slice(0, 3),
+  ).toEqual(['School', 'School fees structure', 'Bursaries & UNEB']);
+  // Fees: class, day and boarding; the classes follow the type.
+  const pick = async (field: string, option: string) => {
+    await page.getByLabel(field, { exact: true }).click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+  };
+  await expect(page.getByLabel('Class, row 1')).toBeDisabled();
+  await pick('Type', 'Primary School');
+  await expect(page.getByLabel(/^Class, row/)).toHaveCount(7);
+  await expect(page.getByLabel('Day fees, P1')).toBeVisible();
+  // A primary school is not asked about A-Level.
+  await expect(page.getByRole('region', { name: 'A-Level', exact: true })).toHaveCount(0);
+  await page.getByLabel('Boarding fees, P7').fill('900000');
+  await expect(page.getByLabel('Boarding fees, P7')).toHaveValue('900,000');
+  await page.getByRole('button', { name: 'Remove P1', exact: true }).click();
+  await page.getByLabel('Class, row 1').click();
+  await expect(page.getByRole('option', { name: 'P1', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'P3', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
 });
 
 test('moderator works the queue but cannot open super-admin pages', async ({ page }) => {

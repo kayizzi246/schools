@@ -239,10 +239,13 @@ test('nothing found: a way to add the school, and no empty promise', async ({ pa
 test('Google: every school is in the sitemap, boarding schools have a page', async ({ page, request }) => {
   const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
   const { schools } = (await (await request.get(`${api}/sitemap-data`)).json()) as {
-    schools: { slug: string }[];
+    schools: { slug: string; updatedAt: string }[];
   };
   const map = await (await page.request.get('/sitemap.xml')).text();
-  for (const s of schools) expect(map).toContain(`/schools/${s.slug}</loc>`);
+  // The list is kept for an hour: schools added just now come a little later.
+  const settled = schools.filter((s) => Date.now() - new Date(s.updatedAt).getTime() > 2 * 3600_000);
+  expect(settled.length).toBeGreaterThan(5);
+  for (const s of settled) expect(map).toContain(`/schools/${s.slug}</loc>`);
   await page.goto('/schools/boarding');
   await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText('Boarding schools');
   await expect(page.getByTestId('result-card').first()).toBeVisible();

@@ -1327,3 +1327,8 @@ Owner's choice: the school profile has no enquiry form and no "Ask the school" b
   - A new online application goes to the owner by SMS as well (email is off on the server). A message or application for a page nobody manages yet shows in the super admin's notifications.
   - "Back to schools" returns to the last list with its filters (kept in the tab); empty lists offer "Add it free"; "skul", "vacancies" and years are understood; Basic can reach 100% (2 photos are enough there).
 - **UNEB performance and Applications** on a school page stand open, no longer folded, with a design of their own (owner, 2026-12-29). A year with 0 first grades and no candidates counts as "Not given": that is an empty box in the form, not a result.
+- **News by SMS** (owner, 2026-12-29: "send bulk SMS to all numbers in the Access file"). Uganda Communications (Text and Multimedia Messaging) Regulations, 2019: 5 and 20 forbid automatic SMS without prior consent, 12 asks for a way to stop, a last message that confirms it and 12 months of records, 19 forbids commercial messages from 19:00 to 06:00. Therefore:
+  - `SmsContact` keeps who agreed (date, how, by which admin) and who stopped, for good. The super admin can write down the yes of a whole group at once, after ticking that it is true; it is in the audit log.
+  - A sender name cannot receive "STOP", so every SMS ends with `schoolsportalug.com/s/<token>`. `/join` is the short address of the sign-up.
+  - Sent by the worker, 240 a minute, each number once per message, marked before it is sent (after a crash a number is left out, never written to twice). Ten refusals in a row pause it.
+  - Cost: 35 UGX per SMS (EgoSMS's published default) until the first ones are sent, then the real average that EgoSMS reports.

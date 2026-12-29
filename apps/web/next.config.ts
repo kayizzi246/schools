@@ -14,6 +14,8 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: '/compare', destination: '/#compare', permanent: true },
+      // Short, for SMS: every sign counts.
+      { source: '/join', destination: '/register?type=SCHOOL_ADMIN&utm_source=sms', permanent: false },
       { source: '/dashboard/shortlist', destination: '/#saved', permanent: true },
     ];
   },

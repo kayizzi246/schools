@@ -353,16 +353,16 @@ model User {
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
-  district        District?        @relation(fields: [districtId], references: [id])
+  district        District?           @relation(fields: [districtId], references: [id])
   refreshTokens   RefreshToken[]
   memberships     Membership[]
   providerProfile ProviderProfile?
-  enquiries       Enquiry[]        @relation("EnquirySender")
+  enquiries       Enquiry[]           @relation("EnquirySender")
   applications    SchoolApplication[] @relation("ApplicationParent")
   enquiryMessages EnquiryMessage[]
   shortlist       ShortlistItem[]
   compareSets     CompareSet[]
-  reviews         Review[]         @relation("ReviewAuthor")
+  reviews         Review[]            @relation("ReviewAuthor")
   orders          Order[]
   library         LibraryItem[]
   notifications   Notification[]
@@ -472,7 +472,7 @@ model School {
   /// "Half bursaries": the words on the form; bursaries with a deadline are in Bursary
   bursariesNote      String?
   unebCentre         String?
-  unebCentreNo         String?
+  unebCentreNo       String?
   unebRanking        String?
   combType           CombType?
   vocationalStatus   VocationalStatus?
@@ -713,7 +713,7 @@ model Institution {
   phone             String?
   email             String?
   website           String?
-  whatsapp           String? // E.164 +256…, shown as a "Chat on WhatsApp" button
+  whatsapp          String? // E.164 +256…, shown as a "Chat on WhatsApp" button
   foundedYear       Int?
   studentsCount     Int?
   status            ListingStatus                         @default(DRAFT)
@@ -1396,4 +1396,65 @@ model Bursary {
   @@index([status, deadline])
   @@index([schoolId])
   @@index([institutionId])
+}
+
+// ───────────────────────────── News by SMS (super admin → Marketing) ─────────────────────────────
+
+enum SmsCampaignStatus {
+  SENDING
+  PAUSED
+  DONE
+  CANCELLED
+}
+
+enum SmsRecipientStatus {
+  QUEUED
+  SENDING
+  SENT
+  FAILED
+  STOPPED
+}
+
+/// A number and what it said about our news. No row or no agreedAt: it gets none.
+model SmsContact {
+  phone      String    @id
+  agreedAt   DateTime?
+  /// SMS_AGREED_HOW in packages/shared
+  agreedHow  String?
+  agreedById String?
+  stoppedAt  DateTime?
+  /// The end of the "Stop" link in every SMS
+  token      String    @unique
+}
+
+model SmsCampaign {
+  id          String            @id @default(cuid())
+  body        String
+  audience    Json
+  status      SmsCampaignStatus @default(SENDING)
+  /// Why it was paused
+  note        String?
+  createdById String?
+  createdAt   DateTime          @default(now())
+  finishedAt  DateTime?
+  recipients  SmsRecipient[]
+
+  @@index([status])
+}
+
+model SmsRecipient {
+  id         String             @id @default(cuid())
+  campaignId String
+  phone      String
+  name       String
+  text       String
+  parts      Int
+  status     SmsRecipientStatus @default(QUEUED)
+  costUGX    Int?
+  error      String?
+  sentAt     DateTime?
+  campaign   SmsCampaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, phone])
+  @@index([campaignId, status])
 }

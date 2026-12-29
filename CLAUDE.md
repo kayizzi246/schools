@@ -85,6 +85,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - School plans (owner, 2026-12-14): Basic free / Standard 50,000 / Premium 100,000 UGX per term (codes FREE / STANDARD / FEATURED; Premium includes Featured). What each plan shows is in `packages/shared/src/plans.ts`; the public page hides the rest, the data stays saved. Online applications and WhatsApp chat from Standard; video, flier and map on Premium.
 - A listing can pay for a plan before it is verified; the term starts the day we verify it (owner, 2026-12-28).
 - Names of schools, institutions and courses typed all in capitals (or all small) become "Sandmart Secondary School" by themselves when saved or uploaded; short names (SS, UMEA) stay (`niceName`, owner, 2026-12-29).
+- Marketing (owner, 2026-12-29): the SUPER_ADMIN sends one SMS to many schools (`apps/api/src/marketing`, ready texts in `packages/shared/src/sms.ts`), with the cost shown first. Only numbers that agreed (`SmsContact`), a stop link in every SMS, 7:00 to 18:00 only: the rules of the UCC (2019). Never send around these checks.
 - Compare: up to 3 items of the same category.
 - Paid materials: the whole price is the platform's (each sale is still recorded as an Earning with net 0). The super admin's own materials and edits go live at once (no review). The commission setting and Payouts page stay only for the history from before 2026-12-18 (owner).
 - Reviews are moderated before publishing. One review per user per item.

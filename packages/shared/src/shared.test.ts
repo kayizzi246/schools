@@ -8,6 +8,10 @@ import {
   maskPhone,
   phoneHint,
   phoneHints,
+  fillSms,
+  plainSms,
+  smsParts,
+  smsTemplates,
   niceName,
   mobileNetwork,
   splitEarning,
@@ -429,6 +433,24 @@ describe("institute lists (the owner's Access file)", () => {
     expect(durationOf(36)).toBe('YEARS_3');
     expect(durationOf(1)).toBeNull();
     expect(durationOf(18)).toBeNull();
+  });
+});
+
+describe('news by SMS', () => {
+  it('counts the paid parts', () => {
+    expect(smsParts('a'.repeat(160)).parts).toBe(1);
+    expect(smsParts('a'.repeat(161)).parts).toBe(2);
+    expect(smsParts('a'.repeat(306)).parts).toBe(2);
+    expect(smsParts('Hello 🎉').special).toBe(true);
+    expect(smsParts(`${'a'.repeat(70)}🎉`).parts).toBe(2);
+    expect(smsParts(plainSms('“Parents’ day” – come…')).special).toBe(false);
+  });
+  it('every ready message fits in one SMS, with the stop link and a usual name', () => {
+    const link = 'schoolsportalug.com/join';
+    for (const t of smsTemplates(link, { standard: '50,000', premium: '100,000' })) {
+      const text = `${fillSms(t.text, { school: 'Hilltop Primary School', district: 'Wakiso' })}\nStop: schoolsportalug.com/s/AbC4xYz`;
+      expect(smsParts(text), t.key).toMatchObject({ parts: 1, special: false });
+    }
   });
 });
 

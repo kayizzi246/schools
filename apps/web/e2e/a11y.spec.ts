@@ -68,6 +68,7 @@ test('a11y dashboards', async ({ page }) => {
   await login(page, '+256700000010');
   await audit(page, '/dashboard/admin/queue');
   await audit(page, '/dashboard/admin/website');
+  await audit(page, '/dashboard/admin/marketing');
 });
 
 for (const theme of ['light', 'dark'])

@@ -28,6 +28,7 @@ import {
   ListChecks,
   LogOut,
   Map,
+  Megaphone,
   Menu,
   Plus,
   Rocket,
@@ -170,6 +171,7 @@ const ADMIN: Item[] = [
   { href: '/dashboard/provider', label: 'E-learning', icon: BookOpen, roles: SUPER },
   { href: '/dashboard/admin/users', label: 'Users', icon: Users, roles: SUPER },
   { href: '/dashboard/admin/featured', label: 'Featured', icon: Star, roles: SUPER },
+  { href: '/dashboard/admin/marketing', label: 'Marketing', icon: Megaphone, roles: SUPER },
   { href: '/dashboard/admin/website', label: 'Website', icon: Globe, roles: SUPER },
   { href: '/dashboard/admin/plans', label: 'Prices & plans', icon: CreditCard, roles: SUPER },
   {

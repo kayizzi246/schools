@@ -55,8 +55,8 @@ export default async function PrivacyPage() {
               <li>To run your account, send enquiries to the school you chose and show you their replies.</li>
               <li>To deliver materials you bought, send receipts, and pay providers.</li>
               <li>
-                To send SMS and email you need: sign-up codes, replies, receipts, plan reminders. No marketing
-                without your consent.
+                To send SMS and email you need: sign-up codes, replies, receipts, plan reminders. News by SMS
+                only when you agreed; every one has a link to stop it.
               </li>
               <li>
                 To keep the platform safe (fraud checks, virus scanning of uploads) and to improve search.

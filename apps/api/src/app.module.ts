@@ -25,6 +25,7 @@ import { AdminModule } from './admin/admin.module';
 import { LibraryModule } from './library/library.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AccessModule } from './access/access.module';
+import { MarketingModule } from './marketing/marketing.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { AccessModule } from './access/access.module';
     LibraryModule,
     PaymentsModule,
     AccessModule,
+    MarketingModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],

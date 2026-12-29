@@ -70,6 +70,24 @@ Put the phone number of the head teacher, bursar or director on the page. At sig
 name, picks that number and types the SMS code. The first person is the owner, the next ones join the team. You only need
 **Link owner** (above) when SMS is off.
 
+### SMS to many schools (super admin)
+
+Open **Marketing**.
+
+1. Pick a ready message, or write your own. The page says how many SMS each school costs. Stay under 160 signs, without
+   emoji: then it is one.
+2. Choose who gets it: schools or institutions, district, level, with or without an account, plan, whose number.
+3. Read the cost. Press **Test on my phone** first, then **Send**.
+
+It goes out between 7:00 and 18:00 only, about 240 a minute. You can pause or stop it. When the SMS company refuses ten in
+a row (no money left), it pauses by itself.
+
+**Who may get it.** The rules for text messages in Uganda (2019) forbid automatic SMS to people who did not say yes
+before. So a number gets our news only after you wrote down that it agreed, and how. Do that only when it is true. Every
+SMS has a stop link; who said stop never gets one again. If somebody calls to stop, use the box at the bottom.
+
+Sign-up codes use the same SMS money. Always keep some for them.
+
 ## 2. Plans and commission (super admin)
 
 ![Plans and commission](img/admin-plans.png)

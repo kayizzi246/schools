@@ -351,3 +351,11 @@ test('home page: type a school name and press Search', async ({ page }) => {
   await expect(page).toHaveURL(/\/schools\?q=Lakeview$/);
   await expect(page.getByTestId('result-card').first()).toContainText('Lakeview');
 });
+
+test('home page: the "Start here" tiles link to the four parts of the site', async ({ page }) => {
+  await page.goto('/');
+  const tiles = page.getByRole('region', { name: /Start\s*here/ });
+  for (const href of ['/schools', '/institutions', '/materials', '/bursaries']) {
+    await expect(tiles.locator(`li a[href="${href}"]`)).toBeVisible();
+  }
+});

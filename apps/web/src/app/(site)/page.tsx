@@ -4,7 +4,7 @@ import { TrustStrip } from '@/components/home/trust-strip';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
 import type { SearchResult } from '@edu/shared';
-import { Promo2027 } from '@/components/home/promo-2027';
+import { ExploreBlocks } from '@/components/home/explore-blocks';
 import { SectionReveal } from '@/components/motion/section-reveal';
 import { serverApi } from '@/lib/server-api';
 import { siteContent } from '@/lib/site-content';
@@ -70,14 +70,7 @@ export default async function HomePage() {
       <div>
         {/* Each section fades and rises in as it scrolls into view (owner, 2026-12-18). */}
         <SectionReveal>
-          {/* The "Start here" tiles above the promo are gone: the directory in the hero has the same links (owner, 2026-12-28). */}
-          <section aria-labelledby="promo-title" className="section-y bg-[#f8f7f3]">
-            <div className="container-page">
-              <div className="mx-auto max-w-[1480px]">
-                <Promo2027 />
-              </div>
-            </div>
-          </section>
+          <ExploreBlocks />
         </SectionReveal>
         <SectionReveal>
           <TopRanked tabs={ranked} year={HEADING_YEAR} />

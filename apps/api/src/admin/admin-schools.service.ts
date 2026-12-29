@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AdminSchoolInput, InstitutionProfileInput } from '@edu/shared';
 import type { Prisma } from '@edu/db';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { ManageService } from '../manage/manage.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
 import { fileKind, linesFromExcel, linesFromPdf, readRow, toTable, type ParsedRow } from './school-import';
 import { schoolTemplate } from './school-template';
@@ -62,6 +63,7 @@ export class AdminSchoolsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly manage: ManageService,
+    private readonly storage: StorageService,
   ) {}
 
   async create(admin: RequestUser, input: AdminSchoolInput) {
@@ -176,6 +178,85 @@ export class AdminSchoolsService {
         };
       }),
     };
+  }
+
+  /**
+   * Delete a school for good, with everything on its page (owner, 2026-12-29). Orders and payments stay as the
+   * record of the money; the logins of its team stay too, without the school.
+   */
+  async remove(admin: RequestUser, id: string) {
+    const { slug, open, closed } = await this.prisma.$transaction(async (tx) => {
+      const s = await tx.school.findUnique({
+        where: { id },
+        select: {
+          name: true,
+          slug: true,
+          schoolNo: true,
+          status: true,
+          planCode: true,
+          logoKey: true,
+          profileDocKey: true,
+          videoKey: true,
+          videoPosterKey: true,
+          videoRawKey: true,
+          district: { select: { name: true } },
+          photos: { select: { key: true, variants: true } },
+          personnel: { select: { photoKey: true } },
+          documents: { select: { key: true } },
+          _count: { select: { memberships: true, enquiries: true, applications: true, reviews: true } },
+        },
+      });
+      if (!s) throw new NotFoundException('School not found');
+      // Settling a payment needs its subscription, which goes with the school. Unpaid orders close after 48 h.
+      if (await tx.order.count({ where: { status: 'PENDING', subscription: { schoolId: id } } }))
+        throw new ConflictException('A plan payment for this school is still open. Try again in two days.');
+      await tx.changeRequest.deleteMany({ where: { entity: 'School', entityId: id } });
+      await tx.dailyStat.deleteMany({ where: { targetType: 'SCHOOL', targetId: id } });
+      await tx.school.delete({ where: { id } });
+      await this.audit.log(
+        {
+          actorId: admin.id,
+          entity: 'School',
+          entityId: id,
+          action: 'delete',
+          before: {
+            name: s.name,
+            slug: s.slug,
+            schoolNo: s.schoolNo,
+            district: s.district.name,
+            status: s.status,
+            planCode: s.planCode,
+            ...s._count,
+          },
+        },
+        tx,
+      );
+      const pictures = s.photos.flatMap((p) => [
+        p.key,
+        ...Object.values((p.variants ?? {}) as Record<string, string | null>),
+      ]);
+      return {
+        slug: s.slug,
+        open: [
+          s.logoKey,
+          s.profileDocKey,
+          s.videoKey,
+          s.videoPosterKey,
+          ...pictures,
+          ...s.personnel.map((p) => p.photoKey),
+        ],
+        closed: [s.videoRawKey, ...s.documents.map((d) => d.key)],
+      };
+    });
+    // Files last: when the database says no, nothing is lost. The demo pictures are shared between schools.
+    const own = (keys: (string | null | undefined)[]) =>
+      [...new Set(keys)].filter((k): k is string => !!k && !k.startsWith('demo/'));
+    await Promise.all([
+      ...own(open).map((k) => this.storage.remove('public', k)),
+      ...own(closed).map((k) => this.storage.remove('private', k)),
+    ]);
+    this.audit.revalidate([`school:${slug}`, 'listings', 'home']);
+    return { ok: true };
   }
 
   /** The Excel file to fill in, with today's districts in its list. */

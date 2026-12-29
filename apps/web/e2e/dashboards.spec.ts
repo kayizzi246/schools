@@ -115,6 +115,42 @@ test('super admin finds a school and edits everything on it', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Save fees' })).toBeVisible();
 });
 
+test('super admin deletes a school, after one more question', async ({ page }, info) => {
+  await login(page, '+256700000010');
+  // A school of its own each time, so no demo school is lost.
+  const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  const { districts } = (await (await page.request.get(`${API}/lists`)).json()) as {
+    districts: { slug: string }[];
+  };
+  const name = `Delete Me ${info.project.name} ${Date.now()}`;
+  const made = await page.request.post(`${API}/admin/schools`, {
+    data: {
+      name,
+      districtSlug: districts[0]!.slug,
+      levels: ['PRIMARY'],
+      boardingType: 'DAY',
+      gender: 'MIXED',
+      curricula: ['UNEB'],
+      fees: [],
+      feeYear: 2026,
+    },
+  });
+  expect(made.status(), await made.text()).toBe(201);
+
+  await page.goto(`/dashboard/admin/schools?q=${encodeURIComponent(name)}`);
+  const bin = page.getByRole('button', { name: `Delete ${name}` });
+  await bin.click();
+  const ask = page.getByRole('dialog', { name: 'Delete this school?' });
+  await expect(ask).toContainText(name);
+  await ask.getByRole('button', { name: 'Keep it' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(bin).toBeVisible();
+  await bin.click();
+  await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('No school matches.')).toBeVisible();
+  await expect(ask).toHaveCount(0);
+});
+
 test('institution owner manages programmes', async ({ page }) => {
   await login(page, '+256700000005');
   await page.goto('/dashboard/institution/programmes');

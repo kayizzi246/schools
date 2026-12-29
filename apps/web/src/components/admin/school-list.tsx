@@ -13,6 +13,7 @@ import {
   Plus,
   School,
   Search,
+  Trash2,
   Upload,
   UserRoundX,
   X,
@@ -22,13 +23,14 @@ import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Empty, Loading, LoadError, Meter, PageHeader } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ADMIN_SCHOOLS } from '@/lib/acting';
 import { label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
+import { DeleteSchool } from './delete-school';
 
 type Missing = 'fees' | 'photos' | 'phone' | 'team';
 interface Row {
@@ -101,6 +103,7 @@ export function AdminSchools() {
   }, [query]);
   const { data, error, loading, reload } = useApi<List>(`/admin/schools${query ? `?${query}` : ''}`);
   const lists = useApi<{ districts: { slug: string; name: string }[] }>('/lists');
+  const [gone, setGone] = useState<Row | null>(null);
   const filtered = FILTERS.some((k) => k !== 'sort' && f[k]);
 
   return (
@@ -235,12 +238,24 @@ export function AdminSchools() {
               className={cn('space-y-2.5 transition-opacity', loading && 'opacity-60')}
             >
               {data.items.map((s) => (
-                <SchoolRow key={s.id} s={s} />
+                <SchoolRow key={s.id} s={s} onDelete={() => setGone(s)} />
               ))}
             </ul>
           )}
           <Pager page={data.page} total={data.total} size={data.pageSize} onPage={setPage} />
         </>
+      )}
+      {gone && (
+        <DeleteSchool
+          school={gone}
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setGone(null);
+            // The last one on this page: go back a page, which loads the list again by itself.
+            if (page > 1 && data?.items.length === 1) setPage(page - 1);
+            else void reload();
+          }}
+        />
       )}
     </>
   );
@@ -283,7 +298,7 @@ function GapCard({
   );
 }
 
-function SchoolRow({ s }: { s: Row }) {
+function SchoolRow({ s, onDelete }: { s: Row; onDelete: () => void }) {
   const live = s.status === 'VERIFIED';
   const edit = `${ADMIN_SCHOOLS}/${s.id}`;
   const gaps = GAPS.filter((g) => !has(s, g.key));
@@ -357,6 +372,16 @@ function SchoolRow({ s }: { s: Row }) {
             <span className="sr-only"> {s.name}</span>
           </Link>
         )}
+        <Button
+          variant="outline"
+          size="icon"
+          title="Delete"
+          aria-label={`Delete ${s.name}`}
+          className="shrink-0 text-bad hover:text-bad"
+          onClick={onDelete}
+        >
+          <Trash2 className="size-4" aria-hidden />
+        </Button>
       </div>
     </li>
   );

@@ -180,4 +180,46 @@ describe('Admin adds schools (e2e)', () => {
       .attach('file', Buffer.from('hello'), 'notes.txt')
       .expect(400);
   });
+
+  it('deletes a school for good, for the super admin only; paid orders stay, an open payment stops it', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    const owner = await loginAs(app, sms, '+256700000003');
+    const { id, slug } = await prisma.school.findFirstOrThrow({
+      where: { name: `Form Added Primary ${tag}` },
+    });
+    await moderator.delete(`/admin/schools/${id}`).expect(403);
+    await owner.delete(`/admin/schools/${id}`).expect(403);
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { phone: '+256700000003' } });
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'STANDARD' } });
+    const sub = await prisma.subscription.create({
+      data: { planId: plan.id, schoolId: id, priceUGX: plan.priceUGX, createdById: user.id },
+    });
+    const order = await prisma.order.create({
+      data: {
+        userId: user.id,
+        type: 'SUBSCRIPTION',
+        merchantRef: `DEL-${tag}`,
+        totalUGX: plan.priceUGX,
+        subscriptionId: sub.id,
+      },
+    });
+    try {
+      await admin.delete(`/admin/schools/${id}`).expect(409);
+      expect(await prisma.school.count({ where: { id } })).toBe(1);
+
+      await prisma.order.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: new Date() } });
+      await admin.delete(`/admin/schools/${id}`).expect(200);
+      expect(await prisma.school.count({ where: { id } })).toBe(0);
+      expect(await prisma.schoolFee.count({ where: { schoolId: id } })).toBe(0);
+      const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(kept).toMatchObject({ status: 'PAID', subscriptionId: null });
+      expect(await prisma.auditLog.count({ where: { entityId: id, action: 'delete' } })).toBe(1);
+      await admin.get(`/schools/${slug}`).expect(404);
+      await admin.delete(`/admin/schools/${id}`).expect(404);
+    } finally {
+      await prisma.order.delete({ where: { id: order.id } });
+    }
+  });
 });

@@ -165,6 +165,13 @@ export class AdminController {
     return this.schools.create(user, b);
   }
 
+  /** Delete a school and its page for good; orders and payments stay. */
+  @Delete('schools/:id')
+  @Auth('SUPER_ADMIN')
+  removeSchool(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.schools.remove(user, id);
+  }
+
   @Post('institutions')
   @Auth('SUPER_ADMIN')
   addInstitution(

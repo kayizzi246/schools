@@ -5,15 +5,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { User } from '@edu/db';
-import { maskPhone } from '@edu/shared';
+import { Prisma, type User } from '@edu/db';
+import { maskPhone, phoneHint } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
+import { hmac, safeEqual } from '../common/crypto';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
 
-type Kind = 'school' | 'institution';
+export type Kind = 'school' | 'institution';
 export interface Manageable {
   kind: Kind;
   id: string;
@@ -21,6 +22,10 @@ export interface Manageable {
   slug: string;
   district: string;
 }
+
+/** Words that nearly every name has: "Hope Primary School" is looked for as "hope". */
+const COMMON =
+  /^(the|of|and|for|school|schools|ss|sss|primary|nursery|kindergarten|day|boarding|secondary|senior|high|junior|college|university|institute|institution)$/i;
 
 /** The roles that can take on a listing of each kind. Admins and sellers keep their own dashboards. */
 const MAY: Record<Kind, readonly string[]> = {
@@ -89,6 +94,119 @@ export class ClaimService {
       district: l.district.name,
     });
     return [...schools.map(view('school')), ...institutions.map(view('institution'))];
+  }
+
+  /** Sign-up, "Is your school here?": public pages only, spelling mistakes allowed. Nothing found = they add it. */
+  async find(q: string): Promise<Manageable[]> {
+    const words = q
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+    const own = words.filter((w) => !COMMON.test(w));
+    const name = (own.length ? own : words).join(' ').slice(0, 80);
+    if (name.length < 2) return [];
+    const all = Prisma.join(
+      name.split(' ').map((w) => Prisma.sql`l.name ILIKE ${`%${w}%`}`),
+      ' AND ',
+    );
+    const from = (kind: Kind, table: Prisma.Sql) => Prisma.sql`
+      (SELECT ${kind} AS kind, l.id, l.name, l.slug, d.name AS district, (${all}) AS exact,
+              word_similarity(${name}, l.name) + similarity(${q.slice(0, 120)}, l.name) AS sim
+         FROM ${table} l JOIN "District" d ON d.id = l."districtId"
+        WHERE l.status = 'VERIFIED' AND ((${all}) OR word_similarity(${name}, l.name) > 0.6)
+        ORDER BY exact DESC, sim DESC LIMIT 8)`;
+    const rows = await this.prisma.$queryRaw<(Manageable & { exact: boolean; sim: number })[]>(
+      Prisma.sql`SELECT * FROM (${from('school', Prisma.sql`"School"`)} UNION ALL ${from('institution', Prisma.sql`"Institution"`)}) x
+        ORDER BY exact DESC, sim DESC, name LIMIT 8`,
+    );
+    return rows.map(({ kind, id, name, slug, district }) => ({ kind, id, name, slug, district }));
+  }
+
+  /**
+   * The mobile numbers of a listing: those the admin put on it and those of its team. Some are private (bursar,
+   * director, registrar...), so they never leave the API: see `numbers`.
+   */
+  private async phonesOf(kind: Kind, id: string): Promise<string[]> {
+    const where = { id, status: 'VERIFIED' as const };
+    const team = { memberships: { select: { user: { select: { phone: true } } }, take: 10 } };
+    let own: (string | null)[];
+    let members: { user: { phone: string } }[];
+    if (kind === 'school') {
+      const s = await this.prisma.school.findFirst({
+        where,
+        select: { phone: true, bursarPhone: true, directorPhone: true, ...team },
+      });
+      if (!s) throw new NotFoundException('School not found.');
+      own = [s.phone, s.directorPhone, s.bursarPhone];
+      members = s.memberships;
+    } else {
+      const i = await this.prisma.institution.findFirst({
+        where,
+        select: { phone: true, registrarPhone: true, vcPhone: true, deanPhone: true, ...team },
+      });
+      if (!i) throw new NotFoundException('Institution not found.');
+      own = [i.phone, i.registrarPhone, i.vcPhone, i.deanPhone];
+      members = i.memberships;
+    }
+    const phones = [...own, ...members.map((m) => m.user.phone)].filter(
+      // A landline gets no SMS.
+      (p): p is string => /^\+2567\d{8}$/.test(p ?? ''),
+    );
+    return [...new Set(phones)];
+  }
+
+  /** Stands for a number of a listing without telling it. */
+  private ref(id: string, phone: string) {
+    return hmac(env.JWT_REFRESH_SECRET, `claim|${id}|${phone}`).slice(0, 32);
+  }
+
+  /** Sign-up: the numbers of the school that was picked, only their last three digits, and not whose they are. */
+  async numbers(kind: Kind, id: string) {
+    const phones = await this.phonesOf(kind, id);
+    return {
+      sms: env.SMS_ENABLED,
+      numbers: env.SMS_ENABLED ? phones.map((p) => ({ ref: this.ref(id, p), hint: phoneHint(p) })) : [],
+    };
+  }
+
+  private async phoneOf(kind: Kind, id: string, ref: string) {
+    const phone = (await this.phonesOf(kind, id)).find((p) => safeEqual(this.ref(id, p), ref));
+    if (!phone) throw new BadRequestException('This number is not on the page any more. Start again.');
+    return phone;
+  }
+
+  async codeFor(kind: Kind, id: string, ref: string) {
+    await this.auth.startPhoneSignIn(await this.phoneOf(kind, id, ref));
+  }
+
+  /**
+   * Sign-up: the code proves that the number is theirs. They are logged in (a new number gets an account), and the
+   * listing is theirs: owner when nobody manages it yet, otherwise its team.
+   */
+  async enter(kind: Kind, id: string, ref: string, code: string, name: string, deviceId: string) {
+    const phone = await this.phoneOf(kind, id, ref);
+    let user = await this.auth.finishPhoneSignIn(phone, code, deviceId);
+    const mine = await this.prisma.membership.findMany({
+      where: { userId: user.id },
+      select: {
+        schoolId: true,
+        institutionId: true,
+        school: { select: { name: true } },
+        institution: { select: { name: true } },
+      },
+    });
+    if (mine.some((m) => (m.schoolId ?? m.institutionId) === id)) return user;
+    if (mine[0])
+      throw new ConflictException(
+        `This number already manages ${(mine[0].school ?? mine[0].institution)!.name}. Log in to open it.`,
+      );
+    if (!MAY[kind].includes(user.role))
+      throw new ConflictException('This number has another kind of account here. Use a different number.');
+    user = await this.claim(user.id, kind, id);
+    // "Parent" is the name of an account made with a number only.
+    return user.name === 'Parent'
+      ? this.prisma.user.update({ where: { id: user.id }, data: { name } })
+      : user;
   }
 
   async sendCode(userId: string) {

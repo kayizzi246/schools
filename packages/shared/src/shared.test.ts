@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  freeFeaturesAfter,
+  isArtsCombination,
+  schoolPlan,
+  shownSchoolPlan,
   normalizeUgPhone,
   maskPhone,
+  phoneHint,
   mobileNetwork,
   splitEarning,
   searchParamsSchema,
@@ -33,6 +38,7 @@ describe('normalizeUgPhone', () => {
     expect(normalizeUgPhone(v)).toBeNull(),
   );
   it('masks', () => expect(maskPhone('+256772123456')).toBe('+256 772 ••• 456'));
+  it('hints', () => expect(phoneHint('+256772123456')).toBe('07•• ••• 456'));
 });
 
 describe('mobileNetwork', () => {
@@ -189,6 +195,31 @@ describe('manage schemas', () => {
       'school',
     );
     expect(full).toEqual({ score: 100, tips: [] });
+  });
+});
+
+describe('what the super admin adds to a school is free', () => {
+  it('opens only what was filled in, and photos up to the Premium number', () => {
+    const p = shownSchoolPlan('FREE', ['video', 'photos', 'nonsense']);
+    expect(p).toMatchObject({ video: true, photos: 20, flier: false, subjects: false });
+    expect(p).not.toHaveProperty('nonsense');
+    expect(shownSchoolPlan('STANDARD', [])).toEqual(schoolPlan('STANDARD'));
+  });
+  it('keeps what a paid plan has with the plan, and forgets what was taken away', () => {
+    expect(freeFeaturesAfter('FREE', ['map'], { subjects: true, map: false, chat: false })).toEqual([
+      'subjects',
+    ]);
+    expect(freeFeaturesAfter('STANDARD', [], { subjects: true, video: true })).toEqual(['video']);
+    expect(freeFeaturesAfter('FREE', ['video'], { video: true })).toEqual(['video']);
+  });
+});
+
+describe('A-Level combinations', () => {
+  it('are sorted into Arts and Sciences by their letters', () => {
+    for (const c of ['PCM', 'PCB', 'PEM', 'BCM', 'BAG', 'PCM/ICT', 'Physics, Maths'])
+      expect(isArtsCombination(c), c).toBe(false);
+    for (const c of ['HEG', 'DAG', 'HED', 'LEG', 'MEG', 'heg ict', 'History, Art'])
+      expect(isArtsCombination(c), c).toBe(true);
   });
 });
 

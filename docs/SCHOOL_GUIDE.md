@@ -9,13 +9,14 @@ instead of school fees.
 ## 1. Create your account (5 minutes)
 
 1. Go to the site → **For schools** → **List your school**. You can also go straight to **Register**.
-2. Choose **"I represent a school"** (or "a university or college").
-3. Enter your name, phone number and a password. We send an **SMS code**: type it in to confirm your phone.
+2. **Is your school already here?** Many are. Tap **Yes**, type its name and pick it. Choose your phone number, type the
+   **SMS code**, and your dashboard opens. You can skip the rest of steps 1 and 2.
+3. Not here? Tap **No** and choose **A school** (or **University or college**).
+4. Enter your name, phone number and a password. We send an **SMS code**: type it in to confirm your phone.
 
 ![Register](img/school-register.png)
 
-> Already listed? If we added your school for you, register as above, then call or email us. We link your account
-> to the existing page, so you don't create a duplicate.
+> None of the numbers is yours? Call or email us. We add your number to the page, so you don't create a duplicate.
 
 ## 2. Add your school
 

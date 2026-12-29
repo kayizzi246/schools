@@ -21,7 +21,7 @@ export interface SignUp {
   name: string;
   phone: string;
 }
-export type StepId = 'role' | 'you' | 'mine' | 'place' | 'kind' | 'category' | 'type';
+export type StepId = 'listed' | 'find' | 'role' | 'you' | 'mine' | 'place' | 'kind' | 'category' | 'type';
 
 export const EMPTY: SignUp = {
   role: '',
@@ -42,14 +42,14 @@ export const EMPTY: SignUp = {
 export const isVisitor = (next: string | null) => Boolean(next && !/^\/(dashboard|admin)\b/.test(next));
 
 /**
- * The screens (owner, 2026-12-28: simple steps). The person first: name, number, password. Then, when their number is
+ * The screens after "Is your school already here?" and "What do you run?" (owner, 2026-12-28: simple steps). The person first: name, number, password. Then, when their number is
  * already on a school here, that school in one tap ("mine"); only otherwise the few questions about it.
  */
 export function stepsFor(role: SignUp['role'], mine = false): StepId[] {
   const own: StepId[] = mine ? ['mine'] : [];
-  if (role === 'SCHOOL_ADMIN') return ['role', 'you', ...own, 'place', 'kind', 'category'];
-  if (role === 'INSTITUTION_ADMIN') return ['role', 'you', ...own, 'place', 'type'];
-  return ['role', 'you'];
+  if (role === 'SCHOOL_ADMIN') return ['you', ...own, 'place', 'kind', 'category'];
+  if (role === 'INSTITUTION_ADMIN') return ['you', ...own, 'place', 'type'];
+  return ['you'];
 }
 /** Where somebody goes on after the SMS code or the login: the questions about their school. */
 export const pageSteps = (role: string) => `/register?type=${role}&page=1`;

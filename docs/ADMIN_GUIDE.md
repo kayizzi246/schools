@@ -52,11 +52,20 @@ Listings loaded in bulk (see [IMPORT_GUIDE.md](IMPORT_GUIDE.md)) arrive in the q
 ### Edit any school (super admin)
 
 1. Open **Schools** in the menu. Search by name, school ID or phone, or tap a card such as **No fees** or **No photos**.
-2. Press **Edit**. All pages of the school are there: details, photos, fees, admissions, UNEB, co-curricular, personnel,
-   bursaries, messages, applications, team, plan and numbers.
+2. Press **Edit**. All information is on one page: details, facilities, photos, fees, admissions, UNEB, co-curricular,
+   personnel, bursaries. Each part has its own **Save**. Messages, applications, team, plan and numbers have their own tab.
+   Everything is free for you, on any plan.
 3. Save. Your changes are live at once. A school that is not online yet has a **Put online** button at the top.
 
-You can read a school's messages and change their stage, but not write to a parent in the school's name.
+Universities and colleges work the same way, under **Institutions**.
+
+You can answer a school's messages. The parent sees **SchoolsPortal UG** as the sender, not the school.
+
+### A school that wants to manage its page
+
+Put the phone number of the head teacher, bursar or director on the page. At sign-up the school taps **Yes**, finds its
+name, picks that number and types the SMS code. The first person is the owner, the next ones join the team. You only need
+**Link owner** (above) when SMS is off.
 
 ## 2. Plans and commission (super admin)
 

@@ -12,7 +12,9 @@ import {
   Landmark,
   Loader2,
   Phone,
+  Plus,
   School,
+  Search,
   UserRound,
   UserRoundCheck,
   Wrench,
@@ -41,6 +43,7 @@ import {
   authSubmit,
 } from '@/components/auth/auth-ui';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
+import { FindListing, type Contacts } from '@/components/auth/find-listing';
 import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
 import { PlaceField } from '@/components/auth/place-field';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -91,11 +94,11 @@ function store(f: SignUp | null) {
 }
 
 /**
- * Sign-up in a few short screens (owner, 2026-12-28; an onboarding since 2026-12-16): who you are first, then the
- * school or institution, unless the admin has it here already with this number. Somebody who is logged in starts at
- * the school. Answers stay in this browser tab; the password is never stored.
+ * Sign-up in a few short screens. First "Is your school already here?" (owner, 2026-12-29): yes = find it and get a
+ * code on its number (find-listing.tsx). No = who you are, then the school or institution, unless the admin has it here
+ * already with this number. Answers stay in this browser tab; the password is never stored.
  */
-export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
+export function Onboarding({ google, sms, contacts }: { google: boolean; sms: boolean; contacts: Contacts }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
@@ -109,7 +112,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     phone: (params.get('phone') ?? '').slice(0, 20), // typed on the "For schools" page
   });
   const [password, setPassword] = useState('');
-  const [step, setStep] = useState<StepId>(asked ? 'you' : 'role');
+  const [step, setStep] = useState<StepId>(asked === 'LEARNER' ? 'you' : 'listed');
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState<string | null>(null);
@@ -117,6 +120,8 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
   const reduce = useReducedMotion();
+  /** Made the account on this page (SMS switched off). */
+  const [signedUp, setSignedUp] = useState(false);
   /** The number that was found to have an account: offer to continue with it. */
   const [known, setKnown] = useState('');
   useEffect(() => {
@@ -143,14 +148,23 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
   const mine = user?.manage ?? [];
   const steps = stepsFor(f.role, mine.length > 0);
   const at = steps.indexOf(step);
-  /** The account is made: going back stops at the questions about the school. */
-  const before = user
-    ? user.role === 'LEARNER' && at > 0 && steps[at - 1] === 'you'
-      ? 'role'
-      : steps[at - 1] === 'you'
+  /** What they run is known from the link or from their account: not asked again. */
+  const ownRole = user?.role === 'SCHOOL_ADMIN' || user?.role === 'INSTITUTION_ADMIN' ? user.role : asked;
+  const start: StepId = ownRole ? 'listed' : 'role';
+  const prev = steps[at - 1];
+  /** The account is made: going back never returns to the name and password. */
+  const before: StepId | undefined =
+    step === 'role'
+      ? 'listed'
+      : asked === 'LEARNER'
         ? undefined
-        : steps[at - 1]
-    : steps[at - 1];
+        : step === 'you'
+          ? start
+          : prev === 'you' && user
+            ? params.has('page') || signedUp || step === 'mine'
+              ? undefined
+              : start
+            : prev;
   const school = f.role === 'SCHOOL_ADMIN';
   const hasPage = isPage;
 
@@ -181,8 +195,9 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
       return void (window.location.href = next ?? homeFor(user.role));
     const role = own ? (user.role as SignUp['role']) : asked;
     setF((x) => ({ ...x, role, name: user.name }));
-    if (role) setStep(firstOf(user));
-  }, [loading, user, asked, next]);
+    if (user.manage?.length) setStep('mine');
+    else if (role && params.has('page')) setStep('place');
+  }, [loading, user, asked, next, params]);
 
   // A new screen: the cursor goes to its first field; on touch screens to the title, so no keyboard jumps up.
   useEffect(() => {
@@ -217,6 +232,12 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     setErrors({});
     setError(null);
     setStep(to);
+  };
+
+  /** Not here yet: on to the normal questions. */
+  const add = (listingName?: string) => {
+    change({ ...(listingName && { listingName }), role: ownRole || f.role });
+    go(ownRole ? (user ? 'place' : 'you') : 'role');
   };
 
   /** The rules of the API, so a mistake shows on its own screen. */
@@ -301,6 +322,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
     // SMS switched off: the account is ready and logged in.
     if (next) return void (window.location.href = next);
     met.current = true;
+    setSignedUp(true);
     const me = await reload();
     if (isPage && me) return go(firstOf(me));
     setMoved(true);
@@ -309,7 +331,12 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
 
   const district = DISTRICTS.find((d) => d.slug === f.districtSlug)?.name;
   const titles: Record<StepId, [string, string]> = {
-    role: ['Create a free account', 'What do you run?'],
+    listed: [
+      ownRole === 'INSTITUTION_ADMIN' ? 'Is your institution already here?' : 'Is your school already here?',
+      'Many are. Then you only confirm your number.',
+    ],
+    find: ['', ''],
+    role: ['What do you run?', 'It is free.'],
     you: hasPage ? ['About you', 'You log in with this.'] : ['Create your account', 'It is free.'],
     mine: ['Is this yours?', 'It is here already, with your number.'],
     place: [school ? 'Your school' : 'Your institution', 'Its name and place.'],
@@ -334,35 +361,47 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
       </div>
     );
 
+  if (step === 'find')
+    return (
+      <FindListing
+        only={
+          ownRole === 'SCHOOL_ADMIN' ? 'school' : ownRole === 'INSTITUTION_ADMIN' ? 'institution' : undefined
+        }
+        contacts={contacts}
+        onAdd={add}
+        onBack={() => go('listed', true)}
+      />
+    );
+
+  const early = step === 'listed' || step === 'role';
   return (
     <div ref={box}>
-      {hasPage && step !== 'role' && step !== 'you' && step !== 'mine' && (
-        <LivePage f={f} district={district} />
+      {hasPage && !early && step !== 'you' && step !== 'mine' && <LivePage f={f} district={district} />}
+      {step === 'role' && (
+        <button type="button" onClick={() => go('listed', true)} className={cn(backButton, 'mb-6')}>
+          <ArrowLeft className="size-[18px]" aria-hidden /> Back
+        </button>
       )}
-      {step !== 'role' && steps.length > 2 && (
+      {!early && steps.length > 1 && (
         <div className="mb-6 flex items-center gap-3">
           {before && (
-            <button
-              type="button"
-              onClick={() => go(before, true)}
-              className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[16px] font-semibold text-ink hover:bg-page"
-            >
+            <button type="button" onClick={() => go(before, true)} className={backButton}>
               <ArrowLeft className="size-[18px]" aria-hidden /> Back
             </button>
           )}
           <span aria-hidden className="flex flex-1 gap-1.5">
-            {steps.slice(1).map((s, i) => (
+            {steps.map((s, i) => (
               <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
                 <span
                   className="block h-full origin-left rounded-full bg-[#2a7a4f] transition-transform duration-500 motion-reduce:transition-none"
-                  style={{ transform: `scaleX(${i < at ? 1 : 0})` }}
+                  style={{ transform: `scaleX(${i <= at ? 1 : 0})` }}
                 />
               </span>
             ))}
           </span>
           <span className="text-[14.5px] text-muted tabular-nums">
             <span className="sr-only">Step </span>
-            {at} of {steps.length - 1}
+            {at + 1} of {steps.length}
           </span>
         </div>
       )}
@@ -381,38 +420,36 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
         <div className="mt-6 space-y-4">
           <FormAlert>{error}</FormAlert>
 
+          {step === 'listed' && (
+            <ul className="grid gap-3">
+              <li>
+                <Big icon={Search} title="Yes" text="Find it and open it" onClick={() => go('find')} />
+              </li>
+              <li>
+                <Big icon={Plus} title="No" text="Add it, it is free" onClick={() => add()} />
+              </li>
+            </ul>
+          )}
+
           {step === 'role' && (
             <ul className="grid gap-3">
               {ACCOUNT_TYPES.map((t) => (
                 <li key={t.role}>
-                  <button
-                    type="button"
+                  <Big
+                    icon={t.icon}
+                    title={t.title}
+                    text={t.text}
                     onClick={() => {
                       change({ role: t.role });
-                      go(user ? firstOf(user) : 'you');
+                      go(user ? 'place' : 'you');
                     }}
-                    className="ob-role group"
-                  >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#e6f4ea] text-[#14532d]">
-                      <t.icon className="size-[22px]" strokeWidth={1.75} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[18px] leading-tight font-[800] tracking-[-0.01em] text-ink">
-                        {t.title}
-                      </span>
-                      <span className="mt-1 block text-[14.5px] font-[600] text-muted">{t.text}</span>
-                    </span>
-                    <ChevronRight
-                      className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
           )}
 
-          {step === 'mine' && <ManageList list={mine} onOther={() => go('place')} />}
+          {step === 'mine' && <ManageList list={mine} onOther={() => (ownRole ? go('place') : go('role'))} />}
 
           {step === 'place' && (
             <>
@@ -593,7 +630,7 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
             </>
           )}
 
-          {step !== 'role' && step !== 'mine' && (
+          {!early && step !== 'mine' && (
             <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
               {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
               {step === 'you' && hasAccount
@@ -617,9 +654,9 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
           <GoogleButton next={next} label="Sign up with Google" />
         </>
       )}
-      {!user && (step === 'role' || step === 'you') && (
+      {!user && (early || step === 'you') && (
         <div className="mt-4">
-          {step === 'role' && (
+          {step === 'listed' && (
             <SwitchLine text="Parent or student? No account needed." href="/schools">
               Find a school
             </SwitchLine>
@@ -633,5 +670,39 @@ export function Onboarding({ google, sms }: { google: boolean; sms: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+const backButton =
+  '-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2 text-[16px] font-semibold text-ink hover:bg-page';
+
+/** A large choice that goes on with one tap. */
+function Big({
+  icon: Icon,
+  title,
+  text,
+  onClick,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className="ob-role group">
+      <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#e6f4ea] text-[#14532d]">
+        <Icon className="size-[22px]" strokeWidth={1.75} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[18px] leading-tight font-[800] tracking-[-0.01em] text-ink">
+          {title}
+        </span>
+        <span className="mt-1 block text-[14.5px] font-[600] text-muted">{text}</span>
+      </span>
+      <ChevronRight
+        className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
+    </button>
   );
 }

@@ -21,6 +21,9 @@ export function maskPhone(phone: string): string {
   return `${phone.slice(0, 4)} ${phone.slice(4, 7)} ••• ${phone.slice(-3)}`;
 }
 
+/** Only the last three digits, for somebody who is not logged in: enough to know your own number, no more. */
+export const phoneHint = (phone: string) => `07•• ••• ${phone.slice(-3)}`;
+
 export type MobileNetwork = 'MTN' | 'AIRTEL';
 
 /**

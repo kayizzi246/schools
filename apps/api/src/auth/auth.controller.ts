@@ -39,7 +39,7 @@ import { env, throttleFactor } from '../config/env';
 import type { AppRequest, RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
-import { ClaimService } from './claim.service';
+import { ClaimService, type Kind } from './claim.service';
 import { Auth, CurrentUser } from './decorators';
 import { GoogleAuthService, type GoogleProfile } from './google.service';
 import { TokenService } from './token.service';
@@ -50,6 +50,16 @@ const G_PENDING = 'g_pending';
 const T = throttleFactor(1000);
 const strict = { default: { limit: 10 * T, ttl: 60_000 } };
 const otpLimit = { default: { limit: 5 * T, ttl: 60_000 } };
+
+const claimPick = z.object({
+  kind: z.enum(['school', 'institution']),
+  id: z.string().min(1).max(40),
+});
+const claimRef = claimPick.extend({ ref: z.string().regex(/^[0-9a-f]{32}$/) });
+const claimEnter = claimRef.extend({
+  code: z.string().regex(/^\d{6}$/),
+  name: z.string().trim().min(2, 'Enter your name').max(80),
+});
 
 const updateMeSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
@@ -104,6 +114,40 @@ export class AuthController {
   @Throttle(strict)
   async phoneCheck(@Body(new ZodPipe(z.object({ phone: phoneSchema }))) body: { phone: string }) {
     return { registered: await this.auth.hasAccount(body.phone) };
+  }
+
+  /** Sign-up, "Is your school here?" (owner, 2026-12-29): search, pick, get a code on a number of the school, enter. */
+  @Get('auth/claim/find')
+  @Throttle({ default: { limit: 60 * T, ttl: 60_000 } })
+  claimFind(@Query('q') q?: string) {
+    return this.claims.find(typeof q === 'string' ? q.slice(0, 120) : '');
+  }
+
+  @Post('auth/claim/numbers')
+  @HttpCode(200)
+  @Throttle(strict)
+  claimNumbers(@Body(new ZodPipe(claimPick)) b: { kind: Kind; id: string }) {
+    return this.claims.numbers(b.kind, b.id);
+  }
+
+  @Post('auth/claim/code')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async claimCode(@Body(new ZodPipe(claimRef)) b: z.infer<typeof claimRef>) {
+    await this.claims.codeFor(b.kind, b.id, b.ref);
+    return { ok: true };
+  }
+
+  @Post('auth/claim')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async claimEnter(
+    @Body(new ZodPipe(claimEnter)) b: z.infer<typeof claimEnter>,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const did = this.tokens.ensureDeviceCookie(req.cookies?.did, res);
+    return this.startSession(await this.claims.enter(b.kind, b.id, b.ref, b.code, b.name, did), req, res);
   }
 
   @Post('auth/verify-phone')

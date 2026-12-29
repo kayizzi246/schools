@@ -39,6 +39,7 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   const next = page.getByRole('button', { name: 'Continue' });
 
   await page.goto('/register');
+  await page.getByRole('button', { name: /^No/ }).click();
   await page.getByRole('button', { name: /^A school/ }).click();
 
   // The person first. Nothing filled in: the mistakes show here, and the screen stays.
@@ -83,13 +84,57 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   expect(saved.profile.phone).toBeFalsy();
 });
 
+test('sign up: a school that is not here yet is added, with the name that was typed', async ({ page }) => {
+  await page.goto('/register?type=SCHOOL_ADMIN');
+  await page.getByRole('button', { name: /^Yes/ }).click();
+  await page.getByRole('searchbox', { name: 'Name of your school' }).fill('Qwxyzzy Primary School');
+  await expect(page.getByRole('heading', { name: 'School not found' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add my school' }).click();
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('signup'))).toContain('Qwxyzzy Primary School');
+});
+
+test('sign up: a school that is here opens with a code on its number', async ({ page }) => {
+  const list = (await (await page.request.get(`${API}/search?category=schools`)).json()) as {
+    results: { name: string }[];
+  };
+  const name = list.results[0]!.name;
+  // The SMS part is answered here (SMS is off in these tests); the API has its own tests for it.
+  const ref = 'a'.repeat(32);
+  await page.route('**/auth/claim/numbers', (r) =>
+    r.fulfill({ json: { sms: true, numbers: [{ ref, hint: '07•• ••• 456' }] } }),
+  );
+  await page.route('**/auth/claim/code', (r) => r.fulfill({ json: { ok: true } }));
+  let sent: unknown;
+  await page.route('**/auth/claim', (r) => {
+    sent = r.request().postDataJSON();
+    return r.fulfill({ status: 400, json: { message: 'Wrong code. 4 attempt(s) left.' } });
+  });
+  await page.goto('/register');
+  await page.getByRole('button', { name: /^Yes/ }).click();
+  await page.getByRole('searchbox').fill(name);
+  await page.getByRole('button', { name }).first().click();
+  await expect(page.getByRole('heading', { name: 'Which number is yours?' })).toBeVisible();
+  await page.getByRole('button', { name: /ending in 456/ }).click();
+  await page.getByLabel('Code').fill('123456');
+  await page.getByLabel('Your name').fill('Grace Test');
+  await page.getByRole('button', { name: 'Open my dashboard' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Wrong code' })).toBeVisible();
+  expect(sent).toMatchObject({ kind: 'school', ref, code: '123456', name: 'Grace Test' });
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('heading', { name: 'Which number is yours?' })).toBeVisible();
+});
+
 test('sign up: a link that says who it is skips that screen, and log in keeps the way back', async ({
   page,
 }) => {
   await page.goto('/register?type=SCHOOL_ADMIN&phone=0772000111&next=%2Fschools');
+  await expect(page.getByRole('heading', { name: 'Is your school already here?' })).toBeVisible();
   // A school link does not ask what they run.
+  await page.getByRole('button', { name: /^No/ }).click();
   await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('heading', { name: 'Is your school already here?' })).toBeVisible();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fschools/);
   await withPassword(page);
@@ -113,6 +158,7 @@ test('sign up: no "Parent or student" in the list; a parent who comes from a pag
   page,
 }) => {
   await page.goto('/register');
+  await page.getByRole('button', { name: /^No/ }).click();
   await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /parent or student/i })).toHaveCount(0);
   await page.goto('/register?next=%2Fschools');
@@ -120,5 +166,6 @@ test('sign up: no "Parent or student" in the list; a parent who comes from a pag
   await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
   // Pages of the dashboard belong to schools and teachers: ask.
   await page.goto('/register?next=%2Fdashboard');
+  await page.getByRole('button', { name: /^No/ }).click();
   await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
 });

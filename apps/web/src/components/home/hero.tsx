@@ -2,6 +2,7 @@ import type { SiteContent } from '@edu/shared';
 import { HeroSearch } from '@/components/search/search-box';
 import { Directory } from './directory';
 import { HeroIcons } from './hero-icons';
+import { ListSchoolButton } from './list-school-button';
 
 /**
  * Home hero, black and green (owner's reference, 2026-12-12): a near-black band with soft green light at the sides,
@@ -45,6 +46,7 @@ export function Hero({ content }: { content: SiteContent }) {
 
         {/* Many people come with a school's name in mind: the search is the first thing to use. */}
         <HeroSearch category="schools" params={{}} live={false} />
+        <ListSchoolButton />
 
         <div className="mt-6 md:mt-10">
           <Directory />

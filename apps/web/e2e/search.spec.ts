@@ -9,6 +9,13 @@ const dropdown = (scope: Locator, label: string) =>
 async function choose(page: Page, label: string, option: string) {
   await dropdown(page.getByTestId('search-panel'), label).click();
   await page.getByRole('listbox', { name: label }).getByRole('option', { name: option, exact: true }).click();
+  await search(page);
+}
+
+/** Dropdowns with tick boxes stay open: the button under the list searches. */
+async function search(page: Page) {
+  const show = page.getByRole('button', { name: /^(Show (results|[\d,]+ .+)|No matches yet)$/ });
+  if (await show.isVisible()) await show.click();
 }
 
 /** The name search box: it sits in the hero band above the dropdown bar (owner, 2026-12-26). */
@@ -358,4 +365,75 @@ test('home page: the "Start here" tiles link to the four parts of the site', asy
   for (const href of ['/schools', '/institutions', '/materials', '/bursaries']) {
     await expect(tiles.locator(`li a[href="${href}"]`)).toBeVisible();
   }
+});
+
+test('two religions at once: tick both, the button counts, the list has both', async ({ page }) => {
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const panel = page.getByTestId('search-panel');
+  await dropdown(panel, 'Religion').click();
+  const list = page.getByRole('listbox', { name: 'Religion' });
+  const option = (name: string) => list.getByRole('option', { name, exact: true });
+  await expect(page.getByText('You can tick more than one.')).toBeVisible();
+  await expect(option('Any religion')).toHaveAttribute('aria-selected', 'true');
+  await option('Catholic').click();
+  await option('Muslim').click();
+  await expect(option('Catholic')).toHaveAttribute('aria-selected', 'true');
+  await expect(option('Muslim')).toHaveAttribute('aria-selected', 'true');
+  await expect(option('Any religion')).toHaveAttribute('aria-selected', 'false');
+  const count = async (religion: string) =>
+    (
+      (await (
+        await page.request.get(`${API}/search?category=schools&religion=${religion}&preview=1`)
+      ).json()) as { total: number }
+    ).total;
+  const both = await count('CATHOLIC,ISLAMIC');
+  expect(both).toBe((await count('CATHOLIC')) + (await count('ISLAMIC')));
+  await page.getByRole('button', { name: `Show ${both} schools` }).click();
+  await expect(page).toHaveURL(/religion=CATHOLIC(,|%2C)ISLAMIC/);
+  await expect(dropdown(panel, 'Religion')).toContainText('Catholic + 1 more');
+
+  // Taking one away: a tap beside the list searches too.
+  await dropdown(panel, 'Religion').click();
+  await option('Catholic').click();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/religion=ISLAMIC$/);
+});
+
+test('Secondary ticks O-Level and A-Level, and Primary can be added', async ({ page }) => {
+  await page.goto('/schools/secondary');
+  await page.waitForLoadState('networkidle');
+  const level = dropdown(page.getByTestId('search-panel'), 'Level');
+  await expect(level).toContainText('Secondary');
+  await level.click();
+  const option = (name: string) => page.getByRole('option', { name, exact: true });
+  for (const name of ['Secondary', 'O-Level', 'A-Level'])
+    await expect(option(name)).toHaveAttribute('aria-selected', 'true');
+  await option('Primary').click();
+  await page.getByRole('button', { name: /^Show / }).click();
+  await expect(page).toHaveURL(/level=PRIMARY(,|%2C)O_LEVEL(,|%2C)A_LEVEL/);
+  await expect(level).toContainText('Primary + 1 more');
+});
+
+test('phones have an animated "List my school" button on the home page', async ({ page }) => {
+  await page.goto('/');
+  const button = page
+    .locator('#main')
+    .getByRole('link', { name: /^List my school/ })
+    .first();
+  if (!isPhone(page)) return expect(page.locator('.list-cta')).toBeHidden();
+  await expect(button).toHaveAttribute('href', '/register?type=SCHOOL_ADMIN');
+});
+
+test('a dropdown opens right under its box, all of it on the screen', async ({ page }) => {
+  test.skip(isPhone(page), 'phones open it as a panel');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/schools');
+  await page.waitForLoadState('networkidle');
+  const box = dropdown(page.getByTestId('search-panel'), 'Religion');
+  await box.click();
+  const show = page.getByRole('button', { name: /^Show \d+ schools$/ });
+  await expect(show).toBeInViewport({ ratio: 1 });
+  const [b, l] = [await box.boundingBox(), await page.getByText('You can tick more than one.').boundingBox()];
+  expect(l!.y).toBeGreaterThanOrEqual(b!.y + b!.height);
 });

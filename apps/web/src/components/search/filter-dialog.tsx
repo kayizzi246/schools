@@ -2,15 +2,15 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { Check, Star, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { Category, SearchResponse } from '@edu/shared';
-import { api } from '@/lib/api';
+import { useRef, useState } from 'react';
+import type { Category } from '@edu/shared';
 import { featureIcon } from '@/lib/feature-icons';
 import { ugx } from '@/lib/format';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { chipLabel, type FilterDef } from './filter-config';
 import type { Opt } from './panel-select';
+import { NOUN, showText, useCount } from './use-count';
 
 /** A filter the dialog can show: all but the distance filter. */
 export type Extra = Exclude<FilterDef, { kind: 'radius' }>;
@@ -25,13 +25,6 @@ const chip = cn(
 );
 const on = 'bg-navy text-white';
 const off = 'bg-[#f0f4f2] text-ink hover:bg-[#e2ebe6]';
-
-const NOUN: Record<string, [string, string]> = {
-  schools: ['school', 'schools'],
-  institutions: ['university or college', 'universities and colleges'],
-  programmes: ['programme', 'programmes'],
-  materials: ['material', 'materials'],
-};
 
 /** Slider end and quick picks of each range. The end of the slider means "no limit". */
 const thisYear = new Date().getFullYear();
@@ -75,28 +68,6 @@ const RANGES: Record<string, { min: number; max: number; picks: [string, string,
     ],
   },
 };
-
-/** How many results the choices give, asked a moment after the last change (preview=1: counted, not logged). */
-function useCount(open: boolean, query: Record<string, string | undefined>) {
-  const [count, setCount] = useState<number | null>(null);
-  const qs = new URLSearchParams(
-    Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])),
-  ).toString();
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    const t = window.setTimeout(() => {
-      api<SearchResponse>(`/search?${qs}&preview=1`)
-        .then((r) => live && setCount(r.total))
-        .catch(() => live && setCount(null)); // the button then just says "Show results"
-    }, 250);
-    return () => {
-      live = false;
-      window.clearTimeout(t);
-    };
-  }, [open, qs]);
-  return count;
-}
 
 /**
  * The advanced filters (owner, 2026-12-15: "make the filter advanced"): a list of sections on the left, the choices on
@@ -344,13 +315,7 @@ export function FilterDialog({
             onClick={onApply}
             className="min-h-12 cursor-pointer rounded-full bg-orange px-5 text-[17px] font-[600] text-on-orange tabular-nums transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
           >
-            <span aria-live="polite">
-              {count === null
-                ? 'Show results'
-                : count === 0
-                  ? 'No matches yet'
-                  : `Show ${count.toLocaleString()} ${count === 1 ? one : many}`}
-            </span>
+            <span aria-live="polite">{showText(count, [one, many])}</span>
           </button>
         </div>
       </Dialog.Content>

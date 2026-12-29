@@ -31,6 +31,7 @@ test('secondary stays chosen when a place is picked', async ({ page }) => {
     .getByRole('listbox', { name: 'Location' })
     .getByRole('option', { name: 'Mukono', exact: true })
     .click();
+  await page.getByRole('button', { name: /^Show / }).click();
   await expect(page).toHaveURL(/\/schools\/secondary\?district=mukono/);
   await expect(panel.getByRole('button', { name: /^Level / })).toContainText('Secondary');
 });
@@ -156,8 +157,14 @@ test('school, university and course pages: the name comes above the photos', asy
     `/programmes/${programmes[0]!.slug}`,
   ]) {
     await page.goto(path);
-    const name = await page.getByRole('heading', { level: 1 }).boundingBox();
-    const photos = await page.getByRole('region', { name: 'Photos' }).first().boundingBox();
+    const [h1, region] = [
+      page.getByRole('heading', { level: 1 }),
+      page.getByRole('region', { name: 'Photos' }),
+    ];
+    // The page streams in: measure when both are there.
+    await expect(h1).toBeVisible();
+    await expect(region).toBeVisible();
+    const [name, photos] = [await h1.boundingBox(), await region.boundingBox()];
     expect(name!.y + name!.height, path).toBeLessThan(photos!.y);
   }
 });

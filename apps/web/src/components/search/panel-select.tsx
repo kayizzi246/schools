@@ -7,6 +7,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEve
 import { api } from '@/lib/api';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
+import { showText, useCount } from './use-count';
 
 export type Opt = { value: string; label: string };
 
@@ -60,6 +61,10 @@ const newSession = () =>
  *
  * Phones (under 768px, owner 2026-12-14): the list opens as a panel pinned to the top of the screen instead of a
  * dropdown, so it never flips off-screen, and the keyboard opens only when the "find" box is tapped.
+ *
+ * `many` (owner, 2026-12-29: "choose two religions at the same time"): every row has a tick box, a tap ticks it and the
+ * list stays open. The big button under the list says how many there are ("Show 12 schools") and searches; so does
+ * closing the list in any other way.
  */
 export function PanelSelect({
   label,
@@ -70,6 +75,8 @@ export function PanelSelect({
   className,
   places,
   Icon,
+  many = false,
+  counted,
 }: {
   label: string;
   /** The "no filter" choice, shown first, e.g. "All districts". */
@@ -81,6 +88,10 @@ export function PanelSelect({
   places?: PlaceSearch;
   /** From md up: a segment of the joined search bar, with this icon beside the label (without it: a box of its own). */
   Icon?: LucideIcon;
+  /** More than one can be ticked; `value` is then a comma list ("CATHOLIC,ANGLICAN"). */
+  many?: boolean;
+  /** `many`: the search a choice would make and the words for its results, for "Show 12 schools". */
+  counted?: { query: (value: string) => Record<string, string | undefined>; noun: [string, string] };
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -146,10 +157,31 @@ export function PanelSelect({
       .map((x, i) => ({ value: `__place${i}`, label: x.name, place: x, kind: 'place' }));
     return [...opts, ...spots];
   }, [all, filter, hasPlaces, found, start]);
+  // ── more than one ──
+  const [ticks, setTicks] = useState<string[]>([]);
+  const chosenNow = many && !open ? atoms(value) : ticks;
+  /** In the order of the list, so the same choice always gives the same address. */
+  const ticked = [...new Set(options.flatMap((o) => atoms(o.value)))]
+    .filter((v) => ticks.includes(v))
+    .join(',');
+  const count = useCount(many && open && Boolean(counted), counted?.query(ticked) ?? {});
+  const isOn = (o: Row) => {
+    if (places?.current && !(many && ticks.length)) return o.label === places.current && o.kind !== 'opt';
+    if (o.kind !== 'opt') return false;
+    if (!many) return o.value === value;
+    return o.value ? atoms(o.value).every((v) => ticks.includes(v)) : !ticks.length;
+  };
+  /** Closes the list and searches when the ticks changed. */
+  const finish = () => {
+    setOpen(false);
+    if (ticked !== value && !(places?.current && !ticked)) onChange(ticked);
+  };
   const source = shown.find((o) => o.place)?.place?.source;
   const current = places?.current
     ? { value: '__current', label: places.current }
-    : (all.find((o) => o.value === value) ?? all[0]!);
+    : many
+      ? { value, label: inWords(options, chosenNow) || any }
+      : (all.find((o) => o.value === value) ?? all[0]!);
   const chosen = value !== '' || Boolean(places?.current);
   const [phone, setPhone] = useState(false);
 
@@ -166,9 +198,11 @@ export function PanelSelect({
   }, [active, open]);
 
   const onOpenChange = (o: boolean) => {
+    if (!o && many) return finish();
     setOpen(o);
     if (o) {
       setFilter('');
+      setTicks(atoms(value));
       session.current = newSession();
       setActive(
         places?.current
@@ -181,6 +215,17 @@ export function PanelSelect({
     }
   };
   const pick = (o: Row) => {
+    if (many && o.kind === 'opt') {
+      // "All districts" also takes away a place on the map, so it searches at once.
+      if (!o.value && places?.current) {
+        setOpen(false);
+        return onChange('');
+      }
+      const mine = atoms(o.value);
+      if (!o.value) setTicks([]);
+      else setTicks((t) => (isOn(o) ? t.filter((v) => !mine.includes(v)) : [...new Set([...t, ...mine])]));
+      return;
+    }
     setOpen(false);
     if (o.kind === 'near') return places?.nearMe();
     if (o.kind === 'place') return o.place && places?.pickPlace(o.place, session.current);
@@ -192,13 +237,118 @@ export function PanelSelect({
     else if (e.key === 'ArrowUp') setActive((i) => Math.max(0, i - 1));
     else if (e.key === 'Home') setActive(0);
     else if (e.key === 'End') setActive(last);
-    else if (e.key === 'Enter') {
+    else if (e.key === 'Enter' || (e.key === ' ' && !searchable)) {
       const o = shown[active];
       if (o) pick(o);
     } else return;
     e.preventDefault();
   };
   const optionId = (i: number) => `${id}-o${i}`;
+
+  /** The same inside for the phone's panel and the dropdown. */
+  const body = (
+    <>
+      {many && (
+        <p className="shrink-0 px-3 pb-1.5 text-[15px] font-semibold text-ink md:pt-1.5">
+          You can tick more than one.
+        </p>
+      )}
+      {searchable && (
+        <div className="relative mb-1.5 shrink-0">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <input
+            ref={findRef}
+            type="text"
+            role="combobox"
+            aria-expanded
+            aria-controls={`${id}-list`}
+            aria-activedescendant={shown[active] ? optionId(active) : undefined}
+            aria-label={`Find ${label.toLowerCase()}`}
+            placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={onKey}
+            autoComplete="off"
+            className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] md:text-[15px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
+          />
+        </div>
+      )}
+      <ul
+        ref={listRef}
+        id={`${id}-list`}
+        role="listbox"
+        aria-label={label}
+        aria-multiselectable={many || undefined}
+        tabIndex={searchable ? -1 : 0}
+        aria-activedescendant={!searchable && shown[active] ? optionId(active) : undefined}
+        onKeyDown={searchable ? undefined : onKey}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none md:max-h-[330px]"
+      >
+        {shown.map((o, i) => {
+          const sel = isOn(o);
+          return (
+            <Fragment key={`${o.kind}${o.value || '_any'}`}>
+              {o.head && <RowHead text={o.head} />}
+              <li
+                id={optionId(i)}
+                data-i={i}
+                role="option"
+                aria-selected={sel}
+                onClick={() => pick(o)}
+                onMouseMove={() => setActive(i)}
+                className={cn(
+                  'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3',
+                  many && 'min-h-12 gap-3',
+                  'text-[16px] md:text-[15px] font-normal',
+                  i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
+                  sel && (many ? 'font-[800] text-navy' : 'font-medium text-navy'),
+                  o.kind === 'opt' && !o.value && !sel && 'text-muted',
+                )}
+              >
+                {many && o.kind === 'opt' && <TickBox on={sel} />}
+                <RowLabel o={o} />
+                {sel && !(many && o.kind === 'opt') && (
+                  <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />
+                )}
+              </li>
+            </Fragment>
+          );
+        })}
+        {shown.length === 0 && (
+          <li role="presentation" className="px-3 py-3 text-[15px] text-muted">
+            {looking ? 'Searching the map…' : `No match for “${filter}”`}
+          </li>
+        )}
+      </ul>
+      {source && <PlaceCredit source={source} />}
+      {many && (
+        <div className="mt-1.5 flex shrink-0 items-center gap-2 border-t border-line pt-2">
+          {ticks.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setTicks([])}
+              className="min-h-12 cursor-pointer rounded-[10px] px-3 text-[16px] font-bold text-navy underline underline-offset-4 hover:bg-page focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none"
+            >
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={finish}
+            className="min-h-12 flex-1 cursor-pointer rounded-[10px] bg-orange px-4 text-[17px] whitespace-nowrap max-[339px]:text-[15px] font-extrabold text-on-orange tabular-nums hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none"
+          >
+            <span aria-live="polite">{counted ? showText(count, counted.noun) : 'Done'}</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   if (phone)
     return (
@@ -211,7 +361,7 @@ export function PanelSelect({
               aria-haspopup="listbox"
               aria-labelledby={`${id}-label ${id}-value`}
               className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[800] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
                 chosen
                   ? 'border-navy text-navy max-md:border-[#2a7a4f]'
                   : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
@@ -233,7 +383,7 @@ export function PanelSelect({
           </Dialog.Trigger>
           <span
             id={`${id}-label`}
-            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
+            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-[800] text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
           >
             {label}
           </span>
@@ -258,76 +408,7 @@ export function PanelSelect({
                 <X className="size-5" aria-hidden />
               </Dialog.Close>
             </div>
-            {searchable && (
-              <div className="relative mb-1.5 shrink-0">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
-                  aria-hidden
-                />
-                <input
-                  ref={findRef}
-                  type="text"
-                  role="combobox"
-                  aria-expanded
-                  aria-controls={`${id}-list`}
-                  aria-activedescendant={shown[active] ? optionId(active) : undefined}
-                  aria-label={`Find ${label.toLowerCase()}`}
-                  placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
-                  value={filter}
-                  onChange={(e) => {
-                    setFilter(e.target.value);
-                    setActive(0);
-                  }}
-                  onKeyDown={onKey}
-                  autoComplete="off"
-                  className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] md:text-[15px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
-                />
-              </div>
-            )}
-            <ul
-              ref={listRef}
-              id={`${id}-list`}
-              role="listbox"
-              aria-label={label}
-              tabIndex={searchable ? -1 : 0}
-              aria-activedescendant={!searchable && shown[active] ? optionId(active) : undefined}
-              onKeyDown={searchable ? undefined : onKey}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none"
-            >
-              {shown.map((o, i) => {
-                const sel = places?.current
-                  ? o.label === places.current && o.kind !== 'opt'
-                  : o.kind === 'opt' && o.value === value;
-                return (
-                  <Fragment key={`${o.kind}${o.value || '_any'}`}>
-                    {o.head && <RowHead text={o.head} />}
-                    <li
-                      id={optionId(i)}
-                      data-i={i}
-                      role="option"
-                      aria-selected={sel}
-                      onClick={() => pick(o)}
-                      onMouseMove={() => setActive(i)}
-                      className={cn(
-                        'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
-                        i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
-                        sel && 'font-medium text-navy',
-                        o.kind === 'opt' && !o.value && !sel && 'text-muted',
-                      )}
-                    >
-                      <RowLabel o={o} />
-                      {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
-                    </li>
-                  </Fragment>
-                );
-              })}
-              {shown.length === 0 && (
-                <li role="presentation" className="px-3 py-3 text-[15px] text-muted">
-                  {looking ? 'Searching the map…' : `No match for “${filter}”`}
-                </li>
-              )}
-            </ul>
-            {source && <PlaceCredit source={source} />}
+            {body}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -343,7 +424,7 @@ export function PanelSelect({
             aria-haspopup="listbox"
             aria-labelledby={`${id}-label ${id}-value`}
             className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
+              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[800] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
               chosen
                 ? 'border-navy text-navy max-md:border-[#2a7a4f]'
                 : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
@@ -371,9 +452,9 @@ export function PanelSelect({
         <span
           id={`${id}-label`}
           className={cn(
-            'pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-normal text-ink md:bg-transparent md:px-0',
+            'pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-[800] text-ink md:bg-transparent md:px-0',
             Icon
-              ? 'md:top-1.5 md:right-3 md:left-4 md:flex md:items-center md:gap-1.5 md:text-[13px] md:whitespace-nowrap md:text-muted'
+              ? 'md:top-1.5 md:right-3 md:left-4 md:flex md:items-center md:gap-1.5 md:text-[13px] md:whitespace-nowrap'
               : 'md:static md:order-first md:text-[13.5px] md:leading-5',
           )}
         >
@@ -390,81 +471,51 @@ export function PanelSelect({
             e.preventDefault();
             (searchable ? findRef.current : listRef.current)?.focus();
           }}
-          className={`${INTER_TEXT} z-50 w-[max(var(--radix-popover-trigger-width),240px)] max-w-[calc(100vw-16px)] rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95`}
-        >
-          {searchable && (
-            <div className="relative mb-1.5">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
-                aria-hidden
-              />
-              <input
-                ref={findRef}
-                type="text"
-                role="combobox"
-                aria-expanded
-                aria-controls={`${id}-list`}
-                aria-activedescendant={shown[active] ? optionId(active) : undefined}
-                aria-label={`Find ${label.toLowerCase()}`}
-                placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
-                value={filter}
-                onChange={(e) => {
-                  setFilter(e.target.value);
-                  setActive(0);
-                }}
-                onKeyDown={onKey}
-                autoComplete="off"
-                className="h-11 w-full rounded-[10px] border-2 border-transparent bg-page pr-3 pl-9 text-[16px] md:text-[15px] font-normal text-ink placeholder:text-muted focus:border-navy/40 focus:outline-none"
-              />
-            </div>
+          className={cn(
+            INTER_TEXT,
+            'z-50 flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] flex-col rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+            many
+              ? 'w-[max(var(--radix-popover-trigger-width),330px)]'
+              : 'w-[max(var(--radix-popover-trigger-width),240px)]',
           )}
-          <ul
-            ref={listRef}
-            id={`${id}-list`}
-            role="listbox"
-            aria-label={label}
-            tabIndex={searchable ? -1 : 0}
-            aria-activedescendant={!searchable && shown[active] ? optionId(active) : undefined}
-            onKeyDown={searchable ? undefined : onKey}
-            className="max-h-[min(320px,50vh)] overflow-y-auto overscroll-contain focus:outline-none"
-          >
-            {shown.map((o, i) => {
-              const sel = places?.current
-                ? o.label === places.current && o.kind !== 'opt'
-                : o.kind === 'opt' && o.value === value;
-              return (
-                <Fragment key={`${o.kind}${o.value || '_any'}`}>
-                  {o.head && <RowHead text={o.head} />}
-                  <li
-                    id={optionId(i)}
-                    data-i={i}
-                    role="option"
-                    aria-selected={sel}
-                    onClick={() => pick(o)}
-                    onMouseMove={() => setActive(i)}
-                    className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[16px] md:text-[15px] font-normal',
-                      i === active ? 'bg-[#e6f4e9] text-navy' : 'text-ink',
-                      sel && 'font-medium text-navy',
-                      o.kind === 'opt' && !o.value && !sel && 'text-muted',
-                    )}
-                  >
-                    <RowLabel o={o} />
-                    {sel && <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />}
-                  </li>
-                </Fragment>
-              );
-            })}
-            {shown.length === 0 && (
-              <li role="presentation" className="px-3 py-3 text-[15px] text-muted">
-                {looking ? 'Searching the map…' : `No match for “${filter}”`}
-              </li>
-            )}
-          </ul>
-          {source && <PlaceCredit source={source} />}
+        >
+          {body}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** "O_LEVEL,A_LEVEL" (Secondary) stands for two values. */
+const atoms = (v: string) => v.split(',').filter(Boolean);
+
+/** The choice on the button: "Catholic", or "Catholic + 1 more". "Secondary" stands for O-Level and A-Level. */
+function inWords(options: Opt[], picked: string[]) {
+  const on = options.filter((o) => atoms(o.value).every((v) => picked.includes(v)));
+  const names = on.filter(
+    (o) =>
+      !on.some(
+        (x) =>
+          atoms(x.value).length > atoms(o.value).length &&
+          atoms(o.value).every((v) => atoms(x.value).includes(v)),
+      ),
+  );
+  if (!names.length) return '';
+  return names.length === 1 ? names[0]!.label : `${names[0]!.label} + ${names.length - 1} more`;
+}
+
+/** A big square tick box, the kind people know from paper forms. */
+function TickBox({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-6 shrink-0 place-items-center rounded-[6px] border-2',
+        on ? 'border-navy bg-navy text-white' : 'border-[#6b7885] bg-white',
+      )}
+    >
+      {on && <Check className="size-4" strokeWidth={3.5} />}
+    </span>
   );
 }
 

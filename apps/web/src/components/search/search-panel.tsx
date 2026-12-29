@@ -42,6 +42,7 @@ import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
 import { takeTypedName } from './typed-name';
+import { NOUN } from './use-count';
 import { PanelSelect, type Opt, type PlaceRow, type PlaceSearch } from './panel-select';
 
 /** Where the search is: the phone's location (lat/lng) or a place name. Kept when other boxes change. */
@@ -64,6 +65,8 @@ type Field = {
   phoneOnly?: boolean;
   /** Also kept in the Filters dialog (the fees: the dialog has the min–max range with sliders). */
   alsoInDialog?: boolean;
+  /** One choice only: the API takes one value (fees, boarding, gender, price). All others can be ticked together. */
+  one?: boolean;
 };
 
 const o = (vals: readonly string[]): Opt[] => vals.map((v) => ({ value: v, label: label(v) }));
@@ -106,6 +109,7 @@ const FIELDS: Record<Category, Field[]> = {
     },
     {
       key: 'feesMax',
+      one: true,
       label: 'Fees per term',
       any: 'Any fees',
       options: upTo([300_000, 500_000, 800_000, 1_000_000, 1_500_000, 2_500_000]),
@@ -115,13 +119,22 @@ const FIELDS: Record<Category, Field[]> = {
     },
     {
       key: 'boarding',
+      one: true,
       label: 'Boarding',
       any: 'Day or boarding',
       options: o(BOARDING_TYPES),
       at: 'lg',
       Icon: BedDouble,
     },
-    { key: 'gender', label: 'Gender', any: 'Boys and girls', options: o(GENDERS), at: 'xl', Icon: Users },
+    {
+      key: 'gender',
+      one: true,
+      label: 'Gender',
+      any: 'Boys and girls',
+      options: o(GENDERS),
+      at: 'xl',
+      Icon: Users,
+    },
   ],
   institutions: [
     { key: 'type', label: 'Type', any: 'All types', options: o(INSTITUTION_TYPES), at: 'md', Icon: Landmark },
@@ -135,6 +148,7 @@ const FIELDS: Record<Category, Field[]> = {
     },
     {
       key: 'tuitionMax',
+      one: true,
       label: 'Fees per semester',
       any: 'Any fees',
       options: upTo([500_000, 800_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000]),
@@ -164,6 +178,7 @@ const FIELDS: Record<Category, Field[]> = {
     },
     {
       key: 'price',
+      one: true,
       label: 'Price',
       any: 'Free or paid',
       options: [
@@ -243,10 +258,14 @@ export function SearchPanel({
           : f.options;
   const initial = Object.fromEntries(
     fields.map((f) => {
-      const v = params[f.key] ?? '';
-      return [f.key, optionsOf(f).some((x) => x.value === v) ? v : ''];
+      // In the order of the list, whatever the order in the address.
+      const asked = (params[f.key] ?? '').split(',');
+      const known = [...new Set(optionsOf(f).flatMap((x) => x.value.split(',')))];
+      const v = known.filter((x) => asked.includes(x));
+      return [f.key, f.one ? (v[0] ?? '') : v.join(',')];
     }),
   );
+  const noun = NOUN[category === 'institutions' ? (params.view ?? 'programmes') : category]!;
   const extrasFromParams = () => Object.fromEntries(extraKeys.map((k) => [k, params[k] ?? '']));
   const [values, setValues] = useState<Record<string, string>>(initial);
   // The name search lives in the hero band now; the panel reads it from the URL and keeps it on every search.
@@ -403,6 +422,20 @@ export function SearchPanel({
                 go(next, q, f.key === 'district' ? { ...NO_LOC, sort: sortAfterLoc } : {});
               }}
               places={f.key === 'district' ? places : undefined}
+              many={!f.one}
+              counted={{
+                noun,
+                query: (v) => ({
+                  ...params,
+                  ...values,
+                  ...(f.key === 'district' && v && NO_LOC),
+                  [f.key]: v,
+                  q: q.trim(),
+                  category,
+                  page: undefined,
+                  display: undefined,
+                }),
+              }}
               className={cn(
                 'w-max min-w-[132px] shrink-0 snap-start md:w-auto md:min-w-0 md:flex-auto',
                 IN_BAR[f.at],
@@ -474,6 +507,7 @@ export function SearchPanel({
                       options={optionsOf(f)}
                       value={values[f.key] ?? ''}
                       onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))}
+                      many={!f.one}
                       className={cn('w-full', IN_DIALOG[f.at])}
                     />
                   ))}

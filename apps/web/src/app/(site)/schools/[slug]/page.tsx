@@ -270,6 +270,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       )}
 
       <ListingColumns
+        bar
         top={<PhotoHero name={s.name} photos={s.photos} />}
         main={
           <>
@@ -480,8 +481,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           </h2>
           {/* Same row cards as the schools list (owner, 2026-12-14). */}
           <ul className="space-y-3">
-            {s.similar.map((x) => (
-              <li key={x.id}>
+            {s.similar.map((x, n) => (
+              <li key={x.id} className={n > 1 ? 'max-md:hidden' : undefined}>
                 <SchoolMiniCard s={x} />
               </li>
             ))}

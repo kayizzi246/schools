@@ -44,7 +44,7 @@ test('a parent applies in three steps and the school receives it', async ({ page
   await expect(popup.getByText('Choose a class')).toBeVisible();
   await popup.getByText('Baby Class', { exact: true }).click();
   await page.reload();
-  await page.getByRole('button', { name: 'Apply online' }).click();
+  await page.getByRole('link', { name: 'Apply online' }).click();
   await expect(popup.getByLabel(/full name/)).toHaveValue(child);
   await popup.getByRole('button', { name: 'Continue' }).click();
   await popup.getByRole('button', { name: 'Continue' }).click();
@@ -69,7 +69,7 @@ test('a parent applies in three steps and the school receives it', async ({ page
 
 test('not logged in: the form asks to log in and comes back to it', async ({ page }) => {
   await page.goto(await schoolPath(page));
-  await page.getByRole('button', { name: 'Apply online' }).click();
+  await page.getByRole('link', { name: 'Apply online' }).click();
   const link = page.getByRole('dialog').getByRole('link', { name: /log in/i });
   await expect(link).toHaveAttribute('href', /%23apply$/);
 });

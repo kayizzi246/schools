@@ -79,7 +79,7 @@ export function Reviews({
             </p>
           </div>
         </div>
-        <ul className="space-y-1.5" aria-label="Rating breakdown">
+        <ul className="space-y-1.5 max-sm:hidden" aria-label="Rating breakdown">
           {[5, 4, 3, 2, 1].map((n) => {
             const got = data.breakdown[n] ?? 0;
             return (
@@ -104,8 +104,14 @@ export function Reviews({
 
       {data.items.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {data.items.slice(0, 2).map((r) => (
-            <li key={r.id} className="flex min-w-0 flex-col rounded-[16px] bg-page p-4 only:sm:col-span-2">
+          {data.items.slice(0, 2).map((r, i) => (
+            <li
+              key={r.id}
+              className={cn(
+                'flex min-w-0 flex-col rounded-[16px] bg-page p-4 only:sm:col-span-2',
+                i > 0 && 'max-sm:hidden',
+              )}
+            >
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
@@ -131,7 +137,7 @@ export function Reviews({
         </ul>
       )}
       <div className="flex flex-wrap items-start gap-2.5">
-        {data.items.length > 0 && (
+        {data.items.length > 1 && (
           <ReviewsModal items={data.items} count={count || data.items.length} name={name} />
         )}
         {form}

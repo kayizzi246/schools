@@ -1,94 +1,80 @@
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, MessageCircle, School, Scale } from 'lucide-react';
+import { ArrowRight, CircleHelp, GraduationCap, School, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { homeButton, homeCard, homeIcon } from './heading';
 
-/**
- * Last section of the home page (owner, 2026-12-14: "at the last section add a CTA"). A light, warm band: the parent
- * call to action on the left (find a school, see how it works) and a card for schools on the right (list free).
- * Light on purpose: the green footer comes right after it.
- */
-/** Wording for the parent side: schools (home, schools pages) or universities & colleges. */
-const COPY = {
+type Card = { icon: LucideIcon; title: string; text: string; href: string; button: string };
+
+/** The first card: for parents and students. The home page says "Find a school" higher up already. */
+const FIRST: Record<'home' | 'schools' | 'institutions', Card> = {
+  home: {
+    icon: CircleHelp,
+    title: 'New here?',
+    text: 'See how to find, compare and call a school.',
+    href: '/how-it-works',
+    button: 'How it works',
+  },
   schools: {
+    icon: School,
     title: 'Find a school',
-    body: 'Compare fees, category and religion. Free.',
+    text: 'Compare fees, category and religion. Free.',
     href: '/schools',
     button: 'See schools',
   },
   institutions: {
+    icon: GraduationCap,
     title: 'Find a course',
-    body: 'Compare fees, award and duration. Free.',
+    text: 'Compare fees, award and duration. Free.',
     href: '/institutions',
     button: 'See courses',
   },
-} as const;
+};
+const SECOND: Card = {
+  icon: School,
+  title: 'Do you run a school?',
+  text: 'List it free. Parents see your fees and call you.',
+  href: '/for-schools',
+  button: 'List my school',
+};
 
-export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY }) {
-  const copy = COPY[audience];
+/**
+ * The end of the home page and of the lists (owner, 2026-12-29: uniform; before: a coloured band with a card inside):
+ * two equal cards, one for parents and students, one for schools.
+ */
+export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof FIRST }) {
   return (
-    <section aria-labelledby="home-cta" className="container-page section-t">
-      <div className="relative isolate grid gap-5 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#fff4e3_0%,#fdf8ef_45%,#e8f5ec_100%)] p-5 ring-1 ring-[#f1e2c8] md:p-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-7 lg:p-10">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -left-24 -z-10 size-80 rounded-full bg-orange/20 blur-3xl"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-20 -bottom-28 -z-10 size-96 rounded-full bg-[#2a7a4f]/15 blur-3xl"
-        />
-
-        <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13.5px] font-bold text-orange-text shadow-sm">
-            <BadgeCheck className="size-4" aria-hidden /> Verified
-          </p>
-          <h2
-            id="home-cta"
-            className="mt-3 text-[25px] leading-[1.1] font-[800] tracking-[-0.025em] text-[#111111] md:text-[33px]"
+    <section aria-label="What next" className="section-t container-page">
+      <ul className="grid gap-3 md:gap-4 lg:grid-cols-2">
+        {[FIRST[audience], SECOND].map((c, i) => (
+          <li
+            key={c.href}
+            className={cn(
+              homeCard,
+              'flex flex-wrap items-center gap-x-4 gap-y-3.5 p-4 sm:flex-nowrap md:gap-5 md:p-6',
+            )}
           >
-            {copy.title}
-          </h2>
-          <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted md:text-[18px]">{copy.body}</p>
-          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[15px] font-semibold text-ink max-md:hidden">
-            <li className="inline-flex items-center gap-1.5">
-              <Scale className="size-4 text-[#2a7a4f]" aria-hidden /> Compare 3
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <MessageCircle className="size-4 text-[#2a7a4f]" aria-hidden /> Apply online
-            </li>
-          </ul>
-          <div className="mt-5 flex flex-wrap gap-3">
+            <span className={homeIcon}>
+              <c.icon className="size-6 md:size-7" strokeWidth={1.9} aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[19px] leading-tight font-[800] tracking-[-0.02em] text-ink md:text-[23px]">
+                {c.title}
+              </h2>
+              <p className="mt-1 text-[15px] leading-snug text-muted md:text-[16px]">{c.text}</p>
+            </div>
             <Link
-              href={copy.href}
-              className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-orange px-5 text-[16.5px] font-bold text-on-orange shadow-[0_10px_24px_-12px_rgba(243,156,50,.9)] transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+              href={c.href}
+              className={cn(
+                homeButton,
+                'shrink-0 max-sm:w-full',
+                i === 0 && 'bg-navy text-white hover:bg-navy-deep',
+              )}
             >
-              {copy.button} <ArrowRight className="size-4" aria-hidden />
+              {c.button} <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link
-              href="/how-it-works"
-              className="inline-flex min-h-12 max-md:hidden items-center gap-2 rounded-[10px] border-2 border-navy bg-white px-5 text-[16.5px] font-bold text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none"
-            >
-              How it works
-            </Link>
-          </div>
-        </div>
-
-        <div className="rounded-[22px] bg-white p-5 shadow-[0_20px_50px_-28px_rgba(15,63,34,.45)] ring-1 ring-black/[0.04] md:p-5">
-          <span className="grid size-12 place-items-center rounded-[14px] bg-[#e6f4ea] text-navy">
-            <School className="size-6" aria-hidden />
-          </span>
-          <h3 className="mt-3 text-[21px] leading-tight font-[800] tracking-[-0.01em] text-[#111111] md:text-[23px]">
-            Your school here
-          </h3>
-          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
-            Free. Parents see your fees and call you.
-          </p>
-          <Link
-            href="/for-schools"
-            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"
-          >
-            List my school <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

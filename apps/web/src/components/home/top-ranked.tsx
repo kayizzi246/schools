@@ -8,6 +8,7 @@ import type { SearchResult } from '@edu/shared';
 import { RankedHeader, RankScroll, ResultCard } from '@/components/search/result-card';
 import { LockedHrefProvider } from '@/components/search/result-link';
 import { cn } from '@/lib/utils';
+import { HomeHeading, homeButton } from './heading';
 
 export interface RankedTab {
   key: 'schools' | 'institutions' | 'materials';
@@ -35,19 +36,20 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   /** Said only when parents have reviewed at least one of them. */
   const loved = tab.results.some((r) => r.reviewCount > 0);
   return (
-    <section className="section-b bg-[#f8f7f3]" aria-labelledby="top-ranked">
+    <section className="section-t" aria-labelledby="top-ranked">
       <div className="container-page">
-        {/* A light runs round the border (a conic gradient spins behind a 3px gap (owner, 2026-12-18: bigger, so the light shows); still with reduced motion).
-            All three tabs share one row, also on a 360px phone. */}
-        <div className="relative isolate mx-auto w-full overflow-hidden rounded-full sm:w-fit sm:max-w-full bg-navy/15 p-[3px]">
-          <span
-            aria-hidden
-            className="absolute top-1/2 left-1/2 -z-10 -mt-[350px] -ml-[350px] size-[700px] animate-spin bg-[conic-gradient(from_0deg,transparent_0%,transparent_50%,#14532d_72%,#f39c32_86%,transparent_100%)] [animation-duration:5s] motion-reduce:animate-none"
-          />
+        <HomeHeading
+          id="top-ranked"
+          before={loved ? `Top ${tab.title}` : 'New'}
+          mark={loved ? 'parents love' : tab.title}
+          after={loved ? `in ${year}` : 'to see'}
+        />
+        {/* All three share one row, also on a 360px phone. With one list there is nothing to choose. */}
+        {shown.length > 1 && (
           <div
             role="tablist"
             aria-label="Ranking category"
-            className="relative isolate grid grid-cols-3 gap-0.5 rounded-full bg-white p-1 sm:flex"
+            className="relative isolate mx-auto mt-5 grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-white p-1 ring-1 ring-[#e6e9e3] sm:flex sm:w-fit"
           >
             {/* One dark pill that slides to the tab picked. */}
             <SlidePill active={tab.key} className="inset-y-1 -z-10" />
@@ -81,40 +83,11 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
               );
             })}
           </div>
-        </div>
-        <div className="mt-5 text-center">
-          {/* Owner, 2026-12-14: no sub heading, a new heading, weight 900, with a designed highlight. */}
-          <h2
-            id="top-ranked"
-            className="text-[23px] leading-[1.15] font-[800] tracking-[-0.03em] text-[#111111] sm:text-[28px] lg:text-[33px]"
-          >
-            {loved ? 'Top' : 'New'} {tab.title}{' '}
-            <span className="relative inline-block whitespace-nowrap text-navy">
-              {loved ? 'parents love' : 'to look at'}
-              <svg
-                aria-hidden
-                viewBox="0 0 220 14"
-                preserveAspectRatio="none"
-                className="absolute -bottom-1.5 left-0 h-[0.32em] w-full text-orange"
-              >
-                <path
-                  d="M3 10 C 60 2, 150 2, 217 8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>{' '}
-            in <span className="text-orange-text">{year}</span>
-          </h2>
-        </div>
-
+        )}
         <div
           id="tr-panel"
-          role="tabpanel"
-          aria-labelledby={`tr-tab-${tab.key}`}
-          className="mt-5 space-y-3 md:mt-6"
+          {...(shown.length > 1 && { role: 'tabpanel', 'aria-labelledby': `tr-tab-${tab.key}` })}
+          className="mt-6 space-y-3 md:mt-8"
         >
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />
@@ -122,7 +95,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
             <LockedHrefProvider value={tab.href}>
               <ol className="space-y-3">
                 {tab.results.map((r, i) => (
-                  <li key={r.id} className={i >= 7 ? 'max-md:hidden' : undefined}>
+                  <li key={r.id} className={i >= 5 ? 'max-md:hidden' : undefined}>
                     <ResultCard result={r} rank={i + 1} medals />
                   </li>
                 ))}
@@ -130,10 +103,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
             </LockedHrefProvider>
           </RankScroll>
           <div className="pt-3 text-center">
-            <Link
-              href={tab.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange px-5 text-sm font-bold text-on-orange hover:bg-orange-hover"
-            >
+            <Link href={tab.href} className={homeButton}>
               See all {tab.label.toLowerCase()} <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>

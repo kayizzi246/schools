@@ -31,18 +31,21 @@ const ITEMS: { icon: LucideIcon; title: string; text: string }[] = [
 export function TrustStrip() {
   return (
     <section aria-label="Why SchoolsPortal UG" className="border-b border-line bg-white">
-      <div className="container-page py-5 md:py-6">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-6">
+      <div className="container-page py-4 md:py-6">
+        <ul className="grid grid-cols-4 gap-2 md:grid-cols-2 md:gap-x-4 md:gap-y-5 lg:grid-cols-4">
           {ITEMS.map((it) => (
-            <li key={it.title} className="flex items-start gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#e6f4ea] text-[#1d6b37] md:size-12">
+            <li
+              key={it.title}
+              className="flex items-center gap-3 max-md:flex-col max-md:gap-1.5 max-md:text-center"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[#e6f4ea] text-[#14532d] md:size-12">
                 <it.icon className="size-[22px]" aria-hidden strokeWidth={2.1} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[15px] leading-tight font-[800] tracking-[-0.01em] text-ink md:text-[16px]">
+                <span className="block text-[13.5px] leading-tight font-[800] tracking-[-0.01em] text-ink md:text-[16px]">
                   {it.title}
                 </span>
-                <span className="mt-1 block text-[13px] leading-snug text-muted md:text-[14px]">
+                <span className="mt-1 block text-[14px] leading-snug text-muted max-md:sr-only">
                   {it.text}
                 </span>
               </span>

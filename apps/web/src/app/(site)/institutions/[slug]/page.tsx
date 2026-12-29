@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import {
   Building,
   CalendarDays,
+  ChevronRight,
   Clock,
   GraduationCap,
   Landmark,
@@ -223,6 +224,7 @@ export default async function InstitutionPage({ params }: Props) {
       )}
 
       <ListingColumns
+        bar
         top={<PhotoHero name={i.name} photos={i.photos} />}
         main={
           <>
@@ -243,8 +245,36 @@ export default async function InstitutionPage({ params }: Props) {
             <FactRow facts={moreFacts} className="mt-5" />
 
             <Part id="programmes" title={`Programmes (${i.programmes.length})`}>
+              {i.programmes.length > 0 && (
+                <ul className="space-y-2 md:hidden">
+                  {i.programmes.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        href={`/programmes/${p.slug}`}
+                        className="flex items-center gap-3 rounded-[14px] bg-[#eef6f0] p-3.5 focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[16px] leading-snug font-[800] text-ink">{p.name}</span>
+                          <span className="mt-0.5 block text-[14px] text-muted">
+                            {[label(p.awardLevel), duration(p.durationMonths, p.duration)]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                          <span className="mt-1 block text-[15.5px] font-[700] text-[#14532d]">
+                            {tuition(p.tuitionPerSemesterUGX)}
+                          </span>
+                        </span>
+                        <ChevronRight className="size-5 shrink-0 text-navy" aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {i.programmes.length ? (
-                <div tabIndex={0} className="overflow-x-auto rounded-[16px] border border-line bg-white">
+                <div
+                  tabIndex={0}
+                  className="max-md:hidden overflow-x-auto rounded-[16px] border border-line bg-white"
+                >
                   <table className="w-full min-w-[640px] text-left text-sm">
                     <thead className="bg-[#f6f8fb]">
                       <tr className="border-b border-line text-[13.5px] text-muted">

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const Map = dynamic(() => import('@/components/search/results-map'), {
   ssr: false,
-  loading: () => <div className="shimmer h-72 rounded-[14px]" />,
+  loading: () => <div className="shimmer h-44 rounded-[14px] sm:h-72" />,
 });
 
 export function LocationMap({
@@ -44,11 +44,11 @@ export function LocationMap({
     return () => io.disconnect();
   }, [near]);
   return (
-    <div ref={box} className="[&>div]:h-72 [&>div]:min-h-0">
+    <div ref={box} className="[&>div]:h-44 [&>div]:min-h-0 sm:[&>div]:h-72">
       {near ? (
         <Map results={[result]} center={{ lat, lng }} />
       ) : (
-        <div className="h-72 rounded-[14px] bg-line" aria-hidden />
+        <div className="rounded-[14px] bg-line" aria-hidden />
       )}
     </div>
   );

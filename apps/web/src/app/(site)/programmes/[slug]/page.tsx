@@ -196,6 +196,7 @@ export default async function ProgrammePage({ params }: Props) {
       </div>
 
       <ListingColumns
+        bar
         top={<PhotoHero name={inst.name} photos={inst.photos} />}
         main={
           <>

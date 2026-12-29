@@ -132,7 +132,7 @@ test('super admin finds a school and edits everything on it', async ({ page }) =
     ['/analytics', /./],
   ] as const) {
     await page.goto(root + path);
-    await expect(page.getByRole('region', { name: 'School', exact: true }), path).toBeVisible();
+    await expect(page.getByRole('region', { name: 'School', exact: true }).first(), path).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 }), path).toContainText(heading);
     await expect(page.getByText(/create your school listing|sent for review|could not load/i)).toHaveCount(0);
     // Links stay inside this school, never the "my school" pages.

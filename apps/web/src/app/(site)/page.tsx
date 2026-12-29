@@ -3,6 +3,7 @@ import { Hero } from '@/components/home/hero';
 import { TrustStrip } from '@/components/home/trust-strip';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
+import { Promo2027 } from '@/components/home/promo-2027';
 import type { SearchResult } from '@edu/shared';
 import { ExploreBlocks } from '@/components/home/explore-blocks';
 import { SectionReveal } from '@/components/motion/section-reveal';
@@ -70,7 +71,8 @@ export default async function HomePage() {
       <Hero content={content} />
       <TrustStrip />
 
-      <div>
+      {/* One background and one distance between the blocks, down to the footer (owner, 2026-12-29: uniform). */}
+      <div className="page-end bg-[#f8f7f3]">
         {/* Each section fades and rises in as it scrolls into view (owner, 2026-12-18). */}
         <SectionReveal>
           <ExploreBlocks />
@@ -79,7 +81,12 @@ export default async function HomePage() {
           <TopRanked tabs={ranked} year={HEADING_YEAR} />
         </SectionReveal>
         <SectionReveal>
-          <HomeCta />
+          <div className="section-t container-page">
+            <Promo2027 />
+          </div>
+        </SectionReveal>
+        <SectionReveal>
+          <HomeCta audience="home" />
         </SectionReveal>
       </div>
       <JsonLd

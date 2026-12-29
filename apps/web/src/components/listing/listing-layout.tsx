@@ -17,11 +17,14 @@ export function ListingColumns({
   top,
   main,
   aside,
+  bar = false,
 }: {
   /** The photos: over the panel, with the contact card beside them, like a product page. */
   top?: React.ReactNode;
   main: React.ReactNode;
   aside: React.ReactNode;
+  /** The page has the bar at the bottom on phones and tablets: the same buttons are not shown twice there. */
+  bar?: boolean;
 }) {
   return (
     <div className="mt-3 grid gap-3 sm:mt-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5">
@@ -33,7 +36,11 @@ export function ListingColumns({
       </div>
       <aside
         aria-label="Contact"
-        className="lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300"
+        className={cn(
+          'lg:sticky lg:top-[calc(var(--header-offset)+16px)] lg:transition-[top] lg:duration-300',
+          // Not display:none: the application form (a dialog in this card) must still open from the bar.
+          bar && 'max-lg:invisible max-lg:h-0 max-lg:overflow-hidden max-lg:[&_dialog]:visible',
+        )}
       >
         {aside}
       </aside>

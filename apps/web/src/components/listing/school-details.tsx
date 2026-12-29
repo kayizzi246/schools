@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { UnlockButton } from '@/components/access/unlock-button';
 import {
   Award,
@@ -76,7 +77,11 @@ export function SchoolDetails({
   return (
     <dl className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-[20px] bg-[#f3f6f4] p-3.5 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-5 sm:p-5">
       {rows.map(([Icon, k, v]) => (
-        <div key={k} className="relative min-h-10 min-w-0 pl-12 sm:min-h-11 sm:pl-14">
+        // Phones show only what is known; larger screens also say what is missing (owner, 2026-12-28 and 29).
+        <div
+          key={k}
+          className={cn('relative min-h-10 min-w-0 pl-12 sm:min-h-11 sm:pl-14', !v && 'max-sm:hidden')}
+        >
           <dt className="text-[13.5px] leading-tight text-muted">
             <span
               className="absolute top-0 left-0 grid size-10 place-items-center rounded-[12px] bg-white text-navy sm:size-11"

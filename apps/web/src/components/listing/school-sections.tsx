@@ -25,7 +25,7 @@ import {
 import { label } from '@edu/shared';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { EMPTY, date, ugx } from '@/lib/format';
+import { EMPTY, date, displayPhone, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** Building blocks for the school page sections (layout from the school page template, 2026-12). */
@@ -113,11 +113,7 @@ export function SchoolContact({
   showAll?: boolean;
   info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
-  return (
-    <div className={cn(box, 'overflow-hidden')}>
-      <ContactList info={info} showAll={showAll} />
-    </div>
-  );
+  return <ContactList info={info} showAll={showAll} />;
 }
 
 /**
@@ -127,12 +123,20 @@ export function SchoolContact({
 export function SchoolInfoCard({ info, contact = true }: { info: SchoolInfo; contact?: boolean }) {
   return (
     <div className={cn(box, 'overflow-hidden')}>
-      {contact && <ContactList info={info} />}
+      {contact && (
+        <div className="p-3">
+          <ContactList info={info} />
+        </div>
+      )}
       <SchoolFacts info={info} />
     </div>
   );
 }
 
+/**
+ * How to reach a school (owner, 2026-12-29: phones first, straight to the point): one short row each, and the whole row
+ * is the button: it calls, writes, opens the site or the map. On phones what is not given is left out.
+ */
 function ContactList({
   info,
   showAll,
@@ -141,74 +145,93 @@ function ContactList({
   info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
 }) {
   const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-  const none = (icon: LucideIcon, name: string) =>
-    showAll ? [{ icon, label: name, value: 'Not given' }] : [];
-  const contacts: { icon: LucideIcon; label: string; value: string; href?: string; external?: boolean }[] = [
+  const address = [info.address, info.address?.includes(info.district) ? null : info.district]
+    .filter(Boolean)
+    .join(', ');
+  const rows: {
+    icon: LucideIcon;
+    name: string;
+    value: string | null;
+    act: string;
+    href?: string;
+    out?: boolean;
+  }[] = [
+    {
+      icon: Phone,
+      name: 'Phone',
+      value: info.phone && displayPhone(info.phone),
+      act: 'Call',
+      href: `tel:${info.phone?.replace(/\s/g, '')}`,
+    },
     {
       icon: MapPin,
-      label: 'Address',
-      value: [
-        info.address,
-        info.address?.includes(info.district) ? null : info.district,
-        info.country ?? 'Uganda',
-      ]
-        .filter(Boolean)
-        .join(', '),
+      name: 'Address',
+      value: address,
+      act: 'Map',
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, ${info.country ?? 'Uganda'}`)}`,
+      out: true,
     },
-    ...(info.phone
-      ? [{ icon: Phone, label: 'Phone', value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}` }]
-      : none(Phone, 'Phone')),
-    ...(info.email
-      ? [{ icon: Mail, label: 'Email', value: info.email, href: `mailto:${info.email}` }]
-      : none(Mail, 'Email')),
-    ...(info.website && site
-      ? [{ icon: Globe, label: 'Website', value: site, href: info.website, external: true }]
-      : none(Globe, 'Website')),
+    { icon: Mail, name: 'Email', value: info.email, act: 'Write', href: `mailto:${info.email}` },
+    {
+      icon: Globe,
+      name: 'Website',
+      value: site || null,
+      act: 'Open',
+      href: info.website ?? undefined,
+      out: true,
+    },
   ];
   return (
-    <ul className="grid sm:grid-cols-2" aria-label="Contact">
-      {contacts.map((c) => {
-        const body = (
-          <>
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange/15 text-orange-text">
-              <c.icon className="size-[18px]" aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[12.5px] font-semibold tracking-wide text-muted uppercase">
-                {c.label}
+    <ul className="grid gap-2 sm:grid-cols-2" aria-label="Contact">
+      {rows
+        .filter((r) => r.value || showAll)
+        .map((r) => {
+          const body = (
+            <>
+              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#14532d]">
+                <r.icon className="size-[19px]" aria-hidden />
               </span>
-              <span
-                className={cn(
-                  'block truncate text-[15.5px] font-bold',
-                  c.href
-                    ? 'text-navy group-hover:underline'
-                    : c.value === 'Not given'
-                      ? 'font-medium text-muted'
-                      : 'text-ink',
-                )}
-                title={c.value}
-              >
-                {c.value}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] leading-tight text-muted max-sm:sr-only">{r.name}</span>
+                <span
+                  className={cn(
+                    'line-clamp-2 text-[15.5px] leading-snug [overflow-wrap:anywhere]',
+                    r.value ? 'font-[700] text-ink' : 'text-muted',
+                  )}
+                >
+                  {r.value ?? 'Not given'}
+                </span>
               </span>
-            </span>
-          </>
-        );
-        return (
-          <li key={c.label} className="bg-white">
-            {c.href ? (
-              <a
-                href={c.href}
-                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
-                className="group flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-page"
-              >
-                {body}
-              </a>
-            ) : (
-              <div className="flex min-h-16 items-center gap-3 px-4 py-3">{body}</div>
-            )}
-          </li>
-        );
-      })}
+            </>
+          );
+          const row = 'flex min-h-14 items-center gap-3 rounded-[14px] bg-[#eef6f0] p-2 pr-3';
+          return (
+            <li key={r.name} className={cn(!r.value && 'max-sm:hidden')}>
+              {r.value ? (
+                <a
+                  href={r.href}
+                  {...(r.out && { target: '_blank', rel: 'noopener noreferrer nofollow' })}
+                  className={cn(
+                    row,
+                    'transition-colors hover:bg-[#e0eee4] focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none',
+                  )}
+                >
+                  {body}
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-[700]',
+                      r.act === 'Call' ? 'bg-navy text-white' : 'bg-white text-navy',
+                    )}
+                  >
+                    {r.act}
+                  </span>
+                </a>
+              ) : (
+                <div className={row}>{body}</div>
+              )}
+            </li>
+          );
+        })}
     </ul>
   );
 }
@@ -716,7 +739,7 @@ export function Applications({
                 )}
               </div>
               {(a.interviewDate || a.reportingDate) && (
-                <div className="flex flex-wrap gap-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   {a.interviewDate && <DayTile name="Interview" iso={a.interviewDate} />}
                   {a.reportingDate && <DayTile name="Reporting" iso={a.reportingDate} />}
                 </div>
@@ -744,10 +767,10 @@ function DayTile({ name, iso }: { name: string; iso: string }) {
   const part = (o: Intl.DateTimeFormatOptions) =>
     d.toLocaleDateString('en-GB', { ...o, timeZone: 'Africa/Kampala' });
   return (
-    <p className="flex min-w-0 flex-1 basis-36 items-center gap-3 rounded-[14px] bg-white p-2.5">
+    <p className="flex min-w-0 items-center gap-2 rounded-[14px] bg-white p-2 sm:gap-3 sm:p-2.5">
       <span
         aria-hidden
-        className="grid w-12 shrink-0 overflow-hidden rounded-[10px] bg-[#eef6f0] text-center leading-none"
+        className="grid w-10 shrink-0 overflow-hidden rounded-[10px] sm:w-12 bg-[#eef6f0] text-center leading-none"
       >
         <span className="bg-[#14532d] py-1 text-[12px] font-[700] text-white">
           {part({ month: 'short' })}
@@ -757,8 +780,8 @@ function DayTile({ name, iso }: { name: string; iso: string }) {
         </span>
       </span>
       <span className="min-w-0">
-        <span className="block text-[14px] font-[600] text-muted">{name}</span>
-        <span className="block text-[15px] leading-snug font-[700] text-ink">{date(iso)}</span>
+        <span className="block text-[14px] font-[600] text-ink sm:text-muted">{name}</span>
+        <span className="block text-[15px] leading-snug font-[700] text-ink max-sm:sr-only">{date(iso)}</span>
       </span>
     </p>
   );

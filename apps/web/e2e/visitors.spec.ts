@@ -252,3 +252,30 @@ test('Google: every school is in the sitemap, boarding schools have a page', asy
   // No made-up address anywhere.
   await expect(page.locator('a[href*="example.ug"]')).toHaveCount(0);
 });
+
+test('phone: a school and a university page go straight to the point', async ({ page, request }) => {
+  test.skip(!phone(page), 'phone layout only');
+  const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/schools');
+  await page.getByTestId('result-card').first().locator('h3 a').click();
+  // One tap on the row calls; what is not known is not said on a phone.
+  const contact = page.getByRole('list', { name: 'Contact' });
+  const call = contact.getByRole('link', { name: /Call$/ });
+  await expect(call).toHaveAttribute('href', /^tel:/);
+  for (const row of await contact.getByRole('link').all())
+    expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(page.getByText('Not given').filter({ visible: true })).toHaveCount(0);
+  // Call stands in the bar and in the contact rows, not in a third place.
+  await expect(page.getByRole('link', { name: 'Call us' })).toHaveCount(0);
+
+  await login(page, '+256700000010');
+  const { results } = (await (
+    await request.get(`${api}/search?category=institutions&view=institutions`)
+  ).json()) as { results: { slug: string }[] };
+  await page.goto(`/institutions/${results[0]!.slug}`);
+  const courses = page.getByRole('region', { name: /^Programmes/ });
+  await expect(courses.getByRole('link').first()).toBeVisible();
+  await expect(courses.getByRole('table')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+});

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { homeButton } from './heading';
 import { Fireworks, GoldYear, SchoolBus, useDaysToNewYear, type Burst } from './new-year';
 
 const BURSTS: Burst[] = [
@@ -19,30 +20,24 @@ export function Promo2027() {
   const days = useDaysToNewYear();
 
   return (
-    <div className="on-green relative isolate flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:min-h-[290px] xl:min-h-[320px]">
+    <div className="on-green relative isolate flex flex-col overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:min-h-[270px]">
       <Fireworks bursts={BURSTS} />
 
-      <div className="flex flex-1 flex-col gap-2 px-4 pt-4 pb-20 md:flex-row md:items-center md:justify-between md:gap-7 md:px-8 md:pt-5 md:pb-24 xl:px-16">
+      <div className="flex flex-1 flex-col gap-2 p-5 pb-20 md:flex-row md:items-center md:justify-between md:gap-7 md:px-10 md:pt-6 md:pb-24">
         <div className="md:max-w-[520px] xl:max-w-[640px]">
           <h2
             id="promo-title"
-            className="text-[24px] text-white leading-[1.1] font-[800] tracking-[-0.02em] text-balance md:text-[32px] xl:text-[40px]"
+            className="text-[28px] leading-[1.15] font-[900] tracking-[-0.035em] text-balance text-white md:text-[38px]"
           >
             New school for 2027
           </h2>
-          <p className="mt-2.5 text-[16px] leading-relaxed text-white/85 md:text-[17px] xl:text-[19px]">
+          <p className="mt-2 text-[16px] leading-relaxed text-white/90 md:text-[17px]">
             Day or boarding. UNEB or Cambridge.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Link
-              href="/schools"
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-orange px-5 text-[16px] font-bold text-on-orange hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
-            >
+            <Link href="/schools" className={homeButton}>
               Find a school
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                aria-hidden
-              />
+              <ArrowRight className="size-4" aria-hidden />
             </Link>
             {days !== null && days > 0 && (
               <p className="text-[16px] text-white/90">
@@ -52,7 +47,7 @@ export function Promo2027() {
             )}
           </div>
         </div>
-        <GoldYear className="text-[76px] max-md:order-first md:text-[104px] lg:text-[140px] xl:text-[170px]" />
+        <GoldYear className="text-[76px] max-md:order-first md:text-[104px] lg:text-[140px]" />
       </div>
 
       <SchoolBus />

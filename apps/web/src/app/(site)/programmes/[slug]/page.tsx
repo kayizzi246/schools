@@ -33,7 +33,6 @@ import { ProgrammeMiniCard } from '@/components/listing/mini-cards';
 import { MobileActionBar } from '@/components/listing/mobile-action-bar';
 import { PhotoHero } from '@/components/listing/photo-hero';
 import { ProfileLogo, ProfilePage, anchorScroll, profileAction } from '@/components/listing/profile-parts';
-import { RememberView } from '@/components/listing/remember-view';
 import { SchoolContact } from '@/components/listing/school-sections';
 import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
@@ -150,14 +149,6 @@ export default async function ProgrammePage({ params }: Props) {
 
   return (
     <ProfilePage narrow>
-      <RememberView
-        item={{
-          href: `/programmes/${slug}`,
-          name: p.name,
-          kind: 'Programme',
-          imageUrl: inst.photos[0]?.thumb ?? null,
-        }}
-      />
       <TrackView targetType="PROGRAMME" targetId={p.id} />
 
       <BackButton fallback="/institutions?view=programmes" label="Back to courses" />

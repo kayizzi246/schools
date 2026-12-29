@@ -414,7 +414,7 @@ the same dark band with pill tabs. All figures are live data; nothing is placeho
   their counts (preview searches, not logged; the API caches them), sort, list/map and an "Advanced filters" button
   that opens the filters as a drawer (bottom sheet on phones); results as a table (S/N, name, facts, price,
   View/Compare/Shortlist), each row a card on phones; a right column with a help card and "More ways we help";
-  and "Pick up where you left off" (profiles opened in this browser, localStorage `recently-viewed`, max 8).
+  and "Pick up where you left off" (profiles opened in this browser, localStorage `recently-viewed`, max 8; removed, owner, 2026-12-29).
   Featured rows show "Featured" instead of an S/N.
 - **School page template** (2026-12-09). The school profile follows the client's "School page template":
   1 School information (label/value table: address, phone, email, country, district, website, type, curriculum,

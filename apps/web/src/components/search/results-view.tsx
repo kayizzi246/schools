@@ -10,7 +10,6 @@ import type { Lists } from './lists';
 import { LoadMore } from './load-more';
 import { MATCH_NOUN, matchHref } from './matches';
 import { lockedName, ranks, tableKind } from './results-kind';
-import { RecentlyViewed } from './recently-viewed';
 import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { HeroSearch } from './search-box';
@@ -48,7 +47,7 @@ const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 /**
  * A category or section search page, laid out like a directory: blue band with the directory switch, title
  * then the search panel (no visible title or breadcrumb: owner, 2026-12-11; the count heading is for screen readers);
- * results as a table with a help column on the right; "Pick up where you left off" at the bottom.
+ * results as a table with a help column on the right.
  */
 export function SearchResultsView({
   data,
@@ -187,8 +186,6 @@ export function SearchResultsView({
               </div>
               <SearchSidebar category={category} />
             </div>
-
-            <RecentlyViewed />
           </div>
         </div>
         {category !== 'materials' && (

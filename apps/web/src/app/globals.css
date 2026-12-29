@@ -232,6 +232,9 @@ html:has(.dash-dark),
   animation: ny-dust 2.4s ease-in-out infinite;
 }
 .ny-year {
+  /* Tight tracking makes the box narrower than the digit and the gold stops at the box: room at the sides. */
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
   background: linear-gradient(100deg, #ffc857 0%, #ffe9b0 25%, #ffc857 50%, #ffe9b0 75%, #ffc857 100%) 0 0 /
     200% 100%;
   background-clip: text;

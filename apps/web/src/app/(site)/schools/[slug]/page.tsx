@@ -50,7 +50,6 @@ import { ProfileLogo, ProfilePage, profileAction } from '@/components/listing/pr
 import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { BursaryNote, SchoolDetails, SchoolSubjects } from '@/components/listing/school-details';
-import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
@@ -219,14 +218,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
   return (
     <ProfilePage narrow>
-      <RememberView
-        item={{
-          href: `/schools/${s.slug}`,
-          name: s.name,
-          kind: 'School',
-          imageUrl: s.photos[0]?.thumb ?? null,
-        }}
-      />
       <TrackView targetType="SCHOOL" targetId={s.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">

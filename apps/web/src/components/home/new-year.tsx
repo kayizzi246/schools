@@ -69,7 +69,7 @@ export function GoldYear({ className }: { className?: string }) {
         ))}
         <span className="promo-digit" style={{ animationDelay: '0.42s' }}>
           {/* 7, 6, 7: the loop starts and ends on the same number, so it never jumps. */}
-          <span className="block h-[1em] overflow-hidden">
+          <span className="-mx-[0.1em] block h-[1em] overflow-hidden px-[0.1em]">
             <span className="promo-flip">
               <span>7</span>
               <span>6</span>

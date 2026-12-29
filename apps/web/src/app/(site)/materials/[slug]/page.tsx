@@ -25,7 +25,6 @@ import { GoodToKnow, ProfilePage, anchorScroll, profileAction } from '@/componen
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
-import { RememberView } from '@/components/listing/remember-view';
 import { TrackView } from '@/components/listing/track-view';
 import { MaterialActions } from '@/components/material/material-actions';
 import { Badge } from '@/components/ui/badge';
@@ -103,9 +102,6 @@ export default async function MaterialPage({ params }: Props) {
   // key facts, what's inside, more facts, the provider and reviews; the buy card on the right.
   return (
     <ProfilePage narrow>
-      <RememberView
-        item={{ href: `/materials/${slug}`, name: m.title, kind: 'Material', imageUrl: m.coverUrl }}
-      />
       <TrackView targetType="MATERIAL" targetId={m.id} />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

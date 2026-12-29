@@ -17,6 +17,7 @@ export function track(
     | 'shortlist'
     | 'compare'
     | 'enquiry_sent'
+    | 'contact_listing'
     | 'application_sent'
     | 'purchase',
   params: Params = {},

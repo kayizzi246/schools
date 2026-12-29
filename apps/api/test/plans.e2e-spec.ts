@@ -103,6 +103,16 @@ describe('School plans and online applications (e2e)', () => {
       note: 'She speaks English and Luganda.',
     };
     const sent = await parent.post('/applications').send(body).expect(201);
+    // The owner hears of it on the phone: WhatsApp here (it is on in the tests), SMS on a server without WhatsApp.
+    const ownerTold = () =>
+      prisma.notificationLog.count({
+        where: {
+          template: 'application_received',
+          to: '+256700000003',
+          channel: { in: ['SMS', 'WHATSAPP'] },
+        },
+      });
+    expect(await ownerTold()).toBeGreaterThan(0);
     await parent.post('/applications').send(body).expect(409);
     await parent
       .post('/applications')

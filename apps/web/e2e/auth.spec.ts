@@ -44,7 +44,7 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
 
   // The person first. Nothing filled in: the mistakes show here, and the screen stays.
   const create = page.getByRole('button', { name: 'Create my account' });
-  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create a free account' })).toBeVisible();
   await create.click();
   await expect(page.getByText('Enter your name', { exact: true }).last()).toBeVisible();
   await page.getByLabel('Your name').fill('Amina Test');
@@ -90,7 +90,7 @@ test('sign up: a school that is not here yet is added, with the name that was ty
   await page.getByRole('searchbox', { name: 'Name of your school' }).fill('Qwxyzzy Primary School');
   await expect(page.getByRole('heading', { name: 'School not found' })).toBeVisible();
   await page.getByRole('button', { name: 'Add my school' }).click();
-  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create a free account' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('signup'))).toContain('Qwxyzzy Primary School');
 });
 
@@ -132,7 +132,7 @@ test('sign up: a link that says who it is skips that screen, and log in keeps th
   await expect(page.getByRole('heading', { name: 'Is your school already here?' })).toBeVisible();
   // A school link does not ask what they run.
   await page.getByRole('button', { name: /^No/ }).click();
-  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create a free account' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByRole('heading', { name: 'Is your school already here?' })).toBeVisible();
   await page.getByRole('link', { name: 'Log in', exact: true }).click();
@@ -168,4 +168,19 @@ test('sign up: no "Parent or student" in the list; a parent who comes from a pag
   await page.goto('/register?next=%2Fdashboard');
   await page.getByRole('button', { name: /^No/ }).click();
   await expect(page.getByRole('button', { name: /^A school/ })).toBeVisible();
+});
+
+test('prices: the plan that was picked goes along through the sign-up', async ({ page }) => {
+  await page.goto('/for-schools');
+  await page.getByRole('link', { name: 'Choose Premium' }).click();
+  await expect(page).toHaveURL(/type=SCHOOL_ADMIN&plan=FEATURED/);
+  await expect(page.getByText('You chose Premium. You pay at the end.')).toBeVisible();
+  // Universities have prices of their own.
+  await page.goto('/for-schools');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'University or college' }).click();
+  await expect(page.getByRole('link', { name: 'Choose Standard' })).toHaveAttribute(
+    'href',
+    '/register?type=INSTITUTION_ADMIN&plan=STANDARD',
+  );
 });

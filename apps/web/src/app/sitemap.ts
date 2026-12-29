@@ -2,7 +2,11 @@ import type { MetadataRoute } from 'next';
 import { serverApi } from '@/lib/server-api';
 import { CATEGORY_PATH, SECTIONS } from '@/lib/search-url';
 
-export const revalidate = 3600;
+/**
+ * Made when it is asked for. It was made at build time before, when the API cannot be reached: after every deploy
+ * Google saw a list without any school.
+ */
+export const dynamic = 'force-dynamic';
 
 interface SitemapData {
   schools: { slug: string; updatedAt: string }[];

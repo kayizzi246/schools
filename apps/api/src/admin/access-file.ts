@@ -25,6 +25,7 @@ import {
   normalizeUgPhone,
   typeAsksLevels,
   type SchoolLevel,
+  niceName,
 } from '@edu/shared';
 
 /**
@@ -313,7 +314,7 @@ function levelsInName(name: string): SchoolLevel[] {
 }
 
 function schoolOf(r: Row): FileSchool | null {
-  const name = text(r.School_Name, 120);
+  const name = niceName(text(r.School_Name, 120) ?? '');
   const schoolNo = Number(r.SchoolID);
   if (!name || !Number.isInteger(schoolNo)) return null;
   const type = find(TYPE, r.School_Type);
@@ -436,7 +437,7 @@ function awardOf(p: Row): FileCourse['award'] | null {
 }
 
 function courseOf(p: Row, link: Row = {}): FileCourse | null {
-  const name = text(p.Program_Name, 160);
+  const name = niceName(text(p.Program_Name, 160) ?? '');
   const award = awardOf(p);
   const duration = find(DURATION, link.Program_Duration) ?? find(DURATION, p.Program_Duration);
   if (!name || !award) return null;
@@ -467,7 +468,7 @@ function addCourse(to: FileCourse[], c: FileCourse | null) {
 }
 
 function instituteOf(r: Row): FileInstitute | null {
-  const name = text(clean(r.Institute_Name).replace(/\s*-$/, ''), 120);
+  const name = niceName(text(clean(r.Institute_Name).replace(/\s*-$/, ''), 120) ?? '');
   const instituteNo = Number(r.InstituteID);
   if (!name || !Number.isInteger(instituteNo)) return null;
   const type = INSTITUTE_TYPE.get(single(String(r.Institute_Type ?? ''))) ?? null;

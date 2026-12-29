@@ -32,6 +32,8 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const [active, setActive] = useState(shown[0]?.key);
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
+  /** Said only when parents have reviewed at least one of them. */
+  const loved = tab.results.some((r) => r.reviewCount > 0);
   return (
     <section className="section-b bg-[#f8f7f3]" aria-labelledby="top-ranked">
       <div className="container-page">
@@ -86,9 +88,9 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
             id="top-ranked"
             className="text-[23px] leading-[1.15] font-[800] tracking-[-0.03em] text-[#111111] sm:text-[28px] lg:text-[33px]"
           >
-            Top {tab.title}{' '}
+            {loved ? 'Top' : 'New'} {tab.title}{' '}
             <span className="relative inline-block whitespace-nowrap text-navy">
-              parents love
+              {loved ? 'parents love' : 'to look at'}
               <svg
                 aria-hidden
                 viewBox="0 0 220 14"

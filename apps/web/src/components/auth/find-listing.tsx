@@ -24,10 +24,11 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { contactHref } from '@/lib/contact';
+import { homeOf } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
-import { waLink } from '@/lib/whatsapp';
 
-export type Contacts = Pick<SiteContent, 'email' | 'whatsapp'>;
+export type Contacts = Pick<SiteContent, 'email' | 'phone' | 'whatsapp'>;
 interface Numbers {
   sms: boolean;
   numbers: { ref: string; hint: string }[];
@@ -44,12 +45,15 @@ const quiet =
 export function FindListing({
   only,
   contacts,
+  plan = '',
   onAdd,
   onBack,
 }: {
   /** A link that says what they run: "school" or "institution" words. */
   only?: Manageable['kind'];
   contacts: Contacts;
+  /** The plan picked on the prices page: they go on to its payment. */
+  plan?: string;
   /** Not here: the normal questions, with the name they typed. */
   onAdd: (name: string) => void;
   onBack: () => void;
@@ -122,7 +126,7 @@ export function FindListing({
       }),
     );
     // A full page load, so every part of the site sees the new login.
-    if (ok) window.location.href = `/dashboard/${pick.kind}`;
+    if (ok) window.location.href = homeOf(pick.kind, plan);
   };
   const back = () => {
     setError(null);
@@ -245,7 +249,9 @@ export function FindListing({
                         <Smartphone className="size-[22px]" strokeWidth={1.75} aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1 text-[19px] font-[800] text-ink tabular-nums">
-                        <span className="sr-only">Number ending in {n.hint.slice(-3)}</span>
+                        <span className="sr-only">
+                          Number ending in {n.hint.replace(/^.*•/, '').replace(' ', '')}
+                        </span>
                         <span aria-hidden>{n.hint}</span>
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1 text-[16px] font-bold text-navy">
@@ -341,9 +347,8 @@ const Picked = ({ l }: { l: Manageable }) => (
 /** Our team can put their number on the school: one button (owner, 2026-12-29), to WhatsApp when we have a number there. */
 function Talk({ c, name, title }: { c: Contacts; name: string; title?: string }) {
   const text = `Hello, I work at ${name}. Please add my phone number to its page.`;
-  const href = c.whatsapp
-    ? waLink(c.whatsapp, text)
-    : `mailto:${c.email}?${new URLSearchParams({ subject: name, body: text }).toString().replace(/\+/g, '%20')}`;
+  const href = contactHref(c, text);
+  if (!href) return null; // no contacts filled in yet (Dashboard → Website)
   return (
     <div className="pt-1">
       {title && <p className="text-[16px] font-[800] text-ink">{title}</p>}

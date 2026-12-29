@@ -85,6 +85,15 @@ export class EnquiriesService {
       message: input.message.slice(0, 300),
       link,
     });
+    if (!members.length)
+      await this.notify.tellAdmins('enquiry_received', {
+        parentName: enquiry.contactName,
+        classLabel: targetName,
+        message: input.message.slice(0, 300),
+        link: input.schoolId
+          ? `/dashboard/admin/schools/${input.schoolId}/enquiries`
+          : `/dashboard/admin/institutions/${input.institutionId}/enquiries`,
+      });
     await this.stats.bump(
       input.schoolId ? 'SCHOOL' : 'INSTITUTION',
       (input.schoolId ?? input.institutionId)!,

@@ -214,3 +214,38 @@ test('the bar at the bottom of a school page fits every phone', async ({ page })
     }
   }
 });
+
+test('Back on a school page returns to the list with its filters', async ({ page }) => {
+  await page.goto('/schools?boarding=DAY&district=kampala');
+  await page.waitForLoadState('networkidle');
+  await page.getByTestId('result-card').first().locator('h3 a').click();
+  await expect(page).toHaveURL(/\/schools\/[a-z0-9-]+$/);
+  await page.getByRole('link', { name: 'Back to schools' }).click();
+  await expect(page).toHaveURL(/\/schools\?boarding=DAY&district=kampala/);
+});
+
+test('nothing found: a way to add the school, and no empty promise', async ({ page }) => {
+  await page.goto('/schools?q=qwxyzzy');
+  const empty = page.locator('#main').getByTestId('empty-state').filter({ visible: true });
+  await expect(empty.getByRole('link', { name: 'Add it free' })).toHaveAttribute(
+    'href',
+    '/register?type=SCHOOL_ADMIN',
+  );
+  await page.goto('/materials?type=COURSE&yearMin=2099');
+  await expect(empty).toBeVisible();
+  await expect(empty).not.toContainText('But we found these');
+});
+
+test('Google: every school is in the sitemap, boarding schools have a page', async ({ page, request }) => {
+  const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  const { schools } = (await (await request.get(`${api}/sitemap-data`)).json()) as {
+    schools: { slug: string }[];
+  };
+  const map = await (await page.request.get('/sitemap.xml')).text();
+  for (const s of schools) expect(map).toContain(`/schools/${s.slug}</loc>`);
+  await page.goto('/schools/boarding');
+  await expect(page.getByTestId('search-heading').filter({ visible: true })).toHaveText('Boarding schools');
+  await expect(page.getByTestId('result-card').first()).toBeVisible();
+  // No made-up address anywhere.
+  await expect(page.locator('a[href*="example.ug"]')).toHaveCount(0);
+});

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { BRAND, LegalPage } from '@/components/legal/legal-page';
+import { contactWords } from '@/lib/contact';
 import { siteContent } from '@/lib/site-content';
 
 export const metadata: Metadata = { title: 'Terms of use', description: `The rules for using ${BRAND}.` };
 
 export default async function TermsPage() {
-  const { email } = await siteContent();
+  const who = contactWords(await siteContent());
   return (
     <LegalPage
       title="Terms of use"
@@ -107,7 +108,7 @@ export default async function TermsPage() {
           body: (
             <p>
               We may update these terms; the date at the top shows the latest version. These terms are
-              governed by the laws of Uganda. Contact: {email}.
+              governed by the laws of Uganda. Contact: {who}.
             </p>
           ),
         },

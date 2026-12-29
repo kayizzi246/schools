@@ -13,15 +13,17 @@ export function AnalyticsPage({ kind }: { kind: Kind }) {
   if (loading && !data) return <Loading />;
   if (error || !data) return <LoadError error={error} retry={reload} />;
   const { kpis } = data;
-  const conversion = kpis.views30d ? ((kpis.enquiries30d / kpis.views30d) * 100).toFixed(1) : '0';
   return (
     <>
       <PageHeader title="My numbers" intro="Last 30 days" />
       <div className="space-y-4">
         <KpiGrid>
           <Kpi label="Profile views" value={kpis.views30d.toLocaleString()} />
+          <Kpi
+            label="Calls & WhatsApp"
+            value={data.series.reduce((a, d) => a + d.clicks, 0).toLocaleString()}
+          />
           <Kpi label="Messages" value={kpis.enquiries30d.toLocaleString()} />
-          <Kpi label="Views → message" value={`${conversion}%`} />
           <Kpi label="Saved (all time)" value={kpis.shortlisted.toLocaleString()} />
         </KpiGrid>
         {data.series.length > 1 && <ActivityCard days={data.series} />}

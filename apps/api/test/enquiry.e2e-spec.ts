@@ -122,4 +122,40 @@ describe('Enquiries (e2e)', () => {
       })
       .expect((r) => expect([400, 404]).toContain(r.status));
   });
+
+  it('a page nobody manages yet: the super admin hears of the message; taps on Call are counted', async () => {
+    const district = await prisma.district.findFirstOrThrow({ select: { id: true } });
+    const tag = Date.now().toString(36);
+    const s = await prisma.school.create({
+      data: {
+        name: `Nobody Here ${tag}`,
+        slug: `nobody-here-${tag}`,
+        districtId: district.id,
+        boardingType: 'DAY',
+        status: 'VERIFIED',
+      },
+    });
+    try {
+      const parent = await loginAs(app, sms, '+256700000002');
+      await parent
+        .post('/enquiries')
+        .send({ schoolId: s.id, message: 'Is there a place in P1?' })
+        .expect(201);
+      const admin = await prisma.user.findUniqueOrThrow({ where: { phone: '+256700000010' } });
+      const note = await prisma.notification.findFirst({
+        where: { userId: admin.id, link: `/dashboard/admin/schools/${s.id}/enquiries` },
+      });
+      expect(note?.type).toBe('enquiry_received');
+
+      const contact = { targetType: 'SCHOOL', targetId: s.id };
+      await parent.post('/track/contact').send(contact).expect(204);
+      await parent.post('/track/contact').send(contact).expect(204);
+      await parent.post('/track/contact').send({ targetType: 'MATERIAL', targetId: s.id }).expect(400);
+      const day = await prisma.dailyStat.findFirstOrThrow({ where: { targetId: s.id } });
+      expect(day.clicks).toBe(2);
+    } finally {
+      await prisma.dailyStat.deleteMany({ where: { targetId: s.id } });
+      await prisma.school.delete({ where: { id: s.id } });
+    }
+  });
 });

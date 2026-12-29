@@ -141,7 +141,7 @@ export function PassDialog({
   }, [mode, sms]);
 
   useEffect(() => {
-    if (step !== 'plans' || plans) return;
+    if ((step !== 'plans' && step !== 'phone') || plans) return;
     api<Plan[]>('/access/plans')
       .then(setPlans)
       .catch((e: unknown) => setError(errorText(e)));
@@ -251,6 +251,7 @@ export function PassDialog({
           : null;
   const signingIn = step === 'phone' || step === 'code' || step === 'password';
   const chosen = plans?.find((p) => p.code === choice);
+  const from = plans?.length ? Math.min(...plans.map((p) => p.priceUGX)) : 0;
   const cheapest = plans?.length
     ? plans.reduce((a, b) => (b.priceUGX / b.days < a.priceUGX / a.days ? b : a)).code
     : null;
@@ -335,7 +336,7 @@ export function PassDialog({
                   <p className="text-[15.5px] leading-relaxed text-muted">
                     {mode === 'mine'
                       ? 'Use the number you paid with.'
-                      : 'Then choose a pass and pay. Have a pass? Use the same number.'}
+                      : `Then choose a pass${from ? ` (from ${ugx(from)})` : ''} and pay. Have a pass? Use the same number.`}
                   </p>
                   <label className="block">
                     <span className="mb-1.5 block text-[15px] font-semibold">Phone number</span>

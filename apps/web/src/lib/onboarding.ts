@@ -52,7 +52,14 @@ export function stepsFor(role: SignUp['role'], mine = false): StepId[] {
   return ['you'];
 }
 /** Where somebody goes on after the SMS code or the login: the questions about their school. */
-export const pageSteps = (role: string) => `/register?type=${role}&page=1`;
+export const pageSteps = (role: string, plan = '') =>
+  `/register?type=${role}&page=1${plan && `&plan=${plan}`}`;
+
+/** The plan picked on the prices page ("Choose Premium"), or ''. */
+export const paidPlan = (v: string | null) => (v === 'STANDARD' || v === 'FEATURED' ? v : '');
+/** Where a school or institution lands at the end: its dashboard, or the payment of the plan it picked. */
+export const homeOf = (kind: 'school' | 'institution', plan: string) =>
+  `/dashboard/${kind}${plan && `/plans?buy=${plan}`}`;
 
 export interface Listing {
   kind: 'school' | 'institution';

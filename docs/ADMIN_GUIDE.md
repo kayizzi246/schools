@@ -74,7 +74,7 @@ name, picks that number and types the SMS code. The first person is the owner, t
 
 ![Plans and commission](img/admin-plans.png)
 
-- **Plans:** Free, Standard (UGX 150,000 per term) and Featured (UGX 400,000 per term) are the defaults. Change
+- **Plans:** Basic (free), Standard (UGX 50,000 per term) and Premium (UGX 100,000 per term) are the defaults. After a test with a small price, put the real one back: schools see and pay what stands here. Change
   the price, length or included features and click Save. New prices apply to new payments only.
 - **Commission on paid materials:** 20% by default. Provider earnings = price − commission − Pesapal fee. The
   setting next to it says who bears the Pesapal fee.

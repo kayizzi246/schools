@@ -24,6 +24,11 @@ const trackSchema = z.object({
   targetId: z.string().min(1).max(40),
 });
 
+const contactSchema = z.object({
+  targetType: z.enum(['SCHOOL', 'INSTITUTION']),
+  targetId: z.string().min(1).max(40),
+});
+
 /** Same for every visitor: browsers keep 1 minute, Cloudflare 5 minutes (stale while it refreshes). */
 const SHARED = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
 @ApiTags('public')
@@ -103,5 +108,13 @@ export class PublicController {
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
   async view(@Body(new ZodPipe(trackSchema)) b: z.infer<typeof trackSchema>) {
     await this.stats.bump(b.targetType, b.targetId, 'views');
+  }
+
+  /** A tap on Call or WhatsApp on a school or institution page. */
+  @Post('track/contact')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  async contact(@Body(new ZodPipe(contactSchema)) b: z.infer<typeof contactSchema>) {
+    await this.stats.bump(b.targetType, b.targetId, 'clicks');
   }
 }

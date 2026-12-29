@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { niceName } from './names';
 import {
   AWARD_LEVELS,
   BOARDING_TYPES,
@@ -104,7 +105,7 @@ const names = (max: number) =>
     .transform((xs) => [...new Set(xs.filter(Boolean))]);
 
 const listingBase = {
-  name: z.string().trim().min(3, 'Enter the full name').max(120),
+  name: z.string().trim().min(3, 'Enter the full name').max(120).transform(niceName),
   description: optText(4000),
   address: optText(200),
   districtSlug: z.string().min(2).max(60),
@@ -338,7 +339,7 @@ export const resultsSchema = z.object({
 export type ResultsInput = z.infer<typeof resultsSchema>;
 
 export const programmeSchema = z.object({
-  name: z.string().trim().min(3).max(160),
+  name: z.string().trim().min(3).max(160).transform(niceName),
   code: optText(30),
   facultyName: optText(120),
   facultyField: z.string().max(40).nullable().optional(),
@@ -459,13 +460,17 @@ export interface StrengthInput {
   programmes?: number; // institutions
   documents: number;
   foundedYear?: number | null;
+  /** How many photos the plan allows. */
+  photoLimit?: number;
 }
 export function profileStrength(
   x: StrengthInput,
   kind: 'school' | 'institution',
 ): { score: number; tips: string[] } {
+  // Never more than the plan has room for: Basic could not reach 100%.
+  const wanted = Math.min(3, x.photoLimit ?? 3);
   const checks: [boolean, number, string][] = [
-    [x.photos >= 3, 15, 'Add at least 3 photos'],
+    [x.photos >= wanted, 15, `Add at least ${wanted} photos`],
     [x.hasCover, 5, 'Choose a cover photo'],
     [Boolean(x.phone), 10, 'Add a phone number'],
     [Boolean(x.email), 5, 'Add an email address'],

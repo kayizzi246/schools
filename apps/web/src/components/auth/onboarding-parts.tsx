@@ -114,7 +114,11 @@ export function Done({ f, home }: { f: SignUp; home: string }) {
       )}
       {/* A full page load, so every part of the site sees the new login. */}
       <a href={home} className={cn(buttonVariants({ variant: 'navy' }), authSubmit, 'mt-6')}>
-        {f.role === 'LEARNER' ? 'Start looking' : 'Open my dashboard'}
+        {f.role === 'LEARNER'
+          ? 'Start looking'
+          : home.includes('buy=')
+            ? 'Pay for my plan'
+            : 'Open my dashboard'}
         <ArrowRight className="size-5" aria-hidden />
       </a>
     </div>

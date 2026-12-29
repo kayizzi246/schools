@@ -7,6 +7,8 @@ import {
   normalizeUgPhone,
   maskPhone,
   phoneHint,
+  phoneHints,
+  niceName,
   mobileNetwork,
   splitEarning,
   searchParamsSchema,
@@ -39,6 +41,14 @@ describe('normalizeUgPhone', () => {
   );
   it('masks', () => expect(maskPhone('+256772123456')).toBe('+256 772 ••• 456'));
   it('hints', () => expect(phoneHint('+256772123456')).toBe('07•• ••• 456'));
+  it('hints show more only when two numbers end the same', () => {
+    expect(phoneHints(['+256772123456', '+256701999456', '+256772000111'])).toEqual([
+      '07•• ••3 456',
+      '07•• ••9 456',
+      '07•• ••• 111',
+    ]);
+    expect(phoneHints(['+256772113456', '+256701993456'])[0]).toBe('07•• •13 456');
+  });
 });
 
 describe('mobileNetwork', () => {
@@ -177,6 +187,9 @@ describe('manage schemas', () => {
     const r = profileStrength({ photos: 0, hasCover: false, documents: 0 }, 'school');
     expect(r.score).toBe(0);
     expect(r.tips).toContain('Add at least 3 photos');
+    const two = { photos: 2, hasCover: true, documents: 0 };
+    expect(profileStrength({ ...two, photoLimit: 2 }, 'school').tips.join()).not.toContain('photos');
+    expect(profileStrength(two, 'school').tips.join()).toContain('Add at least 3 photos');
     const full = profileStrength(
       {
         address: 'Kira Road',
@@ -417,4 +430,18 @@ describe("institute lists (the owner's Access file)", () => {
     expect(durationOf(1)).toBeNull();
     expect(durationOf(18)).toBeNull();
   });
+});
+
+describe('niceName', () => {
+  it.each([
+    ['SANDMART SECONDARY SCHOOL', 'Sandmart Secondary School'],
+    ['sandmart secondary school', 'Sandmart Secondary School'],
+    ["ST. JOSEPH'S S.S NAGGALAMA", "St. Joseph's S.S Naggalama"],
+    ['KIBULI SS', 'Kibuli SS'],
+    ['OUR LADY OF AFRICA SDA PRIMARY SCHOOL', 'Our Lady of Africa SDA Primary School'],
+    ['UMEA (KAWEMPE) DAY-CARE', 'UMEA (Kawempe) Day-Care'],
+    ['Gayaza High School', 'Gayaza High School'],
+    ['iLearn Academy', 'iLearn Academy'],
+    ['MUBS', 'MUBS'],
+  ])('%s', (typed, shown) => expect(niceName(typed)).toBe(shown));
 });

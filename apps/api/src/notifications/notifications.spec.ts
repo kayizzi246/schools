@@ -5,12 +5,13 @@ import { CloudWhatsAppProvider, EgoSmsProvider, emailReady, whatsappReady } from
 import { TEMPLATES } from './templates';
 
 describe('SMS policy', () => {
-  it('only OTP, enquiry received/reply, subscription expiring and staff invite send SMS', () => {
+  it('only OTP, enquiry received/reply, application received, subscription expiring and staff invite send SMS', () => {
     const withSms = Object.entries(TEMPLATES)
       .filter(([, t]) => 'sms' in t)
       .map(([k]) => k)
       .sort();
     expect(withSms).toEqual([
+      'application_received',
       'enquiry_received',
       'enquiry_reply',
       'otp',

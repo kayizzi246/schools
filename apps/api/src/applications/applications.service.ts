@@ -58,7 +58,7 @@ export class ApplicationsService {
         status: true,
         planCode: true,
         freeFeatures: true,
-        memberships: { select: { userId: true } },
+        memberships: { select: { userId: true, role: true } },
       },
     });
     if (!school || school.status !== 'VERIFIED') throw new NotFoundException('School not found');
@@ -107,7 +107,12 @@ export class ApplicationsService {
         userId: m.userId,
         template: 'application_received',
         data,
-        channels: ['email', 'inApp'],
+        channels: m.role === 'OWNER' ? ['sms', 'email', 'inApp'] : ['email', 'inApp'],
+      });
+    if (!school.memberships.length)
+      await this.notify.tellAdmins('application_received', {
+        ...data,
+        link: `/dashboard/admin/schools/${school.id}/applications`,
       });
     return { id: a.id, schoolName: school.name };
   }

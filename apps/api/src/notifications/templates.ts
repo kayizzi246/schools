@@ -4,7 +4,7 @@ import type { WhatsAppMessage } from './providers';
 
 /**
  * Notification templates. SMS policy (CLAUDE.md): SMS only for otp, enquiry_received, enquiry_reply,
- * subscription_expiring. Everything else is email + in-app.
+ * subscription_expiring and application_received (to the owner; 2026-12-29: email is off, so nobody saw them). Everything else is email + in-app.
  * WhatsApp (owner, 2026-12-11): school and institution teams get their notices by WhatsApp + in-app instead of
  * email / SMS. Two Meta templates carry them all: `lead_alert` (new parent message) and `school_update`
  * (everything else); their exact wording is in docs/WHATSAPP.md and must match what WhatsApp Manager approved.
@@ -106,6 +106,8 @@ export const TEMPLATES = {
   },
   /** To the school team: a parent applied online (Standard / Premium plans). */
   application_received: {
+    sms: (d) =>
+      `New application: ${s(d.childName)} for ${s(d.classLabel)}. Parent: ${s(d.parentPhone)}. See ${web()}/dashboard`,
     email: (d) => ({
       subject: `New application: ${s(d.childName)} for ${s(d.classLabel)}`,
       heading: 'You have a new online application',

@@ -1,4 +1,5 @@
 import type { SiteContent } from '@edu/shared';
+import { contactHref } from '@/lib/contact';
 import Link from 'next/link';
 import { searchHref } from '@/lib/search-url';
 import { ArrowUpRight, ChevronDown, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
@@ -49,7 +50,8 @@ const COLS: Group[][] = [
     {
       title: 'By district',
       links: ['Kampala', 'Wakiso', 'Mukono', 'Jinja', 'Mbarara', 'Gulu'].map(
-        (d) => [`Schools in ${d}`, q({ category: 'schools', where: d.toLowerCase() })] as const,
+        // The district's own page: a filtered search is not for Google.
+        (d) => [`Schools in ${d}`, `/schools/${d.toLowerCase()}`] as const,
       ),
     },
   ],
@@ -75,11 +77,11 @@ const COLS: Group[][] = [
 ];
 
 /** Last column: help links under the "How it works" mini card. */
-const help = (email: string): Group => ({
+const help = (contact: string | null): Group => ({
   title: 'Help & support',
   links: [
     ['How it works', '/how-it-works'],
-    ['Contact us', `mailto:${email}`],
+    ...(contact ? [['Contact us', contact] as const] : []),
     ['Refund policy', '/refunds'],
     ['Privacy', '/privacy'],
     ['Terms of use', '/terms'],
@@ -161,7 +163,8 @@ function Links({ g }: { g: Group }) {
 
 /** Our contacts, as filled in by the super admin (empty ones are left out). */
 function Contacts({ c }: { c: SiteContent }) {
-  const rows: [LucideIcon, string, string, string?][] = [[Mail, 'Email', c.email, `mailto:${c.email}`]];
+  const rows: [LucideIcon, string, string, string?][] = [];
+  if (c.email) rows.push([Mail, 'Email', c.email, `mailto:${c.email}`]);
   if (c.phone) rows.push([Phone, 'Phone', displayPhone(c.phone), `tel:${c.phone}`]);
   if (c.whatsapp)
     rows.push([
@@ -200,6 +203,7 @@ function Contacts({ c }: { c: SiteContent }) {
 export function SiteFooter({ content }: { content: SiteContent }) {
   const year = new Date().getFullYear();
   const social = socials(content);
+  const contact = contactHref(content);
   return (
     <footer
       className={`${INTER_ALL} on-green bg-[#143222] text-white/85`}
@@ -259,7 +263,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
                   </span>
                 </Link>
               </div>
-              <Links g={help(content.email)} />
+              <Links g={help(contact)} />
             </div>
           </div>
         </div>
@@ -288,18 +292,20 @@ export function SiteFooter({ content }: { content: SiteContent }) {
               <Links key={g.title} g={g} />
             ))}
           </div>
-          <div className="rounded-[14px] bg-white/[.06] p-3 max-md:hidden">
-            <p className="text-[12px] font-extrabold tracking-[0.12em] text-orange uppercase">
-              Have questions?
-            </p>
-            <p className="mt-0.5 font-display text-[16px] font-bold text-white">Contact us for more.</p>
-            <a
-              href={`mailto:${content.email}`}
-              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[14px] font-bold text-white hover:bg-orange/10"
-            >
-              <Mail className="size-4" aria-hidden /> Contact us
-            </a>
-          </div>
+          {contact && (
+            <div className="rounded-[14px] bg-white/[.06] p-3 max-md:hidden">
+              <p className="text-[12px] font-extrabold tracking-[0.12em] text-orange uppercase">
+                Have questions?
+              </p>
+              <p className="mt-0.5 font-display text-[16px] font-bold text-white">Contact us for more.</p>
+              <a
+                href={contact}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-orange/60 px-4 text-[14px] font-bold text-white hover:bg-orange/10"
+              >
+                <MessageCircle className="size-4" aria-hidden /> Contact us
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:justify-between">

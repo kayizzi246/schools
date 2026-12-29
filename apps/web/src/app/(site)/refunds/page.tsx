@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BRAND, LegalPage } from '@/components/legal/legal-page';
+import { contactWords } from '@/lib/contact';
 import { siteContent } from '@/lib/site-content';
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RefundsPage() {
-  const { email } = await siteContent();
+  const who = contactWords(await siteContent());
   return (
     <LegalPage
       title="Refund policy"
@@ -22,7 +23,7 @@ export default async function RefundsPage() {
           body: (
             <p>
               Most payments are confirmed within a minute. If your material or plan does not appear within 1
-              hour, contact {email} with the payment reference from your SMS or receipt. We check with Pesapal
+              hour, contact {who} with the payment reference from your SMS or receipt. We check with Pesapal
               and either deliver what you paid for or refund the full amount.
             </p>
           ),

@@ -15,6 +15,9 @@ import { SITE } from '@/lib/seo';
 /** Home shows the top 10 of each list; "See all" opens the full ranking (owner, 2026-12-15; was 5). */
 const TOP = 10;
 
+/** How people write our name. Tells Google that they are the same. */
+const OTHER_NAMES = ['SchoolsPortal Uganda', 'Schools Portal Uganda', 'School Portal UG', 'schoolsportalug'];
+
 /** "parents love in 2027": already next year (owner, 2026-12-15); after 2027 it follows the calendar. */
 const HEADING_YEAR = Math.max(2027, new Date().getFullYear());
 
@@ -83,11 +86,19 @@ export default async function HomePage() {
         data={{
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'WebSite', '@id': `${SITE}/#website`, name: BRAND, url: SITE, inLanguage: 'en-UG' },
+            {
+              '@type': 'WebSite',
+              '@id': `${SITE}/#website`,
+              name: BRAND,
+              alternateName: OTHER_NAMES,
+              url: SITE,
+              inLanguage: 'en-UG',
+            },
             {
               '@type': 'Organization',
               '@id': `${SITE}/#organization`,
               name: BRAND,
+              alternateName: OTHER_NAMES,
               url: SITE,
               logo: `${SITE}/icons/icon-512.png`,
               areaServed: { '@type': 'Country', name: 'Uganda' },

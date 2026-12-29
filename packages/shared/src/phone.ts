@@ -21,8 +21,20 @@ export function maskPhone(phone: string): string {
   return `${phone.slice(0, 4)} ${phone.slice(4, 7)} ••• ${phone.slice(-3)}`;
 }
 
-/** Only the last three digits, for somebody who is not logged in: enough to know your own number, no more. */
-export const phoneHint = (phone: string) => `07•• ••• ${phone.slice(-3)}`;
+/** Only the last digits (three), for somebody who is not logged in: enough to know your own number, no more. */
+export function phoneHint(phone: string, digits = 3) {
+  const local = `0${phone.slice(-9)}`;
+  const hidden = local.slice(0, 2) + '•'.repeat(8 - digits) + local.slice(-digits);
+  return `${hidden.slice(0, 4)} ${hidden.slice(4, 7)} ${hidden.slice(7)}`;
+}
+
+/** Hints for a list of numbers: those that end the same show one or two digits more, so each person knows theirs. */
+export function phoneHints(phones: string[]): string[] {
+  return phones.map((p) => {
+    const same = (n: number) => phones.some((o) => o !== p && o.slice(-n) === p.slice(-n));
+    return phoneHint(p, !same(3) ? 3 : !same(4) ? 4 : 5);
+  });
+}
 
 export type MobileNetwork = 'MTN' | 'AIRTEL';
 

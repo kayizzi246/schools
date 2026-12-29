@@ -41,6 +41,11 @@ describe('understand: the words people type', () => {
     });
   });
 
+  it('knows "skul", and that a year or "vacancies" names nothing', () => {
+    expect(school('boarding skul wakiso')).toMatchObject({ rest: '', district: { slug: 'wakiso' } });
+    expect(school('S1 vacancies 2027')).toMatchObject({ rest: '' });
+  });
+
   it('keeps names', () => {
     expect(school('Greenfields Primary School').rest).toBe('greenfields');
     expect(school("St. Joseph's").rest).toBe('st josephs');

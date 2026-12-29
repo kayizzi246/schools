@@ -36,6 +36,7 @@ import { SchoolContact } from '@/components/listing/school-sections';
 import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { CountContacts } from '@/components/listing/count-contacts';
 import { TrackView } from '@/components/listing/track-view';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
@@ -170,6 +171,7 @@ export default async function InstitutionPage({ params }: Props) {
   return (
     <ProfilePage narrow>
       <TrackView targetType="INSTITUTION" targetId={i.id} />
+      <CountContacts targetType="INSTITUTION" targetId={i.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <BackButton fallback="/institutions" label="Back to universities" />

@@ -1,17 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  BarChart3,
-  BookOpen,
-  ClipboardCheck,
-  GraduationCap,
-  Church,
-  Mail,
-  Music,
-  Navigation,
-  Phone,
-  Users,
-} from 'lucide-react';
+import { BookOpen, GraduationCap, Church, Mail, Music, Navigation, Phone, Users } from 'lucide-react';
 import {
   CLASS_LABELS,
   CURRICULUM_OPTIONS,
@@ -51,6 +40,7 @@ import { ProfileLogo, ProfilePage, profileAction } from '@/components/listing/pr
 import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
 import { BursaryNote, SchoolDetails, SchoolSubjects } from '@/components/listing/school-details';
+import { CountContacts } from '@/components/listing/count-contacts';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
 import { PhotoHero } from '@/components/listing/photo-hero';
@@ -63,7 +53,7 @@ import { waLink } from '@/lib/whatsapp';
 import { SeoLanding } from '@/components/search/seo-landing';
 import { Badge } from '@/components/ui/badge';
 import { initials, label, labels, ugx } from '@/lib/format';
-import { getLists, runSearch } from '@/lib/search-data';
+import { getLists, isEmpty, runSearch } from '@/lib/search-data';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { ManageHere } from '@/components/access/manage-mine';
@@ -158,7 +148,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await isDistrict(slug);
   if (d)
     return {
-      title: `Schools in ${d.name}`,
+      title: `Schools in ${d.name}: fees, day & boarding`,
+      robots: (await isEmpty({ category: 'schools', where: slug }))
+        ? { index: false, follow: true }
+        : undefined,
       description: `Compare verified nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
       alternates: { canonical: `/schools/${slug}` },
     };
@@ -229,6 +222,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   return (
     <ProfilePage narrow>
       <TrackView targetType="SCHOOL" targetId={s.id} />
+      <CountContacts targetType="SCHOOL" targetId={s.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <BackButton fallback="/schools" label="Back to schools" />
@@ -344,32 +338,42 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </Part>
             )}
 
-            <div className="mt-5 space-y-2">
-              <Fold id="apply" title="Applications" icon={ClipboardCheck} count={s.admissions.length}>
-                <Applications admissions={s.admissions} profileDoc={s.profileDoc} />
-              </Fold>
-              {s.personnel.length > 0 && (
-                <Fold id="personnel" title="School personnel" icon={Users} count={s.personnel.length}>
-                  <PersonnelGrid people={s.personnel} />
-                </Fold>
-              )}
-              {s.results.length > 0 && (
-                <Fold id="performance" title="UNEB performance" icon={BarChart3}>
-                  <ResultsBlock results={s.results} />
-                  <p className="mt-2 text-xs text-muted">As given by the school.</p>
-                </Fold>
-              )}
-              {s.activities.length > 0 && (
-                <Fold
-                  id="activities"
-                  title="Co-curricular activities"
-                  icon={Music}
-                  count={s.activities.length}
-                >
-                  <ActivitiesBlock items={s.activities} />
-                </Fold>
-              )}
-            </div>
+            {/* Open, not folded away (owner, 2026-12-29). */}
+            <Part id="apply" title="Applications">
+              <Applications
+                admissions={s.admissions}
+                profileDoc={s.profileDoc}
+                canApply={s.canApply}
+                phone={s.phone}
+              />
+            </Part>
+
+            {s.results.length > 0 && (
+              <Part id="performance" title="UNEB performance">
+                <ResultsBlock results={s.results} />
+                <p className="mt-2 text-[13.5px] text-muted">As given by the school.</p>
+              </Part>
+            )}
+
+            {(s.personnel.length > 0 || s.activities.length > 0) && (
+              <div className="mt-5 space-y-2">
+                {s.personnel.length > 0 && (
+                  <Fold id="personnel" title="School personnel" icon={Users} count={s.personnel.length}>
+                    <PersonnelGrid people={s.personnel} />
+                  </Fold>
+                )}
+                {s.activities.length > 0 && (
+                  <Fold
+                    id="activities"
+                    title="Co-curricular activities"
+                    icon={Music}
+                    count={s.activities.length}
+                  >
+                    <ActivitiesBlock items={s.activities} />
+                  </Fold>
+                )}
+              </div>
+            )}
 
             <Part id="location" title="Contact & location">
               <SchoolContact

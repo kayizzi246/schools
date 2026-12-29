@@ -60,6 +60,16 @@ export const SECTIONS: Section[] = [
     title: 'Secondary schools',
     sub: 'O-Level (S1–S4) and A-Level (S5–S6)',
   },
+  // After the levels: "primary, boarding" stays on the primary page.
+  {
+    path: '/schools/boarding',
+    category: 'schools',
+    key: 'boarding',
+    value: 'BOARDING',
+    label: 'Boarding',
+    title: 'Boarding schools',
+    sub: 'Boys, girls and mixed boarding schools',
+  },
   {
     path: '/universities',
     category: 'institutions',

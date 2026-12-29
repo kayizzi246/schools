@@ -240,6 +240,14 @@ export function SearchPanel({
     const t = window.setTimeout(() => setPending(false), 15_000); // the spinner never stays on by mistake
     return () => window.clearTimeout(t);
   }, [pending]);
+  // "Back to schools" on a profile comes back to this list, with its filters (components/listing/back-button.tsx).
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(`last-list:${category}`, window.location.pathname + window.location.search);
+    } catch {
+      /* private window: Back opens the plain list */
+    }
+  }, [category, params]);
   const fields = FIELDS[category];
   const extras = FILTERS[category].filter(
     (f): f is Extra =>

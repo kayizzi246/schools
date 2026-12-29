@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { Category } from '@edu/shared';
-import { flatten, getLists, runSearch } from '@/lib/search-data';
+import { flatten, getLists, runSearch, isEmpty } from '@/lib/search-data';
 import { CATEGORY_PATH, sectionOfPath, type Section } from '@/lib/search-url';
 import { hasFilters } from '@/lib/seo';
 import { SearchResultsView } from './results-view';
@@ -39,6 +39,11 @@ const LANDING: Record<string, { title: string; description: string }> = {
     title: 'International schools in Uganda: Cambridge & IB',
     description:
       'International schools in Uganda teaching the Cambridge or IB curriculum. Compare school fees per term, levels, location and reviews.',
+  },
+  '/schools/boarding': {
+    title: 'Boarding schools in Uganda: fees per term',
+    description:
+      'Boarding schools in Uganda, primary and secondary, boys, girls and mixed. Compare boarding fees per term, location and reviews from parents.',
   },
   '/institutions': {
     title: 'Universities & colleges in Uganda: courses & tuition',
@@ -87,6 +92,9 @@ export async function categorySearchMetadata(
   const filtered = hasFilters(p);
   const path = section?.path ?? CATEGORY_PATH[category];
   const landing = filtered ? undefined : LANDING[path];
+  // An empty list is not worth a place in Google; it comes back by itself with the first listing.
+  const empty =
+    !filtered && Boolean(section) && (await isEmpty({ category, [section!.key]: section!.value }));
   return {
     title: landing?.title ?? `${p.q ? `${p.q}: ` : ''}${section?.title ?? WHAT[category]}${where}`,
     description:
@@ -94,7 +102,7 @@ export async function categorySearchMetadata(
     // The same page whatever code a campaign or Facebook adds to the link.
     alternates: filtered ? undefined : { canonical: path },
     // The plain page is a landing page; filtered/keyword variants are not indexed.
-    robots: { index: !filtered, follow: true },
+    robots: { index: !filtered && !empty, follow: true },
   };
 }
 

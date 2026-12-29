@@ -50,7 +50,7 @@ const digit = (s: string) => NUM[s] ?? s;
 
 /** Words that say nothing about what is wanted. */
 const NOISE =
-  /\b(schools?|fees?|structure|tuition|in|at|near|nearby|around|within|the|of|for|and|with|me|my|a|an|am|i|is|to|uganda|ugandan|find|looking|look|want|need|please|where|which|that|are|price|prices|cost|list|admissions?|apply|based|located|only|area|town|district)\b/g;
+  /\b(schools?|skuls?|skools?|sch|vacanc(?:y|ies)|places?|20\d\d|fees?|structure|tuition|in|at|near|nearby|around|within|the|of|for|and|with|me|my|a|an|am|i|is|to|uganda|ugandan|find|looking|look|want|need|please|where|which|that|are|price|prices|cost|list|admissions?|apply|based|located|only|area|town|district)\b/g;
 
 const SUBJECTS: [RegExp, string, string][] = [
   [/\b(computer studies|computer|computers|ict)\b/, 'computer-studies', 'Computer Studies'],

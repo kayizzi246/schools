@@ -273,13 +273,17 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
     ? `No ${NOUN[category][1]} in ${s.elsewhere.place} yet`
     : near
       ? `No ${NOUN[category][1]} within ${km || 5} km of you`
-      : `No ${params.q ? NOUN[category][1] : 'results'}${params.q ? ` for “${params.q}”` : ''}`;
+      : params.q
+        ? `No ${NOUN[category][1]} for “${params.q}”`
+        : relax
+          ? 'No results'
+          : 'Nothing here yet';
   return (
     <div className="rounded-[14px] border border-line bg-white p-6 text-center" data-testid="empty-state">
       <SearchX className="mx-auto size-10 text-muted" aria-hidden />
       <h2 className="mt-3 text-xl font-bold">{heading}</h2>
       <p className="mt-1 text-muted">
-        {otherCats.length && !s?.elsewhere ? 'But we found these:' : 'Here is what you can try:'}
+        {params.q && otherCats.length && !s?.elsewhere ? 'But we found these:' : 'You can try this:'}
       </p>
       {/* The words belong to another directory ("nursing certificate" among the schools): that comes first, and large. */}
       {params.q && !s?.elsewhere && otherCats.length > 0 && (
@@ -362,12 +366,32 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
             </Link>
           </li>
         )}
+        {category !== 'schools' && (
+          <li>
+            <Link className="font-semibold text-navy underline" href="/schools">
+              See schools
+            </Link>
+          </li>
+        )}
         <li>
           <Link className="font-semibold text-navy underline" href={searchHref({}, category)}>
             Browse all {TAB_LABEL[category].toLowerCase()}
           </Link>
         </li>
       </ul>
+      {category !== 'materials' && (
+        <div className="mx-auto mt-5 max-w-md rounded-[14px] bg-[#e6f4ea] p-4 text-[#14532d]">
+          <p className="text-[17px] font-[800]">
+            {category === 'schools' ? 'Is your school missing?' : 'Is your university or college missing?'}
+          </p>
+          <Link
+            href={`/register?type=${category === 'schools' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN'}`}
+            className="mt-3 inline-flex min-h-12 items-center rounded-full bg-orange px-6 text-[16px] font-[700] text-on-orange hover:bg-orange-hover"
+          >
+            Add it free
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

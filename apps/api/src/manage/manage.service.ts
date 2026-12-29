@@ -709,6 +709,7 @@ export class ManageService {
             views: d.views,
             enquiries: d.enquiries,
             shortlists: d.shortlists,
+            clicks: d.clicks,
           }))
         : [],
       strength,
@@ -780,6 +781,7 @@ export class ManageService {
         {
           ...s,
           photos: s._count.photos,
+          photoLimit: photoLimit('school', s.planCode),
           hasCover: s.photos.length > 0,
           documents: s._count.documents,
           fees: s._count.fees,
@@ -802,6 +804,7 @@ export class ManageService {
       {
         ...i,
         photos: i._count.photos,
+        photoLimit: photoLimit('institution', i.planCode),
         hasCover: i.photos.length > 0,
         documents: i._count.documents,
         programmes,

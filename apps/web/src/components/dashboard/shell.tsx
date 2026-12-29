@@ -69,6 +69,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
+import { contactHref } from '@/lib/contact';
 import { ADMIN_INSTITUTIONS, ADMIN_SCHOOLS, acting as actingOn } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, nextPlan, useSales, type Sales } from '@/components/portal/sales';
@@ -566,14 +567,15 @@ function ProfileMenu({
   name,
   sub,
   dark,
-  helpEmail,
+  helpHref,
   onTheme,
   onLogout,
 }: {
   name: string;
   sub: string;
   dark: boolean;
-  helpEmail: string;
+  /** WhatsApp, phone or email of our team; null while none is filled in. */
+  helpHref: string | null;
   onTheme: () => void;
   onLogout: () => void;
 }) {
@@ -601,11 +603,13 @@ function ProfileMenu({
             <ExternalLink aria-hidden /> View site
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a href={`mailto:${helpEmail}`}>
-            <CircleHelp aria-hidden /> Help
-          </a>
-        </DropdownMenuItem>
+        {helpHref && (
+          <DropdownMenuItem asChild>
+            <a href={helpHref}>
+              <CircleHelp aria-hidden /> Help
+            </a>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={onTheme} className="sm:hidden">
           {dark ? <Sun aria-hidden /> : <Moon aria-hidden />} {dark ? 'Light mode' : 'Dark mode'}
         </DropdownMenuItem>
@@ -767,7 +771,10 @@ export function DashboardShell({
   roleHint?: string;
 }) {
   const { dark, toggle } = useDashTheme();
-  const helpEmail = (useApi<SiteContent>('/site-content').data ?? SITE_CONTENT_DEFAULTS).email;
+  const helpHref = contactHref(
+    useApi<SiteContent>('/site-content').data ?? SITE_CONTENT_DEFAULTS,
+    'Hello SchoolsPortal UG, I need help with my dashboard.',
+  );
   const { collapsed, toggle: toggleSidebar } = useCollapsed();
   const pathname = usePathname();
   const { user, logout } = useAuth();
@@ -888,9 +895,11 @@ export function DashboardShell({
               >
                 <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
                 {side(false, () => setOpen(false))}
-                <a href={`mailto:${helpEmail}`} className={cn(navRow, 'mt-2 shrink-0')}>
-                  <CircleHelp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> Help & support
-                </a>
+                {helpHref && (
+                  <a href={helpHref} className={cn(navRow, 'mt-2 shrink-0')}>
+                    <CircleHelp className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> Help & support
+                  </a>
+                )}
               </SheetContent>
             </Sheet>
             <button
@@ -935,7 +944,7 @@ export function DashboardShell({
                   name={user.name}
                   sub={user.email ?? user.phone}
                   dark={dark}
-                  helpEmail={helpEmail}
+                  helpHref={helpHref}
                   onTheme={toggle}
                   onLogout={() => void logout()}
                 />

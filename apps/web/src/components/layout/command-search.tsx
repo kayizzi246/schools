@@ -13,6 +13,7 @@ import {
   MapPin,
   School,
   Search,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import type { Category, SearchMatches, Suggestion } from '@edu/shared';
@@ -238,8 +239,14 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
               aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
               className="h-14 min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-muted"
             />
-            <Dialog.Close className="rounded-md border border-line px-1.5 py-0.5 text-[13px] font-semibold text-muted hover:bg-page">
-              Esc
+            <Dialog.Close
+              aria-label="Close"
+              className="grid min-h-11 min-w-11 place-items-center rounded-md text-[13px] font-semibold text-muted hover:bg-page"
+            >
+              <X className="size-5 md:hidden" aria-hidden />
+              <span aria-hidden className="rounded-md border border-line px-1.5 py-0.5 max-md:hidden">
+                Esc
+              </span>
             </Dialog.Close>
           </div>
           <p className="px-4 pt-3 pb-1 text-[13px] font-bold tracking-wider text-muted uppercase">

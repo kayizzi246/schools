@@ -51,9 +51,30 @@ export class ReportsService {
             orderBy: { createdAt: 'asc' },
           }),
         ]);
+        const stats = await this.prisma.dailyStat.groupBy({
+          by: ['targetId'],
+          where: { targetId: { in: [...s, ...i].map((x) => x.id) } },
+          _sum: { views: true, clicks: true, enquiries: true },
+        });
+        const numbers = (id: string) => {
+          const t = stats.find((x) => x.targetId === id)?._sum;
+          return [t?.views ?? 0, t?.clicks ?? 0, t?.enquiries ?? 0];
+        };
         return {
           title: 'New listings',
-          columns: ['Created', 'Type', 'Name', 'District', 'Status', 'Plan', 'Rating', 'Reviews'],
+          columns: [
+            'Created',
+            'Type',
+            'Name',
+            'District',
+            'Status',
+            'Plan',
+            'Rating',
+            'Reviews',
+            'Views',
+            'Calls & WhatsApp',
+            'Messages',
+          ],
           rows: [
             ...s.map((x) => [
               kampala(x.createdAt),
@@ -64,6 +85,7 @@ export class ReportsService {
               x.planCode,
               x.avgRating,
               x.reviewCount,
+              ...numbers(x.id),
             ]),
             ...i.map((x) => [
               kampala(x.createdAt),
@@ -74,6 +96,7 @@ export class ReportsService {
               x.planCode,
               x.avgRating,
               x.reviewCount,
+              ...numbers(x.id),
             ]),
           ],
         };

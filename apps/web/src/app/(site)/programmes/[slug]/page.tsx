@@ -37,6 +37,7 @@ import { SchoolContact } from '@/components/listing/school-sections';
 import { ShareButton } from '@/components/listing/share-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { SummaryCard } from '@/components/listing/summary-card';
+import { CountContacts } from '@/components/listing/count-contacts';
 import { TrackView } from '@/components/listing/track-view';
 import { Badge } from '@/components/ui/badge';
 import { instituteLabel } from '@edu/shared';
@@ -150,6 +151,7 @@ export default async function ProgrammePage({ params }: Props) {
   return (
     <ProfilePage narrow>
       <TrackView targetType="PROGRAMME" targetId={p.id} />
+      <CountContacts targetType="INSTITUTION" targetId={inst.id} />
 
       <BackButton fallback="/institutions?view=programmes" label="Back to courses" />
       {/* The name first, then the photos, like the school page (owner, 2026-12-29). */}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { categoryOfPath } from '@/lib/search-url';
 import { cn } from '@/lib/utils';
 
 /**
@@ -45,6 +46,17 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
         aria-label={compact ? label : undefined}
         title={compact ? label : undefined}
         onClick={(e) => {
+          // The last list of this tab. (document.referrer stays empty while Next.js changes pages.)
+          let list: string | null = null;
+          try {
+            list = sessionStorage.getItem(`last-list:${categoryOfPath(fallback.split('?')[0]!)}`);
+          } catch {
+            /* private window */
+          }
+          if (list) {
+            e.preventDefault();
+            return router.push(list);
+          }
           let sameSite = false;
           try {
             sameSite = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin;

@@ -198,7 +198,7 @@ export interface Overview {
     reviewCount: number;
   };
   fullAnalytics: boolean;
-  series: { date: string; views: number; enquiries: number; shortlists: number }[];
+  series: { date: string; views: number; enquiries: number; shortlists: number; clicks: number }[];
   strength: { score: number; tips: string[] };
   recentEnquiries: {
     id: string;

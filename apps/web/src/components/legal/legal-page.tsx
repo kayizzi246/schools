@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { contactHref, contactWords } from '@/lib/contact';
 import { siteContent } from '@/lib/site-content';
 
 export { BRAND } from '@/lib/brand';
@@ -20,7 +21,8 @@ export async function LegalPage({
   intro: React.ReactNode;
   sections: LegalSection[];
 }) {
-  const { email } = await siteContent();
+  const content = await siteContent();
+  const href = contactHref(content);
   return (
     <div className="container-page max-w-3xl py-5">
       <h1 className="text-3xl font-bold">{title}</h1>
@@ -55,11 +57,16 @@ export async function LegalPage({
         </section>
       ))}
       <p className="mt-7 text-sm text-muted">
-        Questions? Email{' '}
-        <a className="text-navy underline" href={`mailto:${email}`}>
-          {email}
-        </a>
-        . See also{' '}
+        {href && (
+          <>
+            Questions? Contact{' '}
+            <a className="text-navy underline" href={href}>
+              {contactWords(content)}
+            </a>
+            .{' '}
+          </>
+        )}
+        See also{' '}
         <Link className="text-navy underline" href="/terms">
           Terms
         </Link>

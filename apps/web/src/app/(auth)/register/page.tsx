@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Create an account', robots: { index:
 export const dynamic = 'force-dynamic'; // see login/page.tsx
 
 export default async function RegisterPage() {
-  const [providers, { email, whatsapp }] = await Promise.all([
+  const [providers, { email, phone, whatsapp }] = await Promise.all([
     serverApi<{ google: boolean; sms?: boolean }>('/auth/providers', { revalidate: 300 }).catch(() => null),
     siteContent(),
   ]);
@@ -19,7 +19,7 @@ export default async function RegisterPage() {
       <Onboarding
         google={providers?.google ?? false}
         sms={providers?.sms === true}
-        contacts={{ email, whatsapp }}
+        contacts={{ email, phone, whatsapp }}
       />
     </Suspense>
   );

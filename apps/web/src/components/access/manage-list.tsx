@@ -4,17 +4,27 @@ import { ChevronRight, Loader2, Plus, School } from 'lucide-react';
 import { useState } from 'react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { useManage, type Manageable } from './manage-button';
+import { homeOf } from '@/lib/onboarding';
 import { takeOn } from './take-on';
 
 /** Sign-up: the schools with this person's number. One tap opens the dashboard; an old code asks for a new one first. */
-export function ManageList({ list, onOther }: { list: Manageable[]; onOther: () => void }) {
+export function ManageList({
+  list,
+  plan = '',
+  onOther,
+}: {
+  list: Manageable[];
+  /** The plan picked on the prices page. */
+  plan?: string;
+  onOther: () => void;
+}) {
   const { open } = useManage();
   const [busy, setBusy] = useState('');
   const { error, run } = useSubmit();
   const pick = async (l: Manageable) => {
     setBusy(l.id);
     const r = await run(() => takeOn(l));
-    if (r === 'done') window.location.href = `/dashboard/${l.kind}`;
+    if (r === 'done') window.location.href = homeOf(l.kind, plan);
     else setBusy('');
     if (r === 'code') open(l.id);
   };

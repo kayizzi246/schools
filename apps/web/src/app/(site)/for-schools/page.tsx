@@ -5,13 +5,13 @@ import { GlowBand } from '@/components/layout/glow-band';
 import { NewYearCountdown, StepArt } from '@/components/for-schools/motion';
 import { Fireworks, GoldYear, SchoolBus, type Burst } from '@/components/home/new-year';
 import { SectionReveal } from '@/components/motion/section-reveal';
-import { PriceCard, priceButton, schoolPlanCopy } from '@/components/plans/price-card';
+import { PlanChoice } from '@/components/plans/plan-choice';
 import { serverApi } from '@/lib/server-api';
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'For schools, universities and colleges',
-  description: 'List your school or institution for free and get messages from parents and students.',
+  description: 'List your school or institution for free so that parents and students find you.',
   alternates: { canonical: '/for-schools' },
 };
 
@@ -32,7 +32,7 @@ const FALLBACK: Plan[] = [
 const STEPS = [
   { title: 'Fill in the form', body: 'Type, category, fees, photos.' },
   { title: 'We check it', body: 'About 2 working days.' },
-  { title: 'Parents message you', body: 'Reply from your phone.' },
+  { title: 'Parents call you', body: 'With Standard they also use WhatsApp and apply online.' },
 ];
 
 /** Kept to the sides, away from the words. */
@@ -65,7 +65,7 @@ export default async function ForSchools() {
             List my school for free
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
-            Parents message you.
+            Parents see your fees and call you.
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
@@ -109,29 +109,10 @@ export default async function ForSchools() {
       <SectionReveal>
         <section id="plans" className="container-page section-t scroll-mt-24">
           <h2 className={h2}>Prices</h2>
-          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">Start free. Pay per term.</p>
-          <div className="mx-auto mt-5 grid max-w-5xl md:mt-6 gap-3 lg:grid-cols-3">
-            {plans.slice(0, 3).map((p) => {
-              const main = p.code === 'STANDARD';
-              return (
-                <PriceCard
-                  key={p.code}
-                  id={p.code}
-                  name={p.name}
-                  {...schoolPlanCopy(p.code)}
-                  priceUGX={p.priceUGX}
-                  periodDays={p.periodDays}
-                  main={main}
-                  badge={main ? 'Recommended' : undefined}
-                  action={
-                    <Link href="/register?type=SCHOOL_ADMIN" className={priceButton(main)}>
-                      {p.priceUGX ? `Choose ${p.name}` : 'Start free'}
-                    </Link>
-                  }
-                />
-              );
-            })}
-          </div>
+          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
+            Start free. Pay per term with MTN MoMo, Airtel Money or card. It never renews by itself.
+          </p>
+          <PlanChoice plans={plans.slice(0, 3)} />
         </section>
       </SectionReveal>
     </div>

@@ -35,7 +35,7 @@ The **profile strength** bar on your dashboard shows what is missing. Complete p
 
 ![Overview](img/school-overview.png)
 
-- **Photos:** classrooms, dormitories, labs, sports. Use real photos. The Free plan allows 3 photos and Standard allows up to 20.
+- **Photos:** classrooms, dormitories, labs, sports. Use real photos. Basic has room for 2 photos, Standard for 5 and Premium for 20.
   ![Photos](img/school-photos.png)
 - **Fees:** tuition per term for each class, and day and boarding separately. Parents filter by fees, so
   schools without fees are often skipped.
@@ -65,18 +65,18 @@ It works on a phone too:
 
 ![Plans](img/school-plans.png)
 
-| Plan     | Price per term | What you get                                                                                                               |
-| -------- | -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Free     | UGX 0          | Profile with fees and admissions, up to 3 photos, enquiries, reviews                                                       |
-| Standard | UGX 150,000    | Up to 20 photos, full analytics, staff accounts                                                                            |
-| Featured | UGX 400,000    | Everything in Standard, plus top placement in matching searches (labelled "Featured", max 3 per page) and a home page slot |
+| Plan     | Price per term | What you get                                                                         |
+| -------- | -------------- | ------------------------------------------------------------------------------------ |
+| Basic    | Free           | Your page with contacts, fees and up to 2 photos. Parents call you                   |
+| Standard | UGX 50,000     | Also subjects, UNEB results, WhatsApp, online applications, up to 5 photos           |
+| Premium  | UGX 100,000    | Also video, flier, map, up to 20 photos, and a "Featured" place in matching searches |
 
 Pay with **MTN Mobile Money, Airtel Money or card** through Pesapal. You get reminders 7 days and 3 days before
 the plan ends. Featured placement only appears when your school matches the parent's filters.
 
 ## 6. See how you are doing
 
-**Analytics** shows profile views and enquiries per day. Paid plans also show the full breakdown, for example the
+**My numbers** shows how many people opened your page, tapped Call or WhatsApp, and wrote to you, per day. Paid plans also show the full breakdown, for example the
 most-enquired programmes.
 
 ![Analytics](img/school-analytics.png)

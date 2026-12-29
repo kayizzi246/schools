@@ -78,7 +78,9 @@ export function HomeCta({ audience = 'schools' }: { audience?: keyof typeof COPY
           <h3 className="mt-3 text-[21px] leading-tight font-[800] tracking-[-0.01em] text-[#111111] md:text-[23px]">
             Your school here
           </h3>
-          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">Free. Parents message you.</p>
+          <p className="mt-2 text-[15.5px] leading-relaxed text-muted">
+            Free. Parents see your fees and call you.
+          </p>
           <Link
             href="/for-schools"
             className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-4 text-[16px] font-bold text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/40 focus-visible:outline-none"

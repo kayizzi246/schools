@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Heart,
   Inbox,
+  Phone,
   MessageCircleReply,
   type LucideIcon,
 } from 'lucide-react';
@@ -20,7 +21,7 @@ import { STEPS } from './lead-card';
 import type { Overview } from './types';
 
 type Day = Overview['series'][number];
-type Metric = 'views' | 'enquiries' | 'shortlists';
+type Metric = 'views' | 'clicks' | 'enquiries' | 'shortlists';
 
 const METRICS: {
   key: Metric;
@@ -31,6 +32,14 @@ const METRICS: {
   color: string;
 }[] = [
   { key: 'views', name: 'Page views', one: 'page view', many: 'page views', icon: Eye, color: '#1f7a4a' },
+  {
+    key: 'clicks',
+    name: 'Calls & WhatsApp',
+    one: 'tap on Call or WhatsApp',
+    many: 'taps on Call or WhatsApp',
+    icon: Phone,
+    color: '#2563eb',
+  },
   { key: 'enquiries', name: 'Messages', one: 'message', many: 'messages', icon: Inbox, color: '#d97b0b' },
   { key: 'shortlists', name: 'Saved', one: 'save', many: 'saves', icon: Heart, color: '#0f766e' },
 ];

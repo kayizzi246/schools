@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type User } from '@edu/db';
-import { maskPhone, phoneHint } from '@edu/shared';
+import { maskPhone, phoneHints } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import { hmac, safeEqual } from '../common/crypto';
 import { env } from '../config/env';
@@ -163,9 +163,10 @@ export class ClaimService {
   /** Sign-up: the numbers of the school that was picked, only their last three digits, and not whose they are. */
   async numbers(kind: Kind, id: string) {
     const phones = await this.phonesOf(kind, id);
+    const hints = phoneHints(phones);
     return {
       sms: env.SMS_ENABLED,
-      numbers: env.SMS_ENABLED ? phones.map((p) => ({ ref: this.ref(id, p), hint: phoneHint(p) })) : [],
+      numbers: env.SMS_ENABLED ? phones.map((p, i) => ({ ref: this.ref(id, p), hint: hints[i]! })) : [],
     };
   }
 

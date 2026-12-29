@@ -20,6 +20,13 @@ export async function runSearch(params: Record<string, string | undefined>): Pro
   return (await res.json()) as SearchResponse;
 }
 
+/** Nothing to show for this search? Counted only, not logged. When the API is down: no. */
+export const isEmpty = (params: Record<string, string | undefined>) =>
+  runSearch({ ...params, preview: '1' }).then(
+    (r) => r.total === 0,
+    () => false,
+  );
+
 export async function getLists(): Promise<
   Lists & {
     facilities: { slug: string; name: string }[];

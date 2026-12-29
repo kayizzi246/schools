@@ -236,7 +236,7 @@ export const TEMPLATES = {
     }),
     inApp: (d) => ({
       title: 'Payment received',
-      body: `${formatUGX(Number(d.total ?? 0))}, ref ${s(d.ref)}`,
+      body: `${d.what ? `${s(d.what)}. ` : ''}${formatUGX(Number(d.total ?? 0))}, ref ${s(d.ref)}`,
       link: s(d.link) || '/dashboard',
     }),
     whatsapp: (d) =>

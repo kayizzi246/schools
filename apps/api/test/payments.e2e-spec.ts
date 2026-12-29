@@ -13,6 +13,7 @@ describe('Payments (e2e)', () => {
   let whatsapp: FakeWhatsApp;
   let prisma: PrismaService;
   let pesapal: MockPesapalClient;
+  const SCHOOL_STAFF = '+256700000004';
   const SCHOOL_OWNER = '+256700000003';
   const SUPER = '+256700000010';
 
@@ -187,6 +188,23 @@ describe('Payments (e2e)', () => {
     expect(first.status).toBe('PAID');
     expect(first.totalUGX).toBe(plan.priceUGX);
     expect((await prisma.school.findUniqueOrThrow({ where: { id: school.id } })).planCode).toBe('STANDARD');
+    // The rest of the team reads it too, not only who paid; everybody deletes only their own (owner, 2026-12-29).
+    const colleague = await loginAs(app, sms, SCHOOL_STAFF);
+    const receipts = async (who: typeof owner) =>
+      (await who.get('/notifications').expect(200)).body.items.filter((n: { body: string }) =>
+        n.body.includes(first.merchantRef),
+      ) as { id: string; body: string }[];
+    const [note] = await receipts(colleague);
+    expect(note!.body).toMatch(/^Standard plan for .+ until .+UGX/);
+    await owner.delete(`/notifications/${note!.id}`).expect(200);
+    expect(await receipts(colleague)).toHaveLength(1);
+    await colleague.delete(`/notifications/${note!.id}`).expect(200);
+    expect(await receipts(colleague)).toHaveLength(0);
+    expect(await receipts(owner)).toHaveLength(1);
+    await colleague.delete('/notifications').expect(200);
+    expect((await colleague.get('/notifications').expect(200)).body).toEqual({ items: [], unread: 0 });
+    expect(await receipts(owner)).toHaveLength(1);
+
     const days = (first.subscription!.endsAt!.getTime() - first.subscription!.startsAt!.getTime()) / 864e5;
     expect(Math.round(days)).toBe(plan.periodDays);
 

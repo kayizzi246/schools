@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useContext } from 'react';
-import { ChevronRight, Images, School, Wallet } from 'lucide-react';
+import { ChevronRight, Images, Wallet } from 'lucide-react';
 import { formatUGX } from '@edu/shared';
 import { InPart, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
 import { ManageMine } from '@/components/access/manage-mine';
@@ -56,7 +56,7 @@ export function PortalProfile({ kind }: { kind: Kind }) {
   );
 }
 
-/** Logo, school number and the way to the pictures and fees, which have pages of their own. */
+/** The way to the pictures and fees, which have pages of their own. No school ID here (owner, 2026-12-29). */
 function SchoolHead({ s }: { s: SchoolData }) {
   const inPart = useContext(InPart);
   const amounts = s.fees.map((f) => Number(f.tuitionUGX));
@@ -75,21 +75,7 @@ function SchoolHead({ s }: { s: SchoolData }) {
     },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <div className="step-tile flex items-center gap-3 rounded-[14px] p-3">
-        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-[12px] bg-white">
-          {s.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-            <img src={s.logoUrl} alt="" className="size-full object-contain p-1" />
-          ) : (
-            <School className="size-6 text-[#5b6774]" aria-hidden />
-          )}
-        </span>
-        <span>
-          <span className="block text-[13.5px] text-muted">School ID</span>
-          <span className="block text-[20px] font-extrabold tabular-nums">{s.schoolNo}</span>
-        </span>
-      </div>
+    <div className="grid gap-3 sm:grid-cols-2">
       {links.map((l) => (
         <Link
           key={l.href}

@@ -65,12 +65,17 @@ test('school details: every field of the form, its lists, and saving', async ({ 
     aLevel.getByRole('region', { name: 'Sciences' }).getByLabel('Sciences combinations'),
   ).toBeVisible();
   await expect(aLevel.getByRole('region', { name: 'Arts' }).getByLabel('Arts combinations')).toBeVisible();
+  // The type is asked only while there are no combinations, so the two can never say different things.
+  await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
+  await aLevel.getByRole('button', { name: '+ PCM' }).click();
+  await expect(aLevel.getByLabel('A-Level combination type')).toHaveCount(0);
+  await aLevel.getByRole('button', { name: 'Remove PCM' }).click();
   await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
   await expect(aLevel.getByLabel(/O-Level|Vocational/)).toHaveCount(0);
   await expect(
     form.getByRole('region', { name: 'Vocational' }).getByLabel('Vocational subjects'),
   ).toBeVisible();
-  await expect(page.getByText('School ID')).toBeVisible();
+  await expect(page.getByText('School ID')).toHaveCount(0);
   for (const old of ['About', 'Year founded', 'Number of students', 'Registration number', 'UNEB centre'])
     await expect(form.getByLabel(old, { exact: true })).toHaveCount(0);
 

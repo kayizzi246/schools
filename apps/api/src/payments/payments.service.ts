@@ -411,20 +411,35 @@ export class PaymentsService {
         : pass
           ? `${passName(pass.plan)} until ${until(pass.endsAt)}`
           : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} ${order.subscription?.endsAt ? `until ${until(order.subscription.endsAt)}` : '(starts the day we verify you)'}`;
+    const receipt = {
+      ref: order.merchantRef,
+      items,
+      // What it was for, in the dashboard too; a list of materials is only in the email.
+      what: order.type === 'MATERIALS' ? '' : items,
+      total: order.totalUGX,
+      method: payment.method ?? 'Pesapal',
+      link: order.type === 'MATERIALS' ? '/dashboard/library' : pass ? '/search' : `/dashboard/${kind}/plans`,
+      ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : pass ? 'Find schools' : 'View plan',
+    };
     await this.notify.send({
       userId: order.userId,
       template: 'receipt',
       channels: ['email', 'inApp'],
-      data: {
-        ref: order.merchantRef,
-        items,
-        total: order.totalUGX,
-        method: payment.method ?? 'Pesapal',
-        link:
-          order.type === 'MATERIALS' ? '/dashboard/library' : pass ? '/search' : `/dashboard/${kind}/plans`,
-        ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : pass ? 'Find schools' : 'View plan',
-      },
+      data: receipt,
     });
+    // The whole team sees it in the dashboard, whoever paid, e.g. the super admin (owner, 2026-12-29).
+    const sub = order.subscription;
+    if (sub?.schoolId || sub?.institutionId) {
+      const team = await this.prisma.membership.findMany({
+        where: {
+          ...(sub.schoolId ? { schoolId: sub.schoolId } : { institutionId: sub.institutionId }),
+          userId: { not: order.userId },
+        },
+        select: { userId: true },
+      });
+      for (const m of team)
+        await this.notify.send({ userId: m.userId, template: 'receipt', channels: ['inApp'], data: receipt });
+    }
     if (listing) this.audit.revalidate([`${kind}:${listing.slug}`, 'listings']);
   }
 

@@ -186,6 +186,14 @@ export const OWNERSHIP_OPTIONS = [
 export const COUNTRIES = ['UGANDA', 'KENYA', 'RWANDA', 'TANZANIA'] as const;
 /** TblComb_Type. */
 export const COMB_TYPES = ['ARTS_SCIENCES', 'ARTS_ONLY', 'NOT_APPLICABLE', 'SCIENCES_ONLY'] as const;
+/**
+ * The type that fits the combinations of a school, so it never says "Arts only" above a list of Sciences (owner,
+ * 2026-12-29). Without any combinations the answer that was chosen stays.
+ */
+export function combTypeOf<T>(sciences: number, arts: number, chosen: T): T | (typeof COMB_TYPES)[number] {
+  if (sciences && arts) return 'ARTS_SCIENCES';
+  return sciences ? 'SCIENCES_ONLY' : arts ? 'ARTS_ONLY' : chosen;
+}
 /** TblSchool_Vocational. */
 export const VOCATIONAL_STATUSES = ['NON_VOCATIONAL', 'NOT_APPLICABLE', 'VOCATIONAL'] as const;
 

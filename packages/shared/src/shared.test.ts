@@ -113,6 +113,7 @@ import {
 } from './index';
 import {
   COMB_TYPES,
+  combTypeOf,
   COUNTRIES,
   CURRICULUM_CHOICES,
   FAITH_OPTIONS,
@@ -237,6 +238,15 @@ describe('A-Level combinations', () => {
       expect(isArtsCombination(c), c).toBe(false);
     for (const c of ['HEG', 'DAG', 'HED', 'LEG', 'MEG', 'heg ict', 'History, Art'])
       expect(isArtsCombination(c), c).toBe(true);
+  });
+});
+
+describe('A-Level combination type', () => {
+  it('follows the combinations; the choice counts only while there are none', () => {
+    expect(combTypeOf(3, 4, 'ARTS_ONLY')).toBe('ARTS_SCIENCES');
+    expect(combTypeOf(1, 0, 'ARTS_ONLY')).toBe('SCIENCES_ONLY');
+    expect(combTypeOf(0, 2, null)).toBe('ARTS_ONLY');
+    expect(combTypeOf(0, 0, 'NOT_APPLICABLE')).toBe('NOT_APPLICABLE');
   });
 });
 

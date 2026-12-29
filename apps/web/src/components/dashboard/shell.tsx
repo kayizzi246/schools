@@ -71,6 +71,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { contactHref } from '@/lib/contact';
+import { NOTES_CHANGED } from '@/lib/notes';
 import { BottomTabs } from './bottom-tabs';
 import { ADMIN_INSTITUTIONS, ADMIN_SCHOOLS, acting as actingOn } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
@@ -788,9 +789,14 @@ export function DashboardShell({
   const superLook = role === 'SUPER_ADMIN';
   /** The school or institution the super admin is editing: its plan and prices are needed there too. */
   const acting = superLook ? actingOn(pathname) : null;
-  const portal = pathname.startsWith('/dashboard/school')
+  // Notifications are for everybody; a school or institution keeps its own menu there (owner, 2026-12-29).
+  const place =
+    pathname === '/dashboard/notifications' && /^(SCHOOL|INSTITUTION)_/.test(role)
+      ? `/dashboard/${role.startsWith('SCHOOL') ? 'school' : 'institution'}/notifications`
+      : pathname;
+  const portal = place.startsWith('/dashboard/school')
     ? 'school'
-    : pathname.startsWith('/dashboard/institution')
+    : place.startsWith('/dashboard/institution')
       ? 'institution'
       : null;
   const { data: leads, reload: reloadLeads } = useApi<{ counts: Record<string, number> }>(
@@ -808,9 +814,9 @@ export function DashboardShell({
     }
     salesReload.current();
   }, [pathname]);
-  const nav = navFor(pathname, role, leads?.counts.NEW);
+  const nav = navFor(place, role, leads?.counts.NEW);
   const other = [
-    ...switches(role).filter((s) => !pathname.startsWith(s.href)),
+    ...switches(role).filter((s) => !place.startsWith(s.href)),
     ...(role !== 'LEARNER' && !pathname.startsWith('/dashboard/enquiries')
       ? [{ href: '/dashboard/enquiries', label: 'My account' }]
       : []),
@@ -824,9 +830,16 @@ export function DashboardShell({
     void reloadLeads();
   }, [pathname, reload, reloadLeads]);
 
+  // The Notifications page read or deleted some: the number on the bell follows.
+  useEffect(() => {
+    const again = () => void reload();
+    window.addEventListener(NOTES_CHANGED, again);
+    return () => window.removeEventListener(NOTES_CHANGED, again);
+  }, [reload]);
+
   // Home pages start on the welcome band: no space above it, and the plan reminders come after it.
   const home = !superLook && pathname === sectionRoot(pathname);
-  const action = mainAction(pathname, superLook, sales);
+  const action = mainAction(place, superLook, sales);
   const fresh = portal
     ? { n: leads?.counts.NEW ?? 0, what: 'message', href: `/dashboard/${portal}/enquiries?status=NEW` }
     : { n: notes?.unread ?? 0, what: 'notification', href: '/dashboard/notifications' };
@@ -979,7 +992,7 @@ export function DashboardShell({
             <DashCommand role={role} open={searching} setOpen={setSearching} />
             {user && (
               <BottomTabs
-                pathname={pathname}
+                pathname={place}
                 role={role}
                 fresh={portal ? (leads?.counts.NEW ?? 0) : 0}
                 onMenu={() => setOpen(true)}

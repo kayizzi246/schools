@@ -86,7 +86,7 @@ export function PhotoHero({
             }}
             className={cn(
               'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-              tall ? 'aspect-[4/5] sm:aspect-[4/3]' : 'aspect-[4/3] sm:aspect-[3/2] lg:aspect-[5/3]',
+              tall ? 'aspect-square sm:aspect-[2/1]' : 'aspect-[3/2] sm:aspect-[16/9]',
             )}
           >
             {photos.map((p, i) => (

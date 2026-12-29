@@ -35,6 +35,7 @@ import {
   CATEGORY_OPTIONS,
   COMBINATIONS,
   COMB_TYPES,
+  combTypeOf,
   COUNTRIES,
   CURRICULUM_OPTIONS,
   FAITH_OPTIONS,
@@ -265,6 +266,11 @@ export function ProfileForm({
     ...(kind === 'school'
       ? {
           combinationsALevel: [...toList(f.combinationsScience), ...toList(f.combinationsArts)],
+          combType: combTypeOf(
+            toList(f.combinationsScience).length,
+            toList(f.combinationsArts).length,
+            f.combType,
+          ),
           // An answer from before the lists changed (e.g. mixed boarding) stays until another is chosen.
           ...(f.curriculum ? { curricula: undefined } : {}),
           ...(f.category ? { boardingType: undefined, gender: undefined } : {}),
@@ -828,7 +834,10 @@ function SchoolParts({
             </SubjectBlock>
             {aLevel && (
               <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
-                {select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
+                {/* Asked only while both boxes are empty: they say it themselves (combTypeOf). */}
+                {!f.combinationsScience &&
+                  !f.combinationsArts &&
+                  select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
                 {/* Sciences and Arts: a box and a colour each, never mixed (owner, 2026-12-29). */}
                 <CombinationBox
                   icon={FlaskConical}

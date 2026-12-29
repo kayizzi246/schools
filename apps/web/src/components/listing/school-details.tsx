@@ -4,12 +4,14 @@ import {
   Award,
   BookOpen,
   Flag,
+  FlaskConical,
   GraduationCap,
   Hash,
   House,
   IdCard,
   Landmark,
   MapPin,
+  Palette,
   Trophy,
   Wrench,
   type LucideIcon,
@@ -125,7 +127,48 @@ export function BursaryNote({ text }: { text: string | null }) {
 
 const chip = 'rounded-full bg-white px-3 py-1.5 text-[15px] font-semibold text-ink';
 
-/** Subjects as chips; A-Level combinations as cards with the subjects behind the letters. */
+const LOOK = {
+  science: { box: 'border-[#0369a1] bg-[#eaf4fb]', tile: 'bg-[#0369a1]', code: 'text-[#075985]' },
+  arts: { box: 'border-[#c2410c] bg-[#fdf0e9]', tile: 'bg-[#c2410c]', code: 'text-[#9a3412]' },
+};
+
+/** The combinations of one kind: the letters, and the subjects behind them. */
+function Combinations({
+  title,
+  icon: Icon,
+  items,
+  look,
+}: {
+  title: string;
+  icon: LucideIcon;
+  items: string[];
+  look: keyof typeof LOOK;
+}) {
+  if (!items.length) return null;
+  const l = LOOK[look];
+  return (
+    <section aria-label={title} className={cn('rounded-[18px] border-t-4 p-4', l.box)}>
+      <h3 className="mb-3 flex items-center gap-2.5 text-[17px] font-[800] text-ink">
+        <span className={cn('grid size-9 shrink-0 place-items-center rounded-[10px] text-white', l.tile)}>
+          <Icon className="size-5" aria-hidden />
+        </span>
+        {title}
+      </h3>
+      <ul className="divide-y divide-[#e3e8ee] rounded-[12px] bg-white px-3.5">
+        {items.map((c) => (
+          <li key={c} className="flex items-baseline gap-3 py-2.5">
+            <span className={cn('min-w-12 text-[17px] font-[800]', l.code)}>{c}</span>
+            {COMBINATIONS[c.toUpperCase()] && (
+              <span className="min-w-0 text-[14.5px] text-ink">{COMBINATIONS[c.toUpperCase()]}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Subjects as chips; A-Level combinations in a box for Sciences and a box for Arts. */
 export function SchoolSubjects({
   subjects,
   combinations,
@@ -158,50 +201,23 @@ export function SchoolSubjects({
         </ul>
       </div>
     );
+  const sciences = combinations.filter((c) => !arts.includes(c));
+  const ofArts = combinations.filter((c) => arts.includes(c));
   return (
     <div className="space-y-3">
       {group(oLevel ? 'O-Level subjects' : 'Subjects', BookOpen, subjects)}
-      {(combinations.length > 0 || (combType && combType !== 'NOT_APPLICABLE')) && (
-        <div className="rounded-[18px] bg-[#f5f3ff] p-4">
-          <h3 className="flex flex-wrap items-center gap-2 text-[16px] font-[800] text-ink">
-            <GraduationCap className="size-5 text-[#5b21b6]" strokeWidth={1.75} aria-hidden /> A-Level
-            combinations
-            {combType && combType !== 'NOT_APPLICABLE' && (
-              <span className="rounded-full bg-[#5b21b6] px-2.5 py-0.5 text-[13px] font-semibold text-white">
-                {label(combType)}
-              </span>
-            )}
-          </h3>
-          {/* Sciences and Arts apart (owner, 2026-12-29). */}
-          <div className="grid gap-x-4 sm:grid-cols-2">
-            {(
-              [
-                ['Sciences', combinations.filter((c) => !arts.includes(c))],
-                ['Arts', combinations.filter((c) => arts.includes(c))],
-              ] as const
-            ).map(
-              ([title, items]) =>
-                items.length > 0 && (
-                  <div key={title} className="mt-3">
-                    <h4 className="mb-2 text-[15px] font-bold text-[#4c1d95]">{title}</h4>
-                    <ul aria-label={title} className="space-y-2">
-                      {items.map((c) => (
-                        <li key={c} className="rounded-[12px] bg-white px-3.5 py-2.5">
-                          <span className="block text-[17px] font-extrabold text-[#4c1d95]">{c}</span>
-                          {COMBINATIONS[c.toUpperCase()] && (
-                            <span className="block text-[13.5px] text-muted">
-                              {COMBINATIONS[c.toUpperCase()]}
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ),
-            )}
-          </div>
+      {/* Sciences and Arts: a box and a colour each, as in the school's form (owner, 2026-12-29). */}
+      {combinations.length > 0 && (
+        <div className={cn('grid gap-3', sciences.length > 0 && ofArts.length > 0 && 'sm:grid-cols-2')}>
+          <Combinations title="A-Level Sciences" icon={FlaskConical} items={sciences} look="science" />
+          <Combinations title="A-Level Arts" icon={Palette} items={ofArts} look="arts" />
         </div>
       )}
+      {/* No list yet: only what the school said. */}
+      {!combinations.length &&
+        combType &&
+        combType !== 'NOT_APPLICABLE' &&
+        group('A-Level', GraduationCap, [label(combType)])}
       {group('Vocational subjects', Wrench, vocational)}
     </div>
   );

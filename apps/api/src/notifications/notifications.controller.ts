@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Auth, CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
@@ -30,6 +30,21 @@ export class NotificationsController {
       where: { userId: user.id, readAt: null },
       data: { readAt: new Date() },
     });
+    return { ok: true };
+  }
+
+  /** Everybody deletes their own; another person's copy stays (owner, 2026-12-29). */
+  @Delete()
+  @Auth()
+  async removeAll(@CurrentUser() user: RequestUser) {
+    await this.prisma.notification.deleteMany({ where: { userId: user.id } });
+    return { ok: true };
+  }
+
+  @Delete(':id')
+  @Auth()
+  async remove(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    await this.prisma.notification.deleteMany({ where: { id, userId: user.id } });
     return { ok: true };
   }
 

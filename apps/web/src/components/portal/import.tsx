@@ -9,6 +9,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { ugx } from '@/lib/format';
+import { base } from './types';
 
 interface DryRun {
   valid: number;
@@ -76,7 +77,7 @@ export function ProgrammeImport() {
   return (
     <>
       <Link
-        href="/dashboard/institution/programmes"
+        href={`${base('institution')}/programmes`}
         className="mb-2 inline-flex min-h-11 items-center gap-1 font-semibold text-navy"
       >
         <ArrowLeft className="size-4" aria-hidden /> Programmes

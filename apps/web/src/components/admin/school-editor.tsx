@@ -7,46 +7,32 @@ import {
   ArrowLeft,
   BadgeCheck,
   ChartNoAxesColumn,
-  ClipboardCheck,
   ClipboardList,
   CreditCard,
   ExternalLink,
   FileText,
-  HandCoins,
-  Images,
   Inbox,
   LayoutDashboard,
-  Music,
   Rocket,
   School,
-  Trophy,
-  UserRound,
   Users,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Loading, LoadError } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
-import type { SchoolData } from '@/components/portal/types';
+import type { ListingData } from '@/components/portal/types';
 import { Badge } from '@/components/ui/badge';
-import { ADMIN_SCHOOLS } from '@/lib/acting';
+import { ADMIN_BASE } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
-import { SCHOOL_SECTIONS, type SchoolSectionKey } from './school-sections-list';
+import { SECTIONS, isInfo, type ListingKind, type TabKey } from './school-sections-list';
 
-const ICONS: Record<SchoolSectionKey, LucideIcon> = {
+const ICONS: Record<TabKey, LucideIcon> = {
   profile: FileText,
-  photos: Images,
-  fees: Wallet,
-  admissions: ClipboardCheck,
-  results: Trophy,
-  activities: Music,
-  personnel: UserRound,
-  bursaries: HandCoins,
   enquiries: Inbox,
   applications: ClipboardList,
   staff: Users,
@@ -59,12 +45,23 @@ const ICONS: Record<SchoolSectionKey, LucideIcon> = {
  * The frame around one school's pages in the super admin: which school it is, the way back, and every section one tap
  * away. The section itself shows once the school is known, so its parts always read the right address.
  */
-export function SchoolEditor({ id, children }: { id: string; children: React.ReactNode }) {
+export function ListingEditor({
+  kind,
+  id,
+  children,
+}: {
+  kind: ListingKind;
+  id: string;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data, error, loading, reload } = useApi<SchoolData>(`/manage/school?id=${encodeURIComponent(id)}`);
-  const root = `${ADMIN_SCHOOLS}/${id}`;
-  const on = pathname.slice(root.length + 1).split('/')[0] ?? '';
+  const { data, error, loading, reload } = useApi<ListingData>(
+    `/manage/${kind}?id=${encodeURIComponent(id)}`,
+  );
+  const root = `${ADMIN_BASE[kind]}/${id}`;
+  const part = pathname.slice(root.length + 1).split('/')[0] ?? '';
+  const on = isInfo(kind, part) ? 'profile' : part;
 
   // The name, logo or plan may have changed on the page that was open.
   const first = useRef(true);
@@ -75,10 +72,10 @@ export function SchoolEditor({ id, children }: { id: string; children: React.Rea
 
   const back = (
     <Link
-      href={ADMIN_SCHOOLS}
+      href={ADMIN_BASE[kind]}
       className="mb-3 inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy"
     >
-      <ArrowLeft className="size-4" aria-hidden /> All schools
+      <ArrowLeft className="size-4" aria-hidden /> {kind === 'school' ? 'All schools' : 'All institutions'}
     </Link>
   );
   if (loading && !data) return <Loading />;
@@ -93,7 +90,7 @@ export function SchoolEditor({ id, children }: { id: string; children: React.Rea
   return (
     <>
       {back}
-      <SchoolBand school={data} />
+      <ListingBand listing={data} />
       <div className="mt-3 mb-6">
         {/* Phones: one list with all sections. */}
         <div className="md:hidden">
@@ -101,16 +98,16 @@ export function SchoolEditor({ id, children }: { id: string; children: React.Rea
             aria-label="Section to edit"
             value={on || 'summary'}
             onChange={(v) => router.push(v === 'summary' ? root : `${root}/${v}`)}
-            options={SCHOOL_SECTIONS.map((s) => ({
+            options={SECTIONS[kind].map((s) => ({
               value: s.key || 'summary',
               label: s.label,
               icon: ICONS[s.key],
             }))}
           />
         </div>
-        <nav aria-label="Sections of this school" className="max-md:hidden">
+        <nav aria-label={`Sections of this ${kind}`} className="max-md:hidden">
           <ul className="flex flex-wrap gap-2">
-            {SCHOOL_SECTIONS.map((s) => {
+            {SECTIONS[kind].map((s) => {
               const Icon = ICONS[s.key];
               return (
                 <li key={s.key}>
@@ -132,20 +129,20 @@ export function SchoolEditor({ id, children }: { id: string; children: React.Rea
   );
 }
 
-function SchoolBand({ school: s }: { school: SchoolData }) {
+function ListingBand({ listing: s }: { listing: ListingData }) {
   const { pending, error, run } = useSubmit();
   const live = s.status === 'VERIFIED';
   const name = String(s.profile.name ?? '');
   /** A draft first goes to the queue like any other, then it is approved: the owner gets the usual message. */
   const publish = () =>
     run(async () => {
-      if (s.status !== 'PENDING') await api('/manage/school/submit', { method: 'POST' });
-      await api(`/admin/queue/school/${s.id}/decision`, { method: 'POST', json: { decision: 'approve' } });
+      if (s.status !== 'PENDING') await api(`/manage/${s.kind}/submit`, { method: 'POST' });
+      await api(`/admin/queue/${s.kind}/${s.id}/decision`, { method: 'POST', json: { decision: 'approve' } });
       window.location.reload();
     });
   return (
     <section
-      aria-label="School"
+      aria-label={s.kind === 'school' ? 'School' : 'Institution'}
       className="on-green overflow-hidden rounded-[22px] bg-hero p-4 text-white md:p-6"
     >
       <div className="flex flex-wrap items-center gap-4">
@@ -166,13 +163,13 @@ function SchoolBand({ school: s }: { school: SchoolData }) {
               {live && <BadgeCheck className="size-3.5" aria-hidden />}
               {live ? 'Live' : label(s.status)}
             </Badge>
-            <span className="tabular-nums">School ID {s.schoolNo}</span>
+            {s.kind === 'school' && <span className="tabular-nums">School ID {s.schoolNo}</span>}
             <span>{PLAN_NAMES[s.planCode as ListingPlanCode] ?? s.planCode} plan</span>
           </p>
         </div>
         {live ? (
           <Link
-            href={`/schools/${s.slug}`}
+            href={`/${s.kind === 'school' ? 'schools' : 'institutions'}/${s.slug}`}
             target="_blank"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 font-bold text-[#14532d] max-sm:w-full"
           >

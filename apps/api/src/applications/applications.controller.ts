@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
@@ -18,6 +18,7 @@ import { ApplicationsService } from './applications.service';
 
 const T = throttleFactor(100);
 const statusQuery = z.enum(APPLICATION_STATUSES).optional();
+const openSchema = z.object({ on: z.boolean() });
 const ADMIN = new Set(['MODERATOR', 'SUPER_ADMIN']);
 
 @ApiTags('applications')
@@ -57,6 +58,17 @@ export class ApplicationsController {
   @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF', 'MODERATOR', 'SUPER_ADMIN')
   async list(@CurrentUser() user: RequestUser, @Query('status') status?: string, @Query('id') id?: string) {
     return this.applications.list(await this.schoolId(user, id), statusQuery.parse(status || undefined));
+  }
+
+  /** Online applications without a paid plan, on or off. */
+  @Put('school/open')
+  @Auth('SUPER_ADMIN')
+  setOpen(
+    @CurrentUser() user: RequestUser,
+    @Query('id') id: string,
+    @Body(new ZodPipe(openSchema)) b: z.infer<typeof openSchema>,
+  ) {
+    return this.applications.setOpen(user, id ?? '', b.on);
   }
 
   @Patch('school/:appId')

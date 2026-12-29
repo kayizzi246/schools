@@ -54,15 +54,14 @@ export function PortalPhotos({ kind }: { kind: Kind }) {
   const later = data.imageAi
     ? 'AI is now making it clearer. Look again in a few minutes.'
     : 'Smaller versions are being prepared.';
-  const next = nextPlan(kind, data.planCode);
+  const next = nextPlan(kind, data.editPlan);
   const locked = data.kind === 'school' && !data.planFeatures.video && !data.planFeatures.flier;
 
   const upload = async (files: FileList | File[]) => {
     setErr(null);
     setOk(null);
     const list = Array.from(files).slice(0, Math.max(0, room));
-    if (!list.length)
-      return setErr(room <= 0 ? `Your plan allows ${data.photoLimit} photos.` : 'Choose image files.');
+    if (!list.length) return setErr(room <= 0 ? `At most ${data.photoLimit} photos.` : 'Choose image files.');
     let done = 0;
     for (const [i, f] of list.entries()) {
       if (!(rule.types as readonly string[]).includes(f.type)) {

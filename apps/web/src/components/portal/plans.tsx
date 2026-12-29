@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
+import { actingId } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { EMPTY, date, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -66,6 +67,11 @@ export function PlansPage({ kind }: { kind: Kind }) {
           </>
         }
       />
+      {actingId() && (
+        <p className="mb-3 rounded-[9px] bg-ok-bg p-3 text-sm font-semibold text-ok">
+          You do not need a plan. What you add here is free and shows to parents.
+        </p>
+      )}
       {!verified && (
         <p className="mb-3 rounded-[9px] bg-info-bg p-3 text-sm text-info">
           {waitingPlan

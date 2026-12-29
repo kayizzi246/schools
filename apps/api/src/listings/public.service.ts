@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type TargetType } from '@edu/db';
-import { FACULTIES, categoryLabel, instituteLabel, schoolPlan } from '@edu/shared';
+import { FACULTIES, categoryLabel, instituteLabel, shownSchoolPlan } from '@edu/shared';
 import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -50,7 +50,14 @@ export class PublicService {
   }
 
   private photos(
-    list: { key: string; variants: Prisma.JsonValue; caption: string | null; isCover: boolean }[],
+    list: {
+      key: string;
+      variants: Prisma.JsonValue;
+      width: number | null;
+      height: number | null;
+      caption: string | null;
+      isCover: boolean;
+    }[],
   ) {
     return list.map((p) => {
       const v = (p.variants ?? {}) as Record<string, string>;
@@ -58,6 +65,8 @@ export class PublicService {
         url: publicUrl(v.lg ?? p.key),
         medium: publicUrl(v.md ?? v.lg ?? p.key),
         thumb: publicUrl(v.sm ?? v.md ?? p.key),
+        /** Width / height; null until the picture is processed. */
+        ratio: p.width && p.height ? Math.round((p.width / p.height) * 1000) / 1000 : null,
         caption: p.caption,
         isCover: p.isCover,
       };
@@ -115,6 +124,7 @@ export class PublicService {
         personnel: { orderBy: { sortOrder: 'asc' } },
         activities: { orderBy: { sortOrder: 'asc' } },
         results: { orderBy: [{ exam: 'asc' }, { year: 'desc' }] },
+        facilities: { orderBy: { name: 'asc' }, select: { slug: true, name: true } },
       },
     });
     if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
@@ -125,7 +135,8 @@ export class PublicService {
     const latestYear = s.fees[0]?.year;
     // What the school's plan shows parents (owner's subscription model, 2026-12-14). Data a school entered on a
     // higher plan stays saved and shows again when it upgrades.
-    const plan = schoolPlan(s.planCode);
+    // What the super admin filled in shows on any plan (owner, 2026-12-29).
+    const plan = shownSchoolPlan(s.planCode, s.freeFeatures);
     const similar = await this.prisma.school.findMany({
       where: {
         status: 'VERIFIED',
@@ -203,8 +214,10 @@ export class PublicService {
           facilitySlug: s.photos[i]!.facility?.slug ?? null,
         }))
         .slice(0, plan.photos),
+      facilities: s.facilities,
       subjectsOLevel: plan.subjects ? s.subjectsOLevel : [],
       combinationsALevel: plan.subjects ? s.combinationsALevel : [],
+      combinationsArts: plan.subjects ? s.combinationsArts : [],
       vocationalSubjects: plan.subjects ? s.vocationalSubjects : [],
       profileDoc:
         plan.flier && s.profileDocKey

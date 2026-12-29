@@ -21,6 +21,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { BRAND } from '@/lib/brand';
 import { waLink } from '@/lib/whatsapp';
+import { actingId } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import { NeedsListing } from './pages';
@@ -93,7 +94,7 @@ export function StaffPage({ kind }: { kind: Kind }) {
                   </Td>
                   <Td>{s.lastLoginAt ? dateTime(s.lastLoginAt) : 'Never'}</Td>
                   <Td>
-                    {isOwner && s.role !== 'OWNER' && (
+                    {isOwner && (s.role !== 'OWNER' || actingId()) && (
                       <ConfirmButton
                         variant="danger"
                         confirmLabel="Remove"
@@ -114,7 +115,7 @@ export function StaffPage({ kind }: { kind: Kind }) {
         <Panel title="Add a staff member">
           {!isOwner ? (
             <p className="text-sm text-muted">Ask the owner of this account to add staff.</p>
-          ) : data.planCode === 'FREE' ? (
+          ) : data.editPlan === 'FREE' ? (
             <UpgradeCard kind={kind} to={nextPlan(kind, data.planCode) ?? 'FEATURED'} title="Add your team">
               {kind === 'school'
                 ? 'Their own login to answer parents.'

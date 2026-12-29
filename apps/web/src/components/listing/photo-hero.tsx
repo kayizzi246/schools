@@ -1,17 +1,30 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useCallback, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
 
-type Photo = { url: string; medium?: string; thumb: string; caption: string | null };
+type Photo = {
+  url: string;
+  medium?: string;
+  thumb: string;
+  caption: string | null;
+  /** Width / height, when known. */
+  ratio?: number | null;
+};
+
+/** Filling a frame may cut off at most this part of a picture; otherwise it is shown whole. */
+const MAX_CUT = 0.18;
+/** True when a picture can fill a frame of this shape without losing much. An unknown shape is shown whole. */
+export const fillsFrame = (ratio: number | null | undefined, frame: number) =>
+  Boolean(ratio) && 1 - Math.min(ratio! / frame, frame / ratio!) <= MAX_CUT;
 
 /**
- * The photos at the top of a profile (owner, 2026-12-28; before: a big one, two beside it and a thin strip that cut
- * heads off). Every picture keeps a natural 4:3 or 3:2 shape, whatever the number: one alone, two side by side, one
- * large with two beside it, or one large with a block of four. Phones: the large one, then up to three small ones.
- * "All N photos" opens the full-screen viewer; so does any picture.
+ * The photos of a profile, under its name (owner, 2026-12-29; before: on top, and posters lost their words). Separate
+ * rounded pictures: one alone, two side by side, one large with two beside it, or one large with a block of four.
+ * A picture that does not fit its frame (a poster, a flier) is shown whole on a soft blur of itself, never cut. Phones:
+ * a row to swipe. More photos than places: the last one says "+N". Any picture opens the full-screen viewer.
  */
 export function PhotoHero({
   name,
@@ -42,19 +55,25 @@ export function PhotoHero({
   // Four pictures have no even layout: three are shown and the button counts them all.
   const shown = count >= 5 ? 5 : Math.min(count, 3);
   const pair = shown === 2;
-  /** Small pictures on phones (under the large one). */
-  const phoneSmall = pair ? 1 : Math.min(shown - 1, 3);
+  const rest = count - shown;
+  // Two posters side by side get taller frames.
+  const tall = pair && photos.every((p) => p.ratio && p.ratio < 1.2);
+  /** The shape of a frame from sm up, as set by the grid below. */
+  const frame = (i: number) =>
+    shown === 1 ? 5 / 2 : pair ? (tall ? 5 / 4 : 3 / 2) : i === 0 ? 5 / 3 : shown === 3 ? 5 / 3 : 4 / 3;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <section aria-label="Photos" className={cn('relative', className)}>
+      <section aria-label="Photos" className={className}>
         <div
           className={cn(
-            'grid gap-1.5 overflow-hidden rounded-[18px] sm:gap-2 sm:rounded-[22px]',
-            shown === 1 && 'grid-cols-1',
-            pair && 'grid-cols-2',
-            shown === 3 && 'grid-cols-2 sm:grid-cols-[2fr_1fr] sm:grid-rows-2 sm:aspect-[5/2]',
-            shown === 5 && 'grid-cols-3 sm:grid-cols-[2fr_1fr_1fr] sm:grid-rows-2 sm:aspect-[8/3]',
+            'grid gap-2.5 sm:gap-3',
+            // Phones: swipe, with the edge of the next picture in sight.
+            count > 1 &&
+              'max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:auto-cols-[86%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1',
+            pair && 'sm:grid-cols-2',
+            shown === 3 && 'sm:aspect-[5/2] sm:grid-cols-[2fr_1fr] sm:grid-rows-2',
+            shown === 5 && 'sm:aspect-[8/3] sm:grid-cols-[2fr_1fr_1fr] sm:grid-rows-2',
           )}
         >
           {photos.slice(0, shown).map((p, i) => (
@@ -64,26 +83,18 @@ export function PhotoHero({
               alt={alt(i)}
               onOpen={() => show(i)}
               big={i === 0 || pair}
+              fill={fillsFrame(p.ratio, frame(i))}
+              more={i === shown - 1 ? rest : 0}
               className={cn(
-                shown === 1 && 'aspect-[4/3] sm:aspect-[5/2]',
-                pair && 'aspect-[4/3] sm:aspect-[3/2]',
-                shown > 2 &&
-                  (i === 0 ? 'col-span-full aspect-[4/3] sm:col-span-1 sm:row-span-2' : 'aspect-[4/3]'),
+                'aspect-[4/3] max-sm:snap-start',
+                shown === 1 && 'sm:aspect-[5/2]',
+                pair && (tall ? 'sm:aspect-[5/4]' : 'sm:aspect-[3/2]'),
                 shown > 2 && 'sm:aspect-auto sm:min-h-0',
-                i > phoneSmall && 'max-sm:hidden',
+                shown > 2 && i === 0 && 'sm:row-span-2',
               )}
             />
           ))}
         </div>
-        {count > 1 && (
-          <button
-            type="button"
-            onClick={() => show(0)}
-            className="absolute right-2.5 inline-flex max-sm:top-2.5 min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-navy transition-colors hover:bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none sm:right-4 sm:bottom-4 sm:text-[15px]"
-          >
-            <Images className="size-[18px]" aria-hidden /> All {count} photos
-          </button>
-        )}
       </section>
 
       <Dialog.Portal>
@@ -163,24 +174,40 @@ function Tile({
   alt,
   onOpen,
   big,
+  fill,
+  more,
   className,
 }: {
   photo: Photo;
   alt: string;
   onOpen: () => void;
   big?: boolean;
+  /** Fill the frame; otherwise the whole picture on a blur of itself. */
+  fill: boolean;
+  /** How many photos are not on the page: said on the last picture. */
+  more: number;
   className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Open photo: ${alt}`}
+      aria-label={`Open photo: ${alt}${more ? `. ${more} more` : ''}`}
       className={cn(
-        'group relative cursor-zoom-in overflow-hidden bg-page focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none focus-visible:ring-inset',
+        'group relative isolate w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-line ring-1 ring-black/5 focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none sm:rounded-[20px]',
         className,
       )}
     >
+      {!fill && (
+        // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, only a soft background
+        <img
+          src={photo.thumb}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl"
+        />
+      )}
       {/* Phones get the 800px picture: less data and sooner on the screen. The viewer opens the large one. */}
       <picture>
         {photo.medium && <source media="(max-width: 639px)" srcSet={photo.medium} />}
@@ -190,10 +217,20 @@ function Tile({
           draggable={false}
           loading={big ? 'eager' : 'lazy'}
           fetchPriority={big ? 'high' : undefined}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+          className={cn(
+            'absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none',
+            fill ? 'object-cover' : 'object-contain',
+          )}
         />
       </picture>
-      <span aria-hidden className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
+      {more > 0 && (
+        <span
+          aria-hidden
+          className="absolute inset-0 grid place-items-center bg-[#0f3f22]/65 text-[20px] font-extrabold text-white transition-colors group-hover:bg-[#0f3f22]/75 md:text-[24px]"
+        >
+          +{more} {more === 1 ? 'photo' : 'photos'}
+        </span>
+      )}
     </button>
   );
 }

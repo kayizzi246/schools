@@ -29,6 +29,11 @@ describe('Attacks (e2e)', () => {
   beforeAll(async () => {
     ({ app, sms } = await createTestApp());
     prisma = app.get(PrismaService);
+    // Inviting staff needs a paid plan, whatever the tests before this one left behind.
+    await prisma.school.updateMany({
+      where: { memberships: { some: { user: { phone: SCHOOL_OWNER } } }, planCode: 'FREE' },
+      data: { planCode: 'STANDARD' },
+    });
   });
   afterEach(() => {
     env.SMS_ENABLED = true;

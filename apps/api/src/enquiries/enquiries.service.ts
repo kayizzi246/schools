@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { EnquiryStatus, Prisma } from '@edu/db';
 import type { EnquiryInput } from '@edu/shared';
+import { PLATFORM_SELLER } from '../auth/ownership.service';
 import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
 import { whatsappReady } from '../notifications/providers';
@@ -214,7 +215,7 @@ export class EnquiriesService {
     const messages = await this.prisma.enquiryMessage.findMany({
       where: { enquiryId: id },
       orderBy: { createdAt: 'asc' },
-      include: { author: { select: { name: true } } },
+      include: { author: { select: { name: true, role: true } } },
     });
     if (side === 'sender' && e.unreadForSender)
       await this.prisma.enquiry.update({ where: { id }, data: { unreadForSender: false } });
@@ -227,7 +228,8 @@ export class EnquiriesService {
         id: m.id,
         body: m.body,
         fromTarget: m.fromTarget,
-        author: m.author.name,
+        // Our team answering for a school (owner, 2026-12-29) is named as us, not as somebody at the school.
+        author: m.fromTarget && m.author.role === 'SUPER_ADMIN' ? PLATFORM_SELLER : m.author.name,
         createdAt: m.createdAt,
       })),
     };
@@ -235,8 +237,9 @@ export class EnquiriesService {
 
   async reply(user: RequestUser, id: string, body: string) {
     const { e, side } = await this.access(user, id);
-    if (side === 'admin') throw new ForbiddenException('Admins cannot reply on behalf of a listing');
-    const fromTarget = side === 'target';
+    if (side === 'admin' && user.role !== 'SUPER_ADMIN')
+      throw new ForbiddenException('Only the super admin can reply for a school or institution');
+    const fromTarget = side !== 'sender';
     const now = new Date();
     await this.prisma.enquiryMessage.create({ data: { enquiryId: id, authorId: user.id, fromTarget, body } });
     await this.prisma.enquiry.update({

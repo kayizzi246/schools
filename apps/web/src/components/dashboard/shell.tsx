@@ -69,7 +69,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
-import { ADMIN_SCHOOLS, actingSchool } from '@/lib/acting';
+import { ADMIN_INSTITUTIONS, ADMIN_SCHOOLS, acting as actingOn } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, nextPlan, useSales, type Sales } from '@/components/portal/sales';
 import { cn } from '@/lib/utils';
@@ -157,6 +157,7 @@ const ADMIN: Item[] = [
   { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
   { href: '/dashboard/admin/queue', label: 'Check & approve', icon: ListChecks },
   { href: ADMIN_SCHOOLS, label: 'Schools', icon: School, roles: SUPER },
+  { href: ADMIN_INSTITUTIONS, label: 'Institutions', icon: GraduationCap, roles: SUPER },
   { href: '/dashboard/admin/schools/new', label: 'Add a school', icon: Plus, roles: SUPER, exact: true },
   {
     href: '/dashboard/admin/schools/upload',
@@ -198,9 +199,20 @@ const SUPER_NAV: Item[] = ADMIN.filter((i) => !i.href.startsWith(`${ADMIN_SCHOOL
             { href: `${ADMIN_SCHOOLS}/upload`, label: 'Upload schools' },
           ],
         }
-      : i.href === '/dashboard/provider'
-        ? { ...i, sub: PROVIDER.map((p) => ({ href: p.href, label: p.href === i.href ? 'Sales' : p.label })) }
-        : i,
+      : i.href === ADMIN_INSTITUTIONS
+        ? {
+            ...i,
+            sub: [
+              { href: ADMIN_INSTITUTIONS, label: 'All institutions' },
+              { href: `${ADMIN_INSTITUTIONS}/new`, label: 'Add an institution' },
+            ],
+          }
+        : i.href === '/dashboard/provider'
+          ? {
+              ...i,
+              sub: PROVIDER.map((p) => ({ href: p.href, label: p.href === i.href ? 'Sales' : p.label })),
+            }
+          : i,
 );
 
 function navFor(pathname: string, role: string, newLeads?: number): { title: string; items: Item[] } {
@@ -764,8 +776,8 @@ export function DashboardShell({
   const panel = useRef<HTMLDivElement>(null);
   const role = user?.role ?? (roleHint || 'LEARNER');
   const superLook = role === 'SUPER_ADMIN';
-  /** The school the super admin is editing: its plan and prices are needed there too. */
-  const acting = superLook ? actingSchool(pathname) : null;
+  /** The school or institution the super admin is editing: its plan and prices are needed there too. */
+  const acting = superLook ? actingOn(pathname) : null;
   const portal = pathname.startsWith('/dashboard/school')
     ? 'school'
     : pathname.startsWith('/dashboard/institution')
@@ -774,7 +786,7 @@ export function DashboardShell({
   const { data: leads, reload: reloadLeads } = useApi<{ counts: Record<string, number> }>(
     user && portal ? `/enquiries/inbox/${portal}?status=NEW` : null,
   );
-  const sales = useSales(user ? (acting ? 'school' : portal) : null, acting);
+  const sales = useSales(user ? (acting?.kind ?? portal) : null, acting?.id ?? null);
   // Moving between pages (e.g. back from paying on Plans): refresh the plan, so reminders never go stale.
   const salesReload = useRef(sales.reload);
   salesReload.current = sales.reload;

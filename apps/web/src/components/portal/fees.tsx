@@ -7,7 +7,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { api } from '@/lib/api';
-import { actingSchool } from '@/lib/acting';
+import { actingId } from '@/lib/acting';
 import { NeedsListing } from './pages';
 import { FeeLines, feesOf, fillClasses, linesOf, type FeeLine } from './fee-lines';
 import { useListing } from './use-listing';
@@ -105,7 +105,7 @@ export function SchoolFees() {
           <Button onClick={() => void save()} disabled={pending}>
             {pending
               ? 'Saving…'
-              : data.status === 'VERIFIED' && !actingSchool()
+              : data.status === 'VERIFIED' && !actingId()
                 ? 'Send fees for review'
                 : 'Save fees'}
           </Button>

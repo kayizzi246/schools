@@ -45,7 +45,9 @@ test('school details: every field of the form, its lists, and saving', async ({ 
   await expect(aLevel).toHaveCount(0);
   await type.click();
   await page.getByRole('option', { name: 'Secondary School', exact: true }).click();
-  await expect(aLevel.getByLabel('A-Level combinations')).toBeVisible();
+  // Sciences and Arts each have a box (owner, 2026-12-29).
+  await expect(aLevel.getByLabel('Sciences combinations')).toBeVisible();
+  await expect(aLevel.getByLabel('Arts combinations')).toBeVisible();
   await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
   await expect(aLevel.getByLabel(/O-Level|Vocational/)).toHaveCount(0);
   await expect(
@@ -84,17 +86,30 @@ test('super admin finds a school and edits everything on it', async ({ page }) =
   await expect(edit.first()).toBeVisible();
   await edit.first().click();
   await expect(page).toHaveURL(/admin\/schools\/[^/]+\/profile/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
+  // Everything that is filled in is on one page (owner, 2026-12-29).
+  await expect(page.getByRole('heading', { level: 1, name: 'School information' })).toBeVisible();
+  for (const part of [
+    'Profile',
+    'Photos & documents',
+    'School fees',
+    'Admissions',
+    'UNEB performance',
+    'Co-curricular activities',
+    'School personnel',
+    'Bursaries',
+  ])
+    await expect(
+      page.getByRole('heading', { level: 2, name: part, exact: true }).first(),
+      part,
+    ).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Facilities/ })).toBeVisible();
+  // No plan is needed for any of it.
+  await expect(page.getByTestId('upgrade-card')).toHaveCount(0);
   const root = new URL(page.url()).pathname.replace(/\/profile$/, '');
   for (const [path, heading] of [
     ['', /./],
-    ['/photos', /photos/i],
-    ['/fees', /fees/i],
-    ['/admissions', /admission/i],
-    ['/results', /UNEB/],
-    ['/activities', /co-curricular/i],
-    ['/personnel', /personnel/i],
-    ['/bursaries', /bursaries/i],
+    ['/photos', /school information/i],
+    ['/bursaries', /school information/i],
     ['/enquiries', /messages/i],
     ['/applications', /applications/i],
     ['/staff', /staff/i],
@@ -113,6 +128,31 @@ test('super admin finds a school and edits everything on it', async ({ page }) =
   }
   await page.goto(root + '/fees');
   await expect(page.getByRole('button', { name: 'Save fees' })).toBeVisible();
+});
+
+test('super admin edits a university on one page', async ({ page }) => {
+  test.slow();
+  await login(page, '+256700000010');
+  await page.goto('/dashboard/admin/institutions');
+  await page
+    .getByRole('list', { name: 'Institutions' })
+    .getByRole('link', { name: /^Edit / })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'All information' })).toBeVisible();
+  for (const part of ['Profile', 'Photos & documents', 'Programmes', 'Campuses', 'Bursaries'])
+    await expect(
+      page.getByRole('heading', { level: 2, name: part, exact: true }).first(),
+      part,
+    ).toBeVisible();
+  const root = new URL(page.url()).pathname.replace(/\/profile$/, '');
+  for (const path of ['', '/enquiries', '/staff', '/plans', '/analytics', '/programmes/import']) {
+    await page.goto(root + path);
+    await expect(page.getByRole('region', { name: 'Institution', exact: true }), path).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+    await expect(page.locator('main a[href^="/dashboard/institution"]'), path).toHaveCount(0);
+    await expect(page.getByText(/create your institution listing|could not load/i)).toHaveCount(0);
+  }
 });
 
 test('super admin deletes a school, after one more question', async ({ page }, info) => {

@@ -376,7 +376,11 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
       title: list(p.levels).includes('O_LEVEL') ? 'O-Level subjects' : 'Subjects',
       items: list(p.subjectsOLevel),
     },
-    { title: 'A-Level combinations', items: list(p.combinationsALevel) },
+    {
+      title: 'A-Level Sciences',
+      items: list(p.combinationsALevel).filter((c) => !list(p.combinationsArts).includes(c)),
+    },
+    { title: 'A-Level Arts', items: list(p.combinationsArts) },
     { title: 'Vocational subjects', items: list(p.vocationalSubjects) },
   ];
   const fees = s.fees.length ? s.fees : (s.pendingFees?.fees ?? []);

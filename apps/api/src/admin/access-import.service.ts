@@ -149,6 +149,8 @@ export class AccessImportService {
             { ...(r.data as Record<string, unknown>), districtId: d.id },
             twin as unknown as Record<string, unknown>,
           );
+          // Arts or Sciences may have been sorted by hand: only new combinations are sorted again.
+          if (!('combinationsALevel' in data)) delete data.combinationsArts;
           if (Object.keys(data).length || extra(r, twin)) {
             c.changed++;
             change.push({ row: r, now: twin, data });

@@ -389,7 +389,7 @@ export function SchoolResults() {
     <>
       <PageHeader title="UNEB performance" intro="Parents see the two latest years." />
       <PlanGate
-        plan={data?.planCode ?? 'FEATURED'}
+        plan={data?.editPlan ?? 'FEATURED'}
         feature="results"
         title="Show your UNEB results"
         text="The two latest years for each exam."

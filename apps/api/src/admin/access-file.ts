@@ -19,6 +19,7 @@ import {
   curriculaOf,
   instituteLabel,
   institutionGroup,
+  isArtsCombination,
   label,
   levelsOfType,
   normalizeUgPhone,
@@ -59,6 +60,7 @@ export interface FileSchool {
     unebRanking: string | null;
     subjectsOLevel: string[];
     combinationsALevel: string[];
+    combinationsArts: string[];
     combType: (typeof COMB_TYPES)[number] | null;
     vocationalStatus: (typeof VOCATIONAL_STATUSES)[number] | null;
     vocationalSubjects: string[];
@@ -348,6 +350,7 @@ function schoolOf(r: Row): FileSchool | null {
       unebRanking: text(r.Uneb_Ranking, 120),
       subjectsOLevel: list(r.Subjects),
       combinationsALevel,
+      combinationsArts: combinationsALevel.filter(isArtsCombination),
       combType,
       vocationalStatus: find(VOCATIONAL, r.Vocational),
       vocationalSubjects: list(r.Voc_Subjects),

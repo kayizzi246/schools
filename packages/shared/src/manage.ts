@@ -141,7 +141,9 @@ export const schoolProfileFields = z.object({
   unebRanking: optText(60),
   subjectsOLevel: names(40),
   combType: pick(COMB_TYPES),
+  /** All of them; `combinationsArts` says which are Arts, the rest are Sciences. Left out: worked out from the letters. */
   combinationsALevel: names(40),
+  combinationsArts: z.array(z.string().trim().max(60)).max(40).optional(),
   vocationalStatus: pick(VOCATIONAL_STATUSES),
   vocationalSubjects: names(30),
   address: listingBase.address,

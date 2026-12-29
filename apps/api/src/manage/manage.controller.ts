@@ -111,13 +111,15 @@ export class ManageController {
   @Get()
   async get(@CurrentUser() user: RequestUser, @Param('kind') raw: string, @Query('id') qid?: string) {
     const { kind, id } = await this.ctx(user, raw, qid);
-    return kind === 'school' ? this.manage.getSchool(id) : this.manage.getInstitution(id);
+    return kind === 'school'
+      ? this.manage.getSchool(id, user.role === 'SUPER_ADMIN')
+      : this.manage.getInstitution(id, user.role === 'SUPER_ADMIN');
   }
 
   @Get('overview')
   async overview(@CurrentUser() user: RequestUser, @Param('kind') raw: string, @Query('id') qid?: string) {
     const { kind, id } = await this.ctx(user, raw, qid);
-    return this.manage.overview(kind, id);
+    return this.manage.overview(kind, id, user.role === 'SUPER_ADMIN');
   }
 
   @Patch('profile')
@@ -406,7 +408,7 @@ export class ManageController {
     @Query('id') qid?: string,
   ) {
     const { kind, id } = await this.ctx(user, raw, qid);
-    return this.manage.presignUpload(kind, id, b);
+    return this.manage.presignUpload(user, kind, id, b);
   }
 
   @Post('photos')

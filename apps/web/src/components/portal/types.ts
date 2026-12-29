@@ -1,4 +1,4 @@
-import { ADMIN_SCHOOLS, actingSchool } from '@/lib/acting';
+import { ADMIN_BASE, acting } from '@/lib/acting';
 export type Kind = 'school' | 'institution';
 
 export interface Photo {
@@ -113,6 +113,8 @@ interface Base {
   rejectionReason: string | null;
   hasPendingChanges: boolean;
   planCode: 'FREE' | 'STANDARD' | 'FEATURED';
+  /** Which plan's fields can be filled in: Premium for the super admin (free), else the listing's own plan. */
+  editPlan: 'FREE' | 'STANDARD' | 'FEATURED';
   photoLimit: number;
   logoUrl: string | null;
   /** The logo is the version made clearer by AI. */
@@ -222,6 +224,6 @@ export const people = (kind: Kind) =>
     : { one: 'student', many: 'students', Many: 'Students' };
 
 export const base = (kind: Kind) => {
-  const id = kind === 'school' ? actingSchool() : null;
-  return id ? `${ADMIN_SCHOOLS}/${id}` : `/dashboard/${kind}`;
+  const on = acting();
+  return on?.kind === kind ? `${ADMIN_BASE[kind]}/${on.id}` : `/dashboard/${kind}`;
 };

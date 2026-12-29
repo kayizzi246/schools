@@ -55,6 +55,7 @@ import {
   AWARD_SUGGESTIONS,
   FACULTIES,
   instituteOptions,
+  isArtsCombination,
   institutionGroup,
   type InstituteType,
 } from '@edu/shared';
@@ -89,7 +90,8 @@ const opts = (v: readonly string[]) => v.map((x) => ({ value: x, label: label(x)
 /** One-click suggestions under the subject fields: the owner's lists; any other can be typed. */
 const SUGGEST = {
   subjectsOLevel: SUBJECT_SUGGESTIONS,
-  combinationsALevel: Object.keys(COMBINATIONS),
+  combinationsScience: Object.keys(COMBINATIONS).filter((c) => !isArtsCombination(c)),
+  combinationsArts: Object.keys(COMBINATIONS).filter(isArtsCombination),
   vocationalSubjects: [
     'Carpentry',
     'Cookery',
@@ -105,7 +107,8 @@ const SUGGEST = {
 /** Subject lists are edited as comma-separated text and sent as arrays. */
 const LIST_FIELDS = [
   'subjectsOLevel',
-  'combinationsALevel',
+  'combinationsScience',
+  'combinationsArts',
   'vocationalSubjects',
   'academicUnits',
   'awards',
@@ -155,7 +158,8 @@ const EMPTY: Record<Kind, Form> = {
     unebRanking: '',
     subjectsOLevel: '',
     combType: '',
-    combinationsALevel: '',
+    combinationsScience: '',
+    combinationsArts: '',
     vocationalStatus: '',
     vocationalSubjects: '',
     bursarPhone: '',
@@ -195,7 +199,7 @@ const levelsOf = (f: Form): SchoolLevel[] =>
   f.type
     ? levelsOfType(f.type as SchoolType, {
         levels: (f.levels as SchoolLevel[]) ?? [],
-        combinations: toList(f.combinationsALevel),
+        combinations: [...toList(f.combinationsScience), ...toList(f.combinationsArts)],
         combType: f.combType as string,
       })
     : [];
@@ -232,6 +236,12 @@ export function ProfileForm({
   }>('/lists');
   const toForm = (init?: Record<string, unknown>) => {
     const start = { ...EMPTY[kind], ...(init ?? {}) } as Form;
+    // One list is saved, with which of them are Arts; the form has a box for each (owner, 2026-12-29).
+    if (Array.isArray(start.combinationsALevel)) {
+      const arts = (start.combinationsArts as string[]) || [];
+      start.combinationsScience = (start.combinationsALevel as string[]).filter((c) => !arts.includes(c));
+      delete start.combinationsALevel;
+    }
     for (const k of Object.keys(start)) if (start[k] === null && !['lat', 'lng'].includes(k)) start[k] = '';
     for (const k of LIST_FIELDS) if (Array.isArray(start[k])) start[k] = (start[k] as string[]).join(', ');
     return start;
@@ -251,6 +261,7 @@ export function ProfileForm({
     ...Object.fromEntries(LIST_FIELDS.filter((k) => k in f).map((k) => [k, toList(f[k])])),
     ...(kind === 'school'
       ? {
+          combinationsALevel: [...toList(f.combinationsScience), ...toList(f.combinationsArts)],
           // An answer from before the lists changed (e.g. mixed boarding) stays until another is chosen.
           ...(f.curriculum ? { curricula: undefined } : {}),
           ...(f.category ? { boardingType: undefined, gender: undefined } : {}),
@@ -340,6 +351,9 @@ export function ProfileForm({
           plan={plan}
           head={head}
           districts={lists.data?.districts ?? []}
+          facilities={
+            mode === 'admin' || Array.isArray(initial?.facilities) ? (lists.data?.facilities ?? []) : []
+          }
         />
       )}
       {kind === 'institution' && (
@@ -658,6 +672,7 @@ function SchoolParts({
   plan,
   head,
   districts,
+  facilities,
   fees,
 }: {
   f: Form;
@@ -668,6 +683,8 @@ function SchoolParts({
   /** Between "School" and "Bursaries & UNEB". */
   fees?: React.ReactNode;
   districts: { slug: string; name: string }[];
+  /** To tick; empty for a school's own team: only the super admin fills them in (owner, 2026-12-29). */
+  facilities: { slug: string; name: string }[];
 }) {
   // A primary school has just "Subjects"; until a type is chosen the box reads O-Level.
   const levels = levelsOf(f);
@@ -676,7 +693,7 @@ function SchoolParts({
   const aLevel =
     !levels.length ||
     levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL') ||
-    Boolean(f.combinationsALevel || (f.combType && f.combType !== 'NOT_APPLICABLE'));
+    Boolean(f.combinationsScience || f.combinationsArts || (f.combType && f.combType !== 'NOT_APPLICABLE'));
   const select = (
     k: string,
     text: string,
@@ -754,6 +771,16 @@ function SchoolParts({
           {select('ownership', 'Ownership', Landmark, OWNERSHIP_OPTIONS)}
           {select('country', 'Country', Flag, opts(COUNTRIES))}
         </div>
+        {facilities.length > 0 && (
+          <CheckGroup
+            legend="Facilities"
+            columns={4}
+            options={facilities.map((x) => ({ value: x.slug, label: x.name }))}
+            value={(f.facilities as string[]) ?? []}
+            onChange={set('facilities')}
+            error={errors.facilities}
+          />
+        )}
       </FormSection>
 
       {fees}
@@ -799,13 +826,23 @@ function SchoolParts({
             {aLevel && (
               <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
                 {select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
+                {/* Sciences and Arts apart (owner, 2026-12-29). */}
                 <TagField
-                  label="A-Level combinations"
-                  value={f.combinationsALevel as string}
-                  onChange={set('combinationsALevel')}
+                  label="Sciences combinations"
+                  value={f.combinationsScience as string}
+                  onChange={set('combinationsScience')}
                   error={errors.combinationsALevel}
                   placeholder="e.g. PCM"
-                  suggestions={SUGGEST.combinationsALevel}
+                  suggestions={SUGGEST.combinationsScience}
+                  className="md:col-start-1"
+                />
+                <TagField
+                  label="Arts combinations"
+                  value={f.combinationsArts as string}
+                  onChange={set('combinationsArts')}
+                  error={errors.combinationsArts}
+                  placeholder="e.g. HEG"
+                  suggestions={SUGGEST.combinationsArts}
                 />
               </SubjectBlock>
             )}

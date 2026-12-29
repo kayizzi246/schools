@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useContext } from 'react';
 import { ChevronRight, Images, School, Wallet } from 'lucide-react';
 import { formatUGX } from '@edu/shared';
-import { Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
+import { InPart, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
 import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
 import { base, type Kind, type SchoolData } from './types';
@@ -49,7 +50,7 @@ export function PortalProfile({ kind }: { kind: Kind }) {
         head={data.kind === 'school' ? <SchoolHead s={data} /> : undefined}
         initial={data.profile}
         onSaved={reload}
-        plan={data.kind === 'school' ? data.planCode : undefined}
+        plan={data.kind === 'school' ? data.editPlan : undefined}
       />
     </>
   );
@@ -57,6 +58,7 @@ export function PortalProfile({ kind }: { kind: Kind }) {
 
 /** Logo, school number and the way to the pictures and fees, which have pages of their own. */
 function SchoolHead({ s }: { s: SchoolData }) {
+  const inPart = useContext(InPart);
   const amounts = s.fees.map((f) => Number(f.tuitionUGX));
   const [from, to] = [Math.min(...amounts), Math.max(...amounts)];
   const links = [
@@ -91,7 +93,7 @@ function SchoolHead({ s }: { s: SchoolData }) {
       {links.map((l) => (
         <Link
           key={l.href}
-          href={`${base('school')}/${l.href}`}
+          href={inPart ? `#part-${l.href}` : `${base('school')}/${l.href}`}
           className="step-tile group flex items-center gap-3 rounded-[14px] p-3"
         >
           <l.icon className="size-6 shrink-0" aria-hidden />

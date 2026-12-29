@@ -172,6 +172,13 @@ export class AdminController {
     return this.schools.remove(user, id);
   }
 
+  /** Every university and institute, to find and edit (/manage/institution?id=). */
+  @Get('institutions')
+  @Auth('SUPER_ADMIN')
+  listInstitutions(@Query() query: Record<string, string>) {
+    return this.schools.listInstitutions(adminSchoolList.parse(query));
+  }
+
   @Post('institutions')
   @Auth('SUPER_ADMIN')
   addInstitution(

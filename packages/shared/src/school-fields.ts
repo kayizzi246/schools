@@ -214,3 +214,13 @@ export const COMBINATIONS: Record<string, string> = {
   PCM: 'Physics, Chemistry, Maths',
   PEM: 'Physics, Economics, Maths',
 };
+
+/**
+ * Arts or Sciences (owner, 2026-12-29: shown apart) for a combination nobody sorted yet, e.g. from the Access file.
+ * Physics or Biology, or Chemistry with Maths, makes it a science. In the form each has a box of its own, and that wins.
+ */
+export function isArtsCombination(name: string): boolean {
+  const code = (name.trim().split(/[/\s]/)[0] ?? '').toUpperCase();
+  if (code.length > 4) return !/physics|chemistry|biology|science/i.test(name);
+  return !(/[PB]/.test(code) || (code.includes('C') && code.includes('M')));
+}

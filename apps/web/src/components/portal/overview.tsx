@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
-import { actingSchool } from '@/lib/acting';
+import { actingId } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { Rings, RollNumber } from '@/components/dashboard/animated';
 import { Empty, Kpi, KpiGrid, Loading, LoadError, PageHeader, Panel } from '@/components/dashboard/ui';
@@ -148,7 +148,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   if (error || !data) return <LoadError error={error} retry={reload} />;
 
   /** The super admin has the school's name, state and "Put online" in the band above. */
-  const helping = Boolean(actingSchool());
+  const helping = Boolean(actingId());
   const { listing, kpis, strength } = data;
   const live = listing.status === 'VERIFIED';
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;

@@ -115,6 +115,32 @@ export function schoolPlan(code: ListingPlanCode): SchoolPlanFeatures {
   return SCHOOL_PLAN_FEATURES[code] ?? SCHOOL_PLAN_FEATURES.FREE;
 }
 
+/**
+ * What the super admin puts on a school is free (owner, 2026-12-29). `School.freeFeatures` names what they added that
+ * the school's plan would hide; parents see that at the Premium level. The school's own team keeps the plan's limits.
+ */
+export function shownSchoolPlan(code: ListingPlanCode, free: readonly string[]): SchoolPlanFeatures {
+  const top = SCHOOL_PLAN_FEATURES.FEATURED;
+  const open = (Object.keys(top) as (keyof SchoolPlanFeatures)[]).filter((k) => free.includes(k));
+  return { ...schoolPlan(code), ...Object.fromEntries(open.map((k) => [k, top[k]])) };
+}
+
+/** `freeFeatures` after the super admin saved: true = something is there now, false = it was taken away. */
+export function freeFeaturesAfter(
+  code: ListingPlanCode,
+  free: readonly string[],
+  saved: Partial<Record<keyof SchoolPlanFeatures, boolean>>,
+): string[] {
+  const plan = schoolPlan(code);
+  const next = new Set(free);
+  for (const [k, there] of Object.entries(saved)) {
+    if (!there) next.delete(k);
+    // A feature of the paid plan stays with the plan. The number of photos is checked by the caller.
+    else if (k === 'photos' || !plan[k as keyof SchoolPlanFeatures]) next.add(k);
+  }
+  return [...next];
+}
+
 /** The cheapest plan that has a feature (for "Upgrade to …" notes). */
 export function planFor(feature: Exclude<keyof SchoolPlanFeatures, 'photos'>): ListingPlanCode {
   return (['FREE', 'STANDARD', 'FEATURED'] as const).find((c) => SCHOOL_PLAN_FEATURES[c][feature])!;

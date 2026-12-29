@@ -8,6 +8,7 @@ const SECTION_ROLES: Record<string, Role[]> = {
   // E-learning is sold by the platform only (owner, 2026-12-18).
   '/dashboard/provider': ['SUPER_ADMIN'],
   '/dashboard/admin/schools': ['SUPER_ADMIN'],
+  '/dashboard/admin/institutions': ['SUPER_ADMIN'],
   '/dashboard/admin': ['MODERATOR', 'SUPER_ADMIN'],
 };
 

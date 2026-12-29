@@ -78,6 +78,7 @@ for (const theme of ['light', 'dark'])
       '/admin/users',
       '/admin/schools',
       '/admin/schools/new',
+      '/admin/institutions',
       '/admin/reports',
       '/provider',
     ])

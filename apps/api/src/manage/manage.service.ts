@@ -16,6 +16,8 @@ import {
   planFor,
   schoolPlan,
   INSTITUTION_PHOTO_LIMIT,
+  freeFeaturesAfter,
+  isArtsCombination,
   categoryOf,
   categoryParts,
   curriculaOf,
@@ -179,7 +181,6 @@ export class ManageService {
             ...this.schoolData(s, d.id),
             slug,
             status: 'DRAFT',
-            facilities: { connect: (s.facilities ?? []).map((f) => ({ slug: f })) },
           },
         });
       } else {
@@ -236,6 +237,9 @@ export class ManageService {
       subjectsOLevel: s.subjectsOLevel,
       combType: s.combType ?? null,
       combinationsALevel: s.combinationsALevel,
+      combinationsArts: s.combinationsALevel.filter((c) =>
+        s.combinationsArts ? s.combinationsArts.includes(c) : isArtsCombination(c),
+      ),
       vocationalStatus: s.vocationalStatus ?? null,
       vocationalSubjects: s.vocationalSubjects,
       address: s.address,
@@ -363,8 +367,8 @@ export class ManageService {
     }));
   }
 
-  /** Everything the school editor needs, including items waiting for review. */
-  async getSchool(id: string) {
+  /** Everything the school editor needs, including items waiting for review. `admin`: no plan limits, and the facilities. */
+  async getSchool(id: string, admin = false) {
     const s = await this.prisma.school.findUnique({
       where: { id },
       include: {
@@ -378,6 +382,7 @@ export class ManageService {
       },
     });
     if (!s) throw new NotFoundException('School not found');
+    const editPlan: PlanCode = admin ? 'FEATURED' : s.planCode;
     const feesYear = s.fees[0]?.year ?? null;
     const pendingFees = await this.prisma.changeRequest.findFirst({
       where: { entity: 'School', entityId: id, section: 'fees', status: 'PENDING' },
@@ -392,8 +397,10 @@ export class ManageService {
       rejectionReason: s.rejectionReason,
       hasPendingChanges: s.hasPendingChanges,
       planCode: s.planCode,
-      photoLimit: photoLimit('school', s.planCode),
-      planFeatures: schoolPlan(s.planCode),
+      /** What the person editing may fill in: the super admin everything, for free (owner, 2026-12-29). */
+      editPlan,
+      photoLimit: photoLimit('school', editPlan),
+      planFeatures: schoolPlan(editPlan),
       videoUrl: s.videoUrl,
       videoFile: s.videoKey
         ? { url: publicUrl(s.videoKey), poster: s.videoPosterKey ? publicUrl(s.videoPosterKey) : null }
@@ -421,6 +428,7 @@ export class ManageService {
         subjectsOLevel: s.subjectsOLevel,
         combType: s.combType,
         combinationsALevel: s.combinationsALevel,
+        combinationsArts: s.combinationsArts,
         vocationalStatus: s.vocationalStatus,
         vocationalSubjects: s.vocationalSubjects,
         address: s.address,
@@ -432,6 +440,8 @@ export class ManageService {
         whatsapp: s.whatsapp,
         lat: s.lat,
         lng: s.lng,
+        // Only the super admin fills these in (owner, 2026-12-29).
+        ...(admin && { facilities: s.facilities.map((f) => f.slug) }),
         // What the type, category and curriculum stand for; also keeps an answer that is not on the new lists.
         levels: s.levels,
         boardingType: s.categoryKnown ? s.boardingType : undefined,
@@ -478,7 +488,7 @@ export class ManageService {
     };
   }
 
-  async getInstitution(id: string) {
+  async getInstitution(id: string, admin = false) {
     const i = await this.prisma.institution.findUnique({
       where: { id },
       include: {
@@ -510,7 +520,8 @@ export class ManageService {
       rejectionReason: i.rejectionReason,
       hasPendingChanges: i.hasPendingChanges,
       planCode: i.planCode,
-      photoLimit: photoLimit('institution', i.planCode),
+      editPlan: admin ? ('FEATURED' as const) : i.planCode,
+      photoLimit: photoLimit('institution', admin ? 'FEATURED' : i.planCode),
       logoUrl: i.logoKey ? publicUrl(i.logoKey) : null,
       logoAi: /-ai\.webp$/.test(i.logoKey ?? ''),
       imageAi: MediaService.aiEnabled(),
@@ -581,7 +592,7 @@ export class ManageService {
   }
 
   /** Dashboard home: KPIs, profile strength, 30-day series (paid plans), latest enquiries. */
-  async overview(kind: Kind, id: string) {
+  async overview(kind: Kind, id: string, admin = false) {
     const select = {
       id: true,
       name: true,
@@ -674,7 +685,7 @@ export class ManageService {
           select: { id: true, name: true },
         })
       : [];
-    const fullAnalytics = l.planCode !== 'FREE';
+    const fullAnalytics = admin || l.planCode !== 'FREE';
     const week = await this.week(kind, id, strength.score, l.reviewCount);
     const paid = await this.prisma.subscription.findFirst({
       where: { ...this.where(kind, id), ...waiting },
@@ -816,18 +827,27 @@ export class ManageService {
   ) {
     const d = await this.district(input.districtSlug);
     const l = await this.listing(kind, id);
-    if (l.status === 'SUSPENDED') throw new ForbiddenException('This listing is suspended. Contact support.');
+    if (l.status === 'SUSPENDED' && user.role !== 'SUPER_ADMIN')
+      throw new ForbiddenException('This listing is suspended. Contact support.');
     if (kind === 'school') {
       const s = input as SchoolProfileInput;
       const before = await this.prisma.school.findUniqueOrThrow({
         where: { id },
         include: { facilities: { select: { slug: true } } },
       });
+      // Ticked by the super admin only; one that is not in our list is left out.
+      const facilities =
+        user.role === 'SUPER_ADMIN' && s.facilities
+          ? await this.prisma.facility.findMany({
+              where: { slug: { in: s.facilities } },
+              select: { id: true },
+            })
+          : undefined;
       await this.prisma.school.update({
         where: { id },
         data: {
           ...this.schoolData(s, d.id),
-          ...(s.facilities && { facilities: { set: s.facilities.map((f) => ({ slug: f })) } }),
+          ...(facilities && { facilities: { set: facilities } }),
         },
       });
       await this.audit.log({
@@ -838,6 +858,7 @@ export class ManageService {
         before: { ...this.pick(before, s), facilities: before.facilities.map((f) => f.slug) },
         after: s,
       });
+      await this.showFree(user, id, ManageService.profileFeatures(s));
     } else {
       const i = input as InstitutionProfileInput;
       const before = await this.prisma.institution.findUniqueOrThrow({ where: { id } });
@@ -1173,6 +1194,7 @@ export class ManageService {
         tx,
       );
     });
+    await this.showFree(user, id, { results: input.items.length > 0 });
     this.revalidate('school', await this.listing('school', id));
     return { ok: true };
   }
@@ -1236,13 +1258,14 @@ export class ManageService {
 
   /** The public "School profile" PDF parents can download (replaces the previous one). */
   async setProfileDoc(user: RequestUser, id: string, key: string, name: string) {
-    await this.assertSchoolFeature(id, 'flier');
+    await this.assertSchoolFeature(user, id, 'flier');
     await this.confirm('school', id, key, 'brochure');
     const before = await this.prisma.school.findUniqueOrThrow({
       where: { id },
       select: { profileDocKey: true, profileDocName: true },
     });
     await this.prisma.school.update({ where: { id }, data: { profileDocKey: key, profileDocName: name } });
+    await this.showFree(user, id, { flier: true });
     if (before.profileDocKey && before.profileDocKey !== key)
       await this.storage.remove('public', before.profileDocKey);
     await this.audit.log({
@@ -1264,6 +1287,7 @@ export class ManageService {
     });
     if (!before.profileDocKey) return { ok: true };
     await this.prisma.school.update({ where: { id }, data: { profileDocKey: null, profileDocName: null } });
+    await this.showFree(user, id, { flier: false });
     await this.storage.remove('public', before.profileDocKey);
     await this.audit.log({
       actorId: user.id,
@@ -1276,10 +1300,34 @@ export class ManageService {
     return { ok: true };
   }
 
-  /** Plan check for a school feature (owner's subscription model): explains which plan unlocks it. */
-  async assertSchoolFeature(id: string, feature: Parameters<typeof planFor>[0]) {
+  /** The plan features a saved profile fills in. */
+  static profileFeatures(s: SchoolProfileInput) {
+    return {
+      subjects:
+        s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0 ||
+        Boolean(s.combType && s.combType !== 'NOT_APPLICABLE'),
+      chat: Boolean(s.whatsapp),
+      map: s.lat != null && s.lng != null,
+    };
+  }
+
+  /** What the super admin puts on a school shows to parents without a paid plan (owner, 2026-12-29). */
+  private async showFree(user: RequestUser, id: string, saved: Parameters<typeof freeFeaturesAfter>[2]) {
+    if (user.role !== 'SUPER_ADMIN') return;
+    const s = await this.prisma.school.findUniqueOrThrow({
+      where: { id },
+      select: { planCode: true, freeFeatures: true },
+    });
+    await this.prisma.school.update({
+      where: { id },
+      data: { freeFeatures: freeFeaturesAfter(s.planCode, s.freeFeatures, saved) },
+    });
+  }
+
+  /** Plan check for a school feature (owner's subscription model): explains which plan unlocks it. Not for the super admin. */
+  async assertSchoolFeature(user: RequestUser, id: string, feature: Parameters<typeof planFor>[0]) {
     const l = await this.listing('school', id);
-    if (!schoolPlan(l.planCode)[feature])
+    if (user.role !== 'SUPER_ADMIN' && !schoolPlan(l.planCode)[feature])
       throw new ForbiddenException(
         `This comes with the ${PLAN_NAMES[planFor(feature)]} plan. Upgrade under Plan & payments.`,
       );
@@ -1288,7 +1336,7 @@ export class ManageService {
 
   /** Premium: a YouTube / Facebook / Vimeo link shown as a player on the school page. null removes the video (also an uploaded one). */
   async setVideo(user: RequestUser, id: string, url: string | null) {
-    const l = url ? await this.assertSchoolFeature(id, 'video') : await this.listing('school', id);
+    const l = url ? await this.assertSchoolFeature(user, id, 'video') : await this.listing('school', id);
     const before = await this.prisma.school.findUniqueOrThrow({
       where: { id },
       select: { videoUrl: true, videoKey: true, videoPosterKey: true, videoRawKey: true },
@@ -1297,6 +1345,7 @@ export class ManageService {
       where: { id },
       data: { videoUrl: url, videoKey: null, videoPosterKey: null, videoRawKey: null, videoError: null },
     });
+    await this.showFree(user, id, { video: Boolean(url) });
     for (const key of [before.videoKey, before.videoPosterKey])
       if (key) await this.storage.remove('public', key);
     if (before.videoRawKey) await this.storage.remove('private', before.videoRawKey);
@@ -1314,13 +1363,14 @@ export class ManageService {
 
   /** Premium: an uploaded video. Parents keep seeing the current video until the new one is compressed. */
   async uploadVideo(user: RequestUser, id: string, key: string) {
-    await this.assertSchoolFeature(id, 'video');
+    await this.assertSchoolFeature(user, id, 'video');
     await this.confirm('school', id, key, 'schoolVideo');
     const before = await this.prisma.school.findUniqueOrThrow({
       where: { id },
       select: { videoRawKey: true },
     });
     await this.prisma.school.update({ where: { id }, data: { videoRawKey: key, videoError: null } });
+    await this.showFree(user, id, { video: true });
     if (before.videoRawKey && before.videoRawKey !== key)
       await this.storage.remove('private', before.videoRawKey);
     await this.audit.log({
@@ -1366,10 +1416,13 @@ export class ManageService {
     return rest;
   }
 
-  /** New programme: live at once while the institution is not verified yet; otherwise PENDING until approved. */
+  /**
+   * New programme: live at once while the institution is not verified yet, or when the super admin adds it; otherwise
+   * PENDING until approved.
+   */
   async createProgramme(user: RequestUser, institutionId: string, p: ProgrammeInput) {
     const inst = await this.prisma.institution.findUniqueOrThrow({ where: { id: institutionId } });
-    const live = inst.status === 'VERIFIED';
+    const live = inst.status === 'VERIFIED' && user.role !== 'SUPER_ADMIN';
     const slug = await this.programmeSlug(p.name, inst.shortName, inst.name);
     const prog = await this.prisma.$transaction(async (tx) => {
       const facultyId = await ManageService.facultyId(tx, institutionId, p.facultyName, p.facultyField);
@@ -1402,6 +1455,7 @@ export class ManageService {
       return created;
     });
     await this.refreshScore('institution', institutionId);
+    if (!live) this.revalidate('institution', await this.listing('institution', institutionId));
     return { id: prog.id, slug: prog.slug, status: prog.status };
   }
 
@@ -1434,6 +1488,37 @@ export class ManageService {
       description: prog.description,
       careers: prog.careers,
     };
+    if (user.role === 'SUPER_ADMIN' && prog.status !== 'PUBLISHED') {
+      // Waiting or rejected: the super admin's version is live at once and closes the request.
+      await this.prisma.$transaction(async (tx) => {
+        await ManageService.applyProgramme(tx, institutionId, programmeId, p);
+        await tx.programme.update({ where: { id: programmeId }, data: { status: 'PUBLISHED' } });
+        await tx.changeRequest.updateMany({
+          where: { entity: 'Programme', entityId: programmeId, status: 'PENDING' },
+          data: {
+            status: 'APPROVED',
+            after: p as unknown as Prisma.InputJsonValue,
+            reviewedAt: new Date(),
+            reviewedById: user.id,
+          },
+        });
+        await this.refreshPending(tx, 'institution', institutionId);
+        await this.audit.log(
+          {
+            actorId: user.id,
+            entity: 'Programme',
+            entityId: programmeId,
+            action: 'update_programme',
+            before,
+            after: p,
+          },
+          tx,
+        );
+      });
+      this.audit.revalidate([`programme:${prog.slug}`, 'listings']);
+      this.revalidate('institution', await this.listing('institution', institutionId));
+      return { applied: true, pending: false };
+    }
     if (prog.status === 'PENDING' && inst.status === 'VERIFIED') {
       // Still a new programme waiting for review: update the waiting request instead of the row.
       await this.prisma.$transaction(async (tx) => {
@@ -1626,6 +1711,7 @@ export class ManageService {
   // ───────────────────────── photos & documents ─────────────────────────
 
   async presignUpload(
+    user: RequestUser,
     kind: Kind,
     id: string,
     req: { kind: UploadKind; contentType: string; size: number; filename: string },
@@ -1639,9 +1725,9 @@ export class ManageService {
       throw new BadRequestException(`Allowed file types: ${rule.types.join(', ')}`);
     if (req.size > rule.maxMB * 1024 * 1024)
       throw new BadRequestException(`Files must be under ${rule.maxMB} MB`);
-    if (upload === 'photo') await this.assertPhotoRoom(kind, id);
-    if (upload === 'brochure') await this.assertSchoolFeature(id, 'flier');
-    if (upload === 'schoolVideo') await this.assertSchoolFeature(id, 'video');
+    if (upload === 'photo') await this.assertPhotoRoom(user, kind, id);
+    if (upload === 'brochure') await this.assertSchoolFeature(user, id, 'flier');
+    if (upload === 'schoolVideo') await this.assertSchoolFeature(user, id, 'video');
     const bucket = bucketOf(upload);
     const key = this.storage.newKey(`${kind}s/${id}/${UPLOAD_DIR[upload]}`, req.filename);
     return {
@@ -1658,11 +1744,15 @@ export class ManageService {
     };
   }
 
-  private async assertPhotoRoom(kind: Kind, id: string) {
+  private async assertPhotoRoom(user: RequestUser, kind: Kind, id: string) {
     const l = await this.listing(kind, id);
     const count = await this.prisma.photo.count({ where: this.where(kind, id) });
-    const max = photoLimit(kind, l.planCode);
-    if (count >= max) throw new ForbiddenException(`Your plan allows ${max} photos. Upgrade for more.`);
+    const admin = user.role === 'SUPER_ADMIN';
+    const max = photoLimit(kind, admin ? 'FEATURED' : l.planCode);
+    if (count >= max)
+      throw new ForbiddenException(
+        admin ? `At most ${max} photos.` : `Your plan allows ${max} photos. Upgrade for more.`,
+      );
     return { l, count };
   }
 
@@ -1686,10 +1776,12 @@ export class ManageService {
 
   async addPhoto(user: RequestUser, kind: Kind, id: string, key: string, caption: string | null) {
     await this.confirm(kind, id, key, 'photo');
-    const { l, count } = await this.assertPhotoRoom(kind, id);
+    const { l, count } = await this.assertPhotoRoom(user, kind, id);
     const photo = await this.prisma.photo.create({
       data: { ...this.where(kind, id), key, caption, sortOrder: count, isCover: count === 0 },
     });
+    if (kind === 'school' && count + 1 > photoLimit(kind, l.planCode))
+      await this.showFree(user, id, { photos: true });
     await this.media.photo(photo.id);
     await this.audit.log({
       actorId: user.id,
@@ -1885,7 +1977,8 @@ export class ManageService {
 
   async inviteStaff(user: RequestUser, kind: Kind, id: string, input: { name: string; phone: string }) {
     const l = await this.listing(kind, id);
-    if (l.planCode === 'FREE') throw new ForbiddenException('Staff accounts come with the Standard plan.');
+    if (l.planCode === 'FREE' && user.role !== 'SUPER_ADMIN')
+      throw new ForbiddenException('Staff accounts come with the Standard plan.');
     const staffRole = kind === 'school' ? 'SCHOOL_STAFF' : 'INSTITUTION_STAFF';
     let u = await this.prisma.user.findUnique({ where: { phone: input.phone } });
     if (u && !['LEARNER', staffRole].includes(u.role))
@@ -1928,7 +2021,8 @@ export class ManageService {
     if (userId === user.id) throw new BadRequestException('You cannot remove yourself.');
     const m = await this.prisma.membership.findFirst({ where: { userId, ...this.where(kind, id) } });
     if (!m) throw new NotFoundException('Not on your team');
-    if (m.role === 'OWNER') throw new ForbiddenException('The owner cannot be removed.');
+    if (m.role === 'OWNER' && user.role !== 'SUPER_ADMIN')
+      throw new ForbiddenException('The owner cannot be removed.');
     await this.prisma.membership.delete({ where: { id: m.id } });
     await this.audit.log({
       actorId: user.id,

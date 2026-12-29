@@ -50,13 +50,14 @@ export class EnquiriesController {
   }
 
   @Get('inbox/institution')
-  @Auth('INSTITUTION_ADMIN', 'INSTITUTION_STAFF')
+  @Auth('INSTITUTION_ADMIN', 'INSTITUTION_STAFF', 'SUPER_ADMIN')
   async institutionInbox(
     @CurrentUser() user: RequestUser,
     @Query('status') status?: string,
     @Query('q') q?: string,
+    @Query('id') id?: string,
   ) {
-    const institutionId = await this.own.myInstitutionId(user);
+    const institutionId = id && user.role === 'SUPER_ADMIN' ? id : await this.own.myInstitutionId(user);
     return this.enquiries.inbox(user, { institutionId }, this.status(status), q);
   }
 

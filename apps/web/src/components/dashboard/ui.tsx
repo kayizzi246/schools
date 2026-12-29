@@ -59,6 +59,9 @@ export function firstName(name: string) {
   return second && TITLE.test(name.trim()) ? `${first} ${second}` : first;
 }
 
+/** True inside a page made of several pages (components/admin/listing-all.tsx): their titles are then second-level. */
+export const InPart = createContext(false);
+
 /**
  * Page header: the title with the page's actions on the right. On a section's home page `welcome` makes it "Welcome,
  * Sarah" on phones and tablets; wide screens have the greeting in the top bar.
@@ -81,12 +84,13 @@ export function PageHeader({
   // The name comes from the browser only: after mounting, so server and browser draw the same first page.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const Title = useContext(InPart) ? 'h2' : 'h1';
   const sub = intro ?? (home && welcome ? today : null);
   return (
     <div className={cn(home ? 'dash-band' : 'mb-5')}>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[25px] leading-tight text-ink md:text-[27px]">
+          <Title className="text-[25px] leading-tight font-[900] text-ink md:text-[27px]">
             {welcome ? (
               // Wide screens greet in the top bar already.
               <>
@@ -98,7 +102,7 @@ export function PageHeader({
             ) : (
               title
             )}
-          </h1>
+          </Title>
           {sub && (
             <div className={cn('mt-1.5 max-w-3xl text-[15px] leading-relaxed text-muted', home && 'min-h-6')}>
               {sub}

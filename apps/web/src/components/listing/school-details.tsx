@@ -120,6 +120,7 @@ const chip = 'rounded-full bg-white px-3 py-1.5 text-[15px] font-semibold text-i
 export function SchoolSubjects({
   subjects,
   combinations,
+  arts,
   combType,
   vocational,
   oLevel,
@@ -128,6 +129,8 @@ export function SchoolSubjects({
   oLevel: boolean;
   subjects: string[];
   combinations: string[];
+  /** Those of `combinations` that are Arts. */
+  arts: string[];
   combType: string | null;
   vocational: string[];
 }) {
@@ -160,18 +163,34 @@ export function SchoolSubjects({
               </span>
             )}
           </h3>
-          {combinations.length > 0 && (
-            <ul className="mt-3 grid gap-2 min-[480px]:grid-cols-2 lg:grid-cols-3">
-              {combinations.map((c) => (
-                <li key={c} className="rounded-[12px] bg-white px-3.5 py-2.5">
-                  <span className="block text-[17px] font-extrabold text-[#4c1d95]">{c}</span>
-                  {COMBINATIONS[c.toUpperCase()] && (
-                    <span className="block text-[13.5px] text-muted">{COMBINATIONS[c.toUpperCase()]}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          {/* Sciences and Arts apart (owner, 2026-12-29). */}
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {(
+              [
+                ['Sciences', combinations.filter((c) => !arts.includes(c))],
+                ['Arts', combinations.filter((c) => arts.includes(c))],
+              ] as const
+            ).map(
+              ([title, items]) =>
+                items.length > 0 && (
+                  <div key={title} className="mt-3">
+                    <h4 className="mb-2 text-[15px] font-bold text-[#4c1d95]">{title}</h4>
+                    <ul aria-label={title} className="space-y-2">
+                      {items.map((c) => (
+                        <li key={c} className="rounded-[12px] bg-white px-3.5 py-2.5">
+                          <span className="block text-[17px] font-extrabold text-[#4c1d95]">{c}</span>
+                          {COMBINATIONS[c.toUpperCase()] && (
+                            <span className="block text-[13.5px] text-muted">
+                              {COMBINATIONS[c.toUpperCase()]}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+            )}
+          </div>
         </div>
       )}
       {group('Vocational subjects', Wrench, vocational)}

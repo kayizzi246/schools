@@ -28,6 +28,7 @@ import { LocationMap } from '@/components/listing/location-map';
 import {
   ActivitiesBlock,
   Applications,
+  FacilitiesGallery,
   FeesPivot,
   SchoolContact,
   PersonnelGrid,
@@ -114,9 +115,18 @@ interface School {
   reviewCount: number;
   responseTimeMins: number | null;
   minFeeUGX: number | null;
-  photos: { url: string; thumb: string; caption: string | null; facilitySlug: string | null }[];
+  photos: {
+    url: string;
+    medium: string;
+    thumb: string;
+    ratio: number | null;
+    caption: string | null;
+    facilitySlug: string | null;
+  }[];
+  facilities?: { slug: string; name: string }[];
   subjectsOLevel: string[];
   combinationsALevel: string[];
+  combinationsArts?: string[];
   vocationalSubjects: string[];
   profileDoc: { name: string; url: string } | null;
   personnel: Person[];
@@ -224,7 +234,42 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <BackButton fallback="/schools" label="Back to schools" />
         <ManageHere kind="school" id={s.id} />
       </div>
-      <PhotoHero name={s.name} photos={s.photos} className="mt-3" />
+      {/* The name first, then the photos (owner, 2026-12-29). */}
+      <div className="mt-3">
+        <ListingHead
+          badges={
+            <>
+              {s.verified && <Badge tone="green">Verified</Badge>}
+              {s.isFeatured && <Badge tone="amber">Featured</Badge>}
+            </>
+          }
+          title={s.name}
+          place={place}
+          // Lowest to highest, one size, no "per term" (owner, 2026-12-28); the fees table says it.
+          price={
+            s.minFeeUGX === null
+              ? null
+              : topFee > s.minFeeUGX
+                ? `${ugx(s.minFeeUGX)} to ${ugx(topFee)}`
+                : ugx(s.minFeeUGX)
+          }
+          actions={
+            <>
+              <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
+              <CompareButton
+                id={s.id}
+                name={s.name}
+                category="schools"
+                size="md"
+                label="Compare"
+                className={profileAction}
+              />
+              <ShareButton title={s.name} path={`/schools/${s.slug}`} className={profileAction} />
+            </>
+          }
+        />
+      </div>
+      <PhotoHero name={s.name} photos={s.photos} className="mt-4" />
       {!s.verified && (
         <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
@@ -234,41 +279,8 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <ListingColumns
         main={
           <>
-            <ListingHead
-              badges={
-                <>
-                  {s.verified && <Badge tone="green">Verified</Badge>}
-                  {s.isFeatured && <Badge tone="amber">Featured</Badge>}
-                </>
-              }
-              title={s.name}
-              place={place}
-              // Lowest to highest, one size, no "per term" (owner, 2026-12-28); the fees table says it.
-              price={
-                s.minFeeUGX === null
-                  ? null
-                  : topFee > s.minFeeUGX
-                    ? `${ugx(s.minFeeUGX)} to ${ugx(topFee)}`
-                    : ugx(s.minFeeUGX)
-              }
-              actions={
-                <>
-                  <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />
-                  <CompareButton
-                    id={s.id}
-                    name={s.name}
-                    category="schools"
-                    size="md"
-                    label="Compare"
-                    className={profileAction}
-                  />
-                  <ShareButton title={s.name} path={`/schools/${s.slug}`} className={profileAction} />
-                </>
-              }
-            />
-
             {/* One block straight after the name (owner, 2026-12-28; before: coloured boxes, then more below). */}
-            <Part id="about" title="School details">
+            <Part id="about" title="School details" className="mt-0 md:mt-0">
               <SchoolDetails s={s} facts={topFacts} />
             </Part>
 
@@ -319,9 +331,16 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   oLevel={s.levels.includes('O_LEVEL')}
                   subjects={s.subjectsOLevel}
                   combinations={s.combinationsALevel}
+                  arts={s.combinationsArts ?? []}
                   combType={s.combType}
                   vocational={s.vocationalSubjects}
                 />
+              </Part>
+            )}
+
+            {Boolean(s.facilities?.length) && (
+              <Part id="facilities" title="Facilities">
+                <FacilitiesGallery facilities={s.facilities!} photos={[]} />
               </Part>
             )}
 

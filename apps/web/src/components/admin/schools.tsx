@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { SchoolLevel } from '@edu/shared';
 import {
@@ -24,11 +25,12 @@ import { FeeLines, feesOf, fillClasses, newLine, type FeeLine } from '@/componen
 import { ProfileForm } from '@/components/portal/profile-form';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ADMIN_SCHOOLS } from '@/lib/acting';
+import { ADMIN_INSTITUTIONS, ADMIN_SCHOOLS } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
 import { label, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { INFO_PARTS } from './school-sections-list';
 
 // ───────────────────────── add one school ─────────────────────────
 
@@ -37,7 +39,7 @@ const NO_FEES: FeeLine[] = [newLine()];
 /** The super admin adds a school; it is live at once (owner, 2026-12-18). */
 export function AdminAddSchool() {
   const [lines, setLines] = useState<FeeLine[]>(NO_FEES);
-  const [added, setAdded] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const router = useRouter();
   const fees = () => {
     const rows = feesOf(lines);
     return rows.length ? { fees: rows, feeYear: new Date().getFullYear() } : {};
@@ -49,17 +51,16 @@ export function AdminAddSchool() {
         intro="It goes live when you save."
         actions={<AddTabs on="school" />}
       />
-      <AddedToday list={added} path="/schools" />
       <ProfileForm
         kind="school"
         mode="admin"
         onSaved={(c) => {
-          if (c) setAdded((a) => [{ id: c.id, name: c.name, slug: c.slug }, ...a]);
-          setLines(NO_FEES);
+          if (c) router.push(`${ADMIN_SCHOOLS}/${c.id}/photos?new`);
         }}
         extraPayload={fees}
         extra={(school) => <NewSchoolFees {...school} lines={lines} onChange={setLines} />}
       />
+      <NextParts kind="school" />
     </>
   );
 }
@@ -95,7 +96,7 @@ function NewSchoolFees({
 
 /** The same for a university or institute (owner's Access form "FrmInstitutes"). */
 export function AdminAddInstitution() {
-  const [added, setAdded] = useState<{ name: string; slug: string }[]>([]);
+  const router = useRouter();
   return (
     <>
       <PageHeader
@@ -103,14 +104,14 @@ export function AdminAddInstitution() {
         intro="It goes live when you save."
         actions={<AddTabs on="institution" />}
       />
-      <AddedToday list={added} path="/institutions" />
       <ProfileForm
         kind="institution"
         mode="admin"
         onSaved={(c) => {
-          if (c) setAdded((a) => [{ name: c.name, slug: c.slug }, ...a]);
+          if (c) router.push(`${ADMIN_INSTITUTIONS}/${c.id}/photos?new`);
         }}
       />
+      <NextParts kind="institution" />
     </>
   );
 }
@@ -139,32 +140,17 @@ function AddTabs({ on }: { on: 'school' | 'institution' }) {
   );
 }
 
-function AddedToday({ list, path }: { list: { id?: string; name: string; slug: string }[]; path: string }) {
-  if (!list.length) return null;
+/** Pictures need a saved page first, so the rest opens on the same page after saving. */
+function NextParts({ kind }: { kind: 'school' | 'institution' }) {
   return (
-    <div className="mb-4">
-      <FormAlert tone="success">
-        Added:{' '}
-        {list.map((s, i) => (
-          <span key={s.slug}>
-            {i > 0 && ', '}
-            <Link href={`${path}/${s.slug}`} target="_blank" className="font-semibold underline">
-              {s.name}
-            </Link>
-            {s.id && (
-              <>
-                {' '}
-                (
-                <Link href={`${ADMIN_SCHOOLS}/${s.id}/photos`} className="font-semibold underline">
-                  add photos and more
-                </Link>
-                )
-              </>
-            )}
-          </span>
-        ))}
-      </FormAlert>
-    </div>
+    <p className="mt-4 text-[15px] text-muted">
+      After saving, the rest opens on one page:{' '}
+      {INFO_PARTS[kind]
+        .filter((p) => p.key !== 'profile' && p.key !== 'fees')
+        .map((p) => p.label)
+        .join(', ')}
+      .
+    </p>
   );
 }
 

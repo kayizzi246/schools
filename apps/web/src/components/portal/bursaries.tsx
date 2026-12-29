@@ -13,7 +13,7 @@ import { api } from '@/lib/api';
 import { coverText } from '@/lib/bursary';
 import { date, labels } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
-import { actingSchool } from '@/lib/acting';
+import { actingId } from '@/lib/acting';
 import { NeedsListing } from './pages';
 import type { Kind } from './types';
 import { useListing } from './use-listing';
@@ -116,7 +116,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
     if (ok) {
       setEditing(null);
       setDone(
-        actingSchool()
+        actingId()
           ? 'Saved. It is live.'
           : 'Saved. Our team checks bursaries within 2 working days; we will let you know.',
       );
@@ -135,7 +135,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
       <PageHeader
         title="Bursaries"
         intro={
-          actingSchool()
+          actingId()
             ? 'They go live when you save.'
             : 'Our team checks each one, and every change, before it shows.'
         }
@@ -214,7 +214,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
             <FormAlert>{submit.error}</FormAlert>
             {editing.id && (
               <p className="mb-3 rounded-[9px] bg-warn-bg px-3 py-2 text-sm text-warn">
-                {actingSchool()
+                {actingId()
                   ? 'Your changes go live when you save.'
                   : 'Saving changes takes this bursary out of the directory until our team checks it again.'}
               </p>
@@ -301,11 +301,7 @@ export function PortalBursaries({ kind }: { kind: Kind }) {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button onClick={() => void save()} disabled={submit.pending}>
                 <CalendarClock className="size-4" aria-hidden />
-                {submit.pending
-                  ? 'Saving…'
-                  : actingSchool()
-                    ? 'Save and go live'
-                    : 'Save and send for checking'}
+                {submit.pending ? 'Saving…' : actingId() ? 'Save and go live' : 'Save and send for checking'}
               </Button>
               <Button variant="outline" onClick={() => setEditing(null)} disabled={submit.pending}>
                 Cancel

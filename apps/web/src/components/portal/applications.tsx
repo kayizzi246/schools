@@ -7,9 +7,10 @@ import { APPLICATION_STATUSES, type ApplicationStatus } from '@edu/shared';
 import { TextField } from '@/components/dashboard/fields';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { Empty, Loading, LoadError, PageHeader, Panel, Tabs, Toast } from '@/components/dashboard/ui';
-import { FormAlert } from '@/components/forms';
+import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { actingId } from '@/lib/acting';
 import { ApiError, api } from '@/lib/api';
 import { ago, date, label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -52,15 +53,18 @@ export function SchoolApplications() {
     items: Application[];
     counts: Record<string, number>;
     accepting: boolean;
+    byPlan: boolean;
     planName: string;
   }>(`/applications/school${status ? `?status=${status}` : ''}`);
+  const acting = Boolean(actingId());
   const total = data ? Object.values(data.counts).reduce((a, c) => a + c, 0) : undefined;
   const b = `${base('school')}/applications`;
 
   return (
     <>
       <PageHeader title="Applications" intro="Accept or decline: parents get a message." />
-      {data && !data.accepting && (
+      {data && acting && !data.byPlan && <OpenApplications on={data.accepting} onChange={reload} />}
+      {data && !data.accepting && !acting && (
         <UpgradeCard to="STANDARD" title="Let parents apply online" className="mb-3">
           You get the applications here.
         </UpgradeCard>
@@ -102,6 +106,27 @@ export function SchoolApplications() {
         </>
       )}
     </>
+  );
+}
+
+/** The super admin lets parents apply without a paid plan (owner, 2026-12-29). */
+function OpenApplications({ on, onChange }: { on: boolean; onChange: () => void }) {
+  const { pending, error, run } = useSubmit();
+  const save = async () => {
+    if (await run(() => api('/applications/school/open', { method: 'PUT', json: { on: !on } }))) onChange();
+  };
+  return (
+    <Panel className="mb-3">
+      <FormAlert>{error}</FormAlert>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-semibold">
+          {on ? 'Parents can apply online, for free.' : 'Parents cannot apply online yet.'}
+        </p>
+        <Button variant={on ? 'outline' : 'navy'} onClick={() => void save()} disabled={pending}>
+          {pending ? 'Saving…' : on ? 'Turn off' : 'Turn on for free'}
+        </Button>
+      </div>
+    </Panel>
   );
 }
 

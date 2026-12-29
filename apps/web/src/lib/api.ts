@@ -1,5 +1,5 @@
 /** Browser-side API client. Sends cookies; on 401 tries one silent refresh, then retries. */
-import { forSchool } from './acting';
+import { forListing } from './acting';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
@@ -33,7 +33,7 @@ export async function api<T = unknown>(
   init: RequestInit & { json?: unknown } = {},
   retry = true,
 ): Promise<T> {
-  const path = forSchool(address);
+  const path = forListing(address);
   const { json, headers, ...rest } = init;
   const method = (rest.method ?? 'GET').toUpperCase();
   const read = method === 'GET' || method === 'HEAD';

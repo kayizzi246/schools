@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { AdminSchoolInput, InstitutionProfileInput } from '@edu/shared';
+import { freeFeaturesAfter, type AdminSchoolInput, type InstitutionProfileInput } from '@edu/shared';
 import type { Prisma } from '@edu/db';
 import { z } from 'zod';
 import { AuditService } from '../audit/audit.service';
@@ -175,6 +175,58 @@ export class AdminSchoolsService {
           imageUrl: key ? publicUrl(key) : null,
           photos: _count.photos,
           team: _count.memberships,
+        };
+      }),
+    };
+  }
+
+  /** Every university and institute for the page "Institutions", 25 a page (owner, 2026-12-29). */
+  async listInstitutions(p: AdminSchoolList) {
+    const text = p.q && { contains: p.q, mode: 'insensitive' as const };
+    const where: Prisma.InstitutionWhereInput = {
+      ...(p.district && { district: { slug: p.district } }),
+      ...(p.status && { status: p.status }),
+      ...(text && {
+        OR: [
+          { name: text },
+          { shortName: text },
+          ...(phoneTail(p.q!) ? [{ phone: { contains: phoneTail(p.q!)! } }] : []),
+        ],
+      }),
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.institution.count({ where }),
+      this.prisma.institution.findMany({
+        where,
+        orderBy: ORDER[p.sort],
+        skip: (p.page - 1) * LIST_SIZE,
+        take: LIST_SIZE,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+          planCode: true,
+          logoKey: true,
+          profileScore: true,
+          hasPendingChanges: true,
+          district: { select: { name: true } },
+          photos: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { key: true } },
+          _count: { select: { programmes: { where: { status: 'PUBLISHED' } } } },
+        },
+      }),
+    ]);
+    return {
+      total,
+      page: p.page,
+      pageSize: LIST_SIZE,
+      items: rows.map(({ logoKey, photos, district, _count, ...i }) => {
+        const key = logoKey ?? photos[0]?.key;
+        return {
+          ...i,
+          district: district.name,
+          imageUrl: key ? publicUrl(key) : null,
+          programmes: _count.programmes,
         };
       }),
     };
@@ -389,6 +441,8 @@ export class AdminSchoolsService {
           slug,
           status: 'VERIFIED',
           verifiedAt: new Date(),
+          // What the super admin puts in shows without a paid plan (owner, 2026-12-29).
+          freeFeatures: freeFeaturesAfter('FREE', [], ManageService.profileFeatures(input)),
           facilities: { connect: (input.facilities ?? []).map((f) => ({ slug: f })) },
         },
         select: { id: true },

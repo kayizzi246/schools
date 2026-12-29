@@ -1,61 +1,55 @@
 'use client';
 
-import { SchoolAdmissions } from '@/components/portal/admissions';
+import { EnquiryThread } from '@/components/dashboard/enquiry-thread';
 import { AnalyticsPage } from '@/components/portal/analytics';
 import { SchoolApplications } from '@/components/portal/applications';
-import { PortalBursaries } from '@/components/portal/bursaries';
-import { SchoolFees } from '@/components/portal/fees';
+import { ProgrammeImport } from '@/components/portal/import';
 import { PortalInbox } from '@/components/portal/inbox';
 import { PortalOverview } from '@/components/portal/overview';
-import { PortalProfile } from '@/components/portal/pages';
-import { PortalPhotos } from '@/components/portal/photos';
 import { PlansPage } from '@/components/portal/plans';
-import { SchoolActivities, SchoolPersonnel, SchoolResults } from '@/components/portal/school-sections';
 import { StaffPage } from '@/components/portal/staff';
-import { EnquiryThread } from '@/components/dashboard/enquiry-thread';
-import { ADMIN_SCHOOLS } from '@/lib/acting';
+import { ADMIN_BASE } from '@/lib/acting';
+import { ListingAll } from './listing-all';
 import { OwnerForm } from './queue';
-import type { SchoolSectionKey } from './school-sections-list';
+import { isInfo, type ListingKind, type SectionKey } from './school-sections-list';
 
-/** One page of the school's dashboard, for the super admin. The same parts, so both always have the same fields. */
-export function SchoolSection({ id, name, item }: { id: string; name: SchoolSectionKey; item?: string }) {
+/** One tab of a school or institution for the super admin. The same parts as its own team has, so nothing differs. */
+export function ListingSection({
+  kind,
+  id,
+  name,
+  item,
+}: {
+  kind: ListingKind;
+  id: string;
+  name: SectionKey;
+  item?: string;
+}) {
+  if (name === 'programmes' && item) return <ProgrammeImport />;
+  if (isInfo(kind, name)) return <ListingAll kind={kind} focus={name} />;
   switch (name) {
     case '':
-      return <PortalOverview kind="school" />;
-    case 'profile':
-      return <PortalProfile kind="school" />;
-    case 'photos':
-      return <PortalPhotos kind="school" />;
-    case 'fees':
-      return <SchoolFees />;
-    case 'admissions':
-      return <SchoolAdmissions />;
-    case 'results':
-      return <SchoolResults />;
-    case 'activities':
-      return <SchoolActivities />;
-    case 'personnel':
-      return <SchoolPersonnel />;
-    case 'bursaries':
-      return <PortalBursaries kind="school" />;
+      return <PortalOverview kind={kind} />;
     case 'enquiries':
       return item ? (
-        <EnquiryThread id={item} back={`${ADMIN_SCHOOLS}/${id}/enquiries`} />
+        <EnquiryThread id={item} back={`${ADMIN_BASE[kind]}/${id}/enquiries`} />
       ) : (
-        <PortalInbox kind="school" />
+        <PortalInbox kind={kind} />
       );
     case 'applications':
       return <SchoolApplications />;
     case 'staff':
       return (
         <div className="space-y-4">
-          <StaffPage kind="school" />
-          <OwnerForm kind="school" id={id} />
+          <StaffPage kind={kind} />
+          <OwnerForm kind={kind} id={id} />
         </div>
       );
     case 'plans':
-      return <PlansPage kind="school" />;
+      return <PlansPage kind={kind} />;
     case 'analytics':
-      return <AnalyticsPage kind="school" />;
+      return <AnalyticsPage kind={kind} />;
+    default:
+      return null;
   }
 }

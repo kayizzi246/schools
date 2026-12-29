@@ -2,7 +2,9 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import type { ApplicationStatus, Prisma } from '@edu/db';
 import {
   PLAN_NAMES,
+  freeFeaturesAfter,
   schoolPlan,
+  shownSchoolPlan,
   type ApplicationUpdateInput,
   type SchoolApplicationInput,
 } from '@edu/shared';
@@ -55,11 +57,12 @@ export class ApplicationsService {
         name: true,
         status: true,
         planCode: true,
+        freeFeatures: true,
         memberships: { select: { userId: true } },
       },
     });
     if (!school || school.status !== 'VERIFIED') throw new NotFoundException('School not found');
-    if (!schoolPlan(school.planCode).applications)
+    if (!shownSchoolPlan(school.planCode, school.freeFeatures).applications)
       throw new ForbiddenException(
         'This school does not take online applications. Send it a message instead.',
       );
@@ -128,16 +131,42 @@ export class ApplicationsService {
         take: 300,
       }),
       this.prisma.schoolApplication.groupBy({ by: ['status'], where: { schoolId }, _count: true }),
-      this.prisma.school.findUniqueOrThrow({ where: { id: schoolId }, select: { planCode: true } }),
+      this.prisma.school.findUniqueOrThrow({
+        where: { id: schoolId },
+        select: { planCode: true, freeFeatures: true },
+      }),
     ]);
-    const on = schoolPlan(school.planCode).applications;
+    const on = shownSchoolPlan(school.planCode, school.freeFeatures).applications;
     return {
       items: rows.map(view),
       counts: Object.fromEntries(counts.map((c) => [c.status, c._count])),
       /** Whether parents can apply right now (paid plan); old applications stay readable after a downgrade. */
       accepting: on,
+      /** False: only because the super admin opened them for free. */
+      byPlan: schoolPlan(school.planCode).applications,
       planName: PLAN_NAMES[school.planCode],
     };
+  }
+
+  /** The super admin lets parents apply to a school without a paid plan (owner, 2026-12-29). */
+  async setOpen(user: RequestUser, schoolId: string, on: boolean) {
+    const s = await this.prisma.school.findUnique({
+      where: { id: schoolId },
+      select: { slug: true, planCode: true, freeFeatures: true },
+    });
+    if (!s) throw new NotFoundException('School not found');
+    await this.prisma.school.update({
+      where: { id: schoolId },
+      data: { freeFeatures: freeFeaturesAfter(s.planCode, s.freeFeatures, { applications: on }) },
+    });
+    await this.audit.log({
+      actorId: user.id,
+      entity: 'School',
+      entityId: schoolId,
+      action: on ? 'open_applications' : 'close_applications',
+    });
+    this.audit.revalidate([`school:${s.slug}`]);
+    return { ok: true };
   }
 
   async update(user: RequestUser, schoolId: string, id: string, input: ApplicationUpdateInput) {

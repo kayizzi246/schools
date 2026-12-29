@@ -50,6 +50,14 @@ describe('Enquiries (e2e)', () => {
     await school.patch(`/enquiries/${id}/status`).send({ status: 'ADMITTED' }).expect(200);
     await school.patch(`/enquiries/${id}/status`).send({ status: 'VISIT_BOOKED' }).expect(400); // ADMITTED → only CLOSED
 
+    // The super admin can answer for the school, and is named as our team; a moderator cannot.
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    await moderator.post(`/enquiries/${id}/messages`).send({ body: 'Hello' }).expect(403);
+    await admin.post(`/enquiries/${id}/messages`).send({ body: 'Please bring the report card.' }).expect(201);
+    const after = await parent.get(`/enquiries/${id}`).expect(200);
+    expect(after.body.messages.at(-1)).toMatchObject({ fromTarget: true, author: 'SchoolsPortal UG' });
+
     // Institution admin (different listing) cannot open it; the parent cannot change status.
     const inst = await loginAs(app, sms, '+256700000005');
     await inst.get(`/enquiries/${id}`).expect(403);

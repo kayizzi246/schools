@@ -56,7 +56,7 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
   if (loading && !data) return <Loading />;
   if (error || !data) return <LoadError error={error} retry={reload} />;
 
-  // The super admin sees it as the school does, without writing in its name.
+  // The super admin sees it as the school does and can answer for it (owner, 2026-12-29).
   const mineIsTarget = data.side !== 'sender';
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,60 +150,46 @@ export function EnquiryThread({ id, back }: { id: string; back: string }) {
             );
           })}
         </ol>
-        {data.side === 'admin' && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <FormAlert>{sendError}</FormAlert>
-            {(ACTIONS[data.status] ?? []).map((a) => (
-              <Button
-                key={a.to}
-                variant="outline"
-                size="sm"
-                disabled={pending}
-                onClick={() => void setStatus(a.to)}
-              >
-                {a.label}
-              </Button>
-            ))}
+        <form onSubmit={send} className="mt-3 space-y-2">
+          <FormAlert>{sendError}</FormAlert>
+          <label htmlFor="reply" className="sr-only">
+            Your reply
+          </label>
+          <Textarea
+            id="reply"
+            rows={3}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder={
+              data.side === 'admin'
+                ? 'Answer for them. The parent sees “SchoolsPortal UG”.'
+                : mineIsTarget
+                  ? 'Or write your reply here. The parent gets it by SMS too.'
+                  : 'Write a message'
+            }
+            maxLength={3000}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" disabled={pending || !body.trim()}>
+              {pending ? 'Sending…' : 'Send reply'}
+            </Button>
+            {mineIsTarget &&
+              (ACTIONS[data.status] ?? []).map((a) => (
+                <Button
+                  key={a.to}
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => void setStatus(a.to)}
+                >
+                  {a.label}
+                </Button>
+              ))}
+            {mineIsTarget && data.status === 'CLOSED' && (
+              <span className="text-sm text-muted">Closed. Sending a reply re-opens it.</span>
+            )}
           </div>
-        )}
-        {data.side !== 'admin' && (
-          <form onSubmit={send} className="mt-3 space-y-2">
-            <FormAlert>{sendError}</FormAlert>
-            <label htmlFor="reply" className="sr-only">
-              Your reply
-            </label>
-            <Textarea
-              id="reply"
-              rows={3}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder={
-                mineIsTarget ? 'Or write your reply here. The parent gets it by SMS too.' : 'Write a message'
-              }
-              maxLength={3000}
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" disabled={pending || !body.trim()}>
-                {pending ? 'Sending…' : 'Send reply'}
-              </Button>
-              {mineIsTarget &&
-                (ACTIONS[data.status] ?? []).map((a) => (
-                  <Button
-                    key={a.to}
-                    variant="outline"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => void setStatus(a.to)}
-                  >
-                    {a.label}
-                  </Button>
-                ))}
-              {mineIsTarget && data.status === 'CLOSED' && (
-                <span className="text-sm text-muted">Closed. Sending a reply re-opens it.</span>
-              )}
-            </div>
-          </form>
-        )}
+        </form>
       </Panel>
     </div>
   );

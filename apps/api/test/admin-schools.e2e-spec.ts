@@ -105,6 +105,140 @@ describe('Admin adds schools (e2e)', () => {
     expect(await prisma.membership.count({ where: { schoolId: id } })).toBe(0);
   });
 
+  it('puts everything on a school without a plan, and parents see it; the team keeps its plan', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    const { id, slug, planCode } = await prisma.school.findFirstOrThrow({
+      where: { name: { contains: tag } },
+    });
+    expect(planCode).toBe('FREE');
+    const page = async () => (await admin.get(`/schools/${slug}`).expect(200)).body;
+    expect(await page()).toMatchObject({
+      subjectsOLevel: [],
+      canChat: false,
+      videoUrl: null,
+      canApply: false,
+    });
+
+    const mine = (await admin.get('/manage/school').query({ id }).expect(200)).body;
+    expect(mine).toMatchObject({ planCode: 'FREE', editPlan: 'FEATURED', photoLimit: 20 });
+    const facility = await prisma.facility.findFirstOrThrow();
+    await admin
+      .patch('/manage/school/profile')
+      .query({ id })
+      .send({
+        ...mine.profile,
+        subjectsOLevel: ['Mathematics'],
+        whatsapp: '0772 123456',
+        lat: 0.33,
+        lng: 32.58,
+        facilities: [facility.slug],
+      })
+      .expect(200);
+    const url = 'https://youtu.be/abcdefghijk';
+    await moderator.put('/manage/school/video').query({ id }).send({ url }).expect(403);
+    await admin.put('/manage/school/video').query({ id }).send({ url }).expect(200);
+    await admin
+      .put('/manage/school/results')
+      .query({ id })
+      .send({ items: [{ exam: 'PLE', year: 2025, candidates: 40, firstGrades: 20 }] })
+      .expect(200);
+    await moderator.put('/applications/school/open').query({ id }).send({ on: true }).expect(403);
+    await admin.put('/applications/school/open').query({ id }).send({ on: true }).expect(200);
+    const flier = { kind: 'brochure', contentType: 'application/pdf', size: 1000, filename: 'a.pdf' };
+    await moderator.post('/manage/school/uploads').query({ id }).send(flier).expect(403);
+    await admin.post('/manage/school/uploads').query({ id }).send(flier).expect(201);
+
+    const shown = await page();
+    expect(shown).toMatchObject({
+      subjectsOLevel: ['Mathematics'],
+      whatsapp: '+256772123456',
+      lat: 0.33,
+      videoUrl: url,
+      canApply: true,
+      isFeatured: false,
+      facilities: [{ slug: facility.slug, name: facility.name }],
+    });
+    expect(shown.results).toHaveLength(1);
+
+    // Taken away again: closed again. The plan itself never changed.
+    await admin.put('/manage/school/video').query({ id }).send({ url: null }).expect(200);
+    await admin.put('/applications/school/open').query({ id }).send({ on: false }).expect(200);
+    expect(await page()).toMatchObject({ videoUrl: null, canApply: false });
+    const s = await prisma.school.findUniqueOrThrow({ where: { id } });
+    expect(s.planCode).toBe('FREE');
+    expect(s.freeFeatures.sort()).toEqual(['chat', 'map', 'results', 'subjects']);
+  });
+
+  it('keeps A-Level Arts and Sciences apart, sorted by the letters until somebody chooses', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const { id, slug } = await prisma.school.findFirstOrThrow({ where: { name: { contains: tag } } });
+    const { profile } = (await admin.get('/manage/school').query({ id }).expect(200)).body;
+    const save = async (arts?: string[]) => {
+      await admin
+        .patch('/manage/school/profile')
+        .query({ id })
+        .send({ ...profile, combinationsALevel: ['PCM', 'HEG', 'XYZ'], combinationsArts: arts })
+        .expect(200);
+      return (await admin.get(`/schools/${slug}`).expect(200)).body.combinationsArts as string[];
+    };
+    expect(await save()).toEqual(['HEG', 'XYZ']);
+    // What was put in a box stays there; a name that is not a combination of the school is left out.
+    expect(await save(['HEG', 'GONE'])).toEqual(['HEG']);
+  });
+
+  it('edits a university like its own team: live at once, courses too; suspended pages as well', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    await moderator.get('/admin/institutions').expect(403);
+    const district = await prisma.district.findFirstOrThrow({ select: { slug: true } });
+    const name = `Institute ${tag}`;
+    const made = await admin
+      .post('/admin/institutions')
+      .send({ name, districtSlug: district.slug, type: 'COLLEGE' })
+      .expect(201);
+    const id = made.body.id as string;
+    try {
+      const { body } = await admin.get('/admin/institutions').query({ q: name }).expect(200);
+      expect(body.items).toMatchObject([{ id, name, programmes: 0 }]);
+      const mine = (await admin.get('/manage/institution').query({ id }).expect(200)).body;
+      expect(mine).toMatchObject({ planCode: 'FREE', editPlan: 'FEATURED', photoLimit: 40 });
+      const course = {
+        name: 'Diploma in Testing',
+        awardLevel: 'DIPLOMA',
+        durationMonths: 24,
+        studyModes: ['DAY'],
+        intakes: ['AUG'],
+        tuitionPerSemesterUGX: 900000,
+      };
+      const p = await admin.post('/manage/institution/programmes').query({ id }).send(course).expect(201);
+      expect(p.body.status).toBe('PUBLISHED');
+      // One that waits for review goes live when the super admin saves it.
+      await prisma.programme.update({ where: { id: p.body.id }, data: { status: 'PENDING' } });
+      await admin
+        .put(`/manage/institution/programmes/${p.body.id}`)
+        .query({ id })
+        .send({ ...course, durationMonths: 36 })
+        .expect(200);
+      expect(await prisma.programme.findUniqueOrThrow({ where: { id: p.body.id } })).toMatchObject({
+        status: 'PUBLISHED',
+        durationMonths: 36,
+      });
+      for (const path of [
+        '/manage/institution/overview',
+        '/enquiries/inbox/institution',
+        '/manage/institution/bursaries',
+      ])
+        await admin.get(path).query({ id }).expect(200);
+      await admin.get('/subscriptions/mine').query({ kind: 'institution', id }).expect(200);
+      await prisma.institution.update({ where: { id }, data: { status: 'SUSPENDED' } });
+      const profile = { ...mine.profile, address: 'Plot 1' };
+      await admin.patch('/manage/institution/profile').query({ id }).send(profile).expect(200);
+    } finally {
+      await prisma.institution.delete({ where: { id } });
+    }
+  });
+
   it('gives an Excel template that can be filled in and uploaded; empty it says so', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const moderator = await loginAs(app, sms, '+256700000009');

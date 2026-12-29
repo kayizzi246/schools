@@ -38,7 +38,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { duration, labels, ugx } from '@/lib/format';
 import { NeedsListing } from './pages';
-import type { Programme } from './types';
+import { base, type Programme } from './types';
 import { useListing } from './use-listing';
 
 const opts = (v: readonly string[]) => v.map((x) => ({ value: x, label: label(x) }));
@@ -94,7 +94,7 @@ export function ProgrammesManager() {
         actions={
           <>
             <Link
-              href="/dashboard/institution/programmes/import"
+              href={`${base('institution')}/programmes/import`}
               className={buttonVariants({ variant: 'outline' })}
             >
               <Upload className="size-4" aria-hidden /> Import from Excel

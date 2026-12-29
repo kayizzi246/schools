@@ -8,15 +8,21 @@ import { cn } from '@/lib/utils';
  * `FormSection`, sticking to the top; the part on screen is marked. The parts are read from the page itself, so a new
  * section shows up here by itself.
  */
-export function SectionJump({ watch }: { watch?: unknown }) {
+export function SectionJump({
+  watch,
+  of = 'form-section',
+}: {
+  watch?: unknown;
+  of?: 'form-section' | 'part';
+}) {
   const [parts, setParts] = useState<{ id: string; title: string }[]>([]);
   const [active, setActive] = useState('');
   useEffect(() => {
     // Once per id: while the page still streams in, its parts can be in the document twice.
-    const els = [...document.querySelectorAll<HTMLElement>('[data-form-section]')].filter(
+    const els = [...document.querySelectorAll<HTMLElement>(`[data-${of}]`)].filter(
       (e) => document.getElementById(e.id) === e,
     );
-    setParts(els.map((e) => ({ id: e.id, title: e.dataset.formSection! })));
+    setParts(els.map((e) => ({ id: e.id, title: e.getAttribute(`data-${of}`)! })));
     const io = new IntersectionObserver(
       (seen) => {
         const on = seen.find((x) => x.isIntersecting);
@@ -26,7 +32,7 @@ export function SectionJump({ watch }: { watch?: unknown }) {
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, [watch]);
+  }, [watch, of]);
   if (parts.length < 3) return null;
   return (
     <nav aria-label="Parts of this page" className="section-jump sticky top-16 z-20 lg:top-0">

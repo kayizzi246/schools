@@ -13,6 +13,7 @@ import {
   Church,
   FileText,
   Flag,
+  FlaskConical,
   Globe,
   GraduationCap,
   HandCoins,
@@ -22,6 +23,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Palette,
   Phone,
   School,
   Trophy,
@@ -73,6 +75,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
+import { cn } from '@/lib/utils';
 import { PlanGate } from './plan-lock';
 import type { Kind } from './types';
 
@@ -826,24 +829,32 @@ function SchoolParts({
             {aLevel && (
               <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
                 {select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
-                {/* Sciences and Arts apart (owner, 2026-12-29). */}
-                <TagField
-                  label="Sciences combinations"
-                  value={f.combinationsScience as string}
-                  onChange={set('combinationsScience')}
-                  error={errors.combinationsALevel}
-                  placeholder="e.g. PCM"
-                  suggestions={SUGGEST.combinationsScience}
+                {/* Sciences and Arts: a box and a colour each, never mixed (owner, 2026-12-29). */}
+                <CombinationBox
+                  icon={FlaskConical}
+                  title="Sciences"
+                  color="#0369a1"
                   className="md:col-start-1"
-                />
-                <TagField
-                  label="Arts combinations"
-                  value={f.combinationsArts as string}
-                  onChange={set('combinationsArts')}
-                  error={errors.combinationsArts}
-                  placeholder="e.g. HEG"
-                  suggestions={SUGGEST.combinationsArts}
-                />
+                >
+                  <TagField
+                    label="Sciences combinations"
+                    value={f.combinationsScience as string}
+                    onChange={set('combinationsScience')}
+                    error={errors.combinationsALevel}
+                    placeholder="e.g. PCM"
+                    suggestions={SUGGEST.combinationsScience}
+                  />
+                </CombinationBox>
+                <CombinationBox icon={Palette} title="Arts" color="#c2410c">
+                  <TagField
+                    label="Arts combinations"
+                    value={f.combinationsArts as string}
+                    onChange={set('combinationsArts')}
+                    error={errors.combinationsArts}
+                    placeholder="e.g. HEG"
+                    suggestions={SUGGEST.combinationsArts}
+                  />
+                </CombinationBox>
               </SubjectBlock>
             )}
             <SubjectBlock icon={Wrench} title="Vocational" text="Hands-on skills">
@@ -861,6 +872,37 @@ function SchoolParts({
         </PlanGate>
       </FormSection>
     </>
+  );
+}
+
+/** Sciences or Arts inside A-Level: a card with its own colour, icon and name. */
+function CombinationBox({
+  icon: Icon,
+  title,
+  color,
+  className,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  color: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={cn('comb-box rounded-[16px] border-t-4 p-4', className)}
+      style={{ '--c': color } as React.CSSProperties}
+    >
+      <h4 className="mb-3 flex items-center gap-2.5 text-[17px] font-bold text-ink">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--c)] text-white">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        {title}
+      </h4>
+      {children}
+    </section>
   );
 }
 

@@ -71,6 +71,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SITE_CONTENT_DEFAULTS, type SiteContent } from '@edu/shared';
 import { contactHref } from '@/lib/contact';
+import { BottomTabs } from './bottom-tabs';
 import { ADMIN_INSTITUTIONS, ADMIN_SCHOOLS, acting as actingOn } from '@/lib/acting';
 import { useApi } from '@/lib/use-api';
 import { PlanAlerts, SalesContext, nextPlan, useSales, type Sales } from '@/components/portal/sales';
@@ -976,7 +977,15 @@ export function DashboardShell({
             className="dash-panel relative min-w-0 overflow-x-clip lg:col-start-2 lg:row-start-2 lg:overflow-y-auto"
           >
             <DashCommand role={role} open={searching} setOpen={setSearching} />
-            <main id="main" className="dash-main px-3 pb-8 sm:px-4 lg:px-7">
+            {user && (
+              <BottomTabs
+                pathname={pathname}
+                role={role}
+                fresh={portal ? (leads?.counts.NEW ?? 0) : 0}
+                onMenu={() => setOpen(true)}
+              />
+            )}
+            <main id="main" className="dash-main px-3 pb-28 sm:px-4 lg:px-7 lg:pb-8">
               {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
               <div className={'max-w-[1580px] pt-5 md:pt-6'}>
                 {!home && <PlanAlerts sales={sales} />}

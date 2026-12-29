@@ -67,7 +67,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
     purple `#e7e2fb`/`#4b2fa3` (Replied), blue `#e3ebf8`/`#22488f` (In review), red `#fbe3e1`/`#a3261b` (Rejected)
 - Radius: cards 14px, buttons 9px, chips 999px. Buttons min height 44px (touch targets).
 - Name: **SchoolsPortal UG** (owner, 2026-12-16; before: Education Listing), in code `BRAND` from `apps/web/src/lib/brand.ts`. Logo (owner, 2026-12-22): always the owner's logo picture exactly as given (emblem, "Schoolsportalug", slogan "All schools information in one place"), `<Logo>` in `apps/web/src/components/layout/logo.tsx`; never retype or recolour the name. In the footer the all-white version (`<Logo white>`, logo-full-white.png, no card); on other green surfaces it sits on a white card. The dashboard menu also uses the all-white version, straight on the green (owner, 2026-12-28). Favicon: the round magnifier with the school from the logo. "SchoolsPortal" is one word in text.
-- Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, search pages show three filter dropdowns above the list (owner, 2026-12-10).
+- Every page must work at 360px phone width: sidebars stack, tables scroll horizontally in a box, search pages show three filter dropdowns above the list (owner, 2026-12-10). Dashboards on phones (owner, 2026-12-29): the main pages stand at the bottom of the screen (`bottom-tabs.tsx`), and every table made with `TableBox` turns into cards by itself; nothing scrolls sideways in a table.
 - Accessibility: real <button>/<a>/<label>, visible focus rings, text contrast ≥ 4.5:1.
 
 ## Business rules

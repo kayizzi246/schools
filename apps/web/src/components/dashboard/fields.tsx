@@ -187,7 +187,7 @@ export function CheckGroup({
         <div className="float-right mb-2 flex min-h-7 gap-1 text-[13px] font-semibold">
           <button
             type="button"
-            className="rounded-md px-2 py-0.5 text-[var(--field-accent)] hover:bg-[var(--field-pick)] disabled:opacity-40"
+            className="rounded-md px-2 py-0.5 max-sm:min-h-11 max-sm:px-3 text-[var(--field-accent)] hover:bg-[var(--field-pick)] disabled:opacity-40"
             disabled={picked === options.length}
             onClick={() => onChange(options.map((o) => o.value))}
           >
@@ -195,7 +195,7 @@ export function CheckGroup({
           </button>
           <button
             type="button"
-            className="rounded-md px-2 py-0.5 text-muted hover:bg-[var(--field-pick)] hover:text-ink disabled:opacity-40"
+            className="rounded-md px-2 py-0.5 max-sm:min-h-11 max-sm:px-3 text-muted hover:bg-[var(--field-pick)] hover:text-ink disabled:opacity-40"
             disabled={picked === 0}
             onClick={() => onChange([])}
           >
@@ -348,7 +348,7 @@ export function TagField({
               type="button"
               aria-label={`Remove ${t}`}
               onClick={() => remove(i)}
-              className="grid size-6 place-items-center rounded-full transition-colors hover:bg-black/10"
+              className="grid size-6 place-items-center rounded-full transition-colors hover:bg-black/10 max-sm:size-8"
             >
               <X className="size-3.5" aria-hidden />
             </button>
@@ -394,7 +394,7 @@ export function TagField({
           {left.length > 8 && (
             <button
               type="button"
-              className="px-1.5 text-[13px] font-semibold text-[var(--field-accent)] hover:underline"
+              className="px-1.5 text-[13px] font-semibold text-[var(--field-accent)] hover:underline max-sm:min-h-10"
               onClick={() => setMore(!more)}
               aria-expanded={more}
             >

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -190,8 +190,8 @@ export function Kpi({
   const body = (
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
-      <span className="mt-4 block">
-        <span className="text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
+      <span className="mt-3 block sm:mt-4">
+        <span className="text-[25px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
           {value}
         </span>
       </span>
@@ -202,7 +202,7 @@ export function Kpi({
         </span>
       )}
       {trend?.some(Boolean) && (
-        <span className="mt-2 -mb-1 block">
+        <span className="mt-2 -mb-1 block max-sm:hidden">
           <Sparkline data={trend} color="var(--k)" />
         </span>
       )}
@@ -256,10 +256,41 @@ export function Panel({
   );
 }
 
-/** Tables scroll horizontally inside their own box on phones (never the page). Rows split by faint lines. */
+/**
+ * A table. On phones (under 640px) every row is a card with the column's name before each value (owner, 2026-12-29: no
+ * pushing sideways): dashboard.css does it with `data-label`, which is read from the head here, so pages need nothing.
+ * Between phones and wide screens it scrolls inside its own box.
+ */
 export function TableBox({ children, minWidth = 640 }: { children: React.ReactNode; minWidth?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const table = box.current?.querySelector('table');
+    if (!table) return;
+    // The cards are drawn with display: block, which would take the table's meaning away from screen readers.
+    const role = (sel: string, r: string) =>
+      table.querySelectorAll(sel).forEach((e) => e.setAttribute('role', r));
+    table.setAttribute('role', 'table');
+    role('thead, tbody', 'rowgroup');
+    role('tr', 'row');
+    role('thead th', 'columnheader');
+    role('tbody th', 'rowheader');
+    role('td', 'cell');
+    const names = [...table.querySelectorAll('thead th')].map((h) => h.textContent?.trim() ?? '');
+    table.querySelectorAll('tbody tr').forEach((tr) =>
+      [...tr.children].forEach((c, i) => {
+        // A button says itself what it does.
+        const none = (c as HTMLTableCellElement).colSpan > 1 || /^(actions|open)$/i.test(names[i] ?? '');
+        const name = none ? '' : (names[i] ?? '');
+        if (c.getAttribute('data-label') !== name) c.setAttribute('data-label', name);
+      }),
+    );
+  });
   return (
-    <div tabIndex={0} className="dash-table relative overflow-x-auto rounded-[12px] ring-1 ring-[#e6eaef]">
+    <div
+      ref={box}
+      tabIndex={0}
+      className="dash-table relative overflow-x-auto rounded-[12px] ring-1 ring-[#e6eaef]"
+    >
       <table className="w-full text-left text-[14px]" style={{ minWidth }}>
         {children}
       </table>

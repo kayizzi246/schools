@@ -52,5 +52,5 @@ test('learner buys a paid material and it appears in My Library', async ({ page 
   await expect(page.getByText(target!.name).first()).toBeVisible();
   await page.goto('/dashboard/orders');
   await expect(page.getByRole('heading', { name: 'Purchases' })).toBeVisible();
-  await expect(page.getByText('Paid').first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Paid').first()).toBeVisible();
 });

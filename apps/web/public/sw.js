@@ -6,11 +6,12 @@
  *    last search results still open with no signal — then to the offline page.
  *  - Never cached: /dashboard, /login, /register, /payments, API calls with cookies, any non-GET request.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const IMAGES = `images-${VERSION}`;
-const OFFLINE = '/offline';
+// One file with its own styles: a Next page would need design files that change with every release.
+const OFFLINE = '/offline.html';
 const PRECACHE = [OFFLINE, '/icons/icon-192.png', '/icons/icon-512.png'];
 const PRIVATE = /^\/(dashboard|login|register|verify|forgot-password|reset-password|payments|api)(\/|$)/;
 
@@ -32,6 +33,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** Keeps the design files of a saved page too, else it opens without its design when there is no signal. */
+async function keepStyles(res) {
+  const files = new Set((await res.text()).match(/\/_next\/static\/[^"'\\\s]+\.css/g) ?? []);
+  const cache = await caches.open(STATIC);
+  await Promise.all(
+    [...files].map(async (f) => (await cache.match(f)) || cache.add(f).catch(() => undefined)),
+  );
+}
+
 async function trim(cacheName, max) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
@@ -52,7 +62,9 @@ self.addEventListener('fetch', (event) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok) caches.open(STATIC).then((c) => c.put(req, res.clone()));
+            // Copied now: once the page has read the answer it cannot be copied any more.
+            const copy = res.clone();
+            if (res.ok) caches.open(STATIC).then((c) => c.put(req, copy));
             return res;
           }),
       ),
@@ -85,6 +97,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
+            event.waitUntil(keepStyles(res.clone()).catch(() => undefined));
             caches.open(PAGES).then((c) => c.put(req, copy).then(() => trim(PAGES, 40)));
           }
           return res;

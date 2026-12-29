@@ -61,8 +61,10 @@ test('school details: every field of the form, its lists, and saving', async ({ 
   await type.click();
   await page.getByRole('option', { name: 'Secondary School', exact: true }).click();
   // Sciences and Arts each have a box (owner, 2026-12-29).
-  await expect(aLevel.getByLabel('Sciences combinations')).toBeVisible();
-  await expect(aLevel.getByLabel('Arts combinations')).toBeVisible();
+  await expect(
+    aLevel.getByRole('region', { name: 'Sciences' }).getByLabel('Sciences combinations'),
+  ).toBeVisible();
+  await expect(aLevel.getByRole('region', { name: 'Arts' }).getByLabel('Arts combinations')).toBeVisible();
   await expect(aLevel.getByLabel('A-Level combination type')).toBeVisible();
   await expect(aLevel.getByLabel(/O-Level|Vocational/)).toHaveCount(0);
   await expect(

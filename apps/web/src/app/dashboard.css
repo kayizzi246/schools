@@ -387,8 +387,8 @@ a.kpi:hover .kpi-go {
 /* Quick links of a long form, on the page's own colour while the form scrolls under them. */
 .section-jump {
   margin-inline: -0.75rem;
-  background-color: var(--panel);
-  padding: 0.6rem 0.75rem;
+  background-color: var(--dash-bg, var(--panel));
+  padding: 0.5rem 0.75rem;
 }
 [data-form-section] {
   scroll-margin-top: 5.5rem;
@@ -683,4 +683,115 @@ a.dash-card:hover {
 }
 .dash-dark main :is(.bg-\[\#f2f4f7\], .bg-\[\#f2f5f3\], .bg-\[\#f7f9fa\]) {
   background-color: #162222;
+}
+
+/* The main places at the bottom of the screen, phones and tablets (components/dashboard/bottom-tabs.tsx). */
+.dash-tab-on {
+  background-color: #e6f4ea;
+  color: #14532d;
+}
+.dash-super .dash-tab-on {
+  background-color: #fbe9e0;
+  color: #9a3412;
+}
+.dash-dark .dash-tab-on {
+  background-color: rgb(110 231 160 / 0.16);
+  color: #a7f3c5;
+}
+@media (max-width: 1023px) {
+  .dash-shell .save-bar {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones: every row of a table is a card, "name: value" on each line (TableBox in components/dashboard/ui.tsx). */
+@media (max-width: 639px) {
+  .kpi-folder {
+    display: none;
+  }
+  .dash-shell .tag-suggest {
+    min-height: 2.5rem;
+  }
+  .kpi {
+    padding: 0.8rem 0.9rem;
+  }
+  .dash-shell .dash-table {
+    overflow: visible;
+  }
+  .dash-shell .dash-table table {
+    display: block;
+    min-width: 0 !important;
+  }
+  .dash-shell .dash-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash-shell .dash-table tbody {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .dash-shell .dash-table tbody tr {
+    display: block;
+    border-radius: 14px;
+    background-color: var(--dash-soft);
+    padding: 0.5rem 0.875rem;
+  }
+  .dash-shell .dash-table tbody :is(td, th) {
+    display: flow-root;
+    border: 0;
+    padding: 0.45rem 0 !important;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dash-shell .dash-table tbody :is(td, th)::before {
+    float: left;
+    max-width: 45%;
+    padding-right: 0.75rem;
+    content: attr(data-label);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-muted);
+    text-align: left;
+  }
+  /* One button or field: in the middle of its line. */
+  .dash-shell .dash-table tbody :is(td, th):has(> :is(input, button, a, .dd-trigger, .dd):only-child) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3rem 0 !important;
+  }
+  .dash-shell .dash-table tbody [data-label='']:has(> :is(button, a):only-child) {
+    justify-content: flex-end;
+  }
+  /* The first one is what the row is about: no name before it, a size larger. */
+  .dash-shell .dash-table tbody tr > :first-child:not(:has(input, [role='combobox'], .dd-trigger)) {
+    display: block;
+    padding-top: 0.45rem !important;
+    font-size: 15.5px;
+    text-align: left;
+  }
+  .dash-shell .dash-table tbody tr > :first-child:not(:has(input, [role='combobox'], .dd-trigger))::before {
+    content: none;
+  }
+  .dash-shell .dash-table tbody :is(td, th):is(:empty, [data-label='']:not(:has(*))) {
+    display: none;
+  }
+  /* A field takes the rest of its line. */
+  .dash-shell .dash-table tbody :is(td, th) > :is(input, .dd-trigger, .dd) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* A-Level: Sciences and Arts, a card and a colour each (portal/profile-form.tsx). */
+.comb-box {
+  border-color: var(--c);
+  background-color: color-mix(in srgb, var(--c) 9%, #ffffff);
+}
+.dash-dark .comb-box {
+  background-color: color-mix(in srgb, var(--c) 18%, transparent);
 }

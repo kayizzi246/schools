@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import type { Kind } from './types';
 
@@ -67,11 +68,19 @@ const inTab = (pathname: string, href: string) => pathname === href || pathname.
 export function PortalTabs({ kind }: { kind: Kind }) {
   const pathname = usePathname();
   const group = tabGroups(kind).find((g) => g.tabs.some((t) => inTab(pathname, t.href)));
+  const row = useRef<HTMLElement>(null);
+  // Phones: the open tab stands in the middle, not half outside. Only the row moves.
+  useEffect(() => {
+    const on = row.current?.querySelector<HTMLElement>('[aria-current]');
+    if (row.current && on)
+      row.current.scrollLeft = on.offsetLeft - (row.current.clientWidth - on.clientWidth) / 2;
+  }, [pathname]);
   if (!group) return null;
   return (
     <nav
+      ref={row}
       aria-label={group.label}
-      className="-mx-3 mb-5 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
+      className="relative -mx-3 mb-5 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
     >
       <ul className="dash-card inline-flex min-w-max gap-1 p-1.5">
         {group.tabs.map((t) => {
@@ -82,7 +91,7 @@ export function PortalTabs({ kind }: { kind: Kind }) {
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-10 items-center rounded-[8px] px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
+                  'inline-flex min-h-11 items-center rounded-[10px] px-4 text-[14px] font-semibold whitespace-nowrap transition-colors',
                   on ? 'bg-navy text-white' : 'dash-row',
                 )}
               >

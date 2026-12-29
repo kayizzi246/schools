@@ -83,7 +83,7 @@ export function ActivityCard({ days }: { days: Day[] }) {
               aria-pressed={range === r}
               onClick={() => setRange(r)}
               className={cn(
-                'min-h-9 cursor-pointer rounded-full px-3.5 text-[14px] font-semibold tabular-nums transition-colors',
+                'min-h-9 cursor-pointer rounded-full px-3.5 max-sm:min-h-11 text-[14px] font-semibold tabular-nums transition-colors',
                 range === r ? 'bg-navy text-white' : 'text-ink',
               )}
             >

@@ -182,14 +182,14 @@ export function LeadCard({
           status={lead.status}
           onReplied={onChange}
           size="sm"
-          className="max-sm:w-full"
+          className="max-sm:min-h-11 max-sm:flex-auto"
         />
         {next ? (
           <button
             type="button"
             disabled={busy}
             onClick={() => void move(next.to)}
-            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#e6f4ea] px-3 text-[13.5px] font-bold text-[#14532d] transition-colors hover:bg-[#d3ecdb] disabled:cursor-default disabled:opacity-70 sm:flex-none"
+            className="inline-flex min-h-11 flex-1 cursor-pointer whitespace-nowrap sm:min-h-10 items-center justify-center gap-1.5 rounded-[10px] bg-[#e6f4ea] px-3 text-[13.5px] font-bold text-[#14532d] transition-colors hover:bg-[#d3ecdb] disabled:cursor-default disabled:opacity-70 sm:flex-none"
           >
             <Check className="size-4" strokeWidth={2.5} aria-hidden />
             {busy ? 'Saving…' : next.text}

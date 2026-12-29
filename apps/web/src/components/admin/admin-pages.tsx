@@ -314,9 +314,9 @@ export function AdminUsers() {
             {data.items.map((u) => (
               <li
                 key={u.id}
-                className="grid gap-3 py-3 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 py-3.5 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_13rem_minmax(0,1fr)_auto] md:items-center md:gap-4"
               >
-                <div className="relative min-h-[46px] min-w-0 pl-[60px]">
+                <div className="relative min-h-[46px] min-w-0 pl-[60px] max-md:col-span-2">
                   <span className="dash-face absolute top-0 left-0" aria-hidden>
                     {initials(u.name) || '?'}
                   </span>
@@ -334,9 +334,9 @@ export function AdminUsers() {
                     onChange={(v) => void (v !== u.role && update(u, { role: v }))}
                     options={roleOptions(u.role)}
                   />
-                  <p className="mt-1 text-[13px] text-muted">{ROLE_HELP[u.role] ?? ''}</p>
+                  <p className="mt-1 text-[13px] text-muted max-md:hidden">{ROLE_HELP[u.role] ?? ''}</p>
                 </div>
-                <div className="text-[14.5px]">
+                <div className="text-[14.5px] max-md:order-last max-md:col-span-2 max-md:flex max-md:items-center max-md:gap-2">
                   <Badge tone={u.status === 'ACTIVE' ? 'green' : 'red'}>
                     {u.status === 'ACTIVE' ? 'Active' : 'Blocked'}
                   </Badge>

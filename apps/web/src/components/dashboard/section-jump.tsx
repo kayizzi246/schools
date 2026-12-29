@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Quick links to the parts of a long form (owner, 2026-12-28: "advanced and easy to use"): one chip per
- * `FormSection`, sticking to the top; the part on screen is marked. The parts are read from the page itself, so a new
+ * Quick links to the parts of a long form (owner, 2026-12-28; one tidy bar since 2026-12-29): one step per
+ * `FormSection`, all in one white bar that sticks to the top. They share the width when there is room; on phones the
+ * bar scrolls sideways and keeps the step on screen in the middle. The parts are read from the page itself, so a new
  * section shows up here by itself.
  */
 export function SectionJump({
@@ -17,6 +18,7 @@ export function SectionJump({
 }) {
   const [parts, setParts] = useState<{ id: string; title: string }[]>([]);
   const [active, setActive] = useState('');
+  const row = useRef<HTMLUListElement>(null);
   useEffect(() => {
     // Once per id: while the page still streams in, its parts can be in the document twice.
     const els = [...document.querySelectorAll<HTMLElement>(`[data-${of}]`)].filter(
@@ -33,14 +35,24 @@ export function SectionJump({
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [watch, of]);
+  // Only the bar moves, never the page.
+  useEffect(() => {
+    const ul = row.current;
+    const on = ul?.querySelector<HTMLElement>('[aria-current]')?.parentElement;
+    if (ul && on)
+      ul.scrollTo({ left: on.offsetLeft - (ul.clientWidth - on.clientWidth) / 2, behavior: 'smooth' });
+  }, [active, parts]);
   if (parts.length < 3) return null;
   return (
     <nav aria-label="Parts of this page" className="section-jump sticky top-16 z-20 lg:top-0">
-      <ul className="flex gap-2 overflow-x-auto p-px [scrollbar-width:none]">
+      <ul
+        ref={row}
+        className="dash-card relative flex gap-1 overflow-x-auto rounded-[16px] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {parts.map((p, i) => {
           const on = (active || parts[0]!.id) === p.id;
           return (
-            <li key={p.id} className="shrink-0">
+            <li key={p.id} className="flex-auto">
               <a
                 href={`#${p.id}`}
                 aria-current={on ? 'true' : undefined}
@@ -51,13 +63,19 @@ export function SectionJump({
                   });
                 }}
                 className={cn(
-                  'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap ring-1 transition-colors',
-                  on
-                    ? 'bg-navy text-white ring-transparent'
-                    : 'bg-[var(--panel)] text-ink ring-[var(--dash-edge)] hover:bg-[var(--dash-soft)]',
+                  'flex min-h-11 items-center justify-center gap-2 rounded-[11px] px-3 text-[15px] font-semibold whitespace-nowrap transition-colors',
+                  on ? 'bg-[#14532d] text-white' : 'text-ink hover:bg-[var(--dash-soft)]',
                 )}
               >
-                <span className="tabular-nums opacity-70">{i + 1}</span> {p.title}
+                <span
+                  className={cn(
+                    'grid size-6 shrink-0 place-items-center rounded-full text-[13px] font-bold tabular-nums',
+                    on ? 'bg-white text-[#14532d]' : 'bg-[var(--dash-soft)] text-muted',
+                  )}
+                >
+                  {i + 1}
+                </span>
+                {p.title}
               </a>
             </li>
           );

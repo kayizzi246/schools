@@ -21,6 +21,7 @@ import { Dropdown } from '@/components/dashboard/dropdown';
 import { RollNumber } from '@/components/dashboard/animated';
 import type { EnquirySummary } from '@/components/dashboard/enquiry-thread';
 import { Empty, KpiHead, Loading, LoadError, PageHeader } from '@/components/dashboard/ui';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -65,7 +66,7 @@ function Pipeline({
               className={cn('kpi', on && 'is-on')}
             >
               <KpiHead icon={STAGE[s]} label={label(s)} />
-              <span className="mt-4 block text-[27px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
+              <span className="mt-3 block text-[25px] leading-none font-extrabold sm:mt-4 tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
                 <RollNumber value={n} />
                 {sum > 0 && (
                   <span className="ml-2 text-[15px] font-bold tracking-normal text-[var(--k-ink)]">
@@ -73,7 +74,10 @@ function Pipeline({
                   </span>
                 )}
               </span>
-              <span aria-hidden className="kpi-bar mt-3 block h-1.5 overflow-hidden rounded-full">
+              <span
+                aria-hidden
+                className="kpi-bar mt-3 block h-1.5 max-sm:hidden overflow-hidden rounded-full"
+              >
                 <motion.span
                   className="block h-full rounded-full"
                   initial={reduce ? false : { width: 0 }}
@@ -97,6 +101,9 @@ export function PortalInbox({ kind }: { kind: Kind }) {
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('newest');
   const [unread, setUnread] = useState(false);
+  /** Ten at a time: a long list is hard on a phone. */
+  const [many, setMany] = useState(10);
+  useEffect(() => setMany(10), [status, query, unread, order]);
   // List or board; remembered on this device. The board needs a wide screen.
   const [board, setBoard] = useState(false);
   useEffect(() => setBoard(localStorage.getItem('inbox-view') === 'board'), []);
@@ -120,6 +127,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
       const d = Date.parse(b2.lastMessageAt) - Date.parse(a.lastMessageAt);
       return order === 'newest' ? d : -d;
     });
+  const shown = items.slice(0, many);
   const waiting = (data?.items ?? []).filter((e) => e.unreadForTarget).length;
 
   // Search by itself a moment after the last letter.
@@ -158,7 +166,10 @@ export function PortalInbox({ kind }: { kind: Kind }) {
             className="pl-10"
           />
         </form>
-        <nav aria-label="More lists" className="flex gap-2">
+        <nav
+          aria-label="More lists"
+          className="flex gap-2 max-sm:w-full max-sm:*:flex-1 max-sm:*:justify-center max-sm:*:px-2"
+        >
           {(
             [
               ['', 'All', total, Inbox],
@@ -264,7 +275,7 @@ export function PortalInbox({ kind }: { kind: Kind }) {
             className={cn(board && !status && 'lg:hidden', 'grid items-stretch gap-3 xl:grid-cols-2')}
             aria-label="Messages"
           >
-            {items.map((e, i) => (
+            {shown.map((e, i) => (
               <LeadCard
                 key={e.id}
                 index={i}
@@ -285,6 +296,13 @@ export function PortalInbox({ kind }: { kind: Kind }) {
               />
             ))}
           </ul>
+          {items.length > shown.length && (
+            <div className={cn(board && !status && 'lg:hidden', 'mt-4 text-center')}>
+              <Button variant="outline" onClick={() => setMany((n) => n + 20)}>
+                Show more ({items.length - shown.length})
+              </Button>
+            </div>
+          )}
         </>
       )}
     </>

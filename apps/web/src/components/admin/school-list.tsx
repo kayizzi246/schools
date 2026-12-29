@@ -284,13 +284,16 @@ function GapCard({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn('dash-card gap-card cursor-pointer p-4 text-left', className)}
+      className={cn(
+        'dash-card gap-card cursor-pointer p-4 text-left max-md:flex max-md:min-h-14 max-md:items-center max-md:justify-between max-md:gap-2 max-md:px-3.5 max-md:py-2.5',
+        className,
+      )}
     >
       <span className="flex items-center gap-2 text-[14.5px] font-semibold text-muted">
         <Icon className="size-[18px]" aria-hidden /> {text}
       </span>
-      <span className="mt-2 flex items-baseline gap-2">
-        <span className="text-[28px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums">
+      <span className="mt-2 flex items-baseline gap-2 max-md:mt-0">
+        <span className="text-[21px] md:text-[28px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums">
           {n === undefined ? '…' : n.toLocaleString()}
         </span>
         {hint && <span className="text-[13.5px] text-muted">{hint}</span>}
@@ -342,12 +345,12 @@ function SchoolRow({ s, onDelete }: { s: Row; onDelete: () => void }) {
           <span className="text-[13.5px] font-bold text-ink tabular-nums">{s.profileScore}%</span>
         </div>
         {gaps.length > 0 && (
-          <p className="mt-1.5 flex flex-wrap gap-x-3 text-[13.5px]">
+          <p className="mt-1.5 flex flex-wrap gap-x-4 text-[13.5px] max-md:mt-0 max-md:-mb-1.5">
             {gaps.map((g) => (
               <Link
                 key={g.key}
                 href={`${edit}/${g.section}`}
-                className="inline-flex min-h-7 items-center gap-1 font-medium text-orange-text hover:underline"
+                className="inline-flex min-h-7 items-center gap-1 font-medium max-md:min-h-11 text-orange-text hover:underline"
               >
                 <g.icon className="size-3.5" aria-hidden /> {g.label}
                 <span className="sr-only">: {s.name}</span>

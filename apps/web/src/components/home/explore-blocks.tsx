@@ -1,49 +1,75 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, GraduationCap, HandCoins, School, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { HomeHeading, homeCard, homeIcon } from './heading';
+import { HomeHeading } from './heading';
 
-const CARDS: { href: string; title: string; text: string; icon: LucideIcon }[] = [
-  { href: '/schools', title: 'Schools', text: 'Daycare to A-Level', icon: School },
+/** One strong, plain colour per tile, deep text in the same family (owner, 2026-12-14; back on 2026-12-29). */
+const TILES: { href: string; title: string; text: string; icon: LucideIcon; tone: string }[] = [
+  {
+    href: '/schools',
+    title: 'Schools',
+    text: 'Daycare to A-Level',
+    icon: School,
+    tone: 'bg-[#facc15] text-[#422006]',
+  },
   {
     href: '/institutions',
     title: 'Universities & institutes',
     text: 'Courses and fees',
     icon: GraduationCap,
+    tone: 'bg-[#38bdf8] text-[#082f49]',
   },
-  { href: '/materials', title: 'Past papers & notes', text: 'PLE, UCE, UACE', icon: BookOpen },
-  { href: '/bursaries', title: 'Bursaries', text: 'Half or full', icon: HandCoins },
+  {
+    href: '/materials',
+    title: 'Past papers & notes',
+    text: 'PLE, UCE, UACE',
+    icon: BookOpen,
+    tone: 'bg-[#f472b6] text-[#500724]',
+  },
+  {
+    href: '/bursaries',
+    title: 'Bursaries',
+    text: 'Half or full',
+    icon: HandCoins,
+    tone: 'bg-[#fb923c] text-[#431407]',
+  },
 ];
 
 /**
- * "Start here" (owner, 2026-12-29: calm and uniform; before: four tiles in yellow, blue, pink and orange): four equal
- * white cards with the same green icon. Fixed links, never loaded from the API: they show also when the site has no
- * listings.
+ * "Start here": four coloured tiles, each one link with an icon, a title and one line. The owner tried them in white
+ * and wanted the colours back (2026-12-29); heading, width, corners and distances are those of the whole page
+ * (heading.tsx). Fixed links, never loaded from the API: they show also when the site has no listings.
  */
 export function ExploreBlocks() {
   return (
     <section aria-labelledby="explore-title" className="section-t container-page">
       <HomeHeading id="explore-title" before="Start" mark="here" />
       <ul className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:gap-4 lg:grid-cols-4">
-        {CARDS.map((t) => (
+        {TILES.map((t) => (
           <li key={t.href}>
             <Link
               href={t.href}
               className={cn(
-                homeCard,
-                'group flex h-full min-h-[68px] items-center gap-3 p-3 transition-shadow md:flex-col md:items-stretch md:gap-0 hover:ring-2 hover:ring-[#2a7a4f] focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none md:min-h-[190px] md:p-5',
+                'group relative isolate flex h-full min-h-[136px] flex-col overflow-hidden rounded-[20px] p-3.5 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[220px] md:p-5',
+                t.tone,
               )}
             >
-              <span className={cn(homeIcon, 'max-md:size-10 max-md:rounded-[12px]')}>
-                <t.icon className="size-5 md:size-7" strokeWidth={1.9} aria-hidden />
+              {/* The same icon, very large and faint, turns a little under the pointer. */}
+              <t.icon
+                aria-hidden
+                strokeWidth={1.25}
+                className="absolute -right-5 -bottom-6 -z-10 size-24 opacity-[0.14] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none md:-right-6 md:-bottom-8 md:size-44"
+              />
+              <span className="grid size-10 place-items-center rounded-[12px] bg-white md:size-14 md:rounded-[16px]">
+                <t.icon className="size-5 md:size-7" aria-hidden />
               </span>
-              <span className="block text-[15px] leading-[1.2] font-[800] tracking-[-0.01em] text-ink md:mt-auto md:pt-4 md:text-[21px]">
+              <span className="mt-auto block pt-3 text-[16px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[23px]">
                 {t.title}
               </span>
-              <span className="mt-1 flex items-center justify-between gap-2 text-[16px] leading-snug text-muted max-md:hidden">
-                {t.text}
+              <span className="mt-1 flex items-end justify-between gap-2">
+                <span className="text-[14px] leading-snug font-medium md:text-[16.5px]">{t.text}</span>
                 <ArrowRight
-                  className="size-5 shrink-0 text-navy transition-transform group-hover:translate-x-1 motion-reduce:transition-none max-md:hidden"
+                  className="size-6 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none max-md:hidden"
                   aria-hidden
                 />
               </span>

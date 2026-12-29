@@ -176,7 +176,7 @@ export function ListingRow({
         <div className="min-w-0 flex-1">
           <h3
             className={cn(
-              'font-[600] break-words text-[#0f2418] max-xl:line-clamp-2',
+              'font-[800] break-words text-[#0f2418] max-xl:line-clamp-2',
               // Small names (owner, 2026-12-19); material titles are long, so a size smaller.
               d.kindLabel === 'Material' ? 'text-[14px] leading-tight' : 'text-[15px] leading-tight',
             )}

@@ -345,7 +345,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <h3 className="text-[14px] leading-tight font-[600] break-words text-[#0f2418]">
+                                <h3 className="text-[14px] leading-tight font-[800] break-words text-[#0f2418]">
                                   {b.title}
                                 </h3>
                                 {b.provider && href && (

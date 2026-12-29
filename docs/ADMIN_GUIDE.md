@@ -59,6 +59,9 @@ Listings loaded in bulk (see [IMPORT_GUIDE.md](IMPORT_GUIDE.md)) arrive in the q
 
 Universities and colleges work the same way, under **Institutions**.
 
+The **bin** button on a line deletes that school, university or college for good, after one more question. A university
+goes with all its courses. Payments stay in your records.
+
 You can answer a school's messages. The parent sees **SchoolsPortal UG** as the sender, not the school.
 
 ### A school that wants to manage its page

@@ -30,7 +30,7 @@ import { label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
-import { DeleteSchool } from './delete-school';
+import { DeleteListing } from './delete-listing';
 
 type Missing = 'fees' | 'photos' | 'phone' | 'team';
 interface Row {
@@ -246,8 +246,9 @@ export function AdminSchools() {
         </>
       )}
       {gone && (
-        <DeleteSchool
-          school={gone}
+        <DeleteListing
+          kind="school"
+          listing={{ ...gone, note: `No. ${gone.schoolNo}` }}
           onClose={() => setGone(null)}
           onDeleted={() => {
             setGone(null);

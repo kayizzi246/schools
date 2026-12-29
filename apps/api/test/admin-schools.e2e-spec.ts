@@ -356,4 +356,69 @@ describe('Admin adds schools (e2e)', () => {
       await prisma.order.delete({ where: { id: order.id } });
     }
   });
+
+  it('deletes a university with its courses, for the super admin only; paid orders stay, an open payment stops it', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    const owner = await loginAs(app, sms, '+256700000005');
+    const district = await prisma.district.findFirstOrThrow({ select: { slug: true } });
+    const made = await admin
+      .post('/admin/institutions')
+      .send({ name: `Delete Institute ${tag}`, districtSlug: district.slug, type: 'COLLEGE' })
+      .expect(201);
+    const id = made.body.id as string;
+    const { slug } = await prisma.institution.findUniqueOrThrow({ where: { id } });
+    const course = await admin
+      .post('/manage/institution/programmes')
+      .query({ id })
+      .send({
+        name: `Diploma in Deleting ${tag}`,
+        awardLevel: 'DIPLOMA',
+        durationMonths: 24,
+        studyModes: ['DAY'],
+        intakes: ['AUG'],
+        tuitionPerSemesterUGX: 900000,
+      })
+      .expect(201);
+    const courseId = course.body.id as string;
+    await prisma.dailyStat.create({
+      data: { targetType: 'PROGRAMME', targetId: courseId, date: new Date('2026-12-01') },
+    });
+    await moderator.delete(`/admin/institutions/${id}`).expect(403);
+    await owner.delete(`/admin/institutions/${id}`).expect(403);
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { phone: '+256700000005' } });
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { code: 'STANDARD' } });
+    const sub = await prisma.subscription.create({
+      data: { planId: plan.id, institutionId: id, priceUGX: plan.priceUGX, createdById: user.id },
+    });
+    const order = await prisma.order.create({
+      data: {
+        userId: user.id,
+        type: 'SUBSCRIPTION',
+        merchantRef: `DELI-${tag}`,
+        totalUGX: plan.priceUGX,
+        subscriptionId: sub.id,
+      },
+    });
+    try {
+      await admin.delete(`/admin/institutions/${id}`).expect(409);
+      expect(await prisma.institution.count({ where: { id } })).toBe(1);
+      expect(await prisma.programme.count({ where: { id: courseId } })).toBe(1);
+
+      await prisma.order.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: new Date() } });
+      await admin.delete(`/admin/institutions/${id}`).expect(200);
+      expect(await prisma.institution.count({ where: { id } })).toBe(0);
+      expect(await prisma.programme.count({ where: { id: courseId } })).toBe(0);
+      expect(await prisma.dailyStat.count({ where: { targetId: courseId } })).toBe(0);
+      const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(kept).toMatchObject({ status: 'PAID', subscriptionId: null });
+      expect(await prisma.auditLog.count({ where: { entityId: id, action: 'delete' } })).toBe(1);
+      await admin.get(`/institutions/${slug}`).expect(404);
+      await admin.delete(`/admin/institutions/${id}`).expect(404);
+    } finally {
+      await prisma.order.delete({ where: { id: order.id } });
+      await prisma.institution.deleteMany({ where: { id } });
+    }
+  });
 });

@@ -3,17 +3,18 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Clock, ExternalLink, GraduationCap, Pencil, Plus, Search } from 'lucide-react';
+import { Clock, ExternalLink, GraduationCap, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Empty, Loading, LoadError, Meter, PageHeader } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ADMIN_INSTITUTIONS } from '@/lib/acting';
 import { label } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
+import { DeleteListing } from './delete-listing';
 
 interface List {
   total: number;
@@ -30,6 +31,8 @@ interface List {
     district: string;
     imageUrl: string | null;
     programmes: number;
+    /** People who manage the page themselves. */
+    team: number;
   }[];
 }
 
@@ -52,6 +55,7 @@ export function AdminInstitutions() {
   useEffect(() => {
     window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
   }, [query]);
+  const [gone, setGone] = useState<List['items'][number] | null>(null);
   const { data, error, loading, reload } = useApi<List>(`/admin/institutions${query ? `?${query}` : ''}`);
 
   return (
@@ -153,6 +157,16 @@ export function AdminInstitutions() {
                         <span className="sr-only">View {i.name}</span>
                       </Link>
                     )}
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      title="Delete"
+                      aria-label={`Delete ${i.name}`}
+                      className="shrink-0 text-bad hover:text-bad"
+                      onClick={() => setGone(i)}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </Button>
                   </div>
                 </li>
               ))}
@@ -160,6 +174,22 @@ export function AdminInstitutions() {
           )}
           <Pager page={data.page} total={data.total} size={data.pageSize} onPage={setPage} />
         </>
+      )}
+      {gone && (
+        <DeleteListing
+          kind="institution"
+          listing={{
+            ...gone,
+            note: `${gone.programmes} ${gone.programmes === 1 ? 'course' : 'courses'}`,
+          }}
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setGone(null);
+            // The last one on this page: go back a page, which loads the list again by itself.
+            if (page > 1 && data?.items.length === 1) setPage(page - 1);
+            else void reload();
+          }}
+        />
       )}
     </>
   );

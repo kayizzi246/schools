@@ -1,5 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { login } from './auth';
+
+/** Logs the demo school in with a new message in its inbox: tests that answer one would use up the demo messages. */
+async function loginWithMessage(page: Page) {
+  const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  await login(page, '+256700000003');
+  const me = (await (await page.request.get(`${api}/me`)).json()) as {
+    memberships: { school: { id: string } | null }[];
+  };
+  await login(page, '+256700000001'); // a parent
+  const sent = await page.request.post(`${api}/enquiries`, {
+    data: { schoolId: me.memberships[0]!.school!.id, message: 'Do you have a place in Baby Class?' },
+  });
+  expect(sent.status(), await sent.text()).toBe(201);
+  await login(page, '+256700000003');
+}
 
 /** Phase 4: every role reaches its dashboard and the key screens render with data. */
 test('school owner sees overview, enquiries and fees', async ({ page }) => {
@@ -191,6 +206,32 @@ test('super admin deletes a school, after one more question', async ({ page }, i
   await expect(ask).toHaveCount(0);
 });
 
+test('super admin deletes an institution, after one more question', async ({ page }, info) => {
+  await login(page, '+256700000010');
+  // One of its own each time, so no demo institution is lost.
+  const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  const { districts } = (await (await page.request.get(`${API}/lists`)).json()) as {
+    districts: { slug: string }[];
+  };
+  const name = `Delete College ${info.project.name} ${Date.now()}`;
+  const made = await page.request.post(`${API}/admin/institutions`, {
+    data: { name, districtSlug: districts[0]!.slug, type: 'COLLEGE' },
+  });
+  expect(made.status(), await made.text()).toBe(201);
+
+  await page.goto(`/dashboard/admin/institutions?q=${encodeURIComponent(name)}`);
+  const bin = page.getByRole('button', { name: `Delete ${name}` });
+  await bin.click();
+  const ask = page.getByRole('dialog', { name: 'Delete this institution?' });
+  await expect(ask).toContainText(name);
+  await ask.getByRole('button', { name: 'Keep it' }).click();
+  await expect(ask).toHaveCount(0);
+  await bin.click();
+  await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('No institution matches.')).toBeVisible();
+  await expect(ask).toHaveCount(0);
+});
+
 test('institution owner manages programmes', async ({ page }) => {
   await login(page, '+256700000005');
   await page.goto('/dashboard/institution/programmes');
@@ -317,7 +358,7 @@ test('school owner sees the week, plans, and edits a photo in its pop-up', async
 });
 
 test('a lead moves to the next step with one tap', async ({ page }) => {
-  await login(page, '+256700000003');
+  await loginWithMessage(page);
   await page.goto('/dashboard/school/enquiries');
   const next = page.getByRole('button', { name: 'I have replied' });
   await expect(next.first()).toBeVisible();
@@ -330,7 +371,7 @@ test('a lead moves to the next step with one tap', async ({ page }) => {
 
 test('messages as a board: the arrow moves a card to the next step', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the board needs a wide screen');
-  await login(page, '+256700000003');
+  await loginWithMessage(page);
   await page.goto('/dashboard/school/enquiries');
   await page.getByRole('button', { name: 'Board', exact: true }).click();
   const column = (name: string) => page.getByRole('list', { name, exact: true });

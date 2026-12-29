@@ -212,7 +212,7 @@ export class AdminSchoolsService {
           hasPendingChanges: true,
           district: { select: { name: true } },
           photos: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { key: true } },
-          _count: { select: { programmes: { where: { status: 'PUBLISHED' } } } },
+          _count: { select: { programmes: { where: { status: 'PUBLISHED' } }, memberships: true } },
         },
       }),
     ]);
@@ -227,6 +227,7 @@ export class AdminSchoolsService {
           district: district.name,
           imageUrl: key ? publicUrl(key) : null,
           programmes: _count.programmes,
+          team: _count.memberships,
         };
       }),
     };
@@ -300,15 +301,97 @@ export class AdminSchoolsService {
         closed: [s.videoRawKey, ...s.documents.map((d) => d.key)],
       };
     });
-    // Files last: when the database says no, nothing is lost. The demo pictures are shared between schools.
+    await this.removeFiles(open, closed);
+    this.audit.revalidate([`school:${slug}`, 'listings', 'home']);
+    return { ok: true };
+  }
+
+  /** The same for a university or college, with its courses and campuses (owner, 2026-12-29). */
+  async removeInstitution(admin: RequestUser, id: string) {
+    const { slug, courses, open, closed } = await this.prisma.$transaction(async (tx) => {
+      const i = await tx.institution.findUnique({
+        where: { id },
+        select: {
+          name: true,
+          slug: true,
+          instituteNo: true,
+          status: true,
+          planCode: true,
+          logoKey: true,
+          district: { select: { name: true } },
+          photos: { select: { key: true, variants: true } },
+          documents: { select: { key: true } },
+          programmes: { select: { id: true, slug: true } },
+          _count: { select: { programmes: true, memberships: true, enquiries: true, reviews: true } },
+        },
+      });
+      if (!i) throw new NotFoundException('Institution not found');
+      if (await tx.order.count({ where: { status: 'PENDING', subscription: { institutionId: id } } }))
+        throw new ConflictException(
+          'A plan payment for this institution is still open. Try again in two days.',
+        );
+      const courseIds = { in: i.programmes.map((p) => p.id) };
+      await tx.changeRequest.deleteMany({
+        where: {
+          OR: [
+            { entity: 'Institution', entityId: id },
+            { entity: 'Programme', entityId: courseIds },
+          ],
+        },
+      });
+      await tx.dailyStat.deleteMany({
+        where: {
+          OR: [
+            { targetType: 'INSTITUTION', targetId: id },
+            { targetType: 'PROGRAMME', targetId: courseIds },
+          ],
+        },
+      });
+      await tx.institution.delete({ where: { id } });
+      await this.audit.log(
+        {
+          actorId: admin.id,
+          entity: 'Institution',
+          entityId: id,
+          action: 'delete',
+          before: {
+            name: i.name,
+            slug: i.slug,
+            instituteNo: i.instituteNo,
+            district: i.district.name,
+            status: i.status,
+            planCode: i.planCode,
+            ...i._count,
+          },
+        },
+        tx,
+      );
+      return {
+        slug: i.slug,
+        courses: i.programmes.map((p) => `programme:${p.slug}`),
+        open: [
+          i.logoKey,
+          ...i.photos.flatMap((p) => [
+            p.key,
+            ...Object.values((p.variants ?? {}) as Record<string, string | null>),
+          ]),
+        ],
+        closed: i.documents.map((d) => d.key),
+      };
+    });
+    await this.removeFiles(open, closed);
+    this.audit.revalidate([`institution:${slug}`, ...courses, 'listings', 'home']);
+    return { ok: true };
+  }
+
+  /** Files last: when the database says no, nothing is lost. The demo pictures are shared between listings. */
+  private async removeFiles(open: (string | null | undefined)[], closed: (string | null | undefined)[]) {
     const own = (keys: (string | null | undefined)[]) =>
       [...new Set(keys)].filter((k): k is string => !!k && !k.startsWith('demo/'));
     await Promise.all([
       ...own(open).map((k) => this.storage.remove('public', k)),
       ...own(closed).map((k) => this.storage.remove('private', k)),
     ]);
-    this.audit.revalidate([`school:${slug}`, 'listings', 'home']);
-    return { ok: true };
   }
 
   /** The Excel file to fill in, with today's districts in its list. */

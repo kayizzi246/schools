@@ -188,6 +188,13 @@ export class AdminController {
     return this.schools.createInstitution(user, b);
   }
 
+  /** Delete a university or college with its courses for good; orders and payments stay. */
+  @Delete('institutions/:id')
+  @Auth('SUPER_ADMIN')
+  removeInstitution(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.schools.removeInstitution(user, id);
+  }
+
   /** An Excel file with the right headings and lists, to fill in and upload. */
   @Get('schools/upload/template')
   @Auth('SUPER_ADMIN')

@@ -152,58 +152,52 @@ export default async function ProgrammePage({ params }: Props) {
       <TrackView targetType="PROGRAMME" targetId={p.id} />
 
       <BackButton fallback="/institutions?view=programmes" label="Back to courses" />
-      <PhotoHero name={inst.name} photos={inst.photos} className="mt-3" />
+      {/* The name first, then the photos, like the school page (owner, 2026-12-29). */}
+      <div className="mt-3">
+        <ListingHead
+          badges={
+            <>
+              <Badge tone="blue">{label(p.awardLevel)}</Badge>
+              {inst.isAccredited && <Badge tone="green">Accredited</Badge>}
+            </>
+          }
+          title={p.name}
+          place={`${inst.name}, ${inst.district.name}`}
+          price={p.tuitionPerSemesterUGX ? ugx(p.tuitionPerSemesterUGX) : null}
+          priceNote="per semester"
+          actions={
+            <>
+              <ShortlistButton targetType="PROGRAMME" targetId={p.id} size="md" className={profileAction} />
+              <CompareButton
+                id={p.id}
+                name={p.name}
+                category="programmes"
+                size="md"
+                className={profileAction}
+              />
+              <ShareButton
+                title={`${p.name} at ${inst.name}`}
+                path={`/programmes/${slug}`}
+                className={profileAction}
+              />
+            </>
+          }
+          meta={
+            <>
+              <Link href={`/institutions/${inst.slug}`} className="font-semibold text-navy hover:underline">
+                About {inst.name}
+              </Link>
+              {reply && <span>Replies {reply}</span>}
+            </>
+          }
+        />
+      </div>
 
       <ListingColumns
+        top={<PhotoHero name={inst.name} photos={inst.photos} />}
         main={
           <>
-            <ListingHead
-              badges={
-                <>
-                  <Badge tone="blue">{label(p.awardLevel)}</Badge>
-                  {inst.isAccredited && <Badge tone="green">Accredited</Badge>}
-                </>
-              }
-              title={p.name}
-              place={`${inst.name}, ${inst.district.name}`}
-              price={p.tuitionPerSemesterUGX ? ugx(p.tuitionPerSemesterUGX) : null}
-              priceNote="per semester"
-              actions={
-                <>
-                  <ShortlistButton
-                    targetType="PROGRAMME"
-                    targetId={p.id}
-                    size="md"
-                    className={profileAction}
-                  />
-                  <CompareButton
-                    id={p.id}
-                    name={p.name}
-                    category="programmes"
-                    size="md"
-                    className={profileAction}
-                  />
-                  <ShareButton
-                    title={`${p.name} at ${inst.name}`}
-                    path={`/programmes/${slug}`}
-                    className={profileAction}
-                  />
-                </>
-              }
-              meta={
-                <>
-                  <Link
-                    href={`/institutions/${inst.slug}`}
-                    className="font-semibold text-navy hover:underline"
-                  >
-                    About {inst.name}
-                  </Link>
-                  {reply && <span>Replies {reply}</span>}
-                </>
-              }
-            />
-
-            <FactRow facts={topFacts} className="mt-4" />
+            <FactRow facts={topFacts} />
 
             {features.length > 0 && (
               <Part id="features" title="Key features">

@@ -1,8 +1,8 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
 
 type Photo = {
@@ -20,16 +20,18 @@ const MAX_CUT = 0.18;
 export const fillsFrame = (ratio: number | null | undefined, frame: number) =>
   Boolean(ratio) && 1 - Math.min(ratio! / frame, frame / ratio!) <= MAX_CUT;
 
+/** The shape of the large picture, about: 4/3 on phones, 3/2 on tablets, 5/3 on laptops. */
+const FRAME = 1.5;
+
 /**
- * The photos of a profile, under its name (owner, 2026-12-29; before: on top, and posters lost their words). Separate
- * rounded pictures: one alone, two side by side, one large with two beside it, or one large with a block of four.
- * A picture that does not fit its frame (a poster, a flier) is shown whole on a soft blur of itself, never cut. Phones:
- * a row to swipe. More photos than places: the last one says "+N". Any picture opens the full-screen viewer.
+ * The photos of a profile like a product gallery (owner, 2026-12-29; before: a grid of pictures): one large picture to
+ * swipe or step through, and the small ones in a row under it. A picture that does not fit the frame (a poster, a
+ * flier) is shown whole on a soft blur of itself, never cut. A tap on the large one opens the full-screen viewer.
  */
 export function PhotoHero({
   name,
   photos,
-  className = 'mt-3',
+  className,
 }: {
   name: string;
   photos: Photo[];
@@ -38,10 +40,21 @@ export function PhotoHero({
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const count = photos.length;
-  const show = (i: number) => {
-    setAt(i);
-    setOpen(true);
+  const stage = useRef<HTMLUListElement>(null);
+  const thumbs = useRef<HTMLUListElement>(null);
+  /** Brings a picture to the front; the scroll itself then sets `at`. */
+  const show = (i: number, smooth = true) => {
+    const el = stage.current;
+    if (!el) return;
+    const still = !smooth || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: i * el.clientWidth, behavior: still ? 'auto' : 'smooth' });
   };
+  // The small picture of the one in front stays in sight. Only the row moves, never the page.
+  useEffect(() => {
+    const row = thumbs.current;
+    const el = row?.children[at] as HTMLElement | undefined;
+    if (row && el) row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.clientWidth) / 2 });
+  }, [at]);
   const step = useCallback((d: number) => setAt((i) => (i + d + count) % count), [count]);
   const alt = (i: number) => photos[i]?.caption ?? `${name}, photo ${i + 1} of ${count}`;
 
@@ -52,49 +65,92 @@ export function PhotoHero({
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
   };
-  // Four pictures have no even layout: three are shown and the button counts them all.
-  const shown = count >= 5 ? 5 : Math.min(count, 3);
-  const pair = shown === 2;
-  const rest = count - shown;
-  // Two posters side by side get taller frames.
-  const tall = pair && photos.every((p) => p.ratio && p.ratio < 1.2);
-  /** The shape of a frame from sm up, as set by the grid below. */
-  const frame = (i: number) =>
-    shown === 1 ? 5 / 2 : pair ? (tall ? 5 / 4 : 3 / 2) : i === 0 ? 5 / 3 : shown === 3 ? 5 / 3 : 4 / 3;
+  // Only posters: a higher frame, so their words can be read.
+  const tall = photos.every((p) => p.ratio && p.ratio < 0.9);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <section aria-label="Photos" className={className}>
-        <div
-          className={cn(
-            'grid gap-2.5 sm:gap-3',
-            // Phones: swipe, with the edge of the next picture in sight.
-            count > 1 &&
-              'max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:auto-cols-[86%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1',
-            pair && 'sm:grid-cols-2',
-            shown === 3 && 'sm:aspect-[5/2] sm:grid-cols-[2fr_1fr] sm:grid-rows-2',
-            shown === 5 && 'sm:aspect-[8/3] sm:grid-cols-[2fr_1fr_1fr] sm:grid-rows-2',
+    <Dialog.Root
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) show(at, false); // closed on another picture: that one is in front
+      }}
+    >
+      <section aria-label="Photos" className={cn('min-w-0', className)}>
+        <div className="group/stage relative isolate overflow-hidden rounded-[18px] bg-line ring-1 ring-black/5 sm:rounded-[20px]">
+          <ul
+            ref={stage}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (!open && el.clientWidth) setAt(Math.round(el.scrollLeft / el.clientWidth));
+            }}
+            className={cn(
+              'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+              tall ? 'aspect-[4/5] sm:aspect-[4/3]' : 'aspect-[4/3] sm:aspect-[3/2] lg:aspect-[5/3]',
+            )}
+          >
+            {photos.map((p, i) => (
+              <li
+                key={p.url}
+                aria-hidden={i !== at}
+                className="h-full w-full shrink-0 snap-center snap-always"
+              >
+                <Slide
+                  photo={p}
+                  alt={alt(i)}
+                  first={i === 0}
+                  near={Math.abs(i - at) <= 1}
+                  current={i === at}
+                  onOpen={() => {
+                    setAt(i);
+                    setOpen(true);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-white/95 text-navy"
+          >
+            <Expand className="size-[18px]" />
+          </span>
+          {count > 1 && (
+            <>
+              <StageBtn side="left" hidden={at === 0} onClick={() => show(at - 1)} />
+              <StageBtn side="right" hidden={at === count - 1} onClick={() => show(at + 1)} />
+              <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white tabular-nums">
+                <span className="sr-only">Photo </span>
+                {at + 1} / {count}
+              </span>
+            </>
           )}
-        >
-          {photos.slice(0, shown).map((p, i) => (
-            <Tile
-              key={p.url}
-              photo={p}
-              alt={alt(i)}
-              onOpen={() => show(i)}
-              big={i === 0 || pair}
-              fill={fillsFrame(p.ratio, frame(i))}
-              more={i === shown - 1 ? rest : 0}
-              className={cn(
-                'aspect-[4/3] max-sm:snap-start',
-                shown === 1 && 'sm:aspect-[5/2]',
-                pair && (tall ? 'sm:aspect-[5/4]' : 'sm:aspect-[3/2]'),
-                shown > 2 && 'sm:aspect-auto sm:min-h-0',
-                shown > 2 && i === 0 && 'sm:row-span-2',
-              )}
-            />
-          ))}
         </div>
+        {count > 1 && (
+          <ul
+            ref={thumbs}
+            aria-label="Choose a photo"
+            className="relative mt-2 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] sm:mt-2.5 sm:gap-2.5 [&::-webkit-scrollbar]:hidden"
+          >
+            {photos.map((p, i) => (
+              <li key={p.url} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => show(i)}
+                  aria-label={`Photo ${i + 1}${p.caption ? `: ${p.caption}` : ''}`}
+                  aria-current={i === at}
+                  className={cn(
+                    'block h-14 w-[74px] cursor-pointer overflow-hidden rounded-[10px] bg-line ring-2 transition-shadow focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none sm:h-[72px] sm:w-24 sm:rounded-[12px]',
+                    i === at ? 'ring-navy' : 'ring-transparent hover:ring-line',
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- storage thumbnail */}
+                  <img src={p.thumb} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <Dialog.Portal>
@@ -143,7 +199,7 @@ export function PhotoHero({
           </figure>
 
           {count > 1 && (
-            <ul className="flex justify-center gap-2 overflow-x-auto pb-1" aria-label="All photos">
+            <ul className="mx-auto flex max-w-full gap-2 overflow-x-auto p-1" aria-label="All photos">
               {photos.map((p, i) => (
                 <li key={p.url} className="shrink-0">
                   <button
@@ -169,34 +225,30 @@ export function PhotoHero({
   );
 }
 
-function Tile({
+/** One large picture. Those further away load when they come near. */
+function Slide({
   photo,
   alt,
+  first,
+  near,
+  current,
   onOpen,
-  big,
-  fill,
-  more,
-  className,
 }: {
   photo: Photo;
   alt: string;
+  first: boolean;
+  near: boolean;
+  current: boolean;
   onOpen: () => void;
-  big?: boolean;
-  /** Fill the frame; otherwise the whole picture on a blur of itself. */
-  fill: boolean;
-  /** How many photos are not on the page: said on the last picture. */
-  more: number;
-  className?: string;
 }) {
+  const fill = fillsFrame(photo.ratio, FRAME);
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Open photo: ${alt}${more ? `. ${more} more` : ''}`}
-      className={cn(
-        'group relative isolate w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-line ring-1 ring-black/5 focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none sm:rounded-[20px]',
-        className,
-      )}
+      tabIndex={current ? undefined : -1}
+      aria-label={`Open photo: ${alt}`}
+      className="relative isolate block size-full cursor-zoom-in overflow-hidden focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none focus-visible:ring-inset"
     >
       {!fill && (
         // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, only a soft background
@@ -205,32 +257,57 @@ function Tile({
           alt=""
           aria-hidden
           draggable={false}
-          className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl"
+          loading={near ? 'eager' : 'lazy'}
+          className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-70 blur-2xl"
         />
       )}
       {/* Phones get the 800px picture: less data and sooner on the screen. The viewer opens the large one. */}
       <picture>
         {photo.medium && <source media="(max-width: 639px)" srcSet={photo.medium} />}
         <img
-          src={big ? photo.url : (photo.medium ?? photo.url)}
+          src={photo.url}
           alt=""
           draggable={false}
-          loading={big ? 'eager' : 'lazy'}
-          fetchPriority={big ? 'high' : undefined}
-          className={cn(
-            'absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none',
-            fill ? 'object-cover' : 'object-contain',
-          )}
+          loading={first || near ? 'eager' : 'lazy'}
+          fetchPriority={first ? 'high' : undefined}
+          className={cn('absolute inset-0 size-full', fill ? 'object-cover' : 'object-contain')}
         />
       </picture>
-      {more > 0 && (
+      {photo.caption && (
         <span
           aria-hidden
-          className="absolute inset-0 grid place-items-center bg-[#0f3f22]/65 text-[20px] font-extrabold text-white transition-colors group-hover:bg-[#0f3f22]/75 md:text-[24px]"
+          className="absolute bottom-3 left-3 max-w-[65%] truncate rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white"
         >
-          +{more} {more === 1 ? 'photo' : 'photos'}
+          {photo.caption}
         </span>
       )}
+    </button>
+  );
+}
+
+/** Arrows on the large picture. Phones swipe. */
+function StageBtn({
+  side,
+  hidden,
+  onClick,
+}: {
+  side: 'left' | 'right';
+  hidden: boolean;
+  onClick: () => void;
+}) {
+  const Icon = side === 'left' ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={hidden}
+      aria-label={side === 'left' ? 'Previous photo' : 'Next photo'}
+      className={cn(
+        'absolute top-1/2 hidden size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/95 text-navy transition-opacity hover:bg-white focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none disabled:cursor-default disabled:opacity-0 sm:grid',
+        side === 'left' ? 'left-3' : 'right-3',
+      )}
+    >
+      <Icon className="size-6" aria-hidden />
     </button>
   );
 }

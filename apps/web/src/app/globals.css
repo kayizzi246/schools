@@ -818,10 +818,10 @@ body h1:is(h1) {
   /* Where sticky parts sit: the top edge (the header scrolls away with the page on every page). */
   --header-offset: 0px;
 }
-/* The contact bar at the bottom of a school profile (phones, tablets): lift the compare tab and back-to-top above it. */
+/* The bar at the bottom of a profile, components/listing/action-bar.tsx (phones, tablets): lift the compare tab and back-to-top above it. */
 @media (max-width: 1023px) {
   html:has(.contact-bar) {
-    --action-bar-h: 72px;
+    --action-bar-h: 78px;
   }
 }
 @media (min-width: 640px) {
@@ -2029,19 +2029,31 @@ button.day-cell[aria-pressed='true'] {
   }
 }
 
-/* Shimmer loader (owner, 2026-12-26): a light band sweeping over grey placeholder blocks while something loads. */
-.shimmer {
+/* Shimmer loader (owner, 2026-12-26; everywhere since 2026-12-29): a light band sweeping over grey placeholder blocks
+   while something loads. `shimmer-band` is only the band, over something with its own colour (a button that is busy). */
+.shimmer,
+.shimmer-band {
   position: relative;
   overflow: hidden;
+}
+.shimmer {
   background: #e9edf1;
 }
-.shimmer::after {
+.shimmer::after,
+.shimmer-band::after {
   content: '';
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
   animation: shimmer 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+.shimmer-band::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+}
+.dark .shimmer-band::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1), transparent);
 }
 @keyframes shimmer {
   100% {
@@ -2049,7 +2061,8 @@ button.day-cell[aria-pressed='true'] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shimmer::after {
+  .shimmer::after,
+  .shimmer-band::after {
     animation: none;
   }
 }

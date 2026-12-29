@@ -23,7 +23,7 @@ export function ReviewsModal({
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-navy px-4 text-[16px] font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[.97]"
+        className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 text-[16px] max-[380px]:w-full font-semibold text-white transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-[.97]"
       >
         <MessageSquareText className="size-4" aria-hidden />
         Read all {count} {count === 1 ? 'review' : 'reviews'}

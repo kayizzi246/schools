@@ -10,7 +10,6 @@ import {
   Check,
   ChevronRight,
   Landmark,
-  Loader2,
   Phone,
   Plus,
   School,
@@ -42,6 +41,7 @@ import {
   authLink,
   authSubmit,
 } from '@/components/auth/auth-ui';
+import { AuthLoading } from '@/components/auth/auth-loading';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
 import { FindListing, type Contacts } from '@/components/auth/find-listing';
 import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
@@ -354,12 +354,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
       </div>
     );
   // Back from the SMS code: not the first screen again while we look who it is.
-  if (params.has('page') && loading)
-    return (
-      <div className="grid min-h-60 place-items-center" role="status" aria-label="Loading">
-        <Loader2 className="size-9 animate-spin text-navy" aria-hidden />
-      </div>
-    );
+  if (params.has('page') && loading) return <AuthLoading />;
 
   if (step === 'find')
     return (
@@ -631,8 +626,12 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
           )}
 
           {!early && step !== 'mine' && (
-            <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
-              {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+            <Button
+              type="submit"
+              variant="navy"
+              className={cn(authSubmit, pending && 'shimmer-band')}
+              disabled={pending}
+            >
               {step === 'you' && hasAccount
                 ? 'Continue with your account'
                 : step === 'you'

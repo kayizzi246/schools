@@ -13,11 +13,23 @@ import { anchorScroll } from './profile-parts';
  */
 
 /** Main column (a white panel) and the contact card beside it (the card goes under the content on phones). */
-export function ListingColumns({ main, aside }: { main: React.ReactNode; aside: React.ReactNode }) {
+export function ListingColumns({
+  top,
+  main,
+  aside,
+}: {
+  /** The photos: over the panel, with the contact card beside them, like a product page. */
+  top?: React.ReactNode;
+  main: React.ReactNode;
+  aside: React.ReactNode;
+}) {
   return (
     <div className="mt-3 grid gap-3 sm:mt-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5">
-      <div className="min-w-0 rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-4 md:p-5">
-        {main}
+      <div className="min-w-0 space-y-3">
+        {top}
+        <div className="rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-4 md:p-5">
+          {main}
+        </div>
       </div>
       <aside
         aria-label="Contact"

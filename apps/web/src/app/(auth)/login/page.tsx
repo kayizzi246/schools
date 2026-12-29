@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { AuthLoading } from '@/components/auth/auth-loading';
 import { serverApi } from '@/lib/server-api';
 import { LoginForm } from './login-form';
 
@@ -13,7 +14,7 @@ export default async function LoginPage() {
     revalidate: 300,
   }).catch(() => null);
   return (
-    <Suspense>
+    <Suspense fallback={<AuthLoading />}>
       <LoginForm google={providers?.google ?? false} sms={providers?.sms !== false} />
     </Suspense>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Star } from 'lucide-react';
+import { PenLine, Star } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Label, Textarea } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+
+const write =
+  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-orange px-6 text-[16px] font-bold text-on-orange transition-transform hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/50 focus-visible:outline-none active:scale-[.98] max-[380px]:w-full';
 
 export function ReviewForm({
   targetType,
@@ -28,29 +31,26 @@ export function ReviewForm({
 
   if (done)
     return (
-      <div className="mt-3">
+      <div>
         <FormAlert tone="success">{done}</FormAlert>
       </div>
     );
-  if (loading) return null;
+  if (loading) return <span className="block h-12" />; // keeps the place of the button
   if (!user)
     return (
-      <Link
-        href={`/login?next=${encodeURIComponent(path)}`}
-        className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy hover:underline"
-      >
-        Log in to write a review
+      <Link href={`/login?next=${encodeURIComponent(path)}`} className={write}>
+        <PenLine className="size-[18px]" aria-hidden /> Write a review
       </Link>
     );
   if (!open)
     return (
-      <Button variant="outline" size="sm" className="mt-3" onClick={() => setOpen(true)}>
-        Write a review
-      </Button>
+      <button type="button" className={write} onClick={() => setOpen(true)}>
+        <PenLine className="size-[18px]" aria-hidden /> Write a review
+      </button>
     );
   return (
     <form
-      className="mt-3 space-y-3"
+      className="w-full space-y-3 rounded-[16px] border border-line bg-white p-4 text-left"
       onSubmit={async (e) => {
         e.preventDefault();
         const r = await run(() =>
@@ -78,8 +78,8 @@ export function ReviewForm({
               />
               <Star
                 className={cn(
-                  'size-7 peer-focus-visible:outline-2 peer-focus-visible:outline-orange',
-                  n <= rating ? 'fill-orange text-orange' : 'text-line',
+                  'size-11 p-1.5 peer-focus-visible:outline-2 peer-focus-visible:outline-orange',
+                  n <= rating ? 'fill-orange text-orange' : 'text-[#8a97a5]',
                 )}
                 aria-hidden
               />
@@ -100,9 +100,14 @@ export function ReviewForm({
           onChange={(e) => setComment(e.target.value)}
         />
       </div>
-      <Button type="submit" size="sm" disabled={pending || !rating}>
-        {pending ? 'Sending…' : 'Submit review'}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending || !rating}>
+          {pending ? 'Sending…' : 'Send review'}
+        </Button>
+        <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

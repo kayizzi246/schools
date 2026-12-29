@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** shadcn/ui skeleton: a soft pulsing block while content loads. */
+/** shadcn/ui skeleton: a grey block with a light band while content loads. */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-[12px] bg-[#e9edf1]', className)} {...props} />;
+  return <div className={cn('shimmer rounded-[12px]', className)} {...props} />;
 }

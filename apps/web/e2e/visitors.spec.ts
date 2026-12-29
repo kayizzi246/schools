@@ -140,3 +140,70 @@ test('"Manage my school" shows only to the people of that school', async ({ page
   await open('crane-college-wakiso');
   await expect(manage).toHaveCount(0);
 });
+
+test('school, university and course pages: the name comes above the photos', async ({ page, request }) => {
+  const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  await login(page, '+256700000010'); // universities need a pass; staff need none
+  const first = async (path: string) =>
+    ((await (await request.get(`${api}${path}`)).json()) as { results: { slug: string }[] }).results[0]!.slug;
+  const university = await first('/search?category=institutions&view=institutions');
+  const { programmes } = (await (await page.request.get(`${api}/institutions/${university}`)).json()) as {
+    programmes: { slug: string }[];
+  };
+  for (const path of [
+    `/schools/${await first('/search?category=schools')}`,
+    `/institutions/${university}`,
+    `/programmes/${programmes[0]!.slug}`,
+  ]) {
+    await page.goto(path);
+    const name = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const photos = await page.getByRole('region', { name: 'Photos' }).first().boundingBox();
+    expect(name!.y + name!.height, path).toBeLessThan(photos!.y);
+  }
+});
+
+test('school page: photos like a product gallery, reviews after the contact details', async ({ page }) => {
+  await page.goto('/schools');
+  await page.getByTestId('result-card').first().locator('h3 a').click();
+  const photos = page.getByRole('region', { name: 'Photos' });
+  const small = photos.getByRole('list', { name: 'Choose a photo' }).getByRole('button');
+  await small.nth(1).click();
+  await expect(small.nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(photos.getByText(/^Photo 2 \/ \d+$/)).toBeVisible();
+  // The large picture opens the full-screen viewer on the same photo.
+  await photos.getByRole('button', { name: /^Open photo/ }).click();
+  const viewer = page.getByRole('dialog');
+  await expect(viewer.getByText(/^2 \/ \d+$/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Next photo' }).click();
+  await viewer.getByRole('button', { name: 'Close photos' }).click();
+  await expect(small.nth(2)).toHaveAttribute('aria-current', 'true');
+
+  const top = async (name: string) =>
+    (await page.getByRole('heading', { level: 2, name, exact: true }).boundingBox())!.y;
+  expect(await top('Contact & location')).toBeLessThan(await top('Reviews'));
+  await expect(page.getByRole('link', { name: 'Write a review' })).toHaveAttribute('href', /^\/login\?next=/);
+});
+
+test('the bar at the bottom of a school page fits every phone', async ({ page }) => {
+  test.skip(!phone(page), 'laptops have the contact card');
+  await page.goto('/schools');
+  await page.getByTestId('result-card').first().locator('h3 a').click();
+  const bar = page.locator('nav.contact-bar');
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [820, 1180],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(bar).toBeVisible();
+    for (const a of await bar.getByRole('link').all()) {
+      const b = (await a.boundingBox())!;
+      expect(b.height, `${width}`).toBeGreaterThanOrEqual(44);
+      expect(b.x, `${width}`).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, `${width}`).toBeLessThanOrEqual(width);
+      // One line of words, never cut or wrapped.
+      expect(await a.evaluate((e) => e.scrollWidth <= e.clientWidth), `${width}`).toBe(true);
+    }
+  }
+});

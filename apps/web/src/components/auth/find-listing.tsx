@@ -5,10 +5,7 @@ import {
   ArrowRight,
   ChevronRight,
   Landmark,
-  Loader2,
-  Mail,
   MessageCircle,
-  Phone,
   Plus,
   School,
   Search,
@@ -20,14 +17,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { SiteContent } from '@edu/shared';
 import type { Manageable } from '@/components/access/manage-button';
 import { AuthHeading, authSubmit } from '@/components/auth/auth-ui';
+import { ShimmerRow } from '@/components/auth/auth-loading';
 import { FieldBox } from '@/components/auth/field-box';
+import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
-import { displayPhone } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { waLink } from '@/lib/whatsapp';
 
-export type Contacts = Pick<SiteContent, 'email' | 'phone' | 'whatsapp'>;
+export type Contacts = Pick<SiteContent, 'email' | 'whatsapp'>;
 interface Numbers {
   sms: boolean;
   numbers: { ref: string; hint: string }[];
@@ -62,6 +62,8 @@ export function FindListing({
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  /** The card that was tapped: it shimmers until the answer is here. */
+  const [busy, setBusy] = useState('');
   const { pending, error, run, setError } = useSubmit();
   const box = useRef<HTMLDivElement>(null);
   const screen = number ? 'code' : pick ? 'numbers' : 'search';
@@ -129,6 +131,8 @@ export function FindListing({
     onBack();
   };
 
+  /** The list on the screen belongs to the words before these. */
+  const searching = term.length >= 2 && found?.q !== term && !error;
   const nothing = found && !found.list.length;
   const [title, text] =
     screen === 'code'
@@ -168,12 +172,16 @@ export function FindListing({
               />
             </FieldBox>
             <p role="status" className="sr-only">
-              {found ? (nothing ? 'Not found' : `${found.list.length} found`) : ''}
+              {found && !searching ? (nothing ? 'Not found' : `${found.list.length} found`) : ''}
             </p>
-            {term.length >= 2 && !found && !error && (
-              <Loader2 className="mx-auto size-7 animate-spin text-navy" aria-label="Searching" />
+            {searching && (
+              <div role="status" aria-label="Searching" className="grid gap-2.5">
+                <ShimmerRow />
+                <ShimmerRow />
+                <ShimmerRow />
+              </div>
             )}
-            {found && found.list.length > 0 && (
+            {!searching && found && found.list.length > 0 && (
               <>
                 <ul className="grid gap-2.5">
                   {found.list.map((l) => (
@@ -181,8 +189,11 @@ export function FindListing({
                       <button
                         type="button"
                         disabled={pending}
-                        onClick={() => void choose(l)}
-                        className="ob-role group"
+                        onClick={() => {
+                          setBusy(l.id);
+                          void choose(l);
+                        }}
+                        className={cn('ob-role group', pending && busy === l.id && 'shimmer-band')}
                       >
                         <Named l={l} />
                         <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
@@ -195,7 +206,7 @@ export function FindListing({
                 </button>
               </>
             )}
-            {nothing && (
+            {!searching && nothing && (
               <section className="rounded-[18px] bg-[#e6f4ea] p-6 text-center text-[#14532d]">
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-white">
                   <SearchX className="size-8" strokeWidth={1.75} aria-hidden />
@@ -224,8 +235,11 @@ export function FindListing({
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => void send(n)}
-                      className="ob-role group"
+                      onClick={() => {
+                        setBusy(n.ref);
+                        void send(n);
+                      }}
+                      className={cn('ob-role group', pending && busy === n.ref && 'shimmer-band')}
                     >
                       <span className={icon}>
                         <Smartphone className="size-[22px]" strokeWidth={1.75} aria-hidden />
@@ -246,7 +260,11 @@ export function FindListing({
                 {numbers?.sms ? 'It has no mobile number yet.' : 'We cannot send codes right now.'}
               </p>
             )}
-            <Talk c={contacts} title={numbers?.numbers.length ? 'None of these is yours?' : undefined} />
+            <Talk
+              c={contacts}
+              name={pick.name}
+              title={numbers?.numbers.length ? 'None of these is yours?' : undefined}
+            />
           </>
         )}
 
@@ -283,7 +301,7 @@ export function FindListing({
             <Button
               type="submit"
               variant="navy"
-              className={authSubmit}
+              className={cn(authSubmit, pending && 'shimmer-band')}
               disabled={pending || code.length !== 6 || name.trim().length < 2}
             >
               {pending ? 'One moment…' : 'Open my dashboard'}
@@ -320,31 +338,24 @@ const Picked = ({ l }: { l: Manageable }) => (
   </div>
 );
 
-/** Our team can put their number on the school. */
-function Talk({ c, title }: { c: Contacts; title?: string }) {
-  const rows = [
-    c.whatsapp && {
-      Icon: MessageCircle,
-      text: 'WhatsApp',
-      href: `https://wa.me/${c.whatsapp.replace('+', '')}`,
-    },
-    c.phone && { Icon: Phone, text: displayPhone(c.phone), href: `tel:${c.phone}` },
-    c.email && { Icon: Mail, text: c.email, href: `mailto:${c.email}` },
-  ].filter((r) => !!r);
+/** Our team can put their number on the school: one button (owner, 2026-12-29), to WhatsApp when we have a number there. */
+function Talk({ c, name, title }: { c: Contacts; name: string; title?: string }) {
+  const text = `Hello, I work at ${name}. Please add my phone number to its page.`;
+  const href = c.whatsapp
+    ? waLink(c.whatsapp, text)
+    : `mailto:${c.email}?${new URLSearchParams({ subject: name, body: text }).toString().replace(/\+/g, '%20')}`;
   return (
     <div className="pt-1">
       {title && <p className="text-[16px] font-[800] text-ink">{title}</p>}
       <p className="text-[15px] text-muted">Our team adds your number.</p>
-      <ul className="mt-1 flex flex-wrap gap-x-4">
-        {rows.map(({ Icon, text, href }) => (
-          <li key={href} className="min-w-0">
-            <a href={href} className={`${quiet} max-w-full`}>
-              <Icon className="size-5 shrink-0" aria-hidden />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <a
+        href={href}
+        {...(c.whatsapp && { target: '_blank', rel: 'noopener noreferrer' })}
+        className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#15803d] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#166534] focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none"
+      >
+        {c.whatsapp ? <WhatsAppIcon className="size-5" /> : <MessageCircle className="size-5" aria-hidden />}
+        Chat with us
+      </a>
     </div>
   );
 }

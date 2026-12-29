@@ -78,7 +78,7 @@ import type { Kind } from './types';
 
 const Picker = dynamic(() => import('./location-picker'), {
   ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-[9px] bg-line" />,
+  loading: () => <div className="shimmer h-64 rounded-[9px]" />,
 });
 const ICONS: Record<string, LucideIcon> = {
   KINDERGARTEN: Baby,

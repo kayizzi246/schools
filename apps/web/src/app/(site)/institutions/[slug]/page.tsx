@@ -126,8 +126,8 @@ export default async function InstitutionPage({ params }: Props) {
   if (g.locked) return <LockedProfile teaser={g.locked} back="/universities" />;
   const i = g.data;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
-  // Owner's reference layout (a property-listing page, 2026-12-12), like the school profile: photos; the name and
-  // tuition, key facts, key features, description, more facts, programmes, campuses, reviews, contact and the question
+  // Owner's reference layout (a property-listing page, 2026-12-12), like the school profile: the name and
+  // tuition, photos, key facts, key features, description, more facts, programmes, campuses, reviews, contact and the question
   // form; the contact card on the right. Each thing is shown once.
   const known = i.programmes.map((p) => p.tuitionPerSemesterUGX).filter((n) => n > 0);
   const minTuition = known.length ? Math.min(...known) : null;
@@ -175,7 +175,45 @@ export default async function InstitutionPage({ params }: Props) {
         <BackButton fallback="/institutions" label="Back to universities" />
         <ManageHere kind="institution" id={i.id} />
       </div>
-      <PhotoHero name={i.name} photos={i.photos} className="mt-3" />
+      {/* The name first, then the photos, like the school page (owner, 2026-12-29). */}
+      <div className="mt-3">
+        <ListingHead
+          badges={
+            <>
+              {i.verified && <Badge tone="green">Verified</Badge>}
+              {i.isAccredited && <Badge tone="blue">Accredited</Badge>}
+              {i.isFeatured && <Badge tone="amber">Featured</Badge>}
+            </>
+          }
+          title={i.name}
+          place={place}
+          price={minTuition !== null ? ugx(minTuition) : null}
+          priceNote="per semester, lowest programme"
+          actions={
+            <>
+              <ShortlistButton targetType="INSTITUTION" targetId={i.id} size="md" className={profileAction} />
+              <CompareButton
+                id={i.id}
+                name={i.name}
+                category="institutions"
+                size="md"
+                className={profileAction}
+              />
+              <ShareButton title={i.name} path={`/institutions/${i.slug}`} className={profileAction} />
+            </>
+          }
+          meta={
+            <>
+              <a href="#reviews" className="font-semibold text-navy hover:underline">
+                {i.reviewCount
+                  ? `${i.avgRating.toFixed(1)} ★ · ${i.reviewCount} review${i.reviewCount === 1 ? '' : 's'}`
+                  : 'No reviews yet'}
+              </a>
+              {reply && <span>Replies {reply}</span>}
+            </>
+          }
+        />
+      </div>
       {!i.verified && (
         <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(i.status).toLowerCase()} and not visible to the public yet.
@@ -183,51 +221,10 @@ export default async function InstitutionPage({ params }: Props) {
       )}
 
       <ListingColumns
+        top={<PhotoHero name={i.name} photos={i.photos} />}
         main={
           <>
-            <ListingHead
-              badges={
-                <>
-                  {i.verified && <Badge tone="green">Verified</Badge>}
-                  {i.isAccredited && <Badge tone="blue">Accredited</Badge>}
-                  {i.isFeatured && <Badge tone="amber">Featured</Badge>}
-                </>
-              }
-              title={i.name}
-              place={place}
-              price={minTuition !== null ? ugx(minTuition) : null}
-              priceNote="per semester, lowest programme"
-              actions={
-                <>
-                  <ShortlistButton
-                    targetType="INSTITUTION"
-                    targetId={i.id}
-                    size="md"
-                    className={profileAction}
-                  />
-                  <CompareButton
-                    id={i.id}
-                    name={i.name}
-                    category="institutions"
-                    size="md"
-                    className={profileAction}
-                  />
-                  <ShareButton title={i.name} path={`/institutions/${i.slug}`} className={profileAction} />
-                </>
-              }
-              meta={
-                <>
-                  <a href="#reviews" className="font-semibold text-navy hover:underline">
-                    {i.reviewCount
-                      ? `${i.avgRating.toFixed(1)} ★ · ${i.reviewCount} review${i.reviewCount === 1 ? '' : 's'}`
-                      : 'No reviews yet'}
-                  </a>
-                  {reply && <span>Replies {reply}</span>}
-                </>
-              }
-            />
-
-            <FactRow facts={topFacts} className="mt-4" />
+            <FactRow facts={topFacts} />
 
             {features.length > 0 && (
               <Part id="features" title="Key features">
@@ -306,17 +303,6 @@ export default async function InstitutionPage({ params }: Props) {
               </div>
             )}
 
-            <Part id="reviews" title="Reviews">
-              <Reviews
-                data={i.reviews}
-                avg={i.avgRating}
-                count={i.reviewCount}
-                targetType="INSTITUTION"
-                targetId={i.id}
-                name={i.name}
-              />
-            </Part>
-
             <Part id="location" title="Contact & location">
               <SchoolContact
                 info={{
@@ -356,6 +342,18 @@ export default async function InstitutionPage({ params }: Props) {
                 }}
               />
             </div>
+
+            {/* After the contact details (owner, 2026-12-29). */}
+            <Part id="reviews" title="Reviews">
+              <Reviews
+                data={i.reviews}
+                avg={i.avgRating}
+                count={i.reviewCount}
+                targetType="INSTITUTION"
+                targetId={i.id}
+                name={i.name}
+              />
+            </Part>
           </>
         }
         aside={

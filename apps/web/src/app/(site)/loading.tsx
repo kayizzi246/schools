@@ -5,8 +5,8 @@
  */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading" className="min-h-screen animate-pulse motion-reduce:animate-none">
-      <div className="-mt-[var(--header-h)] bg-hero pt-[var(--header-h)]">
+    <div role="status" aria-label="Loading" className="shimmer-band -mt-[var(--header-h)] min-h-screen">
+      <div className="bg-hero pt-[var(--header-h)]">
         <div className="container-page flex flex-col gap-3 py-3 md:items-center md:py-5">
           <div className="h-10 w-full rounded-[14px] bg-white/[.08] md:h-11 md:w-[420px] md:rounded-full" />
           <div className="mt-1 h-8 w-2/3 max-w-sm rounded-full bg-white/15 md:h-10" />

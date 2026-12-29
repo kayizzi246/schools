@@ -208,7 +208,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   // Owner's reference layout (a property-listing page, 2026-12-12) with the fields of the owner's Access form
   // (2026-12-28): photos; then the name and fees, type / category / curriculum / faith, bursaries, school details,
-  // video, fees table, subjects, fold-out rows, reviews and contact; the contact card on the right. Each thing is shown once; empty parts are left out.
+  // video, fees table, subjects, fold-out rows, contact and reviews; the contact card on the right. Each thing is shown once; empty parts are left out.
   const curriculum = CURRICULUM_OPTIONS.find((o) => o.value === curriculumChoice(s.curricula))?.label;
   const topFacts: Fact[] = [
     { label: 'Type', value: s.type ? label(s.type) : labels(s.levels), icon: GraduationCap },
@@ -269,7 +269,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
           }
         />
       </div>
-      <PhotoHero name={s.name} photos={s.photos} className="mt-4" />
       {!s.verified && (
         <div className="mt-3 rounded-[12px] bg-warn-bg px-4 py-3 text-sm font-medium text-warn" role="status">
           Preview: this listing is {label(s.status).toLowerCase()} and not visible to the public yet.
@@ -277,6 +276,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       )}
 
       <ListingColumns
+        top={<PhotoHero name={s.name} photos={s.photos} />}
         main={
           <>
             {/* One block straight after the name (owner, 2026-12-28; before: coloured boxes, then more below). */}
@@ -371,17 +371,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               )}
             </div>
 
-            <Part id="reviews" title="Reviews">
-              <Reviews
-                data={s.reviews}
-                avg={s.avgRating}
-                count={s.reviewCount}
-                targetType="SCHOOL"
-                targetId={s.id}
-                name={s.name}
-              />
-            </Part>
-
             <Part id="location" title="Contact & location">
               <SchoolContact
                 showAll
@@ -409,6 +398,18 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   </a>
                 </div>
               )}
+            </Part>
+
+            {/* After the contact details (owner, 2026-12-29). */}
+            <Part id="reviews" title="Reviews">
+              <Reviews
+                data={s.reviews}
+                avg={s.avgRating}
+                count={s.reviewCount}
+                targetType="SCHOOL"
+                targetId={s.id}
+                name={s.name}
+              />
             </Part>
           </>
         }
@@ -504,7 +505,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             : undefined,
         }}
       />
-      <FloatingContact whatsapp={wa} phone={s.phone} name={s.name} apply={s.canApply} />
+      <FloatingContact whatsapp={wa} phone={s.phone} name={s.name} apply={s.canApply} fee={s.minFeeUGX} />
     </ProfilePage>
   );
 }

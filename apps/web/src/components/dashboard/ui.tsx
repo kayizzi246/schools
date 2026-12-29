@@ -306,8 +306,8 @@ function LoadingBoxes({ label }: { label: string }) {
   return (
     <div role="status" className="space-y-3">
       <span className="sr-only">{label}</span>
-      <div className="dash-card h-[74px] animate-pulse" aria-hidden />
-      <div className="dash-soft h-64 animate-pulse rounded-[12px]" aria-hidden />
+      <div className="dash-card shimmer-band h-[74px]" aria-hidden />
+      <div className="dash-soft shimmer-band h-64 rounded-[12px]" aria-hidden />
       <p className="flex items-center gap-2 text-sm text-muted" aria-hidden>
         <Loader2 className="size-4 animate-spin" /> {label}
       </p>

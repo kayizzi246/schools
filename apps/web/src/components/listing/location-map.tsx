@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const Map = dynamic(() => import('@/components/search/results-map'), {
   ssr: false,
-  loading: () => <div className="h-72 animate-pulse rounded-[14px] bg-line" />,
+  loading: () => <div className="shimmer h-72 rounded-[14px]" />,
 });
 
 export function LocationMap({

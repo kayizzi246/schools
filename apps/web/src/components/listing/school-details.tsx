@@ -267,8 +267,13 @@ export function SchoolSubjects({
       {/* Sciences and Arts: a box and a colour each, as in the school's form (owner, 2026-12-29). */}
       {combinations.length > 0 && (
         <div className={cn('grid gap-3', sciences.length > 0 && ofArts.length > 0 && 'sm:grid-cols-2')}>
-          <Combinations title="A-Level Sciences" icon={FlaskConical} items={sciences} look="science" />
-          <Combinations title="A-Level Arts" icon={Palette} items={ofArts} look="arts" />
+          <Combinations
+            title="Combinations: A-Level Sciences"
+            icon={FlaskConical}
+            items={sciences}
+            look="science"
+          />
+          <Combinations title="Combinations: A-Level Arts" icon={Palette} items={ofArts} look="arts" />
         </div>
       )}
       {/* No list yet: only what the school said. */}

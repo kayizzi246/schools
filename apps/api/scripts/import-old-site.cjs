@@ -108,12 +108,18 @@ function plan(records, now, districts) {
   const fill = new Map();
   const logos = [];
   const out = {};
+  const left = [];
   const count = { read: 0, here: 0, team: 0, twice: 0 };
   const mine = new Map();
-  const leave = (why) => (out[why] = (out[why] ?? 0) + 1);
+  const leave = (why, name) => {
+    out[why] = (out[why] ?? 0) + 1;
+    left.push({ name, reason: why });
+  };
   // The fullest page of a school first, so its twin only adds to it.
   const weight = (r) => FILL.filter((k) => r.data?.[k] != null).length;
-  const rows = records.map(read).sort((a, b) => weight(b) - weight(a));
+  const rows = records
+    .map((r) => ({ ...read(r), title: String(r.ld.name) }))
+    .sort((a, b) => weight(b) - weight(a));
   // Run again: a school that is here is also known by its other names on the old site, which are not saved here.
   for (const r of rows) {
     const s = !r.why && bySlug.get(r.slug);
@@ -126,12 +132,12 @@ function plan(records, now, districts) {
   for (const r of rows) {
     count.read++;
     if (r.why) {
-      leave(r.why);
+      leave(r.why, r.title);
       continue;
     }
     const d = byLetters.get(r.district);
     if (!d) {
-      leave(`District not known: ${r.districtText}`);
+      leave(`District not known: ${r.districtText}`, r.title);
       continue;
     }
     const keys = r.names.map((n) => `${nameKey(n)}|${d.id}`);
@@ -168,7 +174,7 @@ function plan(records, now, districts) {
     for (const k of keys) if (!mine.has(k)) mine.set(k, row);
   }
   for (const r of add) if (r.logo) logos.push({ slug: r.slug, url: r.logo });
-  return { add, fill, logos, count, out };
+  return { add, fill, logos, count, out, left };
 }
 
 const score = (d) =>
@@ -221,55 +227,64 @@ async function saveLogos(prisma, logos) {
   return saved;
 }
 
+/** The lines of the file. The last one may be half written while the old site is still being read. */
+function parse(text) {
+  const bySlug = new Map();
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    try {
+      const r = JSON.parse(line);
+      if (/^[a-z0-9-]{1,200}$/.test(r?.slug) && r.ld?.name && r.ld.address) bySlug.set(r.slug, r);
+    } catch {
+      // half a line
+    }
+  }
+  return [...bySlug.values()];
+}
+
+/** What the file would do on the site as it is now. Writes nothing. */
+async function prepare(prisma, records) {
+  const [now, districts] = await Promise.all([
+    prisma.school.findMany({ include: { _count: { select: { memberships: true } } } }),
+    prisma.district.findMany({ select: { id: true, name: true } }),
+  ]);
+  return { ...plan(records, now, districts), before: now.length };
+}
+
+/** Adds and fills in, without the logos. If it stops half way, the next run finishes it. */
+async function save(prisma, p, log = () => {}) {
+  for (let i = 0; i < p.add.length; i += 500) {
+    const part = p.add.slice(i, i + 500);
+    await prisma.school.createMany({
+      data: part.map((r) => ({
+        ...r.data,
+        slug: r.slug,
+        districtId: r.districtId,
+        status: 'VERIFIED',
+        needsClaim: true,
+        verifiedAt: new Date(),
+        profileScore: score(r.data),
+      })),
+      skipDuplicates: true,
+    });
+    if (i % 5000 === 0) log(`Added ${i + part.length} of ${p.add.length}`);
+  }
+  for (const [id, data] of p.fill) await prisma.school.update({ where: { id }, data });
+}
+
 async function main() {
   const DRY = process.argv.includes('--dry-run');
   const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
   if (!file) throw new Error('Give the .jsonl file');
   const prisma = createPrismaClient();
-  // The last line may be half written while the old site is still being read.
-  const records = [
-    ...new Map(
-      fs
-        .readFileSync(file, 'utf8')
-        .split('\n')
-        .flatMap((l) => {
-          try {
-            return l ? [JSON.parse(l)] : [];
-          } catch {
-            return [];
-          }
-        })
-        .map((r) => [r.slug, r]),
-    ).values(),
-  ];
-  const [now, districts] = await Promise.all([
-    prisma.school.findMany({ include: { _count: { select: { memberships: true } } } }),
-    prisma.district.findMany({ select: { id: true, name: true } }),
-  ]);
-  const p = plan(records, now, districts);
-  console.log(`${p.count.read} pages read; ${now.length} schools here before`);
+  const p = await prepare(prisma, parse(fs.readFileSync(file, 'utf8')));
+  console.log(`${p.count.read} pages read; ${p.before} schools here before`);
   console.log(
     `New: ${p.add.length}. Here already: ${p.count.here} (${p.fill.size} get something that was empty, ${p.count.team} with their own team are left alone). Twice on the old site: ${p.count.twice}. Logos: ${p.logos.length}`,
   );
   for (const [why, n] of Object.entries(p.out)) console.log(`Left out, ${why}: ${n}`);
   if (!DRY) {
-    for (let i = 0; i < p.add.length; i += 500) {
-      const part = p.add.slice(i, i + 500);
-      await prisma.school.createMany({
-        data: part.map((r) => ({
-          ...r.data,
-          slug: r.slug,
-          districtId: r.districtId,
-          status: 'VERIFIED',
-          needsClaim: true,
-          verifiedAt: new Date(),
-          profileScore: score(r.data),
-        })),
-        skipDuplicates: true,
-      });
-      if (i % 5000 === 0) console.log(`Added ${i + part.length} of ${p.add.length}`);
-    }
-    for (const [id, data] of p.fill) await prisma.school.update({ where: { id }, data });
+    await save(prisma, p, console.log);
     const logos = process.argv.includes('--no-logos') ? 0 : await saveLogos(prisma, p.logos);
     await prisma.auditLog.create({
       data: {
@@ -286,7 +301,7 @@ async function main() {
   await prisma.$disconnect();
 }
 
-module.exports = { read, plan, nameKey };
+module.exports = { read, plan, parse, prepare, save };
 if (require.main === module)
   main().catch((e) => {
     console.error(e);

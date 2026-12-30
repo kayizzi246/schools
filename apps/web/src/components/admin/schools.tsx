@@ -305,7 +305,7 @@ export function AdminUploadSchools() {
               <input
                 ref={input}
                 type="file"
-                accept=".accdb,.mdb,.xlsx,.pdf"
+                accept=".accdb,.mdb,.xlsx,.pdf,.jsonl"
                 className="sr-only"
                 disabled={pending}
                 onChange={(e) => {
@@ -565,7 +565,7 @@ function AccessSummary({
             <span className="text-[15px] font-semibold text-navy group-open:hidden">Show</span>
           </summary>
           <p className="mt-1 text-[15px] text-muted">
-            Add the district in Access, then upload again. The rest stays as it is.
+            These rows are not on the site. The rest is not affected.
           </p>
           <ul className="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto text-[15px]">
             {leftOut.map((l, i) => (

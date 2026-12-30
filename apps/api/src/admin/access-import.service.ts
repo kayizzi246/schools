@@ -20,7 +20,6 @@ import {
   type AccessFile,
   type FileInstitute,
   type FileSchool,
-  type LeftOut,
 } from './access-file';
 
 interface Counts {
@@ -38,7 +37,7 @@ export interface AccessPreview {
   schools: Counts;
   institutions: Counts;
   courses: { new: number };
-  leftOut: LeftOut[];
+  leftOut: { name: string; reason: string }[];
 }
 
 const CHUNK = 500;

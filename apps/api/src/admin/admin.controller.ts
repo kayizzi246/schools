@@ -33,6 +33,7 @@ import { Auth, CurrentUser } from '../auth/decorators';
 import type { RequestUser } from '../common/request-user';
 import { ZodPipe } from '../common/zod.pipe';
 import { isAccessFile } from './access-file';
+import { OldSiteImportService, isOldSiteFile } from './old-site-import.service';
 import { AccessImportService } from './access-import.service';
 import { AdminSchoolsService, adminSchoolList } from './admin-schools.service';
 import { AdminService } from './admin.service';
@@ -114,6 +115,7 @@ export class AdminController {
     private readonly schools: AdminSchoolsService,
     private readonly access: AccessImportService,
     private readonly people: AdminUsersService,
+    private readonly oldSite: OldSiteImportService,
   ) {}
 
   // ───── moderators and super admins ─────
@@ -252,6 +254,7 @@ export class AdminController {
   @UseInterceptors(tableUpload)
   previewSchools(@UploadedFile() file?: Upload) {
     const f = needFile(file);
+    if (isOldSiteFile(f)) return this.oldSite.preview(f);
     return isAccessFile(f) ? this.access.preview(f) : this.schools.preview(f);
   }
 
@@ -265,6 +268,7 @@ export class AdminController {
     @Body('lines') lines?: string,
   ) {
     const f = needFile(file);
+    if (isOldSiteFile(f)) return this.oldSite.import(user, f);
     return isAccessFile(f)
       ? this.access.import(user, f)
       : this.schools.importFile(user, f, lineList.parse(lines));

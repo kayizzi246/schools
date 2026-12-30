@@ -2183,3 +2183,207 @@ button.day-cell[aria-pressed='true'] {
     animation: none;
   }
 }
+
+/* "Call us" and "WhatsApp us" at sign-up (components/auth/find-listing.tsx): the phone rings, a message is being typed.
+   They stop by themselves within five seconds and start again under the mouse or with the keyboard. */
+.talk-tile {
+  display: flex;
+  min-height: 48px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 18px;
+  padding: 18px 8px 16px;
+  text-align: center;
+  color: #fff;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.talk-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -12px rgb(15 63 34 / 0.6);
+}
+.talk-tile:active {
+  transform: scale(0.98);
+}
+.talk-tile:focus-visible {
+  outline: 3px solid #f39c32;
+  outline-offset: 3px;
+}
+.talk-pic {
+  position: relative;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 6px;
+  place-items: center;
+}
+.talk-disc {
+  position: relative;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 999px;
+}
+.talk-ring {
+  position: absolute;
+  inset: 12px;
+  border: 2px solid #ffc46e;
+  border-radius: 999px;
+  opacity: 0;
+  animation: talk-ring 1.5s ease-out 3;
+}
+.talk-ring-2 {
+  animation-delay: 0.4s;
+}
+.talk-phone {
+  animation: talk-phone 1.5s ease-in-out 3;
+}
+.talk-hop {
+  animation: talk-hop 1.5s ease-in-out 3;
+}
+.talk-bubble {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  display: flex;
+  gap: 3px;
+  border-radius: 12px 12px 12px 3px;
+  background: #ffc46e;
+  padding: 8px 9px;
+  animation: talk-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.3s backwards;
+}
+.talk-bubble i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #094a0b;
+  animation: talk-dot 0.9s ease-in-out 5;
+}
+.talk-bubble i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.talk-bubble i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+/* Another name starts the same movement again. */
+.talk-tile:is(:hover, :focus-visible) .talk-ring {
+  animation-name: talk-ring-again;
+}
+.talk-tile:is(:hover, :focus-visible) .talk-phone {
+  animation-name: talk-phone-again;
+}
+.talk-tile:is(:hover, :focus-visible) .talk-hop {
+  animation-name: talk-hop-again;
+}
+.talk-tile:is(:hover, :focus-visible) .talk-bubble i {
+  animation-name: talk-dot-again;
+}
+@keyframes talk-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@keyframes talk-phone {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  8%,
+  24%,
+  40% {
+    transform: rotate(-16deg);
+  }
+  16%,
+  32% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes talk-hop {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+}
+@keyframes talk-dot {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes talk-ring-again {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@keyframes talk-phone-again {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  8%,
+  24%,
+  40% {
+    transform: rotate(-16deg);
+  }
+  16%,
+  32% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes talk-hop-again {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+}
+@keyframes talk-dot-again {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes talk-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-tile,
+  .talk-tile * {
+    animation: none !important;
+    transition: none;
+  }
+}

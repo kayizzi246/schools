@@ -5,7 +5,8 @@ import {
   ArrowRight,
   ChevronRight,
   Landmark,
-  MessageCircle,
+  Mail,
+  Phone,
   Plus,
   School,
   Search,
@@ -25,8 +26,10 @@ import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { contactHref } from '@/lib/contact';
+import { displayPhone } from '@/lib/format';
 import { homeOf } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
+import { waLink } from '@/lib/whatsapp';
 
 export type Contacts = Pick<SiteContent, 'email' | 'phone' | 'whatsapp'>;
 interface Numbers {
@@ -144,7 +147,9 @@ export function FindListing({
       : screen === 'numbers'
         ? numbers?.numbers.length
           ? ['Which number is yours?', 'We send a code to it.']
-          : ['Talk to us', 'We open it for you.']
+          : contactHref(contacts)
+            ? ['Talk to us', 'We open it for you.']
+            : ['Not open yet', 'Please try again later.']
         : [only === 'institution' ? 'Find your institution' : 'Find your school', 'Type its name.'];
 
   return (
@@ -344,23 +349,61 @@ const Picked = ({ l }: { l: Manageable }) => (
   </div>
 );
 
-/** Our team can put their number on the school: one button (owner, 2026-12-29), to WhatsApp when we have a number there. */
+/**
+ * Our team can put their number on the school: call or WhatsApp, side by side, each with a small moving picture
+ * (owner, 2026-12-30). Only what is filled in under Dashboard → Website shows; with just an email, one button for it.
+ */
 function Talk({ c, name, title }: { c: Contacts; name: string; title?: string }) {
   const text = `Hello, I work at ${name}. Please add my phone number to its page.`;
   const href = contactHref(c, text);
-  if (!href) return null; // no contacts filled in yet (Dashboard → Website)
+  if (!href) return null; // no contacts filled in yet
   return (
-    <div className="pt-1">
+    <section aria-label="Talk to us" className="pt-1">
       {title && <p className="text-[16px] font-[800] text-ink">{title}</p>}
       <p className="text-[15px] text-muted">Our team adds your number.</p>
-      <a
-        href={href}
-        {...(c.whatsapp && { target: '_blank', rel: 'noopener noreferrer' })}
-        className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#15803d] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#166534] focus-visible:ring-4 focus-visible:ring-orange/60 focus-visible:outline-none"
-      >
-        {c.whatsapp ? <WhatsAppIcon className="size-5" /> : <MessageCircle className="size-5" aria-hidden />}
-        Chat with us
-      </a>
-    </div>
+      {c.phone || c.whatsapp ? (
+        <div className="mt-3 grid auto-cols-fr grid-flow-col gap-3">
+          {c.phone && (
+            <a href={`tel:${c.phone}`} className="talk-tile bg-[#14532d]">
+              <span className="talk-pic" aria-hidden>
+                <span className="talk-ring" />
+                <span className="talk-ring talk-ring-2" />
+                <span className="talk-disc bg-orange text-on-orange">
+                  <Phone className="talk-phone size-7 fill-current" strokeWidth={1.5} />
+                </span>
+              </span>
+              <span className="text-[18px] leading-tight font-[800]">Call us</span>
+              <span className="text-[14.5px] tabular-nums">{displayPhone(c.phone)}</span>
+            </a>
+          )}
+          {c.whatsapp && (
+            <a
+              href={waLink(c.whatsapp, text)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="talk-tile bg-[#15803d]"
+            >
+              <span className="talk-pic" aria-hidden>
+                <span className="talk-disc talk-hop bg-white text-[#15803d]">
+                  <WhatsAppIcon className="size-8" />
+                </span>
+                <span className="talk-bubble">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <span className="text-[18px] leading-tight font-[800]">WhatsApp us</span>
+              <span className="text-[14.5px] tabular-nums">{displayPhone(c.whatsapp)}</span>
+            </a>
+          )}
+        </div>
+      ) : (
+        <a href={href} className="talk-tile mt-3 bg-[#14532d]">
+          <Mail className="size-7" aria-hidden />
+          <span className="text-[18px] font-[800]">Email us</span>
+        </a>
+      )}
+    </section>
   );
 }

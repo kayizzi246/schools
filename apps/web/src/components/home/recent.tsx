@@ -23,7 +23,10 @@ export function RecentListings() {
       <HomeHeading id="recent-title" before="Carry on where you" mark="stopped" />
       <ul className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:mt-8 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible lg:grid-cols-4">
         {items.map((i) => (
-          <li key={i.id} className={`${homeCard} flex w-[250px] shrink-0 snap-start flex-col p-3 md:w-auto`}>
+          <li
+            key={i.id}
+            className={`${homeCard} relative flex w-[250px] shrink-0 snap-start flex-col p-3 md:w-auto`}
+          >
             <Link href={i.href} className="group flex min-w-0 flex-1 items-center gap-3">
               <span className="size-14 shrink-0 overflow-hidden rounded-[12px] ring-1 ring-black/5">
                 {i.logoUrl ? (

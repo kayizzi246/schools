@@ -1275,6 +1275,15 @@ body h1:is(h1) {
   border-color: var(--field-border);
 }
 
+/* A row that scrolls sideways holds its absolute parts (hidden words for screen readers) too: outside of it they made
+   the page as wide as the whole row, and iPhones zoomed out to fit it (owner, 2026-12-30). In a layer, so "absolute"
+   or "sticky" on the row itself still wins. */
+@layer components {
+  .overflow-x-auto {
+    position: relative;
+  }
+}
+
 /* Phones (owner, 2026-12-12: zoom went wrong on mobile):
    - nothing may make the page wider than the screen (the phone then zooms out to fit it); clip keeps sticky parts working;
    - form fields use 16px text, otherwise iPhones zoom in when one is tapped. */

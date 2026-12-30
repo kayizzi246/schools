@@ -282,3 +282,25 @@ test('phone: a school and a university page go straight to the point', async ({ 
   await expect(courses.getByRole('table')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 });
+
+test('the home page is never wider than the phone, also after opening many schools', async ({ page }) => {
+  test.skip(!phone(page), 'phones zoom out when a page is too wide');
+  const { results } = (await (
+    await page.request.get(`${process.env.E2E_API_URL ?? 'http://localhost:4000'}/search?category=schools`)
+  ).json()) as { results: { id: string; slug: string; name: string }[] };
+  await page.addInitScript(
+    (items) => localStorage.setItem('recent-listings', JSON.stringify(items)),
+    results.slice(0, 8).map((r) => ({
+      id: r.id,
+      kind: 'schools',
+      href: `/schools/${r.slug}`,
+      name: r.name,
+      place: 'Wakiso',
+      logoUrl: null,
+    })),
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('recent')).toBeVisible();
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - screen.width);
+  await expect.poll(wide).toBeLessThanOrEqual(0);
+});

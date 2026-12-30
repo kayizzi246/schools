@@ -71,4 +71,19 @@ describe('schools of the old site', () => {
     expect(script().plan([a, same], [], districts).add).toHaveLength(1);
     expect(script().plan([a, other], [], districts).add).toHaveLength(2);
   });
+  it('adds nothing twice when it runs again, and still tells two schools with one name apart', () => {
+    const was = here({
+      slug: 'a',
+      name: 'Hill Primary School',
+      needsClaim: true,
+      registrationNo: 'EMIS 1',
+      phone: null,
+    });
+    const a = page('a', 'Hill Primary School', { identifier: { value: '1' }, alternateName: ['Old Hill'] });
+    const twin = page('b', 'Old Hill');
+    const other = page('c', 'Hill Primary School', { identifier: { value: '2' } });
+    expect(script().plan([twin, a], [was], districts).add).toHaveLength(0);
+    const p = script().plan([a, other], [was], districts);
+    expect(p.add.map((x: { slug: string }) => x.slug)).toEqual(['c']);
+  });
 });

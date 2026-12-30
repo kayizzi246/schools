@@ -114,6 +114,15 @@ function plan(records, now, districts) {
   // The fullest page of a school first, so its twin only adds to it.
   const weight = (r) => FILL.filter((k) => r.data?.[k] != null).length;
   const rows = records.map(read).sort((a, b) => weight(b) - weight(a));
+  // Run again: a school that is here is also known by its other names on the old site, which are not saved here.
+  for (const r of rows) {
+    const s = !r.why && bySlug.get(r.slug);
+    if (s)
+      for (const n of r.names) {
+        const k = `${nameKey(n)}|${s.districtId}`;
+        if (!byName.has(k)) byName.set(k, s);
+      }
+  }
   for (const r of rows) {
     count.read++;
     if (r.why) {
@@ -126,7 +135,12 @@ function plan(records, now, districts) {
       continue;
     }
     const keys = r.names.map((n) => `${nameKey(n)}|${d.id}`);
-    const here = bySlug.get(r.slug) ?? keys.map((k) => byName.get(k)).find(Boolean);
+    const named = keys.map((k) => byName.get(k)).find(Boolean);
+    // Added by an earlier run of this script, with other numbers: another school with the same name.
+    const another =
+      named?.needsClaim &&
+      ['registrationNo', 'phone'].some((k) => named[k] && r.data[k] && named[k] !== r.data[k]);
+    const here = bySlug.get(r.slug) ?? (another ? undefined : named);
     if (here) {
       count.here++;
       if (here._count.memberships) {

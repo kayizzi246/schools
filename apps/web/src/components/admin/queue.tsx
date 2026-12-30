@@ -462,7 +462,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
             ['Name', text(p.name)],
             ['Type', p.type ? label(String(p.type)) : labels(list(p.levels)) || null],
             ['Category', categoryLabel(String(p.gender), String(p.boardingType))],
-            ['Religion', p.religion ? label(String(p.religion)) : null],
+            ['Faith', p.religion ? label(String(p.religion)) : null],
             ['Curriculum', list(p.curricula).length ? labels(list(p.curricula)) : null],
             ['District', p.districtSlug ? label(String(p.districtSlug)) : null],
             ['Ownership', p.ownership ? label(String(p.ownership)) : null],

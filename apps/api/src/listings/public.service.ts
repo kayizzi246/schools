@@ -606,7 +606,7 @@ export class PublicService {
           Levels: s.levels,
           Category: s.categoryKnown ? categoryLabel(s.gender, s.boardingType) : null,
           Curriculum: s.curricula,
-          Religion: s.religion,
+          Faith: s.religion,
           Ownership: s.ownership,
           Bursaries: s.bursariesNote && !seeBursaries ? 'Yes' : s.bursariesNote,
           'UNEB ranking': s.unebRanking,

@@ -21,7 +21,7 @@ export const fillsFrame = (ratio: number | null | undefined, frame: number) =>
   Boolean(ratio) && 1 - Math.min(ratio! / frame, frame / ratio!) <= MAX_CUT;
 
 /** The places on larger screens for a number of photos: how many, the grid, and per photo its classes and shape. */
-function layoutOf(count: number, posters: boolean, wide: boolean) {
+function layoutOf(count: number, posters: boolean) {
   // One photo has the whole width.
   if (count === 1)
     return {
@@ -44,15 +44,15 @@ function layoutOf(count: number, posters: boolean, wide: boolean) {
     return {
       shown: 2,
       grid: 'sm:grid-cols-2',
-      cell: () => (wide ? 'sm:aspect-[3/2]' : 'sm:aspect-[4/3]'),
-      frame: () => (wide ? 1.5 : 4 / 3),
+      cell: () => 'sm:aspect-[8/7]',
+      frame: () => 8 / 7,
     };
   // One large, two above each other beside it.
   return {
     shown: 3,
-    grid: 'sm:aspect-[12/5] sm:grid-cols-[2fr_1fr] sm:grid-rows-2',
+    grid: 'sm:aspect-[2/1] sm:grid-cols-[2fr_1fr] sm:grid-rows-2',
     cell: (i: number) => cn('sm:aspect-auto', i === 0 && 'sm:row-span-2'),
-    frame: () => 1.6,
+    frame: () => 4 / 3,
   };
 }
 
@@ -87,11 +87,7 @@ export function PhotoHero({
     else if (e.key === 'ArrowLeft') step(-1);
   };
   const posters = photos.every((p) => p.ratio && p.ratio < 0.9);
-  const { shown, grid, cell, frame } = layoutOf(
-    count,
-    posters,
-    photos.every((p) => p.ratio && p.ratio >= 1.25),
-  );
+  const { shown, grid, cell, frame } = layoutOf(count, posters);
   const show = (i: number, from: HTMLButtonElement) => {
     opener.current = from;
     setAt(i);
@@ -117,7 +113,7 @@ export function PhotoHero({
                 key={p.url}
                 className={cn(
                   'min-h-0 w-full shrink-0 snap-center snap-always sm:w-auto sm:min-w-0',
-                  posters ? 'aspect-square' : 'aspect-[3/2]',
+                  posters ? 'aspect-square' : 'aspect-[4/3]',
                   i < shown ? cell(i) : 'sm:hidden',
                 )}
               >
@@ -128,6 +124,8 @@ export function PhotoHero({
                   first={i === 0}
                   frame={frame()}
                   posters={posters}
+                  crop={count > 1}
+                  under={count === 2 && i === 1}
                   onOpen={(e) => show(i, e.currentTarget)}
                 />
               </li>
@@ -253,6 +251,8 @@ function Tile({
   first,
   frame,
   posters,
+  crop,
+  under,
   onOpen,
 }: {
   photo: Photo;
@@ -261,11 +261,15 @@ function Tile({
   first: boolean;
   frame: number;
   posters: boolean;
+  /** An ordinary photo may lose its sides to fill its place; the viewer shows all of it. */
+  crop: boolean;
+  /** "See all" lies over this one: its words stand at the top. */
+  under: boolean;
   onOpen: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const r = photo.ratio;
   // An ordinary photo may lose its sides in a small square place; a poster never.
-  const fill = !posters && (fillsFrame(r, frame) || (!large && Boolean(r) && r! >= 1.2 && r! <= 2));
+  const fill = !posters && (fillsFrame(r, frame) || (crop && Boolean(r) && r! >= 1.2 && r! <= 2));
   return (
     <button
       type="button"
@@ -299,7 +303,10 @@ function Tile({
       {large && fill && photo.caption && (
         <span
           aria-hidden
-          className="absolute bottom-3 left-3 max-w-[80%] max-sm:bottom-8 truncate rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white"
+          className={cn(
+            'absolute left-3 max-w-[calc(100%-24px)] truncate rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white max-sm:bottom-8',
+            under ? 'sm:top-3' : 'sm:bottom-3',
+          )}
         >
           {photo.caption}
         </span>

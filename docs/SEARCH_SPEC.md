@@ -53,7 +53,7 @@ The category is the path: `/schools`, `/institutions` (universities, colleges, p
 | Boarding      | `boarding`             | single    | DAY, BOARDING, BOTH                                                                                                      |
 | Gender        | `gender`               | single    | MIXED, GIRLS, BOYS                                                                                                       |
 | Curriculum    | `curriculum`           | multi     | UNEB, CAMBRIDGE, IB, OTHER                                                                                               |
-| Religion      | `religion`             | multi     | CATHOLIC, ANGLICAN, ISLAMIC, SDA, PENTECOSTAL, NON_DENOMINATIONAL, CHRISTIAN, OTHER                                      |
+| Faith         | `religion`             | multi     | CATHOLIC, ANGLICAN, ISLAMIC, SDA, PENTECOSTAL, NON_DENOMINATIONAL, CHRISTIAN, OTHER                                      |
 | Type          | `schoolType`           | multi     | the 14 types in `packages/shared/src/school-fields.ts`                                                                   |
 | Ownership     | `ownership`            | multi     | the owner's list, same file                                                                                              |
 | Rating        | `ratingMin`            | single    | 3, 4, 4.5                                                                                                                |

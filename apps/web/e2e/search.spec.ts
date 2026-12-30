@@ -52,7 +52,7 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  const all = ['Level', 'Location', 'Religion', 'Fees per term', 'Boarding', 'Gender'];
+  const all = ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding', 'Gender'];
   // Phones: every dropdown in the sideways row. Wider: the ones that fit, the rest in the Filters dialog.
   const width = page.viewportSize()?.width ?? 1280;
   const inBar = isPhone(page)
@@ -60,8 +60,8 @@ test('AT-02 one search bar: name, dropdowns, Filters for the rest', async ({ pag
     : width >= 1280
       ? all
       : width >= 1024
-        ? ['Level', 'Location', 'Religion', 'Fees per term', 'Boarding']
-        : ['Level', 'Religion', 'Fees per term'];
+        ? ['Level', 'Location', 'Faith', 'Fees per term', 'Boarding']
+        : ['Level', 'Faith', 'Fees per term'];
   for (const name of inBar) await expect(dropdown(panel, name)).toBeVisible();
   await expect(nameBox(page)).toBeVisible();
   // Phones: no Filters button (owner, 2026-12-12); the dropdowns in the bar are all there is.
@@ -253,7 +253,7 @@ test('AT-11 phone: the dropdowns filter the list with no horizontal scroll', asy
   const panel = page.getByTestId('search-panel');
   await choose(page, 'Gender', 'Mixed');
   await expect(page).toHaveURL(/gender=MIXED/);
-  await choose(page, 'Religion', 'Catholic');
+  await choose(page, 'Faith', 'Catholic');
   await expect(page).toHaveURL(/religion=CATHOLIC.*gender=MIXED/);
   await expect(dropdown(panel, 'Gender')).toContainText('Mixed');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -389,16 +389,16 @@ test('two religions at once: tick both, the button counts, the list has both', a
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
   const panel = page.getByTestId('search-panel');
-  await dropdown(panel, 'Religion').click();
-  const list = page.getByRole('listbox', { name: 'Religion' });
+  await dropdown(panel, 'Faith').click();
+  const list = page.getByRole('listbox', { name: 'Faith' });
   const option = (name: string) => list.getByRole('option', { name, exact: true });
   await expect(page.getByText('You can tick more than one.')).toBeVisible();
-  await expect(option('Any religion')).toHaveAttribute('aria-selected', 'true');
+  await expect(option('Any faith')).toHaveAttribute('aria-selected', 'true');
   await option('Catholic').click();
   await option('Muslim').click();
   await expect(option('Catholic')).toHaveAttribute('aria-selected', 'true');
   await expect(option('Muslim')).toHaveAttribute('aria-selected', 'true');
-  await expect(option('Any religion')).toHaveAttribute('aria-selected', 'false');
+  await expect(option('Any faith')).toHaveAttribute('aria-selected', 'false');
   const count = async (religion: string) =>
     (
       (await (
@@ -409,10 +409,10 @@ test('two religions at once: tick both, the button counts, the list has both', a
   expect(both).toBe((await count('CATHOLIC')) + (await count('ISLAMIC')));
   await page.getByRole('button', { name: `Show ${both} schools` }).click();
   await expect(page).toHaveURL(/religion=CATHOLIC(,|%2C)ISLAMIC/);
-  await expect(dropdown(panel, 'Religion')).toContainText('Catholic + 1 more');
+  await expect(dropdown(panel, 'Faith')).toContainText('Catholic + 1 more');
 
   // Taking one away: a tap beside the list searches too.
-  await dropdown(panel, 'Religion').click();
+  await dropdown(panel, 'Faith').click();
   await option('Catholic').click();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/religion=ISLAMIC$/);
@@ -448,7 +448,7 @@ test('a dropdown opens right under its box, all of it on the screen', async ({ p
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/schools');
   await page.waitForLoadState('networkidle');
-  const box = dropdown(page.getByTestId('search-panel'), 'Religion');
+  const box = dropdown(page.getByTestId('search-panel'), 'Faith');
   await box.click();
   const show = page.getByRole('button', { name: /^Show [\d,]+ schools$/ });
   await expect(show).toBeInViewport({ ratio: 1 });

@@ -18,7 +18,7 @@ const FIRST: Record<'home' | 'schools' | 'institutions', Card> = {
   schools: {
     icon: School,
     title: 'Find a school',
-    text: 'Compare fees, category and religion. Free.',
+    text: 'Compare fees, category and faith. Free.',
     href: '/schools',
     button: 'See schools',
   },

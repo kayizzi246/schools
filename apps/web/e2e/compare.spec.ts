@@ -16,7 +16,7 @@ const school = (id: string, name: string, rows: Record<string, unknown>) => ({
     'Day / boarding': 'DAY',
     Gender: 'MIXED',
     Curriculum: ['UNEB'],
-    Religion: 'Anglican',
+    Faith: 'Anglican',
     District: 'Wakiso',
     Students: 420,
     Founded: 1998,
@@ -29,7 +29,7 @@ const schools = [
     'Usually replies in': 300,
     'Fees from (per term)': 380000,
     'Highest fees (per term)': 380000,
-    Religion: 'Non-denominational',
+    Faith: 'Non-denominational',
     Rating: 4.1,
     Reviews: 12,
     Facilities: [
@@ -61,7 +61,7 @@ const schools = [
   school('c', 'Lakeview Nursery School', {
     'Fees from (per term)': 1480000,
     'Highest fees (per term)': 1480000,
-    Religion: 'Seventh-day Adventist',
+    Faith: 'Seventh-day Adventist',
     Curriculum: ['UNEB', 'CAMBRIDGE'],
     Rating: 0,
     Reviews: 0,
@@ -149,7 +149,7 @@ test('best values are marked, and only the differences can be shown', async ({ p
   await expect(cols.nth(0)).toContainText('Gender');
   await dialog.getByRole('switch').click();
   await expect(cols.nth(0)).not.toContainText('Gender');
-  await expect(cols.nth(0)).toContainText('Religion');
+  await expect(cols.nth(0)).toContainText('Faith');
   await dialog.getByRole('button', { name: 'Remove Lakeview Nursery School' }).click();
   await expect(cols).toHaveCount(2);
 });

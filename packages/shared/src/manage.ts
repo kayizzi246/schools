@@ -484,7 +484,7 @@ export function profileStrength(
     checks.push(
       [(x.fees ?? 0) > 0, 10, 'Add fees for each class'],
       [Boolean(x.address), 10, 'Add your address'],
-      [Boolean(x.religion), 5, 'Choose your religion'],
+      [Boolean(x.religion), 5, 'Choose your faith'],
       [Boolean(x.ownership), 5, 'Choose your ownership'],
       [(x.admissions ?? 0) > 0, 5, 'Add admissions information'],
     );

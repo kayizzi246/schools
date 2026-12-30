@@ -211,7 +211,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       value: s.curricula.length ? (curriculum ?? labels(s.curricula)) : null,
       icon: BookOpen,
     },
-    { label: 'Religion', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
+    { label: 'Faith', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
   ];
   const address = s.address ?? s.district.name;
   const topFee = Math.max(0, ...s.fees.map((f) => f.tuitionUGX));

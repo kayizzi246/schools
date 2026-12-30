@@ -11,8 +11,8 @@ export const SITE_CONTENT_DEFAULTS = {
   /** Drawn in light green with the orange stroke. */
   heroHighlight: 'right school',
   heroAfter: 'for your child',
-  heroText: 'Fees, religion, curriculum and bursaries.',
-  heroTextPhone: 'Fees, religion, curriculum and bursaries.',
+  heroText: 'Fees, faith, curriculum and bursaries.',
+  heroTextPhone: 'Fees, faith, curriculum and bursaries.',
   /* Home: strip above the menu */
   stripOn: true,
   stripTitle: 'New year, new students.',

@@ -38,7 +38,7 @@ export const TEMPLATE_COLUMNS: { heading: string; width: number; help: string; c
     choices: CURRICULUM_OPTIONS.map((o) => o.label),
   },
   {
-    heading: 'Religion',
+    heading: 'Faith',
     width: 16,
     help: 'Choose from the list.',
     choices: FAITH_OPTIONS.map((o) => o.label),

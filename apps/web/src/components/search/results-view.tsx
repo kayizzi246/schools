@@ -358,6 +358,7 @@ const FILTER_NAME: Record<string, string> = {
   tuitionMin: 'fees',
   tuitionMax: 'fees',
   boarding: 'day or boarding',
+  religion: 'faith',
 };
 
 function EmptyState({ data, params }: { data: SearchResponse; params: Record<string, string | undefined> }) {

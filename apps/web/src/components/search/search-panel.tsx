@@ -120,8 +120,8 @@ const FIELDS: Record<Category, Field[]> = {
     },
     {
       key: 'religion',
-      label: 'Religion',
-      any: 'Any religion',
+      label: 'Faith',
+      any: 'Any faith',
       options: [...FAITH_OPTIONS],
       at: 'md',
       Icon: Church,

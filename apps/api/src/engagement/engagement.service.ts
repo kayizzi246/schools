@@ -1,4 +1,11 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  type OnApplicationBootstrap,
+} from '@nestjs/common';
 import type { TargetType } from '@edu/db';
 import { cleanReview, type ReviewInput } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
@@ -23,7 +30,9 @@ function thumb(photo?: { key: string; variants: unknown }): string | null {
 }
 
 @Injectable()
-export class EngagementService {
+export class EngagementService implements OnApplicationBootstrap {
+  private readonly log = new Logger(EngagementService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
@@ -175,6 +184,36 @@ export class EngagementService {
     await this.ratings.recompute(input.targetType, input.targetId);
     this.audit.revalidate(['listings', 'home']);
     return { id: r.id, status: r.status, comment: r.comment, message: 'Thank you! Your rating is live.' };
+  }
+
+  onApplicationBootstrap() {
+    void this.publishWaiting().catch((e: unknown) => this.log.error(`Waiting reviews: ${String(e)}`));
+  }
+
+  /**
+   * Reviews from before 2026-12-30 waited for an admin: every review is published now (owner, 2026-12-30). Only one by
+   * the page's own team stays in the queue. Nothing to do after the first start.
+   */
+  async publishWaiting() {
+    const waiting = await this.prisma.review.findMany({ where: { status: 'PENDING' } });
+    let done = 0;
+    for (const r of waiting) {
+      const own =
+        r.targetType !== 'MATERIAL' &&
+        (await this.prisma.membership.count({ where: { userId: r.userId, [FK[r.targetType]]: r.targetId } }));
+      if (own) continue;
+      await this.prisma.review.update({
+        where: { id: r.id },
+        data: { status: 'PUBLISHED', comment: cleanReview(r.comment) },
+      });
+      await this.ratings.recompute(r.targetType, r.targetId);
+      done++;
+    }
+    if (done) {
+      this.audit.revalidate(['listings', 'home']);
+      this.log.log(`${done} waiting review(s) published`);
+    }
+    return done;
   }
 
   async myReviews(user: RequestUser) {

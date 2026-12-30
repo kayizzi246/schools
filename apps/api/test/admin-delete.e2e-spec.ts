@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { EngagementService } from '../src/engagement/engagement.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, loginAs, randomPhone } from './helpers';
 
@@ -189,6 +190,23 @@ describe('Admin deletes (e2e)', () => {
     const team = await person('SCHOOL_ADMIN');
     await prisma.membership.create({ data: { userId: team.id, schoolId: school.id, role: 'OWNER' } });
     await team.agent.post('/reviews').send(body).expect(403);
+
+    // Reviews that still waited for an admin are published at the start; the team's own is not.
+    const old = {
+      targetType: 'SCHOOL',
+      targetId: school.id,
+      schoolId: school.id,
+      comment: 'stupid gate',
+    } as const;
+    const other = await person();
+    await prisma.review.create({ data: { ...old, userId: other.id, rating: 5 } });
+    await prisma.review.create({ data: { ...old, userId: team.id, rating: 1 } });
+    await app.get(EngagementService).publishWaiting();
+    expect(await page()).toMatchObject({
+      avgRating: 5,
+      reviewCount: 1,
+      reviews: { items: [{ rating: 5, comment: '*** gate' }] },
+    });
   });
 
   it('deletes a review and a bursary from the queue, and an SMS that has gone out', async () => {

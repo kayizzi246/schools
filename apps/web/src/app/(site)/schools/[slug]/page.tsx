@@ -69,7 +69,6 @@ export const dynamic = 'force-dynamic';
 
 interface School {
   id: string;
-  schoolNo: number;
   showsSubjects: boolean;
   slug: string;
   name: string;
@@ -84,6 +83,7 @@ interface School {
   unebCentre: string | null;
   unebCentreNo: string | null;
   unebRanking: string | null;
+  examPublished?: boolean;
   vocationalStatus: string | null;
   combType: string | null;
   levels: SchoolLevel[];

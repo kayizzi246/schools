@@ -33,7 +33,7 @@ export function RecentListings() {
                 )}
               </span>
               <span className="min-w-0">
-                <span className="line-clamp-2 text-[16px] leading-tight font-[800] text-[#0f2418] group-hover:underline">
+                <span className="line-clamp-2 text-[15px] leading-tight font-[800] text-[#0f2418] group-hover:underline">
                   {i.name}
                 </span>
                 <span className="mt-0.5 flex items-center gap-1 text-[13.5px] text-muted">

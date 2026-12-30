@@ -8,6 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ApiError, api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
+import { examRank } from '@/lib/exam';
 import { EMPTY, label, labels, responseTime, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -460,6 +461,7 @@ function Cards({
                 >
                   {row.map((k) => {
                     const v = show(k, c.rows[k] ?? null).replace(/^within /, '');
+                    const exam = k === 'UNEB ranking' ? examRank(v) : null;
                     const top1 = k === repliesKey && fastest === i;
                     const same = cols.length > 1 && !differs(k);
                     return (
@@ -472,7 +474,7 @@ function Cards({
                         )}
                       >
                         <dt className="truncate text-[12.5px] leading-tight text-muted" title={k}>
-                          {k === repliesKey ? 'Replies in' : k}
+                          {k === repliesKey ? 'Replies in' : k === 'UNEB ranking' ? 'National exam' : k}
                         </dt>
                         <dd
                           className={cn(
@@ -487,12 +489,23 @@ function Cards({
                           {top1 && (
                             <Zap className="mr-0.5 -mt-0.5 inline size-3.5 fill-current" aria-hidden />
                           )}
-                          {v.split(' · ').map((part, n) => (
-                            <Fragment key={n}>
-                              {n > 0 && ' · '}
-                              <span className={cn(part.length < 12 && 'whitespace-nowrap')}>{part}</span>
-                            </Fragment>
-                          ))}
+                          {exam ? (
+                            <>
+                              <span className="whitespace-nowrap tabular-nums">
+                                {exam.code} No. {exam.rank.toLocaleString()}
+                              </span>
+                              <span className="block text-[12.5px] font-normal whitespace-nowrap text-muted tabular-nums">
+                                of {exam.of.toLocaleString()} in {exam.year}
+                              </span>
+                            </>
+                          ) : (
+                            v.split(' · ').map((part, n) => (
+                              <Fragment key={n}>
+                                {n > 0 && ' · '}
+                                <span className={cn(part.length < 12 && 'whitespace-nowrap')}>{part}</span>
+                              </Fragment>
+                            ))
+                          )}
                           {top1 && <span className="sr-only"> (fastest)</span>}
                         </dd>
                       </div>

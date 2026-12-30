@@ -8,7 +8,6 @@ import {
   GraduationCap,
   Hash,
   House,
-  IdCard,
   Landmark,
   MapPin,
   Palette,
@@ -17,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { COMBINATIONS, label } from '@edu/shared';
+import { examRank, type ExamRank } from '@/lib/exam';
 import { featureIcon } from '@/lib/feature-icons';
 
 /**
@@ -32,7 +32,6 @@ export function SchoolDetails({
   facts: { label: string; value: React.ReactNode; icon?: LucideIcon }[];
   s: {
     ownership: string | null;
-    schoolNo: number;
     address: string | null;
     levels: string[];
     showsSubjects: boolean;
@@ -46,9 +45,11 @@ export function SchoolDetails({
     unebCentre: string | null;
     unebCentreNo: string | null;
     unebRanking: string | null;
+    examPublished?: boolean;
     vocationalStatus: string | null;
   };
 }) {
+  const exam = s.examPublished ? examRank(s.unebRanking) : null;
   const secondary = s.levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL');
   const nurseryOnly = s.levels.length > 0 && s.levels.every((l) => l === 'KINDERGARTEN');
   const rows: [LucideIcon, string, React.ReactNode][] = [
@@ -57,7 +58,6 @@ export function SchoolDetails({
     [MapPin, 'District', s.district.name],
     [House, 'Address', s.address],
     [Flag, 'Country', label(s.country)],
-    [IdCard, 'School ID', s.schoolNo],
   ];
   if (!nurseryOnly || s.unebCentreNo || s.unebCentre || s.unebRanking)
     rows.push(
@@ -65,8 +65,8 @@ export function SchoolDetails({
       !s.unebCentreNo && s.unebCentre
         ? [Hash, 'UNEB centre', s.unebCentre]
         : [Hash, 'UNEB centre number', s.unebCentreNo],
-      [Trophy, 'UNEB ranking', s.unebRanking],
     );
+  if (!exam && (!nurseryOnly || s.unebRanking)) rows.push([Trophy, 'UNEB ranking', s.unebRanking]);
   rows.push([Wrench, 'Vocational', s.vocationalStatus && label(s.vocationalStatus)]);
   // What is filled in has a part of its own on the page; here only that it is missing.
   if (!s.bursariesNote && !s.bursariesLocked) rows.push([Award, 'Bursaries', null]);
@@ -83,23 +83,56 @@ export function SchoolDetails({
         // Phones show only what is known; larger screens also say what is missing (owner, 2026-12-28 and 29).
         <div
           key={k}
-          className={cn('relative min-h-10 min-w-0 pl-12 sm:min-h-11 sm:pl-14', !v && 'max-sm:hidden')}
+          className={cn('relative min-h-9 min-w-0 pl-11 sm:min-h-11 sm:pl-14', !v && 'max-sm:hidden')}
         >
           <dt className="text-[13.5px] leading-tight text-muted">
             <span
-              className="absolute top-0 left-0 grid size-10 place-items-center rounded-[12px] bg-white text-navy sm:size-11"
+              className="absolute top-0 left-0 grid size-9 place-items-center rounded-[11px] bg-white text-navy sm:size-11 sm:rounded-[12px]"
               aria-hidden
             >
               <Icon className="size-5" strokeWidth={1.75} />
             </span>
             {k}
           </dt>
-          <dd className="mt-0.5 text-[15.5px] leading-snug font-bold break-words text-ink sm:text-[16px]">
+          <dd className="mt-0.5 text-[14.5px] leading-snug font-bold tracking-[-0.01em] break-words text-ink sm:text-[15.5px]">
             {v || <span className="font-medium text-muted">Not given</span>}
           </dd>
         </div>
       ))}
+      {exam && <ExamBand e={exam} />}
     </dl>
+  );
+}
+
+/** The school's place in the national exams, across the whole list so it is seen at once (owner, 2026-12-30). */
+function ExamBand({ e }: { e: ExamRank }) {
+  return (
+    <div className="col-span-full flex items-center gap-3 rounded-[16px] bg-[#fff1de] p-3 sm:gap-4 sm:px-4 sm:py-3.5">
+      <span
+        className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-orange text-on-orange sm:size-14"
+        aria-hidden
+      >
+        <Trophy className="size-6 sm:size-7" strokeWidth={2} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <dt className="text-[14px] leading-tight font-semibold text-[#8a4b00]">
+          {e.exam} ({e.code}) {e.year}
+        </dt>
+        <dd className="mt-1 flex flex-wrap items-baseline gap-x-2 text-ink">
+          <span className="text-[24px] leading-none font-[800] tracking-[-0.02em] whitespace-nowrap tabular-nums sm:text-[28px]">
+            No. {e.rank.toLocaleString()}
+          </span>
+          <span className="text-[14.5px] font-semibold whitespace-nowrap tabular-nums sm:text-[16px]">
+            of {e.of.toLocaleString()} schools
+          </span>
+        </dd>
+      </div>
+      {e.top && (
+        <span className="shrink-0 rounded-full bg-navy px-3 py-1.5 text-[14px] font-bold whitespace-nowrap text-white sm:px-4 sm:text-[15px]">
+          {e.top}
+        </span>
+      )}
+    </div>
   );
 }
 

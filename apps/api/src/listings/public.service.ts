@@ -167,7 +167,6 @@ export class PublicService {
     });
     return {
       id: s.id,
-      schoolNo: s.schoolNo,
       slug: s.slug,
       name: s.name,
       status: s.status,
@@ -178,6 +177,10 @@ export class PublicService {
       unebCentre: s.unebCentre,
       unebCentreNo: s.unebCentreNo,
       unebRanking: s.unebRanking,
+      // From the published results, not typed by the school: shown as a band of its own.
+      examPublished: Boolean(
+        s.examRank && s.unebRanking?.startsWith(`${s.examRankIn}: ${s.examRank.toLocaleString('en-US')} of `),
+      ),
       vocationalStatus: s.vocationalStatus,
       combType: plan.subjects ? s.combType : null,
       /** False: the plan hides the subjects, so an empty list does not mean "not given". */

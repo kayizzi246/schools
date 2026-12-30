@@ -245,6 +245,17 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
       expect(r.results[1].exam).toEqual({ rank: 1, name: 'UACE 2025' });
     });
 
+    it('a school page says which exam rank is published and which the school typed', async () => {
+      const text = 'PLE 2025: 1,010 of 15,329';
+      const a = await make('Zz Rank Out', { unebRanking: text, examRank: 1010, examRankIn: 'PLE 2025' });
+      const b = await make('Zz Rank Typed', { unebRanking: text });
+      const page = async (slug: string) =>
+        (await request(app.getHttpServer()).get(`/schools/${slug}`).expect(200)).body;
+      expect(await page(a.slug)).toMatchObject({ unebRanking: text, examPublished: true });
+      expect(await page(b.slug)).toMatchObject({ unebRanking: text, examPublished: false });
+      expect(await page(a.slug)).not.toHaveProperty('schoolNo');
+    });
+
     it('international: by type, curriculum or name', async () => {
       const yes = [
         await make('Zz Kampala International School'),

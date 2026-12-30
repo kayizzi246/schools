@@ -189,7 +189,7 @@ export function ListingRow({
               // Larger names (owner, 2026-12-30); material titles are long, so they stay smaller.
               d.kindLabel === 'Material'
                 ? 'text-[15px] leading-tight'
-                : 'text-[17px] leading-[1.2] md:text-[18px]',
+                : 'text-[15px] leading-[1.25] md:text-[16px]',
             )}
           >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">

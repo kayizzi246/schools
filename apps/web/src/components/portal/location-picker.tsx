@@ -69,6 +69,7 @@ export default function LocationPicker({
   return (
     <div
       ref={el}
+      role="group"
       className="h-64 w-full rounded-[9px] border border-line"
       aria-label="Map: click to set the location"
     />

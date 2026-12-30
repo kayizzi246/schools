@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
+import { LogoImg } from '@/components/ui/logo-img';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Loading, LoadError } from '@/components/dashboard/ui';
 import { FormAlert, useSubmit } from '@/components/forms';
@@ -148,8 +149,7 @@ function ListingBand({ listing: s }: { listing: ListingData }) {
       <div className="flex flex-wrap items-center gap-4">
         <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-[16px] bg-white md:size-20">
           {s.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-            <img src={s.logoUrl} alt="" className="size-full object-contain p-1.5" />
+            <LogoImg src={s.logoUrl} size={72} className="p-1.5" />
           ) : (
             <School className="size-8 text-[#14532d]" aria-hidden />
           )}

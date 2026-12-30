@@ -19,7 +19,7 @@ async function search(page: Page) {
 }
 
 /** The name search box: it sits in the hero band above the dropdown bar (owner, 2026-12-26). */
-const nameBox = (page: Page) => page.getByTestId('hero-search').getByRole('searchbox');
+const nameBox = (page: Page) => page.getByTestId('hero-search').getByRole('combobox');
 
 /** Acceptance tests AT-01 … AT-11 from docs/SEARCH_SPEC.md §9 (AT-10's SearchLog row and AT-12 are covered in apps/api/test/search.e2e-spec.ts). */
 

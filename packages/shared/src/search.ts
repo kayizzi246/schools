@@ -182,6 +182,8 @@ export interface SearchResultBase {
   rating: number;
   reviewCount: number;
   distanceKm: number | null;
+  /** The listing has no map pin: the distance is to its village or sub-county. */
+  distanceAbout?: boolean;
   imageUrl: string | null;
   /** School / institution logo (cards show it instead of the photo when there is one). */
   logoUrl?: string | null;
@@ -201,6 +203,8 @@ export interface SchoolResult extends SearchResultBase {
   curricula: string[];
   feesFrom: number | null;
   verified: boolean;
+  /** Rank in Uganda in a national exam: { rank: 22, name: "UACE 2025" }. */
+  exam: { rank: number; name: string } | null;
 }
 export interface ProgrammeResult extends SearchResultBase {
   kind: 'programme';
@@ -250,6 +254,8 @@ export interface SearchResponse {
   locked?: number;
   /** What the words of the search were read as: ["Secondary", "Boarding", "in Gulu"]. */
   readAs?: string[];
+  /** Nothing was as close as asked: these are the nearest, within this many km. */
+  widerKm?: number;
   suggestions?: {
     didYouMean?: string;
     relaxFilter?: { key: string; count: number };

@@ -142,6 +142,15 @@ export function SearchResultsView({
                 )}
 
                 {/* What we made of the words, so nobody wonders why these are the results. */}
+                {data.total > 0 && data.widerKm && (
+                  <p className="text-[15px] text-muted" data-testid="wider">
+                    None closer. These are the nearest, within{' '}
+                    <strong className="font-semibold text-ink">
+                      {data.widerKm} km of {params.where ? titleCase(params.where) : 'you'}
+                    </strong>
+                    .
+                  </p>
+                )}
                 {data.total > 0 && data.readAs && (
                   <p className="text-[15px] text-muted" data-testid="read-as">
                     Showing: <strong className="font-semibold text-ink">{data.readAs.join(' · ')}</strong>

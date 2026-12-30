@@ -171,7 +171,17 @@ export default async function InstitutionPage({ params }: Props) {
 
   return (
     <ProfilePage narrow>
-      <TrackView targetType="INSTITUTION" targetId={i.id} />
+      <TrackView
+        targetType="INSTITUTION"
+        targetId={i.id}
+        recent={{
+          kind: 'institutions',
+          href: `/institutions/${i.slug}`,
+          name: i.name,
+          place: i.district.name,
+          logoUrl: i.logoUrl,
+        }}
+      />
       <CountContacts targetType="INSTITUTION" targetId={i.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -397,6 +407,7 @@ export default async function InstitutionPage({ params }: Props) {
               <ProfileLogo
                 src={i.logoUrl ?? i.photos[0]?.thumb}
                 logo={Boolean(i.logoUrl)}
+                name={i.name}
                 fallback={initials(i.name)}
                 small
               />

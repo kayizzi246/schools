@@ -27,11 +27,11 @@ export const SECTIONS: Section[] = [
   {
     path: '/schools/international',
     category: 'schools',
-    key: 'curriculum',
-    value: 'CAMBRIDGE,IB',
+    key: 'schoolType',
+    value: 'INTERNATIONAL_SCHOOL',
     label: 'International',
     title: 'International schools',
-    sub: 'Cambridge and IB schools across Uganda',
+    sub: 'International schools across Uganda, with Cambridge, IB or UNEB classes',
   },
   {
     path: '/schools/nursery',

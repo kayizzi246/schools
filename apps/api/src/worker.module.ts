@@ -8,6 +8,7 @@ import { AuditModule } from './audit/audit.service';
 import { AuthModule } from './auth/auth.module';
 import { PaymentsModule } from './payments/payments.module';
 import { MarketingModule } from './marketing/marketing.module';
+import { PointsModule } from './places/points.module';
 import { SettingsModule } from './settings/settings.module';
 
 /** Background worker: BullMQ jobs (notifications, media; payments: subscription reminders/expiry, payment reconciliation). */
@@ -27,6 +28,7 @@ import { SettingsModule } from './settings/settings.module';
     AuthModule,
     PaymentsModule,
     MarketingModule,
+    PointsModule,
   ],
 })
 export class WorkerModule {}

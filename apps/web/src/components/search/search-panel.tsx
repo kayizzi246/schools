@@ -35,7 +35,6 @@ import {
   STUDY_MODES,
   type Category,
 } from '@edu/shared';
-import { api } from '@/lib/api';
 import { searchHref } from '@/lib/search-url';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
@@ -43,7 +42,7 @@ import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
 import { takeTypedName } from './typed-name';
 import { NOUN } from './use-count';
-import { PanelSelect, type Opt, type PlaceRow, type PlaceSearch } from './panel-select';
+import { PanelSelect, type Opt, type PlaceSearch } from './panel-select';
 
 /** Where the search is: the phone's location (lat/lng) or a place name. Kept when other boxes change. */
 const LOC_KEYS = ['lat', 'lng', 'radiusKm', 'where'] as const;
@@ -83,8 +82,8 @@ const LEVELS: Opt[] = [
 
 /**
  * The one search on every search page (owner, 2026-12-11; one row like a property site's search bar, 2026-12-12):
- * the dropdowns (as many as fit), "Filters" for the rest and the advanced filters, then Search. From md up they are
- * one joined bar (owner, 2026-12-28): each dropdown a segment with an icon and its label above the choice.
+ * the dropdowns (as many as fit), "Filters" for the rest and the advanced filters, then Search. Each is a
+ * box with a solid green edge, its label above the choice, and full green while in use (owner, 2026-12-30).
  * Phones keep all dropdowns in one row (no Filters button, owner 2026-12-12/18) that scrolls sideways, with the name box under it; the
  * whole bar sticks to the top on every screen (owner, 2026-12-18).
  */
@@ -217,7 +216,7 @@ const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
 /** Filters and Clear inside the joined bar. */
 const barBtn =
-  'inline-flex h-[54px] min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-3.5 text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none';
+  'inline-flex h-[58px] min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border-2 border-navy bg-white px-3.5 text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none';
 
 export function SearchPanel({
   category,
@@ -349,24 +348,9 @@ export function SearchPanel({
   const places: PlaceSearch = {
     current: placeLabel,
     nearMe: () => locate(q),
-    pickPlace: async (place, session) => {
+    pickPlace: async (search) => {
       setPending(true);
-      let at: Partial<PlaceRow> | null = place;
-      if (place.id)
-        at = await api<Partial<PlaceRow>>(
-          `/search/places/point?id=${encodeURIComponent(place.id)}&session=${session}`,
-        ).catch(() => null); // no point: the API looks the name up instead
-      go({ ...values, district: '' }, q, {
-        ...NO_LOC,
-        where: place.name.toLowerCase(),
-        ...(at?.lat !== undefined &&
-          at.lng !== undefined && {
-            lat: at.lat.toFixed(5),
-            lng: at.lng.toFixed(5),
-            radiusKm: String(at.radiusKm ?? 3),
-          }),
-        sort: 'distance',
-      });
+      go({ ...values, district: '' }, q, await search);
     },
   };
   const sortAfterLoc = keep.sort === 'distance' ? '' : (keep.sort ?? '');
@@ -411,10 +395,10 @@ export function SearchPanel({
       }}
       className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
-      {/* The dropdowns + Filters + Search in one joined bar. The name search sits in the hero band above. */}
-      <div className="md:flex md:items-center md:rounded-[16px] md:border md:border-[#cfd9d3] md:bg-white md:p-1.5">
+      {/* The dropdowns + Filters + Search in one row, each a box with a solid green edge (owner, 2026-12-30). The name search sits in the hero band above. */}
+      <div className="md:flex md:items-center md:gap-2">
         {/* Phones: one row that scrolls sideways; md up: each dropdown is a column of the one-row bar. */}
-        <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] md:contents">
+        <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-1.5 pb-1 [scrollbar-width:none] md:contents">
           {fields.map((f) => (
             <PanelSelect
               key={f.key}
@@ -548,7 +532,7 @@ export function SearchPanel({
           <button
             type="submit"
             disabled={pending}
-            className="ml-1 inline-flex h-[54px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-[15px] xl:px-6 font-[600] text-white transition-colors hover:bg-navy-deep focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80"
+            className="inline-flex h-[58px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-orange px-5 text-[15px] xl:px-6 font-[700] text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none disabled:opacity-80"
           >
             {pending ? (
               <Loader2 className="size-[18px] animate-spin" aria-hidden />

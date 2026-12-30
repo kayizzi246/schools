@@ -9,6 +9,7 @@ import type {
 import { CompareButton } from '@/components/listing/compare-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
+import { LogoImg } from '@/components/ui/logo-img';
 import { duration, label, minutes, tuition, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ResultLink } from './result-link';
@@ -52,6 +53,8 @@ export interface RowItem {
   rating: number;
   reviewCount: number;
   featured?: boolean;
+  /** Shown where the rating stands while there is no review yet. */
+  exam?: SchoolResult['exam'];
 }
 
 export interface RowData {
@@ -74,8 +77,21 @@ const MEDALS = [
   'bg-[linear-gradient(145deg,#f6cba4,#d98e55)] text-[#4a2300] shadow-[inset_0_0_0_2px_rgba(255,255,255,.45)]',
 ];
 
+/** An exam rank is said only for the best schools: "No. 3,907" helps nobody. */
+const TOP_EXAM = 500;
+const topExam = (e: SchoolResult['exam'] | undefined) => (e && e.rank <= TOP_EXAM ? e : null);
+
 /** One star, "4.7" and the number of reviews, on one line. */
-function Rating({ value, count }: { value: number; count: number }) {
+function Rating({ value, count, exam }: { value: number; count: number; exam?: SchoolResult['exam'] }) {
+  if (!count && exam)
+    return (
+      <p className="text-center leading-tight" title={`Number ${exam.rank} in Uganda, ${exam.name}`}>
+        <strong className="block text-[16px] font-[800] text-[#0f2418]">
+          No. {exam.rank.toLocaleString()}
+        </strong>
+        <span className="text-[13px] text-muted">{exam.name}</span>
+      </p>
+    );
   if (!count) return <p className="text-[13.5px] text-muted">No reviews</p>;
   const r = Math.round(value * 10) / 10;
   return (
@@ -154,16 +170,9 @@ export function ListingRow({
             aria-hidden
           >
             {result.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-              <img
-                src={result.logoUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full bg-white object-contain p-1.5 [image-rendering:-webkit-optimize-contrast]"
-              />
+              <LogoImg src={result.logoUrl} size={64} lazy className="bg-white p-1" />
             ) : (
-              <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-lg text-navy" />
+              <ImageOrPlaceholder src={result.imageUrl} alt={result.name} className="text-xl" />
             )}
           </ResultLink>
           {/* Phones and tablets: on the photo, so every card's small line has room for the place and the rating. */}
@@ -177,8 +186,10 @@ export function ListingRow({
           <h3
             className={cn(
               'font-[800] break-words text-[#0f2418] max-xl:line-clamp-2',
-              // Small names (owner, 2026-12-19); material titles are long, so a size smaller.
-              d.kindLabel === 'Material' ? 'text-[14px] leading-tight' : 'text-[15px] leading-tight',
+              // Larger names (owner, 2026-12-30); material titles are long, so they stay smaller.
+              d.kindLabel === 'Material'
+                ? 'text-[15px] leading-tight'
+                : 'text-[17px] leading-[1.2] md:text-[18px]',
             )}
           >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
@@ -213,13 +224,18 @@ export function ListingRow({
                 <span className="sr-only"> stars from {result.reviewCount} reviews</span>
               </span>
             )}
+            {result.reviewCount === 0 && result.exam && topExam(result.exam) && (
+              <span className="shrink-0 font-semibold text-ink xl:hidden">
+                {result.exam.name.split(' ')[0]} No. {result.exam.rank.toLocaleString()}
+              </span>
+            )}
           </p>
         </div>
       </div>
 
       {/* Rating */}
       <div className={cn('xl:items-center max-xl:hidden', col)}>
-        <Rating value={result.rating} count={result.reviewCount} />
+        <Rating value={result.rating} count={result.reviewCount} exam={topExam(result.exam)} />
       </div>
 
       {/* Key facts */}
@@ -314,6 +330,9 @@ function levelChips(levels: string[]): string[] {
   return [...levels.filter((l) => l !== 'O_LEVEL' && l !== 'A_LEVEL').map((l) => label(l)), 'O & A-Level'];
 }
 
+/** "about": the listing has no map pin, so it is the distance to its village. */
+const km = (r: SearchResult) => `${r.distanceAbout ? 'about ' : ''}${r.distanceKm} km`;
+
 function school(r: SchoolResult): RowData {
   return {
     href: `/schools/${r.slug}`,
@@ -323,7 +342,7 @@ function school(r: SchoolResult): RowData {
       <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
         <MapPin className="size-3.5 shrink-0" aria-hidden />
         <span className="truncate">{r.address ?? r.district}</span>
-        {r.distanceKm !== null && <span className="shrink-0">· {r.distanceKm} km</span>}
+        {r.distanceKm !== null && <span className="shrink-0">· {km(r)}</span>}
       </span>
     ),
     chips: [
@@ -354,7 +373,7 @@ function programme(r: ProgrammeResult): RowData {
           {r.institutionName}
         </a>{' '}
         · {r.district}
-        {r.distanceKm !== null && ` · ${r.distanceKm} km`}
+        {r.distanceKm !== null && ` · ${km(r)}`}
       </span>
     ),
     chips: [

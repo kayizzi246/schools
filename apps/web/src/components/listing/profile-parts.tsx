@@ -1,4 +1,6 @@
 import { BadgeCheck, MessageCircle, Star, type LucideIcon } from 'lucide-react';
+import { toneOf } from '@/components/ui/placeholder-image';
+import { LogoImg } from '@/components/ui/logo-img';
 import { cn } from '@/lib/utils';
 import { BRAND } from '@/lib/brand';
 
@@ -29,6 +31,7 @@ export function ProfilePage({ children, narrow }: { children: React.ReactNode; n
 /** Logo or picture tile with an optional "Verified listing" pill under it. */
 export function ProfileLogo({
   src,
+  name,
   fallback,
   verified,
   tall,
@@ -36,6 +39,8 @@ export function ProfileLogo({
   small,
 }: {
   src?: string | null;
+  /** Gives the letters their colour. */
+  name: string;
   /** Shown when there is no picture: initials or an icon. */
   fallback: React.ReactNode;
   verified?: boolean;
@@ -55,22 +60,18 @@ export function ProfileLogo({
           logo ? 'p-2.5 ring-1 ring-line md:p-3' : 'shadow-[0_0_0_1px_rgb(16_24_40/0.06)]',
         )}
       >
-        {src ? (
+        {src && logo ? (
+          <LogoImg src={src} size={84} />
+        ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
-          <img
-            src={src}
-            alt=""
-            className={cn(
-              'h-full w-full',
-              logo
-                ? 'object-contain [image-rendering:-webkit-optimize-contrast]'
-                : 'rounded-[14px] object-cover',
-            )}
-          />
+          <img src={src} alt="" className="h-full w-full rounded-[14px] object-cover" />
         ) : (
           <div
             aria-hidden
-            className="flex h-full w-full items-center justify-center rounded-[10px] bg-cream text-lg font-extrabold text-navy"
+            className={cn(
+              'flex h-full w-full items-center justify-center rounded-[12px] text-3xl font-extrabold text-white',
+              toneOf(name),
+            )}
           >
             {fallback}
           </div>
@@ -87,17 +88,18 @@ export function ProfileLogo({
           tall ? 'h-32 w-24 md:h-[150px] md:w-28' : 'size-24 md:size-28',
         )}
       >
-        {src ? (
+        {src && logo ? (
+          <LogoImg src={src} size={88} />
+        ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element -- storage thumbnail, already sized
-          <img
-            src={src}
-            alt=""
-            className={cn('h-full w-full rounded-[14px]', logo ? 'object-contain' : 'object-cover')}
-          />
+          <img src={src} alt="" className="h-full w-full rounded-[14px] object-cover" />
         ) : (
           <div
             aria-hidden
-            className="flex h-full w-full items-center justify-center rounded-[14px] bg-cream font-display text-2xl font-extrabold text-navy"
+            className={cn(
+              'flex h-full w-full items-center justify-center rounded-[14px] text-2xl font-extrabold text-white',
+              toneOf(name),
+            )}
           >
             {fallback}
           </div>

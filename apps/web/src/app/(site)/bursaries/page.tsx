@@ -1,3 +1,4 @@
+import { LogoImg } from '@/components/ui/logo-img';
 import { CLAIM_LIST } from '@/components/layout/claim-list';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -328,12 +329,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                             <div className="flex min-w-0 items-center gap-3 max-xl:[grid-area:name]">
                               <div className="size-16 shrink-0 overflow-hidden rounded-[12px] bg-white ring-1 ring-black/5 xl:size-16">
                                 {b.provider?.logoUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element -- small logo from storage
-                                  <img
-                                    src={b.provider.logoUrl}
-                                    alt=""
-                                    className="h-full w-full object-contain p-1.5"
-                                  />
+                                  <LogoImg src={b.provider.logoUrl} size={64} className="p-1" />
                                 ) : data.locked ? (
                                   <span className="grid h-full place-items-center bg-[#f1f7f3] text-navy">
                                     <Lock className="size-6" aria-hidden />
@@ -341,8 +337,8 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                 ) : (
                                   <ImageOrPlaceholder
                                     src={b.provider?.imageUrl ?? null}
-                                    alt=""
-                                    className="text-lg text-navy"
+                                    alt={b.provider?.name ?? b.title}
+                                    className="text-lg"
                                   />
                                 )}
                               </div>

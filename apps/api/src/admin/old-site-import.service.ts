@@ -5,15 +5,24 @@ import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { MediaQueue } from '../media/media.queue';
 import { MediaService } from '../media/media.service';
+import { PointsService } from '../places/points.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import type { AccessPreview } from './access-import.service';
 
+/** `photos`: JPEG pictures in base64, best first, with the site they are from. */
+interface OwnSite {
+  facilities?: unknown;
+  photos?: unknown;
+  from?: unknown;
+}
 interface Plan {
   add: unknown[];
   fill: Map<string, unknown>;
   /** Addresses on the old site only (checked by the script). */
   logos: { slug: string; url: string }[];
+  /** From the schools' own websites. */
+  web: { slug: string; web: OwnSite }[];
   count: { read: number; here: number; team: number };
   left: { name: string; reason: string }[];
 }
@@ -25,6 +34,9 @@ const script = () =>
     prepare(prisma: PrismaService, records: unknown[]): Promise<Plan>;
     save(prisma: PrismaService, p: Plan): Promise<void>;
   };
+
+/** Without a plan a page shows this many. */
+const MAX_PHOTOS = 2;
 
 /** The file read from the owner's old site has one JSON object on each line. */
 export const isOldSiteFile = (buf: Buffer) => buf[0] === 0x7b;
@@ -41,6 +53,7 @@ export class OldSiteImportService {
     private readonly storage: StorageService,
     private readonly media: MediaService,
     private readonly queue: MediaQueue,
+    private readonly points: PointsService,
   ) {}
 
   private async plan(file: Buffer) {
@@ -85,12 +98,62 @@ export class OldSiteImportService {
         action: 'import_old_site',
         after: { ...result.schools, leftOut: p.left.length, logos: p.logos.length },
       });
+      await this.points.fill().catch((e: Error) => this.log.warn(`Map points later: ${e.message}`));
       this.audit.revalidate(['listings', 'home']);
       // The old site is slow, so the logos come after the answer. The next upload fetches the ones that failed.
-      void this.logos(p.logos);
+      void this.ownSites(p.web).then(() => this.logos(p.logos));
       return result;
     } finally {
       this.busy = false;
+    }
+  }
+
+  /** Facilities and photos from a school's own website, only where the school has none (owner, 2026-12-30). */
+  private async ownSites(list: Plan['web']) {
+    let saved = 0;
+    for (const { slug, web } of list) {
+      try {
+        const s = await this.prisma.school.findUnique({
+          where: { slug },
+          select: { id: true, _count: { select: { photos: true, facilities: true, memberships: true } } },
+        });
+        if (!s || s._count.memberships) continue;
+        const slugs = Array.isArray(web.facilities)
+          ? web.facilities.filter((x) => typeof x === 'string')
+          : [];
+        if (slugs.length && !s._count.facilities) {
+          const known = await this.prisma.facility.findMany({
+            where: { slug: { in: slugs } },
+            select: { id: true },
+          });
+          await this.prisma.school.update({ where: { id: s.id }, data: { facilities: { connect: known } } });
+        }
+        const photos = Array.isArray(web.photos) ? web.photos.filter((x) => typeof x === 'string') : [];
+        for (const [i, base64] of s._count.photos ? [] : photos.slice(0, MAX_PHOTOS).entries()) {
+          // Drawn again: only a real picture gets through.
+          const jpg = await sharp(Buffer.from(base64, 'base64')).rotate().jpeg({ quality: 88 }).toBuffer();
+          const key = `schools/${s.id}/photo/own-site-${i + 1}.jpg`;
+          await this.storage.put('public', key, jpg, 'image/jpeg');
+          const photo = await this.prisma.photo.create({
+            data: {
+              schoolId: s.id,
+              key,
+              sortOrder: i,
+              isCover: i === 0,
+              caption: typeof web.from === 'string' ? `Photo: ${web.from.slice(0, 80)}` : null,
+            },
+          });
+          await this.queue.photo(photo.id);
+          saved++;
+        }
+        this.audit.revalidate([`school:${slug}`]);
+      } catch (e) {
+        this.log.warn(`Own website of ${slug}: skipped (${e instanceof Error ? e.message : String(e)})`);
+      }
+    }
+    if (list.length) {
+      this.log.log(`Own websites: ${list.length} schools, ${saved} photos saved`);
+      this.audit.revalidate(['listings', 'home']);
     }
   }
 

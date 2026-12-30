@@ -301,6 +301,7 @@ export default async function ProgrammePage({ params }: Props) {
               <ProfileLogo
                 src={inst.logoUrl ?? inst.photos[0]?.thumb}
                 logo={Boolean(inst.logoUrl)}
+                name={inst.name}
                 fallback={initials(inst.name)}
                 small
               />

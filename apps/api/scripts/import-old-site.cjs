@@ -11,6 +11,8 @@ const { createPrismaClient } = require('@edu/db');
 const { niceName, typeOfLevels, profileStrength } = require('@edu/shared');
 const { nameKey } = require('../dist/admin/access-file.js');
 
+const { RELIGIONS, CURRICULA } = require('@edu/shared');
+
 const SITE = 'https://www.iwatsolutions.com';
 const DISTRICT = { luwero: 'luweero', ssembabule: 'sembabule', kasangati: 'wakiso' };
 const letters = (s) =>
@@ -22,6 +24,34 @@ const letters = (s) =>
 function after(lines, label) {
   const i = lines.indexOf(label);
   return i < 0 ? null : (lines[i + 1] ?? null);
+}
+
+/** What the school's own website says (rec.web, read by hand and by agents), as columns; only what is of the right kind. */
+function ownSite(web) {
+  if (!web) return {};
+  const words = (v, max) =>
+    (Array.isArray(v) ? v : [])
+      .filter((x) => typeof x === 'string' && x.trim())
+      .map((x) => x.trim().slice(0, max));
+  const one = (v, list) => (list.includes(v) ? v : null);
+  return {
+    description: typeof web.description === 'string' ? web.description.trim().slice(0, 1500) || null : null,
+    foundedYear:
+      Number.isInteger(web.foundedYear) &&
+      web.foundedYear > 1850 &&
+      web.foundedYear <= new Date().getFullYear()
+        ? web.foundedYear
+        : null,
+    religion: one(web.religion, RELIGIONS),
+    otherFacilities: words(web.otherFacilities, 60).slice(0, 6),
+    combinationsALevel: words(web.combinations, 20).slice(0, 30),
+    day: one(web.boardingType, ['DAY', 'BOARDING', 'BOTH']),
+    gender: one(web.gender, ['BOYS', 'GIRLS', 'MIXED']),
+    curricula: words(web.curricula, 20).filter((c) => CURRICULA.includes(c)),
+    phone: /^\+256\d{9}$/.test(web.phone ?? '') ? web.phone : null,
+    email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(web.email ?? '') ? web.email.toLowerCase() : null,
+    address: typeof web.address === 'string' ? web.address.trim().slice(0, 200) || null : null,
+  };
 }
 
 /** A page of the old site as the columns of a school; `why` when it cannot be used. */
@@ -55,8 +85,11 @@ function read(rec) {
     if (a) levels.push('A_LEVEL');
   }
   if (!levels.length) return { why: `Not a school we list (${level ?? 'no level'})` };
-  const day = { Day: 'DAY', Boarding: 'BOARDING', 'Day & boarding': 'BOTH' }[after(lines, 'Day or boarding')];
-  const gender = /\bgirls?\b/i.test(name) ? 'GIRLS' : /\bboys?\b/i.test(name) ? 'BOYS' : null;
+  const own = ownSite(rec.web);
+  const day =
+    { Day: 'DAY', Boarding: 'BOARDING', 'Day & boarding': 'BOTH' }[after(lines, 'Day or boarding')] ??
+    own.day;
+  const gender = /\bgirls?\b/i.test(name) ? 'GIRLS' : /\bboys?\b/i.test(name) ? 'BOYS' : own.gender;
   const phone = String(ld.telephone ?? '').replace(/[^+\d]/g, '');
   const web = [ld.sameAs ?? []]
     .flat()
@@ -68,8 +101,11 @@ function read(rec) {
     (x) => x && x !== ld.address.addressRegion,
   );
   const district = letters(ld.address.addressRegion);
+  const unebRanking = rank('UACE') ?? rank('UCE') ?? rank('PLE');
+  const exam = /^(\w+ \d{4}): ([\d,]+) of/.exec(unebRanking ?? '');
   return {
     slug: rec.slug,
+    web: rec.web ?? null,
     names: [name, ...(ld.alternateName ?? [])],
     district: DISTRICT[district] ?? district,
     districtText: ld.address.addressRegion,
@@ -81,23 +117,54 @@ function read(rec) {
       boardingType: day ?? 'DAY',
       gender: gender ?? 'MIXED',
       categoryKnown: Boolean(day && gender),
-      curricula: more === 'international' ? [] : ['UNEB'],
+      curricula: own.curricula?.length ? own.curricula : more === 'international' ? [] : ['UNEB'],
       vocationalStatus: more === 'vocational' ? 'VOCATIONAL' : null,
       ownership: { Government: 'GOVERNMENT', Private: 'PRIVATE' }[after(lines, 'Ownership')] ?? null,
-      phone: /^\+256\d{9}$/.test(phone) ? phone : null,
-      email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ld.email ?? '') ? ld.email.toLowerCase() : null,
+      phone: /^\+256\d{9}$/.test(phone) ? phone : (own.phone ?? null),
+      email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ld.email ?? '')
+        ? ld.email.toLowerCase()
+        : (own.email ?? null),
       website: web && web.length <= 200 ? web : null,
       // The parish and the sub-county, without saying one name twice.
-      address: [...new Set(place)].join(', ').slice(0, 200) || null,
+      address: [...new Set(place)].join(', ').slice(0, 200) || own.address || null,
       registrationNo: ld.identifier?.value ? `EMIS ${ld.identifier.value}` : null,
-      unebRanking: rank('UACE') ?? rank('UCE') ?? rank('PLE'),
+      unebRanking,
+      examRank: exam ? Number(exam[2].replace(/,/g, '')) : null,
+      examRankIn: exam ? exam[1] : null,
+      description: own.description ?? null,
+      foundedYear: own.foundedYear ?? null,
+      religion: own.religion ?? null,
+      otherFacilities: own.otherFacilities ?? [],
+      combinationsALevel: own.combinationsALevel ?? [],
     },
   };
 }
 
-const FILL = ['type', 'ownership', 'phone', 'email', 'website', 'address', 'registrationNo', 'unebRanking'];
+const FILL = [
+  'type',
+  'ownership',
+  'phone',
+  'email',
+  'website',
+  'address',
+  'registrationNo',
+  'unebRanking',
+  'examRank',
+  'examRankIn',
+  'description',
+  'foundedYear',
+  'religion',
+  'otherFacilities',
+  'combinationsALevel',
+];
+const none = (v) => v == null || (Array.isArray(v) && !v.length);
 const empties = (now, data) =>
-  Object.fromEntries(FILL.filter((k) => now[k] == null && data[k] != null).map((k) => [k, data[k]]));
+  Object.fromEntries(FILL.filter((k) => none(now[k]) && !none(data[k])).map((k) => [k, data[k]]));
+/** Added from the old site without day / boarding and boys / girls: known now. */
+const category = (now, data) =>
+  now.needsClaim && now.categoryKnown === false && data.categoryKnown
+    ? { boardingType: data.boardingType, gender: data.gender, categoryKnown: true }
+    : {};
 
 /** What to add and what to fill in. `now`: the schools on the site. */
 function plan(records, now, districts) {
@@ -107,6 +174,8 @@ function plan(records, now, districts) {
   const add = [];
   const fill = new Map();
   const logos = [];
+  /** Facilities and photos from the schools' own websites; saved apart, because they are not columns. */
+  const web = [];
   const out = {};
   const left = [];
   const count = { read: 0, here: 0, team: 0, twice: 0 };
@@ -116,7 +185,7 @@ function plan(records, now, districts) {
     left.push({ name, reason: why });
   };
   // The fullest page of a school first, so its twin only adds to it.
-  const weight = (r) => FILL.filter((k) => r.data?.[k] != null).length;
+  const weight = (r) => FILL.filter((k) => !none(r.data?.[k])).length;
   const rows = records
     .map((r) => ({ ...read(r), title: String(r.ld.name) }))
     .sort((a, b) => weight(b) - weight(a));
@@ -153,9 +222,10 @@ function plan(records, now, districts) {
         count.team++;
         continue;
       }
-      const data = { ...empties(here, r.data), ...fill.get(here.id) };
+      const data = { ...empties(here, r.data), ...category(here, r.data), ...fill.get(here.id) };
       if (Object.keys(data).length) fill.set(here.id, data);
       if (r.logo && !here.logoKey) logos.push({ slug: here.slug, url: r.logo });
+      if (r.web) web.push({ slug: here.slug, web: r.web });
       continue;
     }
     // Two pages with one name in a district are one school, unless their numbers say otherwise.
@@ -174,7 +244,8 @@ function plan(records, now, districts) {
     for (const k of keys) if (!mine.has(k)) mine.set(k, row);
   }
   for (const r of add) if (r.logo) logos.push({ slug: r.slug, url: r.logo });
-  return { add, fill, logos, count, out, left };
+  for (const r of add) if (r.web) web.push({ slug: r.slug, web: r.web });
+  return { add, fill, logos, web, count, out, left };
 }
 
 const score = (d) =>

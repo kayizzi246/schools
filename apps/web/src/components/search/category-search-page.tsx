@@ -36,9 +36,9 @@ const LANDING: Record<string, { title: string; description: string }> = {
       'Secondary schools in Uganda for S1 and S5 entry, day and boarding. Compare fees per term, subject combinations, location and reviews.',
   },
   '/schools/international': {
-    title: 'International schools in Uganda: Cambridge & IB',
+    title: 'International schools in Uganda: fees & reviews',
     description:
-      'International schools in Uganda teaching the Cambridge or IB curriculum. Compare school fees per term, levels, location and reviews.',
+      'International schools in Uganda, with Cambridge, IB or national classes. Compare school fees per term, levels, location and reviews.',
   },
   '/schools/boarding': {
     title: 'Boarding schools in Uganda: fees per term',

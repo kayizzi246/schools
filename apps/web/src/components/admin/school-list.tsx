@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
+import { LogoImg } from '@/components/ui/logo-img';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Empty, Loading, LoadError, Meter, PageHeader } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
@@ -312,8 +313,12 @@ function SchoolRow({ s, onDelete, onChanged }: { s: Row; onDelete: () => void; o
       <div className="flex min-w-0 flex-1 basis-72 items-center gap-3.5">
         <span className="dash-tint grid size-14 shrink-0 place-items-center overflow-hidden rounded-[14px]">
           {s.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- small picture from storage
-            <img src={s.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+            <LogoImg
+              src={s.imageUrl}
+              size={48}
+              lazy
+              className={/\/logo\//.test(s.imageUrl) ? 'bg-white p-0.5' : 'object-cover'}
+            />
           ) : (
             <School className="size-6" aria-hidden />
           )}

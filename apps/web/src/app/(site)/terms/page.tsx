@@ -104,6 +104,18 @@ export default async function TermsPage() {
           ),
         },
         {
+          title: 'Where school information comes from',
+          body: (
+            <p>
+              Schools give it themselves, or it comes from public sources: published exam results, a school’s
+              own website (the name of the site is under the photo) and map data ©{' '}
+              <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Is something
+              about your school wrong, or do you want a photo taken off? Claim your page or write to us, and
+              we change it.
+            </p>
+          ),
+        },
+        {
           title: 'Changes and contact',
           body: (
             <p>

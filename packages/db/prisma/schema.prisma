@@ -523,6 +523,14 @@ model School {
   lng                Float?
   /// geography(Point,4326), GENERATED from lat/lng (migration SQL)
   location           Unsupported("geography(Point,4326)")?
+  /// Where it is as well as its name and address can say, while it has no pin (worker, places/): never shown as a pin
+  placeLat           Float?
+  placeLng           Float?
+  /// SCHOOL, VILLAGE, AREA (sub-county) or DISTRICT: how exact that is. Null = to be worked out (trigger forget_place)
+  placeLevel         String?
+  /// Rank in Uganda in a national exam and which ("UACE 2025"). Only from the published results, never typed by a school
+  examRank           Int?
+  examRankIn         String?
   /// tsvector GENERATED from name/description/address (migration SQL)
   searchVector       Unsupported("tsvector")?
   phone              String?
@@ -717,6 +725,11 @@ model Institution {
   lat               Float?
   lng               Float?
   location          Unsupported("geography(Point,4326)")?
+  /// Where it is as well as its name and address can say, while it has no pin (worker, places/): never shown as a pin
+  placeLat          Float?
+  placeLng          Float?
+  /// SCHOOL, VILLAGE, AREA (sub-county) or DISTRICT: how exact that is. Null = to be worked out (trigger forget_place)
+  placeLevel        String?
   searchVector      Unsupported("tsvector")?
   phone             String?
   email             String?

@@ -1,6 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import sharp from 'sharp';
+import { StorageService } from '../src/storage/storage.service';
 import { AccessService } from '../src/access/access.service';
+import { PointsService } from '../src/places/points.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp } from './helpers';
 
@@ -159,6 +162,103 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     for (const r of rows) expect(r.distanceKm).toBeLessThanOrEqual(2);
     const log = await prisma.searchLog.findUnique({ where: { id: res.body.searchId } });
     expect(JSON.stringify(log?.filters)).not.toContain('nearMe');
+  });
+
+  describe('schools without a map pin, exam results and international schools', () => {
+    const made: string[] = [];
+    let kampala: string;
+    const make = async (name: string, more: object = {}) => {
+      const s = await prisma.school.create({
+        data: {
+          name,
+          slug: `zz-pt-${made.length}`,
+          districtId: kampala,
+          levels: ['O_LEVEL'],
+          boardingType: 'DAY',
+          curricula: ['UNEB'],
+          status: 'VERIFIED',
+          ...more,
+        },
+      });
+      made.push(s.id);
+      return s;
+    };
+    const found = async (qs: string) => (await get(qs)).body;
+    const one = (id: string) => prisma.school.findUniqueOrThrow({ where: { id } });
+    const ids = (b: { results: { id: string }[] }) => b.results.map((r) => r.id);
+    beforeAll(async () => {
+      kampala = (await prisma.district.findUniqueOrThrow({ where: { slug: 'kampala' } })).id;
+    });
+    afterAll(() => prisma.school.deleteMany({ where: { id: { in: made } } }));
+
+    it('a point comes from the address, is found "near me", and is worked out again after a change', async () => {
+      const points = app.get(PointsService, { strict: false });
+      const s = await make('Zz Point College', { address: 'Ntinda, Nakawa Division' });
+      const vague = await make('Zz Nowhere College');
+      await points.fill();
+      expect(await one(s.id)).toMatchObject({ lat: null, placeLevel: 'VILLAGE' });
+      expect(await one(vague.id)).toMatchObject({ placeLevel: 'DISTRICT' });
+      const near = await found('category=schools&q=zz%20point&lat=0.354&lng=32.612&radiusKm=5&sort=distance');
+      expect(near.results[0]).toMatchObject({ id: s.id, distanceAbout: true, lat: null });
+      // Only the district is known: not said to be within 5 km, but there in a wide search.
+      expect(
+        ids(await found('category=schools&q=zz%20nowhere%20college&lat=0.32&lng=32.58&radiusKm=20')),
+      ).toContain(vague.id);
+
+      await prisma.school.update({ where: { id: s.id }, data: { address: null } });
+      expect((await one(s.id)).placeLevel).toBeNull();
+      await prisma.school.update({ where: { id: s.id }, data: { lat: 0.3, lng: 32.6 } });
+      await points.fill();
+      expect(await one(s.id)).toMatchObject({ lat: 0.3, placeLevel: null });
+    });
+
+    it('nothing that close: the nearest ones, and it says how far', async () => {
+      const s = await make('Zz Farther College', { lat: 0.354, lng: 32.612 });
+      const r = await found('category=schools&q=zz%20farther&lat=0.45&lng=32.612&radiusKm=5&sort=distance');
+      expect(ids(r)).toContain(s.id);
+      expect(r.widerKm).toBe(20);
+    });
+
+    it('top rated: reviews first, then the national exam rank', async () => {
+      const b = await make('Zz Exam B', { examRank: 2, examRankIn: 'UACE 2025' });
+      const a = await make('Zz Exam A', { examRank: 1, examRankIn: 'UACE 2025' });
+      const c = await make('Zz Exam C', { avgRating: 1, reviewCount: 1 });
+      const r = await found('category=schools&q=zz%20exam&sort=rating');
+      expect(ids(r).slice(0, 3)).toEqual([c.id, a.id, b.id]);
+      expect(r.results[1].exam).toEqual({ rank: 1, name: 'UACE 2025' });
+    });
+
+    it('international: by type, curriculum or name', async () => {
+      const yes = [
+        await make('Zz Kampala International School'),
+        await make('Zz Int. College'),
+        await make('Zz Oxbridge', { curricula: ['CAMBRIDGE'] }),
+        await make('Zz Typed', { type: 'INTERNATIONAL_SCHOOL' }),
+      ].map((s) => s.id);
+      const no = await make('Zz Winters College');
+      const all = ids(await found('category=schools&q=zz&schoolType=INTERNATIONAL_SCHOOL'));
+      expect(all).toEqual(expect.arrayContaining(yes));
+      expect(all).not.toContain(no.id);
+    });
+  });
+
+  it('a logo comes at the size asked for; other files and sizes do not', async () => {
+    const png = await sharp({ create: { width: 512, height: 256, channels: 3, background: '#14532d' } })
+      .png()
+      .toBuffer();
+    const read = jest.spyOn(app.get(StorageService, { strict: false }), 'getBuffer').mockResolvedValue(png);
+    const http = request(app.getHttpServer());
+    const res = await http.get('/logo/64/schools/abc123/logo/old-site-ai.webp').expect(200);
+    expect(res.headers['content-type']).toBe('image/webp');
+    expect(await sharp(res.body as Buffer).metadata()).toMatchObject({ width: 64, height: 32 });
+    expect(read).toHaveBeenCalledWith('public', 'schools/abc123/logo/old-site-ai.webp');
+    await http.get('/logo/65/schools/abc123/logo/a.webp').expect(404);
+    await http.get('/logo/64/users/abc123/logo/a.webp').expect(404);
+    await http.get('/logo/64/schools/abc123/logo/a.pdf').expect(404);
+    // Not in the storage: the address of the full picture.
+    read.mockRejectedValue(new Error('gone'));
+    await http.get('/logo/64/schools/abc123/logo/b.webp').expect(302);
+    read.mockRestore();
   });
 
   it('a place without a Google key has no point to ask for', async () => {

@@ -21,6 +21,8 @@ export interface Understood {
   gender?: 'GIRLS' | 'BOYS' | 'MIXED';
   religion?: string;
   curricula?: string[];
+  /** By type, curriculum or name (see INTERNATIONAL in search.service.ts). */
+  international?: boolean;
   district?: { name: string; slug: string };
   area?: Area;
   /** The search without its place (spelling repaired in the second try), for "see schools in other places". */
@@ -278,7 +280,7 @@ export function understand(q: string | undefined, category: Category, loose = fa
       say('Cambridge');
     });
     take(/\binternational\b/, () => {
-      u.curricula ??= ['CAMBRIDGE', 'IB'];
+      u.international = true;
       say('International');
     });
   }

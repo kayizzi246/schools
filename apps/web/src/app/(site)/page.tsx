@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Hero } from '@/components/home/hero';
 import { TrustStrip } from '@/components/home/trust-strip';
+import { RecentListings } from '@/components/home/recent';
 import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
 import { Promo2027 } from '@/components/home/promo-2027';
@@ -77,6 +78,7 @@ export default async function HomePage() {
         <SectionReveal>
           <ExploreBlocks />
         </SectionReveal>
+        <RecentListings />
         <SectionReveal>
           <TopRanked tabs={ranked} year={HEADING_YEAR} />
         </SectionReveal>

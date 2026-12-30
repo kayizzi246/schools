@@ -227,7 +227,17 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
 
   return (
     <ProfilePage narrow>
-      <TrackView targetType="SCHOOL" targetId={s.id} />
+      <TrackView
+        targetType="SCHOOL"
+        targetId={s.id}
+        recent={{
+          kind: 'schools',
+          href: `/schools/${s.slug}`,
+          name: s.name,
+          place: s.district.name,
+          logoUrl: s.logoUrl,
+        }}
+      />
       <CountContacts targetType="SCHOOL" targetId={s.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -433,6 +443,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               <ProfileLogo
                 src={s.logoUrl ?? s.photos[0]?.thumb}
                 logo={Boolean(s.logoUrl)}
+                name={s.name}
                 fallback={initials(s.name)}
                 small
               />

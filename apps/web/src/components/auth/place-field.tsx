@@ -4,7 +4,7 @@ import { MapPin } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { DISTRICTS } from '@edu/shared';
 import { FieldBox } from '@/components/auth/field-box';
-import type { PlaceRow } from '@/components/search/panel-select';
+import type { PlaceRow } from '@/lib/places';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';

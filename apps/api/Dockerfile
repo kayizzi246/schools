@@ -54,6 +54,7 @@ COPY --from=build --chown=node:node /repo/apps/api/dist apps/api/dist
 COPY --from=build --chown=node:node /repo/apps/api/dist-seed apps/api/dist-seed
 COPY --chown=node:node apps/api/scripts apps/api/scripts
 COPY --chown=node:node apps/api/ai apps/api/ai
+COPY --chown=node:node apps/api/data apps/api/data
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 4000

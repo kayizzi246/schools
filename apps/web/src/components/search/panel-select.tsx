@@ -4,30 +4,19 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import { Check, ChevronDown, LocateFixed, MapPin, Search, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { api } from '@/lib/api';
+import { usePlaces, type PlaceRow } from '@/lib/places';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { showText, useCount } from './use-count';
 
 export type Opt = { value: string; label: string };
 
-/** A place from the API. Google's rows have an id and no point; the point is asked for when one is picked. */
-export interface PlaceRow {
-  id?: string;
-  name: string;
-  area: string;
-  lat?: number;
-  lng?: number;
-  radiusKm?: number;
-  source: 'google' | 'osm';
-}
-
 /** Extra rows for the Location box: "Near me" and places on the map ("Mengo · Kampala"). */
 export interface PlaceSearch {
   /** Use the phone's location. */
   nearMe: () => void;
-  /** Search round a named place. */
-  pickPlace: (place: PlaceRow, session: string) => void;
+  /** Search round a named place: the parts of the address that say so. */
+  pickPlace: (search: Promise<Record<string, string>>) => void;
   /** What the box says while one of them is in use ("Near me", "Mengo"). */
   current?: string | null;
 }
@@ -49,10 +38,6 @@ const plain = (v: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
     .replace(/(.)\1+/g, '$1');
-
-/** Letters typed and the pick after them belong to one Google search (a new id each time the box opens). */
-const newSession = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 /**
  * The search panel's dropdown: a bold box with its label on the top border. It opens a list with a tick on the
@@ -86,7 +71,7 @@ export function PanelSelect({
   onChange: (value: string) => void;
   className?: string;
   places?: PlaceSearch;
-  /** From md up: a segment of the joined search bar, with this icon beside the label (without it: a box of its own). */
+  /** In the search bar: this icon and the label stand inside the box, above the choice. */
   Icon?: LucideIcon;
   /** More than one can be ticked; `value` is then a comma list ("CATHOLIC,ANGLICAN"). */
   many?: boolean;
@@ -101,34 +86,9 @@ export function PanelSelect({
   const findRef = useRef<HTMLInputElement>(null);
   const searchable = options.length > 8 || Boolean(places);
   const all = useMemo<Opt[]>(() => [{ value: '', label: any }, ...options], [any, options]);
-  const [found, setFound] = useState<PlaceRow[]>([]);
-  const [looking, setLooking] = useState(false);
-  const session = useRef('');
   const hasPlaces = Boolean(places);
-  // Places on the map for what is typed (from 3 letters, a moment after the last one).
-  useEffect(() => {
-    const f = filter.trim();
-    if (!hasPlaces || f.length < 3) {
-      setFound([]);
-      setLooking(false);
-      return;
-    }
-    let stale = false; // an answer for older letters never replaces a newer one
-    setLooking(true);
-    const t = window.setTimeout(() => {
-      api<PlaceRow[]>(`/search/places?q=${encodeURIComponent(f)}&session=${session.current}`)
-        .catch(() => [])
-        .then((r) => {
-          if (stale) return;
-          setFound(r);
-          setLooking(false);
-        });
-    }, 300);
-    return () => {
-      stale = true;
-      window.clearTimeout(t);
-    };
-  }, [filter, hasPlaces]);
+  // Places on the map for what is typed.
+  const { rows: found, looking, pick: roundPlace } = usePlaces(filter, hasPlaces);
   /** The Location box before anything is typed: near me, all, the popular districts, then every district. */
   const start = useMemo<Row[]>(() => {
     const rows = all.map((o): Row => ({ ...o, kind: 'opt' }));
@@ -203,7 +163,6 @@ export function PanelSelect({
     if (o) {
       setFilter('');
       setTicks(atoms(value));
-      session.current = newSession();
       setActive(
         places?.current
           ? 0
@@ -228,7 +187,7 @@ export function PanelSelect({
     }
     setOpen(false);
     if (o.kind === 'near') return places?.nearMe();
-    if (o.kind === 'place') return o.place && places?.pickPlace(o.place, session.current);
+    if (o.kind === 'place') return o.place && places?.pickPlace(roundPlace(o.place));
     if (o.value !== value || places?.current) onChange(o.value);
   };
   const onKey = (e: KeyboardEvent) => {
@@ -350,43 +309,60 @@ export function PanelSelect({
     </>
   );
 
+  /** The box and its label: the same on phones and wide screens. */
+  const trigger = (
+    <button
+      type="button"
+      aria-haspopup="listbox"
+      aria-labelledby={`${id}-label ${id}-value`}
+      className={cn(
+        'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[12px] border-2 border-navy pr-2.5 pl-3 text-left text-[16px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none md:text-[15px]',
+        Icon && 'h-[58px] items-end pb-2',
+        // A filter in use is a full green box, so it is seen at once.
+        chosen
+          ? 'bg-navy text-white hover:bg-navy-deep'
+          : cn('text-[#111111] hover:bg-[#f1f7f3]', open ? 'bg-[#e6f4e9]' : 'bg-white'),
+      )}
+    >
+      <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
+        {current.label}
+      </span>
+      <ChevronDown
+        className={cn(
+          'size-5 shrink-0 self-center transition-transform duration-200',
+          chosen ? 'text-white' : 'text-navy',
+          open && 'rotate-180',
+        )}
+        strokeWidth={2.5}
+        aria-hidden
+      />
+    </button>
+  );
+  const name = (
+    <span
+      id={`${id}-label`}
+      className={cn(
+        'pointer-events-none font-[600]',
+        Icon
+          ? cn(
+              'absolute top-2 left-3.5 flex items-center gap-1.5 text-[13px] leading-4 whitespace-nowrap',
+              chosen ? 'text-white' : 'text-[#3d4a57]',
+            )
+          : 'order-first text-[14px] leading-5 text-ink',
+      )}
+    >
+      {Icon && <Icon className="size-3.5 shrink-0" aria-hidden />}
+      {label}
+    </span>
+  );
+
   if (phone)
     return (
       <Dialog.Root open={open} onOpenChange={onOpenChange}>
-        {/* Label on the box's top border on phones; above the box, like a form field, from md up. */}
-        <div className={cn('relative md:flex md:flex-col md:gap-1.5', className)}>
-          <Dialog.Trigger asChild>
-            <button
-              type="button"
-              aria-haspopup="listbox"
-              aria-labelledby={`${id}-label ${id}-value`}
-              className={cn(
-                'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[800] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
-                chosen
-                  ? 'border-navy text-navy max-md:border-[#2a7a4f]'
-                  : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
-                open && 'border-navy max-md:border-[#2a7a4f]',
-              )}
-            >
-              <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
-                {current.label}
-              </span>
-              <ChevronDown
-                className={cn(
-                  'size-[18px] shrink-0 text-navy transition-transform duration-200',
-                  open && 'rotate-180',
-                )}
-                strokeWidth={2.5}
-                aria-hidden
-              />
-            </button>
-          </Dialog.Trigger>
-          <span
-            id={`${id}-label`}
-            className="pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-[800] text-ink md:static md:order-first md:bg-transparent md:px-0 md:text-[13.5px] md:leading-5"
-          >
-            {label}
-          </span>
+        {/* The label stands in the box (search bar) or above it, like a form field (Filters dialog). */}
+        <div className={cn('relative', !Icon && 'flex flex-col gap-1.5', className)}>
+          <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+          {name}
         </div>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]/45 backdrop-blur-[3px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
@@ -416,51 +392,10 @@ export function PanelSelect({
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      {/* Label on the box's top border on phones; above the box, like a form field, from md up. */}
-      <div className={cn('relative', Icon ? 'md:px-1' : 'md:flex md:flex-col md:gap-1.5', className)}>
-        <Popover.Trigger asChild>
-          <button
-            type="button"
-            aria-haspopup="listbox"
-            aria-labelledby={`${id}-label ${id}-value`}
-            className={cn(
-              'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-full border-2 bg-white pr-3 pl-3.5 max-md:border-[1.5px] text-left text-[16px] md:text-[15px] font-[800] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/20 focus-visible:outline-none',
-              chosen
-                ? 'border-navy text-navy max-md:border-[#2a7a4f]'
-                : 'border-[var(--field-border)] text-[#111111] hover:border-navy max-md:border-[#8a95a1]',
-              open && 'border-navy max-md:border-[#2a7a4f]',
-              Icon && [
-                'md:h-[54px] md:items-end md:rounded-[10px] md:border-0 md:pr-2.5 md:pb-2 md:pl-3 md:hover:bg-[#f1f7f3] md:focus-visible:ring-2 md:focus-visible:ring-[#2a7a4f]/50',
-                (chosen || open) && 'md:bg-[#e6f4e9] md:hover:bg-[#e6f4e9]',
-              ],
-            )}
-          >
-            <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
-              {current.label}
-            </span>
-            <ChevronDown
-              className={cn(
-                'size-[18px] shrink-0 text-navy transition-transform duration-200',
-                Icon && 'md:self-center',
-                open && 'rotate-180',
-              )}
-              strokeWidth={2.5}
-              aria-hidden
-            />
-          </button>
-        </Popover.Trigger>
-        <span
-          id={`${id}-label`}
-          className={cn(
-            'pointer-events-none absolute -top-2.5 left-4 bg-white px-1 text-[14px] leading-4 font-[800] text-ink md:bg-transparent md:px-0',
-            Icon
-              ? 'md:top-1.5 md:right-3 md:left-4 md:flex md:items-center md:gap-1.5 md:text-[13px] md:whitespace-nowrap'
-              : 'md:static md:order-first md:text-[13.5px] md:leading-5',
-          )}
-        >
-          {Icon && <Icon className="hidden size-3.5 shrink-0 text-navy md:block" aria-hidden />}
-          {label}
-        </span>
+      {/* The label stands in the box (search bar) or above it, like a form field (Filters dialog). */}
+      <div className={cn('relative', !Icon && 'flex flex-col gap-1.5', className)}>
+        <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+        {name}
       </div>
       <Popover.Portal>
         <Popover.Content
@@ -520,7 +455,7 @@ function TickBox({ on }: { on: boolean }) {
 }
 
 /** Where the places come from; both services ask for this line. */
-function PlaceCredit({ source }: { source: PlaceRow['source'] }) {
+export function PlaceCredit({ source }: { source: PlaceRow['source'] }) {
   return (
     <p className="shrink-0 px-3 pt-1.5 pb-0.5 text-right text-[12px] text-muted">
       {source === 'google' ? 'Google Maps' : '© OpenStreetMap contributors'}

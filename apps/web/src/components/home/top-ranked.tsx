@@ -19,8 +19,8 @@ export interface RankedTab {
 }
 
 /**
- * Home page "compare the best" table. Ranked only by reviews (sort=rating): paid Featured listings are not part
- * of this ranking.
+ * Home page "compare the best" table (sort=rating): parents' reviews first, then for schools the national exam results
+ * (owner, 2026-12-30). Paid Featured listings are not part of this ranking.
  */
 const ICON: Record<RankedTab['key'], LucideIcon> = {
   schools: School,
@@ -33,17 +33,24 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
   const [active, setActive] = useState(shown[0]?.key);
   const tab = shown.find((t) => t.key === active) ?? shown[0];
   if (!tab) return null;
-  /** Said only when parents have reviewed at least one of them. */
-  const loved = tab.results.some((r) => r.reviewCount > 0);
+  /** Said only when parents have reviewed all of them. */
+  const loved = tab.results.every((r) => r.reviewCount > 0);
+  const top = !loved && tab.results.some((r) => r.reviewCount > 0 || (r.kind === 'school' && r.exam));
+  const exams = tab.results.some((r) => r.kind === 'school' && r.exam && !r.reviewCount);
   return (
     <section className="section-t" aria-labelledby="top-ranked">
       <div className="container-page">
         <HomeHeading
           id="top-ranked"
-          before={loved ? `Top ${tab.title}` : 'New'}
+          before={loved ? `Top ${tab.title}` : top ? 'Top' : 'New'}
           mark={loved ? 'parents love' : tab.title}
-          after={loved ? `in ${year}` : 'to see'}
+          after={loved ? `in ${year}` : top ? 'in Uganda' : 'to see'}
         />
+        {exams && (
+          <p className="mt-2 text-center text-[15px] text-muted">
+            Parents’ reviews first, then national exam results (UNEB)
+          </p>
+        )}
         {/* All three share one row, also on a 360px phone. With one list there is nothing to choose. */}
         {shown.length > 1 && (
           <div

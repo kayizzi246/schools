@@ -40,6 +40,8 @@ describe('schools of the old site', () => {
       phone: '+256392001786',
       registrationNo: 'EMIS 308196',
       unebRanking: 'UACE 2025: 7 of 2,400',
+      examRank: 7,
+      examRankIn: 'UACE 2025',
       address: 'Bombo',
     });
   });

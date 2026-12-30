@@ -20,6 +20,7 @@ import type { Category, SearchMatches, Suggestion } from '@edu/shared';
 import { MATCH_NOUN, matchHref } from '@/components/search/matches';
 import { track } from '@/lib/analytics';
 import { api } from '@/lib/api';
+import { splitPlace, usePlaces, type PlaceRow } from '@/lib/places';
 import { cn } from '@/lib/utils';
 import { useTypingHint } from '@/lib/use-typing-hint';
 import { QUICK_LINKS } from './nav-data';
@@ -47,7 +48,7 @@ const DIRECTORIES: { category: Category; label: string; Icon: LucideIcon }[] = [
   { category: 'materials', label: 'Notes and past papers', Icon: BookOpen },
 ];
 
-type Row = { key: string; label: string; hint?: string; href: string; Icon: LucideIcon };
+type Row = { key: string; label: string; hint?: string; href: string; Icon: LucideIcon; place?: PlaceRow };
 
 function hrefFor(s: Suggestion) {
   if (s.href) return s.href;
@@ -124,6 +125,9 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
   }, [q]);
 
   const term = q.trim();
+  // Places on the map: picking one shows the schools round it, nearest first (owner, 2026-12-30).
+  const typed = splitPlace(term);
+  const { rows: spots, pick: roundPlace } = usePlaces(typed.place, open);
   // The directory the words most likely mean comes first, so Enter opens it; then the others that have something.
   const known = matches?.q === term ? matches : null;
   const directories = known
@@ -160,12 +164,27 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
           href: hrefFor(s),
           Icon: TYPE_ICON[s.type],
         })),
+        ...spots.slice(0, 4).map((p, i) => ({
+          key: `place-${i}`,
+          label: `Schools near ${p.name}`,
+          hint: [p.area, p.source === 'google' ? 'Google Maps' : '© OpenStreetMap']
+            .filter(Boolean)
+            .join(' · '),
+          href: '',
+          Icon: MapPin,
+          place: p,
+        })),
       ]
     : QUICK_LINKS.map((l) => ({ key: l.href, label: l.label, href: l.href, Icon: l.Icon }));
 
   useEffect(() => setActive(0), [term, items.length]);
 
   async function go(row: Row) {
+    if (row.place) {
+      const search = await roundPlace(row.place);
+      setOpen(false);
+      return router.push(searchHref({ ...search, q: typed.rest || undefined }, 'schools'));
+    }
     if (row.key.startsWith('all-')) {
       track('search', { search_term: term, category: row.key.slice(4) });
       // Enter before the numbers came: ask first, so "nursing certificate" never lands among the schools.

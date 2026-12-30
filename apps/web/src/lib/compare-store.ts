@@ -59,6 +59,12 @@ export const OPEN_COMPARE = 'compare:open';
 export const COMPARE_HASH = '#compare';
 export const openCompare = () => window.dispatchEvent(new Event(OPEN_COMPARE));
 
+/** Puts these in the tray instead of what was there, and opens Compare. */
+export function compareThese(items: CompareItem[]) {
+  write(items.slice(0, MAX));
+  openCompare();
+}
+
 const EMPTY: CompareItem[] = [];
 export function useCompare() {
   return useSyncExternalStore(

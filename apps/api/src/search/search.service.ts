@@ -47,6 +47,26 @@ interface Ctx {
 
 type Row = Record<string, unknown> & { id: string; score?: number };
 
+/** How far the search goes when nothing is as close as asked. */
+const WIDER_KM = [10, 20, 50, 100];
+/** Parents' reviews first; then the schools without one by their rank in the national exams (owner, 2026-12-30). */
+const SCHOOL_RATING = sql`CASE WHEN "reviewCount" > 0 THEN rating * 10 + LEAST("reviewCount", 50) / 50.0
+  WHEN "examRank" IS NOT NULL THEN 1.0 / ("examRank" + CASE LEFT("examRankIn", 3) WHEN 'UAC' THEN 0 WHEN 'UCE' THEN 0.3 ELSE 0.6 END)
+  ELSE 0 END`;
+/** An international school: its type, its curriculum or its name says so (owner, 2026-12-30). */
+const INTERNATIONAL = sql`(s.type = 'INTERNATIONAL_SCHOOL' OR s.curricula && ARRAY['CAMBRIDGE','OXFORD','IB']::"Curriculum"[]
+  OR s.name ~* ${"\\m(international|internatinal|internatioal|int['’]?l|int|inter)\\M"})`;
+
+/** "3.4", or about "3" when only the village or sub-county is known. */
+function distanceOf(r: Row) {
+  if (r.distanceKm === null || r.distanceKm === undefined) return { distanceKm: null };
+  const km = Number(r.distanceKm);
+  const about = r.lat === null && r.placeLevel !== 'SCHOOL';
+  return about
+    ? { distanceKm: Math.max(1, Math.round(km)), distanceAbout: true }
+    : { distanceKm: Math.round(km * 10) / 10 };
+}
+
 @Injectable()
 export class SearchService {
   constructor(
@@ -116,6 +136,22 @@ export class SearchService {
         ({ total, results } = await this.runCategory(ctx, featuredPerPage));
       }
     }
+    // Nothing that close: the nearest ones instead of an empty page (owner, 2026-12-30: "make sure locations work well").
+    let widerKm: number | undefined;
+    if (total === 0 && ctx.point && p.category !== 'materials' && !p.preview) {
+      const asked = ctx.placeArea?.radiusKm ?? ctx.radiusKm;
+      for (const km of asked ? WIDER_KM.filter((k) => k > asked) : []) {
+        const wider: Ctx = ctx.placeArea
+          ? { ...ctx, placeArea: { ...ctx.placeArea, radiusKm: km } }
+          : { ...ctx, radiusKm: km };
+        const more = await this.runCategory(wider, featuredPerPage);
+        if (!more.total) continue;
+        ctx = wider;
+        ({ total, results } = more);
+        widerKm = km;
+        break;
+      }
+    }
     if (p.preview)
       return {
         category: p.category,
@@ -138,6 +174,7 @@ export class SearchService {
     };
     const readAs = this.read(ctx).readAs;
     if (readAs.length) response.readAs = readAs;
+    if (widerKm) response.widerKm = widerKm;
     if (total === 0) response.suggestions = await this.emptySuggestions(ctx, featuredPerPage);
 
     return response;
@@ -218,7 +255,7 @@ export class SearchService {
     const byText = sql`${t}.address ~* ${`\\m${area.name}\\M`}`;
     if (area.lat === undefined || area.lng === undefined) return byText;
     const pt = this.pointSql({ lat: area.lat, lng: area.lng });
-    return sql`(ST_DWithin(${t}.location, ${pt}, ${(area.radiusKm ?? 3) * 1000}) OR ${byText})`;
+    return sql`(${this.within(t, pt, area.radiusKm ?? 3)} OR ${byText})`;
   }
 
   // ───────────── context ─────────────
@@ -300,15 +337,23 @@ export class SearchService {
     const byText = sql`${t}.address ILIKE ${`%${ctx.wherePlace}%`}`;
     if (!ctx.placeArea) return byText;
     const pt = this.pointSql(ctx.placeArea);
-    return sql`(ST_DWithin(${t}.location, ${pt}, ${ctx.placeArea.radiusKm * 1000}) OR ${byText})`;
+    return sql`(${this.within(t, pt, ctx.placeArea.radiusKm)} OR ${byText})`;
+  }
+
+  /** A listing of which only the district is known counts only when the search is wide enough for that to be true. */
+  private within(t: Prisma.Sql, pt: Prisma.Sql, km: number) {
+    const near = sql`ST_DWithin(${t}.location, ${pt}, ${km * 1000})`;
+    return km >= 20 ? near : sql`(${near} AND ${t}."placeLevel" IS DISTINCT FROM 'DISTRICT')`;
   }
 
   private pointSql(pt: { lat: number; lng: number }) {
     return sql`ST_SetSRID(ST_MakePoint(${pt.lng}, ${pt.lat}), 4326)::geography`;
   }
 
-  private distanceExpr(loc: Prisma.Sql, ctx: Ctx) {
-    return ctx.point ? sql`(ST_Distance(${loc}, ${this.pointSql(ctx.point)}) / 1000.0)` : sql`NULL::float`;
+  private distanceExpr(t: Prisma.Sql, ctx: Ctx) {
+    return ctx.point
+      ? sql`(CASE WHEN ${t}."placeLevel" = 'DISTRICT' THEN NULL ELSE ST_Distance(${t}.location, ${this.pointSql(ctx.point)}) / 1000.0 END)`
+      : sql`NULL::float`;
   }
 
   private orderBy(
@@ -387,6 +432,7 @@ export class SearchService {
       if (u.boarding) c.push(sql`s."categoryKnown" AND s."boardingType" IN ('BOARDING','BOTH')`);
       if (u.gender) c.push(sql`s."categoryKnown" AND s.gender = ${u.gender}::"Gender"`);
       if (u.religion) c.push(sql`s.religion = ${u.religion}::"Religion"`);
+      if (u.international) c.push(INTERNATIONAL);
       if (u.curricula) c.push(sql`s.curricula && ${u.curricula}::"Curriculum"[]`);
       if (u.maxUGX) c.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
       if (u.district) c.push(sql`d.slug = ${u.district.slug}`);
@@ -402,7 +448,7 @@ export class SearchService {
     if (ctx.wherePlace && !skip('where')) w.push(this.placeSql(ctx, sql`s`));
     if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
     if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
-      w.push(sql`ST_DWithin(s.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);
+      w.push(this.within(sql`s`, this.pointSql(ctx.point), ctx.radiusKm));
     const levels = p.level?.filter((l) => (SCHOOL_LEVELS as readonly string[]).includes(l));
     if (levels?.length && !skip('level')) w.push(sql`s.levels && ${levels}::"SchoolLevel"[]`);
     if (p.boarding && !skip('boarding'))
@@ -417,7 +463,9 @@ export class SearchService {
     if (p.religion?.length && !skip('religion'))
       w.push(sql`s.religion IN (${join(p.religion.map((r) => sql`${r}::"Religion"`))})`);
     if (p.schoolType?.length && !skip('schoolType'))
-      w.push(sql`s.type IN (${join(p.schoolType.map((t) => sql`${t}::"SchoolType"`))})`);
+      w.push(
+        sql`(s.type IN (${join(p.schoolType.map((t) => sql`${t}::"SchoolType"`))})${p.schoolType.includes('INTERNATIONAL_SCHOOL') ? sql` OR ${INTERNATIONAL}` : empty})`,
+      );
     if (p.ownership?.length && !skip('ownership'))
       w.push(sql`s.ownership IN (${join(p.ownership.map((o) => sql`${o}::"SchoolOwnership"`))})`);
     if (p.ratingMin && !skip('ratingMin')) w.push(sql`s."avgRating" >= ${p.ratingMin}`);
@@ -446,7 +494,7 @@ export class SearchService {
 
   private async schools(ctx: Ctx, featuredPerPage: number) {
     const p = ctx.p;
-    const dist = this.distanceExpr(sql`s.location`, ctx);
+    const dist = this.distanceExpr(sql`s`, ctx);
     const u = this.read(ctx);
     const words = u.rest || p.q || '';
     const textScore = p.q
@@ -478,14 +526,14 @@ export class SearchService {
       return {
         count: sql`SELECT s.id ${from}`,
         rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, CASE WHEN s."categoryKnown" THEN s."boardingType"::text ELSE '' END AS "boardingType", CASE WHEN s."categoryKnown" THEN s.gender::text ELSE '' END AS gender,
-            s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district, s.address,
+            s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, s."placeLevel", s."examRank", s."examRankIn", d.name AS district, s.address,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
             s."logoKey", (NOT s."needsClaim" OR EXISTS (SELECT 1 FROM "Membership" m WHERE m."schoolId" = s.id)) AS badge,
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
           price: sql`"feesFrom"`,
-          rating: sql`rating * 10 + LEAST("reviewCount", 50) / 50.0`,
+          rating: SCHOOL_RATING,
           newest: sql`"verifiedAt"`,
           popular: sql`"popularity30d"`,
           distance: sql`"distanceKm"`,
@@ -500,7 +548,7 @@ export class SearchService {
       featured: Boolean(r.featured),
       rating: Number(r.rating ?? 0),
       reviewCount: Number(r.reviewCount ?? 0),
-      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      ...distanceOf(r),
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
       logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,
@@ -514,6 +562,7 @@ export class SearchService {
       curricula: r.curricula as string[],
       feesFrom: r.feesFrom === null ? null : Number(r.feesFrom),
       verified: Boolean(r.badge),
+      exam: r.examRank && r.examRankIn ? { rank: Number(r.examRank), name: String(r.examRankIn) } : null,
     }));
     return { total, results };
   }
@@ -532,7 +581,7 @@ export class SearchService {
     if (ctx.wherePlace && !skip('where')) w.push(this.placeSql(ctx, sql`i`));
     if (p.district?.length && !skip('district')) w.push(sql`d.slug IN (${join(p.district)})`);
     if (ctx.point && ctx.radiusKm && !skip('radiusKm'))
-      w.push(sql`ST_DWithin(i.location, ${this.pointSql(ctx.point)}, ${ctx.radiusKm * 1000})`);
+      w.push(this.within(sql`i`, this.pointSql(ctx.point), ctx.radiusKm));
     const types = p.type?.filter((t) => (INSTITUTION_TYPES as readonly string[]).includes(t));
     if (types?.length && !skip('type'))
       w.push(sql`i.type IN (${join(types.map((t) => sql`${t}::"InstitutionType"`))})`);
@@ -587,7 +636,7 @@ export class SearchService {
 
   private async programmes(ctx: Ctx, featuredPerPage: number) {
     const p = ctx.p;
-    const dist = this.distanceExpr(sql`i.location`, ctx);
+    const dist = this.distanceExpr(sql`i`, ctx);
     const words = this.read(ctx).rest || p.q || '';
     const textScore = p.q
       ? sql`GREATEST(LEAST(1, ts_rank_cd(pr."searchVector", ${this.textQuery(words)}) * 4), similarity(pr.name, ${p.q}), similarity(pr.name, ${words}), LEAST(0.7, ts_rank_cd(i."searchVector", ${this.textQuery(words)}) * 3))`
@@ -607,7 +656,7 @@ export class SearchService {
       const from = sql`FROM "Programme" pr JOIN "Institution" i ON i.id = pr."institutionId" JOIN "District" d ON d.id = i."districtId" WHERE ${join(w, ' AND ')}`;
       const select = sql`SELECT ${featuredOnly ? sql`DISTINCT ON (i.id)` : empty} pr.id, pr.slug, pr.name, pr."awardLevel"::text AS "awardLevel", pr."durationMonths", pr.duration,
           pr."studyModes"::text[] AS "studyModes", pr.intakes::text[] AS intakes, pr."tuitionPerSemesterUGX", pr."createdAt", pr."popularity30d",
-          i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, d.name AS district,
+          i.name AS "institutionName", i.slug AS "institutionSlug", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, i."placeLevel", d.name AS district,
           ${dist} AS "distanceKm", ${score} AS score,
           i."logoKey",
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."institutionId" = i.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"`;
@@ -631,7 +680,7 @@ export class SearchService {
       featured: Boolean(r.featured),
       rating: Number(r.rating ?? 0),
       reviewCount: Number(r.reviewCount ?? 0),
-      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      ...distanceOf(r),
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
       logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,
@@ -651,7 +700,7 @@ export class SearchService {
 
   private async institutions(ctx: Ctx, featuredPerPage: number) {
     const p = ctx.p;
-    const dist = this.distanceExpr(sql`i.location`, ctx);
+    const dist = this.distanceExpr(sql`i`, ctx);
     const textScore = p.q
       ? sql`GREATEST(LEAST(1, ts_rank_cd(i."searchVector", ${this.textQuery(this.read(ctx).rest || p.q)}) * 4), similarity(i.name, ${p.q}))`
       : sql`0`;
@@ -670,7 +719,7 @@ export class SearchService {
       const from = sql`FROM "Institution" i JOIN "District" d ON d.id = i."districtId" WHERE ${join(w, ' AND ')}`;
       return {
         count: sql`SELECT i.id ${from}`,
-        rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng,
+        rows: sql`SELECT i.id, i.slug, i.name, i.type::text AS type, i.hostels, i."isAccredited", i."avgRating" AS rating, i."reviewCount", i.lat, i.lng, i."placeLevel",
             d.name AS district, i.address, i."verifiedAt", i."popularity30d", ${dist} AS "distanceKm", ${score} AS score,
             (SELECT count(*)::int FROM "Programme" x WHERE x."institutionId" = i.id AND x.status = 'PUBLISHED') AS "programmeCount",
             (SELECT min(NULLIF(pr."tuitionPerSemesterUGX", 0)) FROM "Programme" pr WHERE pr."institutionId" = i.id AND ${join(pw, ' AND ')}) AS "tuitionFrom",
@@ -694,7 +743,7 @@ export class SearchService {
       featured: Boolean(r.featured),
       rating: Number(r.rating ?? 0),
       reviewCount: Number(r.reviewCount ?? 0),
-      distanceKm: r.distanceKm === null ? null : Math.round(Number(r.distanceKm) * 10) / 10,
+      ...distanceOf(r),
       imageUrl: r.imageKey ? publicUrl(r.imageKey as string) : null,
       logoUrl: r.logoKey ? publicUrl(r.logoKey as string) : null,
       lat: r.lat as number | null,

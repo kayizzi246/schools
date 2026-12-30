@@ -47,6 +47,7 @@ const quiet =
  */
 export function FindListing({
   only,
+  claim,
   contacts,
   plan = '',
   onAdd,
@@ -54,6 +55,8 @@ export function FindListing({
 }: {
   /** A link that says what they run: "school" or "institution" words. */
   only?: Manageable['kind'];
+  /** "Claim this school" on its page: its id, straight to its numbers. */
+  claim?: string;
   contacts: Contacts;
   /** The plan picked on the prices page: they go on to its payment. */
   plan?: string;
@@ -71,6 +74,7 @@ export function FindListing({
   const [sent, setSent] = useState(false);
   /** The card that was tapped: it shimmers until the answer is here. */
   const [busy, setBusy] = useState('');
+  const [opening, setOpening] = useState(Boolean(claim));
   const { pending, error, run, setError } = useSubmit();
   const box = useRef<HTMLDivElement>(null);
   const screen = number ? 'code' : pick ? 'numbers' : 'search';
@@ -110,6 +114,22 @@ export function FindListing({
     setNumbers(r);
     setPick(l);
   };
+  useEffect(() => {
+    if (!claim) return;
+    let stale = false;
+    void (async () => {
+      const [l] = await api<Manageable[]>(`/auth/claim/find?${new URLSearchParams({ id: claim })}`).catch(
+        () => [],
+      );
+      if (stale) return;
+      if (l) await choose(l);
+      setOpening(false); // not found: they look for it by name
+    })();
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the school in the link
+  }, [claim]);
   const send = async (n: Numbers['numbers'][number]) => {
     const ok = await run(() =>
       api('/auth/claim/code', { method: 'POST', json: { kind: pick!.kind, id: pick!.id, ref: n.ref } }),
@@ -141,8 +161,9 @@ export function FindListing({
   /** The list on the screen belongs to the words before these. */
   const searching = term.length >= 2 && found?.q !== term && !error;
   const nothing = found && !found.list.length;
-  const [title, text] =
-    screen === 'code'
+  const [title, text] = opening
+    ? ['One moment…', 'We open your page.']
+    : screen === 'code'
       ? ['Type the code', `Sent by SMS to ${number!.hint}`]
       : screen === 'numbers'
         ? numbers?.numbers.length
@@ -165,7 +186,12 @@ export function FindListing({
       <div className="mt-6 space-y-4">
         <FormAlert>{error}</FormAlert>
 
-        {screen === 'search' && (
+        {opening && (
+          <div role="status" aria-label="Loading">
+            <ShimmerRow />
+          </div>
+        )}
+        {!opening && screen === 'search' && (
           <>
             <FieldBox icon={Search}>
               <Input

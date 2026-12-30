@@ -141,6 +141,10 @@ describe('Manage by phone (e2e)', () => {
       const none = await http().get('/auth/claim/find').query({ q: 'Qwxyzzy Primary School' }).expect(200);
       expect(none.body).toEqual([]);
       await http().get('/auth/claim/find').query({ q: "%_'" }).expect(200, []);
+      // "Claim this school" on its page leads straight to it.
+      const one = await http().get('/auth/claim/find').query({ id: s.id }).expect(200);
+      expect(one.body).toEqual([body[0]]);
+      await http().get('/auth/claim/find').query({ id: hidden.id }).expect(200, []);
       await http().post('/auth/claim/numbers').send({ kind: 'school', id: hidden.id }).expect(404);
     });
 

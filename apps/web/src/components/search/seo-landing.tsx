@@ -27,12 +27,15 @@ export async function SeoLanding({
   data,
   params,
   links,
+  areas = [],
 }: {
   title: string;
   intro: string;
   data: SearchResponse;
   params: Record<string, string>;
   links?: { href: string; label: string }[];
+  /** The areas of the district, or close to the area. */
+  areas?: { href: string; label: string; count: number }[];
 }) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const lists = await getLists();
@@ -81,6 +84,23 @@ export async function SeoLanding({
                       className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[15px] font-semibold text-navy shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_2px_6px_-3px_rgb(16_24_40/0.15)] transition-colors hover:bg-navy hover:text-white"
                     >
                       {l.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              {areas.length > 0 && (
+                <nav aria-label="Areas" className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-[15px] font-bold text-ink">Areas</span>
+                  {areas.map((a) => (
+                    <Link
+                      key={a.href}
+                      href={a.href}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full group bg-white px-3.5 text-[15px] font-semibold text-navy shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_2px_6px_-3px_rgb(16_24_40/0.15)] transition-colors hover:bg-navy hover:text-white"
+                    >
+                      {a.label}
+                      <span className="font-normal text-muted tabular-nums group-hover:text-white">
+                        {a.count.toLocaleString()}
+                      </span>
                     </Link>
                   ))}
                 </nav>

@@ -122,6 +122,20 @@ export class ClaimService {
     return rows.map(({ kind, id, name, slug, district }) => ({ kind, id, name, slug, district }));
   }
 
+  /** One listing by its id, in the same shape as `find`. */
+  async one(id: string): Promise<Manageable[]> {
+    const q = {
+      where: { id, status: 'VERIFIED' as const },
+      select: { id: true, name: true, slug: true, district: { select: { name: true } } },
+    };
+    const school = await this.prisma.school.findFirst(q);
+    const l = school ?? (await this.prisma.institution.findFirst(q));
+    if (!l) return [];
+    return [
+      { kind: school ? 'school' : 'institution', id, name: l.name, slug: l.slug, district: l.district.name },
+    ];
+  }
+
   /**
    * The mobile numbers of a listing: those the admin put on it and those of its team. Some are private (bursar,
    * director, registrar...), so they never leave the API: see `numbers`.

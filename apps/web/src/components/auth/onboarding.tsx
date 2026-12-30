@@ -107,6 +107,8 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   const next = safeNextPath(params.get('next'));
   /** "Choose Premium" on the prices page: they end at its payment. */
   const plan = paidPlan(params.get('plan'));
+  /** "Claim this school" on its public page. */
+  const claim = params.get('claim') ?? undefined;
   const { user, loading, reload } = useAuth();
   // Links such as "List my school" already say who it is.
   const asked =
@@ -117,7 +119,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
     phone: (params.get('phone') ?? '').slice(0, 20), // typed on the "For schools" page
   });
   const [password, setPassword] = useState('');
-  const [step, setStep] = useState<StepId>(asked === 'LEARNER' ? 'you' : 'listed');
+  const [step, setStep] = useState<StepId>(claim ? 'find' : asked === 'LEARNER' ? 'you' : 'listed');
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState<string | null>(null);
@@ -377,6 +379,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
         only={
           ownRole === 'SCHOOL_ADMIN' ? 'school' : ownRole === 'INSTITUTION_ADMIN' ? 'institution' : undefined
         }
+        claim={claim}
         contacts={contacts}
         plan={plan}
         onAdd={add}

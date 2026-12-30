@@ -46,6 +46,42 @@ test('"Rate it" goes down to the stars, and the rating shows at once without bad
   }
 });
 
+test('"Is this your school?" only on a page nobody runs, straight to its numbers', async ({ page }) => {
+  type Page = { id: string; slug: string; name: string; claimed: boolean };
+  const get = async <T>(path: string) => (await (await page.request.get(`${API}${path}`)).json()) as T;
+  const pages = async (q: string) => {
+    const { results } = await get<{ results: { slug: string }[] }>(`/search?category=schools&q=${q}`);
+    return Promise.all(results.slice(0, 10).map((r) => get<Page>(`/schools/${r.slug}`)));
+  };
+  const free = (await pages('')).find((s) => !s.claimed)!;
+  const taken = (await pages('Lakeview')).find((s) => s.claimed)!; // the demo school with a team
+  const card = page.getByTestId('claim-page').filter({ visible: true });
+
+  await page.goto(`/schools/${taken.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: taken.name })).toBeVisible();
+  await expect(card).toHaveCount(0);
+
+  await page.goto(`/schools/${free.slug}`);
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator('svg g').first()).toBeAttached();
+  await card.getByRole('link', { name: 'Claim it free' }).click();
+  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+  await expect(page.getByText(free.name).first()).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+});
+
+test('an area has its own page, found from its district', async ({ page }) => {
+  await page.goto('/schools/kampala');
+  const areas = page.getByRole('navigation', { name: 'Areas' });
+  await areas.getByRole('link').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Schools in .+, Kampala$/);
+  await page.getByRole('link', { name: 'Primary schools' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/^Primary schools in .+, Kampala$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/\/schools\/ntinda</);
+});
+
 test('the card for schools: a moving picture that can be paused, and the way in', async ({ page }) => {
   await page.goto('/schools');
   const card = page.getByRole('complementary', { name: 'More from us' }).getByTestId('claim-card');

@@ -8,6 +8,7 @@ import {
   profileStrength,
   slugify,
   type CourseCategory,
+  PLACE_SLUGS,
 } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
@@ -260,10 +261,7 @@ export class AccessImportService {
 
   private async saveSchools({ schools, schoolsNow }: Awaited<ReturnType<AccessImportService['plan']>>) {
     const year = new Date(Date.now() + 3 * 3600_000).getUTCFullYear();
-    const slug = slugMaker(
-      schoolsNow.map((s) => s.slug),
-      70,
-    );
+    const slug = slugMaker([...schoolsNow.map((s) => s.slug), ...PLACE_SLUGS], 70);
     const feeRows = (id: string, r: FileSchool) =>
       r.fees.map((x, i) => ({
         ...x,

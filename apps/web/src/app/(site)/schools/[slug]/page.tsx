@@ -4,7 +4,6 @@ import { BookOpen, GraduationCap, Church, Mail, Music, Navigation, Phone, Users 
 import {
   CLASS_LABELS,
   CURRICULUM_OPTIONS,
-  SCHOOL_LEVELS,
   categoryLabel,
   faithLabel,
   curriculumChoice,
@@ -55,9 +54,11 @@ import { SchoolMiniCard } from '@/components/listing/mini-cards';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
 import { SeoLanding } from '@/components/search/seo-landing';
+import { ClaimPageCard } from '@/components/listing/claim-page-card';
 import { Badge } from '@/components/ui/badge';
 import { initials, label, labels, ugx } from '@/lib/format';
-import { getLists, isEmpty, runSearch } from '@/lib/search-data';
+import { areaLinks, levelLinks, schoolPlace } from '@/lib/school-place';
+import { isEmpty, runSearch } from '@/lib/search-data';
 import { shareCard } from '@/lib/seo';
 import { serverProfile } from '@/lib/server-api';
 import { ManageHere } from '@/components/access/manage-mine';
@@ -69,6 +70,9 @@ export const dynamic = 'force-dynamic';
 
 interface School {
   id: string;
+  /** Somebody of its own runs the page. */
+  claimed: boolean;
+  views30d: number;
   showsSubjects: boolean;
   slug: string;
   name: string;
@@ -144,20 +148,13 @@ interface School {
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function isDistrict(slug: string) {
-  const lists = await getLists();
-  return lists.districts.find((d) => d.slug === slug);
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const d = await isDistrict(slug);
+  const d = await schoolPlace(slug);
   if (d)
     return {
       title: `Schools in ${d.name}: fees, day & boarding`,
-      robots: (await isEmpty({ category: 'schools', where: slug }))
-        ? { index: false, follow: true }
-        : undefined,
+      robots: (await isEmpty(d.params)) ? { index: false, follow: true } : undefined,
       description: `Compare nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
       alternates: { canonical: `/schools/${slug}` },
     };
@@ -177,20 +174,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SchoolOrDistrictPage({ params }: Props) {
   const { slug } = await params;
-  const district = await isDistrict(slug);
-  if (district) {
-    const p = { category: 'schools', where: district.slug };
-    const data = await runSearch(p);
+  const place = await schoolPlace(slug);
+  if (place) {
+    const [data, areas] = await Promise.all([runSearch(place.params), areaLinks(place)]);
     return (
       <SeoLanding
-        title={`Schools in ${district.name}`}
-        intro={`Compare ${data.total} schools in ${district.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
+        title={`Schools in ${place.name}`}
+        intro={`Compare ${data.total} schools in ${place.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
         data={data}
-        params={p}
-        links={SCHOOL_LEVELS.map((l) => ({
-          href: `/schools/${district.slug}/${l.toLowerCase().replace('_', '-')}`,
-          label: `${label(l)} schools`,
-        }))}
+        params={place.params}
+        links={levelLinks(place)}
+        areas={areas}
       />
     );
   }
@@ -219,7 +213,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     },
     { label: 'Religion', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
   ];
-  const place = s.address ?? s.district.name;
+  const address = s.address ?? s.district.name;
   const topFee = Math.max(0, ...s.fees.map((f) => f.tuitionUGX));
   const hasSubjects =
     s.subjectsOLevel.length + s.combinationsALevel.length + s.vocationalSubjects.length > 0 ||
@@ -254,7 +248,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             </>
           }
           title={s.name}
-          place={place}
+          place={address}
           // Lowest to highest, one size, no "per term" (owner, 2026-12-28); the fees table says it.
           price={
             s.minFeeUGX === null
@@ -432,62 +426,75 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 name={s.name}
               />
             </Part>
+            {!s.claimed && (
+              <ClaimPageCard
+                kind="school"
+                id={s.id}
+                views={s.views30d}
+                className="mx-auto mt-6 max-w-[380px] lg:hidden"
+              />
+            )}
           </>
         }
         aside={
-          <ContactCard
-            heading="Listed school"
-            name={s.name}
-            place={place}
-            logo={
-              <ProfileLogo
-                src={s.logoUrl ?? s.photos[0]?.thumb}
-                logo={Boolean(s.logoUrl)}
-                name={s.name}
-                fallback={initials(s.name)}
-                small
-              />
-            }
-          >
-            <nav aria-label="Contact the school" className="space-y-2">
-              {s.canApply && (
-                <ApplyOnline
-                  schoolId={s.id}
-                  schoolName={s.name}
-                  classOptions={classOptions}
-                  boardingType={s.boardingType}
+          <>
+            <ContactCard
+              heading="Listed school"
+              name={s.name}
+              place={address}
+              logo={
+                <ProfileLogo
+                  src={s.logoUrl ?? s.photos[0]?.thumb}
+                  logo={Boolean(s.logoUrl)}
+                  name={s.name}
+                  fallback={initials(s.name)}
+                  small
                 />
-              )}
-              {s.phone && (
-                <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className={contactBtn}>
-                  <Phone className="size-4" aria-hidden /> Call us
-                </a>
-              )}
-              {wa && (
-                <a
-                  href={waLink(
-                    wa,
-                    `Hello ${s.name}, I found you on ${BRAND} and would like to ask about admissions.`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={contactBtnLight}
-                >
-                  <WhatsAppIcon className="size-4" /> WhatsApp us
-                </a>
-              )}
-              {!wa && s.email && (
-                <a href={`mailto:${s.email}`} className={contactBtnLight}>
-                  <Mail className="size-4" aria-hidden /> Email
-                </a>
-              )}
-              {!s.phone && !s.whatsapp && !s.email && (
-                <a href="#location" className={contactBtnLight}>
-                  See contact details
-                </a>
-              )}
-            </nav>
-          </ContactCard>
+              }
+            >
+              <nav aria-label="Contact the school" className="space-y-2">
+                {s.canApply && (
+                  <ApplyOnline
+                    schoolId={s.id}
+                    schoolName={s.name}
+                    classOptions={classOptions}
+                    boardingType={s.boardingType}
+                  />
+                )}
+                {s.phone && (
+                  <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className={contactBtn}>
+                    <Phone className="size-4" aria-hidden /> Call us
+                  </a>
+                )}
+                {wa && (
+                  <a
+                    href={waLink(
+                      wa,
+                      `Hello ${s.name}, I found you on ${BRAND} and would like to ask about admissions.`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={contactBtnLight}
+                  >
+                    <WhatsAppIcon className="size-4" /> WhatsApp us
+                  </a>
+                )}
+                {!wa && s.email && (
+                  <a href={`mailto:${s.email}`} className={contactBtnLight}>
+                    <Mail className="size-4" aria-hidden /> Email
+                  </a>
+                )}
+                {!s.phone && !s.whatsapp && !s.email && (
+                  <a href="#location" className={contactBtnLight}>
+                    See contact details
+                  </a>
+                )}
+              </nav>
+            </ContactCard>
+            {!s.claimed && (
+              <ClaimPageCard kind="school" id={s.id} views={s.views30d} className="mt-3 max-lg:hidden" />
+            )}
+          </>
         }
       />
 

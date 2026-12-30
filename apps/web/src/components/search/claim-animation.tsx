@@ -4,6 +4,11 @@ import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AnimationItem } from 'lottie-web';
 
+const SCENES = {
+  school: () => import('@/assets/claim-school.json'),
+  /** A page, a tap on "Claim", and it is yours. */
+  page: () => import('@/assets/claim-page.json'),
+};
 /** The entrance is played once, then the rest goes round (see scripts/make-claim-lottie.mjs). */
 const LOOP: [number, number] = [30, 149];
 
@@ -11,7 +16,7 @@ const LOOP: [number, number] = [30, 149];
  * The school that rises and gets its tick (owner, 2026-12-30). The player and the drawing are only fetched when the
  * card comes into view, it stands still while out of view, and it does not move for people who asked for less motion.
  */
-export function ClaimAnimation() {
+export function ClaimAnimation({ scene = 'school' }: { scene?: keyof typeof SCENES }) {
   const box = useRef<HTMLDivElement>(null);
   const anim = useRef<AnimationItem | null>(null);
   const seen = useRef(false);
@@ -25,7 +30,7 @@ export function ClaimAnimation() {
     const start = async () => {
       const [player, data] = await Promise.all([
         import('lottie-web/build/player/lottie_light'),
-        import('@/assets/claim-school.json'),
+        SCENES[scene](),
       ]);
       if (gone || !box.current) return;
       const a = player.default.loadAnimation({
@@ -61,7 +66,7 @@ export function ClaimAnimation() {
       anim.current?.destroy();
       anim.current = null;
     };
-  }, []);
+  }, [scene]);
 
   return (
     <div className="relative aspect-[16/9] max-h-[190px] w-full overflow-hidden bg-gradient-to-b from-[#d6ecfa] to-[#eef8f1]">

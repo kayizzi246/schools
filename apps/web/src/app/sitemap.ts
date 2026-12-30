@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { SCHOOL_LEVELS, slugify, type AreaCount } from '@edu/shared';
 import { serverApi } from '@/lib/server-api';
 import { CATEGORY_PATH, SECTIONS } from '@/lib/search-url';
 
@@ -7,6 +8,9 @@ import { CATEGORY_PATH, SECTIONS } from '@/lib/search-url';
  * Google saw a list without any school.
  */
 export const dynamic = 'force-dynamic';
+
+/** Fewer schools than this: the page works, but is not offered to Google. */
+const AREA_MIN = 3;
 
 interface SitemapData {
   schools: { slug: string; updatedAt: string }[];
@@ -39,6 +43,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/refunds', undefined, 0.2),
   ];
   if (!d) return out;
+  // "Schools in Ntinda", "Primary schools in Kira": only areas with a real list.
+  const areas = await Promise.all(
+    [undefined, ...SCHOOL_LEVELS].map(async (level) =>
+      (
+        (await serverApi<AreaCount[]>(`/search/areas${level ? `?level=${level}` : ''}`, {
+          revalidate: 3600,
+        }).catch(() => null)) ?? []
+      )
+        .filter((a) => a.schools >= AREA_MIN)
+        .map((a) => `/schools/${slugify(a.name)}${level ? `/${level.toLowerCase().replace('_', '-')}` : ''}`),
+    ),
+  );
+  out.push(...areas.flat().map((x) => page(x, undefined, 0.8)));
   out.push(
     ...d.districts.map((x) => page(`/schools/${x}`, undefined, 0.8)),
     ...d.districtLevels.map((x) => page(`/schools/${x}`, undefined, 0.8)),

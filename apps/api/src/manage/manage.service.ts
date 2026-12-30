@@ -28,6 +28,7 @@ import {
   programmeSchema,
   institutionGroup,
   slugify,
+  PLACE_SLUGS,
   type ActivitiesInput,
   type AdmissionsInput,
   type campusSchema,
@@ -139,9 +140,11 @@ export class ManageService {
     for (let i = 0; i < 50; i++) {
       const slug = i ? `${root}-${i + 1}` : root;
       const taken =
-        kind === 'school'
+        // /schools/kira is the page of the area.
+        (kind === 'school' && PLACE_SLUGS.has(slug)) ||
+        (kind === 'school'
           ? await this.prisma.school.findUnique({ where: { slug }, select: { id: true } })
-          : await this.prisma.institution.findUnique({ where: { slug }, select: { id: true } });
+          : await this.prisma.institution.findUnique({ where: { slug }, select: { id: true } }));
       if (!taken) return slug;
     }
     return `${root}-${Date.now().toString(36)}`;

@@ -41,6 +41,7 @@ import { CountContacts } from '@/components/listing/count-contacts';
 import { TrackView } from '@/components/listing/track-view';
 import { WhatsAppIcon } from '@/components/dashboard/whatsapp-reply';
 import { waLink } from '@/lib/whatsapp';
+import { ClaimPageCard } from '@/components/listing/claim-page-card';
 import { Badge } from '@/components/ui/badge';
 import { instituteLabel } from '@edu/shared';
 import { duration, initials, label, labels, responseTime, tuition, ugx } from '@/lib/format';
@@ -56,6 +57,9 @@ export const dynamic = 'force-dynamic';
 
 interface Institution {
   id: string;
+  /** Somebody of its own runs the page. */
+  claimed: boolean;
+  views30d: number;
   slug: string;
   name: string;
   shortName: string | null;
@@ -396,45 +400,58 @@ export default async function InstitutionPage({ params }: Props) {
                 name={i.name}
               />
             </Part>
+            {!i.claimed && (
+              <ClaimPageCard
+                kind="institution"
+                id={i.id}
+                views={i.views30d}
+                className="mx-auto mt-6 max-w-[380px] lg:hidden"
+              />
+            )}
           </>
         }
         aside={
-          <ContactCard
-            heading={label(i.type)}
-            name={i.name}
-            place={place}
-            logo={
-              <ProfileLogo
-                src={i.logoUrl ?? i.photos[0]?.thumb}
-                logo={Boolean(i.logoUrl)}
-                name={i.name}
-                fallback={initials(i.name)}
-                small
-              />
-            }
-          >
-            <a href="#enquiry" className={contactBtn}>
-              <Send className="size-4" aria-hidden /> Ask a question
-            </a>
-            {i.whatsapp && (
-              <a
-                href={waLink(
-                  i.whatsapp,
-                  `Hello ${i.name}, I found you on ${BRAND} and would like to ask about admissions.`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contactBtnLight}
-              >
-                <WhatsAppIcon className="size-4" /> WhatsApp
+          <>
+            <ContactCard
+              heading={label(i.type)}
+              name={i.name}
+              place={place}
+              logo={
+                <ProfileLogo
+                  src={i.logoUrl ?? i.photos[0]?.thumb}
+                  logo={Boolean(i.logoUrl)}
+                  name={i.name}
+                  fallback={initials(i.name)}
+                  small
+                />
+              }
+            >
+              <a href="#enquiry" className={contactBtn}>
+                <Send className="size-4" aria-hidden /> Ask a question
               </a>
+              {i.whatsapp && (
+                <a
+                  href={waLink(
+                    i.whatsapp,
+                    `Hello ${i.name}, I found you on ${BRAND} and would like to ask about admissions.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={contactBtnLight}
+                >
+                  <WhatsAppIcon className="size-4" /> WhatsApp
+                </a>
+              )}
+              {i.phone && (
+                <a href={`tel:${i.phone.replace(/[^\d+]/g, '')}`} className={contactBtnLight}>
+                  <Phone className="size-4" aria-hidden /> Call
+                </a>
+              )}
+            </ContactCard>
+            {!i.claimed && (
+              <ClaimPageCard kind="institution" id={i.id} views={i.views30d} className="mt-3 max-lg:hidden" />
             )}
-            {i.phone && (
-              <a href={`tel:${i.phone.replace(/[^\d+]/g, '')}`} className={contactBtnLight}>
-                <Phone className="size-4" aria-hidden /> Call
-              </a>
-            )}
-          </ContactCard>
+          </>
         }
       />
       <JsonLd

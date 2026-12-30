@@ -119,7 +119,9 @@ export class AuthController {
   /** Sign-up, "Is your school here?" (owner, 2026-12-29): search, pick, get a code on a number of the school, enter. */
   @Get('auth/claim/find')
   @Throttle({ default: { limit: 60 * T, ttl: 60_000 } })
-  claimFind(@Query('q') q?: string) {
+  claimFind(@Query('q') q?: string, @Query('id') id?: string) {
+    // "Claim this school" on its page: that one, without searching.
+    if (typeof id === 'string' && id) return this.claims.one(id.slice(0, 60));
     return this.claims.find(typeof q === 'string' ? q.slice(0, 120) : '');
   }
 

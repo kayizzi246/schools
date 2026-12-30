@@ -165,8 +165,11 @@ export class PublicService {
         photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
       },
     });
+    const claimed = s._count.memberships > 0;
     return {
       id: s.id,
+      claimed,
+      views30d: claimed ? 0 : await this.views30d('SCHOOL', s.id),
       slug: s.slug,
       name: s.name,
       status: s.status,
@@ -294,6 +297,7 @@ export class PublicService {
           orderBy: [{ awardLevel: 'asc' }, { name: 'asc' }],
           include: { faculty: { select: { name: true } } },
         },
+        _count: { select: { memberships: true } },
       },
     });
     if (!i || (i.status !== 'VERIFIED' && !(await this.canPreview(user, 'institution', i.id))))
@@ -304,8 +308,11 @@ export class PublicService {
       district: i.district.name,
       photoKey: i.logoKey ?? i.photos[0]?.key,
     });
+    const claimed = i._count.memberships > 0;
     return {
       id: i.id,
+      claimed,
+      views30d: claimed ? 0 : await this.views30d('INSTITUTION', i.id),
       slug: i.slug,
       name: i.name,
       shortName: i.shortName,
@@ -850,6 +857,16 @@ export class PublicService {
         coverUrl: m.coverKey ? publicUrl(m.coverKey) : null,
       })),
     };
+  }
+
+  /** For "Is this your school?": how often its page was opened in the last 30 days. */
+  private async views30d(targetType: TargetType, targetId: string) {
+    const since = new Date(Date.now() - 30 * 86_400_000);
+    const r = await this.prisma.dailyStat.aggregate({
+      where: { targetType, targetId, date: { gt: since } },
+      _sum: { views: true },
+    });
+    return r._sum.views ?? 0;
   }
 
   /** Everything the sitemap needs (public pages only). */

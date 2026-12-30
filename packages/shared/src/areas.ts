@@ -1,4 +1,4 @@
-import { DISTRICTS } from './districts';
+import { DISTRICTS, slugify } from './districts';
 
 /**
  * Suburbs and towns people name in a search that are not districts ("S1 boarding Ntinda"). Middle points from
@@ -148,6 +148,12 @@ export const AREAS: Area[] = [
 ];
 
 export const AREAS_ON_MAP = AREAS.filter((a): a is AreaOnMap => a.lat !== undefined);
+
+/** /schools/kampala and /schools/ntinda are pages of their own: no school gets such an address. */
+export const PLACE_SLUGS: ReadonlySet<string> = new Set([
+  ...DISTRICTS.map((d) => d.slug),
+  ...AREAS.map((a) => slugify(a.name)),
+]);
 
 /** "Lubaga" is "Rubaga" and "Natete" is "Nateete": l and r, capitals, spaces and double letters do not count. */
 export const areaKey = (v: string) =>

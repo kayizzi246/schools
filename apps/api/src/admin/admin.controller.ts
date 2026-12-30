@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -46,6 +47,8 @@ const userUpdate = z
   .object({ role: z.enum(ROLES).optional(), status: z.enum(['ACTIVE', 'SUSPENDED']).optional() })
   .refine((v) => v.role || v.status, 'Nothing to change');
 const listItem = z.object({ name: z.string().trim().min(2).max(60) });
+/** true = pause, false = resume. */
+const pauseBody = z.object({ on: z.boolean() });
 const featuredSchema = z.object({
   type: z.enum(['SCHOOL', 'INSTITUTION']),
   id: z.string().min(1).max(40),
@@ -163,6 +166,30 @@ export class AdminController {
   @Auth('SUPER_ADMIN')
   addSchool(@CurrentUser() user: RequestUser, @Body(new ZodPipe(adminSchoolSchema)) b: AdminSchoolInput) {
     return this.schools.create(user, b);
+  }
+
+  /** Take a school offline for now, or put it back as it was. */
+  @Post('schools/:id/pause')
+  @HttpCode(200)
+  @Auth('SUPER_ADMIN')
+  pauseSchool(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(pauseBody)) b: z.infer<typeof pauseBody>,
+  ) {
+    return this.schools.pause(user, 'school', id, b.on);
+  }
+
+  /** The same for a university or college, with its courses. */
+  @Post('institutions/:id/pause')
+  @HttpCode(200)
+  @Auth('SUPER_ADMIN')
+  pauseInstitution(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body(new ZodPipe(pauseBody)) b: z.infer<typeof pauseBody>,
+  ) {
+    return this.schools.pause(user, 'institution', id, b.on);
   }
 
   /** Delete a school and its page for good; orders and payments stay. */

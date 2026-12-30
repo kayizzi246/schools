@@ -77,7 +77,7 @@ export function ListingStatus({
       {status === 'SUSPENDED' && (
         <div className={`${box} border-bad/30 bg-bad-bg text-bad`}>
           <AlertTriangle className="mt-0.5 size-5" aria-hidden />
-          <p>This listing is suspended and hidden from search. Please contact support.</p>
+          <p>This page is paused and hidden from search. Please contact support.</p>
         </div>
       )}
       {status === 'VERIFIED' && !quietWhenLive && (

@@ -87,7 +87,7 @@ export class PaymentsService {
     const listing = await this.myListing(user, kind, id);
     // Not verified yet: they can pay now, and the term starts the day we verify them (owner, 2026-12-28).
     if (listing.status === 'SUSPENDED')
-      throw new BadRequestException('Your listing is suspended. Please contact us first');
+      throw new BadRequestException('Your page is paused. Please contact us first');
     const paid = await this.prisma.subscription.count({
       where: {
         ...(kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id }),

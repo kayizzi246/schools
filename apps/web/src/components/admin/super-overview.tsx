@@ -81,7 +81,7 @@ const STATUS: Record<string, { label: string; tone: 'green' | 'amber' | 'red' }>
   VERIFIED: { label: 'Live', tone: 'green' },
   PENDING: { label: 'Waiting', tone: 'amber' },
   REJECTED: { label: 'Sent back', tone: 'red' },
-  SUSPENDED: { label: 'Suspended', tone: 'red' },
+  SUSPENDED: { label: 'Paused', tone: 'red' },
 };
 
 export function SuperOverview() {

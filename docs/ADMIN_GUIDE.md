@@ -59,6 +59,9 @@ Listings loaded in bulk (see [IMPORT_GUIDE.md](IMPORT_GUIDE.md)) arrive in the q
 
 Universities and colleges work the same way, under **Institutions**.
 
+**Pause** takes a page offline for now and keeps everything; **Resume** puts it back as it was. A paid plan runs on
+meanwhile.
+
 The **bin** button on a line deletes that school, university or college for good, after one more question. A university
 goes with all its courses. Payments stay in your records.
 

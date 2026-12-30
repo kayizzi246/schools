@@ -15,6 +15,7 @@ import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
 import { DeleteListing } from './delete-listing';
+import { PauseListing } from './pause-listing';
 
 interface List {
   total: number;
@@ -139,7 +140,7 @@ export function AdminInstitutions() {
                     </div>
                     <span className="text-[13.5px] font-bold text-ink tabular-nums">{i.profileScore}%</span>
                   </div>
-                  <div className="flex gap-2 max-md:w-full">
+                  <div className="flex flex-wrap gap-2 max-md:w-full">
                     <Link
                       href={`${ADMIN_INSTITUTIONS}/${i.id}/profile`}
                       className={cn(buttonVariants(), 'min-h-11 max-md:flex-1')}
@@ -157,6 +158,7 @@ export function AdminInstitutions() {
                         <span className="sr-only">View {i.name}</span>
                       </Link>
                     )}
+                    <PauseListing kind="institutions" listing={i} onChanged={() => void reload()} />
                     <Button
                       variant="outline"
                       size="icon"

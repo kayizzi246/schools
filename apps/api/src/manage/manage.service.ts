@@ -860,7 +860,7 @@ export class ManageService {
     const d = await this.district(input.districtSlug);
     const l = await this.listing(kind, id);
     if (l.status === 'SUSPENDED' && user.role !== 'SUPER_ADMIN')
-      throw new ForbiddenException('This listing is suspended. Contact support.');
+      throw new ForbiddenException('This page is paused. Contact support.');
     if (kind === 'school') {
       const s = input as SchoolProfileInput;
       const before = await this.prisma.school.findUniqueOrThrow({

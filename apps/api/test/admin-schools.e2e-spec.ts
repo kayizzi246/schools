@@ -352,6 +352,48 @@ describe('Admin adds schools (e2e)', () => {
       .expect(400);
   });
 
+  it('pauses a page and puts it back as it was, for the super admin only', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const moderator = await loginAs(app, sms, '+256700000009');
+    const district = await prisma.district.findFirstOrThrow();
+    const base = { name: `Pause ${tag}`, districtId: district.id };
+    const school = await prisma.school.create({
+      data: {
+        ...base,
+        slug: `pause-${Date.now()}`,
+        levels: ['PRIMARY'],
+        boardingType: 'DAY',
+        curricula: ['UNEB'],
+        status: 'VERIFIED',
+      },
+    });
+    const inst = await prisma.institution.create({
+      data: { ...base, slug: `pause-i-${Date.now()}`, type: 'COLLEGE', status: 'DRAFT' },
+    });
+    const http = request(app.getHttpServer());
+    try {
+      const pause = (on: boolean) => admin.post(`/admin/schools/${school.id}/pause`).send({ on }).expect(200);
+      await moderator.post(`/admin/schools/${school.id}/pause`).send({ on: true }).expect(403);
+      await http.get(`/schools/${school.slug}`).expect(200);
+      await pause(true);
+      await pause(true); // a second tap changes nothing
+      await http.get(`/schools/${school.slug}`).expect(404);
+      await pause(false);
+      await http.get(`/schools/${school.slug}`).expect(200);
+
+      // A draft does not go live by pausing and resuming it.
+      const status = async () =>
+        (await prisma.institution.findUniqueOrThrow({ where: { id: inst.id } })).status;
+      await admin.post(`/admin/institutions/${inst.id}/pause`).send({ on: true }).expect(200);
+      expect(await status()).toBe('SUSPENDED');
+      await admin.post(`/admin/institutions/${inst.id}/pause`).send({ on: false }).expect(200);
+      expect(await status()).toBe('DRAFT');
+    } finally {
+      await prisma.school.delete({ where: { id: school.id } });
+      await prisma.institution.delete({ where: { id: inst.id } });
+    }
+  });
+
   it('deletes a school for good, for the super admin only; paid orders stay, an open payment stops it', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const moderator = await loginAs(app, sms, '+256700000009');

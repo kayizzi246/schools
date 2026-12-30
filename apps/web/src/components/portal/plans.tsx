@@ -77,7 +77,7 @@ export function PlansPage({ kind }: { kind: Kind }) {
           {waitingPlan
             ? `${waitingPlan} is paid. It starts the day we verify you.`
             : blocked
-              ? 'Your listing is suspended. Please contact us.'
+              ? 'Your page is paused. Please contact us.'
               : 'Pay now. Your term starts the day we verify you, so you lose no days.'}
         </p>
       )}

@@ -31,6 +31,7 @@ import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
 import { DeleteListing } from './delete-listing';
+import { PauseListing } from './pause-listing';
 
 type Missing = 'fees' | 'photos' | 'phone' | 'team';
 interface Row {
@@ -188,7 +189,7 @@ export function AdminSchools() {
             { value: 'PENDING', label: 'Waiting' },
             { value: 'DRAFT', label: 'Draft' },
             { value: 'REJECTED', label: 'Rejected' },
-            { value: 'SUSPENDED', label: 'Suspended' },
+            { value: 'SUSPENDED', label: 'Paused' },
           ]}
         />
         <Dropdown
@@ -238,7 +239,7 @@ export function AdminSchools() {
               className={cn('space-y-2.5 transition-opacity', loading && 'opacity-60')}
             >
               {data.items.map((s) => (
-                <SchoolRow key={s.id} s={s} onDelete={() => setGone(s)} />
+                <SchoolRow key={s.id} s={s} onDelete={() => setGone(s)} onChanged={() => void reload()} />
               ))}
             </ul>
           )}
@@ -302,7 +303,7 @@ function GapCard({
   );
 }
 
-function SchoolRow({ s, onDelete }: { s: Row; onDelete: () => void }) {
+function SchoolRow({ s, onDelete, onChanged }: { s: Row; onDelete: () => void; onChanged: () => void }) {
   const live = s.status === 'VERIFIED';
   const edit = `${ADMIN_SCHOOLS}/${s.id}`;
   const gaps = GAPS.filter((g) => !has(s, g.key));
@@ -360,7 +361,7 @@ function SchoolRow({ s, onDelete }: { s: Row; onDelete: () => void }) {
         )}
       </div>
 
-      <div className="flex gap-2 max-md:w-full">
+      <div className="flex flex-wrap gap-2 max-md:w-full">
         <Link href={`${edit}/profile`} className={cn(buttonVariants(), 'min-h-11 max-md:flex-1')}>
           <Pencil className="size-4" aria-hidden /> Edit<span className="sr-only"> {s.name}</span>
         </Link>
@@ -376,6 +377,7 @@ function SchoolRow({ s, onDelete }: { s: Row; onDelete: () => void }) {
             <span className="sr-only"> {s.name}</span>
           </Link>
         )}
+        <PauseListing kind="schools" listing={s} onChanged={onChanged} />
         <Button
           variant="outline"
           size="icon"

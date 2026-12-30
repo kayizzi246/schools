@@ -10,13 +10,13 @@ const WORDS = {
     path: 'schools',
     title: 'Delete this school?',
     text: 'Its page, photos, fees, messages, applications and reviews go for good. This cannot be undone.',
-    paid: 'This school is on a paid plan.',
+    paid: 'This school is on a paid plan; it ends too.',
   },
   institution: {
     path: 'institutions',
     title: 'Delete this institution?',
     text: 'Its page, courses, photos, messages and reviews go for good. This cannot be undone.',
-    paid: 'This institution is on a paid plan.',
+    paid: 'This institution is on a paid plan; it ends too.',
   },
 };
 

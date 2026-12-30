@@ -234,6 +234,54 @@ export class AdminSchoolsService {
   }
 
   /**
+   * Pause: the page goes offline and keeps everything; Resume puts it back as it was (owner, 2026-12-30). A paid term
+   * runs on meanwhile.
+   */
+  async pause(admin: RequestUser, kind: 'school' | 'institution', id: string, on: boolean) {
+    const slug = await this.prisma.$transaction(async (tx) => {
+      const select = { slug: true, status: true, pausedFrom: true } as const;
+      const now =
+        kind === 'school'
+          ? await tx.school.findUnique({ where: { id }, select })
+          : await tx.institution.findUnique({ where: { id }, select });
+      if (!now) throw new NotFoundException(kind === 'school' ? 'School not found' : 'Institution not found');
+      if ((now.status === 'SUSPENDED') === on) return now.slug; // two taps, or somebody else was first
+      const data = on
+        ? { status: 'SUSPENDED' as const, pausedFrom: now.status }
+        : { status: now.pausedFrom ?? ('VERIFIED' as const), pausedFrom: null };
+      const where = { id, status: now.status };
+      const { count } =
+        kind === 'school'
+          ? await tx.school.updateMany({ where, data })
+          : await tx.institution.updateMany({ where, data });
+      if (!count) throw new ConflictException('It was just changed. Try again.');
+      await this.audit.log(
+        {
+          actorId: admin.id,
+          entity: kind === 'school' ? 'School' : 'Institution',
+          entityId: id,
+          action: on ? 'pause' : 'resume',
+          before: { status: now.status },
+          after: { status: data.status },
+        },
+        tx,
+      );
+      return now.slug;
+    });
+    const courses =
+      kind === 'institution'
+        ? await this.prisma.programme.findMany({ where: { institutionId: id }, select: { slug: true } })
+        : [];
+    this.audit.revalidate([
+      `${kind}:${slug}`,
+      ...courses.map((p) => `programme:${p.slug}`),
+      'listings',
+      'home',
+    ]);
+    return { ok: true };
+  }
+
+  /**
    * Delete a school for good, with everything on its page (owner, 2026-12-29). Orders and payments stay as the
    * record of the money; the logins of its team stay too, without the school.
    */

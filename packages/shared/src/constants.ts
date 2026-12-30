@@ -239,7 +239,7 @@ export const LABELS: Record<string, string> = {
   PENDING: 'Pending',
   VERIFIED: 'Verified',
   REJECTED: 'Rejected',
-  SUSPENDED: 'Suspended',
+  SUSPENDED: 'Paused',
   DRAFT: 'Draft',
   IN_REVIEW: 'In review',
   PUBLISHED: 'Published',

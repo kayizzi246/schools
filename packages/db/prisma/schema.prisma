@@ -531,6 +531,8 @@ model School {
   registrationNo     String?
   status             ListingStatus                         @default(DRAFT)
   rejectionReason    String?
+  /// What it was before it was paused (SUSPENDED); "Resume" puts it back
+  pausedFrom         ListingStatus?
   verifiedAt         DateTime?
   hasPendingChanges  Boolean                               @default(false)
   isFeatured         Boolean                               @default(false)
@@ -722,6 +724,8 @@ model Institution {
   studentsCount     Int?
   status            ListingStatus                         @default(DRAFT)
   rejectionReason   String?
+  /// What it was before it was paused (SUSPENDED); "Resume" puts it back
+  pausedFrom        ListingStatus?
   verifiedAt        DateTime?
   hasPendingChanges Boolean                               @default(false)
   isFeatured        Boolean                               @default(false)

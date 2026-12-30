@@ -61,8 +61,8 @@ export default async function TermsPage() {
               </li>
               <li>
                 Reviews must be honest and about your own experience. One review per person per school,
-                institution or material. We check reviews before publishing and remove insults, personal
-                details and adverts.
+                institution or material. Bad words, links and phone numbers are taken out by themselves, and
+                we take down reviews with insults, personal details or adverts.
               </li>
             </ul>
           ),

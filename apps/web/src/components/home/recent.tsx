@@ -33,7 +33,7 @@ export function RecentListings() {
                 )}
               </span>
               <span className="min-w-0">
-                <span className="line-clamp-2 text-[15px] leading-tight font-[800] text-[#0f2418] group-hover:underline">
+                <span className="line-clamp-2 text-[14.5px] leading-tight font-[800] text-[#0f2418] group-hover:underline">
                   {i.name}
                 </span>
                 <span className="mt-0.5 flex items-center gap-1 text-[13.5px] text-muted">
@@ -43,7 +43,7 @@ export function RecentListings() {
               </span>
             </Link>
             <Link
-              href={`${i.href}#reviews`}
+              href={`${i.href}#rate`}
               className="mt-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-[#f1f7f3] text-[14.5px] font-semibold text-navy hover:bg-[#e6f4e9]"
             >
               <Star className="size-4 text-orange-text" aria-hidden /> Rate it

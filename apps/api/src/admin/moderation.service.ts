@@ -128,14 +128,24 @@ export class ModerationService {
         take: 100,
         include: { user: { select: { name: true } } },
       });
+      // The Reviews tab also has the newest live ones, to take one down.
+      if (filter === 'reviews')
+        rows.push(
+          ...(await this.prisma.review.findMany({
+            where: { status: 'PUBLISHED' },
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+            include: { user: { select: { name: true } } },
+          })),
+        );
       const names = await this.targetNames(rows.map((r) => ({ type: r.targetType, id: r.targetId })));
       items.push(
         ...rows.map((r) => ({
           kind: 'review' as const,
           id: r.id,
           title: `${r.rating}★ on ${names.get(r.targetId) ?? 'listing'}`,
-          subtitle: `by ${r.user.name}`,
-          label: 'Review',
+          subtitle: `by ${r.user.name}${r.comment ? `: ${r.comment.slice(0, 90)}` : ''}`,
+          label: r.status === 'PUBLISHED' ? 'Live' : 'Review',
           submittedAt: r.createdAt,
         })),
       );
@@ -181,7 +191,10 @@ export class ModerationService {
     if (!r) throw new NotFoundException('Review not found');
     await this.prisma.review.delete({ where: { id } });
     await this.audit.log({ actorId: admin.id, entity: 'Review', entityId: id, action: 'delete', before: r });
-    if (r.status === 'PUBLISHED') await this.ratings.recompute(r.targetType, r.targetId);
+    if (r.status === 'PUBLISHED') {
+      await this.ratings.recompute(r.targetType, r.targetId);
+      this.audit.revalidate(['listings', 'home']);
+    }
     return { ok: true };
   }
 
@@ -423,7 +436,9 @@ export class ModerationService {
   private async decideReview(admin: RequestUser, id: string, d: DecisionInput) {
     const r = await this.prisma.review.findUnique({ where: { id } });
     if (!r) throw new NotFoundException('Review not found');
-    if (r.status !== 'PENDING') throw new BadRequestException('This review was already moderated');
+    // Reviews go live by themselves, so a live one can still be taken down.
+    if (r.status !== 'PENDING' && !(r.status === 'PUBLISHED' && d.decision === 'reject'))
+      throw new BadRequestException('This review was already moderated');
     const approve = d.decision === 'approve';
     const status = approve ? ('PUBLISHED' as const) : ('REJECTED' as const);
     await this.prisma.$transaction(async (tx) => {
@@ -444,7 +459,10 @@ export class ModerationService {
         tx,
       );
     });
-    if (approve) await this.ratings.recompute(r.targetType, r.targetId);
+    if (approve || r.status === 'PUBLISHED') {
+      await this.ratings.recompute(r.targetType, r.targetId);
+      this.audit.revalidate(['listings', 'home']);
+    }
     await this.notify.send({
       userId: r.userId,
       template: 'review_moderated',

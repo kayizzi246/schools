@@ -12,3 +12,4 @@ export * from './institute-fields';
 export * from './names';
 export * from './sms';
 export * from './areas';
+export * from './clean-words';

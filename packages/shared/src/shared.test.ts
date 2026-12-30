@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cleanReview,
   AREAS,
   DISTRICTS,
   areasNear,
@@ -520,5 +521,29 @@ describe('areas', () => {
     const near = areasNear(ntinda).map((a) => a.name);
     expect(near).not.toContain('Ntinda');
     expect(near.slice(0, 5)).toContain('Bukoto');
+  });
+});
+
+describe('cleanReview', () => {
+  it.each([
+    ['The head is an IDIOT and stupid.', 'The head is an *** and ***.'],
+    ['What a sh1t school, f*ck it, FUCKING bad', 'What a *** school, *** it, *** bad'],
+    ['I will kill you', 'I will *** you'],
+    ['Omusiru oyo', '*** oyo'],
+    ['Call 0772 123 456 or www.spam.com or me@spam.com', 'Call *** or *** or ***'],
+  ])('takes out: %s', (typed, shown) => expect(cleanReview(typed)).toBe(shown));
+  it('leaves normal words, names and numbers alone', () => {
+    for (const t of [
+      'Good skills in class, my son passed with 4 in 2025. Fees 1,200,000.',
+      'Teachers beat children here',
+      'Mrs. Dickens assists the children in Scunthorpe',
+      'Kabasa, Nabbanja and Kiruddu are close by',
+    ])
+      expect(cleanReview(t)).toBe(t);
+  });
+  it('nothing left: only the stars are shown', () => {
+    expect(cleanReview('stupid idiot!')).toBeNull();
+    expect(cleanReview('')).toBeNull();
+    expect(cleanReview(undefined)).toBeNull();
   });
 });

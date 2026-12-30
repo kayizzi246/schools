@@ -117,7 +117,7 @@ const PROMISES: { Icon: LucideIcon; title: string; body: string }[] = [
     title: 'Featured is labelled',
     body: 'Paid places say “Featured”.',
   },
-  { Icon: Star, title: 'Moderated reviews', body: 'One per person.' },
+  { Icon: Star, title: 'Clean reviews', body: 'One per person, no bad words.' },
 ];
 
 /** Numbered steps down a dashed line, like a checklist. */

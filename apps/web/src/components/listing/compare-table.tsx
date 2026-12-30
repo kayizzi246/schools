@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'rea
 import { ArrowRight, Check, Plus, Scale, Star, Trash2, X, Zap } from 'lucide-react';
 import { useAccess } from '@/components/access/access-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { ExamBadge } from '@/components/ui/exam-badge';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ApiError, api } from '@/lib/api';
 import { clearCompare, toggleCompare, useCompare, type CompareCategory } from '@/lib/compare-store';
@@ -491,11 +492,13 @@ function Cards({
                           )}
                           {exam ? (
                             <>
-                              <span className="whitespace-nowrap tabular-nums">
-                                {exam.code} No. {exam.rank.toLocaleString()}
-                              </span>
+                              <ExamBadge
+                                rank={exam.rank}
+                                name={`${exam.code} ${exam.year}`}
+                                className="mt-0.5"
+                              />
                               <span className="block text-[12.5px] font-normal whitespace-nowrap text-muted tabular-nums">
-                                of {exam.of.toLocaleString()} in {exam.year}
+                                of {exam.of.toLocaleString()} schools
                               </span>
                             </>
                           ) : (

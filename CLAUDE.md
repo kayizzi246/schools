@@ -91,7 +91,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Marketing (owner, 2026-12-29): the SUPER_ADMIN sends one SMS to many schools (`apps/api/src/marketing`, ready texts in `packages/shared/src/sms.ts`), with the cost shown first. Only numbers that agreed (`SmsContact`), a stop link in every SMS, 7:00 to 18:00 only: the rules of the UCC (2019). Never send around these checks.
 - Compare: up to 3 items of the same category.
 - Paid materials: the whole price is the platform's (each sale is still recorded as an Earning with net 0). The super admin's own materials and edits go live at once (no review). The commission setting and Payouts page stay only for the history from before 2026-12-18 (owner).
-- Reviews are moderated before publishing. One review per user per item.
+- Reviews show at once (owner, 2026-12-30; before: moderated first), without bad words, links and phone numbers (`cleanReview`, `packages/shared/src/clean-words.ts`); an admin can take one down (Queue → Reviews). One review per user per item, never on a page you manage.
 - Money is stored as integers in UGX (no decimals).
 - All timestamps UTC in DB; display in Africa/Kampala.
 

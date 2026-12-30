@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { PenLine, Star } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -28,17 +28,30 @@ export function ReviewForm({
   const [comment, setComment] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
+  const router = useRouter();
+  /** "Rate it" elsewhere leads to …#rate: down to this part, with the stars open (owner, 2026-12-30). */
+  useEffect(() => {
+    if (targetType === 'MATERIAL') return;
+    let stop = () => {};
+    const go = () => {
+      if (window.location.hash !== '#rate') return;
+      stop();
+      setOpen(true);
+      stop = keepInView(document.getElementById('reviews'));
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => {
+      stop();
+      window.removeEventListener('hashchange', go);
+    };
+  }, [targetType]);
 
-  if (done)
-    return (
-      <div>
-        <FormAlert tone="success">{done}</FormAlert>
-      </div>
-    );
-  if (loading) return <span className="block h-12" />; // keeps the place of the button
+  if (done) return <FormAlert tone="success">{done}</FormAlert>;
+  if (loading) return <div className="h-12" />; // keeps the place of the button
   if (!user)
     return (
-      <Link href={`/login?next=${encodeURIComponent(path)}`} className={write}>
+      <Link href={`/login?next=${encodeURIComponent(`${path}#rate`)}`} className={write}>
         <PenLine className="size-[18px]" aria-hidden /> Write a review
       </Link>
     );
@@ -59,7 +72,9 @@ export function ReviewForm({
             json: { targetType, targetId, rating, comment: comment || undefined },
           }),
         );
-        if (r) setDone(r.message);
+        if (!r) return;
+        setDone(r.message);
+        router.refresh(); // the new stars and the review itself
       }}
     >
       <FormAlert>{error}</FormAlert>
@@ -110,4 +125,36 @@ export function ReviewForm({
       </div>
     </form>
   );
+}
+
+/**
+ * Scrolls to the part and stays there while pictures and the map above it still load and push it down. It lets go as
+ * soon as the visitor scrolls, or after three seconds.
+ */
+function keepInView(part: Element | null): () => void {
+  if (!part) return () => {};
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = (behavior: ScrollBehavior) => part.scrollIntoView({ block: 'start', behavior });
+  let ro: ResizeObserver | null = null;
+  const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+  const stop = () => {
+    ro?.disconnect();
+    window.clearTimeout(first);
+    window.clearTimeout(last);
+    for (const e of events) window.removeEventListener(e, stop);
+  };
+  // After the page's own scroll to the top.
+  const first = window.setTimeout(() => {
+    go(calm ? 'auto' : 'smooth');
+    let height = document.body.scrollHeight;
+    ro = new ResizeObserver(() => {
+      if (document.body.scrollHeight === height) return;
+      height = document.body.scrollHeight;
+      go('auto');
+    });
+    ro.observe(document.body);
+  }, 150);
+  const last = window.setTimeout(stop, 3000);
+  for (const e of events) window.addEventListener(e, stop, { passive: true });
+  return stop;
 }

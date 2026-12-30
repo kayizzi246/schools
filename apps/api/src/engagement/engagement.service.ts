@@ -1,10 +1,12 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { TargetType } from '@edu/db';
-import type { ReviewInput } from '@edu/shared';
+import { cleanReview, type ReviewInput } from '@edu/shared';
+import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 import { publicUrl } from '../storage/storage.util';
+import { RatingsService } from './ratings.service';
 
 const FK: Record<TargetType, 'schoolId' | 'institutionId' | 'programmeId' | 'materialId'> = {
   SCHOOL: 'schoolId',
@@ -25,6 +27,8 @@ export class EngagementService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
+    private readonly ratings: RatingsService,
+    private readonly audit: AuditService,
   ) {}
 
   private async assertPublic(type: TargetType, id: string) {
@@ -129,6 +133,7 @@ export class EngagementService {
     return items.map((i) => i.targetId);
   }
 
+  /** Shown at once (owner, 2026-12-30), without bad words; an admin can take it down later. */
   async createReview(user: RequestUser, input: ReviewInput) {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     if (!u.isPhoneVerified) throw new ForbiddenException('Confirm your phone number before writing a review');
@@ -139,6 +144,13 @@ export class EngagementService {
       });
       if (!owned) throw new ForbiddenException('Get this material first, then review it');
     }
+    // It goes live without a check, so nobody praises (or paints black) the page they run.
+    const own =
+      input.targetType !== 'MATERIAL' &&
+      (await this.prisma.membership.count({
+        where: { userId: user.id, [FK[input.targetType]]: input.targetId },
+      }));
+    if (own) throw new ForbiddenException('You cannot rate a page you manage');
     const exists = await this.prisma.review.findUnique({
       where: {
         userId_targetType_targetId: {
@@ -156,10 +168,13 @@ export class EngagementService {
         targetId: input.targetId,
         [FK[input.targetType]]: input.targetId,
         rating: input.rating,
-        comment: input.comment,
+        comment: cleanReview(input.comment),
+        status: 'PUBLISHED',
       },
     });
-    return { id: r.id, status: r.status, message: 'Thank you! Your review will appear after a quick check.' };
+    await this.ratings.recompute(input.targetType, input.targetId);
+    this.audit.revalidate(['listings', 'home']);
+    return { id: r.id, status: r.status, comment: r.comment, message: 'Thank you! Your rating is live.' };
   }
 
   async myReviews(user: RequestUser) {

@@ -205,7 +205,17 @@ export function AdminQueue() {
                     <p className="text-xs text-muted">{i.subtitle}</p>
                   </Td>
                   <Td>
-                    <Badge tone={i.kind === 'change' ? 'blue' : i.kind === 'review' ? 'purple' : 'amber'}>
+                    <Badge
+                      tone={
+                        i.label === 'Live'
+                          ? 'green'
+                          : i.kind === 'change'
+                            ? 'blue'
+                            : i.kind === 'review'
+                              ? 'purple'
+                              : 'amber'
+                      }
+                    >
                       {i.label}
                     </Badge>
                   </Td>
@@ -271,8 +281,8 @@ interface MaterialItem {
 interface ReviewItem {
   id: string;
   rating: number;
-  title: string | null;
-  body: string;
+  comment: string | null;
+  status: string;
   targetType: string;
   targetName: string;
   authorReviews: number;
@@ -334,7 +344,11 @@ export function QueueDetail({ kind, id }: { kind: Kind; id: string }) {
           {data.kind === 'bursary' && <BursaryView b={data.item} />}
         </div>
         <div className="space-y-4">
-          <DecisionForm kind={kind} id={id} />
+          <DecisionForm
+            kind={kind}
+            id={id}
+            live={data.kind === 'review' && data.item.status === 'PUBLISHED'}
+          />
           {(kind === 'school' || kind === 'institution') && <OwnerForm kind={kind} id={id} />}
         </div>
       </div>
@@ -755,8 +769,7 @@ function ReviewView({ r }: { r: ReviewItem }) {
         {'★'.repeat(r.rating)}
         <span className="text-line">{'★'.repeat(5 - r.rating)}</span>
       </p>
-      {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
-      <p className="mt-1 whitespace-pre-line">{r.body}</p>
+      <p className="mt-1 whitespace-pre-line">{r.comment ?? 'No comment, only stars.'}</p>
       <div className="mt-3">
         <Facts
           rows={[
@@ -769,7 +782,8 @@ function ReviewView({ r }: { r: ReviewItem }) {
         />
       </div>
       <p className="mt-3 text-sm text-muted">
-        Reject if it contains insults, personal data, adverts or is clearly not from a real parent/student.
+        Reviews go live by themselves, without bad words. Take one down if it contains insults, personal data,
+        adverts or is clearly not from a real parent/student.
       </p>
     </Panel>
   );
@@ -853,18 +867,18 @@ function ChangeView({ c }: { c: ChangeItem }) {
   );
 }
 
-function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
+function DecisionForm({ kind, id, live = false }: { kind: Kind; id: string; live?: boolean }) {
   const router = useRouter();
-  const [decision, setDecision] = useState<'approve' | 'reject' | 'changes'>('approve');
+  const [decision, setDecision] = useState<'approve' | 'reject' | 'changes'>(live ? 'reject' : 'approve');
   const [reason, setReason] = useState('');
   const [err, setErr] = useState<string | undefined>();
   const { pending, error, run } = useSubmit();
   const options = [
-    { value: 'approve', label: kind === 'review' ? 'Publish' : 'Approve' },
+    ...(live ? [] : [{ value: 'approve', label: kind === 'review' ? 'Publish' : 'Approve' }]),
     ...(kind === 'school' || kind === 'institution' || kind === 'material' || kind === 'bursary'
       ? [{ value: 'changes', label: 'Ask for changes' }]
       : []),
-    { value: 'reject', label: 'Reject' },
+    { value: 'reject', label: live ? 'Take it down' : 'Reject' },
   ];
 
   const submit = async (e: React.FormEvent) => {
@@ -911,7 +925,9 @@ function DecisionForm({ kind, id }: { kind: Kind; id: string }) {
               ? 'Approve'
               : decision === 'changes'
                 ? 'Send back for changes'
-                : 'Reject'}
+                : live
+                  ? 'Take it down'
+                  : 'Reject'}
         </Button>
         <p className="text-xs text-muted">
           The owner gets an SMS/email with your decision. Every decision is recorded in the audit log.

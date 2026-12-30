@@ -9,6 +9,7 @@ import type {
 import { CompareButton } from '@/components/listing/compare-button';
 import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
+import { ExamBadge } from '@/components/ui/exam-badge';
 import { LogoImg } from '@/components/ui/logo-img';
 import { duration, label, minutes, tuition, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -83,15 +84,7 @@ const topExam = (e: SchoolResult['exam'] | undefined) => (e && e.rank <= TOP_EXA
 
 /** One star, "4.7" and the number of reviews, on one line. */
 function Rating({ value, count, exam }: { value: number; count: number; exam?: SchoolResult['exam'] }) {
-  if (!count && exam)
-    return (
-      <p className="text-center leading-tight" title={`Number ${exam.rank} in Uganda, ${exam.name}`}>
-        <strong className="block text-[16px] font-[800] text-[#0f2418]">
-          No. {exam.rank.toLocaleString()}
-        </strong>
-        <span className="text-[13px] text-muted">{exam.name}</span>
-      </p>
-    );
+  if (!count && exam) return <ExamBadge rank={exam.rank} name={exam.name} />;
   if (!count) return <p className="text-[13.5px] text-muted">No reviews</p>;
   const r = Math.round(value * 10) / 10;
   return (
@@ -186,10 +179,10 @@ export function ListingRow({
           <h3
             className={cn(
               'font-[800] break-words text-[#0f2418] max-xl:line-clamp-2',
-              // Larger names (owner, 2026-12-30); material titles are long, so they stay smaller.
+              // Small names (owner, 2026-12-30).
               d.kindLabel === 'Material'
                 ? 'text-[15px] leading-tight'
-                : 'text-[15px] leading-[1.25] md:text-[16px]',
+                : 'text-[14.5px] leading-[1.3] md:text-[15px]',
             )}
           >
             <ResultLink id={result.id} href={d.href} className="hover:text-navy hover:underline">
@@ -225,9 +218,7 @@ export function ListingRow({
               </span>
             )}
             {result.reviewCount === 0 && result.exam && topExam(result.exam) && (
-              <span className="shrink-0 font-semibold text-ink xl:hidden">
-                {result.exam.name.split(' ')[0]} No. {result.exam.rank.toLocaleString()}
-              </span>
+              <ExamBadge line rank={result.exam.rank} name={result.exam.name} className="xl:hidden" />
             )}
           </p>
         </div>

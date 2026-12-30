@@ -155,6 +155,42 @@ describe('Admin deletes (e2e)', () => {
     await admin.delete(`/admin/users/${me.id}`).expect(400);
   });
 
+  it('a rating shows at once without bad words; the admin takes it down; a team cannot rate its own page', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const school = await newSchool(`Rated ${tag}`);
+    const parent = await person();
+    const body = {
+      targetType: 'SCHOOL',
+      targetId: school.id,
+      rating: 4,
+      comment: 'Good, but the cook is stupid',
+    };
+    const made = await parent.agent.post('/reviews').send(body).expect(201);
+    expect(made.body.status).toBe('PUBLISHED');
+    const page = async () =>
+      (await request(app.getHttpServer()).get(`/schools/${school.slug}`).expect(200)).body;
+    expect(await page()).toMatchObject({
+      avgRating: 4,
+      reviewCount: 1,
+      reviews: { items: [{ rating: 4, comment: 'Good, but the cook is ***' }] },
+    });
+    await parent.agent.post('/reviews').send(body).expect(409);
+
+    const live = (await admin.get('/admin/queue?type=reviews').expect(200)).body.items;
+    expect(live.find((i: { id: string }) => i.id === made.body.id)).toMatchObject({ label: 'Live' });
+    const decide = (decision: string) =>
+      admin
+        .post(`/admin/queue/review/${made.body.id}/decision`)
+        .send({ decision, reason: 'Insults the cook' });
+    await decide('approve').expect(400);
+    await decide('reject').expect(201);
+    expect(await page()).toMatchObject({ avgRating: 0, reviewCount: 0, reviews: { items: [] } });
+
+    const team = await person('SCHOOL_ADMIN');
+    await prisma.membership.create({ data: { userId: team.id, schoolId: school.id, role: 'OWNER' } });
+    await team.agent.post('/reviews').send(body).expect(403);
+  });
+
   it('deletes a review and a bursary from the queue, and an SMS that has gone out', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const moderator = await loginAs(app, sms, '+256700000009');

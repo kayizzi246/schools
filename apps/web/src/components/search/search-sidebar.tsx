@@ -1,4 +1,4 @@
-import { CLAIM_LIST } from '@/components/layout/claim-list';
+import { ClaimList } from '@/components/layout/claim-list';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -8,10 +8,10 @@ import {
   GraduationCap,
   HelpCircle,
   School,
-  Store,
   type LucideIcon,
 } from 'lucide-react';
 import type { Category } from '@edu/shared';
+import { ClaimAnimation } from './claim-animation';
 
 type Help = { title: string; href: string; Icon: LucideIcon; tone: string };
 
@@ -64,12 +64,6 @@ const HELP: (Help & { not?: Category })[] = [
     tone: 'bg-[#dff3e6] text-[#1d6b37]',
   },
   {
-    title: CLAIM_LIST,
-    href: '/for-schools',
-    Icon: Store,
-    tone: 'bg-[#fbe3e1] text-[#a3261b]',
-  },
-  {
     title: 'How it works',
     href: '/how-it-works',
     Icon: HelpCircle,
@@ -96,6 +90,8 @@ export function SearchSidebar({ category }: { category: Category }) {
         </Link>
       </div>
 
+      <ClaimCard />
+
       <nav aria-labelledby="more-ways" className="rounded-[14px] border border-line bg-white p-3">
         <h2 id="more-ways" className="text-[12.5px] font-bold tracking-[0.1em] text-muted uppercase">
           More
@@ -119,5 +115,26 @@ export function SearchSidebar({ category }: { category: Category }) {
         </ul>
       </nav>
     </aside>
+  );
+}
+
+/** For schools: claim the page that is here, or list a new one, with a moving picture (owner, 2026-12-30). */
+function ClaimCard() {
+  return (
+    <section className="overflow-hidden rounded-[14px] border border-line bg-white" data-testid="claim-card">
+      <ClaimAnimation />
+      <div className="p-3.5 text-center">
+        <h2 className="text-[19px] leading-snug text-ink">
+          <ClaimList />
+        </h2>
+        <p className="mt-2 text-[14.5px] leading-snug text-muted">Free. Parents find you here.</p>
+        <Link
+          href="/for-schools"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-navy px-4 text-[15px] font-bold text-white transition-colors hover:bg-navy-deep"
+        >
+          Start now <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+    </section>
   );
 }

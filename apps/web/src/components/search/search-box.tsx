@@ -63,7 +63,7 @@ export function HeroSearch({
   const rows: Row[] = [
     ...named.map((s) => ({ key: `${s.type}-${s.value}`, label: s.label, hint: '', school: s })),
     ...spots
-      .slice(0, named.length ? 4 : 5)
+      .slice(0, named.length ? 5 : 8)
       .map((p, i) => ({ key: `place-${i}`, label: p.name, hint: p.area, place: p })),
   ];
   const shown = listOpen && rows.length > 0;
@@ -86,7 +86,10 @@ export function HeroSearch({
   }
   // The bar below took the letters along with its own choice: do not send them a second time.
   useEffect(() => {
-    const taken = () => setSentQ(q);
+    const taken = () => {
+      setSentQ(q);
+      setListOpen(false);
+    };
     window.addEventListener(NAME_TAKEN, taken);
     return () => window.removeEventListener(NAME_TAKEN, taken);
   }, [q]);
@@ -204,6 +207,8 @@ export function HeroSearch({
                   setListOpen(true);
                 }}
                 onKeyDown={onKey}
+                // Leaving the box closes the list, or it lies over the filters.
+                onBlur={() => setListOpen(false)}
                 role="combobox"
                 aria-expanded={shown}
                 aria-controls={`${id}-list`}
@@ -284,7 +289,7 @@ export function HeroSearch({
                 );
               })}
             </ul>
-            {spots[0] && <PlaceCredit source={spots[0].source} />}
+            {spots[0] && <PlaceCredit sources={spots.map((s) => s.source)} />}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

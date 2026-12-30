@@ -1,8 +1,9 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { internalHeaders } from './internal-headers';
-import type { SearchResponse } from '@edu/shared';
+import type { AreaCount, SearchResponse } from '@edu/shared';
 import type { Lists } from '@/components/search/lists';
+import { areaQuery } from './search-url';
 import { serverApi } from './server-api';
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -18,6 +19,16 @@ export async function runSearch(params: Record<string, string | undefined>): Pro
   });
   if (!res.ok) throw new Error(`Search failed: ${res.status}`);
   return (await res.json()) as SearchResponse;
+}
+
+/** Schools per area for the buttons above the list; without a place in the search there are none. */
+export async function getAreas(params: Record<string, string | undefined>): Promise<AreaCount[]> {
+  if (params.category !== 'schools' || !(params.district || params.where || params.lat)) return [];
+  return (
+    (await serverApi<AreaCount[]>(`/search/areas?${areaQuery(params)}`, { revalidate: 120 }).catch(
+      () => null,
+    )) ?? []
+  );
 }
 
 /** Nothing to show for this search? Counted only, not logged. When the API is down: no. */

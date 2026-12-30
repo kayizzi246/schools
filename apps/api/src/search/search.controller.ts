@@ -88,6 +88,14 @@ export class SearchController {
     return this.search.topRated(q.category, few ? Math.min(q.limit, FREE_RESULTS) : q.limit);
   }
 
+  /** The well-known areas (Ntinda, Kisaasi…) with the number of schools of this search in each. */
+  @Get('areas')
+  @Header('Cache-Control', 'public, max-age=60, s-maxage=120')
+  @Throttle({ default: { limit: 60 * T, ttl: 60_000 } })
+  areas(@Query(new ZodPipe(searchParamsSchema)) params: SearchParams) {
+    return this.search.areaCounts(params);
+  }
+
   /** Places in Uganda for the Location box ("Mengo" → Mengo, Kampala), from Google Maps or OpenStreetMap. */
   @Get('places')
   @Header('Cache-Control', 'no-store')

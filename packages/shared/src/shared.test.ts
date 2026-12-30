@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AREAS,
+  DISTRICTS,
+  areasNear,
+  findAreas,
   freeFeaturesAfter,
   isArtsCombination,
   schoolPlan,
@@ -483,4 +487,38 @@ describe('niceName', () => {
     ['iLearn Academy', 'iLearn Academy'],
     ['MUBS', 'MUBS'],
   ])('%s', (typed, shown) => expect(niceName(typed)).toBe(shown));
+});
+
+describe('areas', () => {
+  const names = (t: string) => findAreas(t).map((a) => a.name);
+  it('every area is in a real district and stands once', () => {
+    for (const a of AREAS)
+      expect(
+        DISTRICTS.some((d) => d.slug === a.district),
+        a.name,
+      ).toBe(true);
+    expect(new Set(AREAS.map((a) => a.name)).size).toBe(AREAS.length);
+  });
+  it('found from two letters, in any spelling', () => {
+    expect(names('nt')).toEqual(['Ntinda']);
+    expect(names('kisa')).toEqual(['Kisaasi']);
+    expect(names('Lubaga')).toEqual(['Rubaga']);
+    expect(names('natete')).toEqual(['Nateete']);
+    expect(names('ntida')).toEqual(['Ntinda']);
+    expect(names('ntinda kampala')).toEqual(['Ntinda']);
+    expect(names('old kampala')).toEqual(['Old Kampala']);
+    expect(names('x')).toEqual([]);
+    expect(names('gulu')).toEqual([]);
+  });
+  it('a district gives its areas', () => {
+    expect(names('kampala').length).toBeGreaterThan(50);
+    expect(names('kampa')).toEqual(names('kampala'));
+    expect(names('kampala')).not.toContain('Entebbe');
+  });
+  it('the areas close by, nearest first', () => {
+    const ntinda = findAreas('ntinda')[0]!;
+    const near = areasNear(ntinda).map((a) => a.name);
+    expect(near).not.toContain('Ntinda');
+    expect(near.slice(0, 5)).toContain('Bukoto');
+  });
 });

@@ -1,5 +1,4 @@
-import { DISTRICTS, type Category } from '@edu/shared';
-import { AREAS, type Area } from './areas';
+import { AREAS, DISTRICTS, typos, type Area, type Category } from '@edu/shared';
 
 /**
  * Reads a search the way people in Uganda type it ("S1 boarding gulu", "cheap schools in Kira", "biology s4 past
@@ -127,20 +126,6 @@ const SPELLING: Record<Category, string[]> = {
     'primary',
   ],
 };
-
-/** Typing mistakes between two words: letters added, left out, changed or swapped. */
-export function typos(a: string, b: string): number {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
-  for (let i = 1; i <= a.length; i++)
-    for (let j = 1; j <= b.length; j++) {
-      const same = a[i - 1] === b[j - 1];
-      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (same ? 0 : 1));
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
-        d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1);
-    }
-  return d[a.length]![b.length]!;
-}
 
 type Place = { text: string; district?: { name: string; slug: string }; area?: Area };
 /** Districts and well-known areas by name, longest first ("fort portal" before "portal"). */

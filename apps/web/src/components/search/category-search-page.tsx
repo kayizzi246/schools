@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { Category } from '@edu/shared';
-import { flatten, getLists, runSearch, isEmpty } from '@/lib/search-data';
+import { flatten, getAreas, getLists, runSearch, isEmpty } from '@/lib/search-data';
 import { CATEGORY_PATH, sectionOfPath, type Section } from '@/lib/search-url';
 import { hasFilters } from '@/lib/seo';
 import { SearchResultsView } from './results-view';
@@ -124,8 +124,10 @@ export async function CategorySearchPage({
   // Universities & colleges list the institutions first (each opens its page with all its programmes);
   // the "Programmes" switch shows single programmes instead.
   if (category === 'institutions' && params.view !== 'programmes') params.view = 'institutions';
-  const [data, lists] = await Promise.all([runSearch(params), getLists()]);
-  return <SearchResultsView data={data} params={params} lists={lists} section={section ?? null} />;
+  const [data, lists, areas] = await Promise.all([runSearch(params), getLists(), getAreas(params)]);
+  return (
+    <SearchResultsView data={data} params={params} lists={lists} areas={areas} section={section ?? null} />
+  );
 }
 
 /** A section page (e.g. /schools/primary): the category page with the section's filter fixed. */

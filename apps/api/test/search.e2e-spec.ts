@@ -12,7 +12,7 @@ type Result = { id: string; name: string; featured: boolean; feesFrom: number; d
 describe('Search (e2e) — SEARCH_SPEC §9', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  const get = (qs: string) => request(app.getHttpServer()).get(`/search?${qs}`).expect(200);
+  const get = (qs: string, path = '/search') => request(app.getHttpServer()).get(`${path}?${qs}`).expect(200);
 
   beforeAll(async () => {
     ({ app } = await createTestApp());
@@ -210,6 +210,23 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
       await prisma.school.update({ where: { id: s.id }, data: { lat: 0.3, lng: 32.6 } });
       await points.fill();
       expect(await one(s.id)).toMatchObject({ lat: 0.3, placeLevel: null });
+    });
+
+    it('areas: how many schools, the same as the list, and not the Ntinda of another district', async () => {
+      const here = await make('Zz Area Pin', { lat: 0.3544, lng: 32.6136 });
+      const named = await make('Zz Area Named', { address: 'Ntinda, Kampala', lat: 0.32, lng: 32.58 });
+      const other = await make('Zz Area Far', { address: 'Ntinda, Jinja', lat: 0.5757, lng: 33.4507 });
+      const areas = (await get('category=schools&q=zz%20area', '/search/areas')).body as {
+        name: string;
+        schools: number;
+      }[];
+      expect(areas.find((a) => a.name === 'Ntinda')?.schools).toBe(2);
+      // By its name only (a typed or shared link), and with the point of the button.
+      for (const at of ['', '&lat=0.3544&lng=32.6136&radiusKm=2']) {
+        const r = await found(`category=schools&q=zz%20area&where=ntinda${at}`);
+        expect(ids(r).sort()).toEqual([here.id, named.id].sort());
+        expect(ids(r)).not.toContain(other.id);
+      }
     });
 
     it('nothing that close: the nearest ones, and it says how far', async () => {

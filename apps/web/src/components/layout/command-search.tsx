@@ -164,7 +164,7 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
           href: hrefFor(s),
           Icon: TYPE_ICON[s.type],
         })),
-        ...spots.slice(0, 4).map((p, i) => ({
+        ...spots.slice(0, 5).map((p, i) => ({
           key: `place-${i}`,
           label: `Schools near ${p.name}`,
           hint: [p.area, p.source === 'google' ? 'Google Maps' : '© OpenStreetMap']

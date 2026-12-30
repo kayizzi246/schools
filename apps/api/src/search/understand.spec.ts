@@ -1,4 +1,5 @@
-import { guessCategory, typos, understand } from './understand';
+import { typos } from '@edu/shared';
+import { guessCategory, understand } from './understand';
 
 const school = (q: string, loose = false) => understand(q, 'schools', loose);
 

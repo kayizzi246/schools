@@ -4,7 +4,9 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import { Check, ChevronDown, LocateFixed, MapPin, Search, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { usePlaces, type PlaceRow } from '@/lib/places';
+import { AREAS_ON_MAP, type AreaCount } from '@edu/shared';
+import { api } from '@/lib/api';
+import { areaRow, usePlaces, type PlaceRow } from '@/lib/places';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { showText, useCount } from './use-count';
@@ -17,6 +19,8 @@ export interface PlaceSearch {
   nearMe: () => void;
   /** Search round a named place: the parts of the address that say so. */
   pickPlace: (search: Promise<Record<string, string>>) => void;
+  /** The search in the address: how many schools it finds in each area. None: areas without numbers. */
+  countsFor?: string;
   /** What the box says while one of them is in use ("Near me", "Mengo"). */
   current?: string | null;
 }
@@ -26,10 +30,14 @@ type Row = Opt & {
   place?: PlaceRow;
   /** Location box: a small heading above this row. */
   head?: string;
+  /** Location box: schools in this area. */
+  schools?: number;
   /** Location box: says beside the name that it is a district. */
   tag?: boolean;
 };
 
+/** Areas of Kampala shown before anything is typed. */
+const FIRST_AREAS = 8;
 /** Most looked for, so they stand first in the Location box. */
 const POPULAR = ['kampala', 'wakiso', 'mukono', 'jinja', 'mbarara', 'gulu'];
 /** "Luwero" finds Luweero and "Ssembabule" finds Sembabule: capitals, spaces and double letters do not count. */
@@ -89,19 +97,32 @@ export function PanelSelect({
   const hasPlaces = Boolean(places);
   // Places on the map for what is typed.
   const { rows: found, looking, pick: roundPlace } = usePlaces(filter, hasPlaces);
-  /** The Location box before anything is typed: near me, all, the popular districts, then every district. */
+  const areaCounts = useAreaCounts(places?.countsFor, open);
+  /** The Location box before anything is typed: near me, all, Kampala's areas, the popular districts, every district. */
   const start = useMemo<Row[]>(() => {
     const rows = all.map((o): Row => ({ ...o, kind: 'opt' }));
     if (!hasPlaces) return rows;
     const popular = POPULAR.flatMap((p) => rows.filter((o) => o.value === p));
     const rest = rows.slice(1).filter((o) => !popular.includes(o));
+    const kampala = AREAS_ON_MAP.filter((a) => a.district === 'kampala')
+      .map((a) => ({ a, n: areaCounts?.get(a.name) }))
+      .sort((x, y) => (y.n ?? 0) - (x.n ?? 0))
+      .slice(0, FIRST_AREAS);
     return [
       { value: '__near', label: 'Near me', kind: 'near' },
       rows[0]!,
+      ...kampala.map(({ a, n }, i): Row => ({
+        value: `__area${a.name}`,
+        label: a.name,
+        kind: 'place',
+        place: areaRow(a),
+        schools: n,
+        ...(i === 0 && { head: 'Areas in Kampala' }),
+      })),
       ...popular.map((o, i) => (i ? o : { ...o, head: 'Popular districts' })),
       ...rest.map((o, i) => (i ? o : { ...o, head: 'All districts' })),
     ];
-  }, [all, hasPlaces]);
+  }, [all, hasPlaces, areaCounts]);
   const shown = useMemo<Row[]>(() => {
     const f = plain(filter);
     if (!f) return start;
@@ -114,9 +135,17 @@ export function PanelSelect({
     const names = new Set(opts.map((o) => o.label.toLowerCase()));
     const spots: Row[] = found
       .filter((x) => !names.has(x.name.toLowerCase()))
-      .map((x, i) => ({ value: `__place${i}`, label: x.name, place: x, kind: 'place' }));
-    return [...opts, ...spots];
-  }, [all, filter, hasPlaces, found, start]);
+      .map((x, i) => ({
+        value: `__place${i}`,
+        label: x.name,
+        place: x,
+        kind: 'place',
+        schools: x.source === 'own' ? areaCounts?.get(x.name) : undefined,
+      }));
+    // Names that only have the letters somewhere inside come after the areas that begin with them.
+    const begins = opts.filter((o) => plain(o.label).startsWith(f));
+    return [...begins, ...spots, ...opts.filter((o) => !begins.includes(o))];
+  }, [all, filter, hasPlaces, found, start, areaCounts]);
   // ── more than one ──
   const [ticks, setTicks] = useState<string[]>([]);
   const chosenNow = many && !open ? atoms(value) : ticks;
@@ -136,7 +165,7 @@ export function PanelSelect({
     setOpen(false);
     if (ticked !== value && !(places?.current && !ticked)) onChange(ticked);
   };
-  const source = shown.find((o) => o.place)?.place?.source;
+  const sources = shown.flatMap((o) => o.place?.source ?? []);
   const current = places?.current
     ? { value: '__current', label: places.current }
     : many
@@ -226,7 +255,7 @@ export function PanelSelect({
             aria-controls={`${id}-list`}
             aria-activedescendant={shown[active] ? optionId(active) : undefined}
             aria-label={`Find ${label.toLowerCase()}`}
-            placeholder={places ? 'Type a district or town' : `Find ${label.toLowerCase()}…`}
+            placeholder={places ? 'Type an area or town, e.g. Ntinda' : `Find ${label.toLowerCase()}…`}
             value={filter}
             onChange={(e) => {
               setFilter(e.target.value);
@@ -285,7 +314,7 @@ export function PanelSelect({
           </li>
         )}
       </ul>
-      {source && <PlaceCredit source={source} />}
+      {filter !== '' && sources.length > 0 && <PlaceCredit sources={sources} />}
       {many && (
         <div className="mt-1.5 flex shrink-0 items-center gap-2 border-t border-line pt-2">
           {ticks.length > 0 && (
@@ -421,6 +450,22 @@ export function PanelSelect({
   );
 }
 
+/** Schools in each area for the search in the address, asked for when the list opens. */
+function useAreaCounts(search: string | undefined, open: boolean) {
+  const [counts, setCounts] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (search === undefined || !open) return;
+    let stale = false;
+    api<AreaCount[]>(`/search/areas?${search}`)
+      .then((r) => !stale && setCounts(new Map(r.map((a) => [a.name, a.schools]))))
+      .catch(() => undefined); // the names are enough
+    return () => {
+      stale = true;
+    };
+  }, [search, open]);
+  return counts;
+}
+
 /** "O_LEVEL,A_LEVEL" (Secondary) stands for two values. */
 const atoms = (v: string) => v.split(',').filter(Boolean);
 
@@ -455,10 +500,15 @@ function TickBox({ on }: { on: boolean }) {
 }
 
 /** Where the places come from; both services ask for this line. */
-export function PlaceCredit({ source }: { source: PlaceRow['source'] }) {
+export function PlaceCredit({ sources }: { sources: PlaceRow['source'][] }) {
   return (
     <p className="shrink-0 px-3 pt-1.5 pb-0.5 text-right text-[12px] text-muted">
-      {source === 'google' ? 'Google Maps' : '© OpenStreetMap contributors'}
+      {[
+        sources.some((s) => s !== 'google') && '© OpenStreetMap contributors',
+        sources.includes('google') && 'Google Maps',
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     </p>
   );
 }
@@ -488,6 +538,11 @@ function RowLabel({ o }: { o: Row }) {
           {o.label}
           {o.place?.area && <span className="font-normal text-muted"> · {o.place.area}</span>}
         </span>
+        {o.schools !== undefined && (
+          <span className="ml-auto shrink-0 text-[14px] font-normal text-muted tabular-nums">
+            {o.schools.toLocaleString()} {o.schools === 1 ? 'school' : 'schools'}
+          </span>
+        )}
       </span>
     );
   return (

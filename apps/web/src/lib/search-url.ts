@@ -195,3 +195,11 @@ export function searchHref(
   const qs = p.toString();
   return qs ? `${path}?${qs}` : path;
 }
+
+/** The search without its place, for the numbers beside the areas (GET /search/areas). */
+export function areaQuery(params: Record<string, string | undefined>): string {
+  const skip = ['district', 'where', 'lat', 'lng', 'radiusKm', 'sort', 'page', 'view', 'display', 'preview'];
+  const p = new URLSearchParams({ category: 'schools' });
+  for (const [k, v] of Object.entries(params)) if (v && !skip.includes(k)) p.set(k, v);
+  return p.toString();
+}

@@ -121,10 +121,10 @@ test('Location: a place on the map is searched round its own point', async ({ pa
   await box.click();
   // The popular districts first; another spelling finds the district, and says that it is one.
   await expect(page.getByText('Popular districts')).toBeVisible();
-  await page.getByPlaceholder('Type a district or town').fill('luwero');
+  await page.getByPlaceholder('Type an area or town, e.g. Ntinda').fill('luwero');
   await expect(page.getByRole('option').first()).toHaveText('LuweeroDistrict');
-  await page.getByPlaceholder('Type a district or town').fill('kampala ro');
-  await expect(page.getByText('Google Maps', { exact: true })).toBeVisible();
+  await page.getByPlaceholder('Type an area or town, e.g. Ntinda').fill('kampala ro');
+  await expect(page.getByText('Google Maps')).toBeVisible();
   await page.getByRole('option', { name: 'Kampala Road · Kampala' }).click();
   await expect(page).toHaveURL(/where=kampala(\+|%20)road/);
   await expect(page).toHaveURL(/lat=0\.3136/);
@@ -137,6 +137,21 @@ test('Location: a place on the map is searched round its own point', async ({ pa
   // Taking the place away also takes its point away.
   await page.getByRole('button', { name: 'Remove filter: Kampala Road' }).click();
   await expect(page).not.toHaveURL(/lat=|where=/);
+});
+
+test('areas: Kampala shows its areas, one tap goes to one, and how far can be chosen', async ({ page }) => {
+  await page.goto('/schools?district=kampala');
+  const bar = page.getByTestId('area-bar');
+  await expect(bar).toContainText('Where in Kampala?');
+  const first = bar.getByRole('link').first();
+  const n = Number(await first.locator('span').innerText());
+  await first.click();
+  await expect(page).toHaveURL(/where=/);
+  await expect(page.getByTestId('result-count')).toHaveText(`(${n})`);
+  await expect(bar).toContainText('How far from');
+  await bar.getByRole('link', { name: '10 km', exact: true }).click();
+  await expect(page).toHaveURL(/radiusKm=10/);
+  await expect(bar.getByRole('link', { name: '10 km', exact: true })).toHaveAttribute('aria-current', 'true');
 });
 
 test('AT-05 the same URL gives the same results in a new tab', async ({ page, context }) => {

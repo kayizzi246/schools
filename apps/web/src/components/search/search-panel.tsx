@@ -35,7 +35,7 @@ import {
   STUDY_MODES,
   type Category,
 } from '@edu/shared';
-import { searchHref } from '@/lib/search-url';
+import { areaQuery, searchHref } from '@/lib/search-url';
 import { INTER_TEXT } from '@/lib/inter';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
@@ -347,6 +347,7 @@ export function SearchPanel({
         : null;
   const places: PlaceSearch = {
     current: placeLabel,
+    countsFor: category === 'schools' ? areaQuery(params) : undefined,
     nearMe: () => locate(q),
     pickPlace: async (search) => {
       setPending(true);

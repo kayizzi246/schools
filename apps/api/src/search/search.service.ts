@@ -1,15 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@edu/db';
 import {
+  AREAS_ON_MAP,
+  areaKey,
   CATEGORIES,
   DEFAULT_SETTINGS,
   FILTER_KEYS,
   INSTITUTION_TYPES,
+  kmBetween,
   MATERIAL_LEVELS,
   MATERIAL_TYPES,
   PAGE_SIZE,
   SCHOOL_LEVELS,
   searchParamsSchema,
+  type Area,
+  type AreaCount,
   type Category,
   type SearchParams,
   type SearchMatches,
@@ -21,7 +26,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { PlacesService } from './places.service';
 import { understand, guessCategory, type Understood } from './understand';
-import type { Area } from './areas';
 import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
 import { PLATFORM_SELLER } from '../auth/ownership.service';
@@ -48,7 +52,9 @@ interface Ctx {
 type Row = Record<string, unknown> & { id: string; score?: number };
 
 /** How far the search goes when nothing is as close as asked. */
-const WIDER_KM = [10, 20, 50, 100];
+const WIDER_KM = [3, 5, 10, 20, 50, 100];
+/** An address that names the place counts only this close to it: there is a Ntinda in Mukono too. */
+const SAME_NAME_KM = 20;
 /** Parents' reviews first; then the schools without one by their rank in the national exams (owner, 2026-12-30). */
 const SCHOOL_RATING = sql`CASE WHEN "reviewCount" > 0 THEN rating * 10 + LEAST("reviewCount", 50) / 50.0
   WHEN "examRank" IS NOT NULL THEN 1.0 / ("examRank" + CASE LEFT("examRankIn", 3) WHEN 'UAC' THEN 0 WHEN 'UCE' THEN 0.3 ELSE 0.6 END)
@@ -120,6 +126,49 @@ export class SearchService {
       if (response.results.length < PAGE_SIZE) break; // last page
     }
     return { category, results: results.slice(0, limit) };
+  }
+
+  /**
+   * The well-known areas with the number of schools of this search in each ("Ntinda 24"), for the Location box and
+   * the area buttons. The place in the search is left out: the areas are the other choices.
+   */
+  async areaCounts(asked: SearchParams): Promise<AreaCount[]> {
+    const p: SearchParams = {
+      ...asked,
+      category: 'schools',
+      page: 1,
+      sort: 'relevance',
+      district: undefined,
+      where: undefined,
+      lat: undefined,
+      lng: undefined,
+      radiusKm: undefined,
+    };
+    const key = await cacheKey({ areas: 1, ...p });
+    const cached = await getCached<AreaCount[]>(key);
+    if (cached) return cached;
+    const w = this.schoolWhere(await this.context(p));
+    const rows = await this.prisma.$queryRaw<
+      { lat: number | null; lng: number | null; address: string | null; vague: boolean }[]
+    >(sql`SELECT COALESCE(s.lat, s."placeLat") AS lat, COALESCE(s.lng, s."placeLng") AS lng, lower(s.address) AS address,
+        COALESCE(s."placeLevel" = 'DISTRICT', false) AS vague
+      FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(w, ' AND ')}`);
+    // The same rule as placeSql, for all areas at once.
+    const out = AREAS_ON_MAP.map((a) => {
+      const named = new RegExp(`\\b${a.name.toLowerCase()}\\b`);
+      const schools = rows.filter((r) => {
+        if (r.lat === null || r.lng === null) return Boolean(r.address && named.test(r.address));
+        if (Math.abs(r.lat - a.lat) > 0.2) return false;
+        const km = kmBetween(a, { lat: r.lat, lng: r.lng });
+        return (
+          (!r.vague && km <= a.radiusKm) ||
+          (km <= SAME_NAME_KM && Boolean(r.address && named.test(r.address)))
+        );
+      }).length;
+      return { ...a, schools };
+    });
+    await setCached(key, out);
+    return out;
   }
 
   private async compute(p: SearchParams): Promise<SearchResponse> {
@@ -255,7 +304,7 @@ export class SearchService {
     const byText = sql`${t}.address ~* ${`\\m${area.name}\\M`}`;
     if (area.lat === undefined || area.lng === undefined) return byText;
     const pt = this.pointSql({ lat: area.lat, lng: area.lng });
-    return sql`(${this.within(t, pt, area.radiusKm ?? 3)} OR ${byText})`;
+    return sql`(${this.within(t, pt, Math.max(3, area.radiusKm ?? 3))} OR ${byText})`;
   }
 
   // ───────────── context ─────────────
@@ -278,6 +327,19 @@ export class SearchService {
         wherePlace: p.where,
         placeArea: { ...point, radiusKm: p.radiusKm ?? 3 },
       };
+    // One of our own areas ("Ntinda"): its point is known, and it is the one in Kampala.
+    const own = p.where && AREAS_ON_MAP.find((a) => areaKey(a.name) === areaKey(p.where!));
+    if (own) {
+      const at = { lat: own.lat, lng: own.lng };
+      return {
+        p,
+        point: at,
+        radiusKm: null,
+        whereDistrictIds,
+        wherePlace: p.where!,
+        placeArea: { ...at, radiusKm: p.radiusKm ?? own.radiusKm },
+      };
+    }
     if (p.where && !['near me', 'anywhere', 'uganda'].includes(p.where)) {
       const d = await this.prisma.$queryRaw<{ id: string; lat: number | null; lng: number | null }[]>(sql`
         SELECT id, lat, lng FROM "District"
@@ -334,10 +396,12 @@ export class SearchService {
 
   /** A named place: within its radius on the map, or its name in the address (listings without a map pin). */
   private placeSql(ctx: Ctx, t: Prisma.Sql) {
-    const byText = sql`${t}.address ILIKE ${`%${ctx.wherePlace}%`}`;
-    if (!ctx.placeArea) return byText;
+    if (!ctx.placeArea) return sql`${t}.address ILIKE ${`%${ctx.wherePlace}%`}`;
     const pt = this.pointSql(ctx.placeArea);
-    return sql`(${this.within(t, pt, ctx.placeArea.radiusKm)} OR ${byText})`;
+    // Whole words ("Kira" is not "Kakira"), and not a place of the same name far away.
+    const word = `\\m${ctx.wherePlace!.replace(/[^\p{L}\p{N} ]/gu, '.')}\\M`;
+    return sql`(${this.within(t, pt, ctx.placeArea.radiusKm)} OR (${t}.address ~* ${word}
+      AND (${t}.location IS NULL OR ST_DWithin(${t}.location, ${pt}, ${SAME_NAME_KM * 1000}))))`;
   }
 
   /** A listing of which only the district is known counts only when the search is wide enough for that to be true. */

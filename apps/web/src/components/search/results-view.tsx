@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import { PAGE_SIZE, label, type Category, type SearchResponse } from '@edu/shared';
+import { PAGE_SIZE, label, type AreaCount, type Category, type SearchResponse } from '@edu/shared';
 import { INTER_TEXT } from '@/lib/inter';
 import { searchHref, type Section } from '@/lib/search-url';
 import { HomeCta } from '@/components/home/home-cta';
 import { cn } from '@/lib/utils';
 import { ActiveChips } from './active-chips';
+import { AreaBar } from './area-bar';
 import type { Lists } from './lists';
 import { LoadMore } from './load-more';
 import { MATCH_NOUN, matchHref } from './matches';
@@ -53,11 +54,14 @@ export function SearchResultsView({
   data,
   params,
   lists,
+  areas = [],
   section = null,
 }: {
   data: SearchResponse;
   params: Record<string, string | undefined>;
   lists: Lists;
+  /** Schools per area, when the search has a place. */
+  areas?: AreaCount[];
   /** Set on a section page (e.g. /schools/primary): its filter is fixed and not shown as a choice. */
   section?: Section | null;
 }) {
@@ -119,6 +123,7 @@ export function SearchResultsView({
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
               <div className="min-w-0 space-y-3">
                 <ActiveChips lists={lists} />
+                {category !== 'materials' && <AreaBar params={{ ...params, ...lock }} areas={areas} />}
                 {instView && (
                   <div
                     className="inline-flex overflow-hidden rounded-[9px] border border-line bg-white text-sm font-semibold"

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DISTRICTS, areaKey, findAreas, type AreaOnMap } from '@edu/shared';
 import { api } from './api';
 
 /** A place from the API. Google's rows have an id and no point; the point is asked for when one is picked. */
@@ -11,8 +12,32 @@ export interface PlaceRow {
   lat?: number;
   lng?: number;
   radiusKm?: number;
-  source: 'google' | 'osm';
+  /** own = our own list of areas: known at once, without asking anybody. */
+  source: 'google' | 'osm' | 'own';
 }
+
+export const districtName = (slug: string) => DISTRICTS.find((d) => d.slug === slug)?.name ?? '';
+export const areaRow = (a: AreaOnMap): PlaceRow => ({
+  name: a.name,
+  area: districtName(a.district),
+  lat: a.lat,
+  lng: a.lng,
+  radiusKm: a.radiusKm,
+  source: 'own',
+});
+
+/**
+ * Our areas first, so "kis" says Kisaasi before the shops and roads of the map; then what the map adds. The map's own
+ * row of an area we have is left out.
+ */
+export function withOwn(text: string, map: PlaceRow[]): PlaceRow[] {
+  const own = findAreas(text).map(areaRow);
+  const has = new Set(own.map((r) => areaKey(r.name)));
+  return [...own, ...map.filter((r) => !(has.has(areaKey(r.name)) && sameArea(r, own)))];
+}
+/** Another Ntinda (Mukono) stays in the list. */
+const sameArea = (r: PlaceRow, own: PlaceRow[]) =>
+  own.some((o) => areaKey(o.name) === areaKey(r.name) && (!r.area || r.area.includes(o.area)));
 
 /** Letters typed and the pick after them belong to one Google search (a new id for each). */
 export const newSession = () =>
@@ -26,9 +51,12 @@ export function splitPlace(text: string): { rest: string; place: string } {
   return m ? { rest, place: m[2]!.trim() } : { rest: '', place: text.trim() };
 }
 
-/** Places on the map (Google Maps, else OpenStreetMap) for what is typed: from 3 letters, a moment after the last one. */
+/**
+ * Places for what is typed: our own areas at once (from 2 letters), then the map's (Google Maps, else OpenStreetMap)
+ * from 3 letters, a moment after the last one.
+ */
 export function usePlaces(text: string, on: boolean, waitMs = 300) {
-  const [rows, setRows] = useState<PlaceRow[]>([]);
+  const [found, setRows] = useState<PlaceRow[]>([]);
   const [looking, setLooking] = useState(false);
   const session = useRef('');
   const q = text.trim().slice(0, 60);
@@ -55,6 +83,7 @@ export function usePlaces(text: string, on: boolean, waitMs = 300) {
       window.clearTimeout(t);
     };
   }, [q, on, waitMs]);
+  const rows = useMemo(() => (on ? withOwn(q, found) : []), [q, on, found]);
   /** The search round a picked place; it also ends the Google session. */
   const pick = async (place: PlaceRow) => {
     const s = session.current;

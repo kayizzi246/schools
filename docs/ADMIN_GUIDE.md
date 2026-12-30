@@ -148,8 +148,13 @@ which schools to recruit next.
 Search by name, phone or email.
 
 - **Change role:** for example, make a trusted staff member a Moderator.
-- **Suspend:** stops spam or abuse. The user is logged out everywhere at once.
-- You cannot change your own account here.
+- **Block:** stops spam or abuse. The user is logged out and cannot come back with that number.
+- **Delete** (the bin): login, passes, messages, applications and reviews go for good. A school they ran stays online.
+  Payments stay as records, without the name. They can sign up again with the same number, so use Block to keep
+  someone out. A payment that is still open must finish first (two days at most).
+- You cannot change or delete your own account here.
+
+The bin is also in the review queue, on e-learning materials and on sent SMS.
 
 ## 7. Categories and lists (super admin)
 

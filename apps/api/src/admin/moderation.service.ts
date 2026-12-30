@@ -163,6 +163,28 @@ export class ModerationService {
     return { items, counts: await this.counts() };
   }
 
+  /** Delete a review or a bursary for good (owner, 2026-12-30). Nobody gets a message; "Reject" sends one. */
+  async remove(admin: RequestUser, kind: 'review' | 'bursary', id: string) {
+    if (kind === 'bursary') {
+      const b = await this.prisma.bursary.findUnique({
+        where: { id },
+        select: { schoolId: true, institutionId: true },
+      });
+      const listing = b?.schoolId ?? b?.institutionId;
+      if (!b || !listing) throw new NotFoundException('Bursary not found');
+      return this.bursaries.remove(admin, b.schoolId ? 'school' : 'institution', listing, id);
+    }
+    const r = await this.prisma.review.findUnique({
+      where: { id },
+      select: { targetType: true, targetId: true, rating: true, status: true },
+    });
+    if (!r) throw new NotFoundException('Review not found');
+    await this.prisma.review.delete({ where: { id } });
+    await this.audit.log({ actorId: admin.id, entity: 'Review', entityId: id, action: 'delete', before: r });
+    if (r.status === 'PUBLISHED') await this.ratings.recompute(r.targetType, r.targetId);
+    return { ok: true };
+  }
+
   sectionLabel(section: string) {
     if (section.startsWith('document:')) return 'Document';
     return (

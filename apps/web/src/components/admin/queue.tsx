@@ -49,6 +49,7 @@ import { api } from '@/lib/api';
 import { coverText } from '@/lib/bursary';
 import { EMPTY, dateTime, label, labels, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { DeleteButton, DeleteDialog } from './delete-listing';
 
 type Kind = 'school' | 'institution' | 'material' | 'review' | 'change' | 'bursary';
 interface QueueItem {
@@ -59,6 +60,34 @@ interface QueueItem {
   label: string;
   submittedAt: string;
 }
+/** What can be deleted from the queue. An edit is only rejected: the page it belongs to stays as it is. */
+const DELETE: Partial<Record<Kind, { path: string; title: string; text: string }>> = {
+  school: {
+    path: '/admin/schools',
+    title: 'Delete this school?',
+    text: 'Its page and everything on it go for good. This cannot be undone.',
+  },
+  institution: {
+    path: '/admin/institutions',
+    title: 'Delete this institution?',
+    text: 'Its page, courses and everything on it go for good. This cannot be undone.',
+  },
+  material: {
+    path: '/provider/materials',
+    title: 'Delete this material?',
+    text: 'It is no longer for sale. People who bought it keep it.',
+  },
+  review: {
+    path: '/admin/queue/review',
+    title: 'Delete this review?',
+    text: 'It goes for good. The writer gets no message.',
+  },
+  bursary: {
+    path: '/admin/queue/bursary',
+    title: 'Delete this bursary?',
+    text: 'It goes for good. The school gets no message; “Reject” sends one.',
+  },
+};
 interface Counts {
   schools: number;
   institutions: number;
@@ -98,6 +127,9 @@ export function AdminQueue() {
   const { data, error, loading, reload } = useApi<{ items: QueueItem[]; counts: Counts }>(
     `/admin/queue?type=${tab}`,
   );
+  const isSuper = useAuth().user?.role === 'SUPER_ADMIN';
+  const [gone, setGone] = useState<QueueItem | null>(null);
+  const goneWords = gone && DELETE[gone.kind];
   return (
     <>
       <PageHeader
@@ -179,12 +211,17 @@ export function AdminQueue() {
                   </Td>
                   <Td className="whitespace-nowrap">{waited(i.submittedAt)}</Td>
                   <Td>
-                    <Link
-                      href={`/dashboard/admin/queue/${i.kind}/${i.id}`}
-                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                    >
-                      Review
-                    </Link>
+                    <span className="inline-flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/admin/queue/${i.kind}/${i.id}`}
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      >
+                        Review
+                      </Link>
+                      {isSuper && DELETE[i.kind] && (
+                        <DeleteButton name={i.title} onClick={() => setGone(i)} />
+                      )}
+                    </span>
                   </Td>
                 </tr>
               ))}
@@ -192,6 +229,20 @@ export function AdminQueue() {
           </TableBox>
         )}
       </div>
+      {gone && goneWords && (
+        <DeleteDialog
+          path={`${goneWords.path}/${gone.id}`}
+          title={goneWords.title}
+          name={gone.title}
+          note={gone.subtitle}
+          text={goneWords.text}
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setGone(null);
+            void reload();
+          }}
+        />
+      )}
     </>
   );
 }

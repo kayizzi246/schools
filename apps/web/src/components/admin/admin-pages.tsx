@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Download, ListChecks, Plus, Search, X } from 'lucide-react';
 import { ROLES } from '@edu/shared';
+import { useAuth } from '@/components/auth-provider';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { SelectField, TextField, Toggle } from '@/components/dashboard/fields';
 import {
@@ -29,6 +30,7 @@ import { ApiError, api } from '@/lib/api';
 import { downloadFile } from '@/lib/download';
 import { EMPTY, date, dateTime, initials, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { DeleteButton, DeleteDialog } from './delete-listing';
 import { SuperOverview } from './super-overview';
 
 // ───────────────────────── overview ─────────────────────────
@@ -170,7 +172,22 @@ interface UserRow {
   isPhoneVerified: boolean;
   lastLoginAt: string | null;
   createdAt: string;
+  /** Names of the school or institution this person runs. */
+  runs: string[];
+  /** Paid orders. */
+  paid: number;
 }
+/** What the super admin should know before deleting this person. */
+function beforeDelete(u: UserRow) {
+  return [
+    u.runs.length > 0 && `${u.runs.join(', ')} stays online, without this person.`,
+    u.paid > 0 &&
+      `The records of ${u.paid === 1 ? 'their payment' : `their ${u.paid} payments`} stay, without the name. A pass they paid for ends.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 interface Paged<T> {
   total: number;
   page: number;
@@ -249,6 +266,8 @@ export function AdminUsers() {
     page: String(page),
   });
   const { data, error, loading, reload } = useApi<Paged<UserRow>>(`/admin/users?${qs}`);
+  const { user: me } = useAuth();
+  const [gone, setGone] = useState<UserRow | null>(null);
 
   const update = async (u: UserRow, change: { role?: string; status?: string }) => {
     setErr(null);
@@ -264,7 +283,7 @@ export function AdminUsers() {
 
   return (
     <>
-      <PageHeader title="Users" intro="Change a role or block someone." />
+      <PageHeader title="Users" intro="Change a role, block or delete someone." />
       <form
         className="mb-3 flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -344,7 +363,7 @@ export function AdminUsers() {
                     Last in: {u.lastLoginAt ? dateTime(u.lastLoginAt) : 'never'}
                   </p>
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
                   {u.status === 'ACTIVE' ? (
                     <ConfirmButton
                       variant="danger"
@@ -358,12 +377,32 @@ export function AdminUsers() {
                       Unblock
                     </Button>
                   )}
+                  {u.id !== me?.id && <DeleteButton name={u.name} onClick={() => setGone(u)} />}
                 </div>
               </li>
             ))}
           </ul>
           <Pager page={data.page} total={data.total} size={data.pageSize} onPage={setPage} />
         </Panel>
+      )}
+      {gone && (
+        <DeleteDialog
+          path={`/admin/users/${gone.id}`}
+          title="Delete this user?"
+          name={gone.name}
+          note={gone.phone}
+          text="Their login, passes, messages, applications and reviews go for good. They can sign up again with the same number; to keep someone out, use Block."
+          warn={beforeDelete(gone)}
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setErr(null);
+            setMsg(`${gone.name} deleted.`);
+            setGone(null);
+            // The last one on this page: go back a page, which loads the list again by itself.
+            if (page > 1 && data?.items.length === 1) setPage(page - 1);
+            else void reload();
+          }}
+        />
       )}
     </>
   );

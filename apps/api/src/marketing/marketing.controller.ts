@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { smsAgreeSchema, smsCountSchema, smsSendSchema, smsStopSchema, smsTestSchema } from '@edu/shared';
@@ -69,6 +69,12 @@ export class MarketingController {
     @Param('to', new ZodPipe(z.enum(['pause', 'resume', 'cancel']))) to: 'pause' | 'resume' | 'cancel',
   ) {
     return this.marketing.change(u, id, to);
+  }
+
+  @Delete('admin/marketing/:id')
+  @Auth('SUPER_ADMIN')
+  remove(@CurrentUser() u: RequestUser, @Param('id') id: string) {
+    return this.marketing.remove(u, id);
   }
 
   /** The "Stop" link in every SMS: no login. */

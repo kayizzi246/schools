@@ -31,6 +31,7 @@ import { api } from '@/lib/api';
 import { date, label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
+import { DeleteButton, DeleteDialog } from './delete-listing';
 
 interface Overview {
   smsOn: boolean;
@@ -479,6 +480,7 @@ function Agreed({
 
 function Sent({ list, reload }: { list: Overview['campaigns']; reload: () => void }) {
   const { error, run } = useSubmit();
+  const [gone, setGone] = useState<Overview['campaigns'][number] | null>(null);
   const change = async (id: string, to: string) => {
     await run(() => api(`/admin/marketing/${id}/${to}`, { method: 'POST' }));
     reload();
@@ -501,6 +503,9 @@ function Sent({ list, reload }: { list: Overview['campaigns']; reload: () => voi
                   <span className="ml-auto text-[15px] font-bold text-ink tabular-nums">
                     {n(c.sent)} of {n(total)} sent · {ugx(c.costUGX)}
                   </span>
+                  {(c.status === 'DONE' || c.status === 'CANCELLED') && (
+                    <DeleteButton name={`SMS of ${date(c.createdAt)}`} onClick={() => setGone(c)} />
+                  )}
                 </div>
                 <p className="mt-2 text-[15px] leading-snug break-words text-ink">{c.body}</p>
                 {(c.failed > 0 || c.stopped > 0) && (
@@ -538,6 +543,20 @@ function Sent({ list, reload }: { list: Overview['campaigns']; reload: () => voi
             );
           })}
         </ul>
+      )}
+      {gone && (
+        <DeleteDialog
+          path={`/admin/marketing/${gone.id}`}
+          title="Delete this SMS?"
+          name={`${gone.body.slice(0, 60)}${gone.body.length > 60 ? '…' : ''}`}
+          note={date(gone.createdAt)}
+          text="It leaves this list, with its numbers and cost. Who agreed and who said stop stays saved."
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setGone(null);
+            reload();
+          }}
+        />
       )}
     </Panel>
   );

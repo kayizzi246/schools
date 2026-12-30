@@ -36,6 +36,7 @@ import { isAccessFile } from './access-file';
 import { AccessImportService } from './access-import.service';
 import { AdminSchoolsService, adminSchoolList } from './admin-schools.service';
 import { AdminService } from './admin.service';
+import { AdminUsersService } from './admin-users.service';
 import { ModerationService, type QueueFilter, type QueueKind } from './moderation.service';
 import { REPORTS, ReportsService } from './reports.service';
 
@@ -112,6 +113,7 @@ export class AdminController {
     private readonly reports: ReportsService,
     private readonly schools: AdminSchoolsService,
     private readonly access: AccessImportService,
+    private readonly people: AdminUsersService,
   ) {}
 
   // ───── moderators and super admins ─────
@@ -153,6 +155,15 @@ export class AdminController {
   }
 
   // ───── super admin only ─────
+
+  /** Delete a review or a bursary from the queue. Schools, institutions and materials have their own delete. */
+  @Delete('queue/:kind/:id')
+  @Auth('SUPER_ADMIN')
+  removeFromQueue(@CurrentUser() user: RequestUser, @Param('kind') kind: string, @Param('id') id: string) {
+    const k = z.enum(['review', 'bursary']).safeParse(kind);
+    if (!k.success) throw new BadRequestException('This cannot be deleted here');
+    return this.moderation.remove(user, k.data, id);
+  }
 
   /** Every school, to find and edit. The edit pages use /manage/school?id=. */
   @Get('schools')
@@ -278,6 +289,13 @@ export class AdminController {
     @Body(new ZodPipe(userUpdate)) b: z.infer<typeof userUpdate>,
   ) {
     return this.admin.updateUser(user, id, b);
+  }
+
+  /** Delete a person for good; payments stay as records, without the name. */
+  @Delete('users/:id')
+  @Auth('SUPER_ADMIN')
+  removeUser(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+    return this.people.remove(user, id);
   }
 
   /** Link an owner account to a listing without one (e.g. bulk-imported). */

@@ -19,6 +19,7 @@ import {
   Th,
   Toast,
 } from '@/components/dashboard/ui';
+import { DeleteButton, DeleteDialog } from '@/components/admin/delete-listing';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -113,13 +114,26 @@ export function ProviderOverviewPage() {
             )}
           </Panel>
         </div>
-        <MaterialsTable materials={data.materials.slice(0, 8)} title="Recently updated" />
+        <MaterialsTable
+          materials={data.materials.slice(0, 8)}
+          title="Recently updated"
+          onDeleted={() => void reload()}
+        />
       </div>
     </>
   );
 }
 
-function MaterialsTable({ materials, title }: { materials: MyMaterial[]; title: string }) {
+function MaterialsTable({
+  materials,
+  title,
+  onDeleted,
+}: {
+  materials: MyMaterial[];
+  title: string;
+  onDeleted: () => void;
+}) {
+  const [gone, setGone] = useState<MyMaterial | null>(null);
   return (
     <Panel title={title}>
       {materials.length === 0 ? (
@@ -138,6 +152,9 @@ function MaterialsTable({ materials, title }: { materials: MyMaterial[]; title: 
               <Th>Price</Th>
               <Th>Sales</Th>
               <Th>Status</Th>
+              <Th>
+                <span className="sr-only">Delete</span>
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -165,10 +182,27 @@ function MaterialsTable({ materials, title }: { materials: MyMaterial[]; title: 
                     </Badge>
                   )}
                 </Td>
+                <Td>
+                  <DeleteButton name={m.title} onClick={() => setGone(m)} />
+                </Td>
               </tr>
             ))}
           </tbody>
         </TableBox>
+      )}
+      {gone && (
+        <DeleteDialog
+          path={`/provider/materials/${gone.id}`}
+          title="Delete this material?"
+          name={gone.title}
+          note={label(gone.type)}
+          text="It is no longer for sale. People who bought it keep it."
+          onClose={() => setGone(null)}
+          onDeleted={() => {
+            setGone(null);
+            onDeleted();
+          }}
+        />
       )}
     </Panel>
   );
@@ -204,7 +238,7 @@ export function ProviderMaterialsPage() {
           </Button>
         ))}
       </div>
-      <MaterialsTable materials={list} title={`${list.length} materials`} />
+      <MaterialsTable materials={list} title={`${list.length} materials`} onDeleted={() => void reload()} />
     </>
   );
 }

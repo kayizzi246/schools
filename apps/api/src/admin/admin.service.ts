@@ -54,7 +54,7 @@ export class AdminService {
         _sum: { commissionUGX: true },
       }),
       this.prisma.payout.count({ where: { status: { in: ['REQUESTED', 'APPROVED'] } } }),
-      this.prisma.user.count(),
+      this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.enquiry.count({ where: { createdAt: { gte: new Date(Date.now() - 30 * 864e5) } } }),
       this.prisma.auditLog.findMany({
         orderBy: { createdAt: 'desc' },
@@ -137,8 +137,8 @@ export class AdminService {
       this.prisma.enquiry.count({ where: { createdAt: inPeriod } }),
       this.prisma.enquiry.count({ where: { createdAt: inBefore } }),
       this.prisma.enquiry.count({ where: { createdAt: inPeriod, status: 'NEW' } }),
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { createdAt: inPeriod } }),
+      this.prisma.user.count({ where: { deletedAt: null } }),
+      this.prisma.user.count({ where: { createdAt: inPeriod, deletedAt: null } }),
       this.prisma.school.count({ where: { status: { not: 'DRAFT' }, createdAt: inPeriod } }),
       this.prisma.institution.count({ where: { status: { not: 'DRAFT' }, createdAt: inPeriod } }),
       this.prisma.school.groupBy({ by: ['status'], _count: { _all: true } }),
@@ -196,7 +196,7 @@ export class AdminService {
            leads AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n FROM "Enquiry"
                       WHERE "createdAt" >= ${from} GROUP BY 1),
            people AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n FROM "User"
-                       WHERE "createdAt" >= ${from} GROUP BY 1),
+                       WHERE "createdAt" >= ${from} AND "deletedAt" IS NULL GROUP BY 1),
            listed AS (SELECT ${day('"createdAt"')} AS d, count(*)::int AS n
                         FROM (SELECT "createdAt" FROM "School" WHERE status <> 'DRAFT' AND "createdAt" >= ${from}
                               UNION ALL
@@ -217,6 +217,7 @@ export class AdminService {
 
   async users(q: { q?: string; role?: string; status?: string; page?: number }) {
     const where: Prisma.UserWhereInput = {
+      deletedAt: null,
       ...(q.q && {
         OR: [
           { name: { contains: q.q, mode: 'insensitive' } },
@@ -245,15 +246,31 @@ export class AdminService {
           isPhoneVerified: true,
           lastLoginAt: true,
           createdAt: true,
+          memberships: {
+            select: { school: { select: { name: true } }, institution: { select: { name: true } } },
+          },
+          _count: { select: { orders: { where: { status: 'PAID' } } } },
         },
       }),
     ]);
-    return { total, page, pageSize: PAGE, items: rows };
+    return {
+      total,
+      page,
+      pageSize: PAGE,
+      items: rows.map(({ memberships, _count, ...u }) => ({
+        ...u,
+        runs: memberships.flatMap((m) => m.school?.name ?? m.institution?.name ?? []),
+        paid: _count.orders,
+      })),
+    };
   }
 
   async updateUser(admin: RequestUser, id: string, input: { role?: Role; status?: UserStatus }) {
     if (id === admin.id) throw new BadRequestException('You cannot change your own account here');
-    const before = await this.prisma.user.findUnique({ where: { id }, select: { role: true, status: true } });
+    const before = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: { role: true, status: true },
+    });
     if (!before) throw new NotFoundException('User not found');
     const u = await this.prisma.user.update({
       where: { id },

@@ -360,6 +360,27 @@ export class MarketingService {
     return { ok: true };
   }
 
+  /** Take a finished SMS off the list. Who agreed and who said stop (SmsContact) always stays. */
+  async remove(admin: RequestUser, id: string) {
+    const c = await this.prisma.smsCampaign.findUnique({
+      where: { id },
+      select: { body: true, status: true, createdAt: true },
+    });
+    if (!c) throw new NotFoundException('SMS not found');
+    const r = await this.prisma.smsCampaign.deleteMany({
+      where: { id, status: { in: ['DONE', 'CANCELLED'] } },
+    });
+    if (!r.count) throw new ConflictException('This SMS is still going out. Stop it first.');
+    await this.audit.log({
+      actorId: admin.id,
+      entity: 'SmsCampaign',
+      entityId: id,
+      action: 'delete',
+      before: c,
+    });
+    return { ok: true };
+  }
+
   /** May news go out now? 7:00 to 18:00 in Kampala (UTC+3, no summer time). */
   static open(now = new Date()) {
     const hour = (now.getUTCHours() + 3) % 24;

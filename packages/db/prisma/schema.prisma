@@ -350,6 +350,8 @@ model User {
   failedLoginCount Int        @default(0)
   lockedUntil      DateTime?
   lastLoginAt      DateTime?
+  /// Deleted by the super admin; the empty row stays because payments, materials or answers hang on it
+  deletedAt        DateTime?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 

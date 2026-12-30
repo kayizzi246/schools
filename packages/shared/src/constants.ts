@@ -91,6 +91,20 @@ export const FACILITIES = [
   { slug: 'dormitories', name: 'Dormitories' },
   { slug: 'kitchen', name: 'Kitchen & dining' },
   { slug: 'school-farm', name: 'School farm' },
+  // The owner's list (2026-12-30).
+  { slug: 'brass-band', name: 'Brass band' },
+  { slug: 'jazz-band', name: 'Jazz band' },
+  { slug: 'school-vans', name: 'School vans' },
+  { slug: 'bakery', name: 'Bakery' },
+  { slug: 'football-pitch', name: 'Football pitch' },
+  { slug: 'basketball-pitch', name: 'Basketball pitch' },
+  { slug: 'volleyball-pitch', name: 'Volleyball pitch' },
+  { slug: 'standby-generator', name: 'Standby generator' },
+  { slug: 'school-canteen', name: 'School canteen' },
+  { slug: 'hostel', name: 'Hostel' },
+  { slug: 'perimeter-wall-fence', name: 'Perimeter wall / fence' },
+  { slug: 'purified-drinking-water', name: 'Purified drinking water' },
+  { slug: 'flushing-toilets', name: 'Flushing toilets' },
 ] as const;
 
 export const FACULTIES = [

@@ -154,9 +154,12 @@ test('AT-06 lowest price is ascending across pages 1 and 2', async ({ request })
   // Pages are checked through the same API the page renders from, so this does not depend on the page size on phones.
   const one = await (await request.get(`${API}/search?category=schools&sort=price_asc&page=1`)).json();
   const two = await (await request.get(`${API}/search?category=schools&sort=price_asc&page=2`)).json();
-  const fees = [...one.results, ...two.results].map((r: { feesFrom: number }) => r.feesFrom);
+  const fees = [...one.results, ...two.results].map((r: { feesFrom: number | null }) => r.feesFrom);
   expect(fees.length).toBeGreaterThan(20);
-  expect(fees).toEqual([...fees].sort((x, y) => x - y));
+  // Schools that have not given their fees come last.
+  const last = (x: number | null) => x ?? Infinity;
+  expect(fees.map(last)).toEqual(fees.map(last).sort((x, y) => (x === y ? 0 : x - y)));
+  expect(fees[0]).not.toBeNull();
 });
 
 test('AT-06 lowest price on the page', async ({ page }) => {

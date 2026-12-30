@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import ExcelJS from 'exceljs';
+import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createTestApp, FakeSms, loginAs } from './helpers';
 
@@ -133,6 +134,7 @@ describe('Admin adds schools (e2e)', () => {
         lat: 0.33,
         lng: 32.58,
         facilities: [facility.slug],
+        otherFacilities: ['Zebra crossing'],
       })
       .expect(200);
     const url = 'https://youtu.be/abcdefghijk';
@@ -157,7 +159,10 @@ describe('Admin adds schools (e2e)', () => {
       videoUrl: url,
       canApply: true,
       isFeatured: false,
-      facilities: [{ slug: facility.slug, name: facility.name }],
+      facilities: [
+        { slug: facility.slug, name: facility.name },
+        { slug: 'own-zebra-crossing', name: 'Zebra crossing' },
+      ],
     });
     expect(shown.results).toHaveLength(1);
 
@@ -168,6 +173,38 @@ describe('Admin adds schools (e2e)', () => {
     const s = await prisma.school.findUniqueOrThrow({ where: { id } });
     expect(s.planCode).toBe('FREE');
     expect(s.freeFeatures.sort()).toEqual(['chat', 'map', 'results', 'subjects']);
+  });
+
+  it('a school from the old site has no "Verified" badge until somebody of the school claims it', async () => {
+    const district = await prisma.district.findFirstOrThrow({ where: { slug: 'kampala' } });
+    const s = await prisma.school.create({
+      data: {
+        name: `Unclaimed ${tag} School`,
+        slug: `unclaimed-${Date.now()}`,
+        districtId: district.id,
+        levels: ['PRIMARY'],
+        boardingType: 'DAY',
+        curricula: ['UNEB'],
+        status: 'VERIFIED',
+        verifiedAt: new Date(),
+        needsClaim: true,
+      },
+    });
+    const http = request(app.getHttpServer());
+    const badges = async (n: number) => {
+      const page = (await http.get(`/schools/${s.slug}`).expect(200)).body;
+      // Another address each time: answers of the search are kept for a moment.
+      const list = (
+        await http.get('/search').query({ category: 'schools', q: s.name, radiusKm: n }).expect(200)
+      ).body;
+      const row = list.results.find((x: { id: string }) => x.id === s.id);
+      return [page.verified, page.badge, row.verified];
+    };
+    expect(await badges(5)).toEqual([true, false, false]); // live and found, only without the badge
+    const anyone = await prisma.user.findFirstOrThrow({ where: { role: 'LEARNER' } });
+    await prisma.membership.create({ data: { userId: anyone.id, schoolId: s.id, role: 'OWNER' } });
+    expect(await badges(10)).toEqual([true, true, true]);
+    await prisma.school.delete({ where: { id: s.id } });
   });
 
   it('keeps A-Level Arts and Sciences apart, sorted by the letters until somebody chooses', async () => {

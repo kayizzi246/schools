@@ -110,7 +110,7 @@ export interface FileInstitute {
 
 export interface LeftOut {
   name: string;
-  reason: 'No district' | 'Twice in the file' | 'No name';
+  reason: 'No district' | 'Twice in the file' | 'No name' | 'More than one page here has this name';
 }
 export interface AccessFile {
   schools: FileSchool[];
@@ -146,6 +146,19 @@ export const sameName = (v: unknown): string =>
     .replace(/ ps /g, ' primary school ')
     .replace(/ sss? /g, ' secondary school ')
     .replace(/ st /g, ' saint ')
+    .trim();
+
+/** One school under its different spellings: "Seeta H.S", "SEETA HIGH SCHOOL". */
+export const nameKey = (name: string): string =>
+  ` ${sameName(name)} `
+    .replace(/ h s(?= )/g, ' high school')
+    .replace(/ s s s?(?= )/g, ' secondary school')
+    .replace(/ (sec|sen sec|senior secondary)(?= )/g, ' secondary')
+    .replace(/ (sch|scho|schoo)(?= )/g, ' school')
+    .replace(/ p s(?= )/g, ' primary school')
+    .replace(/ hs(?= )/g, ' high school')
+    .replace(/ school(?= )/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
 
 const list = (v: unknown, max = 60): string[] =>

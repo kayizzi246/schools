@@ -251,6 +251,11 @@ export class ClaimService {
       );
       return u;
     });
+    // The page now has its "Verified" badge, also when it came from the old site.
+    if (kind === 'school') {
+      const { slug } = await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { slug: true } });
+      this.audit.revalidate([`school:${slug}`, 'listings']);
+    }
     return user;
   }
 }

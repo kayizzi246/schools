@@ -318,7 +318,7 @@ function school(r: SchoolResult): RowData {
   return {
     href: `/schools/${r.slug}`,
     kindLabel: 'School',
-    verified: true,
+    verified: r.verified,
     subtitle: (
       <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
         <MapPin className="size-3.5 shrink-0" aria-hidden />

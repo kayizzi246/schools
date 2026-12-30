@@ -322,6 +322,10 @@ export class AdminService {
       action: 'assign_owner',
       after: { userId: user.id, phone },
     });
+    if (kind === 'school') {
+      const { slug } = await this.prisma.school.findUniqueOrThrow({ where: { id }, select: { slug: true } });
+      this.audit.revalidate([`school:${slug}`, 'listings']);
+    }
     return { ok: true, owner: { id: user.id, name: user.name } };
   }
 

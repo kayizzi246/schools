@@ -168,7 +168,9 @@ export const schoolProfileFields = z.object({
   foundedYear: listingBase.foundedYear.optional(),
   studentsCount: listingBase.studentsCount.optional(),
   registrationNo: optText(60).optional(),
-  facilities: z.array(z.string().max(60)).max(40).optional(),
+  /** Ticked in the list (slugs), and the school's own that are not in it (names). Left out: they stay as saved. */
+  facilities: z.array(z.string().max(60)).max(100).optional(),
+  otherFacilities: names(20).optional(),
 });
 type SchoolFieldValues = z.infer<typeof schoolProfileFields>;
 /** The type and the category are needed; older requests give the levels and the boarding type instead. */

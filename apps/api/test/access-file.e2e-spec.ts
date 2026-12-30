@@ -94,6 +94,41 @@ describe('Access file upload (e2e)', () => {
     expect((await prisma.school.findUniqueOrThrow({ where: { id: one.id } })).phone).toBe('+256772999999');
   });
 
+  it('a school that is here already by name only gets what is missing', async () => {
+    await clear();
+    const admin = await loginAs(app, sms, '+256700000010');
+    const send = () => admin.post('/admin/schools/upload').attach('file', file, 'schools.accdb').expect(201);
+    const district = await prisma.district.findUniqueOrThrow({ where: { slug: 'buyende' } });
+    const mine = await prisma.school.create({
+      data: {
+        name: 'ZZ TEST HILL P/S',
+        slug: 'zz-test-hill-old',
+        districtId: district.id,
+        levels: ['PRIMARY'],
+        boardingType: 'DAY',
+        categoryKnown: false,
+        curricula: ['UNEB'],
+        phone: '+256772555555',
+        status: 'VERIFIED',
+      },
+    });
+    expect((await send()).body.schools).toMatchObject({ total: 3, new: 2, changed: 1 });
+    const now = await prisma.school.findUniqueOrThrow({ where: { id: mine.id }, include: { fees: true } });
+    // Filled in: what was empty. Kept: name, phone, levels and our own number.
+    expect(now).toMatchObject({
+      religion: 'ANGLICAN',
+      bursarPhone: '+256772000102',
+      minFeeUGX: 270000,
+      name: 'ZZ TEST HILL P/S',
+      phone: '+256772555555',
+      levels: ['PRIMARY'],
+      schoolNo: mine.schoolNo,
+    });
+    expect(now.fees).toHaveLength(2);
+    expect((await send()).body.schools).toMatchObject({ new: 0, changed: 0, same: 3 });
+    await prisma.school.deleteMany({ where: { id: mine.id } });
+  });
+
   it('is for the super admin only, and says so when the file is broken', async () => {
     const mod = await loginAs(app, sms, '+256700000009');
     await mod.post('/admin/schools/upload/preview').attach('file', file, 'schools.accdb').expect(403);

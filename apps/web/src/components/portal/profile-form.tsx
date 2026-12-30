@@ -75,6 +75,7 @@ import { SectionJump } from '@/components/dashboard/section-jump';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { featureIcon } from '@/lib/feature-icons';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
 import { PlanGate } from './plan-lock';
@@ -116,6 +117,7 @@ const LIST_FIELDS = [
   'vocationalSubjects',
   'academicUnits',
   'awards',
+  'otherFacilities',
 ] as const;
 const toList = (v: unknown) =>
   String(v ?? '')
@@ -168,6 +170,8 @@ const EMPTY: Record<Kind, Form> = {
     vocationalSubjects: '',
     bursarPhone: '',
     directorPhone: '',
+    facilities: [],
+    otherFacilities: '',
   },
   institution: {
     name: '',
@@ -360,9 +364,7 @@ export function ProfileForm({
           plan={plan}
           head={head}
           districts={lists.data?.districts ?? []}
-          facilities={
-            mode === 'admin' || Array.isArray(initial?.facilities) ? (lists.data?.facilities ?? []) : []
-          }
+          facilities={lists.data?.facilities ?? []}
         />
       )}
       {kind === 'institution' && (
@@ -692,9 +694,18 @@ function SchoolParts({
   /** Between "School" and "Bursaries & UNEB". */
   fees?: React.ReactNode;
   districts: { slug: string; name: string }[];
-  /** To tick; empty for a school's own team: only the super admin fills them in (owner, 2026-12-29). */
+  /** To tick, by the school's team and the super admin (owner, 2026-12-30). */
   facilities: { slug: string; name: string }[];
 }) {
+  const ticked = (f.facilities as string[]) ?? [];
+  /** One that is in the list is ticked there, not added a second time. */
+  const addOther = (v: string) => {
+    const inList = (name: string) => facilities.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    const names = toList(v);
+    const found = names.flatMap((n) => inList(n)?.slug ?? []);
+    if (found.length) set('facilities')([...new Set([...ticked, ...found])]);
+    set('otherFacilities')(names.filter((n) => !inList(n)).join(', '));
+  };
   // A primary school has just "Subjects"; until a type is chosen the box reads O-Level.
   const levels = levelsOf(f);
   const oLevel = !levels.length || levels.includes('O_LEVEL');
@@ -783,13 +794,21 @@ function SchoolParts({
         {facilities.length > 0 && (
           <CheckGroup
             legend="Facilities"
-            columns={4}
-            options={facilities.map((x) => ({ value: x.slug, label: x.name }))}
-            value={(f.facilities as string[]) ?? []}
+            columns={3}
+            options={facilities.map((x) => ({ value: x.slug, label: x.name, icon: featureIcon(x.name) }))}
+            value={ticked}
             onChange={set('facilities')}
             error={errors.facilities}
           />
         )}
+        <TagField
+          label="Other facilities"
+          value={f.otherFacilities as string}
+          onChange={addOther}
+          error={errors.otherFacilities}
+          placeholder="e.g. Chess room"
+          hint="Not in the list? Type it and press Enter."
+        />
       </FormSection>
 
       {fees}

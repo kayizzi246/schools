@@ -54,8 +54,27 @@ describe('Dashboards (e2e)', () => {
         ...profile,
         phone: '0772000111',
         description: 'A friendly day primary school with small classes and a big library.',
+        facilities: ['library', 'brass-band', 'not-in-the-list'],
+        otherFacilities: ['Chess room', 'chess room', 'BAKERY'],
       })
       .expect(200);
+    // The team ticks facilities and adds its own; one that is in the list is ticked there (owner, 2026-12-30).
+    const facilities = async () => {
+      const p = (await agent.get('/manage/school').expect(200)).body.profile;
+      return [[...p.facilities].sort(), p.otherFacilities.map((x: string) => x.toLowerCase())];
+    };
+    expect(await facilities()).toEqual([['bakery', 'brass-band', 'library'], ['chess room']]);
+    // Left out of the request: they stay.
+    const { facilities: _, ...rest } = profile;
+    await agent
+      .patch('/manage/school/profile')
+      .send({
+        ...rest,
+        phone: '0772000111',
+        description: 'A friendly day primary school with small classes.',
+      })
+      .expect(200);
+    expect(await facilities()).toEqual([['bakery', 'brass-band', 'library'], ['chess room']]);
     await agent.post('/manage/school/submit').expect(201);
 
     const mod = await loginAs(app, sms, MODERATOR);

@@ -5,7 +5,7 @@ const ITEMS: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: ShieldCheck,
     title: 'Verified',
-    text: 'Every school',
+    text: 'See the green tick',
   },
   {
     icon: Search,

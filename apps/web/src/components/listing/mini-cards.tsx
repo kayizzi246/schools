@@ -23,6 +23,7 @@ export function SchoolMiniCard({
     imageUrl: string | null;
     logoUrl?: string | null;
     featured?: boolean;
+    verified?: boolean;
   };
 }) {
   return (
@@ -34,7 +35,7 @@ export function SchoolMiniCard({
         d={{
           href: `/schools/${s.slug}`,
           kindLabel: 'School',
-          verified: true,
+          verified: s.verified,
           subtitle: (
             <span className="inline-flex items-center gap-1">
               <MapPin className="size-3.5" aria-hidden />

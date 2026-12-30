@@ -12,6 +12,7 @@ import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUrl } from '../storage/storage.util';
+import { hasBadge } from '../listings/badge';
 
 type Kind = 'school' | 'institution';
 export const BURSARY_PAGE_SIZE = 20;
@@ -160,7 +161,16 @@ export class BursariesService {
         orderBy: [{ deadline: { sort: 'asc', nulls: 'last' } }, { publishedAt: 'desc' }],
         skip: (p.page - 1) * BURSARY_PAGE_SIZE,
         take: BURSARY_PAGE_SIZE,
-        include: { school: providerSelect, institution: providerSelect },
+        include: {
+          school: {
+            select: {
+              ...providerSelect.select,
+              needsClaim: true,
+              _count: { select: { memberships: true } },
+            },
+          },
+          institution: providerSelect,
+        },
       }),
       ...BURSARY_LEVELS.map((level) =>
         this.prisma.bursary.count({ where: { AND: [base, { levels: { has: level } }] } }),
@@ -190,6 +200,7 @@ export class BursariesService {
             (open &&
               prov && {
                 kind: b.school ? ('school' as const) : ('institution' as const),
+                verified: b.school ? hasBadge(b.school) : true,
                 name: prov.name,
                 slug: prov.slug,
                 district: prov.district.name,

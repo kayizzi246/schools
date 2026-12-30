@@ -169,21 +169,19 @@ test('school, university and course pages: the name comes above the photos', asy
   }
 });
 
-test('school page: photos like a product gallery, reviews after the contact details', async ({ page }) => {
+test('school page: photos in a grid, reviews after the contact details', async ({ page }) => {
   await page.goto('/schools');
   await page.getByTestId('result-card').first().locator('h3 a').click();
   const photos = page.getByRole('region', { name: 'Photos' });
-  const small = photos.getByRole('list', { name: 'Choose a photo' }).getByRole('button');
-  await small.nth(1).click();
-  await expect(small.nth(1)).toHaveAttribute('aria-current', 'true');
-  await expect(photos.getByText(/^Photo 2 \/ \d+$/)).toBeVisible();
-  // The large picture opens the full-screen viewer on the same photo.
-  await photos.getByRole('button', { name: /^Open photo/ }).click();
+  const tiles = photos.getByRole('button', { name: /^Open photo/ });
+  await expect(tiles.nth(1)).toBeVisible();
+  // Any photo opens the full-screen viewer on itself.
+  await tiles.nth(1).click();
   const viewer = page.getByRole('dialog');
   await expect(viewer.getByText(/^2 \/ \d+$/)).toBeVisible();
   await viewer.getByRole('button', { name: 'Next photo' }).click();
   await viewer.getByRole('button', { name: 'Close photos' }).click();
-  await expect(small.nth(2)).toHaveAttribute('aria-current', 'true');
+  await expect(tiles.nth(1)).toBeFocused();
 
   const top = async (name: string) =>
     (await page.getByRole('heading', { level: 2, name, exact: true }).boundingBox())!.y;

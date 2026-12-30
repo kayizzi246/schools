@@ -262,7 +262,14 @@ describe('school form (the lists of the Access form)', () => {
   });
   it('leaves out what the form no longer asks, so it stays as saved', () => {
     const r = schoolProfileSchema.parse({ ...base, type: 'PRIMARY_SCHOOL', category: 'MIXED_DAY' });
-    for (const k of ['description', 'foundedYear', 'studentsCount', 'registrationNo', 'facilities'])
+    for (const k of [
+      'description',
+      'foundedYear',
+      'studentsCount',
+      'registrationNo',
+      'facilities',
+      'otherFacilities',
+    ])
       expect(r).not.toHaveProperty(k);
     expect(r).toMatchObject({ country: 'UGANDA', bursarPhone: null });
   });

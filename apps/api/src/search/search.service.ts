@@ -480,7 +480,7 @@ export class SearchService {
         rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, CASE WHEN s."categoryKnown" THEN s."boardingType"::text ELSE '' END AS "boardingType", CASE WHEN s."categoryKnown" THEN s.gender::text ELSE '' END AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, d.name AS district, s.address,
             ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
-            s."logoKey",
+            s."logoKey", (NOT s."needsClaim" OR EXISTS (SELECT 1 FROM "Membership" m WHERE m."schoolId" = s.id)) AS badge,
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
         order: this.orderBy(ctx, {
@@ -513,7 +513,7 @@ export class SearchService {
       gender: r.gender as string,
       curricula: r.curricula as string[],
       feesFrom: r.feesFrom === null ? null : Number(r.feesFrom),
-      verified: true,
+      verified: Boolean(r.badge),
     }));
     return { total, results };
   }

@@ -408,6 +408,13 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
             ['UNEB ranking', text(p.unebRanking)],
             ['Combination type', p.combType ? label(String(p.combType)) : null],
             ['Vocational status', p.vocationalStatus ? label(String(p.vocationalStatus)) : null],
+            [
+              'Facilities',
+              [
+                ...list(p.facilities).map((x) => FACILITIES.find((y) => y.slug === x)?.name ?? label(x)),
+                ...list(p.otherFacilities),
+              ].join(', ') || null,
+            ],
             ['Address', text(p.address)],
             ['School email', text(p.email)],
             ['School website', text(p.website)],

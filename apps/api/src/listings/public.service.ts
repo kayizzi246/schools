@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type TargetType } from '@edu/db';
-import { FACULTIES, categoryLabel, instituteLabel, shownSchoolPlan } from '@edu/shared';
+import { FACULTIES, categoryLabel, instituteLabel, shownSchoolPlan, slugify } from '@edu/shared';
 import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { publicUrl } from '../storage/storage.util';
+import { hasBadge } from './badge';
 import { PLATFORM_SELLER } from '../auth/ownership.service';
 
 /** Public reviewer name: first name + last-name initial ("Grace N."). */
@@ -125,6 +126,7 @@ export class PublicService {
         activities: { orderBy: { sortOrder: 'asc' } },
         results: { orderBy: [{ exam: 'asc' }, { year: 'desc' }] },
         facilities: { orderBy: { name: 'asc' }, select: { slug: true, name: true } },
+        _count: { select: { memberships: true } },
       },
     });
     if (!s || (s.status !== 'VERIFIED' && !(await this.canPreview(user, 'school', s.id))))
@@ -148,6 +150,8 @@ export class PublicService {
       take: 3,
       select: {
         id: true,
+        needsClaim: true,
+        _count: { select: { memberships: true } },
         slug: true,
         name: true,
         logoKey: true,
@@ -201,6 +205,7 @@ export class PublicService {
       canApply: plan.applications,
       canChat: plan.chat,
       verified: s.status === 'VERIFIED',
+      badge: s.status === 'VERIFIED' && hasBadge(s),
       verifiedAt: s.verifiedAt,
       isFeatured: s.isFeatured && (!s.featuredUntil || s.featuredUntil > new Date()),
       logoUrl: s.logoKey ? publicUrl(s.logoKey) : null,
@@ -214,7 +219,11 @@ export class PublicService {
           facilitySlug: s.photos[i]!.facility?.slug ?? null,
         }))
         .slice(0, plan.photos),
-      facilities: s.facilities,
+      // Those of our list and the school's own, together.
+      facilities: [
+        ...s.facilities,
+        ...s.otherFacilities.map((name) => ({ slug: `own-${slugify(name)}`, name })),
+      ].sort((a, b) => a.name.localeCompare(b.name)),
       subjectsOLevel: plan.subjects ? s.subjectsOLevel : [],
       combinationsALevel: plan.subjects ? s.combinationsALevel : [],
       combinationsArts: plan.subjects ? s.combinationsArts : [],
@@ -254,6 +263,7 @@ export class PublicService {
       reviews: await this.reviews('SCHOOL', s.id),
       similar: similar.map((x) => ({
         id: x.id,
+        verified: hasBadge(x),
         slug: x.slug,
         name: x.name,
         rating: x.avgRating,

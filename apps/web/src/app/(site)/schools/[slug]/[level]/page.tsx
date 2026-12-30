@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: (await isEmpty({ category: 'schools', where: r.d.slug, level: r.level }))
       ? { index: false, follow: true }
       : undefined,
-    description: `Verified ${label(r.level).toLowerCase()} schools in ${r.d.name}, Uganda. Compare fees, boarding, reviews and admissions.`,
+    description: `${label(r.level)} schools in ${r.d.name}, Uganda. Compare fees, boarding, reviews and admissions.`,
     alternates: { canonical: `/schools/${slug}/${level}` },
   };
 }
@@ -37,7 +37,7 @@ export default async function DistrictLevelPage({ params }: Props) {
   return (
     <SeoLanding
       title={`${label(r.level)} schools in ${r.d.name}`}
-      intro={`${data.total} verified ${label(r.level).toLowerCase()} schools in ${r.d.name}. Compare fees per term, day or boarding, and reviews from parents.`}
+      intro={`${data.total} ${label(r.level).toLowerCase()} schools in ${r.d.name}. Compare fees per term, day or boarding, and reviews from parents.`}
       data={data}
       params={p}
     />

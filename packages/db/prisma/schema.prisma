@@ -494,6 +494,10 @@ model School {
   combinationsALevel String[]                              @default([])
   /// Those of combinationsALevel that are Arts; the others are Sciences
   combinationsArts   String[]                              @default([])
+  /// From the owner's old site: no "Verified" badge until the school has a team (owner, 2026-12-30)
+  needsClaim         Boolean                               @default(false)
+  /// Facilities the school typed itself, not in the shared list
+  otherFacilities    String[]                              @default([])
   vocationalSubjects String[]                              @default([])
   /// Public school profile / prospectus PDF (public bucket)
   /// Square logo shown in the profile header and on listing cards (public bucket).

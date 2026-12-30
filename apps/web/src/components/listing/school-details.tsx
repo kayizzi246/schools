@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { COMBINATIONS, label } from '@edu/shared';
+import { featureIcon } from '@/lib/feature-icons';
 
 /**
  * The school's own answers on its public page: every field of the owner's Access file (2026-12-28: "don't leave out any
@@ -99,6 +100,30 @@ export function SchoolDetails({
         </div>
       ))}
     </dl>
+  );
+}
+
+/** What the school has, right after its details and in the same look (owner, 2026-12-30). */
+export function SchoolFacilities({ items }: { items: { slug: string; name: string }[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 rounded-[20px] bg-[#f3f6f4] p-3.5 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-4 sm:p-5">
+      {items.map((f) => {
+        const Icon = featureIcon(f.name);
+        return (
+          <li key={f.slug} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span
+              className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-navy sm:size-11"
+              aria-hidden
+            >
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 text-[15px] leading-snug font-bold break-words text-ink sm:text-[16px]">
+              {f.name}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

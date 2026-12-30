@@ -13,6 +13,7 @@ import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  nameKey,
   readTables,
   sameName,
   tablesOf,
@@ -53,6 +54,21 @@ export function changesOf(data: Record<string, unknown>, now: Record<string, unk
   // Without an answer in the file, "day" and "mixed" are only stand-ins.
   if (data.categoryKnown === false)
     for (const k of ['categoryKnown', 'boardingType', 'gender']) delete out[k];
+  return out;
+}
+
+/**
+ * A page that is here under the same name but did not come from this file (added by hand, or from the old site): only what
+ * is empty there is filled in (owner, 2026-12-30). What it says already stays.
+ */
+export function missingOf(data: Record<string, unknown>, now: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) if (!isEmpty(v) && isEmpty(now[k])) out[k] = v;
+  // Which are Arts goes with the list itself.
+  if (!('combinationsALevel' in out)) delete out.combinationsArts;
+  // "Day" and "mixed" are only stand-ins until somebody says so.
+  if (data.categoryKnown === true && now.categoryKnown === false)
+    for (const k of ['categoryKnown', 'boardingType', 'gender']) out[k] = data[k];
   return out;
 }
 
@@ -122,12 +138,29 @@ export class AccessImportService {
       now: N[],
       noOf: (n: N) => number | null,
       rowNo: (r: R) => number,
-      extra: (r: R, n: N) => boolean,
+      extra: (r: R, n: N, fill: boolean) => boolean,
     ) => {
       const byNo = new Map(now.map((n) => [noOf(n), n]));
-      const byName = new Map(now.map((n) => [`${sameName(n.name)}|${n.districtId}`, n]));
+      // Pages with the name of a row that did not come from this file. One page is never taken for two rows.
+      const numbers = new Set<number | null>(rows.map(rowNo));
+      const byName = new Map<string, N[]>();
+      for (const n of now) {
+        if (numbers.has(noOf(n))) continue;
+        const key = `${nameKey(n.name)}|${n.districtId}`;
+        byName.set(key, [...(byName.get(key) ?? []), n]);
+      }
+      const taken = new Map<N, R>();
+      const named = (r: R) =>
+        byName.get(`${nameKey(r.data.name)}|${districts.get(r.district ?? '')?.id}`) ?? [];
+      // The same phone number settles which one it is, so those choose first.
+      for (const r of rows) {
+        if (byNo.has(rowNo(r)) || !r.data.phone) continue;
+        const n = named(r).find((x) => x.phone === r.data.phone && !taken.has(x));
+        if (n) taken.set(n, r);
+      }
+      const chosen = new Map([...taken].map(([n, r]) => [r, n]));
       const add: (R & { districtId: string; districtName: string })[] = [];
-      const change: { row: R; now: N; data: Record<string, unknown> }[] = [];
+      const change: { row: R; now: N; data: Record<string, unknown>; fill: boolean }[] = [];
       const c: Counts = { total: 0, new: 0, changed: 0, same: 0, managed: 0 };
       for (const r of rows) {
         const d = districts.get(r.district ?? '');
@@ -137,23 +170,28 @@ export class AccessImportService {
         }
         c.total++;
         const mine = byNo.get(rowNo(r));
-        const twin = mine ?? byName.get(`${sameName(r.data.name)}|${d.id}`);
+        const free = mine || chosen.has(r) ? [] : named(r).filter((n) => !taken.has(n));
+        if (free.length > 1) {
+          f.leftOut.push({ name: r.data.name, reason: 'More than one page here has this name' });
+          continue;
+        }
+        const twin = mine ?? chosen.get(r) ?? free[0];
+        if (twin && !mine) taken.set(twin, r);
         if (!twin) {
           c.new++;
           add.push({ ...r, districtId: d.id, districtName: d.name });
         } else if (twin._count.memberships) c.managed++;
-        else if (!mine)
-          c.same++; // added by hand before, under our own number
         else {
-          const data = changesOf(
-            { ...(r.data as Record<string, unknown>), districtId: d.id },
-            twin as unknown as Record<string, unknown>,
-          );
+          const fill = !mine;
+          const saved = twin as unknown as Record<string, unknown>;
+          const data = fill
+            ? missingOf(r.data as Record<string, unknown>, saved)
+            : changesOf({ ...(r.data as Record<string, unknown>), districtId: d.id }, saved);
           // Arts or Sciences may have been sorted by hand: only new combinations are sorted again.
           if (!('combinationsALevel' in data)) delete data.combinationsArts;
-          if (Object.keys(data).length || extra(r, twin)) {
+          if (Object.keys(data).length || extra(r, twin, fill)) {
             c.changed++;
-            change.push({ row: r, now: twin, data });
+            change.push({ row: r, now: twin, data, fill });
           } else c.same++;
         }
       }
@@ -165,7 +203,7 @@ export class AccessImportService {
       schoolsNow,
       (n) => n.schoolNo,
       (r) => r.schoolNo,
-      (r, n) => newFees(r, n.fees),
+      (r, n, fill) => newFees(r, n.fees, fill),
     );
     const institutions = sort(
       f.institutes,
@@ -256,8 +294,8 @@ export class AccessImportService {
     }
     for (const part of chunks(schools.change)) {
       await this.prisma.$transaction(async (tx) => {
-        for (const { row, now, data } of part) {
-          const fees = newFees(row, now.fees);
+        for (const { row, now, data, fill } of part) {
+          const fees = newFees(row, now.fees, fill);
           if (fees) {
             await tx.schoolFee.deleteMany({ where: { schoolId: now.id, year } });
             await tx.schoolFee.createMany({ data: feeRows(now.id, row) });
@@ -369,9 +407,14 @@ export class AccessImportService {
 
 const BIG = { timeout: 60_000, maxWait: 10_000 };
 
-/** The fees of the file, when they are not the ones saved last. */
-function newFees(r: FileSchool, now: { classLabel: string; tuitionUGX: number; year: number }[]) {
+/** The fees of the file, when they are not the ones saved last. `fill`: only when the page has none at all. */
+function newFees(
+  r: FileSchool,
+  now: { classLabel: string; tuitionUGX: number; year: number }[],
+  fill: boolean,
+) {
   if (!r.fees.length) return false;
+  if (fill) return !now.length;
   const latest = Math.max(0, ...now.map((f) => f.year));
   const had = now.filter((f) => f.year === latest);
   return !(

@@ -40,3 +40,6 @@ Thumbs.db
 
 # Playwright cached sessions
 apps/web/e2e/.auth/
+
+# data read from other sites (names and phone numbers): never in git
+imports/

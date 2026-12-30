@@ -517,6 +517,7 @@ export class AdminSchoolsService {
     source: 'form' | 'upload',
   ) {
     const slug = await this.manage.uniqueSlug('school', `${input.name} ${d.name}`);
+    const own = await this.manage.facilitiesOf(input);
     const id = await this.prisma.$transaction(async (tx) => {
       const s = await tx.school.create({
         data: {
@@ -526,7 +527,8 @@ export class AdminSchoolsService {
           verifiedAt: new Date(),
           // What the super admin puts in shows without a paid plan (owner, 2026-12-29).
           freeFeatures: freeFeaturesAfter('FREE', [], ManageService.profileFeatures(input)),
-          facilities: { connect: (input.facilities ?? []).map((f) => ({ slug: f })) },
+          facilities: { connect: own.listed },
+          otherFacilities: own.others,
         },
         select: { id: true },
       });

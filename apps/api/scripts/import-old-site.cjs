@@ -1,0 +1,280 @@
+// Puts the schools of the owner's old site (iwatsolutions.com, read into a .jsonl file) on this one (owner, 2026-12-30).
+//   node scripts/import-old-site.cjs <schools.jsonl> --dry-run   only says what it would do
+//   node scripts/import-old-site.cjs <schools.jsonl>             does it; can be run again: it finishes what is missing
+//   (dev: pnpm --filter @edu/api import-old-site <file>; build the api first)
+//
+// The rules of the Access upload: new schools are live at once with no owner; a school that is here already only gets
+// what is empty; a school with a team of its own is never changed. Nothing is guessed: day or boarding, or girls and
+// boys, are shown only when both are known. Head teachers' names stay in the file. Logos: afterwards run clean-logos.cjs.
+const fs = require('node:fs');
+const { createPrismaClient } = require('@edu/db');
+const { niceName, typeOfLevels, profileStrength } = require('@edu/shared');
+const { nameKey } = require('../dist/admin/access-file.js');
+
+const SITE = 'https://www.iwatsolutions.com';
+const DISTRICT = { luwero: 'luweero', ssembabule: 'sembabule', kasangati: 'wakiso' };
+const letters = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/\b(city|bomba)\b/g, '')
+    .replace(/[^a-z]/g, '');
+
+function after(lines, label) {
+  const i = lines.indexOf(label);
+  return i < 0 ? null : (lines[i + 1] ?? null);
+}
+
+/** A page of the old site as the columns of a school; `why` when it cannot be used. */
+function read(rec) {
+  const { ld } = rec;
+  const lines = (rec.text ?? '').split('\n').map((l) => l.trim());
+  const name = niceName(String(ld.name).trim().slice(0, 120));
+  if (name.length < 3) return { why: 'No name' };
+  const level = after(lines, 'School level');
+  const more = (after(lines, 'Levels') ?? '').toLowerCase();
+  const rank = (exam) => {
+    const at = lines.findIndex(
+      (l, i) => l === exam && /^20\d\d$/.test(lines[i + 1] ?? '') && lines[i + 2] === 'results',
+    );
+    if (at < 0) return null;
+    const part = lines.slice(at, at + 24);
+    const uganda = part.indexOf('in Uganda');
+    return uganda > 2 && part[uganda - 2] === 'of'
+      ? `${exam} ${lines[at + 1]}: ${part[uganda - 3]} of ${part[uganda - 1]}`
+      : null;
+  };
+  const has = (exam) => lines.some((l, i) => l === exam && lines[i + 2] === 'results');
+  const levels = [];
+  if (/nursery|kindergarten|pre-?primary/i.test(`${level} ${more}`) || /\bnursery\b/i.test(name))
+    levels.push('KINDERGARTEN');
+  if (/^primary/i.test(level ?? '') || /(^|[^-e])primary/.test(more) || has('PLE')) levels.push('PRIMARY');
+  if (/secondary/i.test(level ?? '')) {
+    const a = /a level/.test(more) || has('UACE');
+    // "International" and "Vocational" say the kind of school, not the classes.
+    if (!/level/.test(more) || /o level/.test(more) || has('UCE')) levels.push('O_LEVEL');
+    if (a) levels.push('A_LEVEL');
+  }
+  if (!levels.length) return { why: `Not a school we list (${level ?? 'no level'})` };
+  const day = { Day: 'DAY', Boarding: 'BOARDING', 'Day & boarding': 'BOTH' }[after(lines, 'Day or boarding')];
+  const gender = /\bgirls?\b/i.test(name) ? 'GIRLS' : /\bboys?\b/i.test(name) ? 'BOYS' : null;
+  const phone = String(ld.telephone ?? '').replace(/[^+\d]/g, '');
+  const web = [ld.sameAs ?? []]
+    .flat()
+    .find(
+      (u) =>
+        /^https?:\/\/[^\s]+\.[^\s]+$/.test(u) && !/facebook|twitter|instagram|youtube|tiktok|x\.com/i.test(u),
+    );
+  const place = [ld.address.streetAddress, ld.address.addressLocality].filter(
+    (x) => x && x !== ld.address.addressRegion,
+  );
+  const district = letters(ld.address.addressRegion);
+  return {
+    slug: rec.slug,
+    names: [name, ...(ld.alternateName ?? [])],
+    district: DISTRICT[district] ?? district,
+    districtText: ld.address.addressRegion,
+    logo: typeof ld.logo === 'string' && ld.logo.startsWith(`${SITE}/api/files/`) ? ld.logo : null,
+    data: {
+      name,
+      type: more === 'international' ? 'INTERNATIONAL_SCHOOL' : typeOfLevels(levels),
+      levels,
+      boardingType: day ?? 'DAY',
+      gender: gender ?? 'MIXED',
+      categoryKnown: Boolean(day && gender),
+      curricula: more === 'international' ? [] : ['UNEB'],
+      vocationalStatus: more === 'vocational' ? 'VOCATIONAL' : null,
+      ownership: { Government: 'GOVERNMENT', Private: 'PRIVATE' }[after(lines, 'Ownership')] ?? null,
+      phone: /^\+256\d{9}$/.test(phone) ? phone : null,
+      email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ld.email ?? '') ? ld.email.toLowerCase() : null,
+      website: web && web.length <= 200 ? web : null,
+      // The parish and the sub-county, without saying one name twice.
+      address: [...new Set(place)].join(', ').slice(0, 200) || null,
+      registrationNo: ld.identifier?.value ? `EMIS ${ld.identifier.value}` : null,
+      unebRanking: rank('UACE') ?? rank('UCE') ?? rank('PLE'),
+    },
+  };
+}
+
+const FILL = ['type', 'ownership', 'phone', 'email', 'website', 'address', 'registrationNo', 'unebRanking'];
+const empties = (now, data) =>
+  Object.fromEntries(FILL.filter((k) => now[k] == null && data[k] != null).map((k) => [k, data[k]]));
+
+/** What to add and what to fill in. `now`: the schools on the site. */
+function plan(records, now, districts) {
+  const byLetters = new Map(districts.map((d) => [letters(d.name), d]));
+  const bySlug = new Map(now.map((s) => [s.slug, s]));
+  const byName = new Map(now.map((s) => [`${nameKey(s.name)}|${s.districtId}`, s]));
+  const add = [];
+  const fill = new Map();
+  const logos = [];
+  const out = {};
+  const count = { read: 0, here: 0, team: 0, twice: 0 };
+  const mine = new Map();
+  const leave = (why) => (out[why] = (out[why] ?? 0) + 1);
+  // The fullest page of a school first, so its twin only adds to it.
+  const weight = (r) => FILL.filter((k) => r.data?.[k] != null).length;
+  const rows = records.map(read).sort((a, b) => weight(b) - weight(a));
+  for (const r of rows) {
+    count.read++;
+    if (r.why) {
+      leave(r.why);
+      continue;
+    }
+    const d = byLetters.get(r.district);
+    if (!d) {
+      leave(`District not known: ${r.districtText}`);
+      continue;
+    }
+    const keys = r.names.map((n) => `${nameKey(n)}|${d.id}`);
+    const here = bySlug.get(r.slug) ?? keys.map((k) => byName.get(k)).find(Boolean);
+    if (here) {
+      count.here++;
+      if (here._count.memberships) {
+        count.team++;
+        continue;
+      }
+      const data = { ...empties(here, r.data), ...fill.get(here.id) };
+      if (Object.keys(data).length) fill.set(here.id, data);
+      if (r.logo && !here.logoKey) logos.push({ slug: here.slug, url: r.logo });
+      continue;
+    }
+    // Two pages with one name in a district are one school, unless their numbers say otherwise.
+    const twin = keys.map((k) => mine.get(k)).find(Boolean);
+    const differs = (k) => twin.data[k] && r.data[k] && twin.data[k] !== r.data[k];
+    if (twin && !differs('registrationNo') && !differs('phone')) {
+      count.twice++;
+      Object.assign(twin.data, empties(twin.data, r.data));
+      twin.data.levels = [...new Set([...twin.data.levels, ...r.data.levels])];
+      twin.data.type = typeOfLevels(twin.data.levels);
+      if (r.logo && !twin.logo) twin.logo = r.logo;
+      continue;
+    }
+    const row = { ...r, districtId: d.id };
+    add.push(row);
+    for (const k of keys) if (!mine.has(k)) mine.set(k, row);
+  }
+  for (const r of add) if (r.logo) logos.push({ slug: r.slug, url: r.logo });
+  return { add, fill, logos, count, out };
+}
+
+const score = (d) =>
+  profileStrength({ ...d, photos: 0, hasCover: false, documents: 0, fees: 0, lat: null }, 'school').score;
+
+async function saveLogos(prisma, logos) {
+  const sharp = require('sharp');
+  const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+  const env = process.env;
+  const s3 = new S3Client({
+    region: env.S3_REGION || 'us-east-1',
+    endpoint: env.S3_INTERNAL_ENDPOINT || env.S3_ENDPOINT,
+    forcePathStyle: Boolean(env.S3_INTERNAL_ENDPOINT) || env.S3_FORCE_PATH_STYLE === 'true',
+    credentials: { accessKeyId: env.S3_ACCESS_KEY, secretAccessKey: env.S3_SECRET_KEY },
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+  let saved = 0;
+  let next = 0;
+  const work = async () => {
+    while (next < logos.length) {
+      const { slug, url } = logos[next++];
+      try {
+        const s = await prisma.school.findUnique({ where: { slug }, select: { id: true, logoKey: true } });
+        if (!s || s.logoKey) continue;
+        const r = await fetch(url, { signal: AbortSignal.timeout(40_000) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        // Drawn again as a PNG: only a real picture gets through.
+        const png = await sharp(Buffer.from(await r.arrayBuffer()))
+          .resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true })
+          .png()
+          .toBuffer();
+        const key = `schools/${s.id}/logo/old-site.png`;
+        await s3.send(
+          new PutObjectCommand({
+            Bucket: env.S3_BUCKET_PUBLIC || 'edu-public',
+            Key: key,
+            Body: png,
+            ContentType: 'image/png',
+          }),
+        );
+        await prisma.school.updateMany({ where: { id: s.id, logoKey: null }, data: { logoKey: key } });
+        saved++;
+      } catch (e) {
+        console.warn(`Logo of ${slug}: skipped (${e.message})`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, work));
+  return saved;
+}
+
+async function main() {
+  const DRY = process.argv.includes('--dry-run');
+  const file = process.argv.slice(2).find((a) => !a.startsWith('--'));
+  if (!file) throw new Error('Give the .jsonl file');
+  const prisma = createPrismaClient();
+  // The last line may be half written while the old site is still being read.
+  const records = [
+    ...new Map(
+      fs
+        .readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((l) => {
+          try {
+            return l ? [JSON.parse(l)] : [];
+          } catch {
+            return [];
+          }
+        })
+        .map((r) => [r.slug, r]),
+    ).values(),
+  ];
+  const [now, districts] = await Promise.all([
+    prisma.school.findMany({ include: { _count: { select: { memberships: true } } } }),
+    prisma.district.findMany({ select: { id: true, name: true } }),
+  ]);
+  const p = plan(records, now, districts);
+  console.log(`${p.count.read} pages read; ${now.length} schools here before`);
+  console.log(
+    `New: ${p.add.length}. Here already: ${p.count.here} (${p.fill.size} get something that was empty, ${p.count.team} with their own team are left alone). Twice on the old site: ${p.count.twice}. Logos: ${p.logos.length}`,
+  );
+  for (const [why, n] of Object.entries(p.out)) console.log(`Left out, ${why}: ${n}`);
+  if (!DRY) {
+    for (let i = 0; i < p.add.length; i += 500) {
+      const part = p.add.slice(i, i + 500);
+      await prisma.school.createMany({
+        data: part.map((r) => ({
+          ...r.data,
+          slug: r.slug,
+          districtId: r.districtId,
+          status: 'VERIFIED',
+          needsClaim: true,
+          verifiedAt: new Date(),
+          profileScore: score(r.data),
+        })),
+        skipDuplicates: true,
+      });
+      if (i % 5000 === 0) console.log(`Added ${i + part.length} of ${p.add.length}`);
+    }
+    for (const [id, data] of p.fill) await prisma.school.update({ where: { id }, data });
+    const logos = process.argv.includes('--no-logos') ? 0 : await saveLogos(prisma, p.logos);
+    await prisma.auditLog.create({
+      data: {
+        entity: 'School',
+        entityId: 'old-site',
+        action: 'import_old_site',
+        after: { new: p.add.length, filled: p.fill.size, logos },
+      },
+    });
+    console.log(
+      `Done: ${p.add.length} added, ${p.fill.size} filled in, ${logos} logos. Now run clean-logos.cjs.`,
+    );
+  }
+  await prisma.$disconnect();
+}
+
+module.exports = { read, plan, nameKey };
+if (require.main === module)
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

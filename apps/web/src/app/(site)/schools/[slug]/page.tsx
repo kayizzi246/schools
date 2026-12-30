@@ -17,7 +17,6 @@ import { LocationMap } from '@/components/listing/location-map';
 import {
   ActivitiesBlock,
   Applications,
-  FacilitiesGallery,
   FeesPivot,
   SchoolContact,
   PersonnelGrid,
@@ -39,7 +38,12 @@ import {
 import { ProfileLogo, ProfilePage, profileAction } from '@/components/listing/profile-parts';
 import { FloatingContact } from '@/components/listing/floating-contact';
 import { Reviews, type ReviewsData } from '@/components/listing/reviews';
-import { BursaryNote, SchoolDetails, SchoolSubjects } from '@/components/listing/school-details';
+import {
+  BursaryNote,
+  SchoolDetails,
+  SchoolFacilities,
+  SchoolSubjects,
+} from '@/components/listing/school-details';
 import { CountContacts } from '@/components/listing/count-contacts';
 import { TrackView } from '@/components/listing/track-view';
 import { CompareButton } from '@/components/listing/compare-button';
@@ -71,6 +75,8 @@ interface School {
   name: string;
   status: string;
   verified: boolean;
+  /** The green badge: not on a school from the old site that nobody has claimed. */
+  badge: boolean;
   type: string | null;
   country: string;
   bursariesNote: string | null;
@@ -152,7 +158,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: (await isEmpty({ category: 'schools', where: slug }))
         ? { index: false, follow: true }
         : undefined,
-      description: `Compare verified nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
+      description: `Compare nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
       alternates: { canonical: `/schools/${slug}` },
     };
   const g = await serverProfile<School>(`/schools/${slug}`);
@@ -178,7 +184,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     return (
       <SeoLanding
         title={`Schools in ${district.name}`}
-        intro={`Compare ${data.total} verified schools in ${district.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
+        intro={`Compare ${data.total} schools in ${district.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
         data={data}
         params={p}
         links={SCHOOL_LEVELS.map((l) => ({
@@ -233,7 +239,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
         <ListingHead
           badges={
             <>
-              {s.verified && <Badge tone="green">Verified</Badge>}
+              {s.badge && <Badge tone="green">Verified</Badge>}
               {s.isFeatured && <Badge tone="amber">Featured</Badge>}
             </>
           }
@@ -278,6 +284,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
             <Part id="about" title="School details" className="mt-0 md:mt-0">
               <SchoolDetails s={s} facts={topFacts} />
             </Part>
+
+            {Boolean(s.facilities?.length) && (
+              <Part id="facilities" title="Facilities">
+                <SchoolFacilities items={s.facilities!} />
+              </Part>
+            )}
 
             {(s.bursariesNote || s.bursariesLocked) && (
               <div className="mt-4">
@@ -330,12 +342,6 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   combType={s.combType}
                   vocational={s.vocationalSubjects}
                 />
-              </Part>
-            )}
-
-            {Boolean(s.facilities?.length) && (
-              <Part id="facilities" title="Facilities">
-                <FacilitiesGallery facilities={s.facilities!} photos={[]} />
               </Part>
             )}
 

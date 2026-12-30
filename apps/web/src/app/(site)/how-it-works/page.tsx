@@ -40,7 +40,7 @@ const PARENTS: Step[] = [
     Icon: BadgeCheck,
     text: (
       <>
-        <b>Verified</b> by us.
+        <b>Green tick</b>: verified.
       </>
     ),
   },
@@ -108,8 +108,8 @@ const SCHOOLS: Step[] = [
 const PROMISES: { Icon: LucideIcon; title: string; body: string }[] = [
   {
     Icon: ShieldCheck,
-    title: 'Verified only',
-    body: 'We check every listing.',
+    title: 'Green tick',
+    body: 'This page is verified.',
   },
   {
     Icon: Tag,

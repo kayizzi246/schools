@@ -176,9 +176,12 @@ export class ManageService {
       let created: { id: string };
       if (kind === 'school') {
         const s = input as SchoolProfileInput;
+        const own = await this.facilitiesOf(s, tx);
         created = await tx.school.create({
           data: {
             ...this.schoolData(s, d.id),
+            facilities: { connect: own.listed },
+            otherFacilities: own.others,
             slug,
             status: 'DRAFT',
           },
@@ -199,6 +202,31 @@ export class ManageService {
     });
     await this.refreshScore(kind, id);
     return { id, slug };
+  }
+
+  /**
+   * The facilities of the form: those in our list, and the school's own. One that was typed but is in the list is
+   * ticked there instead; a tick that is no longer in the list is left out.
+   */
+  async facilitiesOf(
+    s: Pick<SchoolProfileInput, 'facilities' | 'otherFacilities'>,
+    db: Prisma.TransactionClient = this.prisma,
+  ) {
+    const typed = [...new Map((s.otherFacilities ?? []).map((n) => [n.toLowerCase(), n])).values()];
+    const rows = await db.facility.findMany({
+      where: {
+        OR: [
+          { slug: { in: [...(s.facilities ?? []), ...typed.map((n) => slugify(n))] } },
+          { name: { in: typed, mode: 'insensitive' } },
+        ],
+      },
+      select: { id: true, slug: true, name: true },
+    });
+    const known = new Set(rows.flatMap((r) => [r.slug, r.name.toLowerCase()]));
+    return {
+      listed: rows.map((r) => ({ id: r.id })),
+      others: typed.filter((n) => !known.has(n.toLowerCase()) && !known.has(slugify(n))),
+    };
   }
 
   /**
@@ -367,7 +395,7 @@ export class ManageService {
     }));
   }
 
-  /** Everything the school editor needs, including items waiting for review. `admin`: no plan limits, and the facilities. */
+  /** Everything the school editor needs, including items waiting for review. `admin`: no plan limits. */
   async getSchool(id: string, admin = false) {
     const s = await this.prisma.school.findUnique({
       where: { id },
@@ -440,8 +468,9 @@ export class ManageService {
         whatsapp: s.whatsapp,
         lat: s.lat,
         lng: s.lng,
-        // Only the super admin fills these in (owner, 2026-12-29).
-        ...(admin && { facilities: s.facilities.map((f) => f.slug) }),
+        // The school's team ticks them too (owner, 2026-12-30).
+        facilities: s.facilities.map((f) => f.slug),
+        otherFacilities: s.otherFacilities,
         // What the type, category and curriculum stand for; also keeps an answer that is not on the new lists.
         levels: s.levels,
         boardingType: s.categoryKnown ? s.boardingType : undefined,
@@ -838,19 +867,14 @@ export class ManageService {
         where: { id },
         include: { facilities: { select: { slug: true } } },
       });
-      // Ticked by the super admin only; one that is not in our list is left out.
-      const facilities =
-        user.role === 'SUPER_ADMIN' && s.facilities
-          ? await this.prisma.facility.findMany({
-              where: { slug: { in: s.facilities } },
-              select: { id: true },
-            })
-          : undefined;
+      const own = await this.facilitiesOf(s);
       await this.prisma.school.update({
         where: { id },
         data: {
           ...this.schoolData(s, d.id),
-          ...(facilities && { facilities: { set: facilities } }),
+          // Left out of the request: they stay as saved.
+          facilities: s.facilities ? { set: own.listed } : { connect: own.listed },
+          ...(s.otherFacilities && { otherFacilities: own.others }),
         },
       });
       await this.audit.log({

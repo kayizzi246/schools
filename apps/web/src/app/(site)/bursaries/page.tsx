@@ -44,6 +44,7 @@ interface Bursary {
   howToApply: string | null;
   provider: {
     kind: 'school' | 'institution';
+    verified: boolean;
     name: string;
     slug: string;
     district: string;
@@ -353,9 +354,11 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                                     <Link href={href} className="font-semibold text-navy hover:underline">
                                       {b.provider.name}
                                     </Link>
-                                    <span className="inline-flex items-center gap-1 font-semibold text-ok">
-                                      <BadgeCheck className="size-3.5" aria-hidden /> Verified
-                                    </span>
+                                    {b.provider.verified && (
+                                      <span className="inline-flex items-center gap-1 font-semibold text-ok">
+                                        <BadgeCheck className="size-3.5" aria-hidden /> Verified
+                                      </span>
+                                    )}
                                     <span className="inline-flex items-center gap-1">
                                       <MapPin className="size-3.5" aria-hidden /> {b.provider.district}
                                     </span>

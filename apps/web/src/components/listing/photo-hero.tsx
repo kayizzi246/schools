@@ -24,7 +24,7 @@ export const fillsFrame = (ratio: number | null | undefined, frame: number) =>
 const SHOWN = 5;
 
 /** The grid for a number of photos: its classes, and per photo its classes and its shape on larger screens. */
-function layoutOf(count: number, posters: boolean) {
+function layoutOf(count: number, posters: boolean, wide: boolean) {
   const cells = Math.min(count, SHOWN);
   // One photo has the whole width.
   if (count === 1)
@@ -40,6 +40,8 @@ function layoutOf(count: number, posters: boolean) {
       cell: (i: number) => cn('aspect-[3/4]', count === 2 && 'sm:aspect-square', i === 4 && 'hidden'),
       frame: () => (count === 2 ? 1 : 0.75),
     };
+  // Two ordinary (lying) photos: a place in which 4:3 and 16:9 both fit without a blur round them.
+  if (count === 2 && wide) return { grid: 'grid-cols-2', cell: () => 'aspect-[3/2]', frame: () => 1.5 };
   if (count === 2)
     return { grid: 'grid-cols-2', cell: () => 'aspect-square sm:aspect-[4/3]', frame: () => 4 / 3 };
   // One large and the others beside it; on phones under it.
@@ -86,7 +88,11 @@ export function PhotoHero({
     else if (e.key === 'ArrowLeft') step(-1);
   };
   const posters = photos.every((p) => p.ratio && p.ratio < 0.9);
-  const { grid, cell, frame } = layoutOf(count, posters);
+  const { grid, cell, frame } = layoutOf(
+    count,
+    posters,
+    photos.every((p) => p.ratio && p.ratio >= 1.25),
+  );
   // Four posters in a row on larger screens, so the fourth has the "+" there too.
   const last = posters ? 4 : SHOWN;
 

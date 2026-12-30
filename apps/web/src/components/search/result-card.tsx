@@ -333,15 +333,23 @@ function levelChips(levels: string[]): string[] {
 /** "about": the listing has no map pin, so it is the distance to its village. */
 const km = (r: SearchResult) => `${r.distanceAbout ? 'about ' : ''}${r.distanceKm} km`;
 
+/** "Naalya, Wakiso": the address with its district, once. */
+const placeOf = (r: { address: string | null; district: string }) =>
+  !r.address
+    ? r.district
+    : r.address.toLowerCase().includes(r.district.toLowerCase())
+      ? r.address
+      : `${r.address}, ${r.district}`;
+
 function school(r: SchoolResult): RowData {
   return {
     href: `/schools/${r.slug}`,
     kindLabel: 'School',
     verified: r.verified,
     subtitle: (
-      <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
+      <span className="inline-flex min-w-0 items-center gap-1" title={placeOf(r)}>
         <MapPin className="size-3.5 shrink-0" aria-hidden />
-        <span className="truncate">{r.address ?? r.district}</span>
+        <span className="truncate">{placeOf(r)}</span>
         {r.distanceKm !== null && <span className="shrink-0">· {km(r)}</span>}
       </span>
     ),
@@ -396,12 +404,12 @@ function institution(r: InstitutionResult): RowData {
     kindLabel: 'Institution',
     verified: true,
     subtitle: (
-      <span className="inline-flex min-w-0 items-center gap-1" title={r.address ?? r.district}>
+      <span className="inline-flex min-w-0 items-center gap-1" title={placeOf(r)}>
         <MapPin className="size-3.5 shrink-0" aria-hidden />
         <span className="truncate">
           {/* Phones: the name already says it, and the rating stays on the same line. */}
           <span className="max-xl:sr-only">{label(r.type)} · </span>
-          {r.address ?? r.district}
+          {placeOf(r)}
         </span>
       </span>
     ),

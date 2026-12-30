@@ -418,11 +418,11 @@ test('Secondary ticks O-Level and A-Level, and Primary can be added', async ({ p
   await expect(level).toContainText('Primary + 1 more');
 });
 
-test('phones have an animated "List my school" button on the home page', async ({ page }) => {
+test('phones have an animated "Claim / List my school" button on the home page', async ({ page }) => {
   await page.goto('/');
   const button = page
     .locator('#main')
-    .getByRole('link', { name: /^List my school/ })
+    .getByRole('link', { name: /^Claim \/ List my school/ })
     .first();
   if (!isPhone(page)) return expect(page.locator('.list-cta')).toBeHidden();
   await expect(button).toHaveAttribute('href', '/register?type=SCHOOL_ADMIN');

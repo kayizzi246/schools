@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from './claim-list';
 import {
   Baby,
   BedDouble,
@@ -88,7 +89,7 @@ export const NAV: NavEntry[] = [
       eyebrow: 'Run a school?',
       title: 'List it free.',
       href: '/register?type=SCHOOL_ADMIN',
-      cta: 'List my school',
+      cta: CLAIM_LIST,
     },
   },
   {
@@ -182,7 +183,7 @@ export const NAV: NavEntry[] = [
     },
   },
   { label: 'Compare', href: '#compare' },
-  { label: 'List my school', href: '/for-schools', tag: 'FREE' },
+  { label: CLAIM_LIST, href: '/for-schools', tag: 'FREE' },
 ];
 
 /** Shortcuts shown in the search palette before anything is typed. */

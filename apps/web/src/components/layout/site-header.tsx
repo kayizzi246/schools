@@ -1,5 +1,6 @@
 'use client';
 
+import { CLAIM_LIST, ClaimList } from './claim-list';
 import Link from 'next/link';
 import { categoryOfPath, searchHref } from '@/lib/search-url';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -44,7 +45,7 @@ const LINKS: NavLink[] = [
     wide: true,
   },
   { label: 'Compare', href: '#compare', on: () => false, wide: true },
-  { label: 'List my school', href: '/for-schools', on: (w) => w.path.startsWith('/for-schools') },
+  { label: CLAIM_LIST, href: '/for-schools', on: (w) => w.path.startsWith('/for-schools') },
 ];
 
 function Links() {
@@ -67,7 +68,7 @@ function Links() {
                   : 'font-bold text-ink hover:bg-[#f1f7f3] hover:text-navy',
               )}
             >
-              {l.label}
+              {l.label === CLAIM_LIST ? <ClaimList /> : l.label}
               {on && (
                 <span aria-hidden className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-navy" />
               )}

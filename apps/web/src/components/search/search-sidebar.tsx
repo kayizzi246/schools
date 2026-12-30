@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from '@/components/layout/claim-list';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -63,7 +64,7 @@ const HELP: (Help & { not?: Category })[] = [
     tone: 'bg-[#dff3e6] text-[#1d6b37]',
   },
   {
-    title: 'List my school',
+    title: CLAIM_LIST,
     href: '/for-schools',
     Icon: Store,
     tone: 'bg-[#fbe3e1] text-[#a3261b]',

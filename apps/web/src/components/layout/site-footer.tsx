@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from './claim-list';
 import type { SiteContent } from '@edu/shared';
 import { contactHref } from '@/lib/contact';
 import Link from 'next/link';
@@ -93,7 +94,7 @@ const PROVIDERS: Group[] = [
   {
     title: 'Schools & institutions',
     links: [
-      ['List my school', '/register?type=SCHOOL_ADMIN'],
+      [CLAIM_LIST, '/register?type=SCHOOL_ADMIN'],
       ['List my institution', '/register?type=INSTITUTION_ADMIN'],
     ],
   },
@@ -279,7 +280,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
             href="/register?type=SCHOOL_ADMIN"
             className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-orange px-4 font-display text-[14px] font-bold text-on-orange hover:bg-orange-hover"
           >
-            List my school
+            {CLAIM_LIST}
           </Link>
         </div>
 

@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from '@/components/layout/claim-list';
 import type { Metadata } from 'next';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import Link from 'next/link';
@@ -62,7 +63,7 @@ export default async function ForSchools() {
         <section className="container-page pt-6 pb-24 text-center sm:pt-8 sm:pb-28">
           <GoldYear className="text-[64px] sm:text-[80px] lg:text-[96px]" />
           <h1 className="mt-3 text-[32px] leading-[1.06] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[42px] lg:text-[50px]">
-            List my school for free
+            Claim or list my school for free
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-white/85 sm:text-[17.5px]">
             Parents see your fees and call you.
@@ -71,7 +72,7 @@ export default async function ForSchools() {
             href="/register?type=SCHOOL_ADMIN"
             className="mt-5 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-5 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
-            List my school
+            {CLAIM_LIST}
           </Link>
           <NewYearCountdown />
           <p className="mt-1 text-[15px] text-white/85">

@@ -1,5 +1,6 @@
 'use client';
 
+import { CLAIM_LIST } from './claim-list';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -330,7 +331,7 @@ export function MenuDrawer() {
                       href="/register?type=SCHOOL_ADMIN"
                       className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-navy text-[16px] font-bold text-white"
                     >
-                      List my school, free <ArrowRight className="size-4" aria-hidden />
+                      {CLAIM_LIST} <ArrowRight className="size-4" aria-hidden />
                     </Link>
                   </>
                 )}

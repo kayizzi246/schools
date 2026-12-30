@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from '@/components/layout/claim-list';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -531,7 +532,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
                 href="/for-schools"
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
               >
-                List my school free <ArrowRight className="size-4" aria-hidden />
+                {CLAIM_LIST} <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
           </aside>

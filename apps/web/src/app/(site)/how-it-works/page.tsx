@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from '@/components/layout/claim-list';
 import type { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -243,7 +244,7 @@ export default function HowItWorksPage() {
                 href="/register?type=SCHOOL_ADMIN"
                 className={`${btn} bg-navy text-white hover:bg-navy-deep`}
               >
-                List my school <ArrowRight className="size-4" aria-hidden />
+                {CLAIM_LIST} <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/register?type=INSTITUTION_ADMIN"

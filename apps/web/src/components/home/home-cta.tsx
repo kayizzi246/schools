@@ -1,3 +1,4 @@
+import { CLAIM_LIST } from '@/components/layout/claim-list';
 import Link from 'next/link';
 import { ArrowRight, CircleHelp, GraduationCap, School, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -32,9 +33,9 @@ const FIRST: Record<'home' | 'schools' | 'institutions', Card> = {
 const SECOND: Card = {
   icon: School,
   title: 'Do you run a school?',
-  text: 'List it free. Parents see your fees and call you.',
+  text: 'Claim its page or list it free. Parents see your fees and call you.',
   href: '/for-schools',
-  button: 'List my school',
+  button: CLAIM_LIST,
 };
 
 /**

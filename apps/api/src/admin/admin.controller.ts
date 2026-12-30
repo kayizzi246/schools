@@ -248,6 +248,22 @@ export class AdminController {
       .send(file);
   }
 
+  /** Every school (or those of the list's filters) in one Excel file, to fill in and upload again. */
+  @Get('schools/export')
+  @Auth('SUPER_ADMIN')
+  async exportSchools(
+    @CurrentUser() user: RequestUser,
+    @Query() query: Record<string, string>,
+    @Res() res: Response,
+  ) {
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="schools.xlsx"',
+      'Cache-Control': 'no-store',
+    });
+    await this.schools.exportTo(user, adminSchoolList.parse(query), res);
+  }
+
   /** Read an Access file, or a PDF / Excel table of schools, and show what would be added. Writes nothing. */
   @Post('schools/upload/preview')
   @Auth('SUPER_ADMIN')

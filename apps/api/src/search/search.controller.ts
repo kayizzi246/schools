@@ -101,7 +101,7 @@ export class SearchController {
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 30 * T, ttl: 60_000 } })
   async placeList(@Query(new ZodPipe(placesSchema)) q: z.infer<typeof placesSchema>) {
-    return this.places.suggest(q.q, q.session);
+    return this.search.withOurPages(await this.places.suggest(q.q, q.session));
   }
 
   /** Where a picked Google place is. */

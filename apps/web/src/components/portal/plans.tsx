@@ -1,17 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { ArrowRight } from 'lucide-react';
 import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { Loading, LoadError, PageHeader, Panel, TableBox, Td, Th } from '@/components/dashboard/ui';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { actingId } from '@/lib/acting';
 import { api } from '@/lib/api';
 import { EMPTY, date, label, ugx } from '@/lib/format';
+import { plansSeen } from '@/lib/plans-first';
 import { useApi } from '@/lib/use-api';
 import type { Checkout } from '@/components/payments/pay-parts';
 import { PaymentModal } from '@/components/payments/payment-modal';
 import { PlanCards, PlanTable, TermCard, planSide, type Plan } from './plan-cards';
-import type { Kind, Overview } from './types';
+import { base, type Kind, type Overview } from './types';
 
 interface Payments {
   items: {
@@ -32,6 +37,12 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const history = useApi<Payments>(`/subscriptions/mine?kind=${kind}`);
   /** The plan that is ticked in the payment pop-up; null = closed. */
   const [buying, setBuying] = useState<string | null>(null);
+  /** The first page after a login: choose a plan, or go on without. */
+  const first = useSearchParams().has('first') && !actingId();
+  const listingId = overview.data?.listing.id;
+  useEffect(() => {
+    if (listingId && !actingId()) plansSeen(listingId);
+  }, [listingId]);
 
   // Coming from an "Upgrade" / "Renew" / "Finish payment" button (?buy=CODE): open the payment straight away.
   const ready = Boolean(plans.data && overview.data);
@@ -56,15 +67,28 @@ export function PlansPage({ kind }: { kind: Kind }) {
   const sub = overview.data.subscription;
   const subPlan = plans.data.find((p) => p.code === sub?.code);
 
+  const paid = current !== 'FREE' || Boolean(waitingPlan);
   return (
     <>
       <PageHeader
-        title="Plans & payments"
+        title={first ? 'Choose your plan' : 'Plans & payments'}
+        actions={
+          first && (
+            <Link href={base(kind)} className={buttonVariants({ variant: paid ? 'primary' : 'outline' })}>
+              {paid ? 'Go to my dashboard' : 'Continue without a plan'}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          )
+        }
         intro={
-          <>
-            You are on <strong>{PLAN_NAMES[current as ListingPlanCode] ?? current}</strong>. Prices are per
-            term.
-          </>
+          first && !paid ? (
+            'More parents find you and reach you. You can also start free and choose later.'
+          ) : (
+            <>
+              You are on <strong>{PLAN_NAMES[current as ListingPlanCode] ?? current}</strong>. Prices are per
+              term.
+            </>
+          )
         }
       />
       {actingId() && (
@@ -90,7 +114,14 @@ export function PlansPage({ kind }: { kind: Kind }) {
           onRenew={() => setBuying(subPlan.code)}
         />
       )}
-      <PlanCards kind={kind} plans={plans.data} current={current} disabled={blocked} onBuy={setBuying} />
+      <PlanCards
+        kind={kind}
+        plans={plans.data}
+        current={current}
+        disabled={blocked}
+        onBuy={setBuying}
+        freeHref={first ? base(kind) : undefined}
+      />
       <p className="mt-3 text-sm text-muted">
         Featured: top of matching searches, max 3 per page, always labelled.
       </p>
@@ -130,36 +161,38 @@ export function PlansPage({ kind }: { kind: Kind }) {
             <PlanTable current={current} />
           </Panel>
         )}
-        <Panel title="Payment history">
-          {!history.data || history.data.items.length === 0 ? (
-            <p className="text-sm text-muted">No payments yet.</p>
-          ) : (
-            <TableBox minWidth={520}>
-              <thead>
-                <tr>
-                  <Th>Date</Th>
-                  <Th>Reference</Th>
-                  <Th>Plan</Th>
-                  <Th>Amount</Th>
-                  <Th>Status</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {history.data.items.map((o) => (
-                  <tr key={o.id}>
-                    <Td>{date(o.paidAt ?? o.createdAt)}</Td>
-                    <Td className="text-xs tabular-nums">{o.merchantRef}</Td>
-                    <Td>{o.plan ?? EMPTY}</Td>
-                    <Td>{ugx(o.totalUGX)}</Td>
-                    <Td>
-                      <Badge status={o.status}>{label(o.status)}</Badge>
-                    </Td>
+        {!first && (
+          <Panel title="Payment history">
+            {!history.data || history.data.items.length === 0 ? (
+              <p className="text-sm text-muted">No payments yet.</p>
+            ) : (
+              <TableBox minWidth={520}>
+                <thead>
+                  <tr>
+                    <Th>Date</Th>
+                    <Th>Reference</Th>
+                    <Th>Plan</Th>
+                    <Th>Amount</Th>
+                    <Th>Status</Th>
                   </tr>
-                ))}
-              </tbody>
-            </TableBox>
-          )}
-        </Panel>
+                </thead>
+                <tbody>
+                  {history.data.items.map((o) => (
+                    <tr key={o.id}>
+                      <Td>{date(o.paidAt ?? o.createdAt)}</Td>
+                      <Td className="text-xs tabular-nums">{o.merchantRef}</Td>
+                      <Td>{o.plan ?? EMPTY}</Td>
+                      <Td>{ugx(o.totalUGX)}</Td>
+                      <Td>
+                        <Badge status={o.status}>{label(o.status)}</Badge>
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </TableBox>
+            )}
+          </Panel>
+        )}
       </div>
     </>
   );

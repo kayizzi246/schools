@@ -17,6 +17,9 @@ import { answers } from './access-file';
  */
 
 export type Key =
+  | 'schoolNo'
+  | 'otherPhones'
+  | 'facilities'
   | 'name'
   | 'district'
   | 'type'
@@ -56,6 +59,10 @@ export type Key =
 
 /** Heading words → column. Checked in order: the first pattern that matches wins. */
 const HEADINGS: [RegExp, Key | null][] = [
+  // Our own download (school-export.ts): which school a row is.
+  [/^schoolsportal id$/, 'schoolNo'],
+  [/^other (phone|number|contact)/, 'otherPhones'],
+  [/^facilit/, 'facilities'],
   // The column names of the owner's Access table first. The bursar's and director's numbers are private, so they must
   // never be taken for the school's own phone.
   [/^(school|institute)?[ _]?id$/, null],
@@ -455,13 +462,12 @@ export function readRow(
     bursarPhone: 'Bursar’s phone',
     directorPhone: 'Director’s phone',
   };
+  const numbers = (raw: string) => raw.split(/[/,;]| or /).flatMap((part) => normalizeUgPhone(part) ?? []);
   const contact = (k: keyof typeof PHONES) => {
     const raw = v(k);
     if (!raw) return null;
-    for (const part of raw.split(/[/,;]| or /)) {
-      const p = normalizeUgPhone(part);
-      if (p) return p;
-    }
+    const first = numbers(raw)[0];
+    if (first) return first;
     warnings.push(`${PHONES[k]} “${raw}” is not a Ugandan number: left out`);
     return null;
   };
@@ -505,6 +511,8 @@ export function readRow(
     ownership: readOwnership(v('ownership')),
     address: v('address') || null,
     phone: contact('phone'),
+    // Two numbers in the cell "Phone": both are kept (owner, 2026-12-30).
+    otherPhones: [...new Set([...numbers(v('phone')).slice(1), ...numbers(v('otherPhones'))])].slice(0, 5),
     bursarPhone: contact('bursarPhone'),
     directorPhone: contact('directorPhone'),
     bursariesNote: v('bursariesNote').slice(0, 255) || null,
@@ -526,9 +534,12 @@ export function readRow(
     registrationNo: v('registrationNo').slice(0, 60) || null,
     description: v('description') || null,
     facilities: [],
+    otherFacilities: answers.list(v('facilities'), 20),
     feeYear: fees.length ? year : undefined,
     fees,
   };
+  if (v('otherPhones') && !numbers(v('otherPhones')).length)
+    warnings.push(`Other phones “${v('otherPhones')}” left out`);
   if (v('email') && !raw.email) warnings.push(`Email “${v('email')}” left out`);
   if (website && !raw.website) warnings.push(`Website “${website}” left out`);
 

@@ -2,6 +2,7 @@
 
 import type { Role } from '@edu/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { plansAgain } from '@/lib/plans-first';
 import { api } from '@/lib/api';
 
 export interface Me {
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
     setUser(null);
+    plansAgain();
     window.location.href = '/';
   }, []);
 

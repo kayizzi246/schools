@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   BadgeCheck,
   Building2,
@@ -37,6 +39,7 @@ import { QuickTiles, type QuickTile } from '@/components/dashboard/quick-tiles';
 import { WhatsAppReply } from '@/components/dashboard/whatsapp-reply';
 import { Badge } from '@/components/ui/badge';
 import { EMPTY, ago, initials, label } from '@/lib/format';
+import { plansDue } from '@/lib/plans-first';
 import { useApi } from '@/lib/use-api';
 import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
@@ -152,8 +155,21 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const sub = useSubmit();
   const b = base(kind);
   const noun = kind === 'school' ? 'school' : 'institution';
+  const router = useRouter();
+  // Without a paid plan the prices come first, once after each login (owner, 2026-12-30).
+  const plansFirst =
+    !!data &&
+    !actingId() &&
+    data.listing.planCode === 'FREE' &&
+    !data.subscription &&
+    !data.waitingPlan &&
+    data.listing.status !== 'SUSPENDED' &&
+    plansDue(data.listing.id);
+  useEffect(() => {
+    if (plansFirst) router.replace(`${b}/plans?first=1`);
+  }, [plansFirst, router, b]);
 
-  if (loading && !data) return <Loading />;
+  if ((loading && !data) || plansFirst) return <Loading />;
   if (error?.status === 404)
     return (
       <>

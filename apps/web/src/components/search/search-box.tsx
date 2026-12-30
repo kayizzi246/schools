@@ -59,11 +59,26 @@ export function HeroSearch({
   const hasPlaces = category !== 'materials' && listOpen;
   const { rows: spots, pick: roundPlace } = usePlaces(typed.place, hasPlaces && !NEAR_ME.test(q));
   // "Primary in Ntinda" is about a place, not a name.
-  const named = useNamed(q, !live && listOpen && typed.place === q.trim());
+  const named = useNamed(q, category !== 'materials' && listOpen && typed.place === q.trim());
+  const has = new Set(named.map((s) => s.href));
+  // A school the map found that is on our site: its page, like the ones we found ourselves.
+  const mapped = spots.filter((p) => p.href && !has.has(p.href));
   const rows: Row[] = [
-    ...named.map((s) => ({ key: `${s.type}-${s.value}`, label: s.label, hint: '', school: s })),
+    ...named.map((s) => ({
+      key: `${s.type}-${s.value}`,
+      label: s.label,
+      hint: s.hint ?? '',
+      school: { type: s.type, href: s.href! },
+    })),
+    ...mapped.map((p) => ({
+      key: p.href!,
+      label: p.name,
+      hint: p.area,
+      school: { type: 'school' as const, href: p.href! },
+    })),
     ...spots
-      .slice(0, named.length ? 5 : 8)
+      .filter((p) => !p.href)
+      .slice(0, named.length + mapped.length ? 5 : 8)
       .map((p, i) => ({ key: `place-${i}`, label: p.name, hint: p.area, place: p })),
   ];
   const shown = listOpen && rows.length > 0;
@@ -135,7 +150,7 @@ export function HeroSearch({
 
   const pick = async (r: Row) => {
     setListOpen(false);
-    if (r.school?.href) {
+    if (r.school) {
       setPending(true);
       return router.push(r.school.href);
     }
@@ -301,11 +316,11 @@ interface Row {
   key: string;
   label: string;
   hint: string;
-  school?: Suggestion;
+  school?: { type: Suggestion['type']; href: string };
   place?: PlaceRow;
 }
 
-/** Schools and institutions of ours with this name (home page). */
+/** Schools and institutions of ours with this name (owner, 2026-12-30: exact results from the database, in every box). */
 function useNamed(text: string, on: boolean) {
   const [found, setFound] = useState<Suggestion[]>([]);
   const q = text.trim();

@@ -479,3 +479,13 @@ test('a second phone number of a school is a row to call on its page', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await save('');
 });
+
+test('super admin downloads the schools of the list in Excel', async ({ page }, info) => {
+  await login(page, '+256700000010');
+  await page.goto('/dashboard/admin/schools?q=hillside');
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download these (Excel)' }).click();
+  expect((await file).suggestedFilename()).toMatch(/^schools-\d{4}-\d\d-\d\d\.xlsx$/);
+  await page.screenshot({ path: info.outputPath('excel.png') });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

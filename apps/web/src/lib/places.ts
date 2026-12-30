@@ -14,6 +14,8 @@ export interface PlaceRow {
   radiusKm?: number;
   /** own = our own list of areas: known at once, without asking anybody. */
   source: 'google' | 'osm' | 'own';
+  /** A school that is on our site: its page. */
+  href?: string;
 }
 
 export const districtName = (slug: string) => DISTRICTS.find((d) => d.slug === slug)?.name ?? '';

@@ -300,7 +300,8 @@ export function FindListing({
               name={pick.name}
               title={numbers?.numbers.length ? 'None of these is yours?' : undefined}
             />
-            <CallMe key={pick.id} l={pick} />
+            {/* They call us (owner, 2026-12-30). Without a number of ours to call, we call them. */}
+            {!contacts.phone && !contacts.whatsapp && <CallMe key={pick.id} l={pick} />}
           </>
         )}
 
@@ -353,7 +354,7 @@ export function FindListing({
   );
 }
 
-/** They leave their name and number and we call them: also when we have no contacts filled in (owner, 2026-12-30). */
+/** They leave their name and number and we call them: only while Dashboard → Website has no number to call. */
 function CallMe({ l }: { l: Manageable }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -375,7 +376,7 @@ function CallMe({ l }: { l: Manageable }) {
         if (ok) setDone(true);
       }}
     >
-      <h2 className="text-[18px] font-[800] text-ink">Or we call you</h2>
+      <h2 className="text-[18px] font-[800] text-ink">We call you</h2>
       <FormAlert>{fieldErrors?.name ?? fieldErrors?.phone ?? error}</FormAlert>
       <div>
         <Label htmlFor="call-name">Your name</Label>

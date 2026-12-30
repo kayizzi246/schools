@@ -12,6 +12,7 @@ import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { plansAgain } from '@/lib/plans-first';
 import { homeFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +39,7 @@ export function LoginForm({ google, sms = true }: { google: boolean; sms?: boole
   const [info, setInfo] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
   const done = (role: Role) => {
+    plansAgain();
     window.location.href = next ?? homeFor(role);
   };
 

@@ -1,15 +1,30 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { freeFeaturesAfter, type AdminSchoolInput, type InstitutionProfileInput } from '@edu/shared';
 import type { Prisma } from '@edu/db';
+import type { Response } from 'express';
 import { z } from 'zod';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { ManageService } from '../manage/manage.service';
+import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { publicUrl } from '../storage/storage.util';
-import { fileKind, linesFromExcel, linesFromPdf, readRow, toTable, type ParsedRow } from './school-import';
+import {
+  fileKind,
+  headingKey,
+  linesFromExcel,
+  linesFromPdf,
+  readRow,
+  toTable,
+  type Key,
+  type ParsedRow,
+  type Table,
+} from './school-import';
+import { answers } from './access-file';
 import { schoolTemplate } from './school-template';
+import { EXPORT_COLUMNS, exportSelect, writeSchools, type ExportSchool } from './school-export';
+import type { AccessPreview } from './access-import.service';
 
 /** The year fees are for: this year in Kampala. */
 const thisYear = () => new Date(Date.now() + 3 * 3600_000).getUTCFullYear();
@@ -116,8 +131,8 @@ export class AdminSchoolsService {
     return { id, slug };
   }
 
-  /** Every school for the page "Schools": what is on file and what is missing, 25 a page. */
-  async list(p: AdminSchoolList) {
+  /** The filters of the list. */
+  private static whereOf(p: AdminSchoolList): Prisma.SchoolWhereInput {
     const digits = /^\d{1,9}$/.test(p.q ?? '') ? Number(p.q) : null;
     const base: Prisma.SchoolWhereInput = {
       ...(p.district && { district: { slug: p.district } }),
@@ -130,7 +145,12 @@ export class AdminSchoolsService {
         ],
       }),
     };
-    const where = p.missing ? { AND: [base, MISSING[p.missing]] } : base;
+    return p.missing ? { AND: [base, MISSING[p.missing]] } : base;
+  }
+
+  /** Every school for the page "Schools": what is on file and what is missing, 25 a page. */
+  async list(p: AdminSchoolList) {
+    const where = AdminSchoolsService.whereOf(p);
     const count = (w: Prisma.SchoolWhereInput) => this.prisma.school.count({ where: w });
     const [total, rows, all, live, ...gaps] = await Promise.all([
       count(where),
@@ -447,8 +467,328 @@ export class AdminSchoolsService {
     return schoolTemplate(await this.prisma.district.findMany({ select: { name: true } }));
   }
 
+  /** Every school that fits the filters, with all its details, written to `res` row by row. */
+  async exportTo(admin: RequestUser, p: AdminSchoolList, res: Response) {
+    const where = AdminSchoolsService.whereOf(p);
+    const [total, districts] = await Promise.all([
+      this.prisma.school.count({ where }),
+      this.prisma.district.findMany({ select: { name: true } }),
+    ]);
+    await this.audit.log({
+      actorId: admin.id,
+      entity: 'School',
+      entityId: 'export',
+      action: 'export_schools',
+      after: { schools: total },
+    });
+    const prisma = this.prisma;
+    async function* pages() {
+      let last: string | undefined;
+      for (;;) {
+        const page: ExportSchool[] = await prisma.school.findMany({
+          where,
+          select: exportSelect,
+          orderBy: { id: 'asc' },
+          take: 500,
+          ...(last && { cursor: { id: last }, skip: 1 }),
+        });
+        if (page.length) yield page;
+        if (page.length < 500) return;
+        last = page.at(-1)!.id;
+      }
+    }
+    const names = districts.map((d) => d.name).sort((a, b) => a.localeCompare(b));
+    try {
+      await writeSchools(res, pages(), total, names, env.WEB_ORIGIN.split(',')[0]!.replace(/\/$/, ''));
+    } catch (e) {
+      // Half a file must not look like a whole one.
+      if (!res.headersSent) throw e;
+      res.destroy(e as Error);
+    }
+  }
+
+  /**
+   * Our own download, filled in and uploaded again. A row is compared with what the download would say now: only the
+   * cells that were changed count, and an empty one never removes anything. Schools with a team stay as they are.
+   */
+  private async fillPlan(table: Table) {
+    const districts = await this.prisma.district.findMany({ select: { id: true, slug: true, name: true } });
+    const byName = new Map(districts.map((d) => [d.name, d]));
+    const at = (cells: string[], k: Key) => cells[table.columns.indexOf(k)] ?? '';
+    const flat = (v: unknown) =>
+      String(v ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const columns = EXPORT_COLUMNS.flatMap((c) => {
+      const key = c.fixed ? null : headingKey(c.heading);
+      return key && table.columns.includes(key) ? [{ key, value: c.value }] : [];
+    });
+    const changes: {
+      school: ExportSchool;
+      data: Prisma.SchoolUpdateInput;
+      fees: AdminSchoolInput['fees'];
+      facilities: string[];
+    }[] = [];
+    const leftOut: { name: string; reason: string }[] = [];
+    const count = { same: 0, managed: 0 };
+    const seen = new Set<number>();
+    const old = table.rows.filter((r) => at(r.cells, 'schoolNo'));
+    for (let i = 0; i < old.length; i += 500) {
+      const part = old.slice(i, i + 500).map((r) => ({ ...r, no: Number(at(r.cells, 'schoolNo')) }));
+      const here = new Map(
+        (
+          await this.prisma.school.findMany({
+            where: {
+              schoolNo: {
+                in: part.map((r) => r.no).filter((n) => Number.isInteger(n) && n > 0 && n < 2 ** 31),
+              },
+            },
+            select: exportSelect,
+          })
+        ).map((s) => [s.schoolNo, s]),
+      );
+      for (const { cells, line, no } of part) {
+        const s = here.get(no);
+        const name = at(cells, 'name') || s?.name || `Row ${line}`;
+        if (!s) {
+          leftOut.push({ name, reason: `No school has the ID ${flat(at(cells, 'schoolNo'))}` });
+          continue;
+        }
+        if (seen.has(no)) {
+          leftOut.push({ name, reason: 'Twice in this file: only the first row counts' });
+          continue;
+        }
+        seen.add(no);
+        const changed = new Set(
+          columns
+            .filter((c) => flat(at(cells, c.key)) && flat(at(cells, c.key)) !== flat(c.value(s, '')))
+            .map((c) => c.key),
+        );
+        if (!changed.size) {
+          count.same++;
+          continue;
+        }
+        if (s._count.memberships) {
+          count.managed++;
+          continue;
+        }
+        if ((changed.has('fees') || changed.has('feesHigh')) && s.fees.length) {
+          changed.delete('fees');
+          changed.delete('feesHigh');
+          leftOut.push({
+            name,
+            reason: 'Fees not changed: this school has them already. Change them on its page.',
+          });
+        }
+        // Only the changed cells are read; the rest is filled in so the row is whole, and then not used.
+        const row = readRow(
+          line,
+          [...table.columns, 'name', 'district', 'type'],
+          [
+            ...table.columns.map((k, n) => (k && changed.has(k) ? (cells[n] ?? '') : '')),
+            s.name,
+            s.district.name,
+            'Primary School',
+          ],
+          districts,
+          thisYear(),
+        );
+        const { data, unread } = row.input
+          ? this.changedData(row.input, changed, s, cells, table)
+          : { data: {}, unread: [] };
+        const problems = [
+          ...row.errors,
+          ...row.warnings.filter((w) => !w.startsWith('Day or boarding')),
+          ...unread.map((h) => `${h}: not in the list`),
+        ];
+        if (problems.length) leftOut.push({ name, reason: problems.join('; ') });
+        if (changed.has('district') && row.input) {
+          const d = districts.find((x) => x.slug === row.input!.districtSlug) ?? byName.get(s.district.name)!;
+          data.district = { connect: { id: d.id } };
+        }
+        const fees = changed.has('fees') || changed.has('feesHigh') ? (row.input?.fees ?? []) : [];
+        const facilities = changed.has('facilities') ? answers.list(at(cells, 'facilities'), 100) : [];
+        if (Object.keys(data).length || fees.length || facilities.length)
+          changes.push({ school: s, data, fees, facilities });
+        else count.same++;
+      }
+    }
+    return { changes, leftOut, count, total: old.length };
+  }
+
+  /** The columns behind the cells that were changed; `unread`: headings whose answer is not in its list. */
+  private changedData(
+    input: AdminSchoolInput,
+    changed: Set<Key>,
+    s: ExportSchool,
+    cells: string[],
+    table: Table,
+  ) {
+    const all = this.manage.schoolData(input, s.districtId);
+    const data: Prisma.SchoolUpdateInput = {};
+    const unread: string[] = [];
+    const heading = (k: Key) => table.headings[table.columns.indexOf(k)] ?? k;
+    const plain = {
+      name: 'name',
+      ownership: 'ownership',
+      religion: 'religion',
+      address: 'address',
+      phone: 'phone',
+      bursarPhone: 'bursarPhone',
+      directorPhone: 'directorPhone',
+      whatsapp: 'whatsapp',
+      email: 'email',
+      website: 'website',
+      bursariesNote: 'bursariesNote',
+      unebCentre: 'unebCentre',
+      unebCentreNo: 'unebCentreNo',
+      unebRanking: 'unebRanking',
+      combType: 'combType',
+      vocationalStatus: 'vocationalStatus',
+      foundedYear: 'foundedYear',
+    } as const;
+    for (const k of Object.keys(plain) as (keyof typeof plain)[]) {
+      if (!changed.has(k)) continue;
+      const v = all[plain[k]];
+      if (v != null) Object.assign(data, { [plain[k]]: v });
+      // Phones, email and website have their own warning.
+      else if (['ownership', 'combType', 'vocationalStatus', 'foundedYear'].includes(k))
+        unread.push(heading(k));
+    }
+    if (changed.has('type')) {
+      if (input.type) Object.assign(data, { type: all.type, levels: all.levels });
+      else unread.push(heading('type'));
+    }
+    if (changed.has('category')) {
+      if (input.category)
+        Object.assign(data, { boardingType: all.boardingType, gender: all.gender, categoryKnown: true });
+      else unread.push(heading('category'));
+    }
+    if (changed.has('curricula')) data.curricula = all.curricula;
+    if (changed.has('subjectsOLevel')) data.subjectsOLevel = all.subjectsOLevel;
+    if (changed.has('vocationalSubjects')) data.vocationalSubjects = all.vocationalSubjects;
+    if (changed.has('combinationsALevel')) {
+      data.combinationsALevel = all.combinationsALevel;
+      data.combinationsArts = all.combinationsArts;
+    }
+    // With its line breaks.
+    if (changed.has('description'))
+      data.description = cells[table.columns.indexOf('description')]!.trim().slice(0, 4000);
+    if (changed.has('otherPhones') || (changed.has('phone') && input.otherPhones?.length)) {
+      const first = input.phone ?? s.phone;
+      const kept = changed.has('otherPhones') ? [] : s.otherPhones;
+      const more = [...new Set([...(input.otherPhones ?? []), ...kept])]
+        .filter((p) => p !== first)
+        .slice(0, 5);
+      if (more.length) data.otherPhones = more;
+    }
+    if (Object.keys(data).length)
+      data.freeFeatures = freeFeaturesAfter(
+        s.planCode,
+        s.freeFeatures,
+        Object.fromEntries(Object.entries(ManageService.profileFeatures(input)).filter(([, there]) => there)),
+      );
+    return { data, unread };
+  }
+
+  /** The answer the page shows for a filled-in download: numbers, like the Access file. */
+  private static fillNumbers(
+    p: Awaited<ReturnType<AdminSchoolsService['fillPlan']>>,
+    fresh: { ready: number; left: { name: string; reason: string }[] },
+  ): AccessPreview {
+    const none = { total: 0, new: 0, changed: 0, same: 0, managed: 0 };
+    return {
+      kind: 'access',
+      schools: {
+        total: p.total + fresh.ready + fresh.left.length,
+        new: fresh.ready,
+        changed: p.changes.length,
+        same: p.count.same,
+        managed: p.count.managed,
+      },
+      institutions: none,
+      courses: { new: 0 },
+      leftOut: [...p.leftOut, ...fresh.left],
+    };
+  }
+
+  /** Null: not our own download. */
+  private async fill(file: Buffer) {
+    if (fileKind(file) !== 'excel') return null;
+    const table = await this.table(file);
+    if (!table.columns.includes('schoolNo')) return null;
+    const no = table.columns.indexOf('schoolNo');
+    const fresh = await this.check({ ...table, rows: table.rows.filter((r) => !r.cells[no]) });
+    return {
+      plan: await this.fillPlan(table),
+      ready: fresh.filter((r) => r.ready),
+      left: fresh
+        .filter((r) => !r.ready)
+        .map((r) => ({
+          name: r.name || `Row ${r.line}`,
+          reason: r.duplicate ? 'Already listed' : r.errors.join('; '),
+        })),
+    };
+  }
+
+  private async fillFile(
+    admin: RequestUser,
+    f: NonNullable<Awaited<ReturnType<AdminSchoolsService['fill']>>>,
+  ) {
+    const { plan } = f;
+    const year = thisYear();
+    let next = 0;
+    const work = async () => {
+      while (next < plan.changes.length) {
+        const { school: s, data, fees, facilities } = plan.changes[next++]!;
+        if (facilities.length) {
+          const own = await this.manage.facilitiesOf({ otherFacilities: facilities });
+          Object.assign(data, { facilities: { set: own.listed }, otherFacilities: own.others.slice(0, 20) });
+        }
+        await this.prisma.$transaction(async (tx) => {
+          await tx.school.update({ where: { id: s.id }, data });
+          if (fees.length) await ManageService.applyFees(tx, s.id, { year, fees });
+        });
+        await this.manage.refreshScore('school', s.id);
+      }
+    };
+    await Promise.all(Array.from({ length: 5 }, work));
+    const districts = new Map(
+      (await this.prisma.district.findMany({ select: { id: true, name: true, slug: true } })).map((d) => [
+        d.slug,
+        d,
+      ]),
+    );
+    for (const r of f.ready)
+      await this.insert(admin, r.input!, districts.get(r.input!.districtSlug)!, 'upload');
+    await this.audit.log({
+      actorId: admin.id,
+      entity: 'School',
+      entityId: 'export',
+      action: 'fill_schools',
+      after: {
+        changed: plan.changes.length,
+        added: f.ready.length,
+        // What was there before, to put it back if a file was wrong.
+        before: plan.changes.slice(0, 2000).map(({ school, data }) => ({
+          id: school.id,
+          ...Object.fromEntries(
+            Object.keys(data)
+              .filter((k) => k !== 'district' && k in school)
+              .map((k) => [k, school[k as keyof ExportSchool]]),
+          ),
+        })) as unknown as Prisma.InputJsonValue,
+      },
+    });
+    for (let i = 0; i < plan.changes.length; i += 100)
+      this.audit.revalidate(plan.changes.slice(i, i + 100).map((c) => `school:${c.school.slug}`));
+    this.audit.revalidate(['listings', 'home']);
+  }
+
   /** Reads the file and says, row by row, what would be added. Writes nothing. */
   async preview(file: Buffer) {
+    const f = await this.fill(file);
+    if (f) return AdminSchoolsService.fillNumbers(f.plan, { ready: f.ready.length, left: f.left });
     const { rows, headings } = await this.read(file);
     const ready = rows.filter((r) => r.ready).length;
     return { headings, rows: rows.map(({ input: _input, ...r }) => r), total: rows.length, ready };
@@ -456,6 +796,11 @@ export class AdminSchoolsService {
 
   /** Adds every ready row of the file (or only the lines asked for). The file is read again: no row from the client is trusted. */
   async importFile(admin: RequestUser, file: Buffer, lines?: number[]) {
+    const f = await this.fill(file);
+    if (f) {
+      await this.fillFile(admin, f);
+      return AdminSchoolsService.fillNumbers(f.plan, { ready: f.ready.length, left: f.left });
+    }
     const { rows } = await this.read(file);
     const pick = lines?.length ? new Set(lines) : null;
     const added: { name: string; slug: string }[] = [];
@@ -489,7 +834,7 @@ export class AdminSchoolsService {
     return { added: added.length, schools: added, skipped };
   }
 
-  private async read(file: Buffer) {
+  private async table(file: Buffer): Promise<Table> {
     const kind = fileKind(file);
     if (!kind) throw new BadRequestException('Upload a PDF or an Excel file (.xlsx)');
     let lines: string[][];
@@ -513,7 +858,19 @@ export class AdminSchoolsService {
       throw new BadRequestException(
         'There are no schools in this file yet. In our template, fill in the sheet “Schools”.',
       );
-    if (table.rows.length > 1000) throw new BadRequestException('At most 1,000 schools per file');
+    return table;
+  }
+
+  private async read(file: Buffer) {
+    const table = await this.table(file);
+    const rows = await this.check(table);
+    const headings = table.headings.map((h, i) => ({ text: h, use: table.columns[i] }));
+    return { rows, headings };
+  }
+
+  /** New schools: what each row says, and whether it is here already. */
+  private async check(table: Table) {
+    if (table.rows.length > 1000) throw new BadRequestException('At most 1,000 new schools per file');
     const districts = await this.prisma.district.findMany({ select: { id: true, slug: true, name: true } });
     const year = thisYear();
     const parsed = table.rows.map((r) => readRow(r.line, table.columns, r.cells, districts, year));
@@ -528,7 +885,7 @@ export class AdminSchoolsService {
         })
       : [];
     const taken = new Set(existing.map((s) => `${s.name.toLowerCase()}|${s.districtId}`));
-    const rows = parsed.map((r) => {
+    return parsed.map((r) => {
       let duplicate = false;
       if (r.input) {
         const key = `${r.input.name.toLowerCase()}|${byDistrict.get(r.input.districtSlug)}`;
@@ -545,8 +902,6 @@ export class AdminSchoolsService {
         feeUGX: r.input?.fees[0]?.tuitionUGX ?? null,
       };
     });
-    const headings = table.headings.map((h, i) => ({ text: h, use: table.columns[i] }));
-    return { rows, headings };
   }
 
   private async exists(name: string, districtId: string) {

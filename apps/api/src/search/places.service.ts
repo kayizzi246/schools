@@ -5,7 +5,12 @@ import { radiusOf, type Place } from './place';
 
 /** A row for the Location box. Without a point, ask `point(id)` once it is picked (Google). */
 export type PlaceRow = Pick<Place, 'name' | 'area'> &
-  Partial<Place> & { id?: string; source: 'google' | 'osm' };
+  Partial<Place> & {
+    id?: string;
+    source: 'google' | 'osm';
+    /** It is a school of ours: its page. */
+    href?: string;
+  };
 
 interface NominatimHit {
   lat: string;

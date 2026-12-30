@@ -21,6 +21,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   INSTITUTION_PHOTO_LIMIT,
@@ -193,7 +194,10 @@ export function PlanCards({
   current,
   disabled,
   onBuy,
+  freeHref,
 }: {
+  /** First page after a login: the free plan is a button too, to the dashboard. */
+  freeHref?: string;
   kind: Kind;
   plans: Plan[];
   current: string;
@@ -234,6 +238,10 @@ export function PlanCards({
                   >
                     {isCurrent ? 'Renew' : `Choose ${p.name}`}
                   </button>
+                ) : freeHref && isCurrent ? (
+                  <Link href={freeHref} className={priceButton(false)}>
+                    Start free
+                  </Link>
                 ) : (
                   <p className="flex min-h-12 items-center text-[15px] text-muted">
                     {isCurrent ? 'Your plan now' : 'After a paid term ends'}

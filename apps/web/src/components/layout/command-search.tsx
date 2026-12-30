@@ -128,6 +128,8 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
   // Places on the map: picking one shows the schools round it, nearest first (owner, 2026-12-30).
   const typed = splitPlace(term);
   const { rows: spots, pick: roundPlace } = usePlaces(typed.place, open);
+  // A school the map found that is on our site: its page.
+  const mapped = spots.filter((p) => p.href && !items.some((s) => s.href === p.href));
   // The directory the words most likely mean comes first, so Enter opens it; then the others that have something.
   const known = matches?.q === term ? matches : null;
   const directories = known
@@ -160,20 +162,30 @@ export function CommandSearch({ compact = false }: { compact?: boolean }) {
         ...items.map((s, i) => ({
           key: `${s.type}-${s.value}-${i}`,
           label: s.label,
-          hint: TYPE_LABEL[s.type],
+          hint: s.hint ? TYPE_LABEL[s.type] + ' · ' + s.hint : TYPE_LABEL[s.type],
           href: hrefFor(s),
           Icon: TYPE_ICON[s.type],
         })),
-        ...spots.slice(0, 5).map((p, i) => ({
-          key: `place-${i}`,
-          label: `Schools near ${p.name}`,
-          hint: [p.area, p.source === 'google' ? 'Google Maps' : '© OpenStreetMap']
-            .filter(Boolean)
-            .join(' · '),
-          href: '',
-          Icon: MapPin,
-          place: p,
+        ...mapped.map((p) => ({
+          key: p.href!,
+          label: p.name,
+          hint: 'School · ' + p.area,
+          href: p.href!,
+          Icon: School,
         })),
+        ...spots
+          .filter((p) => !p.href)
+          .slice(0, 5)
+          .map((p, i) => ({
+            key: `place-${i}`,
+            label: `Schools near ${p.name}`,
+            hint: [p.area, p.source === 'google' ? 'Google Maps' : '© OpenStreetMap']
+              .filter(Boolean)
+              .join(' · '),
+            href: '',
+            Icon: MapPin,
+            place: p,
+          })),
       ]
     : QUICK_LINKS.map((l) => ({ key: l.href, label: l.label, href: l.href, Icon: l.Icon }));
 

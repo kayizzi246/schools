@@ -25,7 +25,8 @@ import {
 } from '@edu/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
-import { PlacesService } from './places.service';
+import { nameKey } from '../admin/access-file';
+import { PlacesService, type PlaceRow } from './places.service';
 import { understand, guessCategory, type Understood } from './understand';
 import { cacheKey, getCached, setCached } from './search-cache';
 import { publicUrl } from '../storage/storage.util';
@@ -251,34 +252,91 @@ export class SearchService {
     await this.prisma.searchLog.updateMany({ where: { id: searchId, clickedId: null }, data: { clickedId } });
   }
 
-  /** Autocomplete: grouped, typo-tolerant (trigram), max 8. */
+  /**
+   * Autocomplete: grouped, typo-tolerant (trigram), max 8. A name that starts with the words comes first, then a school
+   * that has every word in its name, address or district ("hillside naalya"), then names that are nearly the same.
+   */
   async suggest(q: string): Promise<Suggestion[]> {
     const term = q.trim().slice(0, 60);
     if (term.length < 2) return [];
     const like = `%${term}%`;
+    const flat = (t: Prisma.Sql) => sql`regexp_replace(lower(${t}), '[^a-z0-9 ]', '', 'g')`;
+    const plain = term.toLowerCase().replace(/[^a-z0-9 ]/g, '');
+    const words = plain.split(' ').filter((w) => w.length > 1);
+    const starts = (t: Prisma.Sql) =>
+      plain ? sql`CASE WHEN starts_with(${flat(t)}, ${plain}) THEN 3 ELSE 0 END` : sql`0`;
+    const everyWord =
+      words.length > 1
+        ? join(
+            words.map((w) => sql`${flat(sql`concat_ws(' ', s.name, s.address, d.name)`)} LIKE ${`%${w}%`}`),
+            ' AND ',
+          )
+        : sql`FALSE`;
     const rows = await this.prisma.$queryRaw<
-      { type: Suggestion['type']; label: string; value: string; href: string | null; sim: number }[]
+      {
+        type: Suggestion['type'];
+        label: string;
+        value: string;
+        href: string | null;
+        sim: number;
+        hint: string | null;
+      }[]
     >(sql`
-      (SELECT 'district' AS type, d.name AS label, d.slug AS value, NULL AS href, GREATEST(similarity(d.name, ${term}), word_similarity(${term}, d.name)) AS sim
+      (SELECT 'district' AS type, d.name AS label, d.slug AS value, NULL AS href, ${starts(sql`d.name`)} + 0.5 + GREATEST(similarity(d.name, ${term}), word_similarity(${term}, d.name)) AS sim, NULL AS hint
          FROM "District" d WHERE d.name % ${term} OR d.name ILIKE ${like} OR word_similarity(${term}, d.name) > 0.5 ORDER BY sim DESC LIMIT 3)
       UNION ALL
-      (SELECT 'school', s.name, s.slug, '/schools/' || s.slug, GREATEST(similarity(s.name, ${term}), word_similarity(${term}, s.name))
-         FROM "School" s WHERE s.status = 'VERIFIED' AND (s.name % ${term} OR s.name ILIKE ${like} OR word_similarity(${term}, s.name) > 0.5) ORDER BY 5 DESC LIMIT 3)
+      (SELECT 'school', s.name, s.slug, '/schools/' || s.slug,
+              ${starts(sql`s.name`)} + CASE WHEN ${everyWord} THEN 2 ELSE 0 END + GREATEST(similarity(s.name, ${term}), word_similarity(${term}, s.name)) AS sim,
+              concat_ws(', ', nullif(left(s.address, 60), ''), CASE WHEN s.address ILIKE '%' || d.name || '%' THEN NULL ELSE d.name END)
+         FROM "School" s JOIN "District" d ON d.id = s."districtId"
+        WHERE s.status = 'VERIFIED' AND (s.name % ${term} OR s.name ILIKE ${like} OR word_similarity(${term}, s.name) > 0.5 OR (${everyWord}))
+        ORDER BY sim DESC, s."examRank" ASC NULLS LAST, s."popularity30d" DESC, s.id LIMIT 5)
       UNION ALL
-      (SELECT 'institution', i.name, i.slug, '/institutions/' || i.slug, GREATEST(similarity(i.name, ${term}), word_similarity(${term}, i.name), similarity(coalesce(i."shortName", ''), ${term}))
-         FROM "Institution" i WHERE i.status = 'VERIFIED' AND (i.name % ${term} OR i.name ILIKE ${like} OR i."shortName" ILIKE ${like} OR word_similarity(${term}, i.name) > 0.5) ORDER BY 5 DESC LIMIT 2)
+      (SELECT 'institution', i.name, i.slug, '/institutions/' || i.slug, ${starts(sql`i.name`)} + GREATEST(similarity(i.name, ${term}), word_similarity(${term}, i.name), similarity(coalesce(i."shortName", ''), ${term})), d.name
+         FROM "Institution" i JOIN "District" d ON d.id = i."districtId" WHERE i.status = 'VERIFIED' AND (i.name % ${term} OR i.name ILIKE ${like} OR i."shortName" ILIKE ${like} OR word_similarity(${term}, i.name) > 0.5) ORDER BY 5 DESC LIMIT 2)
       UNION ALL
-      (SELECT DISTINCT ON (p.name) 'programme', p.name, p.name, NULL, GREATEST(similarity(p.name, ${term}), word_similarity(${term}, p.name))
+      (SELECT DISTINCT ON (p.name) 'programme', p.name, p.name, NULL, GREATEST(similarity(p.name, ${term}), word_similarity(${term}, p.name)), NULL
          FROM "Programme" p JOIN "Institution" i ON i.id = p."institutionId"
         WHERE p.status = 'PUBLISHED' AND i.status = 'VERIFIED' AND (p.name % ${term} OR p.name ILIKE ${like} OR word_similarity(${term}, p.name) > 0.5) ORDER BY p.name, 5 DESC LIMIT 3)
       UNION ALL
-      (SELECT 'subject', sb.name, sb.slug, NULL, GREATEST(similarity(sb.name, ${term}), word_similarity(${term}, sb.name))
+      (SELECT 'subject', sb.name, sb.slug, NULL, GREATEST(similarity(sb.name, ${term}), word_similarity(${term}, sb.name)), NULL
          FROM "Subject" sb WHERE sb.name % ${term} OR sb.name ILIKE ${like} OR word_similarity(${term}, sb.name) > 0.5 ORDER BY 5 DESC LIMIT 2)
     `);
     return rows
       .sort((a, b) => b.sim - a.sim)
       .slice(0, 8)
-      .map(({ type, label, value, href }) => ({ type, label, value, href: href ?? undefined }));
+      .map(({ type, label, value, href, hint }) => ({
+        type,
+        label,
+        value,
+        href: href ?? undefined,
+        hint: hint || undefined,
+      }));
+  }
+
+  /**
+   * Google Maps knows schools too: one that is here gets the address of its page, so a tap opens the school itself and
+   * not the schools round it (owner, 2026-12-30). The same name in the same district, or the only one with that name.
+   */
+  async withOurPages(rows: PlaceRow[]): Promise<PlaceRow[]> {
+    const schools = rows.filter((r) =>
+      /school|college|academy|kindergarten|nursery|\b[ps]\W?s\b/i.test(r.name),
+    );
+    if (!schools.length) return rows;
+    const found = await Promise.all(
+      schools.map(async (r) => {
+        const near = await this.prisma.$queryRaw<{ name: string; slug: string; district: string }[]>(
+          sql`SELECT s.name, s.slug, d.name AS district FROM "School" s JOIN "District" d ON d.id = s."districtId"
+               WHERE s.status = 'VERIFIED' AND s.name % ${r.name} ORDER BY similarity(s.name, ${r.name}) DESC LIMIT 20`,
+        );
+        const same = near.filter((s) => nameKey(s.name) === nameKey(r.name));
+        const there = same.filter((s) => r.area.toLowerCase().includes(s.district.toLowerCase()));
+        const one = there.length === 1 ? there[0] : !there.length && same.length === 1 ? same[0] : null;
+        return [r, one && `/schools/${one.slug}`] as const;
+      }),
+    );
+    const page = new Map(found);
+    return rows.map((r) => (page.get(r) ? { ...r, href: page.get(r)! } : r));
   }
 
   /** How many schools, courses and materials match, and the directory the words most likely mean (header search). */

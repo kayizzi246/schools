@@ -283,4 +283,6 @@ export interface Suggestion {
   label: string;
   value: string;
   href?: string;
+  /** Where it is, to tell two schools with one name apart. */
+  hint?: string;
 }

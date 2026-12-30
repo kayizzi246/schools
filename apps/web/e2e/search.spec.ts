@@ -455,3 +455,53 @@ test('a dropdown opens right under its box, all of it on the screen', async ({ p
   const [b, l] = [await box.boundingBox(), await page.getByText('You can tick more than one.').boundingBox()];
   expect(l!.y).toBeGreaterThanOrEqual(b!.y + b!.height);
 });
+
+test('the search bar shows the exact schools with their place, also one that Google Maps names', async ({
+  page,
+}, info) => {
+  const headers = {
+    'access-control-allow-origin': 'http://localhost:3001',
+    'access-control-allow-credentials': 'true',
+  };
+  await page.route(`${API}/search/suggest?*`, (r) =>
+    r.fulfill({
+      headers,
+      json: [
+        {
+          type: 'school',
+          label: 'Hill Primary',
+          value: 'hill-a',
+          href: '/schools/hill-a',
+          hint: 'Naalya, Wakiso',
+        },
+        { type: 'school', label: 'Hill Primary', value: 'hill-b', href: '/schools/hill-b', hint: 'Tororo' },
+      ],
+    }),
+  );
+  await page.route(`${API}/search/places?*`, (r) =>
+    r.fulfill({
+      headers,
+      json: [
+        { id: '1', name: 'Hill Primary School', area: 'Kira', source: 'google', href: '/schools/hill-a' },
+        { id: '2', name: 'Hill Junior School', area: 'Mbale', source: 'google', href: '/schools/hill-c' },
+        { id: '3', name: 'Hill Road', area: 'Kampala', source: 'google' },
+      ],
+    }),
+  );
+  for (const path of ['/', '/schools']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('hero-search').getByRole('combobox').fill('hill');
+    const rows = page.getByRole('listbox', { name: 'Suggestions' }).getByRole('option');
+    // The same school from both sides is there once.
+    await expect(rows).toHaveText([
+      'Hill PrimaryNaalya, Wakiso',
+      'Hill PrimaryTororo',
+      'Hill Junior SchoolMbale',
+      'Near Hill RoadKampala',
+    ]);
+  }
+  await page.screenshot({ path: info.outputPath('suggest.png') });
+  await page.getByRole('option', { name: /Hill Junior School/ }).click();
+  await expect(page).toHaveURL(/\/schools\/hill-c$/);
+});

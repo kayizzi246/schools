@@ -5,6 +5,7 @@ import { StorageService } from '../src/storage/storage.service';
 import { AccessService } from '../src/access/access.service';
 import { PointsService } from '../src/places/points.service';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { SearchService } from '../src/search/search.service';
 import { createTestApp } from './helpers';
 
 type Result = { id: string; name: string; featured: boolean; feesFrom: number; district: string };
@@ -348,6 +349,62 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     expect(JSON.stringify(one.body)).toBe('[]');
     const typo = await request(app.getHttpServer()).get('/search/suggest?q=kampla').expect(200);
     expect(JSON.stringify(typo.body)).toContain('Kampala');
+  });
+
+  it('suggests the exact school first, with its place, and knows a school that Google Maps names', async () => {
+    const district = await prisma.district.findFirstOrThrow({ where: { slug: 'wakiso' } });
+    const other = await prisma.district.findFirstOrThrow({ where: { slug: 'gulu' } });
+    const make = (slug: string, name: string, districtId: string, address: string | null) =>
+      prisma.school.create({
+        data: {
+          slug,
+          name,
+          districtId,
+          address,
+          status: 'VERIFIED',
+          levels: ['PRIMARY'],
+          boardingType: 'DAY',
+          gender: 'MIXED',
+        },
+      });
+    await prisma.school.deleteMany({ where: { slug: { startsWith: 'zz-sug-' } } });
+    await make('zz-sug-1', "Zzuba King's Primary School", district.id, 'Naalya');
+    await make('zz-sug-2', "Zzuba King's Primary School", other.id, null);
+    await make('zz-sug-3', 'Zzuba Only Nursery School', other.id, null);
+    try {
+      const suggest = async (q: string) =>
+        (
+          await request(app.getHttpServer())
+            .get(`/search/suggest?q=${encodeURIComponent(q)}`)
+            .expect(200)
+        ).body as { value: string; hint?: string }[];
+      // The apostrophe does not matter, and the place says which one it is.
+      const both = await suggest('zzuba kings');
+      expect(
+        both
+          .slice(0, 2)
+          .map((s) => s.value)
+          .sort(),
+      ).toEqual(['zz-sug-1', 'zz-sug-2']);
+      expect(both.find((s) => s.value === 'zz-sug-1')?.hint).toBe('Naalya, Wakiso');
+      expect((await suggest('zzuba naalya'))[0]?.value).toBe('zz-sug-1');
+
+      const rows = await app.get(SearchService).withOurPages([
+        { name: 'Zzuba Kings P/S', area: 'Kira, Wakiso', id: 'a', source: 'google' },
+        { name: 'Zzuba Kings Primary School', area: '', id: 'b', source: 'google' },
+        { name: 'Zzuba Only Nursery School', area: '', id: 'c', source: 'google' },
+        { name: 'Naalya', area: 'Wakiso', id: 'd', source: 'google' },
+      ]);
+      // Two schools with one name and no district: not guessed.
+      expect(rows.map((r) => r.href)).toEqual([
+        '/schools/zz-sug-1',
+        undefined,
+        '/schools/zz-sug-3',
+        undefined,
+      ]);
+    } finally {
+      await prisma.school.deleteMany({ where: { slug: { startsWith: 'zz-sug-' } } });
+    }
   });
 
   describe('the words people type', () => {

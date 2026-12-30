@@ -319,6 +319,13 @@ export function AdminUploadSchools() {
               <Download className="size-4" aria-hidden />
               {saving ? 'Preparing…' : 'Excel template'}
             </Button>
+            <p className="text-[15px] text-muted">
+              To fill in schools that are here already: download them in{' '}
+              <Link href={ADMIN_SCHOOLS} className="font-semibold text-navy underline">
+                Schools
+              </Link>
+              , fill in the empty cells, and upload that file here.
+            </p>
           </>
         )}
 
@@ -564,9 +571,7 @@ function AccessSummary({
             <span className="flex-1">{NUM(leftOut.length)} left out</span>
             <span className="text-[15px] font-semibold text-navy group-open:hidden">Show</span>
           </summary>
-          <p className="mt-1 text-[15px] text-muted">
-            These rows are not on the site. The rest is not affected.
-          </p>
+          <p className="mt-1 text-[15px] text-muted">This was not saved. The rest is not affected.</p>
           <ul className="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto text-[15px]">
             {leftOut.map((l, i) => (
               <li key={i} className="flex justify-between gap-3 py-2">

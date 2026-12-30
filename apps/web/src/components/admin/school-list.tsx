@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   Banknote,
   Clock,
+  Download,
   ExternalLink,
   ImageOff,
   Pencil,
@@ -23,12 +24,14 @@ import { PLAN_NAMES, type ListingPlanCode } from '@edu/shared';
 import { LogoImg } from '@/components/ui/logo-img';
 import { Dropdown } from '@/components/dashboard/dropdown';
 import { Empty, Loading, LoadError, Meter, PageHeader } from '@/components/dashboard/ui';
+import { FormAlert } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ADMIN_SCHOOLS } from '@/lib/acting';
 import { label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { downloadFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
 import { DeleteListing } from './delete-listing';
@@ -106,6 +109,18 @@ export function AdminSchools() {
   const { data, error, loading, reload } = useApi<List>(`/admin/schools${query ? `?${query}` : ''}`);
   const lists = useApi<{ districts: { slug: string; name: string }[] }>('/lists');
   const [gone, setGone] = useState<Row | null>(null);
+  // The schools of the list (all, or those of the filters) with everything about them, to fill in and upload again.
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const download = async () => {
+    setSaving(true);
+    setFailed(false);
+    const day = new Date().toISOString().slice(0, 10);
+    await downloadFile(`/admin/schools/export${query ? `?${query}` : ''}`, `schools-${day}.xlsx`).catch(() =>
+      setFailed(true),
+    );
+    setSaving(false);
+  };
   const filtered = FILTERS.some((k) => k !== 'sort' && f[k]);
 
   return (
@@ -115,6 +130,10 @@ export function AdminSchools() {
         intro="Find a school and edit everything on its page."
         actions={
           <>
+            <Button variant="outline" onClick={() => void download()} disabled={saving || !data?.total}>
+              <Download className="size-4" aria-hidden />
+              {saving ? 'Preparing…' : filtered ? 'Download these (Excel)' : 'Download Excel'}
+            </Button>
             <Link href={`${ADMIN_SCHOOLS}/upload`} className={buttonVariants({ variant: 'outline' })}>
               <Upload className="size-4" aria-hidden /> Upload
             </Link>
@@ -124,6 +143,8 @@ export function AdminSchools() {
           </>
         }
       />
+
+      {failed && <FormAlert>The file did not come. Check your connection and try again.</FormAlert>}
 
       {/* What is still missing: each card shows only those schools. */}
       <div role="group" aria-label="Show schools" className="grid grid-cols-2 gap-3 md:grid-cols-5">

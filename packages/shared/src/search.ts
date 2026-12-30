@@ -119,6 +119,8 @@ export const searchParamsSchema = z.object({
   durationMax: num(1, 120),
   accredited: bool,
   hostels: bool,
+  // schools that have not said their fees / day or boarding / gender are shown too, after the ones that match
+  unsure: bool,
   // materials
   class: list(),
   subject: list(),
@@ -243,6 +245,9 @@ export interface MaterialResult extends SearchResultBase {
 }
 export type SearchResult = SchoolResult | ProgrammeResult | InstitutionResult | MaterialResult;
 
+/** What many schools have not told us yet; a search on it must not say that they do not have it. */
+export type NotSaid = 'fees' | 'boarding' | 'gender';
+
 export interface SearchResponse {
   category: string;
   total: number;
@@ -254,6 +259,8 @@ export interface SearchResponse {
   locked?: number;
   /** What the words of the search were read as: ["Secondary", "Boarding", "in Gulu"]. */
   readAs?: string[];
+  /** Schools that fit the rest of the search but have not said their fees, day or boarding, or gender. */
+  notSaid?: { count: number; about: NotSaid[]; shown: boolean };
   /** Nothing was as close as asked: these are the nearest, within this many km. */
   widerKm?: number;
   suggestions?: {

@@ -169,7 +169,7 @@ test('school, university and course pages: the name comes above the photos', asy
   }
 });
 
-test('school page: photos in a grid, reviews after the contact details', async ({ page }) => {
+test('school page: photos open in the viewer, reviews after the contact details', async ({ page }) => {
   await page.goto('/schools');
   await page.getByTestId('result-card').first().locator('h3 a').click();
   const photos = page.getByRole('region', { name: 'Photos' });
@@ -186,7 +186,12 @@ test('school page: photos in a grid, reviews after the contact details', async (
   const top = async (name: string) =>
     (await page.getByRole('heading', { level: 2, name, exact: true }).boundingBox())!.y;
   expect(await top('Contact & location')).toBeLessThan(await top('Reviews'));
-  await expect(page.getByRole('link', { name: 'Write a review' })).toHaveAttribute('href', /^\/login\?next=/);
+  // Without an account: the stars open here, and the phone number is asked in a pop-up only when sending.
+  await page.getByRole('button', { name: 'Write a review' }).click();
+  await page.locator('#reviews label').filter({ hasText: '5 stars' }).click();
+  await page.getByRole('button', { name: 'Send review' }).click();
+  await expect(page.getByRole('dialog', { name: 'Enter your phone number' })).toBeVisible();
+  await expect(page).toHaveURL(/\/schools\//);
 });
 
 test('the bar at the bottom of a school page fits every phone', async ({ page }) => {

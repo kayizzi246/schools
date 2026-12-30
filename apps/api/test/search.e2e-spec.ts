@@ -142,6 +142,51 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     expect(r.body.locked).toBe(r.body.total - 5);
   });
 
+  it('a school that has not said its fees or boarding is never counted as "no"', async () => {
+    const district = await prisma.district.findFirstOrThrow({ where: { slug: 'kalangala' } });
+    const make = (name: string, known: boolean) =>
+      prisma.school.create({
+        data: {
+          name,
+          slug: name.toLowerCase().replace(/ /g, '-'),
+          districtId: district.id,
+          levels: ['PRIMARY'],
+          status: 'VERIFIED',
+          categoryKnown: known,
+          boardingType: 'BOARDING',
+          gender: 'MIXED',
+        },
+      });
+    const silent = await make('Zzsilent Primary School', false);
+    const names = (b: { results: Result[] }) => b.results.map((r) => r.name);
+    const ids = [silent.id];
+    try {
+      // Only a school that has not said: it is shown, with the reason.
+      const q = 'category=schools&boarding=BOARDING&level=PRIMARY&q=zzsilent';
+      const first = await get(q);
+      expect(names(first.body)).toEqual(['Zzsilent Primary School']);
+      expect(first.body.notSaid).toEqual({ count: 1, about: ['boarding'], shown: true });
+      expect((await get(`${q}&feesMax=500000`)).body.notSaid.about).toEqual(['fees', 'boarding']);
+      // One that did say: only that one, and the number of the others.
+      ids.push((await make('Zzsilent Boarding School', true)).id);
+      const both = 'category=schools&boarding=BOARDING&level=PRIMARY&q=zzsilent&sort=newest';
+      const two = await get(both);
+      expect(names(two.body)).toEqual(['Zzsilent Boarding School']);
+      expect(two.body.notSaid).toEqual({ count: 1, about: ['boarding'], shown: false });
+      // Asked for: after the one that did say.
+      const all = await get(`${both}&unsure=1`);
+      expect(names(all.body)).toEqual(['Zzsilent Boarding School', 'Zzsilent Primary School']);
+      expect(all.body.notSaid).toMatchObject({ count: 1, shown: true });
+      // A school that said "day" is not one of them.
+      expect((await get(`${both.replace('BOARDING', 'DAY')}`)).body.notSaid).toMatchObject({
+        shown: true,
+        count: 1,
+      });
+    } finally {
+      await prisma.school.deleteMany({ where: { id: { in: ids } } });
+    }
+  });
+
   it('AT-03 fees + boarding filter', async () => {
     const res = await get('category=schools&feesMax=1000000&boarding=BOARDING');
     expect(res.body.total).toBeGreaterThan(0);

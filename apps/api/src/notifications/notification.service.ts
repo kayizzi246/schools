@@ -116,12 +116,16 @@ export class NotificationService implements OnModuleDestroy {
   }
 
   /** A page that nobody manages yet got a message or an application: the super admin sees it in the dashboard. */
-  async tellAdmins(template: TemplateName, data: TemplateData): Promise<void> {
+  async tellAdmins(
+    template: TemplateName,
+    data: TemplateData,
+    channels: Channel[] = ['inApp'],
+  ): Promise<void> {
     const admins = await this.prisma.user.findMany({
       where: { role: 'SUPER_ADMIN', status: 'ACTIVE' },
       select: { id: true },
     });
-    for (const a of admins) await this.send({ userId: a.id, template, data, channels: ['inApp'] });
+    for (const a of admins) await this.send({ userId: a.id, template, data, channels });
   }
 
   private async enqueue(

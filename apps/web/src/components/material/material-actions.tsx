@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BookOpen, Download, ShieldCheck, ShoppingCart } from 'lucide-react';
+import { PhoneDialog } from '@/components/access/phone-dialog';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -19,6 +19,7 @@ export function MaterialActions({
   note,
   priceUGX,
   inLibrary,
+  hasFile,
 }: {
   id: string;
   title: string;
@@ -26,10 +27,12 @@ export function MaterialActions({
   note: string;
   priceUGX: number;
   inLibrary: boolean;
+  /** Nothing is sold or given before its file is here. */
+  hasFile: boolean;
 }) {
   const { user, loading } = useAuth();
-  const router = useRouter();
-  const path = usePathname();
+  /** No account yet: phone and SMS code in a pop-up, then straight on to paying (owner, 2026-12-30). */
+  const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [owned, setOwned] = useState(inLibrary);
@@ -44,9 +47,19 @@ export function MaterialActions({
     );
   }
 
+  if (!hasFile)
+    return (
+      <p className="rounded-[12px] bg-page p-3 text-[15px] font-semibold text-ink" role="status">
+        Coming soon. The file is not here yet.
+      </p>
+    );
+
   async function go() {
-    // Most buyers are new: the short sign-up first, which also has the link to log in.
-    if (!user) return router.push(`/register?next=${encodeURIComponent(path)}`);
+    if (!user) return setAsking(true);
+    await get();
+  }
+
+  async function get() {
     if (priceUGX > 0) return setBuying(true); // pay in a pop-up (owner, 2026-12-14)
     setPending(true);
     setError(null);
@@ -82,6 +95,15 @@ export function MaterialActions({
       {priceUGX > 0 && (
         <p className="text-center text-xs text-muted">Pay with MTN MoMo, Airtel Money or card via Pesapal.</p>
       )}
+      <PhoneDialog
+        open={asking}
+        why={`We text you a code. Then you ${priceUGX > 0 ? 'pay and open' : 'open'} “${title}”.`}
+        onClose={() => setAsking(false)}
+        onDone={() => {
+          setAsking(false);
+          void get();
+        }}
+      />
       <PaymentModal
         open={buying}
         pill="Learning materials"

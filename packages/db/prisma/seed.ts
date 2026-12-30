@@ -1048,6 +1048,9 @@ async function materials(providers: { id: string }[]) {
         priceUGX: price,
         pages: t.type === 'VIDEO' || t.type === 'COURSE' ? null : int(8, 120),
         videoDurationSec: t.type === 'VIDEO' || t.type === 'COURSE' ? int(20, 240) * 60 : null,
+        // Only a name: a material without a file cannot be bought. Upload one to open it.
+        fileKey: `demo/${slugify(`${title} ${i}`)}`,
+        fileMime: t.type === 'VIDEO' || t.type === 'COURSE' ? 'video/mp4' : 'application/pdf',
         status,
         publishedAt: status === 'PUBLISHED' ? new Date(Date.now() - int(1, 300) * 86400000) : null,
         rejectionReason:

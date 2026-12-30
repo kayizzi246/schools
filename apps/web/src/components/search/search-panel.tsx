@@ -77,7 +77,8 @@ const SECONDARY = 'O_LEVEL,A_LEVEL';
 const LEVELS: Opt[] = [
   ...o(SCHOOL_LEVELS).slice(0, 2),
   { value: SECONDARY, label: 'Secondary' },
-  ...o(SCHOOL_LEVELS).slice(2),
+  { value: 'O_LEVEL', label: 'O-Level (S1 to S4)' },
+  { value: 'A_LEVEL', label: 'A-Level (S5 and S6)' },
 ];
 
 /**
@@ -99,14 +100,6 @@ const FIELDS: Record<Category, Field[]> = {
       Icon: MapPin,
     },
     {
-      key: 'religion',
-      label: 'Religion',
-      any: 'Any religion',
-      options: [...FAITH_OPTIONS],
-      at: 'md',
-      Icon: Church,
-    },
-    {
       key: 'feesMax',
       one: true,
       label: 'Fees per term',
@@ -124,6 +117,14 @@ const FIELDS: Record<Category, Field[]> = {
       options: o(BOARDING_TYPES),
       at: 'lg',
       Icon: BedDouble,
+    },
+    {
+      key: 'religion',
+      label: 'Religion',
+      any: 'Any religion',
+      options: [...FAITH_OPTIONS],
+      at: 'md',
+      Icon: Church,
     },
     {
       key: 'gender',
@@ -216,7 +217,7 @@ const ORDER: At[] = ['md', 'lg', 'xl', '2xl'];
 
 /** Filters and Clear inside the joined bar. */
 const barBtn =
-  'inline-flex h-[58px] min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border-2 border-navy bg-white px-3.5 text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none';
+  'inline-flex h-[58px] min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px] border-[3px] border-navy md:border-4 bg-white px-3.5 text-[15px] font-[600] text-navy transition-colors hover:bg-[#e6f4e9] focus-visible:ring-2 focus-visible:ring-[#2a7a4f]/50 focus-visible:outline-none';
 
 export function SearchPanel({
   category,

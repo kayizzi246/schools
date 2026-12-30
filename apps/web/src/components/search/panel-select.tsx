@@ -255,7 +255,7 @@ export function PanelSelect({
             aria-controls={`${id}-list`}
             aria-activedescendant={shown[active] ? optionId(active) : undefined}
             aria-label={`Find ${label.toLowerCase()}`}
-            placeholder={places ? 'Type an area or town, e.g. Ntinda' : `Find ${label.toLowerCase()}…`}
+            placeholder={places ? 'Type your town, village or district' : `Find ${label.toLowerCase()}…`}
             value={filter}
             onChange={(e) => {
               setFilter(e.target.value);
@@ -345,7 +345,7 @@ export function PanelSelect({
       aria-haspopup="listbox"
       aria-labelledby={`${id}-label ${id}-value`}
       className={cn(
-        'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[12px] border-2 border-navy pr-2.5 pl-3 text-left text-[16px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none md:text-[15px]',
+        'group relative flex h-12 w-full cursor-pointer items-center gap-2 rounded-[12px] border-[3px] border-navy md:border-4 pr-2.5 pl-3 text-left text-[16px] font-[600] transition-colors focus-visible:ring-4 focus-visible:ring-[#2a7a4f]/30 focus-visible:outline-none md:text-[15px]',
         Icon && 'h-[58px] items-end pb-2',
         // A filter in use is a full green box, so it is seen at once.
         chosen

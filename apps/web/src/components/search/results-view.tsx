@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import { PAGE_SIZE, label, type AreaCount, type Category, type SearchResponse } from '@edu/shared';
+import {
+  PAGE_SIZE,
+  label,
+  type AreaCount,
+  type Category,
+  type NotSaid,
+  type SearchResponse,
+} from '@edu/shared';
 import { INTER_TEXT } from '@/lib/inter';
 import { searchHref, type Section } from '@/lib/search-url';
 import { HomeCta } from '@/components/home/home-cta';
@@ -146,6 +153,7 @@ export function SearchResultsView({
                   </div>
                 )}
 
+                {category === 'schools' && data.total > 1 && <SortRow params={params} />}
                 {/* What we made of the words, so nobody wonders why these are the results. */}
                 {data.total > 0 && data.widerKm && (
                   <p className="text-[15px] text-muted" data-testid="wider">
@@ -156,6 +164,7 @@ export function SearchResultsView({
                     .
                   </p>
                 )}
+                {data.total > 0 && data.notSaid && <NotSaidNote note={data.notSaid} params={params} />}
                 {data.total > 0 && data.readAs && (
                   <p className="text-[15px] text-muted" data-testid="read-as">
                     Showing: <strong className="font-semibold text-ink">{data.readAs.join(' · ')}</strong>
@@ -207,6 +216,83 @@ export function SearchResultsView({
         )}
       </div>
     </SearchContextProvider>
+  );
+}
+
+/** The order of the schools, in one tap. "Nearest" needs a place. */
+function SortRow({ params }: { params: Record<string, string | undefined> }) {
+  const now = params.sort ?? 'relevance';
+  const rows = [
+    ['relevance', 'Best match'],
+    ['rating', 'Top schools'],
+    ...(params.where || params.lat ? [['distance', 'Nearest']] : []),
+    ['price_asc', 'Lowest fees'],
+  ] as [string, string][];
+  return (
+    <nav
+      aria-label="Order"
+      className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"
+    >
+      {rows.map(([sort, text]) => (
+        <Link
+          key={sort}
+          href={link(params, { sort: sort === 'relevance' ? undefined : sort, page: undefined })}
+          prefetch={false}
+          scroll={false}
+          aria-current={now === sort ? 'true' : undefined}
+          className={cn(
+            'inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-navy px-4 text-[15px] font-[600]',
+            now === sort ? 'bg-navy text-white' : 'bg-white text-navy hover:bg-[#e6f4e9]',
+          )}
+        >
+          {text}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const NOT_SAID: Record<NotSaid, string> = {
+  fees: 'their fees',
+  boarding: 'if they are day or boarding',
+  gender: 'if they take boys or girls',
+};
+
+/** Many schools have not told us everything: never "no school", but "ask them" (owner, 2026-12-30). */
+function NotSaidNote({
+  note,
+  params,
+}: {
+  note: NonNullable<SearchResponse['notSaid']>;
+  params: Record<string, string | undefined>;
+}) {
+  const what = note.about.map((a) => NOT_SAID[a]).join(' or ');
+  const n = note.count.toLocaleString();
+  return (
+    <p
+      className="rounded-[12px] border border-line bg-white px-4 py-3 text-[15px] text-ink"
+      data-testid="not-said"
+    >
+      {note.shown ? (
+        <>
+          <strong className="font-bold">
+            {n} {note.count === 1 ? 'school here has' : 'schools here have'} not told us {what}.
+          </strong>{' '}
+          Call them and ask.
+        </>
+      ) : (
+        <>
+          {n} more {note.count === 1 ? 'school has' : 'schools have'} not told us {what}.{' '}
+          <Link
+            href={link(params, { unsure: '1', page: undefined })}
+            prefetch={false}
+            className="font-bold text-navy underline"
+          >
+            Show them too
+          </Link>
+        </>
+      )}
+    </p>
   );
 }
 

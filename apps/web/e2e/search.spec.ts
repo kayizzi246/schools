@@ -121,9 +121,9 @@ test('Location: a place on the map is searched round its own point', async ({ pa
   await box.click();
   // The popular districts first; another spelling finds the district, and says that it is one.
   await expect(page.getByText('Popular districts')).toBeVisible();
-  await page.getByPlaceholder('Type an area or town, e.g. Ntinda').fill('luwero');
+  await page.getByPlaceholder('Type your town, village or district').fill('luwero');
   await expect(page.getByRole('option').first()).toHaveText('LuweeroDistrict');
-  await page.getByPlaceholder('Type an area or town, e.g. Ntinda').fill('kampala ro');
+  await page.getByPlaceholder('Type your town, village or district').fill('kampala ro');
   await expect(page.getByText('Google Maps')).toBeVisible();
   await page.getByRole('option', { name: 'Kampala Road · Kampala' }).click();
   await expect(page).toHaveURL(/where=kampala(\+|%20)road/);
@@ -425,7 +425,7 @@ test('Secondary ticks O-Level and A-Level, and Primary can be added', async ({ p
   await expect(level).toContainText('Secondary');
   await level.click();
   const option = (name: string) => page.getByRole('option', { name, exact: true });
-  for (const name of ['Secondary', 'O-Level', 'A-Level'])
+  for (const name of ['Secondary', 'O-Level (S1 to S4)', 'A-Level (S5 and S6)'])
     await expect(option(name)).toHaveAttribute('aria-selected', 'true');
   await option('Primary').click();
   await page.getByRole('button', { name: /^Show / }).click();

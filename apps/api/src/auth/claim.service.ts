@@ -10,6 +10,7 @@ import { maskPhone, phoneHints } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
 import { hmac, safeEqual } from '../common/crypto';
 import { env } from '../config/env';
+import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
@@ -26,6 +27,8 @@ export interface Manageable {
 /** Words that nearly every name has: "Hope Primary School" is looked for as "hope". */
 const COMMON =
   /^(the|of|and|for|school|schools|ss|sss|primary|nursery|kindergarten|day|boarding|secondary|senior|high|junior|college|university|institute|institution)$/i;
+
+const CALL_SMS_A_DAY = 20;
 
 /** The roles that can take on a listing of each kind. Admins and sellers keep their own dashboards. */
 const MAY: Record<Kind, readonly string[]> = {
@@ -47,6 +50,7 @@ export class ClaimService {
     private readonly otp: OtpService,
     private readonly auth: AuthService,
     private readonly audit: AuditService,
+    private readonly notify: NotificationService,
   ) {}
 
   /** The listings with this person's number on them. One account manages one listing of a kind, so none after that. */
@@ -182,6 +186,43 @@ export class ClaimService {
       sms: env.SMS_ENABLED,
       numbers: env.SMS_ENABLED ? phones.map((p, i) => ({ ref: this.ref(id, p), hint: hints[i]! })) : [],
     };
+  }
+
+  /**
+   * "We call you": no number on the page is theirs, or we cannot send a code. The super admin gets their name and
+   * number, once a day for the same person and page; it proves nothing, so nothing is opened.
+   */
+  async askCall(kind: Kind, id: string, name: string, phone: string) {
+    const [l] = await this.one(id);
+    if (!l || l.kind !== kind) throw new NotFoundException('Not found');
+    const day = { createdAt: { gt: new Date(Date.now() - 86_400_000) }, action: 'claim_call' };
+    const entity = kind === 'school' ? 'School' : 'Institution';
+    const [same, all] = await Promise.all([
+      this.prisma.auditLog.count({
+        where: { ...day, entityId: id, after: { path: ['phone'], equals: phone } },
+      }),
+      this.prisma.auditLog.count({ where: day }),
+    ]);
+    if (same) return;
+    await this.audit.log({
+      actorId: null,
+      entity,
+      entityId: id,
+      action: 'claim_call',
+      after: { name, phone },
+    });
+    await this.notify.tellAdmins(
+      'claim_call',
+      {
+        person: name,
+        phone,
+        name: l.name,
+        district: l.district,
+        link: `/dashboard/admin/${kind === 'school' ? 'schools' : 'institutions'}/${id}`,
+      },
+      // The SMS costs money and the form is open to all: so many a day, the rest in the dashboard only.
+      all < CALL_SMS_A_DAY ? ['inApp', 'sms'] : ['inApp'],
+    );
   }
 
   private async phoneOf(kind: Kind, id: string, ref: string) {

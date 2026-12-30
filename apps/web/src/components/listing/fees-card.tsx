@@ -70,7 +70,7 @@ export function FeesCard({
         {fees.length === 0 ? (
           <p className="flex gap-2 text-[15px] text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            This school has not published its fees yet. Send them a message to ask.
+            This school has not given its fees yet. Call the school and ask.
           </p>
         ) : (
           <>

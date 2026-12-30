@@ -35,6 +35,13 @@ export const newMerchantRef = () =>
  * PENDING with a conditional update inside the same transaction that grants the goods, so repeated IPNs, the
  * return page and the reconciliation job can all call handle() safely.
  */
+/** How long a failed payment may still turn into a paid one. */
+const RETRY = DAY;
+/** A payment for the same materials started this short ago is opened again instead of a second one. */
+const SAME_ORDER = 30 * 60_000;
+const again = (p: Payment) =>
+  p.status === 'PENDING' || (p.status === 'FAILED' && Date.now() - p.createdAt.getTime() < RETRY);
+
 @Injectable()
 export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
@@ -54,7 +61,13 @@ export class PaymentsService {
     const ids = [...new Set(materialIds)];
     const materials = await this.prisma.material.findMany({
       where: { id: { in: ids }, status: 'PUBLISHED' },
-      select: { id: true, title: true, priceUGX: true, provider: { select: { userId: true } } },
+      select: {
+        id: true,
+        title: true,
+        priceUGX: true,
+        fileKey: true,
+        provider: { select: { userId: true } },
+      },
     });
     if (materials.length !== ids.length)
       throw new NotFoundException('One of these materials is not available');
@@ -67,7 +80,32 @@ export class PaymentsService {
       select: { materialId: true },
     });
     if (owned.length) throw new ConflictException('Already in your library');
+    if (materials.some((m) => !m.fileKey))
+      throw new BadRequestException('The file of this material is not here yet. Please try again later');
     const total = materials.reduce((s, m) => s + m.priceUGX, 0);
+    // The same thing asked a moment ago and not paid yet: the same payment again, so nobody pays twice.
+    const open = await this.prisma.order.findFirst({
+      where: {
+        userId: user.id,
+        type: 'MATERIALS',
+        status: 'PENDING',
+        totalUGX: total,
+        createdAt: { gt: new Date(Date.now() - SAME_ORDER) },
+        items: { every: { materialId: { in: ids } } },
+        payments: { some: { status: 'PENDING', redirectUrl: { not: null } } },
+      },
+      include: {
+        items: true,
+        payments: { where: { status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 1 },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (open && open.items.length === ids.length && open.payments[0]?.redirectUrl)
+      return {
+        orderId: open.id,
+        merchantRef: open.merchantRef,
+        redirectUrl: open.payments[0].redirectUrl,
+      };
     const order = await this.prisma.order.create({
       data: {
         userId: user.id,
@@ -204,7 +242,8 @@ export class PaymentsService {
       where: { id: payment.id },
       data: { ipnCount: { increment: 1 }, lastIpnAt: new Date() },
     });
-    if (payment.status !== 'PENDING' && payment.status !== 'COMPLETED') return { payment, changed: false };
+    // FAILED is asked again too: after a wrong PIN people pay on the same Pesapal page, and that money counts.
+    if (!['PENDING', 'FAILED', 'COMPLETED'].includes(payment.status)) return { payment, changed: false };
 
     const st = await this.pesapal.getStatus(trackingId);
     if (payment.status === 'COMPLETED') {
@@ -236,9 +275,11 @@ export class PaymentsService {
     // Pesapal says INVALID for orders the customer has not paid yet; keep those pending.
     if (next === 'INVALID' && st.status === 'INVALID') return { payment, changed: false };
 
+    if (next === payment.status) return { payment, changed: false };
+
     const done = await this.prisma.$transaction(async (tx) => {
       const n = await tx.payment.updateMany({
-        where: { id: payment.id, status: 'PENDING' },
+        where: { id: payment.id, status: payment.status },
         data: {
           status: next,
           statusCode: st.statusCode,
@@ -424,7 +465,8 @@ export class PaymentsService {
     await this.notify.send({
       userId: order.userId,
       template: 'receipt',
-      channels: ['email', 'inApp'],
+      // Schools sign up without an email: a plan is worth an SMS (the reference helps when they call us).
+      channels: order.type === 'SUBSCRIPTION' ? ['email', 'inApp', 'sms'] : ['email', 'inApp'],
       data: receipt,
     });
     // The whole team sees it in the dashboard, whoever paid, e.g. the super admin (owner, 2026-12-29).
@@ -482,8 +524,7 @@ export class PaymentsService {
     if (payment.order.userId !== user.id && !['SUPER_ADMIN', 'MODERATOR'].includes(user.role))
       throw new ForbiddenException();
     let status = payment.status;
-    if (status === 'PENDING' && payment.trackingId)
-      status = (await this.handle(payment.trackingId)).payment.status;
+    if (again(payment) && payment.trackingId) status = (await this.handle(payment.trackingId)).payment.status;
     const o = payment.order;
     return {
       merchantRef: o.merchantRef,
@@ -564,9 +605,9 @@ export class PaymentsService {
   async reconcilePending(maxAgeHours = 48) {
     const rows = await this.prisma.payment.findMany({
       where: {
-        status: 'PENDING',
         trackingId: { not: null },
         createdAt: { lt: new Date(Date.now() - 15 * 60_000), gt: new Date(Date.now() - maxAgeHours * 36e5) },
+        OR: [{ status: 'PENDING' }, { status: 'FAILED', createdAt: { gt: new Date(Date.now() - RETRY) } }],
       },
       take: 200,
       select: { trackingId: true },

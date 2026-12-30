@@ -51,7 +51,7 @@ const digit = (s: string) => NUM[s] ?? s;
 
 /** Words that say nothing about what is wanted. */
 const NOISE =
-  /\b(schools?|skuls?|skools?|sch|vacanc(?:y|ies)|places?|20\d\d|fees?|structure|tuition|in|at|near|nearby|around|within|the|of|for|and|with|me|my|a|an|am|i|is|to|uganda|ugandan|find|looking|look|want|need|please|where|which|that|are|price|prices|cost|list|admissions?|apply|based|located|only|area|town|district)\b/g;
+  /\b(amasomero|essomero|schools?|skuls?|skools?|sch|vacanc(?:y|ies)|places?|20\d\d|fees?|structure|tuition|in|at|near|nearby|around|within|the|of|for|and|with|me|my|a|an|am|i|is|to|uganda|ugandan|find|looking|look|want|need|please|where|which|that|are|price|prices|cost|list|admissions?|apply|based|located|only|area|town|district)\b/g;
 
 const SUBJECTS: [RegExp, string, string][] = [
   [/\b(computer studies|computer|computers|ict)\b/, 'computer-studies', 'Computer Studies'],
@@ -201,20 +201,29 @@ export function understand(q: string | undefined, category: Category, loose = fa
   if (category === 'materials') {
     materials();
   } else {
+    // "Top schools", "good secondary boarding": ranked. Read before the level is taken out. Not "Top Care School"
+    // or "Good Shepherd": those names are still found by their own words.
+    take(
+      /\b(the )?(very )?(best|top|good|nice|great)\b(?= (schools?|skuls?|universit|colleges?|primary|secondary|nursery|kindergarten|boarding|day|girls|boys|mixed|international|catholic|islamic|muslim|anglican|one|ones|in\b|near\b|around\b|$))/,
+      best,
+    );
+    take(
+      /\b(with |has |have )?(the )?(best|good|top|nice|great|high)( uneb| ple| uce| uace)? (results?|grades?|marks|performance)\b/,
+      best,
+    );
     if (category === 'schools') schools();
     else institutions();
-    // "Top schools": ranked by reviews. Not "Top Care School": the name is still found by its own words.
-    take(
-      /\b(best|top)\b(?= (schools?|universit|colleges?|primary|secondary|nursery|boarding|day|girls|boys|in\b|$))/,
-      () => {
-        u.sort ??= 'rating';
-        say('Best reviews first');
-      },
-    );
     place();
+    // "Best kira": only the word is left.
+    take(/^(best|top|good|nice)( schools?)?$/, best);
   }
   u.rest = t.replace(NOISE, ' ').replace(/\s+/g, ' ').trim();
   return u;
+
+  function best() {
+    u.sort ??= 'rating';
+    say(category === 'schools' ? 'Top schools first' : 'Best reviews first');
+  }
 
   function schools() {
     const level = (re: RegExp, levels: string[], text: string) =>

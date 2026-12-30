@@ -644,7 +644,7 @@ export function FeesPivot({
   if (!fees.length)
     return (
       <p className="rounded-[12px] border border-line bg-white px-4 py-4 text-muted">
-        This school has not published its fees yet. Send them a message to ask.
+        This school has not given its fees yet. Call the school and ask.
       </p>
     );
   return <FeesTable fees={fees} year={year} requirements={requirements} />;

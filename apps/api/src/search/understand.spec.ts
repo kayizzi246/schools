@@ -42,6 +42,22 @@ describe('understand: the words people type', () => {
     });
   });
 
+  it('reads "good", "best" and "good results" the way parents write them', () => {
+    expect(school('good school in kira')).toMatchObject({ sort: 'rating', area: { name: 'Kira' }, rest: '' });
+    expect(school('best secondary boarding wakiso')).toMatchObject({
+      sort: 'rating',
+      boarding: true,
+      levels: [['O_LEVEL', 'A_LEVEL']],
+      district: { slug: 'wakiso' },
+      rest: '',
+    });
+    expect(school('nice primary school ntinda')).toMatchObject({ area: { name: 'Ntinda' }, rest: '' });
+    expect(school('school with good uneb results')).toMatchObject({ sort: 'rating', rest: '' });
+    // Names keep their words.
+    expect(school('good shepherd').rest).toBe('good shepherd');
+    expect(school('top care').rest).toBe('top care');
+  });
+
   it('knows "skul", and that a year or "vacancies" names nothing', () => {
     expect(school('boarding skul wakiso')).toMatchObject({ rest: '', district: { slug: 'wakiso' } });
     expect(school('S1 vacancies 2027')).toMatchObject({ rest: '' });

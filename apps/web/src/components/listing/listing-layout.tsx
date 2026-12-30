@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { featureIcon } from '@/lib/feature-icons';
-import { ChevronDown, MapPin, type LucideIcon } from 'lucide-react';
+import { ChevronDown, MapPin, Phone, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { anchorScroll } from './profile-parts';
 
@@ -58,6 +58,7 @@ export function ListingHead({
   place,
   price,
   priceNote,
+  askHref = '#enquiry',
   actions,
   meta,
   placeIcon: PlaceIcon = MapPin,
@@ -71,6 +72,8 @@ export function ListingHead({
   price: string | null;
   /** e.g. "per semester". */
   priceNote?: string;
+  /** Without a price: where "Ask about fees" goes (a phone call, or the message form). */
+  askHref?: string;
   actions: React.ReactNode;
   /** A small line under the price (reply time, links). */
   meta?: React.ReactNode;
@@ -96,7 +99,13 @@ export function ListingHead({
             {priceNote && <span className="text-[15px] text-muted">{priceNote}</span>}
           </>
         ) : (
-          <span className="text-[17px] font-bold text-ink">Ask about fees</span>
+          <a
+            href={askHref}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-navy px-4 text-[16px] font-bold text-navy hover:bg-[#e6f4e9]"
+          >
+            {askHref.startsWith('tel:') && <Phone className="size-4" aria-hidden />}
+            {askHref.startsWith('tel:') ? 'Call to ask the fees' : 'Ask about fees'}
+          </a>
         )}
       </p>
       {meta && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-muted">{meta}</div>}

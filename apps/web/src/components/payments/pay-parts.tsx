@@ -25,7 +25,7 @@ export const BIG = 'min-h-14 w-full rounded-full text-[17px]';
 export const TWO_SIDES =
   'lg:grid lg:min-h-[min(620px,94dvh)] lg:grid-cols-[46fr_54fr] lg:grid-rows-[minmax(0,1fr)]';
 
-/** The green side: what you get. On phones only the title, so the form stays in view. */
+/** The green side: what you get. On phones only the title and the names, so the form stays in view. */
 export function PaySide({
   pill,
   title,
@@ -56,6 +56,14 @@ export function PaySide({
         {title}
       </p>
       <p className="mt-1.5 hidden text-[15px] leading-relaxed text-white/85 lg:block">{line}</p>
+      {/* Phones: the names only, so they still know what they pay for. */}
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 lg:hidden">
+        {items.slice(0, 4).map((i) => (
+          <li key={i.title} className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold">
+            <Check className="size-4 text-[#ffc46e]" strokeWidth={3} aria-hidden /> {i.title}
+          </li>
+        ))}
+      </ul>
       <ul className="my-auto hidden gap-2.5 py-5 lg:grid">
         {items.map(({ icon: Icon, title: name, text }) => (
           <li

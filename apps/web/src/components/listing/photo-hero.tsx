@@ -1,8 +1,8 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
+import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
 
 type Photo = {
@@ -20,48 +20,45 @@ const MAX_CUT = 0.18;
 export const fillsFrame = (ratio: number | null | undefined, frame: number) =>
   Boolean(ratio) && 1 - Math.min(ratio! / frame, frame / ratio!) <= MAX_CUT;
 
-/** Photos on the page itself; the rest are behind "+3" on the last one. Phones show one less. */
-const SHOWN = 5;
-
-/** The grid for a number of photos: its classes, and per photo its classes and its shape on larger screens. */
+/** The places on larger screens for a number of photos: how many, the grid, and per photo its classes and shape. */
 function layoutOf(count: number, posters: boolean, wide: boolean) {
-  const cells = Math.min(count, SHOWN);
   // One photo has the whole width.
   if (count === 1)
     return {
-      grid: 'grid-cols-1',
-      cell: () => (posters ? 'aspect-square sm:aspect-[2/1]' : 'aspect-[3/2] sm:aspect-[16/9]'),
+      shown: 1,
+      grid: 'sm:grid-cols-1',
+      cell: () => (posters ? 'sm:aspect-[2/1]' : 'sm:aspect-[16/9]'),
       frame: () => (posters ? 2 : 1.6),
     };
   // Only posters: equal, upright places side by side, so their words can be read.
-  if (posters)
+  if (posters) {
+    const shown = Math.min(count, 4);
     return {
-      grid: count === 2 ? 'grid-cols-2' : count === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4',
-      cell: (i: number) => cn('aspect-[3/4]', count === 2 && 'sm:aspect-square', i === 4 && 'hidden'),
-      frame: () => (count === 2 ? 1 : 0.75),
+      shown,
+      grid: shown === 2 ? 'sm:grid-cols-2' : shown === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4',
+      cell: () => (shown === 2 ? 'sm:aspect-square' : 'sm:aspect-[3/4]'),
+      frame: () => (shown === 2 ? 1 : 0.75),
     };
-  // Two ordinary (lying) photos: a place in which 4:3 and 16:9 both fit without a blur round them.
-  if (count === 2 && wide) return { grid: 'grid-cols-2', cell: () => 'aspect-[3/2]', frame: () => 1.5 };
+  }
   if (count === 2)
-    return { grid: 'grid-cols-2', cell: () => 'aspect-square sm:aspect-[4/3]', frame: () => 4 / 3 };
-  // One large and the others beside it; on phones under it.
+    return {
+      shown: 2,
+      grid: 'sm:grid-cols-2',
+      cell: () => (wide ? 'sm:aspect-[3/2]' : 'sm:aspect-[4/3]'),
+      frame: () => (wide ? 1.5 : 4 / 3),
+    };
+  // One large, two above each other beside it.
   return {
-    grid: cn(
-      'sm:aspect-[12/5] sm:grid-cols-[3fr_1fr_1fr] sm:grid-rows-2',
-      count === 3 ? 'grid-cols-2' : 'grid-cols-3',
-    ),
-    cell: (i: number) => {
-      if (i === 0) return 'col-span-full aspect-[3/2] sm:col-span-1 sm:row-span-2 sm:aspect-auto';
-      const wide = cells === 3 || (cells === 4 && i === 1);
-      return cn('aspect-[4/3] sm:aspect-auto', wide && 'sm:col-span-2', i === 4 && 'max-sm:hidden');
-    },
-    frame: (i: number) => (i === 0 ? 1.44 : cells === 3 || (cells === 4 && i === 1) ? 1.92 : 0.96),
+    shown: 3,
+    grid: 'sm:aspect-[12/5] sm:grid-cols-[2fr_1fr] sm:grid-rows-2',
+    cell: (i: number) => cn('sm:aspect-auto', i === 0 && 'sm:row-span-2'),
+    frame: () => 1.6,
   };
 }
 
 /**
- * The photos of a profile as a grid (owner, 2026-12-30; before: one large picture to swipe through): the cover large,
- * the others beside it. A picture that does not fit its place (a poster, a flier) is shown whole on a soft blur of
+ * The photos of a profile (owner, 2026-12-30). Larger screens: the cover large, two above each other beside it, and
+ * "See all 7 photos". Phones: a carousel to swipe, with dots and "2 / 7". A picture that does not fit its place (a poster, a flier) is shown whole on a soft blur of
  * itself, never cut. A tap on any of them opens the full-screen viewer.
  */
 export function PhotoHero({
@@ -75,6 +72,8 @@ export function PhotoHero({
 }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
+  /** The photo in view in the carousel on phones. */
+  const [slide, setSlide] = useState(0);
   const opener = useRef<HTMLButtonElement | null>(null);
   const count = photos.length;
   const step = useCallback((d: number) => setAt((i) => (i + d + count) % count), [count]);
@@ -88,41 +87,86 @@ export function PhotoHero({
     else if (e.key === 'ArrowLeft') step(-1);
   };
   const posters = photos.every((p) => p.ratio && p.ratio < 0.9);
-  const { grid, cell, frame } = layoutOf(
+  const { shown, grid, cell, frame } = layoutOf(
     count,
     posters,
     photos.every((p) => p.ratio && p.ratio >= 1.25),
   );
-  // Four posters in a row on larger screens, so the fourth has the "+" there too.
-  const last = posters ? 4 : SHOWN;
+  const show = (i: number, from: HTMLButtonElement) => {
+    opener.current = from;
+    setAt(i);
+    setOpen(true);
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <section aria-label="Photos" className={cn('min-w-0', className)}>
-        <ul className={cn('grid gap-1.5 overflow-hidden rounded-[18px] sm:gap-2 sm:rounded-[20px]', grid)}>
-          {photos.slice(0, SHOWN).map((p, i) => (
-            <li key={p.url} className={cn('min-h-0 min-w-0', cell(i))}>
-              <Tile
-                photo={p}
-                alt={alt(i)}
-                large={i === 0 || count === 2}
-                first={i === 0}
-                frame={frame(i)}
-                posters={posters}
-                onOpen={(e) => {
-                  opener.current = e.currentTarget;
-                  setAt(i);
-                  setOpen(true);
-                }}
-              >
-                {i === 3 && count > 4 && (
-                  <More n={count - 4} className={last === SHOWN ? 'sm:hidden' : undefined} />
+        <div className="relative overflow-hidden rounded-[18px] sm:rounded-[20px]">
+          <ul
+            onScroll={(e) => {
+              const box = e.currentTarget;
+              setSlide(Math.round(box.scrollLeft / Math.max(1, box.clientWidth)));
+            }}
+            className={cn(
+              'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:grid sm:gap-2 sm:overflow-visible [&::-webkit-scrollbar]:hidden',
+              grid,
+            )}
+          >
+            {photos.map((p, i) => (
+              <li
+                key={p.url}
+                className={cn(
+                  'min-h-0 w-full shrink-0 snap-center snap-always sm:w-auto sm:min-w-0',
+                  posters ? 'aspect-square' : 'aspect-[3/2]',
+                  i < shown ? cell(i) : 'sm:hidden',
                 )}
-                {i === 4 && count > SHOWN && <More n={count - SHOWN} />}
-              </Tile>
-            </li>
-          ))}
-        </ul>
+              >
+                <Tile
+                  photo={p}
+                  alt={alt(i)}
+                  large={i === 0 || count === 2}
+                  first={i === 0}
+                  frame={frame()}
+                  posters={posters}
+                  onOpen={(e) => show(i, e.currentTarget)}
+                />
+              </li>
+            ))}
+          </ul>
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => show(0, e.currentTarget)}
+                className="absolute right-3 bottom-3 hidden min-h-11 cursor-pointer items-center gap-2 rounded-[12px] bg-white px-4 text-[15px] font-semibold text-ink shadow-[0_4px_16px_rgb(6_20_12/0.25)] hover:bg-page focus-visible:ring-4 focus-visible:ring-orange focus-visible:outline-none sm:inline-flex"
+              >
+                <Images className="size-[18px]" aria-hidden /> See all {count} photos
+              </button>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#06140c]/75 px-2.5 py-1 text-[14px] font-semibold text-white tabular-nums sm:hidden"
+              >
+                {slide + 1} / {count}
+              </span>
+              {count <= 8 && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 sm:hidden"
+                >
+                  {photos.map((p, i) => (
+                    <span
+                      key={p.url}
+                      className={cn(
+                        'h-2 rounded-full bg-white shadow-[0_0_3px_rgb(6_20_12/0.6)] transition-[width,opacity]',
+                        i === slide ? 'w-5' : 'w-2 opacity-70',
+                      )}
+                    />
+                  ))}
+                </span>
+              )}
+            </>
+          )}
+        </div>
       </section>
 
       <Dialog.Portal>
@@ -201,23 +245,6 @@ export function PhotoHero({
   );
 }
 
-/** How many photos are not on the page, over the last one that is. */
-function More({ n, className }: { n: number; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'absolute inset-0 grid place-items-center bg-[#06140c]/60 text-[22px] font-bold text-white sm:text-[26px]',
-        className,
-      )}
-    >
-      <span>
-        +{n}
-        <span className="sr-only"> more photos</span>
-      </span>
-    </span>
-  );
-}
-
 /** One photo of the grid. */
 function Tile({
   photo,
@@ -227,7 +254,6 @@ function Tile({
   frame,
   posters,
   onOpen,
-  children,
 }: {
   photo: Photo;
   alt: string;
@@ -236,7 +262,6 @@ function Tile({
   frame: number;
   posters: boolean;
   onOpen: (e: MouseEvent<HTMLButtonElement>) => void;
-  children?: ReactNode;
 }) {
   const r = photo.ratio;
   // An ordinary photo may lose its sides in a small square place; a poster never.
@@ -274,12 +299,11 @@ function Tile({
       {large && fill && photo.caption && (
         <span
           aria-hidden
-          className="absolute bottom-3 left-3 max-w-[80%] truncate rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white"
+          className="absolute bottom-3 left-3 max-w-[80%] max-sm:bottom-8 truncate rounded-full bg-[#06140c]/75 px-3 py-1 text-[14px] font-semibold text-white"
         >
           {photo.caption}
         </span>
       )}
-      {children}
     </button>
   );
 }

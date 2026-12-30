@@ -153,7 +153,7 @@ function alertsFor(sales: Sales, now: number): Alert[] {
         tone: 'info',
         icon: CreditCard,
         title: `${latest.plan} payment not finished`,
-        text: `${ugx(latest.totalUGX)} not received.`,
+        text: `${ugx(latest.totalUGX)} not received yet. Paid already? Wait a little, do not pay twice.`,
         cta: 'Finish payment',
         href: buyHref(kind, code),
       });

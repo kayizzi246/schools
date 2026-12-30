@@ -11,7 +11,7 @@ import { ShortlistButton } from '@/components/listing/shortlist-button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { ExamBadge } from '@/components/ui/exam-badge';
 import { LogoImg } from '@/components/ui/logo-img';
-import { duration, label, minutes, tuition, ugx } from '@/lib/format';
+import { ASK_FEES, duration, label, minutes, tuition, ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ResultLink } from './result-link';
 
@@ -82,12 +82,12 @@ const MEDALS = [
 const TOP_EXAM = 500;
 const topExam = (e: SchoolResult['exam'] | undefined) => (e && e.rank <= TOP_EXAM ? e : null);
 
-/** One star, "4.7" and the number of reviews, on one line. */
+/** One star, "4.7" and the number of reviews, on one line; the exam rank under it (owner, 2026-12-30: both show). */
 function Rating({ value, count, exam }: { value: number; count: number; exam?: SchoolResult['exam'] }) {
   if (!count && exam) return <ExamBadge rank={exam.rank} name={exam.name} />;
   if (!count) return <p className="text-[13.5px] text-muted">No reviews</p>;
   const r = Math.round(value * 10) / 10;
-  return (
+  const stars = (
     <div
       role="img"
       aria-label={`Rated ${r} out of 5 from ${count} ${count === 1 ? 'review' : 'reviews'}`}
@@ -96,6 +96,13 @@ function Rating({ value, count, exam }: { value: number; count: number; exam?: S
       <Star className="size-4 fill-orange text-orange" aria-hidden />
       <span className="text-[16px] leading-tight font-[800] text-[#0f2418]">{r.toFixed(1)}</span>
       <span className="text-[13px] text-muted">({count.toLocaleString()})</span>
+    </div>
+  );
+  if (!exam) return stars;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      {stars}
+      <ExamBadge line rank={exam.rank} name={exam.name} />
     </div>
   );
 }
@@ -221,6 +228,12 @@ export function ListingRow({
               <ExamBadge line rank={result.exam.rank} name={result.exam.name} className="xl:hidden" />
             )}
           </p>
+          {/* Rated by parents too: both show, the exam on a line of its own (owner, 2026-12-30). */}
+          {result.reviewCount > 0 && result.exam && topExam(result.exam) && (
+            <p className="mt-1 xl:hidden">
+              <ExamBadge line rank={result.exam.rank} name={result.exam.name} />
+            </p>
+          )}
         </div>
       </div>
 
@@ -353,8 +366,8 @@ function school(r: SchoolResult): RowData {
       r.gender !== 'MIXED' && label(r.gender),
       ...r.curricula.filter((c) => c !== 'UNEB').map((c) => label(c)),
     ],
-    priceLabel: 'Fees from',
-    price: ugx(r.feesFrom),
+    priceLabel: r.feesFrom === null ? 'Fees' : 'Fees from',
+    price: r.feesFrom === null ? ASK_FEES : ugx(r.feesFrom),
     priceUnit: r.feesFrom === null ? undefined : '/ term',
     priceTestId: 'fees-from',
     shortlist: 'SCHOOL',

@@ -91,3 +91,38 @@ test('the card for schools: a moving picture that can be paused, and the way in'
   await expect(card.getByRole('button', { name: 'Play the animation' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Start now' })).toHaveAttribute('href', '/for-schools');
 });
+
+test('a review without an account: phone in a pop-up, and it is sent without leaving the page', async ({
+  page,
+  browser,
+}, info) => {
+  const { sms } = (await (await page.request.get(`${API}/auth/providers`)).json()) as { sms: boolean };
+  test.skip(sms, 'the code goes to a real phone');
+  const { results } = (await (await page.request.get(`${API}/search?category=schools`)).json()) as {
+    results: { slug: string }[];
+  };
+  const at = `/schools/${results[info.project.name === 'phone' ? 5 : 6]!.slug}`;
+  await page.goto(at);
+  const part = page.locator('#reviews');
+  await part.getByRole('button', { name: 'Write a review' }).click();
+  await part.locator('label').filter({ hasText: '5 stars' }).click();
+  await part.getByLabel('Comment (optional)').fill('Good school');
+  await part.getByRole('button', { name: 'Send review' }).click();
+  const ask = page.getByRole('dialog');
+  // A new number each time.
+  await ask.getByLabel('Phone number').fill(`0770${String(Date.now()).slice(-6)}`);
+  await ask.getByRole('button', { name: 'Continue' }).click();
+  await ask.getByLabel('Password', { exact: true }).fill('Demo1234');
+  const sent = page.waitForResponse((r) => r.url().endsWith('/reviews') && r.request().method() === 'POST');
+  await ask.getByRole('button', { name: 'Continue' }).click();
+  const { id } = (await (await sent).json()) as { id: string };
+  const admin = await browser.newPage();
+  try {
+    await expect(part.getByText('Your rating is live')).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${at}$`));
+  } finally {
+    await login(admin, '+256700000010');
+    expect((await admin.request.delete(`${API}/admin/queue/review/${id}`)).ok()).toBe(true);
+    await admin.close();
+  }
+});

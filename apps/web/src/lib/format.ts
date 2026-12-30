@@ -4,6 +4,8 @@ export const ugx = (n: number | null | undefined) =>
   n === null || n === undefined ? EMPTY : `UGX ${Math.round(n).toLocaleString('en-US')}`;
 /** Course tuition: 0 means it is not known yet. */
 export const tuition = (n: number | null | undefined) => (n ? ugx(n) : 'Ask for tuition');
+/** A school that has not given its fees: what to do, not "Not given". */
+export const ASK_FEES = 'Ask the school';
 export { label };
 
 /** Shown where a value is missing (no dashes in the UI). */

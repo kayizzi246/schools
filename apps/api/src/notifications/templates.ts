@@ -4,7 +4,7 @@ import type { WhatsAppMessage } from './providers';
 
 /**
  * Notification templates. SMS policy (CLAUDE.md): SMS only for otp, enquiry_received, enquiry_reply,
- * subscription_expiring and application_received (to the owner; 2026-12-29: email is off, so nobody saw them). Everything else is email + in-app.
+ * subscription_expiring, receipt (plans only), claim_call (to us) and application_received (to the owner; 2026-12-29: email is off, so nobody saw them). Everything else is email + in-app.
  * WhatsApp (owner, 2026-12-11): school and institution teams get their notices by WhatsApp + in-app instead of
  * email / SMS. Two Meta templates carry them all: `lead_alert` (new parent message) and `school_update`
  * (everything else); their exact wording is in docs/WHATSAPP.md and must match what WhatsApp Manager approved.
@@ -227,7 +227,18 @@ export const TEMPLATES = {
       link: '/dashboard',
     }),
   },
+  /** "We call you" at sign-up: a school that cannot get a code (owner, 2026-12-30: the first sales). */
+  claim_call: {
+    sms: (d) => `Call ${s(d.person)} ${s(d.phone)}: wants to manage ${s(d.name)} on SchoolsPortal UG.`,
+    inApp: (d) => ({
+      title: `Call ${s(d.person)}, ${s(d.phone)}`,
+      body: `Wants to manage ${s(d.name)} (${s(d.district)}). Sure it is them? Put this number on the page, then they can log in.`,
+      link: s(d.link),
+    }),
+  },
   receipt: {
+    sms: (d) =>
+      `Paid ${formatUGX(Number(d.total ?? 0))}: ${s(d.what)}. Ref ${s(d.ref)}. Thank you. SchoolsPortal UG`,
     email: (d) => ({
       subject: `Receipt ${s(d.ref)}`,
       heading: 'Payment received. Thank you',

@@ -9,6 +9,7 @@ import { celebrate } from '@/lib/celebrate';
 import { ApiError } from '@/lib/api';
 import { ugx } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { PayHelp } from './pay-help';
 import {
   BIG,
   ChoiceRow,
@@ -207,6 +208,7 @@ export function PaymentModal({
                       onPay={() => void pay()}
                       promise={promise}
                     />
+                    <PayHelp />
                   </div>
                 )}
 
@@ -216,6 +218,7 @@ export function PaymentModal({
                       {chosen.name} · <strong className="text-ink">{ugx(chosen.priceUGX)}</strong>
                     </p>
                     <PesapalFrame url={checkout.redirectUrl} />
+                    <PayHelp reference={checkout.merchantRef} />
                   </>
                 )}
 
@@ -239,8 +242,15 @@ export function PaymentModal({
                   <div className="mt-3 space-y-4 text-center">
                     <XCircle className="mx-auto size-14 text-bad" aria-hidden />
                     <p className="text-[16px]">
-                      No money was taken. You can try again with another number or method.
+                      Try again, or use another number.
+                      {checkout && (
+                        <span className="mt-1 block text-[15px] text-muted">
+                          Did money leave your phone? Do not pay twice. Tell us this reference:{' '}
+                          <b className="text-ink">{checkout.merchantRef}</b>
+                        </span>
+                      )}
                     </p>
+                    <PayHelp reference={checkout?.merchantRef} />
                     <Button className={BIG} onClick={back}>
                       Try again
                     </Button>

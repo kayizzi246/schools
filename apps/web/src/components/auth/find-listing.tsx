@@ -168,9 +168,7 @@ export function FindListing({
       : screen === 'numbers'
         ? numbers?.numbers.length
           ? ['Which number is yours?', 'We send a code to it.']
-          : contactHref(contacts)
-            ? ['Talk to us', 'We open it for you.']
-            : ['Not open yet', 'Please try again later.']
+          : ['We help you', 'Our team opens it for you.']
         : [only === 'institution' ? 'Find your institution' : 'Find your school', 'Type its name.'];
 
   return (
@@ -302,6 +300,7 @@ export function FindListing({
               name={pick.name}
               title={numbers?.numbers.length ? 'None of these is yours?' : undefined}
             />
+            <CallMe key={pick.id} l={pick} />
           </>
         )}
 
@@ -351,6 +350,65 @@ export function FindListing({
         )}
       </div>
     </div>
+  );
+}
+
+/** They leave their name and number and we call them: also when we have no contacts filled in (owner, 2026-12-30). */
+function CallMe({ l }: { l: Manageable }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [done, setDone] = useState(false);
+  const { pending, error, fieldErrors, run } = useSubmit();
+  if (done)
+    return (
+      <FormAlert tone="success">Thank you. We call you on {phone.trim()}. Keep your phone near.</FormAlert>
+    );
+  return (
+    <form
+      method="post"
+      className="space-y-3 rounded-[18px] border border-line p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const ok = await run(() =>
+          api('/auth/claim/call', { method: 'POST', json: { kind: l.kind, id: l.id, name, phone } }),
+        );
+        if (ok) setDone(true);
+      }}
+    >
+      <h2 className="text-[18px] font-[800] text-ink">Or we call you</h2>
+      <FormAlert>{fieldErrors?.name ?? fieldErrors?.phone ?? error}</FormAlert>
+      <div>
+        <Label htmlFor="call-name">Your name</Label>
+        <FieldBox icon={UserRound}>
+          <Input
+            id="call-name"
+            autoComplete="name"
+            maxLength={60}
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </FieldBox>
+      </div>
+      <div>
+        <Label htmlFor="call-phone">Your phone number</Label>
+        <FieldBox icon={Smartphone}>
+          <Input
+            id="call-phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="0772 123456"
+            maxLength={20}
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </FieldBox>
+      </div>
+      <Button type="submit" variant="navy" className={authSubmit} disabled={pending}>
+        {pending ? 'One moment…' : 'Call me'}
+      </Button>
+    </form>
   );
 }
 

@@ -12,7 +12,6 @@ import {
   Library,
   School,
   ShieldCheck,
-  Star,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -59,6 +58,7 @@ interface Material {
   salesCount: number;
   downloadCount: number;
   inLibrary: boolean;
+  hasFile: boolean;
   provider: {
     id: string;
     displayName: string;
@@ -171,7 +171,21 @@ export default async function MaterialPage({ params }: Props) {
                       <ShareButton title={m.title} path={`/materials/${slug}`} className={profileAction} />
                     </>
                   }
-                  meta={<Stars value={m.avgRating} count={m.reviewCount} />}
+                  meta={
+                    <>
+                      <Stars value={m.avgRating} count={m.reviewCount} />
+                      {m.previewUrl && (
+                        <a
+                          href={m.previewUrl}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-bold text-navy underline"
+                        >
+                          <ExternalLink className="size-4" aria-hidden /> Look inside first
+                        </a>
+                      )}
+                    </>
+                  }
                 />
               </div>
             </div>
@@ -212,10 +226,6 @@ export default async function MaterialPage({ params }: Props) {
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="size-4 text-orange" aria-hidden /> {m.provider.materials} materials
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Star className="size-4 fill-orange text-orange" aria-hidden />{' '}
-                    {m.provider.avgRating.toFixed(1)} average rating
-                  </span>
                 </p>
               </div>
             </Part>
@@ -244,6 +254,7 @@ export default async function MaterialPage({ params }: Props) {
                 note={`${label(m.type)} · by ${m.provider.displayName}`}
                 priceUGX={m.priceUGX}
                 inLibrary={m.inLibrary}
+                hasFile={m.hasFile}
               />
               {m.previewUrl && (
                 <a

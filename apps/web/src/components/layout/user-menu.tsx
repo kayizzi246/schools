@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
   ChevronDown,
   Heart,
   LayoutDashboard,
@@ -278,6 +279,14 @@ export function MenuDrawer() {
                       onOpen={() => setOpen(false)}
                       className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-orange text-[16px] font-bold text-on-orange"
                     />
+                    {isParent(user.role) && (
+                      <Link
+                        href="/dashboard/library"
+                        className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border-2 border-navy text-[16px] font-bold text-navy"
+                      >
+                        <BookOpen className="size-4" aria-hidden /> My Library
+                      </Link>
+                    )}
                     {isParent(user.role) ? (
                       passRequired && (
                         <button

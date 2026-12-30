@@ -148,6 +148,29 @@ describe('Manage by phone (e2e)', () => {
       await http().post('/auth/claim/numbers').send({ kind: 'school', id: hidden.id }).expect(404);
     });
 
+    it('"We call you": the super admin gets the name and number, once a day', async () => {
+      const s = await school('Callback', {});
+      const phone = randomPhone();
+      const ask = { kind: 'school', id: s.id, name: 'Grace Nakato', phone };
+      await http().post('/auth/claim/call').send(ask).expect(200);
+      await http().post('/auth/claim/call').send(ask).expect(200);
+      const admin = await prisma.user.findUniqueOrThrow({ where: { phone: '+256700000010' } });
+      const got = await prisma.notification.findMany({
+        where: { userId: admin.id, type: 'claim_call', title: { contains: phone } },
+      });
+      expect(got).toHaveLength(1);
+      expect(got[0]).toMatchObject({ link: `/dashboard/admin/schools/${s.id}` });
+      expect(await prisma.membership.count({ where: { schoolId: s.id } })).toBe(0);
+      await http()
+        .post('/auth/claim/call')
+        .send({ ...ask, name: 'see http://bad.ug' })
+        .expect(400);
+      await http()
+        .post('/auth/claim/call')
+        .send({ ...ask, id: 'nope' })
+        .expect(404);
+    });
+
     it('shows only the last three digits; the right code opens the dashboard', async () => {
       const [head, bursar] = [randomPhone(), randomPhone()];
       const s = await school('Signup', { phone: head, bursarPhone: bursar, directorPhone: '+256414200411' });

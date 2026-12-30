@@ -1,6 +1,6 @@
 import { BadgeCheck, MapPin } from 'lucide-react';
 import { ListingRow, RankScroll } from '@/components/search/result-card';
-import { duration, label, tuition, ugx } from '@/lib/format';
+import { ASK_FEES, duration, label, tuition, ugx } from '@/lib/format';
 
 /**
  * "Similar …" lists on profile pages: the same row card as the search results (logo, name, rating, chips, price,
@@ -43,8 +43,8 @@ export function SchoolMiniCard({
             </span>
           ),
           chips: [...s.levels.map((l) => label(l)), s.boardingType && label(s.boardingType)],
-          priceLabel: 'Fees from',
-          price: ugx(s.feesFrom),
+          priceLabel: s.feesFrom === null ? 'Fees' : 'Fees from',
+          price: s.feesFrom === null ? ASK_FEES : ugx(s.feesFrom),
           priceUnit: s.feesFrom === null ? undefined : '/ term',
           shortlist: 'SCHOOL',
           compare: 'schools',

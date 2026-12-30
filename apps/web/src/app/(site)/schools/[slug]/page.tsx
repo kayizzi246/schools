@@ -257,6 +257,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                 ? `${ugx(s.minFeeUGX)} to ${ugx(topFee)}`
                 : ugx(s.minFeeUGX)
           }
+          askHref={s.phone ? `tel:${s.phone.replace(/[^\d+]/g, '')}` : undefined}
           actions={
             <>
               <ShortlistButton targetType="SCHOOL" targetId={s.id} size="md" className={profileAction} />

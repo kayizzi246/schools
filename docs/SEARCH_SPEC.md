@@ -44,20 +44,21 @@ The category is the path: `/schools`, `/institutions` (universities, colleges, p
 
 ### 3.1 Schools (results are schools)
 
-| Filter        | Param                  | Type      | Values                                                                                                             |
-| ------------- | ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| Level         | `level`                | multi     | KINDERGARTEN, PRIMARY, O_LEVEL, A_LEVEL                                                                            |
-| District      | `district`             | multi     | district slugs                                                                                                     |
-| Distance      | `lat`,`lng`,`radiusKm` | number    | 2, 5, 10, 25, 50 km (only with a location)                                                                         |
-| Fees per term | `feesMin`,`feesMax`    | UGX range | slider 0 – 5,000,000, step 50,000. Matches if **any** class fee (tuition) for the chosen boarding type is in range |
-| Boarding      | `boarding`             | single    | DAY, BOARDING, BOTH                                                                                                |
-| Gender        | `gender`               | single    | MIXED, GIRLS, BOYS                                                                                                 |
-| Curriculum    | `curriculum`           | multi     | UNEB, CAMBRIDGE, IB, OTHER                                                                                         |
-| Religion      | `religion`             | multi     | CATHOLIC, ANGLICAN, ISLAMIC, SDA, PENTECOSTAL, NON_DENOMINATIONAL, CHRISTIAN, OTHER                                |
-| Type          | `schoolType`           | multi     | the 14 types in `packages/shared/src/school-fields.ts`                                                             |
-| Ownership     | `ownership`            | multi     | the owner's list, same file                                                                                        |
-| Rating        | `ratingMin`            | single    | 3, 4, 4.5                                                                                                          |
-| Verified only | `verified`             | bool      | always true for the public (kept for admin/preview)                                                                |
+| Filter        | Param                  | Type      | Values                                                                                                                   |
+| ------------- | ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Level         | `level`                | multi     | KINDERGARTEN, PRIMARY, O_LEVEL, A_LEVEL                                                                                  |
+| District      | `district`             | multi     | district slugs                                                                                                           |
+| Distance      | `lat`,`lng`,`radiusKm` | number    | 2, 5, 10, 25, 50 km (only with a location)                                                                               |
+| Fees per term | `feesMin`,`feesMax`    | UGX range | slider 0 – 5,000,000, step 50,000. Matches if **any** class fee (tuition) for the chosen boarding type is in range       |
+| Boarding      | `boarding`             | single    | DAY, BOARDING, BOTH                                                                                                      |
+| Gender        | `gender`               | single    | MIXED, GIRLS, BOYS                                                                                                       |
+| Curriculum    | `curriculum`           | multi     | UNEB, CAMBRIDGE, IB, OTHER                                                                                               |
+| Religion      | `religion`             | multi     | CATHOLIC, ANGLICAN, ISLAMIC, SDA, PENTECOSTAL, NON_DENOMINATIONAL, CHRISTIAN, OTHER                                      |
+| Type          | `schoolType`           | multi     | the 14 types in `packages/shared/src/school-fields.ts`                                                                   |
+| Ownership     | `ownership`            | multi     | the owner's list, same file                                                                                              |
+| Rating        | `ratingMin`            | single    | 3, 4, 4.5                                                                                                                |
+| Verified only | `verified`             | bool      | always true for the public (kept for admin/preview)                                                                      |
+| Not said too  | `unsure`               | bool      | also schools that have not given their fees, day / boarding or gender, after the ones that fit; automatic when none fits |
 
 ### 3.2 Universities & Colleges (results are programmes; toggle `view=institutions` to list institutions)
 

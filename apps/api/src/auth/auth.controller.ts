@@ -55,6 +55,15 @@ const claimPick = z.object({
   kind: z.enum(['school', 'institution']),
   id: z.string().min(1).max(40),
 });
+const claimCall = claimPick.extend({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Enter your name')
+    .max(60)
+    .regex(/^[\p{L}\p{M}\s.'-]+$/u, 'Letters only'),
+  phone: phoneSchema,
+});
 const claimRef = claimPick.extend({ ref: z.string().regex(/^[0-9a-f]{32}$/) });
 const claimEnter = claimRef.extend({
   code: z.string().regex(/^\d{6}$/),
@@ -130,6 +139,14 @@ export class AuthController {
   @Throttle(strict)
   claimNumbers(@Body(new ZodPipe(claimPick)) b: { kind: Kind; id: string }) {
     return this.claims.numbers(b.kind, b.id);
+  }
+
+  @Post('auth/claim/call')
+  @HttpCode(200)
+  @Throttle(otpLimit)
+  async claimCall(@Body(new ZodPipe(claimCall)) b: z.infer<typeof claimCall>) {
+    await this.claims.askCall(b.kind, b.id, b.name, b.phone);
+    return { ok: true };
   }
 
   @Post('auth/claim/code')

@@ -21,7 +21,7 @@ const NAME_LABEL: Record<Category, string> = {
   materials: 'Notes, past papers, a topic',
 };
 const HINTS: Record<Category, string[]> = {
-  schools: ['Search school name…', 'e.g. St. Joseph’s', 'e.g. Greenfields', 'Type any part of a name'],
+  schools: ['Search school name…', 'Or your district', 'e.g. boarding Gulu', 'e.g. primary Ntinda'],
   institutions: ['Find a university…', 'e.g. Makerere', 'e.g. nursing', 'A name or a course'],
   materials: ['Notes, past papers…', 'e.g. Biology S4', 'e.g. UACE past papers', 'A subject or class'],
 };

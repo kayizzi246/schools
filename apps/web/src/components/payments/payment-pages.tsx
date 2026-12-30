@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Smartphone, XCircle } from 'lucide-react';
+import { useAuth } from '@/components/auth-provider';
 import { FormAlert } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiError, api } from '@/lib/api';
 import { ugx } from '@/lib/format';
+import { PayHelp } from './pay-help';
 
 interface PaymentStatus {
   merchantRef: string;
@@ -29,6 +31,7 @@ interface PaymentStatus {
  */
 export function PaymentReturn() {
   const sp = useSearchParams();
+  const { user } = useAuth();
   const tracking = sp.get('OrderTrackingId');
   const ref = sp.get('OrderMerchantReference');
   const [data, setData] = useState<PaymentStatus | null>(null);
@@ -103,7 +106,9 @@ export function PaymentReturn() {
           {what} · <strong>{ugx(data.totalUGX)}</strong>
           {data.method ? ` · ${data.method}` : ''}
         </p>
-        <p className="text-sm text-muted">Reference {data.merchantRef}. A receipt was sent to your email.</p>
+        <p className="text-sm text-muted">
+          Reference {data.merchantRef}. {user?.email ? 'A receipt was sent to your email.' : 'Keep it.'}
+        </p>
         <div className="flex flex-wrap gap-2 pt-2">
           {data.type === 'MATERIALS' ? (
             <>
@@ -140,7 +145,8 @@ export function PaymentReturn() {
         <p className="text-sm text-muted">
           If you paid with Mobile Money, approve the prompt on your phone (enter your PIN). This page updates
           by itself.
-          {tries.current >= 80 && ' Still nothing? It can take a few minutes, so check “Purchases” later.'}
+          {tries.current >= 80 && ' Still nothing? It can take a few minutes, so check again later.'} Do not
+          pay twice.
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           {data.retryUrl && (
@@ -149,11 +155,15 @@ export function PaymentReturn() {
             </a>
           )}
           {data.type !== 'ACCESS_PASS' && (
-            <Link href="/dashboard/orders" className={buttonVariants({ variant: 'ghost' })}>
-              Purchases
+            <Link
+              href={data.type === 'MATERIALS' ? '/dashboard/orders' : `/dashboard/${data.kind}/plans`}
+              className={buttonVariants({ variant: 'ghost' })}
+            >
+              {data.type === 'MATERIALS' ? 'Purchases' : 'My plan'}
             </Link>
           )}
         </div>
+        <PayHelp reference={data.merchantRef} />
       </Box>
     );
   return (
@@ -167,8 +177,9 @@ export function PaymentReturn() {
         {what} · {ugx(data.totalUGX)} · reference {data.merchantRef}
       </p>
       <p className="text-sm text-muted">
-        No money was taken for this order. If your account was charged, contact us with the reference above.
+        Did money leave your phone? Do not pay twice. Tell us the reference above.
       </p>
+      <PayHelp reference={data.merchantRef} />
       <div className="pt-2">
         <Link
           href={

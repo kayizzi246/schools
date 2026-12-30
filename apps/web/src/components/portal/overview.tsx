@@ -42,6 +42,7 @@ import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
 import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
+import { UpgradeCard } from './plan-lock';
 import { base, type Kind, type Overview } from './types';
 
 /** Where each profile-strength tip is fixed (the tips come from `profileStrength` in @edu/shared). */
@@ -92,6 +93,25 @@ function stepName(tip: string) {
   if (/admission/.test(t)) return 'Admissions';
   if (/programme/.test(t)) return '3 programmes';
   return tip;
+}
+
+/** One thing still missing on the page: opens the right form. */
+function TipTile({ tip: t, b }: { tip: string; b: string }) {
+  const Icon = stepIcon(t);
+  return (
+    <li>
+      <Link href={tipHref(t, b)} title={t} className="step-tile group">
+        <span className="dash-tint grid size-11 shrink-0 place-items-center rounded-[12px]" aria-hidden>
+          <Icon className="size-5" strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0 flex-1 text-[16px] leading-tight font-bold text-ink">{stepName(t)}</span>
+        <Plus
+          className="size-5 shrink-0 text-orange-text transition-transform max-sm:hidden group-hover:rotate-90 motion-reduce:transition-none"
+          aria-hidden
+        />
+      </Link>
+    </li>
+  );
 }
 
 /** The rating as five stars, the last one filled in part. Decorative: the number is above it. */
@@ -223,28 +243,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
                 aria-label="Steps left"
               >
-                {strength.tips.map((t) => {
-                  const Icon = stepIcon(t);
-                  return (
-                    <li key={t}>
-                      <Link href={tipHref(t, b)} title={t} className="step-tile group">
-                        <span
-                          className="dash-tint grid size-11 shrink-0 place-items-center rounded-[12px]"
-                          aria-hidden
-                        >
-                          <Icon className="size-5" strokeWidth={1.75} />
-                        </span>
-                        <span className="min-w-0 flex-1 text-[16px] leading-tight font-bold text-ink">
-                          {stepName(t)}
-                        </span>
-                        <Plus
-                          className="size-5 shrink-0 text-orange-text transition-transform max-sm:hidden group-hover:rotate-90 motion-reduce:transition-none"
-                          aria-hidden
-                        />
-                      </Link>
-                    </li>
-                  );
-                })}
+                {strength.tips.map((t) => (
+                  <TipTile key={t} tip={t} b={b} />
+                ))}
               </ul>
             )}
 
@@ -322,6 +323,33 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   </Kpi>
                 </KpiGrid>
               </section>
+
+              {live && strength.tips.length > 0 && (
+                <section aria-labelledby="missing-title">
+                  <h2 id="missing-title" className="mb-3 text-[20px] leading-tight md:text-[23px]">
+                    Parents look for this
+                  </h2>
+                  <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                    {strength.tips.slice(0, 3).map((t) => (
+                      <TipTile key={t} tip={t} b={b} />
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {/* Why to pay, with the school's own numbers (owner, 2026-12-30: the first sales). */}
+              {kind === 'school' && !helping && listing.planCode === 'FREE' && (
+                <UpgradeCard
+                  to="STANDARD"
+                  title={
+                    kpis.views30d >= 5
+                      ? `Your page was opened ${kpis.views30d.toLocaleString('en-US')} times in 30 days`
+                      : 'Let parents apply and chat'
+                  }
+                >
+                  With Standard they can apply online and chat with you on WhatsApp.
+                </UpgradeCard>
+              )}
 
               <section aria-labelledby="latest-title" className="min-w-0">
                 <Link

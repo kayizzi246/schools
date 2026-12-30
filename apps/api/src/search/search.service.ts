@@ -16,6 +16,7 @@ import {
   type Area,
   type AreaCount,
   type Category,
+  type NotSaid,
   type SearchParams,
   type SearchMatches,
   type SearchResponse,
@@ -38,6 +39,8 @@ interface Ctx {
   p: SearchParams;
   /** Second try at reading the words: repairs spelling (see understand.ts). */
   loose?: boolean;
+  /** Also the schools that have not said their fees, day or boarding, or gender (see asksFor). */
+  unsure?: boolean;
   /** Point used for distance (GPS or district centre); null when unknown. */
   point: { lat: number; lng: number } | null;
   radiusKm: number | null;
@@ -62,6 +65,8 @@ const SCHOOL_RATING = sql`CASE WHEN "reviewCount" > 0 THEN rating * 10 + LEAST("
 /** An international school: its type, its curriculum or its name says so (owner, 2026-12-30). */
 const INTERNATIONAL = sql`(s.type = 'INTERNATIONAL_SCHOOL' OR s.curricula && ARRAY['CAMBRIDGE','OXFORD','IB']::"Curriculum"[]
   OR s.name ~* ${"\\m(international|internatinal|internatioal|int['’]?l|int|inter)\\M"})`;
+
+const HAS_FEES = sql`EXISTS (SELECT 1 FROM "SchoolFee" f0 WHERE f0."schoolId" = s.id)`;
 
 /** "3.4", or about "3" when only the village or sub-county is known. */
 function distanceOf(r: Row) {
@@ -185,6 +190,12 @@ export class SearchService {
         ({ total, results } = await this.runCategory(ctx, featuredPerPage));
       }
     }
+    // "No boarding schools in Kira" is not true when they have only not told us: show them, and say so.
+    const about = p.category === 'schools' ? this.asksFor(ctx) : [];
+    if (total === 0 && about.length && !ctx.unsure) {
+      ctx = { ...ctx, unsure: true };
+      ({ total, results } = await this.runCategory(ctx, featuredPerPage));
+    }
     // Nothing that close: the nearest ones instead of an empty page (owner, 2026-12-30: "make sure locations work well").
     let widerKm: number | undefined;
     if (total === 0 && ctx.point && p.category !== 'materials' && !p.preview) {
@@ -210,6 +221,12 @@ export class SearchService {
         counts: { [p.category]: total },
         results: [],
       };
+    let notSaid: SearchResponse['notSaid'];
+    if (about.length && total > 0) {
+      const other = await this.countSchools({ ...ctx, unsure: !ctx.unsure });
+      const count = Math.abs(other - total);
+      if (count) notSaid = { count, about, shown: Boolean(ctx.unsure) };
+    }
     const counts = await this.categoryCounts(ctx);
     counts[p.category] = total;
 
@@ -224,6 +241,7 @@ export class SearchService {
     const readAs = this.read(ctx).readAs;
     if (readAs.length) response.readAs = readAs;
     if (widerKm) response.widerKm = widerKm;
+    if (notSaid) response.notSaid = notSaid;
     if (total === 0) response.suggestions = await this.emptySuggestions(ctx, featuredPerPage);
 
     return response;
@@ -293,9 +311,40 @@ export class SearchService {
 
   /** What the words mean, or a listing that simply has this name ("Day Star School", "Kira College"). */
   private readOrNamed(u: Understood, cond: Prisma.Sql[], t: Prisma.Sql, q: string) {
-    const named = sql`(${t}."searchVector" @@ ${this.textQuery(q)} OR ${t}.name ILIKE ${`%${q}%`})`;
+    // With an area ("namugongo primary") only the name itself: the search text holds the address too, and there is a
+    // Namugongo in Kaliro.
+    const words = u.area
+      ? sql`to_tsvector('simple', ${t}.name) @@ websearch_to_tsquery('simple', ${q})`
+      : sql`${t}."searchVector" @@ ${this.textQuery(q)}`;
+    const named = sql`(${words} OR ${t}.name ILIKE ${`%${q}%`})`;
     if (!cond.length) return u.readAs.length || !u.rest ? sql`TRUE` : named;
     return sql`((${join(cond, ' AND ')}) OR ${named})`;
+  }
+
+  /** What this search asks that many schools have not told us. */
+  private asksFor(ctx: Ctx): NotSaid[] {
+    const { p } = ctx;
+    const u = this.read(ctx, 'schools');
+    const out: NotSaid[] = [];
+    if (p.feesMin !== undefined || p.feesMax !== undefined || u.maxUGX) out.push('fees');
+    if (p.boarding || u.day || u.boarding) out.push('boarding');
+    if (p.gender || u.gender) out.push('gender');
+    return out;
+  }
+
+  /** The school has told us all of it. */
+  private saidSql(about: NotSaid[]) {
+    const c: Prisma.Sql[] = [];
+    if (about.includes('fees')) c.push(HAS_FEES);
+    if (about.includes('boarding') || about.includes('gender')) c.push(sql`s."categoryKnown"`);
+    return c.length ? join(c, ' AND ') : sql`TRUE`;
+  }
+
+  private async countSchools(ctx: Ctx) {
+    const [r] = await this.prisma.$queryRaw<{ n: number }[]>(
+      sql`SELECT count(*)::int n FROM "School" s JOIN "District" d ON d.id = s."districtId" WHERE ${join(this.schoolWhere(ctx), ' AND ')}`,
+    );
+    return r?.n ?? 0;
   }
 
   /** A well-known area: near its middle on the map, or its name in the address. */
@@ -304,7 +353,9 @@ export class SearchService {
     const byText = sql`${t}.address ~* ${`\\m${area.name}\\M`}`;
     if (area.lat === undefined || area.lng === undefined) return byText;
     const pt = this.pointSql({ lat: area.lat, lng: area.lng });
-    return sql`(${this.within(t, pt, Math.max(3, area.radiusKm ?? 3))} OR ${byText})`;
+    // Not a place of the same name far away (as in placeSql).
+    return sql`(${this.within(t, pt, Math.max(3, area.radiusKm ?? 3))} OR (${byText}
+      AND (${t}.location IS NULL OR ST_DWithin(${t}.location, ${pt}, ${SAME_NAME_KM * 1000}))))`;
   }
 
   // ───────────── context ─────────────
@@ -313,6 +364,7 @@ export class SearchService {
     // "Cheap schools", "best schools": the order comes from the words, unless one was picked.
     const sort = understand(asked.q, asked.category).sort;
     const p = sort && asked.sort === 'relevance' ? { ...asked, sort } : asked;
+    const unsure = p.unsure;
     let point = p.lat !== undefined && p.lng !== undefined ? { lat: p.lat, lng: p.lng } : null;
     let whereDistrictIds: string[] | null = null;
     let wherePlace: string | null = null;
@@ -321,6 +373,7 @@ export class SearchService {
     if (p.where && point)
       return {
         p,
+        unsure,
         point,
         radiusKm: null,
         whereDistrictIds,
@@ -333,6 +386,7 @@ export class SearchService {
       const at = { lat: own.lat, lng: own.lng };
       return {
         p,
+        unsure,
         point: at,
         radiusKm: null,
         whereDistrictIds,
@@ -359,7 +413,7 @@ export class SearchService {
         point ??= { lat: found.lat, lng: found.lng };
       }
     }
-    return { p, point, radiusKm: p.radiusKm ?? null, whereDistrictIds, wherePlace, placeArea };
+    return { p, unsure, point, radiusKm: p.radiusKm ?? null, whereDistrictIds, wherePlace, placeArea };
   }
 
   private activeFilters(p: SearchParams) {
@@ -488,17 +542,24 @@ export class SearchService {
     const p = ctx.p;
     const w: Prisma.Sql[] = [sql`s.status = 'VERIFIED'`];
     const skip = (k: string) => opts.skip === k;
+    // "unsure": a school that has not said counts too.
+    const kind = (is: Prisma.Sql) =>
+      ctx.unsure ? sql`(NOT s."categoryKnown" OR ${is})` : sql`(s."categoryKnown" AND ${is})`;
+    const fees = () => {
+      const fits = sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`;
+      return ctx.unsure ? sql`(NOT ${HAS_FEES} OR ${fits})` : fits;
+    };
     if (p.q) {
       const u = this.read(ctx, 'schools');
       const c: Prisma.Sql[] = [];
       for (const l of u.levels) c.push(sql`s.levels && ${l}::"SchoolLevel"[]`);
-      if (u.day) c.push(sql`s."categoryKnown" AND s."boardingType" IN ('DAY','BOTH')`);
-      if (u.boarding) c.push(sql`s."categoryKnown" AND s."boardingType" IN ('BOARDING','BOTH')`);
-      if (u.gender) c.push(sql`s."categoryKnown" AND s.gender = ${u.gender}::"Gender"`);
+      if (u.day) c.push(kind(sql`s."boardingType" IN ('DAY','BOTH')`));
+      if (u.boarding) c.push(kind(sql`s."boardingType" IN ('BOARDING','BOTH')`));
+      if (u.gender) c.push(kind(sql`s.gender = ${u.gender}::"Gender"`));
       if (u.religion) c.push(sql`s.religion = ${u.religion}::"Religion"`);
       if (u.international) c.push(INTERNATIONAL);
       if (u.curricula) c.push(sql`s.curricula && ${u.curricula}::"Curriculum"[]`);
-      if (u.maxUGX) c.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
+      if (u.maxUGX) c.push(fees());
       if (u.district) c.push(sql`d.slug = ${u.district.slug}`);
       if (u.area) c.push(this.areaSql(u.area, sql`s`));
       if (u.rest)
@@ -517,11 +578,13 @@ export class SearchService {
     if (levels?.length && !skip('level')) w.push(sql`s.levels && ${levels}::"SchoolLevel"[]`);
     if (p.boarding && !skip('boarding'))
       w.push(
-        p.boarding === 'BOTH'
-          ? sql`s."categoryKnown" AND s."boardingType" = 'BOTH'`
-          : sql`s."categoryKnown" AND s."boardingType" IN (${p.boarding}::"BoardingType", 'BOTH')`,
+        kind(
+          p.boarding === 'BOTH'
+            ? sql`s."boardingType" = 'BOTH'`
+            : sql`s."boardingType" IN (${p.boarding}::"BoardingType", 'BOTH')`,
+        ),
       );
-    if (p.gender && !skip('gender')) w.push(sql`s."categoryKnown" AND s.gender = ${p.gender}::"Gender"`);
+    if (p.gender && !skip('gender')) w.push(kind(sql`s.gender = ${p.gender}::"Gender"`));
     if (p.curriculum?.length && !skip('curriculum'))
       w.push(sql`s.curricula && ${p.curriculum}::"Curriculum"[]`);
     if (p.religion?.length && !skip('religion'))
@@ -538,7 +601,7 @@ export class SearchService {
         sql`(SELECT count(*) FROM "_FacilityToSchool" fs JOIN "Facility" f ON f.id = fs."A" WHERE fs."B" = s.id AND f.slug IN (${join(p.facilities)})) = ${p.facilities.length}`,
       );
     if ((p.feesMin !== undefined || p.feesMax !== undefined) && !skip('feesMin') && !skip('feesMax'))
-      w.push(sql`EXISTS (SELECT 1 FROM "SchoolFee" f WHERE ${this.feeCond(ctx)})`);
+      w.push(fees());
     return w;
   }
 
@@ -581,8 +644,11 @@ export class SearchService {
           sql`COALESCE((SELECT min(f."tuitionUGX") FROM "SchoolFee" f WHERE ${this.feeCond(ctx)}), s."minFeeUGX")`
         : sql`s."minFeeUGX"`;
 
+    // The schools that did say come first; a paid place is only for one that is known to fit.
+    const said = ctx.unsure ? this.saidSql(this.asksFor(ctx)) : sql`TRUE`;
     const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
       const w = this.schoolWhere(ctx);
+      if (featuredOnly) w.push(said);
       if (featuredOnly)
         w.push(sql`s."isFeatured" AND (s."featuredUntil" IS NULL OR s."featuredUntil" > now())`);
       if (excludeIds.length) w.push(sql`s.id NOT IN (${join(excludeIds)})`);
@@ -591,17 +657,17 @@ export class SearchService {
         count: sql`SELECT s.id ${from}`,
         rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, CASE WHEN s."categoryKnown" THEN s."boardingType"::text ELSE '' END AS "boardingType", CASE WHEN s."categoryKnown" THEN s.gender::text ELSE '' END AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, s."placeLevel", s."examRank", s."examRankIn", d.name AS district, s.address,
-            ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d",
+            ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d", (${said}) AS said,
             s."logoKey", (NOT s."needsClaim" OR EXISTS (SELECT 1 FROM "Membership" m WHERE m."schoolId" = s.id)) AS badge,
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
-        order: this.orderBy(ctx, {
+        order: sql`said DESC, ${this.orderBy(ctx, {
           price: sql`"feesFrom"`,
           rating: SCHOOL_RATING,
           newest: sql`"verifiedAt"`,
           popular: sql`"popularity30d"`,
           distance: sql`"distanceKm"`,
-        }),
+        })}`,
       };
     });
     const results: SearchResult[] = rows.map((r) => ({

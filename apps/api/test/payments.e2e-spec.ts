@@ -129,6 +129,16 @@ describe('Payments (e2e)', () => {
     expect((await prisma.order.findUniqueOrThrow({ where: { merchantRef: two.ref } })).status).toBe('FAILED');
     expect(await prisma.libraryItem.count({ where: { userId: user.id } })).toBe(0);
     expect(await prisma.earning.count({ where: { order: { userId: user.id } } })).toBe(0);
+
+    // A wrong PIN first, then paid on the same Pesapal page: the money counts, once.
+    for (let i = 0; i < 2; i++)
+      await agent.post(`/payments/mock/${two.tid}`).send({ result: 'COMPLETED' }).expect(201);
+    expect((await prisma.order.findUniqueOrThrow({ where: { merchantRef: two.ref } })).status).toBe('PAID');
+    expect(await prisma.libraryItem.count({ where: { userId: user.id } })).toBe(1);
+    expect(await prisma.earning.count({ where: { order: { userId: user.id } } })).toBe(1);
+    // The wrong amount stays refused.
+    await agent.post(`/payments/mock/${one.tid}`).send({ result: 'COMPLETED' }).expect(201);
+    expect((await prisma.order.findUniqueOrThrow({ where: { merchantRef: one.ref } })).status).toBe('FAILED');
   });
 
   it('validates orders: free, unknown and other users’ payment status', async () => {
@@ -148,6 +158,16 @@ describe('Payments (e2e)', () => {
       .expect(401);
     const [m] = await paidMaterials(1);
     const { ref } = await checkout(agent, [m!.id]);
+    // Asked again while it is not paid: the same payment, not a second one.
+    expect((await checkout(agent, [m!.id])).ref).toBe(ref);
+    // Nothing is sold without its file.
+    const [, noFile] = await paidMaterials(2);
+    await prisma.material.update({ where: { id: noFile!.id }, data: { fileKey: null } });
+    await agent
+      .post('/orders')
+      .send({ materialIds: [noFile!.id] })
+      .expect(400);
+    await prisma.material.update({ where: { id: noFile!.id }, data: { fileKey: noFile!.fileKey } });
     const other = await newLearner();
     await other.agent.get(`/payments/status?OrderMerchantReference=${ref}`).expect(403);
   });

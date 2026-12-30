@@ -43,6 +43,14 @@ describe('Manage by phone (e2e)', () => {
     return agent;
   }
 
+  it('the second number of a school can take it on too', async () => {
+    const phone = randomPhone();
+    const s = await school('Second', { phone: randomPhone(), otherPhones: [phone] });
+    const agent = await signIn(phone);
+    const me = await agent.get('/me').expect(200);
+    expect(me.body.manage).toEqual([expect.objectContaining({ kind: 'school', id: s.id })]);
+  });
+
   it('the bursar takes on a school nobody manages, with a new SMS code, and becomes its owner', async () => {
     const phone = randomPhone();
     const s = await school('Claim', { phone: randomPhone(), bursarPhone: phone });

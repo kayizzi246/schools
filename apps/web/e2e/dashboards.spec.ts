@@ -455,3 +455,27 @@ test('only the super admin gets the numbers page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('.dash-super')).toHaveCount(0);
 });
+
+test('a second phone number of a school is a row to call on its page', async ({ page }, info) => {
+  await login(page, '+256700000010');
+  test.skip(info.project.name !== 'phone', 'it changes one school');
+  const slug = 'hillside-primary-school-wakiso';
+  const api = process.env.E2E_API_URL ?? 'http://localhost:4000';
+  const { id } = (await (await page.request.get(`${api}/schools/${slug}`)).json()) as { id: string };
+  const form = `/dashboard/admin/schools/${id}/profile`;
+  const save = async (numbers: string) => {
+    await page.goto(form);
+    await page.getByLabel('Other phone numbers').fill(numbers);
+    await page.getByRole('button', { name: /^Save/ }).first().click();
+    await expect(page.getByText('Saved. Changes are live.').first()).toBeVisible();
+  };
+  await save('0772 000 555, 0414 000 556');
+  await page.goto(`/schools/${slug}`);
+  const contact = page.getByRole('list', { name: 'Contact', exact: true });
+  await expect(contact.locator('a[href="tel:+256772000555"]')).toBeVisible();
+  await expect(contact.locator('a[href="tel:+256414000556"]')).toBeVisible();
+  await contact.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('contact.png') });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await save('');
+});

@@ -483,6 +483,8 @@ model School {
   /// Never public: for the admin and the school itself
   bursarPhone        String?
   directorPhone      String?
+  /// More numbers parents may call (E.164), after `phone`
+  otherPhones        String[]                              @default([])
   levels             SchoolLevel[]
   boardingType       BoardingType
   gender             Gender                                @default(MIXED)

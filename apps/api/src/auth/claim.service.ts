@@ -77,7 +77,15 @@ export class ClaimService {
       MAY.school.includes(user.role)
         ? this.prisma.school.findMany({
             ...show,
-            where: { ...show.where, OR: [{ phone }, { bursarPhone: phone }, { directorPhone: phone }] },
+            where: {
+              ...show.where,
+              OR: [
+                { phone },
+                { otherPhones: { has: phone } },
+                { bursarPhone: phone },
+                { directorPhone: phone },
+              ],
+            },
           })
         : [],
       MAY.institution.includes(user.role)
@@ -152,10 +160,10 @@ export class ClaimService {
     if (kind === 'school') {
       const s = await this.prisma.school.findFirst({
         where,
-        select: { phone: true, bursarPhone: true, directorPhone: true, ...team },
+        select: { phone: true, otherPhones: true, bursarPhone: true, directorPhone: true, ...team },
       });
       if (!s) throw new NotFoundException('School not found.');
-      own = [s.phone, s.directorPhone, s.bursarPhone];
+      own = [s.phone, ...s.otherPhones, s.directorPhone, s.bursarPhone];
       members = s.memberships;
     } else {
       const i = await this.prisma.institution.findFirst({

@@ -200,6 +200,8 @@ export class PublicService {
       lat: plan.map ? s.lat : null,
       lng: plan.map ? s.lng : null,
       phone: s.phone,
+      // A number kept as the bursar's or the director's stays private, also when it was given twice.
+      otherPhones: s.otherPhones.filter((p) => ![s.phone, s.bursarPhone, s.directorPhone].includes(p)),
       email: s.email,
       website: s.website,
       whatsapp: plan.chat ? s.whatsapp : null,

@@ -118,6 +118,7 @@ const LIST_FIELDS = [
   'academicUnits',
   'awards',
   'otherFacilities',
+  'otherPhones',
 ] as const;
 const toList = (v: unknown) =>
   String(v ?? '')
@@ -168,6 +169,7 @@ const EMPTY: Record<Kind, Form> = {
     combinationsArts: '',
     vocationalStatus: '',
     vocationalSubjects: '',
+    otherPhones: '',
     bursarPhone: '',
     directorPhone: '',
     facilities: [],
@@ -518,6 +520,19 @@ export function ProfileForm({
             error={errors.phone}
             placeholder="07XX XXX XXX"
           />
+          {kind === 'school' && (
+            <TextField
+              label="Other phone numbers"
+              hint="Parents see these too. Put a comma between two numbers."
+              icon={Phone}
+              type="text"
+              inputMode="text"
+              value={f.otherPhones as string}
+              onChange={set('otherPhones')}
+              error={errors.otherPhones}
+              placeholder="07XX XXX XXX, 07XX XXX XXX"
+            />
+          )}
           {(kind === 'school'
             ? [
                 ['bursarPhone', 'Bursar’s phone'],

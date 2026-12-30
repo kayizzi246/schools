@@ -90,7 +90,14 @@ function read(rec) {
     { Day: 'DAY', Boarding: 'BOARDING', 'Day & boarding': 'BOTH' }[after(lines, 'Day or boarding')] ??
     own.day;
   const gender = /\bgirls?\b/i.test(name) ? 'GIRLS' : /\bboys?\b/i.test(name) ? 'BOYS' : own.gender;
-  const phone = String(ld.telephone ?? '').replace(/[^+\d]/g, '');
+  // Every number of the school, never whose it is (owner, 2026-12-30: "if the school has two numbers, add both").
+  const phones = [
+    ...new Set(
+      [ld.telephone, ...[ld.contactPoint ?? []].flat().map((c) => c?.telephone), own.phone]
+        .map((v) => String(v ?? '').replace(/[^+\d]/g, ''))
+        .filter((v) => /^\+256\d{9}$/.test(v)),
+    ),
+  ];
   const web = [ld.sameAs ?? []]
     .flat()
     .find(
@@ -120,7 +127,8 @@ function read(rec) {
       curricula: own.curricula?.length ? own.curricula : more === 'international' ? [] : ['UNEB'],
       vocationalStatus: more === 'vocational' ? 'VOCATIONAL' : null,
       ownership: { Government: 'GOVERNMENT', Private: 'PRIVATE' }[after(lines, 'Ownership')] ?? null,
-      phone: /^\+256\d{9}$/.test(phone) ? phone : (own.phone ?? null),
+      phone: phones[0] ?? null,
+      otherPhones: phones.slice(1, 6),
       email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ld.email ?? '')
         ? ld.email.toLowerCase()
         : (own.email ?? null),
@@ -144,6 +152,7 @@ const FILL = [
   'type',
   'ownership',
   'phone',
+  'otherPhones',
   'email',
   'website',
   'address',
@@ -158,8 +167,27 @@ const FILL = [
   'combinationsALevel',
 ];
 const none = (v) => v == null || (Array.isArray(v) && !v.length);
-const empties = (now, data) =>
-  Object.fromEntries(FILL.filter((k) => none(now[k]) && !none(data[k])).map((k) => [k, data[k]]));
+const phonesOf = (d) => [d.phone, ...(d.otherPhones ?? [])].filter(Boolean);
+/** The numbers of `data` that `now` does not have. */
+const morePhones = (now, data) => {
+  const known = [...phonesOf(now), now.bursarPhone, now.directorPhone];
+  return phonesOf(data).filter((p) => !known.includes(p));
+};
+/** No number in common, though both have one. */
+const otherNumbers = (a, b) =>
+  phonesOf(a).length > 0 && phonesOf(b).length > 0 && !phonesOf(b).some((p) => phonesOf(a).includes(p));
+const empties = (now, data) => {
+  const found = Object.fromEntries(
+    FILL.filter((k) => none(now[k]) && !none(data[k])).map((k) => [k, data[k]]),
+  );
+  delete found.otherPhones;
+  if (none(now.otherPhones)) {
+    // Without a number yet, the first one becomes `phone`.
+    const more = morePhones({ ...now, phone: now.phone ?? found.phone }, data).slice(0, 5);
+    if (more.length) found.otherPhones = more;
+  }
+  return found;
+};
 /** Added from the old site without day / boarding and boys / girls: known now. */
 const category = (now, data) =>
   now.needsClaim && now.categoryKnown === false && data.categoryKnown
@@ -214,7 +242,8 @@ function plan(records, now, districts) {
     // Added by an earlier run of this script, with other numbers: another school with the same name.
     const another =
       named?.needsClaim &&
-      ['registrationNo', 'phone'].some((k) => named[k] && r.data[k] && named[k] !== r.data[k]);
+      ((named.registrationNo && r.data.registrationNo && named.registrationNo !== r.data.registrationNo) ||
+        otherNumbers(named, r.data));
     const here = bySlug.get(r.slug) ?? (another ? undefined : named);
     if (here) {
       count.here++;
@@ -231,9 +260,10 @@ function plan(records, now, districts) {
     // Two pages with one name in a district are one school, unless their numbers say otherwise.
     const twin = keys.map((k) => mine.get(k)).find(Boolean);
     const differs = (k) => twin.data[k] && r.data[k] && twin.data[k] !== r.data[k];
-    if (twin && !differs('registrationNo') && !differs('phone')) {
+    if (twin && !differs('registrationNo') && !otherNumbers(twin.data, r.data)) {
       count.twice++;
       Object.assign(twin.data, empties(twin.data, r.data));
+      twin.data.otherPhones = [...twin.data.otherPhones, ...morePhones(twin.data, r.data)].slice(0, 5);
       twin.data.levels = [...new Set([...twin.data.levels, ...r.data.levels])];
       twin.data.type = typeOfLevels(twin.data.levels);
       if (r.logo && !twin.logo) twin.logo = r.logo;
@@ -301,7 +331,9 @@ async function saveLogos(prisma, logos) {
 /** The lines of the file. The last one may be half written while the old site is still being read. */
 function parse(text) {
   const bySlug = new Map();
-  for (const line of text.split('\n')) {
+  for (const raw of text.split('\n')) {
+    // A power cut leaves empty bytes at the start of a line.
+    const line = raw.replace(/^\0+/, '');
     if (!line) continue;
     try {
       const r = JSON.parse(line);

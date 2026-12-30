@@ -90,6 +90,7 @@ export interface SchoolInfo {
   district: string;
   country?: string;
   phone: string | null;
+  otherPhones?: string[];
   email: string | null;
   website: string | null;
   type: string;
@@ -104,6 +105,11 @@ export interface SchoolInfo {
   profileDoc: { name: string; url: string } | null;
 }
 
+type ContactInfo = Pick<
+  SchoolInfo,
+  'address' | 'district' | 'country' | 'phone' | 'otherPhones' | 'email' | 'website'
+>;
+
 /** Contact tiles (address, phone, email, website), each one a link. Shown low on the profile, by Location. */
 export function SchoolContact({
   info,
@@ -111,7 +117,7 @@ export function SchoolContact({
 }: {
   /** Phone, email and website also when they are empty: "Not given". */
   showAll?: boolean;
-  info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
+  info: ContactInfo;
 }) {
   return <ContactList info={info} showAll={showAll} />;
 }
@@ -137,13 +143,7 @@ export function SchoolInfoCard({ info, contact = true }: { info: SchoolInfo; con
  * How to reach a school (owner, 2026-12-29: phones first, straight to the point): one short row each, and the whole row
  * is the button: it calls, writes, opens the site or the map. On phones what is not given is left out.
  */
-function ContactList({
-  info,
-  showAll,
-}: {
-  showAll?: boolean;
-  info: Pick<SchoolInfo, 'address' | 'district' | 'country' | 'phone' | 'email' | 'website'>;
-}) {
+function ContactList({ info, showAll }: { showAll?: boolean; info: ContactInfo }) {
   const site = info.website?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const address = [info.address, info.address?.includes(info.district) ? null : info.district]
     .filter(Boolean)
@@ -163,6 +163,14 @@ function ContactList({
       act: 'Call',
       href: `tel:${info.phone?.replace(/\s/g, '')}`,
     },
+    // Every number of the school (owner, 2026-12-30).
+    ...(info.otherPhones ?? []).map((p, i) => ({
+      icon: Phone,
+      name: `Phone ${i + 2}`,
+      value: displayPhone(p),
+      act: 'Call',
+      href: `tel:${p.replace(/\s/g, '')}`,
+    })),
     {
       icon: MapPin,
       name: 'Address',

@@ -138,6 +138,7 @@ describe('Dashboards (e2e)', () => {
       vocationalSubjects: [],
       address: 'Seeta',
       phone: '0772000222',
+      otherPhones: ['0772 000 555', '0772000222'],
       bursarPhone: '0772000333',
       directorPhone: '0772000444',
     };
@@ -165,10 +166,15 @@ describe('Dashboards (e2e)', () => {
     expect(mine.profile).toMatchObject({
       ...form,
       phone: '+256772000222',
+      otherPhones: ['+256772000555'],
       bursarPhone: '+256772000333',
       directorPhone: '+256772000444',
     });
     await agent.patch('/manage/school/profile').send(mine.profile).expect(200);
+    await agent
+      .patch('/manage/school/profile')
+      .send({ ...mine.profile, otherPhones: ['12'] })
+      .expect(400);
     const again = await prisma.school.findUniqueOrThrow({ where: { id } });
     expect(again).toMatchObject({ description: 'Kept from before', levels: ['O_LEVEL', 'A_LEVEL'] });
 

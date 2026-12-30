@@ -484,6 +484,7 @@ function SchoolReview({ d, s }: { d: Extract<Detail, { kind: 'school' }>; s: Sch
             ['School email', text(p.email)],
             ['School website', text(p.website)],
             ['Head teacher’s phone', text(p.phone)],
+            ['Other phones', list(p.otherPhones).join(', ') || null],
             ['Bursar’s phone (private)', text(p.bursarPhone)],
             ['Director’s phone (private)', text(p.directorPhone)],
             ['WhatsApp', text(p.whatsapp)],

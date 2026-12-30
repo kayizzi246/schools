@@ -77,6 +77,10 @@ const optPhone = z
   .transform((v) => (v ? v : null))
   .pipe(phoneSchema.nullable());
 /** A school may be in Kenya, Rwanda or Tanzania too (the Country list of the form). */
+const readSchoolPhone = (v: string) => {
+  const near = v.replace(/[\s\-().]/g, '').match(/^(?:\+|00)(25[045]\d{9})$/);
+  return near ? `+${near[1]}` : normalizeUgPhone(v);
+};
 const schoolPhone = z
   .string()
   .max(20)
@@ -84,12 +88,28 @@ const schoolPhone = z
   .nullable()
   .transform((v, ctx) => {
     if (!v?.trim()) return null;
-    const near = v.replace(/[\s\-().]/g, '').match(/^(?:\+|00)(25[045]\d{9})$/);
-    const phone = near ? `+${near[1]}` : normalizeUgPhone(v);
+    const phone = readSchoolPhone(v);
     if (phone) return phone;
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid phone number, like 0772 123 456' });
     return z.NEVER;
   });
+/** The other numbers of a school (owner, 2026-12-30): at most five, each one once. */
+const morePhones = z.array(z.string().max(40)).transform((xs, ctx) => {
+  const phones: string[] = [];
+  for (const x of xs.filter((v) => v.trim())) {
+    const phone = readSchoolPhone(x);
+    if (phone) phones.push(phone);
+    else {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${x.trim()} is not a valid phone number` });
+      return z.NEVER;
+    }
+  }
+  if (new Set(phones).size > 5) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Five more numbers at most' });
+    return z.NEVER;
+  }
+  return [...new Set(phones)];
+});
 const coord = (min: number, max: number) =>
   z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
@@ -152,6 +172,8 @@ export const schoolProfileFields = z.object({
   website: listingBase.website,
   /** The head teacher's phone: the one parents see. */
   phone: schoolPhone,
+  /** More numbers parents see. Left out: they stay as saved. */
+  otherPhones: morePhones.optional(),
   /** For us and the school only, never on the public page. */
   bursarPhone: schoolPhone,
   directorPhone: schoolPhone,

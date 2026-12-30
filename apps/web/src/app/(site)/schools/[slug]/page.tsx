@@ -103,6 +103,8 @@ interface School {
   phone: string | null;
   email: string | null;
   website: string | null;
+  /** Missing while an older API still answers. */
+  otherPhones?: string[];
   whatsapp: string | null;
   /** Plan features (owner's subscription model): video link, online applications, WhatsApp chat */
   videoUrl: string | null;
@@ -395,6 +397,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
                   district: s.district.name,
                   country: label(s.country),
                   phone: s.phone,
+                  otherPhones: s.otherPhones,
                   email: s.email,
                   website: s.website,
                 }}

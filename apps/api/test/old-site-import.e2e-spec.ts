@@ -62,6 +62,44 @@ describe('Old site upload (e2e)', () => {
     await admin.post(path).attach('file', Buffer.from('{}'), 'schools.jsonl').expect(400);
   });
 
+  it('keeps every number of a school, also on a school that is here already', async () => {
+    const admin = await loginAs(app, sms, '+256700000010');
+    const path = '/admin/schools/upload';
+    const send = (...lines: string[]) =>
+      admin
+        .post(path)
+        .attach('file', Buffer.from(lines.join('\n')), 's.jsonl')
+        .expect(201);
+    const points = (...phones: string[]) => ({
+      telephone: phones[0],
+      contactPoint: phones.map((telephone) => ({ telephone, contactType: 'Head teacher · Somebody' })),
+    });
+    const get = (slug: string) => prisma.school.findUniqueOrThrow({ where: { slug } });
+    const [a, b, c] = ['+256772000311', '+256772000312', '+256772000313'];
+
+    // Here from an earlier upload, with one number.
+    await send(line('zz-old-num', 'Zz Old Num Primary School', 'Kampala', { telephone: a }));
+    expect(await get('zz-old-num')).toMatchObject({ phone: a, otherPhones: [] });
+    const file = [
+      line('zz-old-pair', 'Zz Old Pair Primary School', 'Kampala', points(b, c, b, '0414')),
+      // A power cut left empty bytes before this line.
+      '\0\0' + line('zz-old-num', 'Zz Old Num Primary School', 'Kampala', points(a, b)),
+      // The same school typed twice: a number in common.
+      line('zz-old-pair-2', 'Zz Old Pair Primary School', 'Kampala', { telephone: c }),
+    ];
+    expect((await send(...file)).body.schools).toMatchObject({ new: 1, changed: 1 });
+    expect(await get('zz-old-num')).toMatchObject({ phone: a, otherPhones: [b] });
+    expect(await get('zz-old-pair')).toMatchObject({ phone: b, otherPhones: [c] });
+    expect((await send(...file)).body.schools).toMatchObject({ new: 0, changed: 0 });
+
+    const page = (await admin.get('/schools/zz-old-pair').expect(200)).body;
+    expect(page).toMatchObject({ phone: b, otherPhones: [c] });
+    expect(JSON.stringify(page)).not.toContain('Somebody');
+    // One that is kept as the director's is not shown.
+    await prisma.school.update({ where: { slug: 'zz-old-pair' }, data: { directorPhone: c } });
+    expect((await admin.get('/schools/zz-old-pair').expect(200)).body.otherPhones).toEqual([]);
+  });
+
   it('facts and photos from the own website: only where the school has nothing', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const jpg = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#395f2e' } })

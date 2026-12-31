@@ -191,8 +191,16 @@ test.describe('AT-07 nearest', () => {
     const km = texts.map((t) => Number(/([\d.]+) km/.exec(t)?.[1]));
     expect(km.length).toBeGreaterThan(0);
     for (const k of km) expect(k).toBeLessThanOrEqual(5);
+    // Schools with fees first, each part from near to far.
+    const priced = await Promise.all(
+      (await (await cards(page)).all()).map(async (c) =>
+        /\d/.test((await c.getByTestId('fees-from').allInnerTexts()).join()),
+      ),
+    );
+    expect(priced).toEqual([...priced].sort((a, b) => Number(b) - Number(a)));
     // "about 1 km" is a whole number, so it may stand up to half a km out of line.
-    for (const [i, k] of km.entries()) if (i) expect(k).toBeGreaterThanOrEqual(km[i - 1]! - 1);
+    for (const [i, k] of km.entries())
+      if (i && priced[i] === priced[i - 1]) expect(k).toBeGreaterThanOrEqual(km[i - 1]! - 1);
   });
 });
 

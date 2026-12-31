@@ -291,6 +291,39 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
       expect(r.results[1].exam).toEqual({ rank: 1, name: 'UACE 2025' });
     });
 
+    it('schools with fees come first in every order; a school looked up by its name stays on top', async () => {
+      const at = { lat: 0.354, lng: 32.612 };
+      const none = await make('Zz Payless Hill', {
+        ...at,
+        avgRating: 5,
+        reviewCount: 9,
+        popularity30d: 900,
+        profileScore: 100,
+        verifiedAt: new Date(),
+      });
+      const fees = await make('Zz Payless Valley', {
+        lat: 0.37,
+        lng: 32.612,
+        minFeeUGX: 400_000,
+        verifiedAt: new Date('2020-01-01'),
+      });
+      for (const sort of [
+        'relevance',
+        'rating',
+        'newest',
+        'popular',
+        'price_asc',
+        'price_desc',
+        'distance',
+      ]) {
+        const r = await found(
+          `category=schools&q=payless&lat=${at.lat}&lng=${at.lng}&radiusKm=10&sort=${sort}`,
+        );
+        expect([sort, ids(r)]).toEqual([sort, [fees.id, none.id]]);
+      }
+      expect(ids(await found('category=schools&q=zz%20payless%20hill'))[0]).toBe(none.id);
+    });
+
     it('a school page says which exam rank is published and which the school typed', async () => {
       const text = 'PLE 2025: 1,010 of 15,329';
       const a = await make('Zz Rank Out', { unebRanking: text, examRank: 1010, examRankIn: 'PLE 2025' });

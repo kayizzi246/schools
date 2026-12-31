@@ -21,6 +21,9 @@ const lowest = (xs: number[]) => {
   return known.length ? Math.min(...known) : null;
 };
 
+const inOrder = <T extends { id: string }>(rows: T[], ids: string[]) =>
+  [...rows].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+
 /** Public read models for profile pages. Only VERIFIED/PUBLISHED content unless the viewer manages it. */
 @Injectable()
 export class PublicService {
@@ -139,15 +142,18 @@ export class PublicService {
     // higher plan stays saved and shows again when it upgrades.
     // What the super admin filled in shows on any plan (owner, 2026-12-29).
     const plan = shownSchoolPlan(s.planCode, s.freeFeatures);
-    const similar = await this.prisma.school.findMany({
-      where: {
+    const similarIds = await this.feesFirst(
+      {
         status: 'VERIFIED',
         id: { not: s.id },
         districtId: s.districtId,
         levels: { hasSome: s.levels },
       },
-      orderBy: [{ avgRating: 'desc' }, { reviewCount: 'desc' }],
-      take: 3,
+      [{ avgRating: 'desc' }, { reviewCount: 'desc' }, { id: 'asc' }],
+      3,
+    );
+    const similarRows = await this.prisma.school.findMany({
+      where: { id: { in: similarIds } },
       select: {
         id: true,
         needsClaim: true,
@@ -165,6 +171,7 @@ export class PublicService {
         photos: { take: 1, orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }] },
       },
     });
+    const similar = inOrder(similarRows, similarIds);
     const claimed = s._count.memberships > 0;
     return {
       id: s.id,
@@ -724,12 +731,33 @@ export class PublicService {
     };
   }
 
+  /** The first schools of a list: those with fees come before the others (owner, 2026-12-31). */
+  private async feesFirst(
+    where: Prisma.SchoolWhereInput,
+    orderBy: Prisma.SchoolOrderByWithRelationInput[],
+    take: number,
+  ): Promise<string[]> {
+    const pick = (minFeeUGX: Prisma.SchoolWhereInput['minFeeUGX'], n: number) =>
+      this.prisma.school.findMany({
+        where: { AND: [where, { minFeeUGX }] },
+        orderBy,
+        take: n,
+        select: { id: true },
+      });
+    const priced = await pick({ not: null }, take);
+    const others = priced.length < take ? await pick(null, take - priced.length) : [];
+    return [...priced, ...others].map((x) => x.id);
+  }
+
   async home() {
+    const popularIds = await this.feesFirst(
+      { status: 'VERIFIED', district: { slug: { in: ['kampala', 'wakiso'] } } },
+      [{ popularity30d: 'desc' }, { id: 'asc' }],
+      24, // the home hero carousel: 3 pages of 8 on laptops, 6 of 4 on phones
+    );
     const [popularSchools, popularProgrammes, popularMaterials, counts, reviews] = await Promise.all([
       this.prisma.school.findMany({
-        where: { status: 'VERIFIED', district: { slug: { in: ['kampala', 'wakiso'] } } },
-        orderBy: [{ popularity30d: 'desc' }],
-        take: 24, // the home hero carousel: 3 pages of 8 on laptops, 6 of 4 on phones
+        where: { id: { in: popularIds } },
         select: {
           id: true,
           slug: true,
@@ -827,7 +855,7 @@ export class PublicService {
     return {
       counts: { schools: counts[0], institutions: counts[1], programmes: counts[2], materials: counts[3] },
       testimonials,
-      popularSchools: popularSchools.map((s) => ({
+      popularSchools: inOrder(popularSchools, popularIds).map((s) => ({
         id: s.id,
         slug: s.slug,
         name: s.name,

@@ -101,6 +101,10 @@ The category is the path: `/schools`, `/institutions` (universities, colleges, p
 | Newest               | `newest`     | verifiedAt / publishedAt desc                                                    |
 | Most popular         | `popular`    | enquiries (listings) or sales+downloads (materials) in last 30 days              |
 
+**Schools with fees first** (owner, 2026-12-31): in every order above, schools that have given their fees come before those
+that have not; the chosen order applies inside each part. Featured stay on top of "Best match", and so does a school
+whose own name was typed.
+
 Ties are always broken by `id` so pagination is stable.
 
 ## 5. "Best match" ranking
@@ -175,7 +179,7 @@ Admin sees top searches, zero-result searches and filter usage.
 | AT-04 | Remove one chip with ×, then "Clear all"                                   | Results and URL update each time; Clear all leaves only `q` (on the same category page)                          |
 | AT-05 | Copy the URL of a filtered search into a new tab                           | Same results, same filters, same sort                                                                            |
 | AT-06 | Sort "Lowest price"                                                        | Fees on cards are in ascending order across pages 1 and 2                                                        |
-| AT-07 | Allow location, sort "Nearest", radius 5 km                                | Every result shows a distance ≤ 5 km, ascending                                                                  |
+| AT-07 | Allow location, sort "Nearest", radius 5 km                                | Every result shows a distance ≤ 5 km, ascending (schools with fees first)                                        |
 | AT-08 | Search where more than 3 featured schools exist                            | Max 3 cards with a "Featured" badge on the page, all matching filters; none appear for a filter they don't match |
 | AT-09 | Add 3 schools to Compare, then try a 4th / a programme                     | 4th is blocked with a message; a different category is blocked with a message; Compare page shows 3 columns      |
 | AT-10 | Search "zzqxw"                                                             | Empty state with suggestions; SearchLog row has resultsCount = 0                                                 |

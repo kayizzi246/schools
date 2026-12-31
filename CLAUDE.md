@@ -78,6 +78,7 @@ Paid placements are always labelled "Featured" and never shown if they do not ma
 - Schools from the owner's old site have no "Verified" badge until somebody of the school claims the page (`School.needsClaim`; owner, 2026-12-30).
 - Location (owner, 2026-12-30): a school without a map pin gets a point from its name and address (`apps/api/src/places`, worker); only a real pin is shown on a map, other distances say "about". Every search box offers places from Google Maps (`lib/places.ts`). Our own list of areas comes first (`packages/shared/src/areas.ts`; add a missing area there); results show the areas of a district as buttons, and how far to look.
 - A school that has not given its fees, day / boarding or gender is never counted as "no" (owner, 2026-12-30): shown after the ones that fit, with "call and ask" (`unsure`, `notSaid`).
+- Schools with fees come first in every public list, whatever the order (owner, 2026-12-31); only Featured and a school looked up by its own name stand above them.
 - "Top schools" (owner, 2026-12-30): parents' reviews first, then the published national exam rank (`School.examRank`), never what a school typed.
 - Primary, secondary and nursery schools are free: full list, page and Compare (owner, 2026-12-28). Materials stay open.
 - Without a pass a search shows the first 5 institutions / programmes (`FREE_RESULTS`) and "View all"; the API does not send the rest (owner, 2026-12-17).

@@ -290,7 +290,7 @@ export class SearchService {
               concat_ws(', ', nullif(left(s.address, 60), ''), CASE WHEN s.address ILIKE '%' || d.name || '%' THEN NULL ELSE d.name END)
          FROM "School" s JOIN "District" d ON d.id = s."districtId"
         WHERE s.status = 'VERIFIED' AND (s.name % ${term} OR s.name ILIKE ${like} OR word_similarity(${term}, s.name) > 0.5 OR (${everyWord}))
-        ORDER BY sim DESC, s."examRank" ASC NULLS LAST, s."popularity30d" DESC, s.id LIMIT 5)
+        ORDER BY sim DESC, (s."minFeeUGX" IS NOT NULL) DESC, s."examRank" ASC NULLS LAST, s."popularity30d" DESC, s.id LIMIT 5)
       UNION ALL
       (SELECT 'institution', i.name, i.slug, '/institutions/' || i.slug, ${starts(sql`i.name`)} + GREATEST(similarity(i.name, ${term}), word_similarity(${term}, i.name), similarity(coalesce(i."shortName", ''), ${term})), d.name
          FROM "Institution" i JOIN "District" d ON d.id = i."districtId" WHERE i.status = 'VERIFIED' AND (i.name % ${term} OR i.name ILIKE ${like} OR i."shortName" ILIKE ${like} OR word_similarity(${term}, i.name) > 0.5) ORDER BY 5 DESC LIMIT 2)
@@ -704,6 +704,17 @@ export class SearchService {
 
     // The schools that did say come first; a paid place is only for one that is known to fit.
     const said = ctx.unsure ? this.saidSql(this.asksFor(ctx)) : sql`TRUE`;
+    // Somebody who types the name of a school gets that school first, with or without fees.
+    const flat = (t: Prisma.Sql) => sql`regexp_replace(lower(${t}), '[^a-z0-9 ]', '', 'g')`;
+    const typed = (p.q ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, '')
+      .trim();
+    const named = !typed
+      ? sql`FALSE`
+      : u.rest && typed.includes(' ')
+        ? sql`starts_with(${flat(sql`s.name`)}, ${typed})`
+        : sql`${flat(sql`s.name`)} = ${typed}`;
     const { total, rows } = await this.paged(ctx, featuredPerPage, ({ featuredOnly, excludeIds }) => {
       const w = this.schoolWhere(ctx);
       if (featuredOnly) w.push(said);
@@ -715,17 +726,21 @@ export class SearchService {
         count: sql`SELECT s.id ${from}`,
         rows: sql`SELECT s.id, s.slug, s.name, s.type::text AS type, s.levels::text[] AS levels, CASE WHEN s."categoryKnown" THEN s."boardingType"::text ELSE '' END AS "boardingType", CASE WHEN s."categoryKnown" THEN s.gender::text ELSE '' END AS gender,
             s.curricula::text[] AS curricula, s."avgRating" AS rating, s."reviewCount", s.lat, s.lng, s."placeLevel", s."examRank", s."examRankIn", d.name AS district, s.address,
-            ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d", (${said}) AS said,
+            ${feesFrom} AS "feesFrom", ${dist} AS "distanceKm", ${score} AS score, s."verifiedAt", s."popularity30d", (${said}) AS said, (${named}) AS named,
             s."logoKey", (NOT s."needsClaim" OR EXISTS (SELECT 1 FROM "Membership" m WHERE m."schoolId" = s.id)) AS badge,
             (SELECT COALESCE(ph.variants->>'sm', ph.variants->>'md', ph.key) FROM "Photo" ph WHERE ph."schoolId" = s.id ORDER BY ph."isCover" DESC, ph."sortOrder" LIMIT 1) AS "imageKey"
             ${from}`,
-        order: sql`said DESC, ${this.orderBy(ctx, {
-          price: sql`"feesFrom"`,
-          rating: SCHOOL_RATING,
-          newest: sql`"verifiedAt"`,
-          popular: sql`"popularity30d"`,
-          distance: sql`"distanceKm"`,
-        })}`,
+        // Schools with fees first, in every order (owner, 2026-12-31).
+        order: sql`${p.sort === 'relevance' ? sql`named DESC, ` : empty}said DESC, ("feesFrom" IS NOT NULL) DESC, ${this.orderBy(
+          ctx,
+          {
+            price: sql`"feesFrom"`,
+            rating: SCHOOL_RATING,
+            newest: sql`"verifiedAt"`,
+            popular: sql`"popularity30d"`,
+            distance: sql`"distanceKm"`,
+          },
+        )}`,
       };
     });
     const results: SearchResult[] = rows.map((r) => ({

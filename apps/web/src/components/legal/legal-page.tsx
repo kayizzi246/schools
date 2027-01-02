@@ -24,15 +24,15 @@ export async function LegalPage({
   const content = await siteContent();
   const href = contactHref(content);
   return (
-    <div className="container-page max-w-3xl py-5">
+    <div className="container-page max-w-3xl py-4">
       <h1 className="text-3xl font-bold">{title}</h1>
       <p className="mt-1 text-sm text-muted">Last updated {updated}</p>
       <p role="note" className="mt-3 rounded-[14px] bg-[#fdf0df] p-3 text-sm text-[#8a4b00]">
         Draft for review by a Ugandan lawyer before launch. It describes how the platform actually works
         today.
       </p>
-      <div className="mt-5 space-y-3 text-[15px] leading-relaxed">{intro}</div>
-      <nav aria-label="On this page" className="mt-5 rounded-[14px] border border-line bg-white p-3">
+      <div className="mt-4 space-y-3 text-[15px] leading-relaxed">{intro}</div>
+      <nav aria-label="On this page" className="mt-4 rounded-[14px] border border-line bg-white p-3">
         <ol className="list-decimal pl-5 text-sm">
           {sections.map((s, i) => (
             <li key={s.title}>
@@ -47,7 +47,7 @@ export async function LegalPage({
         </ol>
       </nav>
       {sections.map((s, i) => (
-        <section key={s.title} id={`s${i + 1}`} className="mt-6 scroll-mt-28">
+        <section key={s.title} id={`s${i + 1}`} className="mt-5 scroll-mt-28">
           <h2 className="text-xl font-bold">
             {i + 1}. {s.title}
           </h2>
@@ -56,7 +56,7 @@ export async function LegalPage({
           </div>
         </section>
       ))}
-      <p className="mt-7 text-sm text-muted">
+      <p className="mt-5 text-sm text-muted">
         {href && (
           <>
             Questions? Contact{' '}

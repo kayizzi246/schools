@@ -12,9 +12,11 @@ import { GEIST_TEXT } from '@/lib/geist';
 import { searchHref, type Section } from '@/lib/search-url';
 import { HomeCta } from '@/components/home/home-cta';
 import { cn } from '@/lib/utils';
+import { ShareButton } from '@/components/listing/share-button';
 import { ActiveChips } from './active-chips';
 import { AreaBar } from './area-bar';
 import type { Lists } from './lists';
+import { ListJsonLd } from './list-json-ld';
 import { LoadMore } from './load-more';
 import { MATCH_NOUN, matchHref } from './matches';
 import { lockedName, ranks, tableKind } from './results-kind';
@@ -22,6 +24,7 @@ import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { HeroSearch } from './search-box';
 import { SearchHero } from './search-hero';
+import { shareList } from './seo-landing';
 import { SearchSidebar } from './search-sidebar';
 import { SearchPanel } from './search-panel';
 import { UnlockMore } from './unlock-more';
@@ -63,6 +66,7 @@ export function SearchResultsView({
   lists,
   areas = [],
   section = null,
+  plain = false,
 }: {
   data: SearchResponse;
   params: Record<string, string | undefined>;
@@ -71,6 +75,8 @@ export function SearchResultsView({
   areas?: AreaCount[];
   /** Set on a section page (e.g. /schools/primary): its filter is fixed and not shown as a choice. */
   section?: Section | null;
+  /** No filter of the visitor: the page Google knows. */
+  plain?: boolean;
 }) {
   const category = data.category as Category;
   const lock: Record<string, string> = section ? { [section.key]: section.value } : {};
@@ -127,8 +133,8 @@ export function SearchResultsView({
               </span>
             </h2>
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
-              <div className="min-w-0 space-y-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-4">
+              <div className="min-w-0 space-y-2.5">
                 <ActiveChips lists={lists} />
                 {category !== 'materials' && <AreaBar params={{ ...params, ...lock }} areas={areas} />}
                 {instView && (
@@ -153,7 +159,9 @@ export function SearchResultsView({
                   </div>
                 )}
 
-                {category === 'schools' && data.total > 1 && <SortRow params={params} />}
+                {category === 'schools' && data.total > 1 && (
+                  <SortRow params={params} share={<ShareButton title={listTitle} className={shareList} />} />
+                )}
                 {/* What we made of the words, so nobody wonders why these are the results. */}
                 {data.total > 0 && data.widerKm && (
                   <p className="text-[15px] text-muted" data-testid="wider">
@@ -215,12 +223,13 @@ export function SearchResultsView({
           <HomeCta audience={category === 'institutions' ? 'institutions' : 'schools'} />
         )}
       </div>
+      {plain && <ListJsonLd title={section?.title} category={category} results={data.results} />}
     </SearchContextProvider>
   );
 }
 
 /** The order of the schools, in one tap. "Nearest" needs a place. */
-function SortRow({ params }: { params: Record<string, string | undefined> }) {
+function SortRow({ params, share }: { params: Record<string, string | undefined>; share: React.ReactNode }) {
   const now = params.sort ?? 'relevance';
   const rows = [
     ['relevance', 'Best match'],
@@ -248,6 +257,7 @@ function SortRow({ params }: { params: Record<string, string | undefined> }) {
           {text}
         </Link>
       ))}
+      {share}
     </nav>
   );
 }
@@ -380,7 +390,7 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
           ? 'No results'
           : 'Nothing here yet';
   return (
-    <div className="rounded-[14px] border border-line bg-white p-6 text-center" data-testid="empty-state">
+    <div className="rounded-[14px] border border-line bg-white p-4 text-center" data-testid="empty-state">
       <SearchX className="mx-auto size-10 text-muted" aria-hidden />
       <h2 className="mt-3 text-xl font-bold">{heading}</h2>
       <p className="mt-1 text-muted">
@@ -481,7 +491,7 @@ function EmptyState({ data, params }: { data: SearchResponse; params: Record<str
         </li>
       </ul>
       {category !== 'materials' && (
-        <div className="mx-auto mt-5 max-w-md rounded-[14px] bg-[#e6f4ea] p-4 text-[#14532d]">
+        <div className="mx-auto mt-4 max-w-md rounded-[14px] bg-[#e6f4ea] p-4 text-[#14532d]">
           <p className="text-[17px] font-[800]">
             {category === 'schools' ? 'Is your school missing?' : 'Is your university or college missing?'}
           </p>

@@ -188,6 +188,7 @@ export const NAV: NavEntry[] = [
 
 /** Shortcuts shown in the search palette before anything is typed. */
 export const QUICK_LINKS: { label: string; href: string; Icon: LucideIcon }[] = [
+  { label: 'Schools by district', href: '/districts', Icon: MapPin },
   { label: 'Primary schools', href: q({ category: 'schools', level: 'PRIMARY' }), Icon: School },
   { label: 'Boarding schools', href: q({ category: 'schools', boarding: 'BOARDING' }), Icon: BedDouble },
   { label: 'Degrees', href: q({ category: 'institutions', award: 'DEGREE' }), Icon: GraduationCap },

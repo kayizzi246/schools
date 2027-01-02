@@ -21,7 +21,7 @@ test('without a connection the pages keep their design', async ({ page, context 
 
   await context.setOffline(true);
   await page.goto('/how-it-works');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /inter/i);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /geist/i);
 
   await page.goto('/schools/never-opened-before');
   await expect(page.getByRole('heading', { name: 'No connection' })).toBeVisible();

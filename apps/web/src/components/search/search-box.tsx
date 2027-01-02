@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import * as Popover from '@radix-ui/react-popover';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2, Loader2, MapPin, School, Search, X } from 'lucide-react';
+import { Building2, Loader2, LocateFixed, MapPin, School, Search, X } from 'lucide-react';
 import type { Category, Suggestion } from '@edu/shared';
 import { api } from '@/lib/api';
 import { splitPlace, usePlaces, type PlaceRow } from '@/lib/places';
@@ -26,6 +27,8 @@ const HINTS: Record<Category, string[]> = {
   materials: ['Notes, past papers…', 'e.g. Biology S4', 'e.g. UACE past papers', 'A subject or class'],
 };
 const NO_LOC = { lat: '', lng: '', radiusKm: '', where: '' };
+const QUICK =
+  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-bold whitespace-nowrap focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none';
 const NEAR_ME_KM = '5';
 const NEAR_ME = /\b(near ?me|near ?by|close to me)\b/i;
 
@@ -40,11 +43,14 @@ export function HeroSearch({
   category,
   params,
   live = true,
+  quick,
 }: {
   category: Category;
   params: Record<string, string | undefined>;
   /** Search while typing. Off on the home page: moving to the results page mid-word would close the keyboard. */
   live?: boolean;
+  /** One-tap places under the box, after "Near me" (home page). */
+  quick?: { href: string; label: string }[];
 }) {
   const router = useRouter();
   const id = useId();
@@ -196,7 +202,7 @@ export function HeroSearch({
         }
         go(q);
       }}
-      className={cn(GEIST_TEXT, 'mt-4 md:mx-auto md:mt-5 md:max-w-[660px]')}
+      className={cn(GEIST_TEXT, 'mt-3 md:mx-auto md:max-w-[660px]')}
     >
       <label htmlFor={`${id}-q`} className="sr-only">
         {NAME_LABEL[category]}
@@ -308,6 +314,32 @@ export function HeroSearch({
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
+      {quick && (
+        <div
+          role="group"
+          aria-label="Find by place"
+          data-testid="quick-places"
+          className="-mx-4 mt-2.5 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0"
+        >
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => locate('')}
+            className={cn(QUICK, 'cursor-pointer bg-white text-navy hover:bg-[#e6f4e9]')}
+          >
+            <LocateFixed className="size-4 text-orange-text" aria-hidden /> Near me
+          </button>
+          {quick.map((x) => (
+            <Link
+              key={x.href}
+              href={x.href}
+              className={cn(QUICK, 'bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20')}
+            >
+              {x.label}
+            </Link>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

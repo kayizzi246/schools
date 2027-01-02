@@ -6,8 +6,10 @@ import { TopRanked, type RankedTab } from '@/components/home/top-ranked';
 import { HomeCta } from '@/components/home/home-cta';
 import { Promo2027 } from '@/components/home/promo-2027';
 import type { SearchResult } from '@edu/shared';
+import { ByDistrict } from '@/components/home/by-district';
 import { ExploreBlocks } from '@/components/home/explore-blocks';
 import { SectionReveal } from '@/components/motion/section-reveal';
+import { getDistricts } from '@/lib/search-data';
 import { serverApi } from '@/lib/server-api';
 import { siteContent } from '@/lib/site-content';
 import { JsonLd } from '@/components/listing/json-ld';
@@ -63,13 +65,20 @@ async function topRanked(): Promise<RankedTab[]> {
 }
 
 export const revalidate = 300;
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+export async function generateMetadata(): Promise<Metadata> {
+  const schools = (await getDistricts()).reduce((n, d) => n + d.schools, 0);
+  const about = schools >= 1000 ? `over ${(Math.floor(schools / 1000) * 1000).toLocaleString('en-US')} ` : '';
+  return {
+    alternates: { canonical: '/' },
+    description: `Find a school in Uganda: ${about}nursery, primary and secondary schools with fees, phone numbers and reviews. Also universities, courses, past papers and bursaries.`,
+  };
+}
 
 export default async function HomePage() {
-  const [ranked, content] = await Promise.all([topRanked(), siteContent()]);
+  const [ranked, content, districts] = await Promise.all([topRanked(), siteContent(), getDistricts()]);
   return (
     <>
-      <Hero content={content} />
+      <Hero content={content} districts={districts} />
       <TrustStrip />
 
       {/* One background and one distance between the blocks, down to the footer (owner, 2026-12-29: uniform). */}
@@ -79,6 +88,9 @@ export default async function HomePage() {
           <ExploreBlocks />
         </SectionReveal>
         <RecentListings />
+        <SectionReveal>
+          <ByDistrict districts={districts} />
+        </SectionReveal>
         <SectionReveal>
           <TopRanked tabs={ranked} year={HEADING_YEAR} />
         </SectionReveal>

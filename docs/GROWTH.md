@@ -16,6 +16,8 @@
 
 ## Every week
 
+- **Share lists from the site.** Every list of schools has a **Share** button: open "Schools in Mbarara" or your own
+  filters, tap Share, pick a WhatsApp group.
 - **Schools bring parents.** Ask each school to put its page link on its WhatsApp status and Facebook page.
 - **Share one useful list**, not the home page: "Primary schools in Wakiso", "Bursaries open now", "Past papers".
   Good places: parents' WhatsApp groups, old students' groups, Facebook education groups. Follow each group's rules.

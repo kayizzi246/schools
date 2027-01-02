@@ -50,10 +50,13 @@ const COLS: Group[][] = [
     },
     {
       title: 'By district',
-      links: ['Kampala', 'Wakiso', 'Mukono', 'Jinja', 'Mbarara', 'Gulu'].map(
-        // The district's own page: a filtered search is not for Google.
-        (d) => [`Schools in ${d}`, `/schools/${d.toLowerCase()}`] as const,
-      ),
+      links: [
+        ...['Kampala', 'Wakiso', 'Mukono', 'Jinja', 'Mbarara', 'Gulu'].map(
+          // The district's own page: a filtered search is not for Google.
+          (d) => [`Schools in ${d}`, `/schools/${d.toLowerCase()}`] as const,
+        ),
+        ['All districts', '/districts'] as const,
+      ],
     },
   ],
   [
@@ -125,8 +128,8 @@ const socials = (c: SiteContent) =>
       path: 'M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z',
     },
   ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
-const link = 'inline-flex min-h-8 items-center text-[14px] text-white/85 transition-colors hover:text-white';
-const heading = 'mb-2.5 font-heading text-[13px] font-extrabold tracking-[0.12em] text-white uppercase';
+const link = 'inline-flex min-h-7 items-center text-[14px] text-white/85 transition-colors hover:text-white';
+const heading = 'mb-1 font-heading text-[13px] font-extrabold tracking-[0.12em] text-white uppercase';
 
 /**
  * One group of links. Phones: a row that opens on tap (the full footer would be very long), with 44px links.
@@ -143,7 +146,7 @@ function Links({ g }: { g: Group }) {
   return (
     <>
       <details className="group border-b border-white/10 md:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
           <h2 className="font-heading text-[13.5px] font-extrabold tracking-[0.12em] text-white uppercase">
             {g.title}
           </h2>
@@ -176,7 +179,7 @@ function Contacts({ c }: { c: SiteContent }) {
     ]);
   if (c.address) rows.push([MapPin, 'Address', c.address]);
   return (
-    <ul aria-label="Contacts" className="mt-3">
+    <ul aria-label="Contacts" className="mt-1.5">
       {rows.map(([Icon, name, value, href]) => {
         const body = (
           <>
@@ -217,38 +220,31 @@ export function SiteFooter({ content }: { content: SiteContent }) {
         {/* Call to action card (no newsletter: there is no mailing list to subscribe to). */}
         <section
           aria-labelledby="footer-cta"
-          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] px-5 py-7 text-center max-md:hidden md:py-8"
+          className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#1a4029_0%,#22573a_55%,#1a4029_100%)] flex items-center justify-between gap-4 px-5 py-3 max-md:hidden"
         >
-          <p className="font-heading text-[13px] font-extrabold tracking-[0.18em] text-orange uppercase">
-            Stay connected
-          </p>
-          <h2
-            id="footer-cta"
-            className="mx-auto mt-3 max-w-xl font-heading text-[25px] leading-tight font-extrabold text-white md:text-[31px]"
-          >
-            Save and compare
+          <h2 id="footer-cta" className="font-heading text-[20px] leading-tight font-extrabold text-white">
+            Save and compare. <span className="font-semibold text-white/85">One free account.</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[15px]">One free account.</p>
-          <div className="mt-5 flex justify-center">
-            <GetStartedButton />
-          </div>
+          <GetStartedButton />
         </section>
 
-        <div className="grid gap-5 pt-7 pb-6 md:gap-7 md:pt-8 md:pb-7 lg:grid-cols-[250px_1fr]">
+        <div className="grid gap-3 pb-3 md:gap-6 md:pt-5 md:pb-4 lg:grid-cols-[250px_1fr]">
           <div>
-            <Logo white height="h-14" />
-            <p className="mt-3 max-w-[220px] text-[14px] leading-relaxed">{content.footerText}</p>
+            <Logo white height="h-12" />
+            <p className="mt-2 max-w-[220px] text-[14px] leading-snug max-md:max-w-none">
+              {content.footerText}
+            </p>
             <Contacts c={content} />
           </div>
-          <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-5 md:gap-y-6 md:border-0">
+          <div className="grid border-t border-white/10 md:grid-cols-4 md:gap-x-5 md:gap-y-4 md:border-0">
             {COLS.map((col, i) => (
-              <div key={i} className="md:space-y-6">
+              <div key={i} className="md:space-y-4">
                 {col.map((g) => (
                   <Links key={g.title} g={g} />
                 ))}
               </div>
             ))}
-            <div className="md:space-y-5">
+            <div className="md:space-y-4">
               <div className="max-md:hidden">
                 <h2 className={heading}>About {BRAND}</h2>
                 <Link
@@ -269,7 +265,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-3 max-md:hidden sm:flex-row sm:items-center sm:justify-between sm:pl-4">
+        <div className="flex flex-col gap-3 rounded-[14px] bg-white/[.04] p-2.5 max-md:hidden sm:flex-row sm:items-center sm:justify-between sm:pl-4">
           <p className="flex items-start gap-2 text-[14px] sm:items-center">
             <span>
               <span className="font-bold text-orange">Free listing</span>
@@ -284,7 +280,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           </Link>
         </div>
 
-        <div className="grid gap-3 py-6 md:gap-6 md:py-7 lg:grid-cols-[200px_1fr_260px] lg:items-start">
+        <div className="grid gap-2 py-3 md:gap-5 md:py-4 lg:grid-cols-[200px_1fr_260px] lg:items-start">
           <p className="font-heading text-[16px] font-extrabold text-white">
             For schools <span className="text-orange">&amp; colleges</span>
           </p>
@@ -309,7 +305,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
           )}
         </div>
 
-        <div className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-1 border-t border-white/10 py-3 md:flex-row md:items-center md:justify-between">
           {social.length > 0 && (
             <ul className="-ml-2.5 flex items-center">
               {social.map((s) => (

@@ -357,7 +357,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      <div className="space-y-4 md:space-y-5">
+      <div className="space-y-4 md:space-y-3.5">
         <ListingStatus
           kind={kind}
           status={listing.status}
@@ -375,7 +375,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
           <>
             {/* What to do, four numbers, the newest messages. Charts and goals are on "My numbers". */}
             <QuickTiles items={tilesFor(kind, b, data.pipeline.NEW ?? 0)} />
-            <div className="space-y-5 pt-2 md:space-y-7">
+            <div className="space-y-3.5 pt-2 md:space-y-3.5">
               <section aria-label="Overview">
                 <KpiGrid>
                   <Kpi

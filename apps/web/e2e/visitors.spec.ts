@@ -15,9 +15,16 @@ test('everyday words: the page says what it looked for', async ({ page }) => {
 });
 
 test('a district without schools: plain words and a way on', async ({ page }) => {
-  await page.goto('/schools?q=secondry%20gulu');
+  // With the old-site schools in the database every district may have some: then there is nothing to see.
+  const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+  const get = async (p: string) => (await page.request.get(`${api}${p}`)).json();
+  const full = new Set(((await get('/districts')) as { slug: string }[]).map((d) => d.slug));
+  const { districts } = (await get('/lists')) as { districts: { slug: string; name: string }[] };
+  const none = districts.find((d) => !full.has(d.slug));
+  test.skip(!none, 'every district has schools');
+  await page.goto(`/schools?q=secondry%20${encodeURIComponent(none!.name)}`);
   const empty = page.locator('#main').getByTestId('empty-state');
-  await expect(empty).toContainText('No schools in Gulu yet');
+  await expect(empty).toContainText(`No schools in ${none!.name} yet`);
   await empty.getByRole('link', { name: /in other places/ }).click();
   await expect(page.getByTestId('result-card').first()).toBeVisible();
 });

@@ -94,7 +94,7 @@ export function TopRanked({ tabs, year }: { tabs: RankedTab[]; year: number }) {
         <div
           id="tr-panel"
           {...(shown.length > 1 && { role: 'tabpanel', 'aria-labelledby': `tr-tab-${tab.key}` })}
-          className="mt-6 space-y-3 md:mt-8"
+          className="mt-6 space-y-3 md:mt-5"
         >
           <RankScroll className="space-y-3">
             <RankedHeader category={tab.key} />

@@ -64,7 +64,7 @@ test('"Is this your school?" only on a page nobody runs, straight to its numbers
   await page.goto(`/schools/${free.slug}`);
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('svg g').first()).toBeAttached();
-  await card.getByRole('link', { name: 'Claim it free' }).click();
+  await card.getByRole('link', { name: 'Click here to claim it for free' }).click();
   await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
   await expect(page.getByText(free.name).first()).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveCount(0);

@@ -156,7 +156,7 @@ export function PortalPhotos({
         <div
           className={cn(
             'grid grid-cols-[minmax(0,1fr)] items-start gap-4',
-            !only && 'xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-5',
+            !only && 'xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-4',
           )}
         >
           {(!only || only === 'logo') && (

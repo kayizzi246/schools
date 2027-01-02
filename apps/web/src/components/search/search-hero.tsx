@@ -46,7 +46,7 @@ export function SearchHero({
   const head = CATEGORY_HEADING[category];
   return (
     <GlowBand>
-      <div className="container-page py-4 md:py-7 md:text-center">
+      <div className="container-page py-3 md:py-4 md:text-center">
         <nav
           aria-label="Directories"
           className="grid grid-cols-3 gap-1 rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
@@ -74,7 +74,7 @@ export function SearchHero({
           ))}
         </nav>
         {crumb && title && (
-          <nav aria-label="Breadcrumb" className="mt-3 text-[14px] text-white/85">
+          <nav aria-label="Breadcrumb" className="mt-2 text-[14px] text-white/85">
             <Link href="/" className="hover:text-white hover:underline">
               Home
             </Link>{' '}
@@ -86,12 +86,12 @@ export function SearchHero({
           </nav>
         )}
         <h1
-          className="mt-4 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[34px]"
+          className="mt-2.5 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[32px]"
           data-testid="search-heading"
         >
           {title ?? section?.title ?? head.title}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
+        <p className="mt-1 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
           {sub ?? (section ? `${section.sub}.` : head.sub)}
         </p>
         {search}

@@ -125,11 +125,11 @@ function Timeline({ steps }: { steps: Step[] }) {
   return (
     <ol className="mx-auto max-w-[520px]">
       {steps.map(({ Icon, text }, i) => (
-        <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
+        <li key={i} className="relative flex gap-3 pb-2 last:pb-0">
           {i < steps.length - 1 && (
             <span
               aria-hidden
-              className="absolute top-10 bottom-1 left-5 border-l-2 border-dashed border-orange/50"
+              className="absolute top-10 bottom-0 left-5 border-l-2 border-dashed border-orange/50"
             />
           )}
           <span className="relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-orange/70 bg-white text-[14px] font-extrabold text-navy tabular-nums">
@@ -165,21 +165,21 @@ function Block({
     <section
       id={id}
       aria-labelledby={`${id}-t`}
-      className={cn('section-y scroll-mt-28', tint && 'mb-4 rounded-[24px] bg-[#f4f7f5] px-4 md:px-6')}
+      className={cn('section-y scroll-mt-28', tint && 'mb-3 rounded-[20px] bg-[#f4f7f5] px-4 md:px-6')}
     >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-text uppercase">{eyebrow}</p>
         <h2
           id={`${id}-t`}
-          className="mt-2 text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]"
+          className="mt-1 text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]"
         >
           {title}
         </h2>
       </div>
-      <div className="mt-6">
+      <div className="mt-4">
         <Timeline steps={steps} />
       </div>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">{cta}</div>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">{cta}</div>
     </section>
   );
 }
@@ -193,12 +193,12 @@ export default function HowItWorksPage() {
     <div className="page-end bg-white">
       {/* Black and green top band (owner, 2026-12-12). */}
       <GlowBand>
-        <header className="mx-auto max-w-2xl px-3 pt-6 pb-6 text-center md:pt-8 md:pb-8">
-          <h1 className="text-[35px] leading-tight font-[800] tracking-tight text-white md:text-[45px]">
+        <header className="mx-auto max-w-2xl px-3 py-4 text-center md:py-5">
+          <h1 className="text-[30px] leading-tight font-[800] tracking-tight text-white md:text-[38px]">
             How it works
           </h1>
-          <p className="mt-3 text-[16px] text-white/85 md:text-[17px]">Search, compare, contact.</p>
-          <nav aria-label="On this page" className="mt-5 flex flex-wrap justify-center gap-2 text-[14px]">
+          <p className="mt-1 text-[16px] text-white/85 md:text-[17px]">Search, compare, contact.</p>
+          <nav aria-label="On this page" className="mt-3 flex flex-wrap justify-center gap-2 text-[14px]">
             {[
               ['#parents', 'Parents & students'],
               ['#schools', 'Schools & institutions'],
@@ -259,18 +259,18 @@ export default function HowItWorksPage() {
           }
         />
 
-        <section aria-labelledby="promises-t" className="section-y rounded-[24px] bg-[#f4f7f5] px-4 md:px-6">
+        <section aria-labelledby="promises-t" className="section-y rounded-[20px] bg-[#f4f7f5] px-4 md:px-6">
           <h2
             id="promises-t"
             className="text-center text-[25px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]"
           >
             What you can trust
           </h2>
-          <ul className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-3">
+          <ul className="mx-auto mt-3.5 grid max-w-4xl gap-2.5 sm:grid-cols-3">
             {PROMISES.map(({ Icon, title, body }) => (
               <li key={title} className="rounded-[14px] border border-line p-3">
                 <Icon className="size-5 text-orange" aria-hidden />
-                <p className="mt-2 text-[16px] font-bold text-ink">{title}</p>
+                <p className="mt-1 text-[16px] font-bold text-ink">{title}</p>
                 <p className="mt-1 text-[14.5px] leading-relaxed text-muted">{body}</p>
               </li>
             ))}
@@ -282,7 +282,7 @@ export default function HowItWorksPage() {
           <h2 className="mx-auto max-w-md text-[27px] leading-tight font-[800] tracking-[-0.02em] text-[#111111] md:text-[31px]">
             Ready to find a school?
           </h2>
-          <Link href="/schools" className={`${btn} mt-5 bg-navy text-white hover:bg-navy-deep`}>
+          <Link href="/schools" className={`${btn} mt-3 bg-navy text-white hover:bg-navy-deep`}>
             Start searching <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>

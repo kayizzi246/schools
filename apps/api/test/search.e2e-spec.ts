@@ -45,6 +45,17 @@ describe('Search (e2e) — SEARCH_SPEC §9', () => {
     for (const s of hidden) expect(slugs).not.toContain(s.slug);
   });
 
+  it('districts: only schools in public are counted, the largest first', async () => {
+    const { body } = await request(app.getHttpServer()).get('/districts').expect(200);
+    const rows = body as { slug: string; schools: number }[];
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((r) => r.schools)).toEqual(rows.map((r) => r.schools).sort((a, b) => b - a));
+    for (const r of rows.slice(0, 3))
+      expect(r.schools).toBe(
+        await prisma.school.count({ where: { status: 'VERIFIED', district: { slug: r.slug } } }),
+      );
+  });
+
   it('AT-10 zero results are logged with resultsCount = 0 and suggestions are returned', async () => {
     const res = await get('category=schools&q=zzqxw');
     expect(res.body.total).toBe(0);

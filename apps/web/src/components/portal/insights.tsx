@@ -258,7 +258,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
         </p>
       </div>
 
-      <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-6">
+      <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-4">
         <div className="min-w-0">
           <div
             aria-hidden
@@ -308,7 +308,7 @@ export function DayCalendar({ days, writer }: { days: Day[]; writer: string }) {
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
           <div aria-live="polite">
             <p className="text-[16px] font-bold text-ink">
               {fmt(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}

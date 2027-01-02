@@ -90,9 +90,9 @@ export function PageHeader({
   const part = useContext(InPart);
   const Title = part ? 'h2' : 'h1';
   const sub = intro ?? (home && welcome ? today : null);
-  if (part === 'popup') return actions ? <div className="mb-4 flex flex-wrap gap-2">{actions}</div> : null;
+  if (part === 'popup') return actions ? <div className="mb-3 flex flex-wrap gap-2">{actions}</div> : null;
   return (
-    <div className={cn(home ? 'dash-band' : 'mb-5')}>
+    <div className={cn(home ? 'dash-band' : 'mb-3')}>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="min-w-0">
           <Title className="text-[25px] leading-tight font-[900] text-ink md:text-[27px]">
@@ -124,7 +124,7 @@ export function PageHeader({
 export function KpiGrid({ children }: { children: React.ReactNode }) {
   return (
     <div className="@container">
-      <div className="kpi-grid grid grid-cols-2 gap-3 @3xl:grid-cols-4 @3xl:gap-4">{children}</div>
+      <div className="kpi-grid grid grid-cols-2 gap-2.5 @3xl:grid-cols-4 @3xl:gap-3">{children}</div>
     </div>
   );
 }
@@ -195,7 +195,7 @@ export function Kpi({
   const body = (
     <>
       <KpiHead icon={icon} label={label} go={!!href} />
-      <span className="mt-3 block sm:mt-4">
+      <span className="mt-2 block sm:mt-2.5">
         <span className="text-[25px] leading-none font-extrabold tracking-[-0.03em] text-ink tabular-nums md:text-[32px]">
           {value}
         </span>
@@ -252,7 +252,7 @@ export function Panel({
           <div
             className={cn(
               'flex flex-wrap items-center justify-between gap-2',
-              popup ? 'pb-3' : 'px-4 pt-4 md:px-5 md:pt-5',
+              popup ? 'pb-3' : 'px-3 pt-3 md:px-4 md:pt-4',
             )}
           >
             <div className="min-w-0">
@@ -262,7 +262,7 @@ export function Panel({
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
         )}
-        <div className={cn(!popup && 'p-4 md:p-5', !popup && head && 'pt-3 md:pt-4', className)}>
+        <div className={cn(!popup && 'p-3 md:p-4', !popup && head && 'pt-2 md:pt-2.5', className)}>
           {children}
         </div>
       </div>
@@ -331,7 +331,7 @@ export const Td = ({
   className?: string;
   colSpan?: number;
 }) => (
-  <td colSpan={colSpan} className={cn('border-b border-[#eef1f4] px-4 py-3.5 align-top', className)}>
+  <td colSpan={colSpan} className={cn('border-b border-[#eef1f4] px-3.5 py-2.5 align-top', className)}>
     {children}
   </td>
 );
@@ -385,9 +385,9 @@ export function Empty({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-[16px] bg-[var(--dash-card)] px-5 py-10 text-center text-[16px] font-semibold text-ink ring-1 ring-[var(--dash-edge)]">
-      <span className="dash-tint grid size-16 place-items-center rounded-[20px]">
-        <Icon className="size-8" strokeWidth={1.75} aria-hidden />
+    <div className="flex flex-col items-center gap-3 rounded-[16px] bg-[var(--dash-card)] px-4 py-6 text-center text-[16px] font-semibold text-ink ring-1 ring-[var(--dash-edge)]">
+      <span className="dash-tint grid size-12 place-items-center rounded-[16px]">
+        <Icon className="size-6" strokeWidth={1.75} aria-hidden />
       </span>
       <div className="max-w-md">{children}</div>
       {action && (
@@ -444,7 +444,7 @@ export function Tabs({
   return (
     <nav
       aria-label="Filter"
-      className="-mx-3 mb-4 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
+      className="-mx-3 mb-3 overflow-x-auto px-3 py-px [scrollbar-width:none] md:mx-0 md:px-px"
     >
       <ul className="dash-card inline-flex min-w-max gap-1 p-1.5">
         {items.map((t) => {

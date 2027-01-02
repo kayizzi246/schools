@@ -79,7 +79,7 @@ export function SearchSidebar({ category }: { category: Category }) {
       aria-label="More from us"
       className="space-y-3 lg:sticky lg:top-[calc(var(--header-offset)+112px)] lg:self-start"
     >
-      <div className="on-green rounded-[14px] bg-navy-deep p-4 text-white">
+      <div className="on-green rounded-[14px] bg-navy-deep p-3.5 text-white">
         <h2 className="text-[19px] leading-snug font-extrabold text-white">{cta.title}</h2>
         <p className="mt-1 text-[14.5px] leading-relaxed text-white/90">{cta.text}</p>
         <Link

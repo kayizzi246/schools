@@ -49,7 +49,7 @@ export function Reviews({
   const total = Object.values(data.breakdown).reduce((a, b) => a + b, 0);
   if (!count && !data.items.length)
     return (
-      <div className="flex flex-col items-center rounded-[18px] bg-[#eef6f0] px-4 py-7 text-center sm:py-9">
+      <div className="flex flex-col items-center rounded-[18px] bg-[#eef6f0] px-4 py-7 text-center sm:py-6">
         <span className="flex rounded-full bg-white px-4 py-2.5">
           <StarRow value={0} className="size-6" />
         </span>

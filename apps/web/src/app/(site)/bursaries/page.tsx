@@ -120,7 +120,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
     <>
       {/* Dark band like the schools and universities pages: level switch (with counts), title, one line. */}
       <GlowBand>
-        <div className="container-page py-4 md:py-7 md:text-center">
+        <div className="container-page py-3 md:py-4 md:text-center">
           <nav
             aria-label="Level"
             className="flex gap-1 overflow-x-auto rounded-[14px] bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none] md:mx-auto md:inline-flex md:max-w-full md:rounded-full"
@@ -153,7 +153,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
               );
             })}
           </nav>
-          <h1 className="mt-4 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[34px]">
+          <h1 className="mt-2.5 text-[24px] leading-tight font-[800] tracking-[-0.025em] text-white md:text-[32px]">
             {p.level ? `${label(p.level)} bursaries` : 'Bursaries & scholarships'}
           </h1>
           <p className="mt-1.5 max-w-2xl text-[15px] text-white/85 md:mx-auto md:text-[16px]">
@@ -164,7 +164,7 @@ export default async function BursariesPage({ searchParams }: { searchParams: SP
 
       {/* Full-width white search bar that sticks under the header, like the other directories. */}
       <div className="sticky top-[var(--header-offset)] z-30 border-b border-line bg-white">
-        <div className="container-wide py-3 md:py-3.5">
+        <div className="container-wide py-2.5">
           {/* md up: the same joined bar as the schools and universities search (owner, 2026-12-28). */}
           <form
             action="/bursaries"

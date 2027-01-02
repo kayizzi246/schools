@@ -605,7 +605,7 @@ export function ProfileForm({
     );
   }
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
+    <form onSubmit={submit} className="space-y-3.5" noValidate>
       <SectionJump watch={kind} />
       <FormAlert>{error}</FormAlert>
       {kind === 'school' && (

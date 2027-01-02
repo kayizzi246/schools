@@ -406,7 +406,7 @@ export function DonutChart({
   const total = data.reduce((a, d) => a + d.value, 0);
   const shown = total ? data : [{ name: 'None', value: 1, color: '#eceff3' }];
   return (
-    <figure className="flex flex-wrap items-center gap-5">
+    <figure className="flex flex-wrap items-center gap-4">
       <div className="relative size-[170px] shrink-0" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer={false}>

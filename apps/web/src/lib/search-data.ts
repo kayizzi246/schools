@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { internalHeaders } from './internal-headers';
-import type { AreaCount, SearchResponse } from '@edu/shared';
+import type { AreaCount, DistrictCount, SearchResponse } from '@edu/shared';
 import type { Lists } from '@/components/search/lists';
 import { areaQuery } from './search-url';
 import { serverApi } from './server-api';
@@ -31,12 +31,21 @@ export async function getAreas(params: Record<string, string | undefined>): Prom
   );
 }
 
-/** Nothing to show for this search? Counted only, not logged. When the API is down: no. */
-export const isEmpty = (params: Record<string, string | undefined>) =>
+/** Districts that have schools, the one with the most first. Empty when the API does not answer. */
+export const getDistricts = () =>
+  serverApi<DistrictCount[]>('/districts', { revalidate: 600, tags: ['lists'] })
+    .then((r) => r ?? [])
+    .catch(() => [] as DistrictCount[]);
+
+/** How many this search finds (counted only, not logged); null when the API is down. */
+export const countOf = (params: Record<string, string | undefined>) =>
   runSearch({ ...params, preview: '1' }).then(
-    (r) => r.total === 0,
-    () => false,
+    (r) => r.total,
+    () => null,
   );
+
+/** Nothing to show for this search? Counted only, not logged. When the API is down: no. */
+export const isEmpty = (params: Record<string, string | undefined>) => countOf(params).then((n) => n === 0);
 
 export async function getLists(): Promise<
   Lists & {

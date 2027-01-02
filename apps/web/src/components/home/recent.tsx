@@ -21,7 +21,7 @@ export function RecentListings() {
   return (
     <section className="section-t container-page" aria-labelledby="recent-title" data-testid="recent">
       <HomeHeading id="recent-title" before="Carry on where you" mark="stopped" />
-      <ul className="mt-6 flex snap-x gap-3 overflow-x-auto pb-2 md:mt-8 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible lg:grid-cols-4">
+      <ul className="mt-3.5 flex snap-x gap-2.5 overflow-x-auto pb-2 md:mt-5 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
         {items.map((i) => (
           <li
             key={i.id}
@@ -55,7 +55,7 @@ export function RecentListings() {
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
         {alike.length > 1 && (
           <button
             type="button"

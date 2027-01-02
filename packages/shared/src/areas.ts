@@ -213,3 +213,11 @@ export const areasNear = (at: { lat: number; lng: number }, maxKm = 6): AreaOnMa
     .filter((x) => x.km > 0.05 && x.km <= maxKm)
     .sort((x, y) => x.km - y.km)
     .map((x) => x.a);
+
+/** A district and how many schools it has in public. */
+export interface DistrictCount {
+  slug: string;
+  name: string;
+  region: string;
+  schools: number;
+}

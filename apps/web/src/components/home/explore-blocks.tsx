@@ -44,13 +44,13 @@ export function ExploreBlocks() {
   return (
     <section aria-labelledby="explore-title" className="section-t container-page">
       <HomeHeading id="explore-title" before="Start" mark="here" />
-      <ul className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:gap-4 lg:grid-cols-4">
+      <ul className="mt-3.5 grid grid-cols-2 gap-2.5 md:mt-5 md:gap-3 lg:grid-cols-4">
         {TILES.map((t) => (
           <li key={t.href}>
             <Link
               href={t.href}
               className={cn(
-                'group relative isolate flex h-full min-h-[136px] flex-col overflow-hidden rounded-[20px] p-3.5 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[220px] md:p-5',
+                'group relative isolate flex h-full min-h-[112px] flex-col overflow-hidden rounded-[20px] p-3.5 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-navy/50 focus-visible:outline-none motion-reduce:transition-none md:min-h-[150px] md:p-4',
                 t.tone,
               )}
             >
@@ -58,12 +58,12 @@ export function ExploreBlocks() {
               <t.icon
                 aria-hidden
                 strokeWidth={1.25}
-                className="absolute -right-5 -bottom-6 -z-10 size-24 opacity-[0.14] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none md:-right-6 md:-bottom-8 md:size-44"
+                className="absolute -right-5 -bottom-6 -z-10 size-24 opacity-[0.14] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none md:-right-6 md:-bottom-8 md:size-36"
               />
-              <span className="grid size-10 place-items-center rounded-[12px] bg-white md:size-14 md:rounded-[16px]">
-                <t.icon className="size-5 md:size-7" aria-hidden />
+              <span className="grid size-10 place-items-center rounded-[12px] bg-white md:size-12 md:rounded-[14px]">
+                <t.icon className="size-5 md:size-6" aria-hidden />
               </span>
-              <span className="mt-auto block pt-3 text-[16px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[23px]">
+              <span className="mt-auto block pt-2 text-[16px] leading-[1.15] font-[800] tracking-[-0.01em] md:text-[23px]">
                 {t.title}
               </span>
               <span className="mt-1 flex items-end justify-between gap-2">

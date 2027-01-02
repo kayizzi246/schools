@@ -20,10 +20,10 @@ export function Promo2027() {
   const days = useDaysToNewYear();
 
   return (
-    <div className="on-green relative isolate flex flex-col overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:min-h-[270px]">
+    <div className="on-green relative isolate flex flex-col overflow-hidden rounded-[20px] bg-[linear-gradient(115deg,#052a1b_0%,#0b3f26_55%,#14532d_100%)] text-white md:min-h-[210px]">
       <Fireworks bursts={BURSTS} />
 
-      <div className="flex flex-1 flex-col gap-2 p-5 pb-20 md:flex-row md:items-center md:justify-between md:gap-7 md:px-10 md:pt-6 md:pb-24">
+      <div className="flex flex-1 flex-col gap-2 p-4 pb-[72px] md:flex-row md:items-center md:justify-between md:gap-6 md:px-7 md:pt-4 md:pb-[86px]">
         <div className="md:max-w-[520px] xl:max-w-[640px]">
           <h2
             id="promo-title"
@@ -31,7 +31,7 @@ export function Promo2027() {
           >
             New school for 2027
           </h2>
-          <p className="mt-2 text-[16px] leading-relaxed text-white/90 md:text-[17px]">
+          <p className="mt-1 text-[16px] leading-snug text-white/90 md:text-[17px]">
             Day or boarding. UNEB or Cambridge.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -47,7 +47,7 @@ export function Promo2027() {
             )}
           </div>
         </div>
-        <GoldYear className="text-[76px] max-md:order-first md:text-[104px] lg:text-[140px]" />
+        <GoldYear className="text-[76px] max-md:order-first md:text-[104px] lg:text-[120px]" />
       </div>
 
       <SchoolBus />

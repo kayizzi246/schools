@@ -97,6 +97,14 @@ export class PublicController {
     return this.pub.compare(cat.data, list, user);
   }
 
+  /** Every district with schools and how many: the town buttons of the home page and the "Schools by district" page. */
+  @Get('districts')
+  @Header('Cache-Control', SHARED)
+  @SkipThrottle()
+  districts() {
+    return this.pub.districts();
+  }
+
   @Get('sitemap-data')
   @Header('Cache-Control', SHARED)
   sitemap() {

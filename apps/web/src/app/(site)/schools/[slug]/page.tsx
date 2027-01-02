@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BookOpen, GraduationCap, Church, Mail, Music, Navigation, Phone, Users } from 'lucide-react';
@@ -57,9 +58,10 @@ import { SeoLanding } from '@/components/search/seo-landing';
 import { ClaimPageCard } from '@/components/listing/claim-page-card';
 import { Badge } from '@/components/ui/badge';
 import { initials, label, labels, ugx } from '@/lib/format';
-import { areaLinks, levelLinks, schoolPlace } from '@/lib/school-place';
-import { isEmpty, runSearch } from '@/lib/search-data';
-import { shareCard } from '@/lib/seo';
+import { areaLinks, levelLinks, levelSlug, schoolPlace } from '@/lib/school-place';
+import { countOf, runSearch } from '@/lib/search-data';
+import { howMany, nameAndPlace, schoolDescription, sentence, shareCard } from '@/lib/seo';
+import { examRank } from '@/lib/exam';
 import { serverProfile } from '@/lib/server-api';
 import { ManageHere } from '@/components/access/manage-mine';
 import { LockedProfile } from '@/components/access/locked-profile';
@@ -153,20 +155,32 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const d = await schoolPlace(slug);
-  if (d)
+  if (d) {
+    const n = await countOf(d.params);
     return {
       title: `Schools in ${d.name}: fees, day & boarding`,
-      robots: (await isEmpty(d.params)) ? { index: false, follow: true } : undefined,
-      description: `Compare nursery, primary and secondary schools in ${d.name}, Uganda: fees, boarding, reviews and admissions.`,
+      robots: n === 0 ? { index: false, follow: true } : undefined,
+      description: `${sentence(howMany(n, 'school'))} in ${d.name}, Uganda: nursery, primary and secondary. Compare school fees, day or boarding, phone numbers and reviews from parents.`,
       alternates: { canonical: `/schools/${slug}` },
     };
+  }
   const g = await serverProfile<School>(`/schools/${slug}`);
   if (!g) return { title: 'School not found' };
   if (g.locked) return { title: g.locked.name, robots: { index: false } };
   const s = g.data;
-  const desc = `${s.name}, ${s.district.name}: ${s.type ? label(s.type) : labels(s.levels)}${s.gender ? ` · ${categoryLabel(s.gender, s.boardingType)}` : ''}${s.minFeeUGX !== null ? ` · fees from ${ugx(s.minFeeUGX)} per term` : ''}.${s.reviewCount ? ` ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'} from parents.` : ''}`;
+  const desc = schoolDescription({
+    name: s.name,
+    kind: s.type ? label(s.type) : labels(s.levels),
+    category: s.gender ? categoryLabel(s.gender, s.boardingType) : '',
+    district: s.district.name,
+    fee: s.minFeeUGX === null ? null : ugx(s.minFeeUGX),
+    exam: s.examPublished ? examRank(s.unebRanking) : null,
+    reviews: s.reviewCount,
+    rating: s.avgRating,
+    phone: Boolean(s.phone),
+  });
   return {
-    title: `${s.name}: fees, admissions & reviews`,
+    title: `${nameAndPlace(s.name, s.district.name)}: fees & contacts`,
     description: desc,
     alternates: { canonical: `/schools/${slug}` },
     openGraph: shareCard(s.name, desc, s.photos[0]?.url),
@@ -182,7 +196,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     return (
       <SeoLanding
         title={`Schools in ${place.name}`}
-        intro={`Compare ${data.total} schools in ${place.name}: nursery, primary and secondary, day and boarding. See fees per term, admissions and parent reviews, then call or WhatsApp the school.`}
+        intro={`${howMany(data.total, 'nursery, primary and secondary school')}. Compare fees, then call.`}
         data={data}
         params={place.params}
         links={levelLinks(place)}
@@ -215,6 +229,12 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
     },
     { label: 'Faith', value: s.religion ? faithLabel(s.religion) : null, icon: Church },
   ];
+  const only = s.levels.length === 1 ? s.levels[0]! : null;
+  const trail = [
+    { name: 'Schools', href: '/schools' },
+    { name: s.district.name, href: `/schools/${s.district.slug}` },
+    ...(only ? [{ name: label(only), href: `/schools/${s.district.slug}/${levelSlug(only)}` }] : []),
+  ];
   const address = s.address ?? s.district.name;
   const topFee = Math.max(0, ...s.fees.map((f) => f.tuitionUGX));
   const hasSubjects =
@@ -237,7 +257,23 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       <CountContacts targetType="SCHOOL" targetId={s.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <BackButton fallback="/schools" label="Back to schools" />
+        <div className="flex flex-wrap items-center gap-x-3">
+          <BackButton fallback="/schools" label="Back to schools" />
+          {/* One tap to the other schools of the district, and the way to this page for Google. */}
+          <nav aria-label="Breadcrumb" className="text-[14px] text-muted">
+            {trail.map((t, i) => (
+              <span key={t.href}>
+                {i > 0 && ' / '}
+                <Link
+                  href={t.href}
+                  className="inline-flex min-h-11 items-center font-semibold text-navy hover:underline"
+                >
+                  {t.name}
+                </Link>
+              </span>
+            ))}
+          </nav>
+        </div>
         <ManageHere kind="school" id={s.id} />
       </div>
       {/* The name first, then the photos (owner, 2026-12-29). */}
@@ -503,7 +539,7 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
       />
 
       {s.similar.length > 0 && (
-        <section aria-labelledby="similar-title" className="mt-8">
+        <section aria-labelledby="similar-title" className="mt-5">
           <h2 id="similar-title" className="mb-3 text-[21px] font-[800] text-ink">
             Similar schools in {s.district.name}
           </h2>
@@ -515,8 +551,26 @@ export default async function SchoolOrDistrictPage({ params }: Props) {
               </li>
             ))}
           </ul>
+          <Link
+            href={`/schools/${s.district.slug}`}
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 text-[15px] font-bold text-white hover:bg-navy-deep"
+          >
+            All schools in {s.district.name}
+          </Link>
         </section>
       )}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [...trail, { name: s.name, href: `/schools/${s.slug}` }].map((t, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: t.name,
+            item: `${site}${t.href}`,
+          })),
+        }}
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

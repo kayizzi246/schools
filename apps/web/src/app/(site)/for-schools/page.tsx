@@ -60,7 +60,7 @@ export default async function ForSchools() {
     <div className="page-end bg-white">
       <GlowBand className="on-green relative isolate overflow-hidden">
         <Fireworks bursts={BURSTS} />
-        <section className="container-page pt-6 pb-24 text-center sm:pt-8 sm:pb-28">
+        <section className="container-page pt-6 pb-20 text-center sm:pt-5 sm:pb-20">
           <GoldYear className="text-[64px] sm:text-[80px] lg:text-[96px]" />
           <h1 className="mt-3 text-[32px] leading-[1.06] font-[800] tracking-[-0.02em] text-balance text-white sm:text-[42px] lg:text-[50px]">
             Claim or list my school for free
@@ -70,7 +70,7 @@ export default async function ForSchools() {
           </p>
           <Link
             href="/register?type=SCHOOL_ADMIN"
-            className="mt-5 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-5 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
+            className="mt-4 inline-flex min-h-12 items-center justify-center rounded-[9px] cta-shine bg-orange px-5 text-[16px] font-bold text-on-orange transition-colors hover:bg-orange-hover"
           >
             {CLAIM_LIST}
           </Link>
@@ -91,7 +91,7 @@ export default async function ForSchools() {
       <SectionReveal>
         <section id="how" className="container-page section-t scroll-mt-24">
           <h2 className={h2}>How it works</h2>
-          <ol className="mx-auto mt-5 grid max-w-4xl gap-5 md:grid-cols-3 md:gap-6">
+          <ol className="mx-auto mt-3.5 grid max-w-4xl gap-3.5 md:grid-cols-3 md:gap-5">
             {STEPS.map(({ title, body }, i) => (
               <li key={title} className="flex gap-3 md:flex-col md:items-center md:gap-3 md:text-center">
                 <StepArt step={i} />
@@ -110,7 +110,7 @@ export default async function ForSchools() {
       <SectionReveal>
         <section id="plans" className="container-page section-t scroll-mt-24">
           <h2 className={h2}>Prices</h2>
-          <p className="mt-3 text-center text-[16px] leading-relaxed text-muted">
+          <p className="mt-1.5 text-center text-[16px] leading-snug text-muted">
             Start free. Pay per term with MTN MoMo, Airtel Money or card. It never renews by itself.
           </p>
           <PlanChoice plans={plans.slice(0, 3)} />

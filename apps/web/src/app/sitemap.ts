@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/', undefined, 1),
     ...Object.values(CATEGORY_PATH).map((p) => page(p, undefined, 0.9)),
     ...SECTIONS.map((x) => page(x.path, undefined, 0.85)),
+    page('/districts', undefined, 0.8),
     page('/bursaries', undefined, 0.8),
     page('/for-schools', undefined, 0.6),
     page('/how-it-works', undefined, 0.5),

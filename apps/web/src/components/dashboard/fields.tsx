@@ -452,7 +452,7 @@ export function FormSection({
       aria-labelledby={hid}
       className="dash-card min-w-0 rounded-[12px] bg-card"
     >
-      <div className="grid gap-4 p-4 md:p-5 xl:grid-cols-[190px_minmax(0,1fr)] xl:gap-7">
+      <div className="grid gap-4 p-4 md:p-5 xl:grid-cols-[190px_minmax(0,1fr)] xl:gap-4">
         <header className="flex items-start gap-3.5 xl:sticky xl:top-24 xl:block xl:self-start">
           <span
             aria-hidden

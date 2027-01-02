@@ -60,9 +60,9 @@ export function Directory() {
   return (
     <nav
       aria-labelledby="directory"
-      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] px-3 py-3 text-left text-white sm:p-3"
+      className="rounded-[18px] border border-white/10 bg-[linear-gradient(100deg,#15361f_0%,#1d4d2f_50%,#15361f_100%)] p-2.5 text-left text-white sm:p-3"
     >
-      <div className="mb-3 flex items-center justify-between gap-2 px-1 sm:mb-3">
+      <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <h2
           id="directory"
           className="text-[16px] font-extrabold whitespace-nowrap min-[380px]:text-[17px] text-white md:text-[18px]"
@@ -82,12 +82,12 @@ export function Directory() {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-x-2 gap-y-2.5 sm:gap-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {shown.map(({ label, group, href, Icon }) => (
           <li key={label} className="min-w-0">
             <Link
               href={href}
-              className="group flex h-full min-h-[72px] items-center gap-2 rounded-[12px] border border-white/10 bg-white/[.06] px-2 py-2 sm:min-h-[72px] sm:gap-3.5 sm:px-3.5 sm:py-3 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
+              className="group flex h-full min-h-[54px] items-center gap-2 rounded-[12px] border border-white/10 bg-white/[.06] px-2 py-1.5 sm:min-h-[60px] sm:gap-3 sm:px-3 sm:py-2 transition-colors hover:border-white/25 hover:bg-white/[.11] focus-visible:ring-2 focus-visible:ring-[#4ade80]/50 focus-visible:outline-none"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-navy sm:size-11">
                 <Icon className="size-5 sm:size-[22px]" aria-hidden />

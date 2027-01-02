@@ -21,7 +21,7 @@ export const anchorScroll = 'scroll-mt-[calc(var(--header-offset)+19px+var(--str
 export function ProfilePage({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
   return (
     <div className="profile-page text-compact profile-text page-end text-base">
-      <div className={cn('container-page pt-3 md:pt-4', narrow ? 'max-w-[1200px]' : 'max-w-[1240px]')}>
+      <div className={cn('container-page pt-2 md:pt-2.5', narrow ? 'max-w-[1200px]' : 'max-w-[1240px]')}>
         {children}
       </div>
     </div>

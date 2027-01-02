@@ -333,7 +333,7 @@ export default async function ProgrammePage({ params }: Props) {
       />
 
       {p.related.length > 0 && (
-        <section aria-labelledby="similar-title" className="mt-8">
+        <section aria-labelledby="similar-title" className="mt-5">
           <h2 id="similar-title" className="mb-3 text-[21px] font-[800] text-ink">
             Similar courses
           </h2>

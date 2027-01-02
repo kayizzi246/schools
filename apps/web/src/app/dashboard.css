@@ -181,7 +181,7 @@ body:has(.dash-shell) p {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-block: 26px;
+  padding-block: 20px;
 }
 .dash-side .dash-nav .dash-row {
   width: calc(100% - 14px);
@@ -256,7 +256,7 @@ body:has(.dash-shell) p {
   overflow: hidden;
   border-radius: 16px;
   background-color: var(--k-bg);
-  padding: 1rem;
+  padding: 0.8rem;
 }
 a.kpi {
   transition:
@@ -414,11 +414,11 @@ a.kpi:hover .kpi-go {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.9rem;
+  gap: 0.6rem;
   border-radius: 20px;
   background-color: var(--dash-card);
   box-shadow: 0 0 0 1px var(--dash-edge);
-  padding: 1.1rem;
+  padding: 0.8rem;
   color: var(--color-ink);
   font-size: 18px;
   font-weight: 800;
@@ -440,7 +440,7 @@ a.kpi:hover .kpi-go {
 }
 @media (min-width: 768px) {
   .quick-tile {
-    padding: 1.35rem;
+    padding: 1rem;
     font-size: 20px;
   }
 }
@@ -575,7 +575,7 @@ button.dash-tint:hover {
 
 /* Welcome header: a clean white header (owner, 2026-12-26; before: a deep-green band the number bar sat over). */
 .dash-band {
-  padding: 0 0 1.1rem;
+  padding: 0 0 0.75rem;
 }
 .dash-band :is(h1, p) {
   color: var(--color-ink);

@@ -116,8 +116,9 @@ export async function CategorySearchPage({
   searchParams: SP;
   section?: Section | null;
 }) {
+  const asked = flatten(await searchParams);
   const params: Record<string, string | undefined> = {
-    ...flatten(await searchParams),
+    ...asked,
     category,
     ...(section ? { [section.key]: section.value } : {}),
   };
@@ -126,7 +127,14 @@ export async function CategorySearchPage({
   if (category === 'institutions' && params.view !== 'programmes') params.view = 'institutions';
   const [data, lists, areas] = await Promise.all([runSearch(params), getLists(), getAreas(params)]);
   return (
-    <SearchResultsView data={data} params={params} lists={lists} areas={areas} section={section ?? null} />
+    <SearchResultsView
+      data={data}
+      params={params}
+      lists={lists}
+      areas={areas}
+      section={section ?? null}
+      plain={!hasFilters(asked)}
+    />
   );
 }
 

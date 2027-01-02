@@ -106,7 +106,7 @@ export function SuperOverview() {
           </>
         }
       />
-      <div className={cn('space-y-4 transition-opacity md:space-y-5', loading && 'opacity-60')}>
+      <div className={cn('space-y-4 transition-opacity md:space-y-3.5', loading && 'opacity-60')}>
         <QuickTiles
           items={[
             { href: '/dashboard/admin/schools/upload', label: 'Upload', icon: Upload },
@@ -163,9 +163,9 @@ export function SuperOverview() {
             <span className="flex-1">More numbers</span>
             <ChevronDown className="size-6 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-4 xl:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
             <Trends series={data.series} />
-            <div className="min-w-0 space-y-4 md:space-y-5">
+            <div className="min-w-0 space-y-4 md:space-y-3.5">
               <Progress progress={progress} />
               <Districts rows={data.districts} />
             </div>

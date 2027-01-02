@@ -279,7 +279,7 @@ export default async function MaterialPage({ params }: Props) {
       />
 
       {m.more.length > 0 && (
-        <section aria-labelledby="more-title" className="mt-8">
+        <section aria-labelledby="more-title" className="mt-5">
           <h2 id="more-title" className="mb-3 text-[19px] font-extrabold text-ink">
             More from {m.provider.displayName}
           </h2>

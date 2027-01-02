@@ -1,6 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type TargetType } from '@edu/db';
-import { FACULTIES, categoryLabel, instituteLabel, shownSchoolPlan, slugify } from '@edu/shared';
+import {
+  FACULTIES,
+  categoryLabel,
+  instituteLabel,
+  shownSchoolPlan,
+  slugify,
+  type DistrictCount,
+} from '@edu/shared';
 import { AccessService } from '../access/access.service';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -897,6 +904,25 @@ export class PublicService {
       _sum: { views: true },
     });
     return r._sum.views ?? 0;
+  }
+
+  /** Districts that have schools in public, the one with the most first. */
+  async districts(): Promise<DistrictCount[]> {
+    const [districts, counts] = await Promise.all([
+      this.prisma.district.findMany({
+        select: { id: true, name: true, slug: true, region: { select: { name: true } } },
+      }),
+      this.prisma.school.groupBy({
+        by: ['districtId'],
+        where: { status: 'VERIFIED' },
+        _count: { _all: true },
+      }),
+    ]);
+    const schools = new Map(counts.map((c) => [c.districtId, c._count._all]));
+    return districts
+      .map((d) => ({ slug: d.slug, name: d.name, region: d.region.name, schools: schools.get(d.id) ?? 0 }))
+      .filter((d) => d.schools > 0)
+      .sort((a, b) => b.schools - a.schools || a.name.localeCompare(b.name));
   }
 
   /** Everything the sitemap needs (public pages only). */

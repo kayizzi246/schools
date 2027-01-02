@@ -27,10 +27,10 @@ export function ListingColumns({
   bar?: boolean;
 }) {
   return (
-    <div className="mt-3 grid gap-3 sm:mt-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5">
-      <div className="min-w-0 space-y-3">
+    <div className="mt-2.5 grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-4">
+      <div className="min-w-0 space-y-2.5">
         {top}
-        <div className="rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-4 md:p-5">
+        <div className="rounded-[18px] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_12px_32px_-18px_rgb(15_63_34/0.28)] sm:p-4">
           {main}
         </div>
       </div>
@@ -92,7 +92,7 @@ export function ListingHead({
         </div>
         <div className="flex flex-wrap gap-2 max-sm:mt-1 sm:col-start-2 sm:row-start-1">{actions}</div>
       </div>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         {price ? (
           <>
             <span className="text-[19px] font-extrabold text-ink tabular-nums md:text-[22px]">{price}</span>
@@ -192,8 +192,12 @@ export function Part({
   className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn(anchorScroll, 'mt-4 md:mt-5', className)}>
-      <h2 id={`${id}-title`} className="mb-3 text-[19px] font-extrabold text-ink">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={cn(anchorScroll, 'mt-3.5 md:mt-4', className)}
+    >
+      <h2 id={`${id}-title`} className="mb-2 text-[19px] font-extrabold text-ink">
         {title}
       </h2>
       {children}
@@ -349,7 +353,7 @@ export function SimilarStrip({
 }) {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="similar-title" className="mt-8">
+    <section aria-labelledby="similar-title" className="mt-5">
       <h2 id="similar-title" className="mb-3 text-[19px] font-extrabold text-ink">
         {title}
       </h2>

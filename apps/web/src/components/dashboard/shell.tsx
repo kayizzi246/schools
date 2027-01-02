@@ -998,9 +998,9 @@ export function DashboardShell({
                 onMenu={() => setOpen(true)}
               />
             )}
-            <main id="main" className="dash-main px-3 pb-28 sm:px-4 lg:px-7 lg:pb-8">
+            <main id="main" className="dash-main px-3 pb-24 sm:px-4 lg:px-5 lg:pb-6">
               {/* 1500px on screen: wide screens draw the page at 95% (globals.css). */}
-              <div className={'max-w-[1580px] pt-5 md:pt-6'}>
+              <div className={'max-w-[1580px] pt-3 md:pt-4'}>
                 {!home && <PlanAlerts sales={sales} />}
                 <SuperLook value={superLook}>
                   <SalesContext value={sales}>{children}</SalesContext>

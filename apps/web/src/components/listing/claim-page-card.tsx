@@ -25,22 +25,22 @@ export function ClaimPageCard({
         <ClaimAnimation scene="page" />
         <div className="p-3.5 text-center">
           <h2 className="text-[19px] leading-snug font-[800] text-ink">Is this your {kind}?</h2>
+          {/* The owner's words (2027-01-02); how often it was opened comes under them. */}
           <p className="mt-1 text-[14.5px] leading-snug text-muted">
-            {views >= MANY ? (
-              <>
-                Opened <b className="text-ink">{views.toLocaleString('en-US')} times</b> this month.
-              </>
-            ) : (
-              'Add your fees, photos and news.'
-            )}
+            Claim it to manage it and update its information: fees, photos etc.
           </p>
+          {views >= MANY && (
+            <p className="mt-1 text-[14.5px] leading-snug text-muted">
+              Opened <b className="text-ink">{views.toLocaleString('en-US')} times</b> this month.
+            </p>
+          )}
           {/* A plain link: sign-up starts afresh, with this one picked. */}
           <a
             href={`/register?type=${kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN'}&claim=${id}`}
             rel="nofollow"
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-4 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[9px] bg-orange px-2 text-[15px] font-bold text-on-orange transition-colors hover:bg-orange-hover focus-visible:ring-4 focus-visible:ring-orange/40 focus-visible:outline-none"
           >
-            Claim it free <ArrowRight className="size-4" aria-hidden />
+            Click here to claim it for free <ArrowRight className="size-4 shrink-0" aria-hidden />
           </a>
         </div>
       </div>

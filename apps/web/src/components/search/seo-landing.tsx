@@ -2,18 +2,23 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { SearchResponse } from '@edu/shared';
 import { HomeCta } from '@/components/home/home-cta';
-import { JsonLd } from '@/components/listing/json-ld';
+import { ShareButton } from '@/components/listing/share-button';
 import { getLists } from '@/lib/search-data';
 import { GEIST_TEXT } from '@/lib/geist';
-import { CATEGORY_PATH, searchHref, toCategory } from '@/lib/search-url';
+import { searchHref, toCategory } from '@/lib/search-url';
+import { ListJsonLd } from './list-json-ld';
 import { lockedName, ranks, tableKind } from './results-kind';
 import { ResultsTable } from './results-table';
 import { SearchContextProvider } from './search-context';
 import { HeroSearch } from './search-box';
-import { CATEGORY_HEADING, SearchHero } from './search-hero';
+import { SearchHero } from './search-hero';
 import { SearchPanel } from './search-panel';
 import { SearchSidebar } from './search-sidebar';
 import { UnlockMore } from './unlock-more';
+
+/** Parents send a list to each other on WhatsApp (owner, 2027-01-02: more people on the site). */
+export const shareList =
+  'h-11 shrink-0 gap-1.5 rounded-full border-navy/35 bg-white px-4 text-[15px] font-semibold text-navy hover:bg-[#e6f4e9]';
 
 /**
  * Server-rendered landing page for SEO (district, level, course field, subject), laid out like the category search
@@ -37,7 +42,6 @@ export async function SeoLanding({
   /** The areas of the district, or close to the area. */
   areas?: { href: string; label: string; count: number }[];
 }) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
   const lists = await getLists();
   const category = toCategory(params.category);
   // District pages pass the district as `where`: show it in the District dropdown.
@@ -73,8 +77,8 @@ export async function SeoLanding({
           <h2 className="sr-only">
             {title} ({data.total.toLocaleString()})
           </h2>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
-            <div className="min-w-0 space-y-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-4">
+            <div className="min-w-0 space-y-2.5">
               {links && links.length > 0 && (
                 <nav aria-label="Narrow down" className="flex flex-wrap gap-2">
                   {links.map((l) => (
@@ -105,6 +109,7 @@ export async function SeoLanding({
                   ))}
                 </nav>
               )}
+              {data.total > 1 && <ShareButton title={title} label="Share this list" className={shareList} />}
               {data.total === 0 ? (
                 <p className="rounded-[14px] bg-white p-5 text-muted">No verified listings here yet.</p>
               ) : (
@@ -135,35 +140,7 @@ export async function SeoLanding({
       {category !== 'materials' && (
         <HomeCta audience={category === 'institutions' ? 'institutions' : 'schools'} />
       )}
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: site },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: CATEGORY_HEADING[category].tab,
-              item: `${site}${CATEGORY_PATH[category]}`,
-            },
-            { '@type': 'ListItem', position: 3, name: title },
-          ],
-        }}
-      />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          name: title,
-          itemListElement: data.results.slice(0, 20).map((r, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            url: `${site}/${r.kind === 'school' ? 'schools' : r.kind === 'programme' ? 'programmes' : r.kind === 'material' ? 'materials' : 'institutions'}/${r.slug}`,
-            name: r.name,
-          })),
-        }}
-      />
+      <ListJsonLd title={title} category={category} results={data.results} />
     </SearchContextProvider>
   );
 }

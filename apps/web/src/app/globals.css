@@ -322,23 +322,24 @@ body h1:is(h1) {
   font-weight: 900;
 }
 
-/* One vertical rhythm for the public pages (owner, 2026-12-28): 32px between sections on phones, 48px from md up. */
+/* One vertical rhythm for the public pages (owner, 2026-12-28): 20px between sections on phones, 32px from md up
+   (owner, 2027-01-02: "reduce padding"; before: 32 / 48). */
 @utility section-y {
-  @apply py-8 md:py-12;
+  @apply py-5 md:py-8;
 }
 @utility section-t {
-  @apply pt-8 md:pt-12;
+  @apply pt-5 md:pt-8;
 }
 @utility section-b {
-  @apply pb-8 md:pb-12;
+  @apply pb-5 md:pb-8;
 }
 /* A page with its own background: carries it over the layout's bottom padding, down to the footer. */
 @utility page-end {
-  @apply -mb-8 pb-8 md:-mb-12 md:pb-12;
+  @apply -mb-5 pb-5 md:-mb-8 md:pb-8;
 }
 /* The body of a list page (schools, universities, materials, bursaries). */
 @utility list-y {
-  @apply py-4 md:py-6;
+  @apply py-3 md:py-4;
 }
 
 /* Same width and side padding as container-wide (owner, 2026-12-14: "nice alignment"), so every page's content

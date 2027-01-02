@@ -9,7 +9,7 @@ import Link from 'next/link';
  */
 export function ListSchoolButton() {
   return (
-    <Link href="/register?type=SCHOOL_ADMIN" className="list-cta mx-auto mt-4 md:hidden">
+    <Link href="/register?type=SCHOOL_ADMIN" className="list-cta mx-auto mt-3 md:hidden">
       <span className="list-cta-in">
         <School className="list-cta-school size-[18px] shrink-0" strokeWidth={2.4} aria-hidden />
         <span className="text-[15.5px] leading-none font-[800] tracking-[-0.01em]">{CLAIM_LIST}</span>

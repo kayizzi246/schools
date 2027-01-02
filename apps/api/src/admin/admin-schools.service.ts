@@ -23,7 +23,13 @@ import {
 } from './school-import';
 import { answers } from './access-file';
 import { schoolTemplate } from './school-template';
-import { EXPORT_COLUMNS, exportSelect, writeSchools, type ExportSchool } from './school-export';
+import {
+  EXPORT_COLUMNS,
+  NUMBER_COLUMNS,
+  exportSelect,
+  writeSchools,
+  type ExportSchool,
+} from './school-export';
 import type { AccessPreview } from './access-import.service';
 
 /** The year fees are for: this year in Kampala. */
@@ -468,7 +474,7 @@ export class AdminSchoolsService {
   }
 
   /** Every school that fits the filters, with all its details, written to `res` row by row. */
-  async exportTo(admin: RequestUser, p: AdminSchoolList, res: Response) {
+  async exportTo(admin: RequestUser, p: AdminSchoolList, res: Response, numbers = false) {
     const where = AdminSchoolsService.whereOf(p);
     const [total, districts] = await Promise.all([
       this.prisma.school.count({ where }),
@@ -479,7 +485,7 @@ export class AdminSchoolsService {
       entity: 'School',
       entityId: 'export',
       action: 'export_schools',
-      after: { schools: total },
+      after: { schools: total, ...(numbers && { numbers }) },
     });
     const prisma = this.prisma;
     async function* pages() {
@@ -499,7 +505,8 @@ export class AdminSchoolsService {
     }
     const names = districts.map((d) => d.name).sort((a, b) => a.localeCompare(b));
     try {
-      await writeSchools(res, pages(), total, names, env.WEB_ORIGIN.split(',')[0]!.replace(/\/$/, ''));
+      const site = env.WEB_ORIGIN.split(',')[0]!.replace(/\/$/, '');
+      await writeSchools(res, pages(), total, names, site, numbers ? NUMBER_COLUMNS : EXPORT_COLUMNS);
     } catch (e) {
       // Half a file must not look like a whole one.
       if (!res.headersSent) throw e;

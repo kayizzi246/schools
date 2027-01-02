@@ -1,3 +1,4 @@
+import type { ListingField } from '@edu/shared';
 import { ADMIN_BASE, acting } from '@/lib/acting';
 export type Kind = 'school' | 'institution';
 
@@ -199,7 +200,7 @@ export interface Overview {
   };
   fullAnalytics: boolean;
   series: { date: string; views: number; enquiries: number; shortlists: number; clicks: number }[];
-  strength: { score: number; tips: string[] };
+  strength: { score: number; fields: ListingField[] };
   recentEnquiries: {
     id: string;
     name: string;

@@ -60,6 +60,7 @@ import {
   instituteOptions,
   isArtsCombination,
   institutionGroup,
+  type FieldKey,
   type InstituteType,
 } from '@edu/shared';
 import {
@@ -204,50 +205,168 @@ const EMPTY: Record<Kind, Form> = {
   },
 };
 
-/** One answer on its own, in a pop-up (step-dialog.tsx). */
-export type QuickField =
-  | 'phone'
-  | 'email'
-  | 'website'
-  | 'address'
-  | 'description'
-  | 'foundedYear'
-  | 'religion'
-  | 'ownership'
-  | 'lat';
-type Quick =
-  | 'map'
-  | { label: string; icon: LucideIcon; options: readonly { value: string; label: string }[] }
-  | (Pick<React.ComponentProps<typeof TextField>, 'label' | 'icon' | 'hint' | 'type' | 'multiline' | 'rows'> &
-      Pick<React.InputHTMLAttributes<HTMLInputElement>, 'placeholder' | 'inputMode' | 'maxLength'>);
-const QUICK: Record<QuickField, Quick> = {
-  phone: {
-    label: 'Phone number',
-    icon: Phone,
-    type: 'tel',
-    inputMode: 'tel',
-    placeholder: '07XX XXX XXX',
-    hint: 'People see this number and call it.',
-  },
-  email: { label: 'Email', icon: Mail, type: 'email', placeholder: 'office@yourschool.ug' },
-  website: { label: 'Website', icon: Globe, placeholder: 'www.example.ug' },
-  address: { label: 'Address', icon: MapPin, placeholder: 'e.g. Plot 12, Gayaza Road' },
-  description: {
-    label: 'About',
-    multiline: true,
-    rows: 7,
-    maxLength: 4000,
-    hint: 'What makes you different? 150+ characters.',
-  },
-  foundedYear: {
-    label: 'Year founded',
-    icon: CalendarDays,
-    inputMode: 'numeric',
-    placeholder: 'e.g. 1995',
-  },
-  religion: { label: 'Faith', icon: Church, options: FAITH_OPTIONS },
-  ownership: { label: 'Ownership', icon: Landmark, options: OWNERSHIP_OPTIONS },
-  lat: 'map',
+/** The steps of the home page that are answered with this form, in a pop-up (step-dialog.tsx). */
+export type QuickField = Exclude<
+  FieldKey,
+  | 'logo'
+  | 'photos'
+  | 'fees'
+  | 'admissions'
+  | 'programmes'
+  | 'activities'
+  | 'staff'
+  | 'offers'
+  | 'results'
+  | 'video'
+  | 'flier'
+  | 'campuses'
+>;
+type Options = readonly { value: string; label: string }[];
+type Quick = { k: string; label: string; icon?: LucideIcon; className?: string } & (
+  | { as: 'select'; options: Options }
+  | { as: 'tags'; placeholder?: string; suggestions?: readonly string[] }
+  | { as: 'toggle' }
+  | ({ as?: 'text' } & Pick<React.ComponentProps<typeof TextField>, 'hint' | 'type' | 'multiline' | 'rows'> &
+      Pick<React.InputHTMLAttributes<HTMLInputElement>, 'placeholder' | 'inputMode' | 'maxLength'>)
+);
+const tel = (k: string, text: string, hint?: string): Quick => ({
+  k,
+  label: text,
+  hint,
+  icon: Phone,
+  type: 'tel',
+  inputMode: 'tel',
+  placeholder: '07XX XXX XXX',
+});
+const ours = 'Only for our team. Nobody else sees it.';
+/** The fields of each step; the ones with a part of their own in this form (map, type, subjects …) are not here. */
+const QUICK: Partial<Record<QuickField, (kind: Kind) => Quick[]>> = {
+  phone: () => [tel('phone', 'Phone number', 'People see this number and call it.')],
+  morePhones: (kind) =>
+    kind === 'school'
+      ? [
+          {
+            k: 'otherPhones',
+            label: 'Other phone numbers',
+            icon: Phone,
+            placeholder: '07XX XXX XXX, 07XX XXX XXX',
+            hint: 'Parents see these too. Put a comma between two numbers.',
+          },
+          tel('bursarPhone', 'Bursar’s phone', ours),
+          tel('directorPhone', 'Director’s phone', ours),
+        ]
+      : [
+          tel('registrarPhone', 'Registrar’s phone', ours),
+          tel('vcPhone', 'Vice Chancellor’s phone', ours),
+          tel('deanPhone', 'Dean’s phone', ours),
+        ],
+  whatsapp: () => [
+    { ...tel('whatsapp', 'WhatsApp number', 'For the “Chat on WhatsApp” button.'), icon: MessageCircle },
+  ],
+  email: () => [
+    { k: 'email', label: 'Email', icon: Mail, type: 'email', placeholder: 'office@yourschool.ug' },
+  ],
+  website: () => [{ k: 'website', label: 'Website', icon: Globe, placeholder: 'www.example.ug' }],
+  address: () => [{ k: 'address', label: 'Address', icon: MapPin, placeholder: 'e.g. Plot 12, Gayaza Road' }],
+  about: () => [
+    {
+      k: 'description',
+      label: 'About',
+      multiline: true,
+      rows: 7,
+      maxLength: 4000,
+      hint: 'What makes you different? 150+ characters.',
+    },
+  ],
+  founded: () => [
+    {
+      k: 'foundedYear',
+      label: 'Year founded',
+      icon: CalendarDays,
+      inputMode: 'numeric',
+      placeholder: 'e.g. 1995',
+    },
+  ],
+  faith: () => [{ k: 'religion', label: 'Faith', icon: Church, as: 'select', options: FAITH_OPTIONS }],
+  ownership: () => [
+    { k: 'ownership', label: 'Ownership', icon: Landmark, as: 'select', options: OWNERSHIP_OPTIONS },
+  ],
+  category: (kind) => [
+    {
+      k: 'category',
+      label: 'Category',
+      icon: Users,
+      as: 'select',
+      options: kind === 'school' ? CATEGORY_OPTIONS : instituteOptions('category'),
+    },
+  ],
+  curriculum: () => [
+    { k: 'curriculum', label: 'Curriculum', icon: BookOpen, as: 'select', options: CURRICULUM_OPTIONS },
+  ],
+  country: () => [{ k: 'country', label: 'Country', icon: Flag, as: 'select', options: opts(COUNTRIES) }],
+  name: (kind) => [
+    {
+      k: 'name',
+      label: kind === 'school' ? 'School name' : 'Institution name',
+      icon: kind === 'school' ? School : Building2,
+      maxLength: 120,
+    },
+  ],
+  shortName: () => [{ k: 'shortName', label: 'Short name', placeholder: 'e.g. LSU' }],
+  bursaries: () => [
+    { k: 'bursariesNote', label: 'Bursaries', icon: HandCoins, placeholder: 'e.g. Half bursaries' },
+  ],
+  unebCentre: () => [
+    { k: 'unebCentreNo', label: 'UNEB centre number', icon: Hash, placeholder: 'e.g. U0512' },
+  ],
+  unebRanking: () => [
+    { k: 'unebRanking', label: 'UNEB ranking', icon: Trophy, placeholder: 'e.g. 12th in the district' },
+  ],
+  awards: () => [
+    {
+      k: 'awards',
+      label: 'Awards',
+      as: 'tags',
+      placeholder: 'e.g. Bachelors',
+      suggestions: AWARD_SUGGESTIONS,
+    },
+  ],
+  units: () => [
+    {
+      k: 'academicUnits',
+      label: 'Academic units',
+      as: 'tags',
+      placeholder: 'e.g. Engineering',
+      suggestions: FACULTIES.map((x) => x.name),
+    },
+  ],
+  students: () => [
+    { k: 'studentsCount', label: 'Number of students', icon: Users, inputMode: 'numeric' },
+    { k: 'hostels', label: 'We have hostels', as: 'toggle' },
+  ],
+  accreditation: () => [
+    {
+      k: 'accreditationNo',
+      label: 'Accreditation number (NCHE)',
+      icon: Hash,
+      hint: 'Shown after our check.',
+    },
+  ],
+};
+/** What the steps with a part of their own change: their mistakes show in the pop-up. */
+const OWN: Partial<Record<QuickField, string[]>> = {
+  map: ['lat', 'lng'],
+  type: ['type', 'instituteType', 'levels'],
+  district: ['districtSlug'],
+  facilities: ['facilities', 'otherFacilities'],
+  subjects: [
+    'subjectsOLevel',
+    'combinationsALevel',
+    'combinationsArts',
+    'combType',
+    'vocationalStatus',
+    'vocationalSubjects',
+  ],
 };
 
 /** The levels that follow from what is chosen in the form; none until there is a type. */
@@ -348,7 +467,8 @@ export function ProfileForm({
     if (!check.success) {
       setClientErrors(Object.fromEntries(check.error.issues.map((i) => [i.path.join('.'), i.message])));
       // In the pop-up the wrong answer may be one that is not on the screen: say which.
-      const wrong = check.error.issues.find((i) => i.path[0] !== only);
+      const here = only ? (OWN[only] ?? QUICK[only]?.(kind).map((q) => q.k) ?? []) : [];
+      const wrong = check.error.issues.find((i) => !here.includes(String(i.path[0])));
       setError(
         !only
           ? 'Please check the highlighted fields.'
@@ -438,26 +558,46 @@ export function ProfileForm({
       {(errors.lat || errors.lng) && <p className="text-sm text-bad">The location must be inside Uganda.</p>}
     </div>
   );
+  const instituteType = (
+    <SelectField
+      label="Type"
+      icon={GraduationCap}
+      value={f.instituteType as string}
+      onChange={(v) =>
+        setF((prev) => ({
+          ...prev,
+          instituteType: v,
+          type: (v && institutionGroup(v as InstituteType)) || prev.type,
+        }))
+      }
+      options={instituteOptions('type')}
+      placeholder="Choose…"
+      error={errors.instituteType ?? errors.type}
+    />
+  );
   if (only) {
-    const q = QUICK[only];
+    const parts = { f, set, errors };
     return (
       <form onSubmit={submit} className="space-y-4" noValidate>
         <FormAlert>{error}</FormAlert>
-        {q === 'map' ? (
-          mapPart
-        ) : 'options' in q ? (
+        {only === 'map' && mapPart}
+        {only === 'facilities' && <Facilities {...parts} facilities={lists.data?.facilities ?? []} />}
+        {only === 'subjects' && <Subjects {...parts} />}
+        {only === 'type' && (kind === 'school' ? <SchoolType {...parts} /> : instituteType)}
+        {only === 'district' && (
           <SelectField
-            label={q.label}
-            icon={q.icon}
-            value={f[only] as string}
-            onChange={set(only)}
-            options={[...q.options]}
+            label="District"
+            icon={MapPin}
+            value={f.districtSlug}
+            onChange={set('districtSlug')}
+            error={errors.districtSlug}
             placeholder="Choose…"
-            error={errors[only]}
+            options={(lists.data?.districts ?? []).map((d) => ({ value: d.slug, label: d.name }))}
           />
-        ) : (
-          <TextField {...q} value={f[only] as string} onChange={set(only)} error={errors[only]} autoFocus />
         )}
+        {QUICK[only]?.(kind).map((q, i) => (
+          <QuickInput key={q.k} q={q} {...parts} first={i === 0} />
+        ))}
         <Button type="submit" className="w-full" disabled={pending || !dirty}>
           {pending ? 'Saving…' : 'Save'}
         </Button>
@@ -500,23 +640,7 @@ export function ProfileForm({
                 error={errors.shortName}
               />
             )}
-            {kind === 'institution' && (
-              <SelectField
-                label="Type"
-                icon={GraduationCap}
-                value={f.instituteType as string}
-                onChange={(v) =>
-                  setF((prev) => ({
-                    ...prev,
-                    instituteType: v,
-                    type: (v && institutionGroup(v as InstituteType)) || prev.type,
-                  }))
-                }
-                options={instituteOptions('type')}
-                placeholder="Choose…"
-                error={errors.instituteType ?? errors.type}
-              />
-            )}
+            {instituteType}
             {(
               [
                 ['category', 'Category', Award, instituteOptions('category')],
@@ -792,23 +916,6 @@ function SchoolParts({
   /** To tick, by the school's team and the super admin (owner, 2026-12-30). */
   facilities: { slug: string; name: string }[];
 }) {
-  const ticked = (f.facilities as string[]) ?? [];
-  /** One that is in the list is ticked there, not added a second time. */
-  const addOther = (v: string) => {
-    const inList = (name: string) => facilities.find((x) => x.name.toLowerCase() === name.toLowerCase());
-    const names = toList(v);
-    const found = names.flatMap((n) => inList(n)?.slug ?? []);
-    if (found.length) set('facilities')([...new Set([...ticked, ...found])]);
-    set('otherFacilities')(names.filter((n) => !inList(n)).join(', '));
-  };
-  // A primary school has just "Subjects"; until a type is chosen the box reads O-Level.
-  const levels = levelsOf(f);
-  const oLevel = !levels.length || levels.includes('O_LEVEL');
-  // Not for a nursery or primary school, unless something is saved there.
-  const aLevel =
-    !levels.length ||
-    levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL') ||
-    Boolean(f.combinationsScience || f.combinationsArts || (f.combType && f.combType !== 'NOT_APPLICABLE'));
   const select = (
     k: string,
     text: string,
@@ -863,18 +970,7 @@ function SchoolParts({
               ? categoryLabel(String(f.gender), String(f.boardingType))
               : undefined,
           )}
-          {typeAsksLevels(f.type as string) && (
-            <div className="md:col-span-2">
-              <CheckGroup
-                legend="Which levels do you teach?"
-                columns={4}
-                options={opts(SCHOOL_LEVELS)}
-                value={(f.levels as string[]) ?? []}
-                onChange={set('levels')}
-                error={errors.levels}
-              />
-            </div>
-          )}
+          <Levels f={f} set={set} errors={errors} />
           {select('religion', 'Faith', Church, FAITH_OPTIONS)}
           {select('curriculum', 'Curriculum', BookOpen, CURRICULUM_OPTIONS)}
           {select(
@@ -886,24 +982,7 @@ function SchoolParts({
           {select('ownership', 'Ownership', Landmark, OWNERSHIP_OPTIONS)}
           {select('country', 'Country', Flag, opts(COUNTRIES))}
         </div>
-        {facilities.length > 0 && (
-          <CheckGroup
-            legend="Facilities"
-            columns={3}
-            options={facilities.map((x) => ({ value: x.slug, label: x.name, icon: featureIcon(x.name) }))}
-            value={ticked}
-            onChange={set('facilities')}
-            error={errors.facilities}
-          />
-        )}
-        <TagField
-          label="Other facilities"
-          value={f.otherFacilities as string}
-          onChange={addOther}
-          error={errors.otherFacilities}
-          placeholder="e.g. Chess room"
-          hint="Not in the list? Type it and press Enter."
-        />
+        <Facilities f={f} set={set} errors={errors} facilities={facilities} />
       </FormSection>
 
       {fees}
@@ -929,71 +1008,186 @@ function SchoolParts({
           title="Show your subjects"
           text="What you saved stays saved."
         >
-          {/* One block per level, never mixed (owner, 2026-12-28). */}
-          <div className="space-y-4">
-            <SubjectBlock
-              icon={BookOpen}
-              title={oLevel ? 'O-Level' : 'Subjects'}
-              text={oLevel ? 'S1 to S4' : undefined}
-            >
-              <TagField
-                label={oLevel ? 'O-Level subjects' : 'Subjects taught'}
-                value={f.subjectsOLevel as string}
-                onChange={set('subjectsOLevel')}
-                error={errors.subjectsOLevel}
-                className="md:col-span-2"
-                placeholder="e.g. Chemistry"
-                suggestions={SUGGEST.subjectsOLevel}
-              />
-            </SubjectBlock>
-            {aLevel && (
-              <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
-                {/* Asked only while both boxes are empty: they say it themselves (combTypeOf). */}
-                {!f.combinationsScience &&
-                  !f.combinationsArts &&
-                  select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
-                {/* Sciences and Arts: a box and a colour each, never mixed (owner, 2026-12-29). */}
-                <CombinationBox
-                  icon={FlaskConical}
-                  title="Sciences"
-                  color="#0369a1"
-                  className="md:col-start-1"
-                >
-                  <TagField
-                    label="Sciences combinations"
-                    value={f.combinationsScience as string}
-                    onChange={set('combinationsScience')}
-                    error={errors.combinationsALevel}
-                    placeholder="e.g. PCM"
-                    suggestions={SUGGEST.combinationsScience}
-                  />
-                </CombinationBox>
-                <CombinationBox icon={Palette} title="Arts" color="#c2410c">
-                  <TagField
-                    label="Arts combinations"
-                    value={f.combinationsArts as string}
-                    onChange={set('combinationsArts')}
-                    error={errors.combinationsArts}
-                    placeholder="e.g. HEG"
-                    suggestions={SUGGEST.combinationsArts}
-                  />
-                </CombinationBox>
-              </SubjectBlock>
-            )}
-            <SubjectBlock icon={Wrench} title="Vocational" text="Hands-on skills">
-              {select('vocationalStatus', 'Vocational status', Wrench, opts(VOCATIONAL_STATUSES))}
-              <TagField
-                label="Vocational subjects"
-                value={f.vocationalSubjects as string}
-                onChange={set('vocationalSubjects')}
-                error={errors.vocationalSubjects}
-                placeholder="e.g. Carpentry"
-                suggestions={SUGGEST.vocationalSubjects}
-              />
-            </SubjectBlock>
-          </div>
+          <Subjects f={f} set={set} errors={errors} />
         </PlanGate>
       </FormSection>
+    </>
+  );
+}
+
+/** What the parts of the form share. */
+interface PartProps {
+  f: Form;
+  set: (k: string) => (v: unknown) => void;
+  errors: Record<string, string | undefined>;
+}
+
+/** One field of a step in the pop-up. */
+function QuickInput({ q, f, set, errors, first }: PartProps & { q: Quick; first: boolean }) {
+  const value = f[q.k] as string;
+  if (q.as === 'toggle') return <Toggle label={q.label} checked={Boolean(value)} onChange={set(q.k)} />;
+  const common = { label: q.label, value, onChange: set(q.k), error: errors[q.k] };
+  if (q.as === 'select')
+    return <SelectField {...common} icon={q.icon} options={[...q.options]} placeholder="Choose…" />;
+  if (q.as === 'tags')
+    return <TagField {...common} placeholder={q.placeholder} suggestions={q.suggestions} />;
+  const { k: _k, as: _as, ...rest } = q;
+  return <TextField {...rest} {...common} autoFocus={first} />;
+}
+
+/** Asked only for a type that can have several. */
+function Levels({ f, set, errors }: PartProps) {
+  if (!typeAsksLevels(f.type as string)) return null;
+  return (
+    <div className="md:col-span-2">
+      <CheckGroup
+        legend="Which levels do you teach?"
+        columns={4}
+        options={opts(SCHOOL_LEVELS)}
+        value={(f.levels as string[]) ?? []}
+        onChange={set('levels')}
+        error={errors.levels}
+      />
+    </div>
+  );
+}
+
+function SchoolType(p: PartProps) {
+  return (
+    <div className="grid gap-4">
+      <SelectField
+        label="Type"
+        icon={GraduationCap}
+        value={p.f.type as string}
+        onChange={p.set('type')}
+        options={opts(SCHOOL_TYPES)}
+        placeholder="Choose…"
+        error={p.errors.type}
+      />
+      <Levels {...p} />
+    </div>
+  );
+}
+
+function Facilities({
+  f,
+  set,
+  errors,
+  facilities,
+}: PartProps & { facilities: { slug: string; name: string }[] }) {
+  const ticked = (f.facilities as string[]) ?? [];
+  /** One that is in the list is ticked there, not added a second time. */
+  const addOther = (v: string) => {
+    const inList = (name: string) => facilities.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    const names = toList(v);
+    const found = names.flatMap((n) => inList(n)?.slug ?? []);
+    if (found.length) set('facilities')([...new Set([...ticked, ...found])]);
+    set('otherFacilities')(names.filter((n) => !inList(n)).join(', '));
+  };
+  return (
+    <>
+      {facilities.length > 0 && (
+        <CheckGroup
+          legend="Facilities"
+          columns={3}
+          options={facilities.map((x) => ({ value: x.slug, label: x.name, icon: featureIcon(x.name) }))}
+          value={ticked}
+          onChange={set('facilities')}
+          error={errors.facilities}
+        />
+      )}
+      <TagField
+        label="Other facilities"
+        value={f.otherFacilities as string}
+        onChange={addOther}
+        error={errors.otherFacilities}
+        placeholder="e.g. Chess room"
+        hint="Not in the list? Type it and press Enter."
+      />
+    </>
+  );
+}
+
+function Subjects({ f, set, errors }: PartProps) {
+  // A primary school has just "Subjects"; until a type is chosen the box reads O-Level.
+  const levels = levelsOf(f);
+  const oLevel = !levels.length || levels.includes('O_LEVEL');
+  // Not for a nursery or primary school, unless something is saved there.
+  const aLevel =
+    !levels.length ||
+    levels.some((l) => l === 'O_LEVEL' || l === 'A_LEVEL') ||
+    Boolean(f.combinationsScience || f.combinationsArts || (f.combType && f.combType !== 'NOT_APPLICABLE'));
+  const select = (k: string, text: string, icon: LucideIcon, options: Options) => (
+    <SelectField
+      label={text}
+      icon={icon}
+      value={f[k] as string}
+      onChange={set(k)}
+      options={[...options]}
+      placeholder="Choose…"
+      error={errors[k]}
+    />
+  );
+  return (
+    <>
+      {/* One block per level, never mixed (owner, 2026-12-28). */}
+      <div className="space-y-4">
+        <SubjectBlock
+          icon={BookOpen}
+          title={oLevel ? 'O-Level' : 'Subjects'}
+          text={oLevel ? 'S1 to S4' : undefined}
+        >
+          <TagField
+            label={oLevel ? 'O-Level subjects' : 'Subjects taught'}
+            value={f.subjectsOLevel as string}
+            onChange={set('subjectsOLevel')}
+            error={errors.subjectsOLevel}
+            className="md:col-span-2"
+            placeholder="e.g. Chemistry"
+            suggestions={SUGGEST.subjectsOLevel}
+          />
+        </SubjectBlock>
+        {aLevel && (
+          <SubjectBlock icon={GraduationCap} title="A-Level" text="S5 and S6">
+            {/* Asked only while both boxes are empty: they say it themselves (combTypeOf). */}
+            {!f.combinationsScience &&
+              !f.combinationsArts &&
+              select('combType', 'A-Level combination type', GraduationCap, opts(COMB_TYPES))}
+            {/* Sciences and Arts: a box and a colour each, never mixed (owner, 2026-12-29). */}
+            <CombinationBox icon={FlaskConical} title="Sciences" color="#0369a1" className="md:col-start-1">
+              <TagField
+                label="Sciences combinations"
+                value={f.combinationsScience as string}
+                onChange={set('combinationsScience')}
+                error={errors.combinationsALevel}
+                placeholder="e.g. PCM"
+                suggestions={SUGGEST.combinationsScience}
+              />
+            </CombinationBox>
+            <CombinationBox icon={Palette} title="Arts" color="#c2410c">
+              <TagField
+                label="Arts combinations"
+                value={f.combinationsArts as string}
+                onChange={set('combinationsArts')}
+                error={errors.combinationsArts}
+                placeholder="e.g. HEG"
+                suggestions={SUGGEST.combinationsArts}
+              />
+            </CombinationBox>
+          </SubjectBlock>
+        )}
+        <SubjectBlock icon={Wrench} title="Vocational" text="Hands-on skills">
+          {select('vocationalStatus', 'Vocational status', Wrench, opts(VOCATIONAL_STATUSES))}
+          <TagField
+            label="Vocational subjects"
+            value={f.vocationalSubjects as string}
+            onChange={set('vocationalSubjects')}
+            error={errors.vocationalSubjects}
+            placeholder="e.g. Carpentry"
+            suggestions={SUGGEST.vocationalSubjects}
+          />
+        </SubjectBlock>
+      </div>
     </>
   );
 }

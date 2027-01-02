@@ -2,50 +2,77 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { planFor, type FieldKey } from '@edu/shared';
 import { InPart, Loading } from '@/components/dashboard/ui';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SchoolAdmissions } from './admissions';
+import { PortalBursaries } from './bursaries';
+import { Campuses } from './campuses';
 import { SchoolFees } from './fees';
 import { NeedsListing } from './pages';
 import { PortalPhotos } from './photos';
+import { UpgradeCard } from './plan-lock';
 import { ProfileForm, type QuickField } from './profile-form';
 import { ProgrammesManager } from './programmes';
+import { SchoolActivities, SchoolPersonnel, SchoolResults } from './school-sections';
 import type { Kind } from './types';
 import { useListing } from './use-listing';
 
-/** One answer of the details form, read from the words of the step (`profileStrength` in @edu/shared). */
-const FIELD: [RegExp, QuickField][] = [
-  [/description/i, 'description'],
-  [/phone/i, 'phone'],
-  [/email/i, 'email'],
-  [/website/i, 'website'],
-  [/location|map/i, 'lat'],
-  [/address/i, 'address'],
-  [/faith/i, 'religion'],
-  [/ownership/i, 'ownership'],
-  [/year|founded/i, 'foundedYear'],
+/** The plan a step needs, and what to say when the school does not have it. */
+export const LOCK: Partial<
+  Record<
+    FieldKey,
+    { feature: 'subjects' | 'results' | 'chat' | 'video' | 'flier'; title: string; text: string }
+  >
+> = {
+  subjects: { feature: 'subjects', title: 'Show your subjects', text: 'Parents see what you teach.' },
+  results: {
+    feature: 'results',
+    title: 'Show your UNEB results',
+    text: 'The two latest years for each exam.',
+  },
+  whatsapp: { feature: 'chat', title: 'WhatsApp chat button', text: 'One tap from your page.' },
+  video: { feature: 'video', title: 'Show your school in a video', text: 'Parents watch it on your page.' },
+  flier: { feature: 'flier', title: 'Share your flier', text: 'Parents download it from your page.' },
+};
+const WIDE: FieldKey[] = [
+  'photos',
+  'programmes',
+  'fees',
+  'admissions',
+  'facilities',
+  'subjects',
+  'results',
+  'activities',
+  'staff',
+  'offers',
+  'campuses',
+  'video',
 ];
 
 /**
  * A step of "Put your school online", filled in on the spot (owner, 2027-01-02). These are the forms of the pages
- * themselves, so the same rules hold; a saved answer closes the pop-up, pictures stay open for the next one.
+ * themselves, so the same rules hold; a saved answer closes the pop-up, pictures and lists stay open for the next one.
  */
 export function StepDialog({
   kind,
-  tip,
+  field,
   title,
+  locked,
   onClose,
 }: {
   kind: Kind;
-  tip: string;
+  field: FieldKey;
   title: string;
+  /** Not in the plan: the pop-up sells it. */
+  locked: boolean;
   onClose: () => void;
 }) {
-  const pictures = /logo/i.test(tip) ? 'logo' : /photo|cover/i.test(tip) ? 'photos' : null;
-  const programmes = /programme/i.test(tip);
-  const field = FIELD.find(([words]) => words.test(tip))?.[1];
-  const wide = pictures === 'photos' || programmes || /fees|admission/i.test(tip);
+  const lock = locked ? LOCK[field] : undefined;
+  /** Saves as you go: closed with "Done". */
+  const open = stays(kind, field);
+  const wide = WIDE.includes(field);
   return (
     <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
@@ -73,19 +100,15 @@ export function StepDialog({
           {/* `dash-shell`: the looks of the dashboard (buttons, tables as cards on phones); it is outside the frame here. */}
           <div className="dash-shell min-h-0 flex-1 overflow-y-auto !bg-white overscroll-contain px-4 pt-3 pb-5 sm:px-6 sm:pb-6">
             <InPart.Provider value="popup">
-              {pictures ? (
-                <PortalPhotos kind={kind} only={pictures} />
-              ) : programmes ? (
-                <ProgrammesManager />
-              ) : /fees/i.test(tip) ? (
-                <SchoolFees onSaved={onClose} />
-              ) : /admission/i.test(tip) ? (
-                <SchoolAdmissions onSaved={onClose} />
-              ) : field ? (
-                <OneAnswer kind={kind} field={field} onSaved={onClose} />
-              ) : null}
+              {lock ? (
+                <UpgradeCard to={planFor(lock.feature)} title={lock.title}>
+                  {lock.text}
+                </UpgradeCard>
+              ) : (
+                (open ?? <Saved kind={kind} field={field} onSaved={onClose} />)
+              )}
             </InPart.Provider>
-            {(pictures || programmes) && (
+            {open && !lock && (
               <Button variant="navy" className="mt-4 w-full" onClick={onClose}>
                 Done
               </Button>
@@ -95,6 +118,43 @@ export function StepDialog({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/** The steps that save by themselves: pictures, and lists with their own "Add". */
+function stays(kind: Kind, field: FieldKey) {
+  switch (field) {
+    case 'logo':
+    case 'photos':
+    case 'video':
+    case 'flier':
+      return <PortalPhotos kind={kind} only={field} />;
+    case 'programmes':
+      return <ProgrammesManager />;
+    case 'campuses':
+      return <Campuses />;
+    case 'offers':
+      return <PortalBursaries kind={kind} />;
+    default:
+      return null;
+  }
+}
+
+/** The steps with a "Save" button, which closes the pop-up. */
+function Saved({ kind, field, onSaved }: { kind: Kind; field: FieldKey; onSaved: () => void }) {
+  switch (field) {
+    case 'fees':
+      return <SchoolFees onSaved={onSaved} />;
+    case 'admissions':
+      return <SchoolAdmissions onSaved={onSaved} />;
+    case 'activities':
+      return <SchoolActivities onSaved={onSaved} />;
+    case 'staff':
+      return <SchoolPersonnel onSaved={onSaved} />;
+    case 'results':
+      return <SchoolResults onSaved={onSaved} />;
+    default:
+      return <OneAnswer kind={kind} field={field as QuickField} onSaved={onSaved} />;
+  }
 }
 
 function OneAnswer({ kind, field, onSaved }: { kind: Kind; field: QuickField; onSaved: () => void }) {

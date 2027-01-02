@@ -5,6 +5,7 @@ const fits = (page: Page) => page.evaluate(() => document.documentElement.scroll
 
 /** "Put your school online" (owner, 2027-01-02): every step opens as a pop-up on the same page. */
 test('a new school fills in its steps in pop-ups, without leaving the page', async ({ page }, info) => {
+  test.setTimeout(150_000);
   const phone = `07${String(Date.now()).slice(-8)}`;
   const post = async (path: string, data: object) => {
     const r = await page.request.post(`${API}${path}`, { data });
@@ -30,7 +31,9 @@ test('a new school fills in its steps in pop-ups, without leaving the page', asy
   await expect(page).toHaveURL(/\/dashboard\/school$/);
 
   const step = (name: string) =>
-    page.locator('.step-tile').filter({ has: page.getByText(name, { exact: true }) });
+    page.getByRole('list', { name: 'Your page' }).getByRole('button', {
+      name: new RegExp(`^${name}(, done|, in a higher plan)?$`),
+    });
   const popup = (name: string) => page.getByRole('dialog', { name, exact: true });
   const open = async (name: string) => {
     await step(name).click();
@@ -47,7 +50,8 @@ test('a new school fills in its steps in pop-ups, without leaving the page', asy
   };
   const done = async (name: string) => {
     await expect(popup(name)).toBeHidden();
-    await expect(step(name)).toHaveCount(0);
+    // It stays, ticked, so it can be changed.
+    await expect(step(name)).toHaveAccessibleName(`${name}, done`);
     await expect(page).toHaveURL(/\/dashboard\/school$/);
   };
 
@@ -93,8 +97,79 @@ test('a new school fills in its steps in pop-ups, without leaving the page', asy
   await page.screenshot({ path: info.outputPath('step-map.png') });
   await popup('Location').getByRole('button', { name: 'Close' }).click();
 
+  // A list to choose from, things to tick, and what was answered at sign-up.
+  await open('Faith');
+  await popup('Faith').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Catholic', exact: true }).click();
+  await popup('Faith').getByRole('button', { name: 'Save' }).click();
+  await done('Faith');
+  await open('Facilities');
+  await popup('Facilities')
+    .locator('label')
+    .filter({ has: page.getByRole('checkbox') })
+    .first()
+    .click();
+  await popup('Facilities').getByRole('button', { name: 'Save' }).click();
+  await done('Facilities');
+  await open('Staff');
+  await popup('Staff').getByLabel('Name').fill('Grace Head');
+  await popup('Staff').getByLabel('Role').fill('Head teacher');
+  await popup('Staff').getByRole('button', { name: 'Save personnel' }).click();
+  await done('Staff');
+  await open('UNEB ranking');
+  await popup('UNEB ranking').getByLabel('UNEB ranking').fill('3rd in Wakiso');
+  await popup('UNEB ranking').getByRole('button', { name: 'Save' }).click();
+  await done('UNEB ranking');
+
+  // Every other step opens its own form; what the free plan does not have shows the plan that has it.
+  const rest = ['Email', 'Website', 'Address', 'Ownership', 'More phones', 'Bursaries', 'Bursary offers'];
+  rest.push(
+    'UNEB number',
+    'Activities & games',
+    'Name',
+    'Type',
+    'Category',
+    'Curriculum',
+    'District',
+    'Country',
+  );
+  for (const name of rest) {
+    await open(name);
+    await expect(
+      popup(name)
+        .getByRole('button', { name: /^(Save|Done|Add)/ })
+        .first(),
+    ).toBeVisible();
+    await popup(name).getByRole('button', { name: 'Close' }).click();
+    await expect(popup(name)).toBeHidden();
+  }
+  for (const name of ['Subjects', 'UNEB results', 'WhatsApp', 'Video', 'Flier']) {
+    await open(name);
+    await expect(popup(name).getByRole('link', { name: /^Get (Standard|Premium)$/ })).toBeVisible();
+    await popup(name).getByRole('button', { name: 'Close' }).click();
+  }
+  await page.screenshot({ path: info.outputPath('steps-after.png') });
+  // No name runs under its mark or out of its box.
+  const tight = await page
+    .locator('.step-tile')
+    .evaluateAll((tiles) =>
+      tiles
+        .filter((t) => [t, ...t.children].some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 0))
+        .map((t) => t.textContent),
+    );
+  expect(tight).toEqual([]);
+  // One font in the dashboard, pop-ups too (owner, 2027-01-02).
+  const fonts = await page.evaluate(() => [
+    ...new Set(
+      [...document.querySelectorAll('body *')].map((e) => getComputedStyle(e).fontFamily.split(',')[0] ?? ''),
+    ),
+  ]);
+  expect(fonts.filter((f) => !/geist/i.test(f))).toEqual([]);
+
   const saved = (await (await page.request.get(`${API}/manage/school`)).json()) as {
-    profile: { phone: string | null };
+    profile: { phone: string | null; religion: string; name: string; unebRanking: string };
   };
   expect(saved.profile.phone).toContain(phone.slice(1));
+  expect(saved.profile).toMatchObject({ religion: 'CATHOLIC', unebRanking: '3rd in Wakiso' });
+  expect(saved.profile.name).toMatch(/^Steps Hill School/);
 });

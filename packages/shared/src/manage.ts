@@ -466,6 +466,58 @@ export const decisionSchema = z.discriminatedUnion('decision', [
 ]);
 export type DecisionInput = z.infer<typeof decisionSchema>;
 
+/**
+ * Everything a listing can fill in, for the steps on its home page (owner, 2027-01-02: "add all fields here"). `main`
+ * are the ones that count for the strength; the others never lower it, and so never the place in the search.
+ */
+export const FIELD_KEYS = [
+  'logo',
+  'photos',
+  'phone',
+  'email',
+  'website',
+  'map',
+  'fees',
+  'address',
+  'faith',
+  'ownership',
+  'admissions',
+  'about',
+  'founded',
+  'programmes',
+  'facilities',
+  'activities',
+  'staff',
+  'morePhones',
+  'bursaries',
+  'offers',
+  'unebCentre',
+  'unebRanking',
+  'subjects',
+  'results',
+  'whatsapp',
+  'video',
+  'flier',
+  'name',
+  'type',
+  'category',
+  'curriculum',
+  'district',
+  'country',
+  'shortName',
+  'awards',
+  'units',
+  'students',
+  'accreditation',
+  'campuses',
+] as const;
+export type FieldKey = (typeof FIELD_KEYS)[number];
+export interface ListingField {
+  key: FieldKey;
+  done: boolean;
+  main: boolean;
+}
+
 /** Profile strength 0–100 with tips (shown in dashboards and used as a ranking signal). */
 export interface StrengthInput {
   description?: string | null;
@@ -486,43 +538,97 @@ export interface StrengthInput {
   foundedYear?: number | null;
   /** How many photos the plan allows. */
   photoLimit?: number;
+  /** The rest, only to say what is filled in: the columns of the listing, and counts of what hangs on it. */
+  [more: string]: unknown;
 }
+
+type Rest = [FieldKey, (x: StrengthInput) => boolean];
+/** Something is there: words, a number over 0, or a list that is not empty. */
+const any =
+  (...keys: string[]) =>
+  (x: StrengthInput) =>
+    keys.some((k) => (Array.isArray(x[k]) ? (x[k] as unknown[]).length > 0 : Boolean(x[k])));
+const SCHOOL_REST: Rest[] = [
+  ['facilities', any('facilities', 'otherFacilities')],
+  ['activities', any('activities')],
+  ['staff', any('personnel')],
+  ['morePhones', any('otherPhones', 'bursarPhone', 'directorPhone')],
+  ['bursaries', any('bursariesNote')],
+  ['offers', any('bursaries')],
+  ['unebCentre', any('unebCentreNo')],
+  ['unebRanking', any('unebRanking')],
+  ['subjects', any('subjectsOLevel', 'combinationsALevel', 'vocationalSubjects')],
+  ['results', any('results')],
+  ['whatsapp', any('whatsapp')],
+  ['video', any('videoUrl', 'videoKey', 'videoRawKey')],
+  ['flier', any('profileDocKey')],
+  ['name', any('name')],
+  ['type', any('type')],
+  ['category', any('categoryKnown')],
+  ['curriculum', any('curricula')],
+  ['district', any('districtId')],
+  ['country', any('country')],
+];
+const INSTITUTION_REST: Rest[] = [
+  ['address', any('address')],
+  ['campuses', any('campuses')],
+  ['offers', any('bursaries')],
+  ['whatsapp', any('whatsapp')],
+  ['morePhones', any('registrarPhone', 'vcPhone', 'deanPhone')],
+  ['students', any('studentsCount', 'hostels')],
+  ['awards', any('awards')],
+  ['units', any('academicUnits')],
+  ['accreditation', any('accreditationNo')],
+  ['shortName', any('shortName')],
+  ['category', any('category')],
+  ['ownership', any('ownership')],
+  ['type', any('instituteType')],
+  ['name', any('name')],
+  ['district', any('districtId')],
+  ['country', any('country')],
+];
 const COVER_TIP = 'Choose a cover photo';
 export function profileStrength(
   x: StrengthInput,
   kind: 'school' | 'institution',
-): { score: number; tips: string[] } {
+): { score: number; tips: string[]; fields: ListingField[] } {
   // Never more than the plan has room for: Basic could not reach 100%.
   const wanted = Math.min(3, x.photoLimit ?? 3);
-  const checks: [boolean, number, string][] = [
-    [Boolean(x.logoKey), 10, 'Add your logo'],
-    [x.photos >= wanted, 15, `Add at least ${wanted} photos`],
+  const checks: [boolean, number, string, FieldKey?][] = [
+    [Boolean(x.logoKey), 10, 'Add your logo', 'logo'],
+    [x.photos >= wanted, 15, `Add at least ${wanted} photos`, 'photos'],
     [x.hasCover, 5, COVER_TIP],
-    [Boolean(x.phone), 10, 'Add a phone number'],
-    [Boolean(x.email), 5, 'Add an email address'],
-    [Boolean(x.website), 5, 'Add your website'],
-    [x.lat !== null && x.lat !== undefined, 10, 'Set your location on the map'],
+    [Boolean(x.phone), 10, 'Add a phone number', 'phone'],
+    [Boolean(x.email), 5, 'Add an email address', 'email'],
+    [Boolean(x.website), 5, 'Add your website', 'website'],
+    [x.lat !== null && x.lat !== undefined, 10, 'Set your location on the map', 'map'],
   ];
   if (kind === 'school') {
     checks.push(
-      [(x.fees ?? 0) > 0, 10, 'Add fees for each class'],
-      [Boolean(x.address), 10, 'Add your address'],
-      [Boolean(x.religion), 5, 'Choose your faith'],
-      [Boolean(x.ownership), 5, 'Choose your ownership'],
-      [(x.admissions ?? 0) > 0, 5, 'Add admissions information'],
+      [(x.fees ?? 0) > 0, 10, 'Add fees for each class', 'fees'],
+      [Boolean(x.address), 10, 'Add your address', 'address'],
+      [Boolean(x.religion), 5, 'Choose your faith', 'faith'],
+      [Boolean(x.ownership), 5, 'Choose your ownership', 'ownership'],
+      [(x.admissions ?? 0) > 0, 5, 'Add admissions information', 'admissions'],
     );
   } else {
     checks.push(
-      [(x.description?.length ?? 0) >= 150, 15, 'Write a description of at least 150 characters'],
-      [Boolean(x.foundedYear), 5, 'Add the year you were founded'],
-      [(x.programmes ?? 0) >= 3, 20, 'Add your programmes (at least 3)'],
+      [(x.description?.length ?? 0) >= 150, 15, 'Write a description of at least 150 characters', 'about'],
+      [Boolean(x.foundedYear), 5, 'Add the year you were founded', 'founded'],
+      [(x.programmes ?? 0) >= 3, 20, 'Add your programmes (at least 3)', 'programmes'],
     );
   }
   const total = checks.reduce((a, [, w]) => a + w, 0);
   const got = checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0);
   // The first photo is the cover by itself: not a step of its own while there is none.
   const tips = checks.filter(([ok, , t]) => !ok && !(t === COVER_TIP && x.photos === 0)).map(([, , t]) => t);
-  return { score: Math.round((got / total) * 100), tips };
+  const main = checks.flatMap(([done, , , key]): ListingField[] => (key ? [{ key, done, main: true }] : []));
+  const rest = (kind === 'school' ? SCHOOL_REST : INSTITUTION_REST).map(([key, done]): ListingField => ({
+    key,
+    done: done(x),
+    main: false,
+  }));
+  return { score: Math.round((got / total) * 100), tips, fields: [...main, ...rest] };
 }
 
 /** Minimal CSV parser (quotes, escaped quotes, CRLF) for the programmes import. */

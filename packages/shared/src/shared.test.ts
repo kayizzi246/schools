@@ -220,7 +220,22 @@ describe('manage schemas', () => {
       },
       'school',
     );
-    expect(full).toEqual({ score: 100, tips: [] });
+    expect(full).toMatchObject({ score: 100, tips: [] });
+  });
+  it('lists every field, and the extra ones never lower the strength', () => {
+    const key = (k: string, x: object, kind: 'school' | 'institution' = 'school') =>
+      profileStrength({ photos: 0, hasCover: false, ...x }, kind).fields.find((f) => f.key === k);
+    const keys = profileStrength({ photos: 0, hasCover: false }, 'school').fields.map((f) => f.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toEqual(expect.arrayContaining(['logo', 'fees', 'facilities', 'results', 'video', 'name']));
+    expect(key('facilities', { otherFacilities: ['Chess room'] })).toEqual({
+      key: 'facilities',
+      done: true,
+      main: false,
+    });
+    expect(key('facilities', { facilities: 0, otherFacilities: [] })?.done).toBe(false);
+    expect(key('campuses', { campuses: 2 }, 'institution')?.done).toBe(true);
+    expect(profileStrength({ photos: 0, hasCover: false, unebRanking: 'x' }, 'school').score).toBe(0);
   });
 });
 

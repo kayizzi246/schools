@@ -314,6 +314,21 @@ test('moderator works the queue but cannot open super-admin pages', async ({ pag
   ).toBeVisible();
 });
 
+test('super admin downloads all schools with their phone numbers, from the home page and the list', async ({
+  page,
+}, info) => {
+  await login(page, '+256700000010');
+  for (const path of ['/dashboard/admin', '/dashboard/admin/schools']) {
+    await page.goto(path);
+    const button = page.getByRole('button', { name: 'Schools & numbers' });
+    await expect(button).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`${path.split('/').pop()}.png`) });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    expect(file.suggestedFilename()).toMatch(/^school-numbers-.*\.xlsx$/);
+  }
+});
+
 test('super admin sees reports and commission settings', async ({ page }) => {
   await login(page, '+256700000010');
   await page.goto('/dashboard/admin/plans');
@@ -484,7 +499,7 @@ test('super admin downloads the schools of the list in Excel', async ({ page }, 
   await login(page, '+256700000010');
   await page.goto('/dashboard/admin/schools?q=hillside');
   const file = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download these (Excel)' }).click();
+  await page.getByRole('button', { name: 'These, all details' }).click();
   expect((await file).suggestedFilename()).toMatch(/^schools-\d{4}-\d\d-\d\d\.xlsx$/);
   await page.screenshot({ path: info.outputPath('excel.png') });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

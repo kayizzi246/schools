@@ -39,7 +39,7 @@ export function PortalPhotos({
 }: {
   kind: Kind;
   /** In the pop-up of a step on the home page: just this part. */
-  only?: 'logo' | 'photos';
+  only?: 'logo' | 'photos' | 'video' | 'flier';
 }) {
   const { data, error, loading, reload, setData } = useListing(kind);
   const [busy, setBusy] = useState<string | null>(null);
@@ -159,7 +159,7 @@ export function PortalPhotos({
             !only && 'xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-5',
           )}
         >
-          {only !== 'photos' && (
+          {(!only || only === 'logo') && (
             <Panel title={only ? undefined : 'Logo'}>
               <div className="flex flex-wrap items-center gap-4 xl:flex-col xl:items-stretch">
                 <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-[18px] border border-line bg-white p-2 xl:mx-auto xl:size-40">
@@ -250,7 +250,7 @@ export function PortalPhotos({
             </Panel>
           )}
 
-          {only !== 'logo' && (
+          {(!only || only === 'photos') && (
             <Panel
               title={only ? undefined : 'Photos'}
               actions={
@@ -300,8 +300,8 @@ export function PortalPhotos({
           </UpgradeCard>
         )}
 
-        {!only && data.kind === 'school' && !locked && (
-          <Panel title="Flier / school profile">
+        {(!only || only === 'flier') && data.kind === 'school' && !locked && (
+          <Panel title={only ? undefined : 'Flier / school profile'}>
             <p className="mb-3 text-sm text-muted">PDF or picture. Parents can download it.</p>
             {data.profileDoc && (
               <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[9px] border border-line px-3 py-2">
@@ -366,8 +366,8 @@ export function PortalPhotos({
           </Panel>
         )}
 
-        {!only && data.kind === 'school' && !locked && (
-          <Panel title="School video">
+        {(!only || only === 'video') && data.kind === 'school' && !locked && (
+          <Panel title={only ? undefined : 'School video'}>
             <SchoolVideo data={data} reload={reload} act={act} />
           </Panel>
         )}

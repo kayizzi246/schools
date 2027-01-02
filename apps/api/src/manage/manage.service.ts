@@ -807,7 +807,16 @@ export class ManageService {
         where: { id },
         include: {
           _count: {
-            select: { photos: true, fees: true, admissions: true },
+            select: {
+              photos: true,
+              fees: true,
+              admissions: true,
+              facilities: true,
+              activities: true,
+              personnel: true,
+              results: true,
+              bursaries: true,
+            },
           },
           photos: { where: { isCover: true }, select: { id: true } },
         },
@@ -815,11 +824,9 @@ export class ManageService {
       return profileStrength(
         {
           ...s,
-          photos: s._count.photos,
+          ...s._count,
           photoLimit: photoLimit('school', s.planCode),
           hasCover: s.photos.length > 0,
-          fees: s._count.fees,
-          admissions: s._count.admissions,
         },
         'school',
       );
@@ -827,7 +834,7 @@ export class ManageService {
     const i = await this.prisma.institution.findUniqueOrThrow({
       where: { id },
       include: {
-        _count: { select: { photos: true } },
+        _count: { select: { photos: true, campuses: true, bursaries: true } },
         photos: { where: { isCover: true }, select: { id: true } },
       },
     });
@@ -837,7 +844,7 @@ export class ManageService {
     return profileStrength(
       {
         ...i,
-        photos: i._count.photos,
+        ...i._count,
         photoLimit: photoLimit('institution', i.planCode),
         hasCover: i.photos.length > 0,
         programmes,

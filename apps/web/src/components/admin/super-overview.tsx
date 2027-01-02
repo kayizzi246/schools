@@ -36,6 +36,7 @@ import { Badge } from '@/components/ui/badge';
 import { date, initials, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
+import { DownloadNumbers } from './download-numbers';
 
 /**
  * The super admin's home page (owner, 2026-12-19, after the "Promage" picture; richer since 2026-12-21): four number
@@ -98,7 +99,12 @@ export function SuperOverview() {
     <>
       <PageHeader
         title="Overview"
-        actions={<Filter label="Period" value={days} onChange={setDays} options={PERIODS} />}
+        actions={
+          <>
+            <DownloadNumbers />
+            <Filter label="Period" value={days} onChange={setDays} options={PERIODS} />
+          </>
+        }
       />
       <div className={cn('space-y-4 transition-opacity md:space-y-5', loading && 'opacity-60')}>
         <QuickTiles

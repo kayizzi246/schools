@@ -156,6 +156,24 @@ export const EXPORT_COLUMNS: ExportColumn[] = [
   { heading: 'Link', width: 46, fixed: true, value: (s, site) => `${site}/schools/${s.slug}` },
 ];
 
+/** Just the schools and how to reach them (owner, 2027-01-02: "download all schools and numbers"). */
+const NUMBERS = [
+  'School name',
+  'District',
+  'Address',
+  'Phone',
+  'Other phones',
+  'Bursar’s phone',
+  'Director’s phone',
+  'WhatsApp',
+  'Email',
+  'Status',
+  'Claimed',
+];
+export const NUMBER_COLUMNS = [ID_HEADING, ...NUMBERS].map((h) =>
+  EXPORT_COLUMNS.find((c) => c.heading === h)!,
+);
+
 const GREEN = 'FF14532D';
 const GREY = 'FF5B6774';
 /** exceljs has it, its types do not: one rule for a whole column. */
@@ -168,6 +186,7 @@ export async function writeSchools(
   total: number,
   districts: string[],
   site: string,
+  columns: ExportColumn[] = EXPORT_COLUMNS,
 ) {
   const wb = new ExcelJS.stream.xlsx.WorkbookWriter({
     stream: out,
@@ -175,7 +194,7 @@ export async function writeSchools(
     useSharedStrings: false,
   });
   const main = wb.addWorksheet('Schools', { views: [{ state: 'frozen', xSplit: 2, ySplit: 1 }] });
-  main.columns = EXPORT_COLUMNS.map((c) => ({
+  main.columns = columns.map((c) => ({
     header: c.heading,
     width: c.width,
     // Phones as text, or Excel drops the first 0.
@@ -185,16 +204,16 @@ export async function writeSchools(
   }));
   const head = main.getRow(1);
   head.height = 24;
-  EXPORT_COLUMNS.forEach((c, i) => {
+  columns.forEach((c, i) => {
     const cell = head.getCell(i + 1);
     cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: c.fixed ? GREY : GREEN } };
     cell.alignment = { vertical: 'middle' };
   });
   head.commit();
-  main.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: EXPORT_COLUMNS.length } };
+  main.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
 
-  const choices = EXPORT_COLUMNS.map((c) => (c.heading === 'District' ? districts : c.choices));
+  const choices = columns.map((c) => (c.heading === 'District' ? districts : c.choices));
   const lists = choices.filter((l) => l?.length) as string[][];
   let n = 0;
   choices.forEach((list, i) => {
@@ -207,13 +226,13 @@ export async function writeSchools(
       formulae: [`Lists!$${from}$2:$${from}$${list.length + 1}`],
       showErrorMessage: true,
       errorStyle: 'warning',
-      errorTitle: EXPORT_COLUMNS[i]!.heading,
+      errorTitle: columns[i]!.heading,
       error: 'This is not in the list. Choose from the list to be sure it is read.',
     });
   });
 
   for await (const page of pages)
-    for (const s of page) main.addRow(EXPORT_COLUMNS.map((c) => c.value(s, site))).commit();
+    for (const s of page) main.addRow(columns.map((c) => c.value(s, site))).commit();
   main.commit();
 
   const help = wb.addWorksheet('Help');
@@ -231,7 +250,7 @@ export async function writeSchools(
 
   const sheet = wb.addWorksheet('Lists');
   sheet.columns = lists.map(() => ({ width: 34 }));
-  const headings = EXPORT_COLUMNS.filter((_, i) => choices[i]?.length).map((c) => c.heading);
+  const headings = columns.filter((_, i) => choices[i]?.length).map((c) => c.heading);
   sheet.addRow(headings).commit();
   for (let r = 0; r < Math.max(...lists.map((l) => l.length)); r++)
     sheet.addRow(lists.map((l) => l[r] ?? null)).commit();

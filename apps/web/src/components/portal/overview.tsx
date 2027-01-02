@@ -4,31 +4,57 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Award,
   BadgeCheck,
   BadgePlus,
+  BookOpen,
   Building2,
   CalendarDays,
+  CaseUpper,
+  ChartColumn,
+  Check,
   ChevronRight,
-  Circle,
+  Church,
   ClipboardList,
+  Crown,
   ExternalLink,
   Eye,
   FileText,
+  Flag,
+  Gift,
   Globe,
   GraduationCap,
+  HandCoins,
+  Hash,
   Heart,
   Image,
   ImagePlus,
   Inbox,
+  Landmark,
+  Library,
   Mail,
   MapPin,
+  MapPinned,
+  MessageCircle,
+  Newspaper,
+  NotebookText,
   Phone,
+  PhoneCall,
+  PlayCircle,
   Plus,
   Rocket,
+  School,
+  Shapes,
+  Signpost,
   Star,
+  Tags,
+  Trophy,
+  Users,
+  Volleyball,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { schoolPlan, type FieldKey, type ListingField, type ListingPlanCode } from '@edu/shared';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { actingId } from '@/lib/acting';
@@ -41,73 +67,105 @@ import { Badge } from '@/components/ui/badge';
 import { EMPTY, ago, initials, label } from '@/lib/format';
 import { plansDue } from '@/lib/plans-first';
 import { useApi } from '@/lib/use-api';
+import { cn } from '@/lib/utils';
 import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
 import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
-import { StepDialog } from './step-dialog';
+import { LOCK, StepDialog } from './step-dialog';
 import { UpgradeCard } from './plan-lock';
 import { base, type Kind, type Overview } from './types';
 
-/** A friendly icon for each publish step, read from its text. */
-function stepIcon(tip: string): LucideIcon {
-  const t = tip.toLowerCase();
-  if (/logo/.test(t)) return BadgePlus;
-  if (/cover/.test(t)) return ImagePlus;
-  if (/photo/.test(t)) return Image;
-  if (/description/.test(t)) return FileText;
-  if (/phone/.test(t)) return Phone;
-  if (/email/.test(t)) return Mail;
-  if (/website/.test(t)) return Globe;
-  if (/location|map/.test(t)) return MapPin;
-  if (/address/.test(t)) return MapPin;
-  if (/faith|ownership/.test(t)) return Building2;
-  if (/year|founded/.test(t)) return CalendarDays;
-  if (/fees/.test(t)) return Wallet;
-  if (/admission/.test(t)) return ClipboardList;
-  if (/programme/.test(t)) return GraduationCap;
-  return Circle;
-}
+/** Every step: its name and icon. The forms behind them are in step-dialog.tsx. */
+const STEP: Record<FieldKey, [name: string, icon: LucideIcon]> = {
+  logo: ['Logo', BadgePlus],
+  photos: ['Photos', Image],
+  phone: ['Phone', Phone],
+  email: ['Email', Mail],
+  website: ['Website', Globe],
+  map: ['Location', MapPin],
+  fees: ['Fees', Wallet],
+  address: ['Address', Signpost],
+  faith: ['Faith', Church],
+  ownership: ['Ownership', Landmark],
+  admissions: ['Admissions', ClipboardList],
+  about: ['Description', FileText],
+  founded: ['Year founded', CalendarDays],
+  programmes: ['3 programmes', GraduationCap],
+  facilities: ['Facilities', Building2],
+  activities: ['Activities & games', Volleyball],
+  staff: ['Staff', Users],
+  morePhones: ['More phones', PhoneCall],
+  bursaries: ['Bursaries', HandCoins],
+  offers: ['Bursary offers', Gift],
+  unebCentre: ['UNEB number', Hash],
+  unebRanking: ['UNEB ranking', Trophy],
+  subjects: ['Subjects', BookOpen],
+  results: ['UNEB results', ChartColumn],
+  whatsapp: ['WhatsApp', MessageCircle],
+  video: ['Video', PlayCircle],
+  flier: ['Flier', Newspaper],
+  name: ['Name', School],
+  type: ['Type', Shapes],
+  category: ['Category', Tags],
+  curriculum: ['Curriculum', NotebookText],
+  district: ['District', MapPinned],
+  country: ['Country', Flag],
+  shortName: ['Short name', CaseUpper],
+  awards: ['Awards', Award],
+  units: ['Academic units', Library],
+  students: ['Students', Users],
+  accreditation: ['Accreditation', BadgeCheck],
+  campuses: ['Campuses', MapPinned],
+};
 
-/** The step in two or three words. */
-function stepName(tip: string) {
-  const t = tip.toLowerCase();
-  if (/logo/.test(t)) return 'Logo';
-  if (/cover/.test(t)) return 'Cover photo';
-  if (/photo/.test(t)) return 'Photos';
-  if (/description/.test(t)) return 'Description';
-  if (/phone/.test(t)) return 'Phone';
-  if (/email/.test(t)) return 'Email';
-  if (/website/.test(t)) return 'Website';
-  if (/location|map/.test(t)) return 'Location';
-  if (/year|founded/.test(t)) return 'Year founded';
-  if (/fees/.test(t)) return 'Fees';
-  if (/address/.test(t)) return 'Address';
-  if (/faith/.test(t)) return 'Faith';
-  if (/ownership/.test(t)) return 'Ownership';
-  if (/admission/.test(t)) return 'Admissions';
-  if (/programme/.test(t)) return '3 programmes';
-  return tip;
-}
+type Step = ListingField & { locked: boolean };
+/** What is missing first, then what a higher plan adds, then what is filled in already. */
+const stepsOf = (kind: Kind, plan: string, fields: ListingField[]): Step[] => {
+  const all = fields.map((f) => {
+    const lock = LOCK[f.key];
+    const locked = Boolean(lock && kind === 'school' && !schoolPlan(plan as ListingPlanCode)[lock.feature]);
+    return { ...f, locked };
+  });
+  const rank = (s: Step) => (s.locked ? 1 : s.done ? 2 : 0);
+  return all.sort((a, b) => rank(a) - rank(b));
+};
 
-/** One thing still missing on the page: opens a pop-up to fill it in (owner, 2027-01-02; before: another page). */
-function TipTile({ tip: t, onOpen }: { tip: string; onOpen: (tip: string) => void }) {
-  const Icon = stepIcon(t);
+/** One thing on the page: opens a pop-up to fill it in or change it (owner, 2027-01-02; before: another page). */
+function StepTile({ step, onOpen }: { step: Step; onOpen: (s: Step) => void }) {
+  const [name, Icon] = STEP[step.key];
+  const done = step.done && !step.locked;
+  const End = step.locked ? Crown : done ? Check : Plus;
   return (
     <li>
       <button
         type="button"
-        title={t}
         aria-haspopup="dialog"
-        onClick={() => onOpen(t)}
-        className="step-tile group w-full cursor-pointer text-left"
+        aria-label={`${name}${done ? ', done' : step.locked ? ', in a higher plan' : ''}`}
+        onClick={() => onOpen(step)}
+        className={cn(
+          // Phones: the mark in the corner, and the name on a line of its own.
+          'step-tile group w-full cursor-pointer text-left max-sm:flex-wrap max-sm:content-center max-sm:justify-between',
+          done && 'is-done',
+        )}
       >
-        <span className="dash-tint grid size-11 shrink-0 place-items-center rounded-[12px]" aria-hidden>
+        <span
+          className="dash-tint grid size-11 shrink-0 place-items-center rounded-[12px] max-sm:size-9"
+          aria-hidden
+        >
           <Icon className="size-5" strokeWidth={1.75} />
         </span>
-        <span className="min-w-0 flex-1 text-[16px] leading-tight font-bold text-ink">{stepName(t)}</span>
-        <Plus
-          className="size-5 shrink-0 text-orange-text transition-transform max-sm:hidden group-hover:rotate-90 motion-reduce:transition-none"
+        <span className="min-w-0 flex-1 text-[16px] leading-tight font-bold text-ink max-sm:order-last max-sm:basis-full">
+          {name}
+        </span>
+        <End
+          className={cn(
+            'size-5 shrink-0',
+            done ? 'text-ok' : 'text-orange-text',
+            !done &&
+              !step.locked &&
+              'transition-transform group-hover:rotate-90 motion-reduce:transition-none',
+          )}
           aria-hidden
         />
       </button>
@@ -152,7 +210,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useApi<Overview>(`/manage/${kind}/overview`);
   const sub = useSubmit();
   /** The step that is open in the pop-up. */
-  const [step, setStep] = useState<string | null>(null);
+  const [step, setStep] = useState<Step | null>(null);
   const b = base(kind);
   const noun = kind === 'school' ? 'school' : 'institution';
   const router = useRouter();
@@ -187,6 +245,12 @@ export function PortalOverview({ kind }: { kind: Kind }) {
   const helping = Boolean(actingId());
   const { listing, kpis, strength } = data;
   const live = listing.status === 'VERIFIED';
+  // What the super admin adds is free, whatever the plan.
+  const steps = stepsOf(kind, helping ? 'FEATURED' : listing.planCode, strength.fields);
+  const mine = steps.filter((s) => !s.locked);
+  const left = mine.filter((s) => !s.done).length;
+  const filled = mine.length ? 1 - left / mine.length : 0;
+  const wanted = steps.filter((s) => s.main && !s.done).slice(0, 3);
   const publicHref = `/${kind === 'school' ? 'schools' : 'institutions'}/${listing.slug}`;
   // Not online yet: show the few steps to publish first, with what is still missing.
   const toPublish = listing.status === 'DRAFT' || listing.status === 'REJECTED';
@@ -200,8 +264,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
       {step && (
         <StepDialog
           kind={kind}
-          tip={step}
-          title={stepName(step)}
+          field={step.key}
+          locked={step.locked}
+          title={STEP[step.key][0]}
           onClose={() => {
             setStep(null);
             sub.setError(null);
@@ -247,16 +312,16 @@ export function PortalOverview({ kind }: { kind: Kind }) {
               <div className="min-w-0">
                 <h2 className="text-[23px] leading-tight text-ink md:text-[29px]">Put your {noun} online</h2>
                 <p className="mt-1.5 text-[15.5px] text-muted tabular-nums">
-                  {strength.tips.length
-                    ? `${strength.tips.length} ${strength.tips.length === 1 ? 'step' : 'steps'} left`
+                  {left
+                    ? `${mine.length - left} of ${mine.length} filled in`
                     : helping
                       ? 'All done. Put it online.'
                       : 'All done. Send it to us.'}
                 </p>
               </div>
-              <Rings size={84} rings={[{ value: strength.score / 100, color: '#22a559' }]}>
+              <Rings size={84} rings={[{ value: filled, color: '#22a559' }]}>
                 <span className="text-[18px] leading-none font-extrabold text-ink tabular-nums">
-                  <RollNumber value={strength.score} />%
+                  <RollNumber value={Math.round(filled * 100)} />%
                 </span>
               </Rings>
             </div>
@@ -266,16 +331,11 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 {listing.rejectionReason}
               </p>
             )}
-            {strength.tips.length > 0 && (
-              <ul
-                className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
-                aria-label="Steps left"
-              >
-                {strength.tips.map((t) => (
-                  <TipTile key={t} tip={t} onOpen={setStep} />
-                ))}
-              </ul>
-            )}
+            <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" aria-label="Your page">
+              {steps.map((s) => (
+                <StepTile key={s.key} step={s} onOpen={setStep} />
+              ))}
+            </ul>
 
             {!helping && (
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -287,7 +347,9 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   <Rocket className="size-5" aria-hidden />
                   {sub.pending ? 'Sending…' : 'Send for checking'}
                 </Button>
-                <span className="text-[14.5px] text-muted">Takes about 2 days</span>
+                <span className="text-[14.5px] text-muted">
+                  You can add the rest later. Checking takes about 2 days.
+                </span>
               </div>
             )}
             <FormAlert>{sub.error}</FormAlert>
@@ -352,14 +414,14 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 </KpiGrid>
               </section>
 
-              {live && strength.tips.length > 0 && (
+              {live && wanted.length > 0 && (
                 <section aria-labelledby="missing-title">
                   <h2 id="missing-title" className="mb-3 text-[20px] leading-tight md:text-[23px]">
                     Parents look for this
                   </h2>
                   <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                    {strength.tips.slice(0, 3).map((t) => (
-                      <TipTile key={t} tip={t} onOpen={setStep} />
+                    {wanted.map((s) => (
+                      <StepTile key={s.key} step={s} onOpen={setStep} />
                     ))}
                   </ul>
                 </section>

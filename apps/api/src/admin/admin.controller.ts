@@ -248,7 +248,10 @@ export class AdminController {
       .send(file);
   }
 
-  /** Every school (or those of the list's filters) in one Excel file, to fill in and upload again. */
+  /**
+   * Every school (or those of the list's filters) in one Excel file, to fill in and upload again. `numbers=1`: only
+   * the names and the phone numbers.
+   */
   @Get('schools/export')
   @Auth('SUPER_ADMIN')
   async exportSchools(
@@ -261,7 +264,7 @@ export class AdminController {
       'Content-Disposition': 'attachment; filename="schools.xlsx"',
       'Cache-Control': 'no-store',
     });
-    await this.schools.exportTo(user, adminSchoolList.parse(query), res);
+    await this.schools.exportTo(user, adminSchoolList.parse(query), res, query.numbers === '1');
   }
 
   /** Read an Access file, or a PDF / Excel table of schools, and show what would be added. Writes nothing. */

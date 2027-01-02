@@ -32,6 +32,7 @@ import { ADMIN_SCHOOLS } from '@/lib/acting';
 import { label, ugx } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { downloadFile } from '@/lib/download';
+import { DownloadNumbers } from './download-numbers';
 import { cn } from '@/lib/utils';
 import { Pager } from './admin-pages';
 import { DeleteListing } from './delete-listing';
@@ -130,9 +131,10 @@ export function AdminSchools() {
         intro="Find a school and edit everything on its page."
         actions={
           <>
+            <DownloadNumbers query={query} label={filtered ? 'These numbers (Excel)' : 'Schools & numbers'} />
             <Button variant="outline" onClick={() => void download()} disabled={saving || !data?.total}>
               <Download className="size-4" aria-hidden />
-              {saving ? 'Preparing…' : filtered ? 'Download these (Excel)' : 'Download Excel'}
+              {saving ? 'Preparing…' : filtered ? 'These, all details' : 'All details (Excel)'}
             </Button>
             <Link href={`${ADMIN_SCHOOLS}/upload`} className={buttonVariants({ variant: 'outline' })}>
               <Upload className="size-4" aria-hidden /> Upload

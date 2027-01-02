@@ -21,6 +21,8 @@ import type { Activity, ExamResult, Person } from './types';
 import { PlanGate } from './plan-lock';
 import { useListing } from './use-listing';
 
+/** In the pop-up of a step on the home page: it closes when saved, and starts with a first line to fill in. */
+type InPopup = { onSaved?: () => void };
 type Errors = Record<string, string>;
 const issues = (e: { issues: { path: PropertyKey[]; message: string }[] }): Errors =>
   Object.fromEntries(e.issues.map((i) => [i.path.join('.'), i.message]));
@@ -37,13 +39,19 @@ function useListEditor() {
 // ───────────────────────── personnel ─────────────────────────
 
 /** "School personnel": head teacher, deputy, director of studies … with a photo and a short caption. */
-export function SchoolPersonnel() {
+export function SchoolPersonnel({ onSaved }: InPopup) {
+  const popup = Boolean(onSaved);
   const { data, error, loading, reload } = useListing('school');
   const [items, setItems] = useState<Person[]>([]);
   const ed = useListEditor();
   useEffect(() => {
-    if (data) setItems(data.personnel);
-  }, [data]);
+    if (data)
+      setItems(
+        popup && !data.personnel.length
+          ? [{ name: '', title: '', caption: null, photoKey: null, photoUrl: null }]
+          : data.personnel,
+      );
+  }, [data, popup]);
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind="school" error={error} retry={reload} />;
 
@@ -62,6 +70,7 @@ export function SchoolPersonnel() {
     ed.setErrs({});
     const ok = await ed.run(() => api('/manage/school/personnel', { method: 'PUT', json: check.data }));
     if (ok) {
+      if (onSaved) return onSaved();
       ed.setDone('Saved. The people are on your school page now.');
       await reload();
     }
@@ -226,13 +235,17 @@ function PersonPhoto({
 // ───────────────────────── co-curricular activities & games ─────────────────────────
 
 /** Activities with a fee per term (empty = free), and games (always free). */
-export function SchoolActivities() {
+export function SchoolActivities({ onSaved }: InPopup) {
+  const popup = Boolean(onSaved);
   const { data, error, loading, reload } = useListing('school');
   const [items, setItems] = useState<Activity[]>([]);
   const ed = useListEditor();
   useEffect(() => {
-    if (data) setItems(data.activities);
-  }, [data]);
+    if (data)
+      setItems(
+        popup && !data.activities.length ? [{ kind: 'ACTIVITY', name: '', feeUGX: '' }] : data.activities,
+      );
+  }, [data, popup]);
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind="school" error={error} retry={reload} />;
 
@@ -251,6 +264,7 @@ export function SchoolActivities() {
     ed.setErrs({});
     const ok = await ed.run(() => api('/manage/school/activities', { method: 'PUT', json: check.data }));
     if (ok) {
+      if (onSaved) return onSaved();
       ed.setDone('Saved. Activities and games are on your school page now.');
       await reload();
     }
@@ -341,23 +355,24 @@ export function SchoolActivities() {
 
 // ───────────────────────── UNEB performance ─────────────────────────
 
+const blankResult = (taught: unknown): ExamResult => {
+  const levels = (taught as string[] | undefined) ?? [];
+  const exam = levels.includes('A_LEVEL') ? 'UACE' : levels.includes('O_LEVEL') ? 'UCE' : 'PLE';
+  return { exam, year: year - 1, candidates: '', firstGrades: '' };
+};
+
 /** UNEB results per exam and year: candidates and first grades. Live straight away (no review). */
-export function SchoolResults() {
+export function SchoolResults({ onSaved }: InPopup) {
+  const popup = Boolean(onSaved);
   const { data, error, loading, reload } = useListing('school');
   const [items, setItems] = useState<ExamResult[]>([]);
   const ed = useListEditor();
   useEffect(() => {
-    if (data) setItems(data.results);
-  }, [data]);
+    if (data) setItems(popup && !data.results.length ? [blankResult(data.profile.levels)] : data.results);
+  }, [data, popup]);
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind="school" error={error} retry={reload} />;
 
-  const levels = (data.profile.levels as string[] | undefined) ?? [];
-  const defaultExam: ExamResult['exam'] = levels.includes('A_LEVEL')
-    ? 'UACE'
-    : levels.includes('O_LEVEL')
-      ? 'UCE'
-      : 'PLE';
   const update = (i: number, patch: Partial<ExamResult>) =>
     setItems(items.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const save = async () => {
@@ -379,6 +394,7 @@ export function SchoolResults() {
     ed.setErrs({});
     const ok = await ed.run(() => api('/manage/school/results', { method: 'PUT', json: check.data }));
     if (ok) {
+      if (onSaved) return onSaved();
       ed.setDone('Saved. Results are on your school page now.');
       await reload();
     }
@@ -437,12 +453,7 @@ export function SchoolResults() {
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() =>
-                setItems([...items, { exam: defaultExam, year: year - 1, candidates: '', firstGrades: '' }])
-              }
-            >
+            <Button variant="outline" onClick={() => setItems([...items, blankResult(data.profile.levels)])}>
               <Plus className="size-4" aria-hidden /> Add a year
             </Button>
             <Button onClick={() => void save()} disabled={ed.pending}>

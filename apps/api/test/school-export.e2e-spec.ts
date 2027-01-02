@@ -62,6 +62,30 @@ describe('Excel download of the schools (e2e)', () => {
       memberships: { create: { userId: user.id, role: 'STAFF' } },
     });
 
+    // Names and phone numbers only (owner, 2027-01-02).
+    const short = await admin
+      .get('/admin/schools/export?q=Zz%20Excel&numbers=1')
+      .buffer(true)
+      .parse((r, done) => {
+        const parts: Buffer[] = [];
+        r.on('data', (c: Buffer) => parts.push(c));
+        r.on('end', () => done(null, Buffer.concat(parts)));
+      })
+      .expect(200);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(short.body as ArrayBuffer);
+    const sheet = book.getWorksheet('Schools')!;
+    expect(sheet.rowCount).toBe(4);
+    const titles = (sheet.getRow(1).values as string[]).slice(1);
+    expect(titles).toEqual(
+      expect.arrayContaining(['School name', 'Phone', 'Other phones', 'Director’s phone']),
+    );
+    expect(titles).not.toContain('Curriculum');
+    const mine = [2, 3, 4].map((n) => (sheet.getRow(n).values as unknown[]).slice(1));
+    expect(mine.find((r) => r[1] === plain.name)).toEqual(
+      expect.arrayContaining(['0772000401', '0772000409']),
+    );
+
     const res = await admin
       .get('/admin/schools/export?q=Zz%20Excel')
       .buffer(true)

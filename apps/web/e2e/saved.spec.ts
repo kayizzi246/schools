@@ -105,14 +105,15 @@ test('the heart shows how many items are saved', async ({ page }) => {
   } else await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveText('');
 });
 
-test('logged out, the panel asks to log in and comes back to it', async ({ page }) => {
+test('logged out, the panel asks for the phone number on the same page', async ({ page }) => {
   await mock(page, false);
   await page.goto('/how-it-works');
   const panel = await openPanel(page);
-  await expect(panel.getByRole('link', { name: 'Log in' })).toHaveAttribute(
-    'href',
-    `/login?next=${encodeURIComponent('/how-it-works#saved')}`,
-  );
+  await panel.getByRole('button', { name: 'Use my phone number' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'See what you saved' }).getByLabel('Phone number'),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/how-it-works$/);
 });
 
 test('the old saved page address opens the panel on the home page', async ({ page }) => {
@@ -120,4 +121,60 @@ test('the old saved page address opens the panel on the home page', async ({ pag
   await page.goto('/dashboard/shortlist');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('dialog', { name: 'Saved' })).toBeVisible();
+});
+
+test('a heart without an account: phone and SMS code in a pop-up, then it is saved, on the same page', async ({
+  page,
+}) => {
+  // The API is answered here, with SMS on, so the code step is tried too and no real SMS goes out.
+  let inside = false;
+  const saved: string[] = [];
+  const json = (body: unknown, status = 200) => ({
+    status,
+    headers: cors,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  });
+  const me = { id: 'u9', name: 'Parent', phone: '+256772123456', role: 'LEARNER', memberships: [] };
+  await page.route(`${API}/auth/refresh`, (r) => r.fulfill(json({}, 401)));
+  await page.route(`${API}/auth/providers`, (r) => r.fulfill(json({ sms: true, pass: false })));
+  await page.route(`${API}/me`, (r) => r.fulfill(inside ? json(me) : json({}, 401)));
+  await page.route(`${API}/access/phone`, (r) =>
+    r.fulfill(json({ phone: '+256772123456', masked: '0772 *** 456' })),
+  );
+  await page.route(`${API}/access/phone/verify`, async (r) => {
+    if (r.request().method() === 'POST') {
+      inside = true;
+      await page.context().addCookies([{ name: 'sp_in', value: '1', domain: 'localhost', path: '/' }]);
+    }
+    await r.fulfill(json({ user: me }));
+  });
+  await page.route(`${API}/shortlist/ids`, (r) => r.fulfill(json(saved)));
+  await page.route(`${API}/shortlist/toggle`, async (r) => {
+    if (r.request().method() === 'POST')
+      saved.push((r.request().postDataJSON() as { targetId: string }).targetId);
+    await r.fulfill(json({ shortlisted: true }));
+  });
+
+  await page.goto('/schools/primary');
+  const heart = page
+    .getByTestId('result-card')
+    .nth(1)
+    .getByRole('button', { name: /^Saved?$/ });
+  const ask = page.getByRole('dialog', { name: 'Save this school' });
+  // Closed without a number: nothing is saved.
+  await heart.click();
+  await ask.getByRole('button', { name: 'Close' }).click();
+  await expect(ask).toBeHidden();
+
+  await heart.click();
+  await ask.getByLabel('Phone number').fill('0772123456');
+  await ask.getByRole('button', { name: 'Send me a code' }).click();
+  const code = page.getByRole('dialog', { name: 'Enter the SMS code' });
+  await code.getByLabel('Code').fill('123456');
+  await code.getByRole('button', { name: 'Continue' }).click();
+  await expect(code).toBeHidden();
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/schools\/primary$/);
+  expect(saved).toHaveLength(1);
 });

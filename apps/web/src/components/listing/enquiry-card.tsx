@@ -3,9 +3,9 @@
 import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { CheckCircle2, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { maskPhone, normalizeUgPhone } from '@edu/shared';
+import { PhoneDialog } from '@/components/access/phone-dialog';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Dropdown } from '@/components/dashboard/dropdown';
@@ -31,7 +31,6 @@ type Step = 'form' | 'otp' | 'done';
 
 export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget; compact?: boolean }) {
   const { user, loading, reload } = useAuth();
-  const path = usePathname();
   const [step, setStep] = useState<Step>('form');
   const [form, setForm] = useState({
     name: '',
@@ -43,6 +42,7 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
   const [code, setCode] = useState('');
   const [phoneE164, setPhoneE164] = useState('');
   const [exists, setExists] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { pending, error, run, setError } = useSubmit();
 
@@ -180,12 +180,9 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
             {exists && (
               <FormAlert tone="info">
                 You already have an account with this number.{' '}
-                <Link
-                  href={`/login?next=${encodeURIComponent(path + '#enquire')}`}
-                  className="font-semibold underline"
-                >
-                  Log in to send your enquiry
-                </Link>
+                <button type="button" onClick={() => setAsking(true)} className="font-semibold underline">
+                  Get a code and send it
+                </button>
               </FormAlert>
             )}
             <div>
@@ -281,6 +278,16 @@ export function EnquiryCard({ target, compact = false }: { target: EnquiryTarget
           </div>
         )}
       </CardBody>
+      <PhoneDialog
+        open={asking}
+        why="We text you a code. Then your message goes."
+        onClose={() => setAsking(false)}
+        onDone={() => {
+          setAsking(false);
+          setExists(false);
+          void sendEnquiry();
+        }}
+      />
     </Card>
   );
 }

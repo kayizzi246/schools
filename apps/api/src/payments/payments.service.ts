@@ -430,7 +430,9 @@ export class PaymentsService {
 
   /** A pass bought while another is still running starts when that one ends (passes add up). */
   private async fulfilPass(tx: Tx, order: Order) {
-    const pass = await tx.accessPass.findUniqueOrThrow({ where: { id: order.accessPassId! } });
+    // The person was deleted while the payment was open: the money is recorded, there is no pass to start.
+    if (!order.accessPassId) return;
+    const pass = await tx.accessPass.findUniqueOrThrow({ where: { id: order.accessPassId } });
     const days = PASS_PLANS.find((p) => p.code === pass.plan)!.days;
     const now = new Date();
     const last = await tx.accessPass.findFirst({
@@ -448,6 +450,7 @@ export class PaymentsService {
       include: {
         items: { include: { material: { select: { title: true, slug: true } } } },
         accessPass: true,
+        user: { select: { deletedAt: true } },
         subscription: {
           include: {
             plan: true,
@@ -490,13 +493,15 @@ export class PaymentsService {
               : '/dashboard',
       ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : pass ? 'Find schools' : 'View plan',
     };
-    await this.notify.send({
-      userId: order.userId,
-      template: 'receipt',
-      // Schools sign up without an email: a plan is worth an SMS (the reference helps when they call us).
-      channels: order.type === 'SUBSCRIPTION' ? ['email', 'inApp', 'sms'] : ['email', 'inApp'],
-      data: receipt,
-    });
+    // Somebody who was deleted meanwhile has no phone or email any more.
+    if (!order.user.deletedAt)
+      await this.notify.send({
+        userId: order.userId,
+        template: 'receipt',
+        // Schools sign up without an email: a plan is worth an SMS (the reference helps when they call us).
+        channels: order.type === 'SUBSCRIPTION' ? ['email', 'inApp', 'sms'] : ['email', 'inApp'],
+        data: receipt,
+      });
     // The whole team sees it in the dashboard, whoever paid, e.g. the super admin (owner, 2026-12-29).
     const sub = order.subscription;
     if (sub?.schoolId || sub?.institutionId) {

@@ -96,7 +96,7 @@ describe('Admin deletes (e2e)', () => {
     await person('LEARNER', p.phone);
   });
 
-  it('keeps payments and answers to parents, without the name; an open payment waits', async () => {
+  it('keeps payments and answers to parents, without the name', async () => {
     const admin = await loginAs(app, sms, '+256700000010');
     const school = await newSchool('Answers');
     const parent = await person();
@@ -132,7 +132,6 @@ describe('Admin deletes (e2e)', () => {
         orders: { connect: { id: order.id } },
       },
     });
-    await admin.delete(`/admin/users/${parent.id}`).expect(409);
     await prisma.order.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: new Date() } });
     await admin.delete(`/admin/users/${parent.id}`).expect(200);
 

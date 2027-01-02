@@ -8,7 +8,14 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ImageOrPlaceholder } from '@/components/ui/placeholder-image';
 import { openCompare } from '@/lib/compare-store';
 import { label, labels, ugx } from '@/lib/format';
-import { OPEN_SAVED, SAVED_HASH, toggleSaved, useSavedCount, type SavedType } from '@/lib/saved-store';
+import {
+  askPhone,
+  OPEN_SAVED,
+  SAVED_HASH,
+  toggleSaved,
+  useSavedCount,
+  type SavedType,
+} from '@/lib/saved-store';
 import { useApi } from '@/lib/use-api';
 import { CompareButton } from './compare-button';
 
@@ -195,17 +202,13 @@ function SavedContent({ onClose }: { onClose: () => void }) {
   const [failed, setFailed] = useState(false);
 
   if (!authLoading && !user) {
-    const back = window.location.pathname + window.location.search + SAVED_HASH;
     return (
       <div className={message}>
-        <p>Log in to see the schools, courses and materials you saved.</p>
-        <Link
-          href={`/login?next=${encodeURIComponent(back)}`}
-          onClick={onClose}
-          className={buttonVariants({ variant: 'navy' })}
-        >
-          Log in
-        </Link>
+        <p>Your schools, courses and materials, on any phone.</p>
+        {/* On top of this panel; the list shows as soon as the code is right. */}
+        <Button variant="navy" onClick={() => askPhone()}>
+          Use my phone number
+        </Button>
       </div>
     );
   }

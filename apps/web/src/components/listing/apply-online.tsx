@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ClipboardList, LockKeyhole, Pencil, Send, X } from 'lucide-react';
 import { schoolApplicationSchema } from '@edu/shared';
+import { PhoneDialog } from '@/components/access/phone-dialog';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Dropdown } from '@/components/dashboard/dropdown';
@@ -146,7 +145,6 @@ export function ApplyOnline({
   const heading = useRef<HTMLHeadingElement>(null);
   const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
-  const path = usePathname();
   const draftKey = `apply:${schoolId}`;
   const empty: Form = {
     childName: '',
@@ -164,6 +162,7 @@ export function ApplyOnline({
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
+  const [asking, setAsking] = useState(false);
   const { pending, error, run, setError } = useSubmit();
 
   // Back from the log-in page (#apply) the form opens by itself, with what was typed before.
@@ -196,7 +195,8 @@ export function ApplyOnline({
   }, [open]);
 
   useEffect(() => {
-    if (user && !f.parentName) setF((x) => ({ ...x, parentName: user.name }));
+    // "Parent" is the name of an account made with only a phone number.
+    if (user && user.name !== 'Parent' && !f.parentName) setF((x) => ({ ...x, parentName: user.name }));
     // Only fill it in once: a parent may empty the field to type another name.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -351,7 +351,7 @@ export function ApplyOnline({
                   tabIndex={-1}
                   className="mt-1 text-[23px] leading-tight font-[800] tracking-[-0.02em] text-ink outline-none sm:text-[26px]"
                 >
-                  {done ? 'Application sent' : form ? STEPS[step]!.title : 'Log in to apply'}
+                  {done ? 'Application sent' : form ? STEPS[step]!.title : 'Your phone number first'}
                 </h2>
               </div>
               <button
@@ -427,15 +427,16 @@ export function ApplyOnline({
             ) : !user ? (
               <div className="pb-2">
                 <p className="text-[16px] leading-relaxed text-ink">
-                  The school needs your confirmed phone number to answer you. An account is free, and you come
-                  straight back to this form.
+                  The school calls you on your phone number. We text you a code, then you fill in the form.
+                  Free.
                 </p>
-                <Link
-                  href={`/login?next=${encodeURIComponent(`${path}#apply`)}`}
-                  className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-orange px-4 font-bold text-on-orange hover:bg-orange-hover"
+                <button
+                  type="button"
+                  onClick={() => setAsking(true)}
+                  className="mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[10px] bg-orange px-4 font-bold text-on-orange hover:bg-orange-hover"
                 >
-                  Log in or create an account
-                </Link>
+                  Use my phone number
+                </button>
               </div>
             ) : (
               <div
@@ -653,6 +654,13 @@ export function ApplyOnline({
           )}
         </form>
       </dialog>
+      {/* Over the form, which goes on as soon as the code is right (owner, 2027-01-02; before: the log-in page). */}
+      <PhoneDialog
+        open={asking}
+        why="We text you a code. Then you fill in the form."
+        onClose={() => setAsking(false)}
+        onDone={() => setAsking(false)}
+      />
     </>
   );
 }

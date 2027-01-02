@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { RatingsService } from '../engagement/ratings.service';
@@ -42,10 +42,8 @@ export class AdminUsersService {
         },
       });
       if (!u) throw new NotFoundException('User not found');
-      // The money could still arrive, and what it pays for goes to this account. Unpaid orders close after 48 h.
-      if (await tx.order.count({ where: { userId: id, status: 'PENDING' } }))
-        throw new ConflictException('A payment of this person is still open. Try again in two days.');
-
+      // An open payment does not stop it (owner, 2027-01-02; before: wait two days). The order stays, so money that
+      // still arrives is recorded: a school's plan still starts, a pass has nobody to go to (PaymentsService).
       const answers = await tx.enquiryMessage.count({
         where: { authorId: id, enquiry: { senderId: { not: id } } },
       });

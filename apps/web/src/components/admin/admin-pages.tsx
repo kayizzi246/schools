@@ -176,6 +176,8 @@ interface UserRow {
   runs: string[];
   /** Paid orders. */
   paid: number;
+  /** A payment that is not finished. */
+  openPayment?: boolean;
 }
 /** What the super admin should know before deleting this person. */
 function beforeDelete(u: UserRow) {
@@ -183,6 +185,8 @@ function beforeDelete(u: UserRow) {
     u.runs.length > 0 && `${u.runs.join(', ')} stays online, without this person.`,
     u.paid > 0 &&
       `The records of ${u.paid === 1 ? 'their payment' : `their ${u.paid} payments`} stay, without the name. A pass they paid for ends.`,
+    u.openPayment &&
+      'They started a payment that is not finished. You can delete anyway: if the money still comes, you see it in Reports, under Payment reconciliation.',
   ]
     .filter(Boolean)
     .join(' ');

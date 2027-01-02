@@ -187,6 +187,27 @@ describe('Payments (e2e)', () => {
     expect(await prisma.libraryItem.count({ where: { userId: user.id, materialId: m!.id } })).toBe(1);
   });
 
+  it('a person is deleted with an open payment; money that still comes is recorded and nobody is texted', async () => {
+    const { agent, user } = await newLearner();
+    const r = await agent.post('/access/buy').send({ plan: 'DAY' }).expect(201);
+    const payment = await prisma.payment.findFirstOrThrow({ where: { order: { userId: user.id } } });
+    expect(r.body).toBeDefined();
+    const admin = await loginAs(app, sms, SUPER);
+    const list = await admin.get('/admin/users').query({ q: user.phone }).expect(200);
+    expect(list.body.items[0]).toMatchObject({ id: user.id, openPayment: true });
+    await admin.delete(`/admin/users/${user.id}`).expect(200);
+
+    pesapal.settle(payment.trackingId!, 'COMPLETED');
+    await request(app.getHttpServer())
+      .post('/payments/ipn')
+      .send({ OrderTrackingId: payment.trackingId, OrderMerchantReference: payment.merchantRef })
+      .expect(200);
+    expect(
+      await prisma.order.findUniqueOrThrow({ where: { id: payment.orderId }, include: { payments: true } }),
+    ).toMatchObject({ status: 'PAID', accessPassId: null, payments: [{ status: 'COMPLETED' }] });
+    expect(await prisma.notification.count({ where: { userId: user.id } })).toBe(0);
+  });
+
   it('school plan: pay → Standard; renewal queues after the current term; reminders; expiry → Free', async () => {
     const owner = await loginAs(app, sms, SCHOOL_OWNER);
     const school = await prisma.school.findFirstOrThrow({

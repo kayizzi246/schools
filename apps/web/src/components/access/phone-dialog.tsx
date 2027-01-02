@@ -20,11 +20,14 @@ type Step = 'phone' | 'code' | 'password';
  */
 export function PhoneDialog({
   open,
+  title = 'Enter your phone number',
   why,
   onClose,
   onDone,
 }: {
   open: boolean;
+  /** Heading of the first step. */
+  title?: string;
   /** One line: "Then your review goes live." */
   why: string;
   onClose: () => void;
@@ -120,11 +123,7 @@ export function PhoneDialog({
             </button>
           )}
           <h2 id="phone-dialog-title" className="pr-14 text-[22px] leading-tight font-[800] tracking-tight">
-            {step === 'code'
-              ? 'Enter the SMS code'
-              : step === 'password'
-                ? 'Your password'
-                : 'Enter your phone number'}
+            {step === 'code' ? 'Enter the SMS code' : step === 'password' ? 'Your password' : title}
           </h2>
           <form onSubmit={submit} className="mt-2 space-y-3">
             <FormAlert>{error}</FormAlert>

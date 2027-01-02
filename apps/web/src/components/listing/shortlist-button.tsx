@@ -1,18 +1,18 @@
 'use client';
 
 import { Heart } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAccess } from '@/components/access/access-provider';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
-import { ensureSaved, saveAfterLogin, toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
+import { askPhone, ensureSaved, toggleSaved, useIsSaved, type SavedType } from '@/lib/saved-store';
 import { cn } from '@/lib/utils';
 
 /**
  * The heart. Without a pass it opens the same pop-up as "View" (owner, 2026-12-17) and saves the item right after.
- * Schools and materials need no pass, so there it only asks to log in. Taking something off the list is always possible.
+ * Schools and materials need no pass: there a visitor without an account gives the phone number and the SMS code in a
+ * pop-up (owner, 2027-01-02), and it is saved. Taking something off the list is always possible.
  */
 export function ShortlistButton({
   targetType,
@@ -26,24 +26,18 @@ export function ShortlistButton({
   className?: string;
 }) {
   const { user, loading } = useAuth();
-  const router = useRouter();
-  const path = usePathname();
   const on = useIsSaved(targetId);
   const { requirePass } = useAccess();
   const [busy, setBusy] = useState(false);
 
-  /** A new visitor makes an account (with a link to log in), comes back to the same list, and the item is saved. */
-  const toAccount = () => {
-    saveAfterLogin(targetType, targetId);
-    router.push(`/register?next=${encodeURIComponent(path + window.location.search)}`);
-  };
+  const toAccount = () => askPhone([targetType, targetId]);
 
   async function save(change: typeof toggleSaved | typeof ensureSaved) {
     setBusy(true);
     try {
       await change(targetType, targetId);
     } catch (e) {
-      // The pass is switched off on the server and nobody is logged in: no pop-up came, so log in first.
+      // The pass is switched off on the server and nobody is logged in: no pop-up came, so ask the phone first.
       if (e instanceof ApiError && e.status === 401) toAccount();
     } finally {
       setBusy(false);

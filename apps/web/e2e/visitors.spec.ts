@@ -74,12 +74,15 @@ test('the menu slides in and closes', async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
-test('saving without an account: sign up first, and the way back keeps the list', async ({ page }) => {
+test('saving without an account: a pop-up asks for the phone number, the list stays', async ({ page }) => {
   await page.goto('/materials?q=maths');
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/register\?next=%2Fmaterials%3Fq%3Dmaths/);
-  expect(await page.evaluate(() => sessionStorage.getItem('save-after-login'))).toContain('MATERIAL');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Phone number')).toBeVisible();
+  // Without SMS (tests) the button has other words.
+  await expect(dialog.getByRole('button', { name: /^(Send me a code|Continue)$/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/materials\?q=maths$/);
 });
 
 test('a shared link has a picture, a title and one address', async ({ page }) => {

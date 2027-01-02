@@ -251,6 +251,8 @@ export class AdminService {
             select: { school: { select: { name: true } }, institution: { select: { name: true } } },
           },
           _count: { select: { orders: { where: { status: 'PAID' } } } },
+          // Not paid yet: the money may still come.
+          orders: { where: { status: 'PENDING' }, select: { id: true }, take: 1 },
         },
       }),
     ]);
@@ -258,10 +260,11 @@ export class AdminService {
       total,
       page,
       pageSize: PAGE,
-      items: rows.map(({ memberships, _count, ...u }) => ({
+      items: rows.map(({ memberships, _count, orders, ...u }) => ({
         ...u,
         runs: memberships.flatMap((m) => m.school?.name ?? m.institution?.name ?? []),
         paid: _count.orders,
+        openPayment: orders.length > 0,
       })),
     };
   }

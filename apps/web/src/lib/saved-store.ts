@@ -33,31 +33,31 @@ function loadFor(userId: string) {
     owner = userId;
     loading = null;
     if (ids) write(new Set());
-    void load().then(saveWaiting);
-    return;
   }
-  void load();
+  void load().then(saveWaiting);
 }
 
-/** Saving asks for an account first: remembered for this tab, and saved as soon as the visitor is logged in. */
-const WAITING = 'save-after-login';
-export function saveAfterLogin(targetType: SavedType, targetId: string) {
-  try {
-    sessionStorage.setItem(WAITING, JSON.stringify([targetType, targetId]));
-  } catch {
-    // No storage (private window): the visitor taps the heart once more.
-  }
+/**
+ * A visitor without an account taps a heart: a pop-up asks the phone number and the SMS code on the same page
+ * (`SaveDialog`; owner, 2027-01-02), and the item is saved as soon as they are logged in.
+ */
+let waiting: [SavedType, string] | null = null;
+export const ASK_PHONE = 'saved:ask-phone';
+/** Without an item it only logs in (the Saved panel). */
+export function askPhone(item: [SavedType, string] | null = null) {
+  waiting = item;
+  window.dispatchEvent(new CustomEvent(ASK_PHONE, { detail: item?.[0] ?? null }));
 }
+/** The pop-up was closed without logging in. */
+export const forgetWaiting = () => {
+  waiting = null;
+};
 async function saveWaiting() {
-  try {
-    const raw = sessionStorage.getItem(WAITING);
-    if (!raw) return;
-    sessionStorage.removeItem(WAITING);
-    const [type, id] = JSON.parse(raw) as [SavedType, string];
-    await ensureSaved(type, id);
-  } catch {
-    // Not saved: the heart stays empty, so it is plain to see.
-  }
+  if (!waiting) return;
+  const [type, id] = waiting;
+  waiting = null;
+  // Not saved: the heart stays empty, so it is plain to see.
+  await ensureSaved(type, id).catch(() => undefined);
 }
 
 const subscribe = (cb: () => void) => {

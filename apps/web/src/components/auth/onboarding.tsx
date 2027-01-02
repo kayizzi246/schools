@@ -63,6 +63,7 @@ import {
   isVisitor,
   pageSteps,
   paidPlan,
+  planStep,
   stepsFor,
   type SignUp,
   type StepId,
@@ -99,7 +100,7 @@ function store(f: SignUp | null) {
 /**
  * Sign-up in a few short screens. First "Is your school already here?" (owner, 2026-12-29): yes = find it and get a
  * code on its number (find-listing.tsx). No = who you are, then the school or institution, unless the admin has it here
- * already with this number. Answers stay in this browser tab; the password is never stored.
+ * already with this number. Then the plans (plan-step.tsx; owner, 2027-01-02). Answers stay in this browser tab; the password is never stored.
  */
 export function Onboarding({ google, sms, contacts }: { google: boolean; sms: boolean; contacts: Contacts }) {
   const router = useRouter();
@@ -123,6 +124,8 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState<string | null>(null);
+  /** Saved, and the page with the plans is opening: no second tap. */
+  const [leaving, setLeaving] = useState(false);
   const { pending, error, fieldErrors, run, setError } = useSubmit();
   const box = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
@@ -155,6 +158,8 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   const mine = user?.manage ?? [];
   const steps = stepsFor(f.role, mine.length > 0);
   const at = steps.indexOf(step);
+  /** The plans are the last step of a school or institution, on a page of their own. */
+  const bars = [...steps, ...(isPage ? ['plan'] : [])];
   /** What they run is known from the link or from their account: not asked again. */
   const ownRole = user?.role === 'SCHOOL_ADMIN' || user?.role === 'INSTITUTION_ADMIN' ? user.role : asked;
   const start: StepId = ownRole ? 'listed' : 'role';
@@ -317,8 +322,9 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
     });
     if (!ok) return;
     store(null);
-    setMoved(true);
-    setDone(endOf(f.role as Role));
+    setLeaving(true);
+    // A full page load, so every part of the site sees the new login.
+    window.location.href = planStep(school ? 'school' : 'institution', plan);
   }
 
   async function signUp() {
@@ -366,12 +372,11 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   if (done)
     return (
       <div ref={box}>
-        {hasPage && <LivePage f={f} district={district} />}
         <Done f={f} home={done} />
       </div>
     );
   // Back from the SMS code: not the first screen again while we look who it is.
-  if (params.has('page') && loading) return <AuthLoading />;
+  if (leaving || (params.has('page') && loading)) return <AuthLoading />;
 
   if (step === 'find')
     return (
@@ -404,7 +409,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
             </button>
           )}
           <span aria-hidden className="flex flex-1 gap-1.5">
-            {steps.map((s, i) => (
+            {bars.map((s, i) => (
               <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
                 <span
                   className="block h-full origin-left rounded-full bg-[#2a7a4f] transition-transform duration-500 motion-reduce:transition-none"
@@ -415,7 +420,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
           </span>
           <span className="text-[14.5px] text-muted tabular-nums">
             <span className="sr-only">Step </span>
-            {at + 1} of {steps.length}
+            {at + 1} of {bars.length}
           </span>
         </div>
       )}
@@ -664,9 +669,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
                   ? pending
                     ? 'One moment…'
                     : 'Create my account'
-                  : at === steps.length - 1
-                    ? 'Finish'
-                    : 'Continue'}
+                  : 'Continue'}
               {!pending && <ArrowRight className="size-5" aria-hidden />}
             </Button>
           )}

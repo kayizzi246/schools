@@ -4,10 +4,10 @@ import { ChevronRight, Loader2, Plus, School } from 'lucide-react';
 import { useState } from 'react';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { useManage, type Manageable } from './manage-button';
-import { homeOf } from '@/lib/onboarding';
+import { planStep } from '@/lib/onboarding';
 import { takeOn } from './take-on';
 
-/** Sign-up: the schools with this person's number. One tap opens the dashboard; an old code asks for a new one first. */
+/** Sign-up: the schools with this person's number. One tap leads to the plans; an old code asks for a new one first. */
 export function ManageList({
   list,
   plan = '',
@@ -24,7 +24,7 @@ export function ManageList({
   const pick = async (l: Manageable) => {
     setBusy(l.id);
     const r = await run(() => takeOn(l));
-    if (r === 'done') window.location.href = homeOf(l.kind, plan);
+    if (r === 'done') window.location.href = planStep(l.kind, plan);
     else setBusy('');
     if (r === 'code') open(l.id);
   };

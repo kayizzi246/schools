@@ -6,7 +6,7 @@
 
 /* On the body, so menus, pop-ups and the phone drawer (they open outside .dash-shell) get the same type. */
 body:has(.dash-shell) {
-  --font-heading: var(--font-sans); /* headings too; on the public site they are Geist */
+  --font-heading: var(--font-sans); /* headings too */
   /* Bold where it counts (owner, 2026-12-28; before: 500 everywhere): numbers and titles 800, names and buttons 700. */
   --font-weight-medium: 600;
   --font-weight-semibold: 600;

@@ -2,12 +2,12 @@
 @import 'tw-animate-css';
 
 @theme {
-  /* Geist for headings, Inter for all other text (owner, 2026-12-26; before: one family, Open Sans). */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* One family for everything: Geist (owner, 2027-01-02; before: Inter). */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   /* Keyboard hints and codes (<kbd>, <code>) too. */
-  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: #14532d;
   --color-navy-deep: #0f3f22;
@@ -146,7 +146,7 @@ html:has(.dash-dark),
   h3,
   h4 {
     @apply font-heading text-ink;
-    /* One font for everything: Inter (owner, 2026-12-28; before: Geist for headings). */
+    /* One font for everything: Geist (owner, 2027-01-02; before: Inter). */
     font-weight: 800;
   }
   h5,
@@ -365,13 +365,13 @@ body h1:is(h1) {
   --text-3xl--line-height: 2.1875rem;
 }
 
-/* Inter, like the rest of the site; kept for the parts that set it themselves (search pages, footer). */
-.inter-text {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+/* Geist, like the rest of the site; kept for the parts that set it themselves (search pages, footer). */
+.geist-text {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   font-family: var(--font-sans);
 }
-.inter-all {
+.geist-all {
   --font-heading: var(--font-sans);
 }
 

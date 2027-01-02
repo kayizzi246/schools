@@ -8,7 +8,7 @@ import type { Category, Suggestion } from '@edu/shared';
 import { api } from '@/lib/api';
 import { splitPlace, usePlaces, type PlaceRow } from '@/lib/places';
 import { searchHref } from '@/lib/search-url';
-import { INTER_TEXT } from '@/lib/inter';
+import { GEIST_TEXT } from '@/lib/geist';
 import { cn } from '@/lib/utils';
 import { PlaceCredit } from './panel-select';
 import { RollingHint } from './rolling-hint';
@@ -196,7 +196,7 @@ export function HeroSearch({
         }
         go(q);
       }}
-      className={cn(INTER_TEXT, 'mt-4 md:mx-auto md:mt-5 md:max-w-[660px]')}
+      className={cn(GEIST_TEXT, 'mt-4 md:mx-auto md:mt-5 md:max-w-[660px]')}
     >
       <label htmlFor={`${id}-q`} className="sr-only">
         {NAME_LABEL[category]}
@@ -268,7 +268,7 @@ export function HeroSearch({
             onCloseAutoFocus={(e) => e.preventDefault()}
             onInteractOutside={(e) => box.current?.contains(e.target as Node) && e.preventDefault()}
             className={cn(
-              INTER_TEXT,
+              GEIST_TEXT,
               'z-50 max-h-[min(420px,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] overflow-y-auto rounded-[18px] bg-white p-1.5 text-ink shadow-[0_24px_48px_-20px_rgba(10,40,24,.45)] ring-1 ring-[#dfe6e1]',
             )}
           >

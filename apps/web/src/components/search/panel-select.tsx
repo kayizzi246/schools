@@ -7,7 +7,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEve
 import { AREAS_ON_MAP, type AreaCount } from '@edu/shared';
 import { api } from '@/lib/api';
 import { areaRow, usePlaces, type PlaceRow } from '@/lib/places';
-import { INTER_TEXT } from '@/lib/inter';
+import { GEIST_TEXT } from '@/lib/geist';
 import { cn } from '@/lib/utils';
 import { showText, useCount } from './use-count';
 
@@ -402,7 +402,7 @@ export function PanelSelect({
               e.preventDefault();
               listRef.current?.focus();
             }}
-            className={`${INTER_TEXT} fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4`}
+            className={`${GEIST_TEXT} fixed inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-50 flex max-h-[min(620px,calc(100dvh-16px))] flex-col rounded-[16px] border-2 border-navy/20 bg-white p-2 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-4`}
           >
             <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2 pl-2">
               <Dialog.Title className="text-[17px] font-extrabold text-ink">{label}</Dialog.Title>
@@ -436,7 +436,7 @@ export function PanelSelect({
             (searchable ? findRef.current : listRef.current)?.focus();
           }}
           className={cn(
-            INTER_TEXT,
+            GEIST_TEXT,
             'z-50 flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] flex-col rounded-[14px] border-2 border-navy/20 bg-white p-1.5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
             many
               ? 'w-[max(var(--radix-popover-trigger-width),330px)]'

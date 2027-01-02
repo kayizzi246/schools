@@ -6,7 +6,7 @@ import { searchHref } from '@/lib/search-url';
 import { ArrowUpRight, ChevronDown, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { displayPhone } from '@/lib/format';
-import { INTER_ALL } from '@/lib/inter';
+import { GEIST_ALL } from '@/lib/geist';
 import { GetStartedButton } from './get-started-button';
 import { Logo } from './logo';
 
@@ -207,7 +207,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
   const contact = contactHref(content);
   return (
     <footer
-      className={`${INTER_ALL} on-green bg-[#143222] text-white/85`}
+      className={`${GEIST_ALL} on-green bg-[#143222] text-white/85`}
       style={{
         backgroundImage:
           'radial-gradient(45% 55% at 0% 0%, rgba(34,139,74,.30), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(34,139,74,.24), transparent 70%)',

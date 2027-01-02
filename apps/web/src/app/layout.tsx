@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { INTER_VAR } from '@/lib/inter';
+import { GEIST_VAR } from '@/lib/geist';
 import { AppShellClient } from '@/components/app-shell-client';
 import { AccessProvider } from '@/components/access/access-provider';
 import { ManageProvider } from '@/components/access/manage-button';
@@ -48,7 +48,7 @@ const API_ORIGIN = (() => {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-UG" className={INTER_VAR}>
+    <html lang="en-UG" className={GEIST_VAR}>
       <head>
         {/* Open the connection to the API while the page is still loading (saves a round trip on mobile data). */}
         {API_ORIGIN && <link rel="preconnect" href={API_ORIGIN} crossOrigin="use-credentials" />}

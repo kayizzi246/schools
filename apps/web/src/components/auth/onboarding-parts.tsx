@@ -8,7 +8,7 @@ import { CATEGORY_OPTIONS, CURRICULUM_OPTIONS, label } from '@edu/shared';
 import { AuthHeading, authSubmit } from '@/components/auth/auth-ui';
 import { buttonVariants } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/input';
-import { listingOf, type SignUp } from '@/lib/onboarding';
+import type { SignUp } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
 
 /** A few large choices: real radio or tick boxes, so arrow keys and screen readers work. */
@@ -72,19 +72,10 @@ export function Choices({
   );
 }
 
-/** The last screen: what is ready, and the few things left to do. */
+/** The last screen of a parent or student. Schools and institutions end at the plans (plan-step.tsx). */
 export function Done({ f, home }: { f: SignUp; home: string }) {
   const reduce = useReducedMotion();
   const first = f.name.trim().split(/\s+/)[0];
-  const listing = listingOf(f);
-  const todo = listing
-    ? [
-        'Add photos',
-        listing.kind === 'school' ? 'Add your fees' : 'Add your courses',
-        'Send it to us to check',
-      ]
-    : [];
-  const text = listing ? `${f.listingName.trim()} is saved. Next:` : 'Your account is ready.';
   return (
     <div>
       <motion.span
@@ -96,29 +87,10 @@ export function Done({ f, home }: { f: SignUp; home: string }) {
       >
         <Check className="size-8" strokeWidth={2.5} />
       </motion.span>
-      <AuthHeading title={first ? `You are in, ${first}` : 'You are in'} text={text} />
-      {todo.length > 0 && (
-        <ol className="mt-5 space-y-3">
-          {todo.map((t, i) => (
-            <li key={t} className="flex items-center gap-3.5 text-[17px] text-ink">
-              <span
-                aria-hidden
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e6f4ea] text-[15px] font-semibold text-[#14532d]"
-              >
-                {i + 1}
-              </span>
-              {t}
-            </li>
-          ))}
-        </ol>
-      )}
+      <AuthHeading title={first ? `You are in, ${first}` : 'You are in'} text="Your account is ready." />
       {/* A full page load, so every part of the site sees the new login. */}
       <a href={home} className={cn(buttonVariants({ variant: 'navy' }), authSubmit, 'mt-6')}>
-        {f.role === 'LEARNER'
-          ? 'Start looking'
-          : home.includes('buy=')
-            ? 'Pay for my plan'
-            : 'Open my dashboard'}
+        {f.role === 'LEARNER' ? 'Start looking' : 'Open my dashboard'}
         <ArrowRight className="size-5" aria-hidden />
       </a>
     </div>

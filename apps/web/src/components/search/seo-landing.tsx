@@ -4,7 +4,7 @@ import type { SearchResponse } from '@edu/shared';
 import { HomeCta } from '@/components/home/home-cta';
 import { JsonLd } from '@/components/listing/json-ld';
 import { getLists } from '@/lib/search-data';
-import { INTER_TEXT } from '@/lib/inter';
+import { GEIST_TEXT } from '@/lib/geist';
 import { CATEGORY_PATH, searchHref, toCategory } from '@/lib/search-url';
 import { lockedName, ranks, tableKind } from './results-kind';
 import { ResultsTable } from './results-table';
@@ -61,14 +61,14 @@ export async function SeoLanding({
       />
 
       <div
-        className={`${INTER_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white transition-[top] duration-300 motion-reduce:transition-none`}
+        className={`${GEIST_TEXT} sticky top-[var(--header-offset)] z-30 border-b border-line bg-white transition-[top] duration-300 motion-reduce:transition-none`}
       >
         <div className="container-wide">
           <SearchPanel category={category} params={start} keep={keep} lists={lists} />
         </div>
       </div>
 
-      <div className={`${INTER_TEXT} bg-[#f4f7f5]`}>
+      <div className={`${GEIST_TEXT} bg-[#f4f7f5]`}>
         <div className="container-wide list-y">
           <h2 className="sr-only">
             {title} ({data.total.toLocaleString()})

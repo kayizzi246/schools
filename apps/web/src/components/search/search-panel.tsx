@@ -36,7 +36,7 @@ import {
   type Category,
 } from '@edu/shared';
 import { areaQuery, searchHref } from '@/lib/search-url';
-import { INTER_TEXT } from '@/lib/inter';
+import { GEIST_TEXT } from '@/lib/geist';
 import { cn } from '@/lib/utils';
 import { FILTERS } from './filter-config';
 import { FilterDialog, keysOf, type Extra } from './filter-dialog';
@@ -395,7 +395,7 @@ export function SearchPanel({
         e.preventDefault();
         go(values, q);
       }}
-      className={cn(INTER_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
+      className={cn(GEIST_TEXT, 'pt-1 pb-2.5 md:py-3.5')}
     >
       {/* The dropdowns + Filters + Search in one row, each a box with a solid green edge (owner, 2026-12-30). The name search sits in the hero band above. */}
       <div className="md:flex md:items-center md:gap-2">

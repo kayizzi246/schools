@@ -57,7 +57,10 @@ export const pageSteps = (role: string, plan = '') =>
 
 /** The plan picked on the prices page ("Choose Premium"), or ''. */
 export const paidPlan = (v: string | null) => (v === 'STANDARD' || v === 'FEATURED' ? v : '');
-/** Where a school or institution lands at the end: its dashboard, or the payment of the plan it picked. */
+/** The last step of the sign-up: the plans, and paying (components/auth/plan-step.tsx). */
+export const planStep = (kind: 'school' | 'institution', plan = '') =>
+  `/register/plan?kind=${kind}${plan && `&plan=${plan}`}`;
+/** For a school or institution that is here already: its dashboard, or the payment of the plan it picked. */
 export const homeOf = (kind: 'school' | 'institution', plan: string) =>
   `/dashboard/${kind}${plan && `/plans?buy=${plan}`}`;
 

@@ -338,7 +338,7 @@ export function renderEmail(t: { heading: string; body: string; cta?: { label: s
   const brand = process.env.BRAND_NAME || 'SchoolsPortal UG';
   // The first word white, the rest orange: "SchoolsPortal UG" gives SCHOOLS + PORTAL UG.
   const first = /^[A-Z]?[^A-Z ]*/.exec(brand)![0];
-  return `<!doctype html><html><body style="margin:0;background:#f4f6f9;font-family:Inter,Arial,sans-serif;color:#1c2733">
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f9;font-family:Geist,Arial,sans-serif;color:#1c2733">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff;border:1px solid #e3e8ee;border-radius:14px;overflow:hidden">
 <tr><td style="background:#0b4a2d;padding:18px 24px;font-weight:700;font-size:18px;letter-spacing:.5px;color:#fff">${first.toUpperCase()}<span style="color:#f39c32">${brand.slice(first.length).toUpperCase()}</span></td></tr>

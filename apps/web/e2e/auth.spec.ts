@@ -32,7 +32,9 @@ test('wrong password shows an error and stays on the login page', async ({ page 
 const API = process.env.E2E_API_URL ?? 'http://localhost:4000';
 const newPhone = () => `07${String(Date.now()).slice(-8)}`;
 
-test('a school signs up screen by screen and its page is saved as a draft', async ({ page }) => {
+test('a school signs up screen by screen, then chooses a plan and pays on the same page', async ({
+  page,
+}, info) => {
   const providers = (await (await page.request.get(`${API}/auth/providers`)).json()) as { sms?: boolean };
   test.skip(providers.sms !== false, 'needs SMS switched off (no code to type)');
   const school = `Test Hill School ${Date.now()}`;
@@ -68,10 +70,16 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   await expect(page.getByRole('radio', { name: 'Nursery & Primary', exact: true })).toBeChecked();
   await next.click();
   await page.getByText('Mixed Day and Boarding', { exact: true }).first().click();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await next.click();
 
-  await expect(page.getByRole('heading', { name: 'You are in, Amina' })).toBeVisible();
-  await expect(page.getByText(`${school} is saved.`)).toBeVisible();
+  // The plans are the last step of the same sign-up.
+  await expect(page).toHaveURL(/\/register\/plan\?kind=school/);
+  await expect(page.getByRole('heading', { name: 'Choose your plan' })).toBeVisible();
+  await expect(page.getByText(`${school} is saved`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start free, choose later' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath('plan-step.png'), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const saved = (await (await page.request.get(`${API}/manage/school`)).json()) as {
     profile: { name: string; type: string; category: string; phone: string | null };
   };
@@ -82,6 +90,62 @@ test('a school signs up screen by screen and its page is saved as a draft', asyn
   });
   // The person's own number is not made public.
   expect(saved.profile.phone).toBeFalsy();
+
+  // A reload in the middle loses nothing.
+  await page.reload();
+  await page.getByRole('radio', { name: /Premium/ }).check();
+  await expect(page.getByText('Everything in Standard, plus')).toBeVisible();
+  await page.getByRole('button', { name: /^Pay UGX/ }).click();
+  await expect(page.getByRole('heading', { name: /^Pay UGX/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('plan-pay.png'), fullPage: true });
+  await page
+    .frameLocator('iframe[title="Pesapal payment"]')
+    .getByRole('button', { name: /pay with mobile money/i })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Payment received' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Premium starts the day we verify/)).toBeVisible();
+  // Paid: the dashboard opens, and the plans are not asked again.
+  await page.getByRole('link', { name: 'Open my dashboard' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/school$/);
+  await page.goto('/register/plan?kind=school');
+  await expect(page).toHaveURL(/\/dashboard\/school$/);
+});
+
+test('sign up: the plans can be skipped with one tap, and do not come back in the dashboard', async ({
+  page,
+}) => {
+  const providers = (await (await page.request.get(`${API}/auth/providers`)).json()) as { sms?: boolean };
+  test.skip(providers.sms !== false, 'needs SMS switched off (no code to type)');
+  const ok = async (path: string, data: object) =>
+    expect((await page.request.post(`${API}${path}`, { data })).ok()).toBe(true);
+  await ok('/auth/register', {
+    name: 'Brian Test',
+    phone: newPhone(),
+    email: '',
+    password: 'Demo1234',
+    role: 'SCHOOL_ADMIN',
+  });
+  await ok('/manage/school', {
+    name: `Skip Hill School ${Date.now()}`,
+    districtSlug: 'wakiso',
+    type: 'NURSERY_PRIMARY',
+    category: 'MIXED_DAY_BOARDING',
+    curriculum: 'UNEB_ONLY',
+  });
+  // Premium was picked on the prices page: it is ticked.
+  await page.goto('/register/plan?kind=school&plan=FEATURED');
+  await expect(page.getByRole('radio', { name: /Premium/ })).toBeChecked();
+  await page.getByRole('link', { name: 'Start free, choose later' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/school$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForTimeout(1000);
+  await expect(page).toHaveURL(/\/dashboard\/school$/);
+});
+
+test('sign up: the plans without a login ask to log in first, and come back', async ({ page }) => {
+  await page.goto('/register/plan?kind=school&plan=STANDARD');
+  await expect(page).toHaveURL(/\/login\?next=%2Fregister%2Fplan%3Fkind%3Dschool%26plan%3DSTANDARD/);
 });
 
 test('sign up: a school that is not here yet is added, with the name that was typed', async ({ page }) => {
@@ -118,7 +182,7 @@ test('sign up: a school that is here opens with a code on its number', async ({ 
   await page.getByRole('button', { name: /ending in 456/ }).click();
   await page.getByLabel('Code').fill('123456');
   await page.getByLabel('Your name').fill('Grace Test');
-  await page.getByRole('button', { name: 'Open my dashboard' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Wrong code' })).toBeVisible();
   expect(sent).toMatchObject({ kind: 'school', ref, code: '123456', name: 'Grace Test' });
   await page.getByRole('button', { name: 'Back' }).click();

@@ -135,7 +135,7 @@ so every visitor ends up on one canonical origin, and `WEB_ORIGIN` only ever nee
 
 - **`next/font/google` cannot fetch at build** (no internet on the build host): the site font is loaded from a local
   file now, so this should not happen — but if a new Google font is added, bundle it locally instead (see
-  `apps/web/src/app/fonts` and `apps/web/src/lib/inter.ts`).
+  `apps/web/src/app/fonts` and `apps/web/src/lib/geist.ts`).
 - **Migrations**: in the api container, `node scripts/migrate.cjs`. Check `docs/DEPLOY_COOLIFY_GIT.md` /
   `docs/DEPLOY.md`.
 - Always redeploy `main` after a fix lands — the live site does not change until you do.

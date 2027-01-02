@@ -27,7 +27,7 @@ import { Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { contactHref } from '@/lib/contact';
 import { displayPhone } from '@/lib/format';
-import { homeOf } from '@/lib/onboarding';
+import { planStep } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
 import { waLink } from '@/lib/whatsapp';
 
@@ -43,7 +43,7 @@ const quiet =
 
 /**
  * Sign-up for a school that is here already (owner, 2026-12-29): find it, pick one of its phone numbers, type the SMS
- * code, and its dashboard opens. The numbers show only their last digits: some of them are private.
+ * code, then choose a plan or start free. The numbers show only their last digits: some of them are private.
  */
 export function FindListing({
   only,
@@ -149,7 +149,7 @@ export function FindListing({
       }),
     );
     // A full page load, so every part of the site sees the new login.
-    if (ok) window.location.href = homeOf(pick.kind, plan);
+    if (ok) window.location.href = planStep(pick.kind, plan);
   };
   const back = () => {
     setError(null);
@@ -341,7 +341,7 @@ export function FindListing({
               className={cn(authSubmit, pending && 'shimmer-band')}
               disabled={pending || code.length !== 6 || name.trim().length < 2}
             >
-              {pending ? 'One moment…' : 'Open my dashboard'}
+              {pending ? 'One moment…' : 'Continue'}
               {!pending && <ArrowRight className="size-5" aria-hidden />}
             </Button>
             <Button variant="link" onClick={() => void send(number!)} disabled={pending} className="w-full">

@@ -10,8 +10,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import type { AccessPreview } from './access-import.service';
 
-/** `photos`: JPEG pictures in base64, best first, with the site they are from. */
+/** `photos`: JPEG pictures in base64, best first, with the site they are from. `logo`: one picture, base64 too. */
 interface OwnSite {
+  logo?: unknown;
   facilities?: unknown;
   photos?: unknown;
   from?: unknown;
@@ -108,16 +109,30 @@ export class OldSiteImportService {
     }
   }
 
-  /** Facilities and photos from a school's own website, only where the school has none (owner, 2026-12-30). */
+  /** Facilities, photos and logo from a school's own website, only where the school has none (owner, 2026-12-30). */
   private async ownSites(list: Plan['web']) {
     let saved = 0;
+    let logos = 0;
     for (const { slug, web } of list) {
       try {
         const s = await this.prisma.school.findUnique({
           where: { slug },
-          select: { id: true, _count: { select: { photos: true, facilities: true, memberships: true } } },
+          select: {
+            id: true,
+            logoKey: true,
+            _count: { select: { photos: true, facilities: true, memberships: true } },
+          },
         });
         if (!s || s._count.memberships) continue;
+        if (!s.logoKey && typeof web.logo === 'string') {
+          // A logo that cannot be read must not stop the photos.
+          logos += await this.saveLogo(s.id, Buffer.from(web.logo, 'base64'), 'own-site').catch(
+            (e: Error) => {
+              this.log.warn(`Logo of ${slug}: skipped (${e.message})`);
+              return 0;
+            },
+          );
+        }
         const slugs = Array.isArray(web.facilities)
           ? web.facilities.filter((x) => typeof x === 'string')
           : [];
@@ -152,9 +167,27 @@ export class OldSiteImportService {
       }
     }
     if (list.length) {
-      this.log.log(`Own websites: ${list.length} schools, ${saved} photos saved`);
+      this.log.log(`Own websites: ${list.length} schools, ${saved} photos and ${logos} logos saved`);
       this.audit.revalidate(['listings', 'home']);
     }
+  }
+
+  /** Cleans the picture and puts it on the school; 0 when the school or the admin put a logo there meanwhile. */
+  private async saveLogo(id: string, picture: Buffer, name: string) {
+    // Drawn again as a PNG: only a real picture gets through.
+    const png = await sharp(picture)
+      .resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true })
+      .png()
+      .toBuffer();
+    const raw = `schools/${id}/logo/${name}.png`;
+    await this.storage.put('public', raw, png, 'image/png');
+    const { key, aiFrom } = await this.media.logo(raw);
+    const { count } = await this.prisma.school.updateMany({
+      where: { id, logoKey: null },
+      data: { logoKey: key },
+    });
+    if (count && aiFrom) await this.queue.logoAi({ kind: 'school', id, clean: key, original: aiFrom });
+    return count;
   }
 
   private async logos(list: Plan['logos']) {
@@ -168,23 +201,9 @@ export class OldSiteImportService {
         if (!s || s.logoKey) continue;
         const r = await fetch(url, { signal: AbortSignal.timeout(40_000) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        // Drawn again as a PNG: only a real picture gets through.
-        const png = await sharp(Buffer.from(await r.arrayBuffer()))
-          .resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true })
-          .png()
-          .toBuffer();
-        const raw = `schools/${s.id}/logo/old-site.png`;
-        await this.storage.put('public', raw, png, 'image/png');
-        const { key, aiFrom } = await this.media.logo(raw);
-        // Not when the school or the admin put one there meanwhile.
-        const mine = await this.prisma.school.updateMany({
-          where: { id: s.id, logoKey: null },
-          data: { logoKey: key },
-        });
-        if (mine.count && aiFrom)
-          await this.queue.logoAi({ kind: 'school', id: s.id, clean: key, original: aiFrom });
-        if (mine.count) this.audit.revalidate([`school:${slug}`]);
-        saved += mine.count;
+        const count = await this.saveLogo(s.id, Buffer.from(await r.arrayBuffer()), 'old-site');
+        if (count) this.audit.revalidate([`school:${slug}`]);
+        saved += count;
       } catch (e) {
         this.log.warn(`Logo of ${slug}: skipped (${e instanceof Error ? e.message : String(e)})`);
       }

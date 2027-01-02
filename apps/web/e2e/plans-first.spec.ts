@@ -23,8 +23,17 @@ test('a free school sees the plans first after a login, once, and can go on with
   await expect(page).toHaveURL(/\/dashboard\/school\/plans\?first=1/);
   await expect(page.getByRole('heading', { name: 'Choose your plan' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Choose / }).first()).toBeVisible();
+  // Everything on every card: ticked, or crossed when the plan does not have it.
+  const row = (plan: string, text: string) =>
+    page.getByRole('region', { name: plan, exact: true }).getByRole('listitem').filter({ hasText: text });
+  for (const plan of ['Basic', 'Standard', 'Premium'])
+    await expect(page.getByRole('region', { name: plan, exact: true }).getByRole('listitem')).toHaveCount(11);
+  await expect(row('Basic', 'Online application')).toContainText('Not included');
+  await expect(row('Standard', 'Online application')).not.toContainText('Not included');
+  await expect(row('Standard', 'Video')).toContainText('Not included');
+  await expect(row('Premium', 'Not included')).toHaveCount(0);
   await page.waitForTimeout(700);
-  await page.screenshot({ path: info.outputPath('plans-first.png') });
+  await page.screenshot({ path: info.outputPath('plans-first.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('link', { name: 'Start free' }).click();
   await expect(page).toHaveURL(/\/dashboard\/school$/);

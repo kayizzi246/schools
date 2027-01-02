@@ -45,29 +45,30 @@ import {
 import { AuthLoading } from '@/components/auth/auth-loading';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
 import { FindListing, type Contacts } from '@/components/auth/find-listing';
-import { Choices, Done, LivePage } from '@/components/auth/onboarding-parts';
+import { Choices, Done, LivePage, Progress } from '@/components/auth/onboarding-parts';
 import { PlaceField } from '@/components/auth/place-field';
 import { PasswordInput } from '@/components/auth/password-input';
 import { ACCOUNT_TYPES } from '@/components/auth/role-chooser';
 import { ManageList } from '@/components/access/manage-list';
-import { useAuth, type Me } from '@/components/auth-provider';
+import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import {
   EMPTY,
+  barsFor,
   createListing,
   listingOf,
   homeOf,
   isVisitor,
-  pageSteps,
   paidPlan,
   planStep,
   stepsFor,
   type SignUp,
   type StepId,
 } from '@/lib/onboarding';
+import { plansSeen } from '@/lib/plans-first';
 import { cn } from '@/lib/utils';
 
 const DRAFT = 'signup';
@@ -99,14 +100,14 @@ function store(f: SignUp | null) {
 
 /**
  * Sign-up in a few short screens. First "Is your school already here?" (owner, 2026-12-29): yes = find it and get a
- * code on its number (find-listing.tsx). No = who you are, then the school or institution, unless the admin has it here
- * already with this number. Then the plans (plan-step.tsx; owner, 2027-01-02). Answers stay in this browser tab; the password is never stored.
+ * code on its number (find-listing.tsx). No = who you are, the SMS code, the plans (plan-step.tsx; owner, 2027-01-02),
+ * then the school or institution, unless the admin has it here already with this number. Answers stay in this browser tab; the password is never stored.
  */
 export function Onboarding({ google, sms, contacts }: { google: boolean; sms: boolean; contacts: Contacts }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get('next'));
-  /** "Choose Premium" on the prices page: they end at its payment. */
+  /** "Choose Premium" on the prices page: ticked when the plans come. */
   const plan = paidPlan(params.get('plan'));
   /** "Claim this school" on its public page. */
   const claim = params.get('claim') ?? undefined;
@@ -124,7 +125,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   const [back, setBack] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState<string | null>(null);
-  /** Saved, and the page with the plans is opening: no second tap. */
+  /** Saved, and the dashboard is opening: no second tap. */
   const [leaving, setLeaving] = useState(false);
   const { pending, error, fieldErrors, run, setError } = useSubmit();
   const box = useRef<HTMLDivElement>(null);
@@ -149,8 +150,9 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   }, [f.phone, known]);
   const hasAccount = Boolean(known) && known === f.phone;
   const isPage = f.role === 'SCHOOL_ADMIN' || f.role === 'INSTITUTION_ADMIN';
-  /** After the code or the login: a school goes on with its questions, others where they came from. */
-  const after = next ?? (isPage ? pageSteps(f.role, plan) : null);
+  const kindOf = (role: SignUp['role']) => (role === 'INSTITUTION_ADMIN' ? 'institution' : 'school');
+  /** After the code or the login: a school goes on with the plans, others where they came from. */
+  const after = next ?? (isPage ? planStep(kindOf(f.role), plan) : null);
   const continueWithAccount = () => {
     store(null);
     router.push(`/login?${new URLSearchParams({ phone: f.phone, ...(after && { next: after }) })}`);
@@ -158,8 +160,9 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   const mine = user?.manage ?? [];
   const steps = stepsFor(f.role, mine.length > 0);
   const at = steps.indexOf(step);
-  /** The plans are the last step of a school or institution, on a page of their own. */
-  const bars = [...steps, ...(isPage ? ['plan'] : [])];
+  const bars = barsFor(f.role, mine.length > 0);
+  /** Logged in: the plans, on a page of their own; it leads back here for the questions about the school. */
+  const toPlans = (role: SignUp['role']) => router.push(planStep(kindOf(role), plan, mine.length > 0));
   /** What they run is known from the link or from their account: not asked again. */
   const ownRole = user?.role === 'SCHOOL_ADMIN' || user?.role === 'INSTITUTION_ADMIN' ? user.role : asked;
   const start: StepId = ownRole ? 'listed' : 'role';
@@ -205,7 +208,6 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
 
   // Logged in already (the SMS code comes back here, or a parent taps "List my school"): on to the school.
   const met = useRef(false);
-  const firstOf = (me: Me): StepId => (me.manage?.length ? 'mine' : 'place');
   useEffect(() => {
     if (loading || !user || met.current) return;
     met.current = true;
@@ -214,7 +216,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
       return void (window.location.href = next ?? endOf(user.role));
     const role = own ? (user.role as SignUp['role']) : asked;
     setF((x) => ({ ...x, role, name: user.name }));
-    if (user.manage?.length) setStep('mine');
+    if (user.manage?.length && !params.has('add')) setStep('mine');
     else if (role && params.has('page')) setStep('place');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- endOf only reads `plan`, which comes from params
   }, [loading, user, asked, next, params]);
@@ -257,7 +259,8 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
   /** Not here yet: on to the normal questions. */
   const add = (listingName?: string) => {
     change({ ...(listingName && { listingName }), role: ownRole || f.role });
-    go(ownRole ? (user ? 'place' : 'you') : 'role');
+    if (ownRole && user) return toPlans(ownRole);
+    go(ownRole ? 'you' : 'role');
   };
 
   /** The rules of the API, so a mistake shows on its own screen. */
@@ -317,14 +320,15 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
     const ok = await run(async () => {
       // A parent's account becomes the school's first.
       if (user?.role === 'LEARNER') await api('/me/owner', { method: 'POST', json: { role: f.role } });
-      if (listing) await createListing(listing);
+      // They have just seen the plans: the dashboard does not start with them.
+      if (listing) plansSeen((await createListing(listing)).id);
       return true;
     });
     if (!ok) return;
     store(null);
     setLeaving(true);
     // A full page load, so every part of the site sees the new login.
-    window.location.href = planStep(school ? 'school' : 'institution', plan);
+    window.location.href = homeOf(kindOf(f.role), '');
   }
 
   async function signUp() {
@@ -345,7 +349,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
     met.current = true;
     setSignedUp(true);
     const me = await reload();
-    if (isPage && me) return go(firstOf(me));
+    if (isPage && me) return me.manage?.length ? go('mine') : toPlans(f.role);
     setMoved(true);
     setDone(endOf(f.role as Role));
   }
@@ -408,20 +412,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
               <ArrowLeft className="size-[18px]" aria-hidden /> Back
             </button>
           )}
-          <span aria-hidden className="flex flex-1 gap-1.5">
-            {bars.map((s, i) => (
-              <span key={s} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
-                <span
-                  className="block h-full origin-left rounded-full bg-[#2a7a4f] transition-transform duration-500 motion-reduce:transition-none"
-                  style={{ transform: `scaleX(${i <= at ? 1 : 0})` }}
-                />
-              </span>
-            ))}
-          </span>
-          <span className="text-[14.5px] text-muted tabular-nums">
-            <span className="sr-only">Step </span>
-            {at + 1} of {bars.length}
-          </span>
+          <Progress at={bars.indexOf(step) + 1} of={bars.length} />
         </div>
       )}
 
@@ -438,7 +429,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
         <AuthHeading title={title} text={text} />
         {plan && early && (
           <p className="mt-4 rounded-[12px] bg-[#fdf0df] px-4 py-3 text-[15.5px] font-[600] text-[#8a4b00]">
-            You chose {PLAN_NAMES[plan]}. You pay at the end.
+            You chose {PLAN_NAMES[plan]}. You pay after a few details.
           </p>
         )}
         <div className="mt-6 space-y-4">
@@ -465,7 +456,8 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
                     text={t.text}
                     onClick={() => {
                       change({ role: t.role });
-                      go(user ? 'place' : 'you');
+                      if (user) toPlans(t.role);
+                      else go('you');
                     }}
                   />
                 </li>
@@ -474,7 +466,7 @@ export function Onboarding({ google, sms, contacts }: { google: boolean; sms: bo
           )}
 
           {step === 'mine' && (
-            <ManageList list={mine} plan={plan} onOther={() => (ownRole ? go('place') : go('role'))} />
+            <ManageList list={mine} plan={plan} onOther={() => (ownRole ? toPlans(ownRole) : go('role'))} />
           )}
 
           {step === 'place' && (

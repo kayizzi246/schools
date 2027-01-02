@@ -45,6 +45,8 @@ test('the super admin changes the contacts and the home title', async ({ page, b
       await visitor.getByRole('searchbox').fill(results[0]!.name);
       await visitor.getByRole('button', { name: results[0]!.name }).first().click();
       const talk = visitor.getByRole('region', { name: 'Talk to us' });
+      await expect(talk).toContainText('WhatsApp or call us.');
+      await expect(visitor.getByLabel('Your phone number')).toHaveCount(0);
       await expect(talk.getByRole('link', { name: /^Call us/ })).toHaveAttribute('href', 'tel:+256772123456');
       await expect(talk.getByRole('link', { name: /^WhatsApp us/ })).toHaveAttribute(
         'href',

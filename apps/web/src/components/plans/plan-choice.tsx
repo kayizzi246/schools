@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { ListingPlanCode } from '@edu/shared';
 import { cn } from '@/lib/utils';
-import { PriceCard, institutionPlanCopy, priceButton, schoolPlanCopy } from './price-card';
+import { PriceCard, planItems, priceButton } from './price-card';
 
 const KINDS = [
   { key: 'school', name: 'School', role: 'SCHOOL_ADMIN', Icon: School },
@@ -49,7 +49,7 @@ export function PlanChoice({
               key={p.code}
               id={p.code}
               name={p.name}
-              {...(kind.key === 'school' ? schoolPlanCopy(p.code) : institutionPlanCopy(p.code))}
+              items={planItems(kind.key, p.code)}
               priceUGX={p.priceUGX}
               periodDays={p.periodDays}
               main={main}

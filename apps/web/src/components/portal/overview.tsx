@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   BadgeCheck,
+  BadgePlus,
   Building2,
   CalendarDays,
   ChevronRight,
@@ -25,7 +26,6 @@ import {
   Plus,
   Rocket,
   Star,
-  Upload,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -45,28 +45,20 @@ import { ListingStatus } from './listing-status';
 import { HomeAlerts } from './sales';
 import { ManageMine } from '@/components/access/manage-mine';
 import { ProfileForm } from './profile-form';
+import { StepDialog } from './step-dialog';
 import { UpgradeCard } from './plan-lock';
 import { base, type Kind, type Overview } from './types';
-
-/** Where each profile-strength tip is fixed (the tips come from `profileStrength` in @edu/shared). */
-function tipHref(tip: string, b: string) {
-  if (/photo|cover|document|licence/i.test(tip)) return `${b}/photos`;
-  if (/fees/i.test(tip)) return `${b}/fees`;
-  if (/admission/i.test(tip)) return `${b}/admissions`;
-  if (/programme/i.test(tip)) return `${b}/programmes`;
-  return `${b}/profile`;
-}
 
 /** A friendly icon for each publish step, read from its text. */
 function stepIcon(tip: string): LucideIcon {
   const t = tip.toLowerCase();
+  if (/logo/.test(t)) return BadgePlus;
   if (/cover/.test(t)) return ImagePlus;
   if (/photo/.test(t)) return Image;
   if (/description/.test(t)) return FileText;
   if (/phone/.test(t)) return Phone;
   if (/email/.test(t)) return Mail;
   if (/website/.test(t)) return Globe;
-  if (/document|licence|registration/.test(t)) return Upload;
   if (/location|map/.test(t)) return MapPin;
   if (/address/.test(t)) return MapPin;
   if (/faith|ownership/.test(t)) return Building2;
@@ -80,14 +72,14 @@ function stepIcon(tip: string): LucideIcon {
 /** The step in two or three words. */
 function stepName(tip: string) {
   const t = tip.toLowerCase();
+  if (/logo/.test(t)) return 'Logo';
   if (/cover/.test(t)) return 'Cover photo';
-  if (/photo/.test(t)) return '3 photos';
+  if (/photo/.test(t)) return 'Photos';
   if (/description/.test(t)) return 'Description';
   if (/phone/.test(t)) return 'Phone';
   if (/email/.test(t)) return 'Email';
   if (/website/.test(t)) return 'Website';
   if (/location|map/.test(t)) return 'Location';
-  if (/document|licence|registration/.test(t)) return 'Licence';
   if (/year|founded/.test(t)) return 'Year founded';
   if (/fees/.test(t)) return 'Fees';
   if (/address/.test(t)) return 'Address';
@@ -98,12 +90,18 @@ function stepName(tip: string) {
   return tip;
 }
 
-/** One thing still missing on the page: opens the right form. */
-function TipTile({ tip: t, b }: { tip: string; b: string }) {
+/** One thing still missing on the page: opens a pop-up to fill it in (owner, 2027-01-02; before: another page). */
+function TipTile({ tip: t, onOpen }: { tip: string; onOpen: (tip: string) => void }) {
   const Icon = stepIcon(t);
   return (
     <li>
-      <Link href={tipHref(t, b)} title={t} className="step-tile group">
+      <button
+        type="button"
+        title={t}
+        aria-haspopup="dialog"
+        onClick={() => onOpen(t)}
+        className="step-tile group w-full cursor-pointer text-left"
+      >
         <span className="dash-tint grid size-11 shrink-0 place-items-center rounded-[12px]" aria-hidden>
           <Icon className="size-5" strokeWidth={1.75} />
         </span>
@@ -112,7 +110,7 @@ function TipTile({ tip: t, b }: { tip: string; b: string }) {
           className="size-5 shrink-0 text-orange-text transition-transform max-sm:hidden group-hover:rotate-90 motion-reduce:transition-none"
           aria-hidden
         />
-      </Link>
+      </button>
     </li>
   );
 }
@@ -153,6 +151,8 @@ const tilesFor = (kind: Kind, b: string, fresh: number): QuickTile[] => [
 export function PortalOverview({ kind }: { kind: Kind }) {
   const { data, error, loading, reload } = useApi<Overview>(`/manage/${kind}/overview`);
   const sub = useSubmit();
+  /** The step that is open in the pop-up. */
+  const [step, setStep] = useState<string | null>(null);
   const b = base(kind);
   const noun = kind === 'school' ? 'school' : 'institution';
   const router = useRouter();
@@ -197,6 +197,18 @@ export function PortalOverview({ kind }: { kind: Kind }) {
 
   return (
     <>
+      {step && (
+        <StepDialog
+          kind={kind}
+          tip={step}
+          title={stepName(step)}
+          onClose={() => {
+            setStep(null);
+            sub.setError(null);
+            void reload();
+          }}
+        />
+      )}
       {/* ── Welcome band: where the listing stands, and the public page ── */}
       <PageHeader
         title={helping ? 'Summary' : 'Dashboard'}
@@ -260,7 +272,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                 aria-label="Steps left"
               >
                 {strength.tips.map((t) => (
-                  <TipTile key={t} tip={t} b={b} />
+                  <TipTile key={t} tip={t} onOpen={setStep} />
                 ))}
               </ul>
             )}
@@ -347,7 +359,7 @@ export function PortalOverview({ kind }: { kind: Kind }) {
                   </h2>
                   <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
                     {strength.tips.slice(0, 3).map((t) => (
-                      <TipTile key={t} tip={t} b={b} />
+                      <TipTile key={t} tip={t} onOpen={setStep} />
                     ))}
                   </ul>
                 </section>

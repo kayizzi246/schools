@@ -17,7 +17,7 @@ import { NotificationService } from '../notifications/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { PesapalClient, type PesapalStatus } from './pesapal.client';
-import { waiting } from './waiting-terms';
+import { noListing, waiting } from './waiting-terms';
 
 type Tx = Prisma.TransactionClient;
 export type ListingKind = 'school' | 'institution';
@@ -122,16 +122,21 @@ export class PaymentsService {
 
   async buyPlan(user: RequestUser, kind: ListingKind, planCode: PlanCode, id?: string) {
     if (planCode === 'FREE') throw new BadRequestException('The Free plan needs no payment');
-    const listing = await this.myListing(user, kind, id);
-    // Not verified yet: they can pay now, and the term starts the day we verify them (owner, 2026-12-28).
-    if (listing.status === 'SUSPENDED')
-      throw new BadRequestException('Your page is paused. Please contact us first');
-    const paid = await this.prisma.subscription.count({
-      where: {
-        ...(kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id }),
-        ...waiting,
-      },
+    // At sign-up there is no school yet: the plan waits on the person (attachPlans; owner, 2027-01-02).
+    const listing = await this.myListing(user, kind, id).catch((e: unknown) => {
+      const owner = user.role === (kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN');
+      if (owner && e instanceof NotFoundException) return null;
+      throw e;
     });
+    const where = !listing
+      ? { createdById: user.id, ...noListing }
+      : kind === 'school'
+        ? { schoolId: listing.id }
+        : { institutionId: listing.id };
+    // Not verified yet: they can pay now, and the term starts the day we verify them (owner, 2026-12-28).
+    if (listing?.status === 'SUSPENDED')
+      throw new BadRequestException('Your page is paused. Please contact us first');
+    const paid = await this.prisma.subscription.count({ where: { ...where, ...waiting } });
     if (paid)
       throw new ConflictException('You have paid already. Your plan starts the day we verify your listing');
     const plan = await this.prisma.plan.findUnique({ where: { code: planCode } });
@@ -139,9 +144,9 @@ export class PaymentsService {
     const sub = await this.prisma.subscription.create({
       data: {
         planId: plan.id,
-        ...(kind === 'school' ? { schoolId: listing.id } : { institutionId: listing.id }),
         priceUGX: plan.priceUGX,
         createdById: user.id,
+        ...where,
       },
     });
     const order = await this.prisma.order.create({
@@ -153,7 +158,16 @@ export class PaymentsService {
         subscriptionId: sub.id,
       },
     });
-    return this.checkout(user, order, `${plan.name} plan for ${listing.name}`);
+    return this.checkout(user, order, `${plan.name} plan${listing ? ` for ${listing.name}` : ''}`);
+  }
+
+  /** Sign-up: the plan this person paid for before they have a school, or null. */
+  async waitingWithoutListing(user: RequestUser) {
+    const sub = await this.prisma.subscription.findFirst({
+      where: { createdById: user.id, ...noListing, ...waiting },
+      select: { plan: { select: { name: true } } },
+    });
+    return { plan: sub?.plan.name ?? null };
   }
 
   /** Parent / student pass (Day, Week or Month). Price from the settings, never from the client. */
@@ -363,10 +377,17 @@ export class PaymentsService {
    * replaces the current one (no pro-rata refunds in the MVP). Featured plan → featured until the end date.
    */
   private async fulfilSubscription(tx: Tx, order: Order) {
+    // Locked: their school may be saved at this moment (attachPlans).
+    await tx.$queryRaw`SELECT id FROM "Subscription" WHERE id = ${order.subscriptionId} FOR UPDATE`;
     const sub = await tx.subscription.findUniqueOrThrow({
       where: { id: order.subscriptionId! },
       include: { plan: true },
     });
+    if (!sub.schoolId && !sub.institutionId) {
+      // Paid at sign-up, before the school is saved: it waits for attachPlans().
+      await tx.subscription.update({ where: { id: sub.id }, data: { status: 'ACTIVE' } });
+      return;
+    }
     const listing = sub.schoolId ? { schoolId: sub.schoolId } : { institutionId: sub.institutionId! };
     // The row is locked, so a payment and our "verify" at the same moment cannot miss each other.
     const [row] = sub.schoolId
@@ -451,7 +472,7 @@ export class PaymentsService {
         ? order.items.map((i) => `${i.material.title}: ${formatUGX(i.priceUGX)}`).join('<br>')
         : pass
           ? `${passName(pass.plan)} until ${until(pass.endsAt)}`
-          : `${order.subscription?.plan.name} plan for ${listing?.name ?? ''} ${order.subscription?.endsAt ? `until ${until(order.subscription.endsAt)}` : '(starts the day we verify you)'}`;
+          : `${order.subscription?.plan.name} plan${listing ? ` for ${listing.name}` : ''} ${order.subscription?.endsAt ? `until ${until(order.subscription.endsAt)}` : '(starts the day we verify you)'}`;
     const receipt = {
       ref: order.merchantRef,
       items,
@@ -459,7 +480,14 @@ export class PaymentsService {
       what: order.type === 'MATERIALS' ? '' : items,
       total: order.totalUGX,
       method: payment.method ?? 'Pesapal',
-      link: order.type === 'MATERIALS' ? '/dashboard/library' : pass ? '/search' : `/dashboard/${kind}/plans`,
+      link:
+        order.type === 'MATERIALS'
+          ? '/dashboard/library'
+          : pass
+            ? '/search'
+            : listing
+              ? `/dashboard/${kind}/plans`
+              : '/dashboard',
       ctaLabel: order.type === 'MATERIALS' ? 'Open My Library' : pass ? 'Find schools' : 'View plan',
     };
     await this.notify.send({
@@ -513,7 +541,7 @@ export class PaymentsService {
         order: {
           include: {
             items: { include: { material: { select: { title: true, slug: true, id: true } } } },
-            subscription: { include: { plan: { select: { name: true } }, school: { select: { id: true } } } },
+            subscription: { include: { plan: { select: { name: true } } } },
             accessPass: { select: { plan: true, endsAt: true } },
           },
         },
@@ -539,7 +567,7 @@ export class PaymentsService {
         priceUGX: i.priceUGX,
       })),
       plan: o.subscription?.plan.name ?? (o.accessPass ? passName(o.accessPass.plan) : null),
-      kind: o.subscription ? (o.subscription.school ? 'school' : 'institution') : null,
+      kind: o.subscription?.schoolId ? 'school' : o.subscription?.institutionId ? 'institution' : null,
       passEndsAt: o.accessPass?.endsAt ?? null,
       retryUrl: status === 'PENDING' ? payment.redirectUrl : null,
     };

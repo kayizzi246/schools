@@ -482,11 +482,12 @@ export interface StrengthInput {
   fees?: number; // schools: fee rows
   admissions?: number;
   programmes?: number; // institutions
-  documents: number;
+  logoKey?: string | null;
   foundedYear?: number | null;
   /** How many photos the plan allows. */
   photoLimit?: number;
 }
+const COVER_TIP = 'Choose a cover photo';
 export function profileStrength(
   x: StrengthInput,
   kind: 'school' | 'institution',
@@ -494,13 +495,13 @@ export function profileStrength(
   // Never more than the plan has room for: Basic could not reach 100%.
   const wanted = Math.min(3, x.photoLimit ?? 3);
   const checks: [boolean, number, string][] = [
+    [Boolean(x.logoKey), 10, 'Add your logo'],
     [x.photos >= wanted, 15, `Add at least ${wanted} photos`],
-    [x.hasCover, 5, 'Choose a cover photo'],
+    [x.hasCover, 5, COVER_TIP],
     [Boolean(x.phone), 10, 'Add a phone number'],
     [Boolean(x.email), 5, 'Add an email address'],
     [Boolean(x.website), 5, 'Add your website'],
     [x.lat !== null && x.lat !== undefined, 10, 'Set your location on the map'],
-    [x.documents > 0, 10, 'Upload your registration or licence document'],
   ];
   if (kind === 'school') {
     checks.push(
@@ -519,7 +520,9 @@ export function profileStrength(
   }
   const total = checks.reduce((a, [, w]) => a + w, 0);
   const got = checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0);
-  return { score: Math.round((got / total) * 100), tips: checks.filter(([ok]) => !ok).map(([, , t]) => t) };
+  // The first photo is the cover by itself: not a step of its own while there is none.
+  const tips = checks.filter(([ok, , t]) => !ok && !(t === COVER_TIP && x.photos === 0)).map(([, , t]) => t);
+  return { score: Math.round((got / total) * 100), tips };
 }
 
 /** Minimal CSV parser (quotes, escaped quotes, CRLF) for the programmes import. */

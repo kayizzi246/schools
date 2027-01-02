@@ -7,7 +7,7 @@ import { Phone } from 'lucide-react';
 import { homeFor, safeNextPath, type Role, type SelfRegisterRole } from '@edu/shared';
 import { AuthHeading } from '@/components/auth/auth-ui';
 import { FieldBox, isPhone } from '@/components/auth/field-box';
-import { isVisitor, pageSteps } from '@/lib/onboarding';
+import { isVisitor, planStep } from '@/lib/onboarding';
 import { RoleChooser, initialRole } from '@/components/auth/role-chooser';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { Button } from '@/components/ui/button';
@@ -22,8 +22,14 @@ export function GoogleFinishForm() {
   const [who, setWho] = useState<{ name: string; email: string | null } | null | 'expired'>(null);
   const [role, setRole] = useState<SelfRegisterRole>(initialRole(params.get('type')));
   const [phone, setPhone] = useState('');
-  /** A school or institution goes on with its questions and the plans. */
-  const after = next ?? (role === 'SCHOOL_ADMIN' || role === 'INSTITUTION_ADMIN' ? pageSteps(role) : null);
+  /** A school or institution goes on with the plans and its questions. */
+  const after =
+    next ??
+    (role === 'SCHOOL_ADMIN'
+      ? planStep('school')
+      : role === 'INSTITUTION_ADMIN'
+        ? planStep('institution')
+        : null);
   const { pending, error, fieldErrors, run } = useSubmit();
 
   useEffect(() => {

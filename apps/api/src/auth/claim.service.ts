@@ -8,6 +8,7 @@ import {
 import { Prisma, type User } from '@edu/db';
 import { maskPhone, phoneHints } from '@edu/shared';
 import { AuditService } from '../audit/audit.service';
+import { attachPlans } from '../payments/waiting-terms';
 import { hmac, safeEqual } from '../common/crypto';
 import { env } from '../config/env';
 import { NotificationService } from '../notifications/notification.service';
@@ -297,6 +298,7 @@ export class ClaimService {
         throw new ConflictException('You already manage a page.');
       const owned = await tx.membership.count({ where: { ...where, role: 'OWNER' } });
       await tx.membership.create({ data: { userId, role: owned ? 'STAFF' : 'OWNER', ...where } });
+      await attachPlans(tx, userId, where);
       const base = kind === 'school' ? 'SCHOOL' : 'INSTITUTION';
       const u = await tx.user.update({
         where: { id: userId },

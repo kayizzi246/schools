@@ -51,15 +51,20 @@ export function stepsFor(role: SignUp['role'], mine = false): StepId[] {
   if (role === 'INSTITUTION_ADMIN') return ['you', ...own, 'place', 'type'];
   return ['you'];
 }
-/** Where somebody goes on after the SMS code or the login: the questions about their school. */
-export const pageSteps = (role: string, plan = '') =>
-  `/register?type=${role}&page=1${plan && `&plan=${plan}`}`;
+/** The progress bars: the plans stand between the person and the school (owner, 2027-01-02). */
+export const barsFor = (role: SignUp['role'], mine = false): string[] =>
+  stepsFor(role, mine).flatMap((s) => (s === 'place' ? ['plan', s] : [s]));
+/**
+ * After the plans: the questions about their school. `add`: their number is on a school here, and it is not the one
+ * they mean.
+ */
+export const pageSteps = (role: string, add = false) => `/register?type=${role}&page=1${add ? '&add=1' : ''}`;
 
 /** The plan picked on the prices page ("Choose Premium"), or ''. */
 export const paidPlan = (v: string | null) => (v === 'STANDARD' || v === 'FEATURED' ? v : '');
-/** The last step of the sign-up: the plans, and paying (components/auth/plan-step.tsx). */
-export const planStep = (kind: 'school' | 'institution', plan = '') =>
-  `/register/plan?kind=${kind}${plan && `&plan=${plan}`}`;
+/** Right after the SMS code: the plans, and paying (components/auth/plan-step.tsx). */
+export const planStep = (kind: 'school' | 'institution', plan = '', add = false) =>
+  `/register/plan?kind=${kind}${plan && `&plan=${plan}`}${add ? '&add=1' : ''}`;
 /** For a school or institution that is here already: its dashboard, or the payment of the plan it picked. */
 export const homeOf = (kind: 'school' | 'institution', plan: string) =>
   `/dashboard/${kind}${plan && `/plans?buy=${plan}`}`;

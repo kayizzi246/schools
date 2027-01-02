@@ -15,7 +15,7 @@ import { useListing } from './use-listing';
 const thisYear = new Date().getFullYear();
 
 /** Fees per class and per term. On a verified school the new fees wait for review; parents see the old ones until then. */
-export function SchoolFees() {
+export function SchoolFees({ onSaved }: { /** In a pop-up: it closes. */ onSaved?: () => void }) {
   const { data, error, loading, reload } = useListing('school');
   const [year, setYear] = useState(thisYear);
   const [rows, setRows] = useState<FeeLine[]>([]);
@@ -58,6 +58,7 @@ export function SchoolFees() {
           ? 'Sent for review. Parents keep seeing your current fees until our team approves the new ones.'
           : 'Fees saved.',
       );
+      if (onSaved && !r.pending) return onSaved();
       await reload();
     }
   };

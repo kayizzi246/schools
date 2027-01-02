@@ -14,7 +14,22 @@ import { useListing } from './use-listing';
 
 const year = new Date().getFullYear();
 
-export function SchoolAdmissions() {
+const blank: Admission = {
+  classLabel: '',
+  requirements: '',
+  interviewDate: null,
+  reportingDate: null,
+  placesLeft: '',
+  year,
+};
+
+export function SchoolAdmissions({
+  onSaved,
+}: {
+  /** In a pop-up: it closes, and starts with a first class to fill in. */
+  onSaved?: () => void;
+}) {
+  const popup = Boolean(onSaved);
   const { data, error, loading, reload } = useListing('school');
   const [items, setItems] = useState<Admission[]>([]);
   const [done, setDone] = useState<string | null>(null);
@@ -22,8 +37,8 @@ export function SchoolAdmissions() {
   const [errs, setErrs] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (data) setItems(data.admissions);
-  }, [data]);
+    if (data) setItems(popup && !data.admissions.length ? [blank] : data.admissions);
+  }, [data, popup]);
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <NeedsListing kind="school" error={error} retry={reload} />;
@@ -49,6 +64,7 @@ export function SchoolAdmissions() {
     setErrs({});
     const ok = await run(() => api('/manage/school/admissions', { method: 'PUT', json: check.data }));
     if (ok) {
+      if (onSaved) return onSaved();
       setDone('Admissions saved and live now.');
       await reload();
     }
@@ -117,22 +133,7 @@ export function SchoolAdmissions() {
           ))}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              setItems([
-                ...items,
-                {
-                  classLabel: '',
-                  requirements: '',
-                  interviewDate: null,
-                  reportingDate: null,
-                  placesLeft: '',
-                  year,
-                },
-              ])
-            }
-          >
+          <Button variant="outline" onClick={() => setItems([...items, blank])}>
             <Plus className="size-4" aria-hidden /> Add class
           </Button>
           <Button onClick={() => void save()} disabled={pending}>

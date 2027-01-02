@@ -318,6 +318,115 @@ describe('Payments (e2e)', () => {
     }
   });
 
+  describe('a plan bought at sign-up, before there is a school (owner, 2027-01-02)', () => {
+    /** A new person with an account for a school, and no school yet. */
+    const newOwner = async () => {
+      const phone = randomPhone();
+      const agent = request.agent(app.getHttpServer());
+      await agent
+        .post('/auth/register')
+        .send({ name: 'Ruth Test', phone, email: '', password: 'Demo1234', role: 'SCHOOL_ADMIN' })
+        .expect(201);
+      await agent
+        .post('/auth/verify-phone')
+        .send({ phone, code: sms.lastCode(phone) })
+        .expect(200);
+      return { agent, phone };
+    };
+    const buy = async (agent: Awaited<ReturnType<typeof loginAs>>) => {
+      const r = await agent.post('/subscriptions').send({ kind: 'school', planCode: 'STANDARD' }).expect(201);
+      return { ref: r.body.merchantRef as string, tid: await trackingOf(r.body.merchantRef) };
+    };
+    const pay = (agent: Awaited<ReturnType<typeof loginAs>>, tid: string) =>
+      agent.post(`/payments/mock/${tid}`).send({ result: 'COMPLETED' }).expect(201);
+    const save = async (agent: Awaited<ReturnType<typeof loginAs>>) =>
+      (
+        await agent
+          .post('/manage/school')
+          .send({
+            name: `Paid First School ${Date.now()}`,
+            districtSlug: 'wakiso',
+            type: 'NURSERY_PRIMARY',
+            category: 'MIXED_DAY_BOARDING',
+            curriculum: 'UNEB_ONLY',
+          })
+          .expect(201)
+      ).body.id as string;
+    const subOf = async (ref: string) =>
+      (
+        await prisma.order.findUniqueOrThrow({
+          where: { merchantRef: ref },
+          include: { subscription: true },
+        })
+      ).subscription!;
+
+    it('waits on the person and goes to the school they save', async () => {
+      const { agent } = await newOwner();
+      await agent.get('/subscriptions/waiting').expect(200, { plan: null });
+      const { ref, tid } = await buy(agent);
+      await pay(agent, tid);
+      expect(await subOf(ref)).toMatchObject({ status: 'ACTIVE', schoolId: null, startsAt: null });
+      expect((await agent.get('/subscriptions/waiting').expect(200)).body.plan).toBeTruthy();
+      // Not twice.
+      await agent.post('/subscriptions').send({ kind: 'school', planCode: 'FEATURED' }).expect(409);
+      const id = await save(agent);
+      expect(await subOf(ref)).toMatchObject({ status: 'ACTIVE', schoolId: id, startsAt: null });
+      expect(await prisma.school.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'DRAFT',
+        planCode: 'STANDARD',
+      });
+      await agent.get('/subscriptions/waiting').expect(200, { plan: null });
+    });
+
+    it('a payment that comes in after the school was saved reaches it too', async () => {
+      const { agent } = await newOwner();
+      const { ref, tid } = await buy(agent);
+      const id = await save(agent);
+      expect((await prisma.school.findUniqueOrThrow({ where: { id } })).planCode).toBe('FREE');
+      await pay(agent, tid);
+      expect(await subOf(ref)).toMatchObject({ status: 'ACTIVE', schoolId: id });
+      expect((await prisma.school.findUniqueOrThrow({ where: { id } })).planCode).toBe('STANDARD');
+    });
+
+    it('starts at once on a verified school an admin links to them', async () => {
+      const { agent, phone } = await newOwner();
+      const { ref, tid } = await buy(agent);
+      await pay(agent, tid);
+      const school = await prisma.school.findFirstOrThrow({
+        where: {
+          status: 'VERIFIED',
+          planCode: 'FREE',
+          memberships: { none: {} },
+          subscriptions: { none: {} },
+        },
+      });
+      const admin = await loginAs(app, sms, SUPER);
+      try {
+        await admin.post(`/admin/listings/school/${school.id}/owner`).send({ phone }).expect(201);
+        const sub = await subOf(ref);
+        expect(sub.schoolId).toBe(school.id);
+        expect(sub.endsAt!.getTime()).toBeGreaterThan(Date.now());
+        expect((await prisma.school.findUniqueOrThrow({ where: { id: school.id } })).planCode).toBe(
+          'STANDARD',
+        );
+      } finally {
+        await prisma.membership.deleteMany({ where: { schoolId: school.id } });
+        await prisma.subscription.updateMany({
+          where: { schoolId: school.id },
+          data: { status: 'CANCELLED' },
+        });
+        await prisma.school.update({ where: { id: school.id }, data: { planCode: 'FREE' } });
+      }
+    });
+
+    it('a parent or another kind of account cannot buy one', async () => {
+      const parent = await loginAs(app, sms, '+256700000001');
+      await parent.post('/subscriptions').send({ kind: 'school', planCode: 'STANDARD' }).expect(403);
+      const { agent } = await newOwner();
+      await agent.post('/subscriptions').send({ kind: 'institution', planCode: 'STANDARD' }).expect(404);
+    });
+  });
+
   it('reconciliation report lists payments with checks', async () => {
     const admin = await loginAs(app, sms, SUPER);
     const csv = await admin.get('/admin/reports/reconciliation?format=csv').expect(200);

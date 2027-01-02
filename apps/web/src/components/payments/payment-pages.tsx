@@ -129,7 +129,10 @@ export function PaymentReturn() {
               Find schools
             </Link>
           ) : (
-            <Link href={`/dashboard/${data.kind}/plans`} className={buttonVariants()}>
+            <Link
+              href={data.kind ? `/dashboard/${data.kind}/plans` : '/dashboard'}
+              className={buttonVariants()}
+            >
               View your plan
             </Link>
           )}
@@ -156,7 +159,13 @@ export function PaymentReturn() {
           )}
           {data.type !== 'ACCESS_PASS' && (
             <Link
-              href={data.type === 'MATERIALS' ? '/dashboard/orders' : `/dashboard/${data.kind}/plans`}
+              href={
+                data.type === 'MATERIALS'
+                  ? '/dashboard/orders'
+                  : data.kind
+                    ? `/dashboard/${data.kind}/plans`
+                    : '/dashboard'
+              }
               className={buttonVariants({ variant: 'ghost' })}
             >
               {data.type === 'MATERIALS' ? 'Purchases' : 'My plan'}
@@ -187,7 +196,9 @@ export function PaymentReturn() {
               ? `/materials/${data.items[0].slug}`
               : data.type === 'ACCESS_PASS'
                 ? '/search'
-                : `/dashboard/${data.kind}/plans`
+                : data.kind
+                  ? `/dashboard/${data.kind}/plans`
+                  : '/dashboard'
           }
           className={buttonVariants()}
         >

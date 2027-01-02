@@ -50,7 +50,7 @@ import { env } from '../config/env';
 import { MediaQueue } from '../media/media.queue';
 import { MediaService, SMALL_PHOTO } from '../media/media.service';
 import { NotificationService } from '../notifications/notification.service';
-import { waiting } from '../payments/waiting-terms';
+import { attachPlans, waiting } from '../payments/waiting-terms';
 import { PrismaService } from '../prisma/prisma.service';
 import { StatsService } from '../stats/stats.service';
 import { ScanService } from '../storage/scan.service';
@@ -197,6 +197,7 @@ export class ManageService {
       await tx.membership.create({
         data: { userId: user.id, role: 'OWNER', ...this.where(kind, created.id) },
       });
+      await attachPlans(tx, user.id, this.where(kind, created.id));
       await this.audit.log(
         { actorId: user.id, entity: ENTITY[kind], entityId: created.id, action: 'create', after: input },
         tx,
@@ -806,7 +807,7 @@ export class ManageService {
         where: { id },
         include: {
           _count: {
-            select: { photos: true, documents: true, fees: true, admissions: true },
+            select: { photos: true, fees: true, admissions: true },
           },
           photos: { where: { isCover: true }, select: { id: true } },
         },
@@ -817,7 +818,6 @@ export class ManageService {
           photos: s._count.photos,
           photoLimit: photoLimit('school', s.planCode),
           hasCover: s.photos.length > 0,
-          documents: s._count.documents,
           fees: s._count.fees,
           admissions: s._count.admissions,
         },
@@ -827,7 +827,7 @@ export class ManageService {
     const i = await this.prisma.institution.findUniqueOrThrow({
       where: { id },
       include: {
-        _count: { select: { photos: true, documents: true } },
+        _count: { select: { photos: true } },
         photos: { where: { isCover: true }, select: { id: true } },
       },
     });
@@ -840,7 +840,6 @@ export class ManageService {
         photos: i._count.photos,
         photoLimit: photoLimit('institution', i.planCode),
         hasCover: i.photos.length > 0,
-        documents: i._count.documents,
         programmes,
       },
       'institution',
@@ -1258,6 +1257,7 @@ export class ManageService {
       before,
       after: { logoKey: key },
     });
+    await this.refreshScore(kind, id);
     this.revalidate(kind, await this.listing(kind, id));
     if (key && aiFrom) await this.media.logoAi({ kind, id, clean: key, original: aiFrom });
     return { ok: true };
@@ -2032,7 +2032,11 @@ export class ManageService {
       where: { userId: u.id, ...this.where(kind, id) },
     });
     if (exists) throw new ConflictException('This person is already on your team.');
-    await this.prisma.membership.create({ data: { userId: u.id, role: 'STAFF', ...this.where(kind, id) } });
+    const member = u.id;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.membership.create({ data: { userId: member, role: 'STAFF', ...this.where(kind, id) } });
+      await attachPlans(tx, member, this.where(kind, id));
+    });
     await this.audit.log({
       actorId: user.id,
       entity: ENTITY[kind],

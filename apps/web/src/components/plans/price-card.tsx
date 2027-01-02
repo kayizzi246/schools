@@ -1,7 +1,7 @@
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import {
+  INSTITUTION_PHOTO_LIMIT,
   INSTITUTION_PLAN_ADDS,
-  PLAN_NAMES,
   SCHOOL_PLAN_FEATURES,
   SCHOOL_PLAN_ROWS,
   type ListingPlanCode,
@@ -11,39 +11,93 @@ import { cn } from '@/lib/utils';
 
 export const PLAN_ORDER: ListingPlanCode[] = ['FREE', 'STANDARD', 'FEATURED'];
 
-const SCHOOL_LINE: Record<ListingPlanCode, string> = {
-  FREE: 'Be found by parents, with your contacts, fees and photos.',
-  STANDARD: 'Give parents what they need to choose you and apply online.',
-  FEATURED: 'Top of matching searches, with your video, flier and map.',
+/** One line about a plan, in the payment pop-up. */
+export const PLAN_LINE: Record<'school' | 'institution', Record<ListingPlanCode, string>> = {
+  school: {
+    FREE: 'Be found by parents, with your contacts, fees and photos.',
+    STANDARD: 'Give parents what they need to choose you and apply online.',
+    FEATURED: 'Top of matching searches, with your video, flier and map.',
+  },
+  institution: {
+    FREE: 'Be found by students, with your programmes and tuition.',
+    STANDARD: 'Show more of your campus and see who visits your page.',
+    FEATURED: 'Stand at the top of matching searches.',
+  },
 };
 
-/** What a school plan says on its card: one line, and only what it adds to the plan below it. */
-export function schoolPlanCopy(code: ListingPlanCode) {
-  const below = PLAN_ORDER[PLAN_ORDER.indexOf(code) - 1];
-  const mine = SCHOOL_PLAN_FEATURES[code];
-  const added = SCHOOL_PLAN_ROWS.filter((r) =>
-    below ? mine[r.key] !== SCHOOL_PLAN_FEATURES[below][r.key] : mine[r.key],
-  ).map((r) => (r.key === 'photos' ? `Up to ${mine.photos} photos` : r.label));
-  return {
-    line: SCHOOL_LINE[code],
-    title: below ? `Everything in ${PLAN_NAMES[below]}, plus` : 'What’s included',
-    items: code === 'FEATURED' ? ['Featured placement in matching searches', ...added] : added,
-  };
+export interface PlanItem {
+  text: string;
+  /** In this plan, or only in a higher one. */
+  has: boolean;
 }
 
-const INSTITUTION_LINE: Record<ListingPlanCode, string> = {
-  FREE: 'Be found by students, with your programmes and tuition.',
-  STANDARD: 'Show more of your campus and see who visits your page.',
-  FEATURED: 'Stand at the top of matching searches.',
-};
-/** The same for a university or college. */
-export function institutionPlanCopy(code: ListingPlanCode) {
-  const below = PLAN_ORDER[PLAN_ORDER.indexOf(code) - 1];
-  return {
-    line: INSTITUTION_LINE[code],
-    title: below ? `Everything in ${PLAN_NAMES[below]}, plus` : 'What’s included',
-    items: INSTITUTION_PLAN_ADDS[code],
-  };
+/**
+ * Everything there is, ticked or crossed for this plan (owner, 2027-01-02; before: only what it adds). The same rows
+ * in the same order on every plan, so the cards can be read side by side.
+ */
+export function planItems(kind: 'school' | 'institution', code: ListingPlanCode): PlanItem[] {
+  const level = PLAN_ORDER.indexOf(code);
+  const featured = { text: 'Featured placement in matching searches', has: code === 'FEATURED' };
+  if (kind === 'school') {
+    const mine = SCHOOL_PLAN_FEATURES[code];
+    const rows = SCHOOL_PLAN_ROWS.filter((r) => r.key !== 'photos').map((r) => ({
+      text: r.label,
+      has: Boolean(mine[r.key]),
+    }));
+    // Photos are in every plan: with the other ticks, not between the crosses.
+    return [
+      ...rows.slice(0, 2),
+      { text: `Up to ${mine.photos} photos`, has: true },
+      ...rows.slice(2),
+      featured,
+    ];
+  }
+  const adds = (c: ListingPlanCode) =>
+    INSTITUTION_PLAN_ADDS[c]
+      .filter((t) => t !== featured.text && !/photos$/.test(t))
+      .map((text) => ({ text, has: level >= PLAN_ORDER.indexOf(c) }));
+  return [
+    ...adds('FREE'),
+    { text: `Up to ${INSTITUTION_PHOTO_LIMIT[code]} photos`, has: true },
+    ...adds('STANDARD'),
+    ...adds('FEATURED'),
+    featured,
+  ];
+}
+
+/** The ticks and crosses. */
+export function PlanItems({ items, className }: { items: PlanItem[]; className?: string }) {
+  return (
+    <ul className={className}>
+      {items.map(({ text, has }) => (
+        <li
+          key={text}
+          className={cn(
+            'flex items-start gap-3 py-2.5 text-[15.5px] leading-snug',
+            has ? 'font-medium text-ink' : 'text-muted',
+          )}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              'grid size-5 shrink-0 place-items-center rounded-full',
+              has ? 'bg-[#15803d] text-[#ffffff]' : 'bg-[#fbe3e1] text-[#a3261b]',
+            )}
+          >
+            {has ? (
+              <Check className="size-3" strokeWidth={3.5} />
+            ) : (
+              <X className="size-3" strokeWidth={3.5} />
+            )}
+          </span>
+          <span className="min-w-0">
+            {!has && <span className="sr-only">Not included: </span>}
+            {text}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Button looks for the card: solid green on the highlighted plan, light green with an outline on the others. */
@@ -54,32 +108,29 @@ export const priceButton = (main: boolean) =>
   );
 
 /**
- * One plan (owner's reference, 2026-12-15): white card, name, one line, a large price, the button, then a ticked list.
+ * One plan (owner's reference, 2026-12-15): white card, name, a large price, the button, then everything
+ * there is, ticked or crossed.
  * The highlighted plan has a thick green edge. Used on "For schools" and in the dashboard, so both always look alike.
  */
 export function PriceCard({
   id,
   as: Heading = 'h3',
   name,
-  line,
   priceUGX,
   periodDays = 120,
   main,
   badge,
-  title,
   items,
   action,
 }: {
   id: string;
   as?: 'h2' | 'h3';
   name: string;
-  line: string;
   priceUGX: number;
   periodDays?: number;
   main: boolean;
   badge?: string;
-  title: string;
-  items: string[];
+  items: PlanItem[];
   action: React.ReactNode;
 }) {
   return (
@@ -103,7 +154,6 @@ export function PriceCard({
             </span>
           )}
         </div>
-        <p className="mt-3 text-[15.5px] leading-relaxed text-muted md:min-h-[72px] xl:min-h-12">{line}</p>
         <p className="mt-4 text-[35px] leading-none font-[800] tracking-[-0.03em] text-ink tabular-nums">
           {priceUGX ? ugx(priceUGX) : 'Free'}
         </p>
@@ -119,20 +169,8 @@ export function PriceCard({
           )}
         </p>
         <div className="mt-4">{action}</div>
-        <p className="mt-6 text-[14px] font-semibold tracking-[0.02em] text-ink uppercase">{title}</p>
-        <ul className="mt-3 grid gap-3.5 pb-2">
-          {items.map((t) => (
-            <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-muted">
-              <span
-                aria-hidden
-                className="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#15803d] text-[#ffffff]"
-              >
-                <Check className="size-3" strokeWidth={3.5} />
-              </span>
-              {t}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-6 text-[14px] font-semibold tracking-[0.02em] text-ink uppercase">What’s included</p>
+        <PlanItems items={items} className="mt-2 divide-y divide-line" />
       </div>
     </section>
   );

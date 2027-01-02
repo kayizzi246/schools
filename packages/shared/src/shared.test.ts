@@ -194,10 +194,13 @@ describe('manage schemas', () => {
     expect(materialSchema.safeParse({ ...m, priceUGX: 0 }).success).toBe(true);
   });
   it('profile strength gives tips for what is missing', () => {
-    const r = profileStrength({ photos: 0, hasCover: false, documents: 0 }, 'school');
+    const r = profileStrength({ photos: 0, hasCover: false }, 'school');
     expect(r.score).toBe(0);
-    expect(r.tips).toContain('Add at least 3 photos');
-    const two = { photos: 2, hasCover: true, documents: 0 };
+    expect(r.tips.slice(0, 2)).toEqual(['Add your logo', 'Add at least 3 photos']);
+    // No licence (owner, 2027-01-02), and the first photo is the cover by itself.
+    expect(r.tips.join()).not.toMatch(/licence|cover/);
+    expect(profileStrength({ photos: 1, hasCover: false }, 'school').tips).toContain('Choose a cover photo');
+    const two = { photos: 2, hasCover: true };
     expect(profileStrength({ ...two, photoLimit: 2 }, 'school').tips.join()).not.toContain('photos');
     expect(profileStrength(two, 'school').tips.join()).toContain('Add at least 3 photos');
     const full = profileStrength(
@@ -213,7 +216,7 @@ describe('manage schemas', () => {
         hasCover: true,
         fees: 4,
         admissions: 1,
-        documents: 1,
+        logoKey: 'logo.webp',
       },
       'school',
     );

@@ -10,6 +10,7 @@ import { ROLES, normalizeUgPhone, slugify, type SiteContent } from '@edu/shared'
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
 import { NotificationService } from '../notifications/notification.service';
+import { attachPlans } from '../payments/waiting-terms';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
 import { ModerationService } from './moderation.service';
@@ -331,7 +332,10 @@ export class AdminService {
     ]);
     if (owner) throw new ConflictException('This listing already has an owner');
     if (other) throw new ConflictException(`${user.name} already manages another ${kind}`);
-    await this.prisma.membership.create({ data: { userId: user.id, role: 'OWNER', ...where } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.membership.create({ data: { userId: user.id, role: 'OWNER', ...where } });
+      await attachPlans(tx, user.id, where);
+    });
     await this.audit.log({
       actorId: admin.id,
       entity: kind === 'school' ? 'School' : 'Institution',

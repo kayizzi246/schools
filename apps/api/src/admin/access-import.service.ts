@@ -437,6 +437,5 @@ function score(
   kind: 'school' | 'institution',
   has: { fees?: number; programmes?: number },
 ) {
-  return profileStrength({ ...d, ...has, photos: 0, hasCover: false, documents: 0, lat: null } as never, kind)
-    .score;
+  return profileStrength({ ...d, ...has, photos: 0, hasCover: false, lat: null } as never, kind).score;
 }

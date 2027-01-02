@@ -11,6 +11,28 @@ import { FieldError } from '@/components/ui/input';
 import type { SignUp } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
 
+/** How far they are: one bar per screen. */
+export function Progress({ at, of }: { at: number; of: number }) {
+  return (
+    <>
+      <span aria-hidden className="flex flex-1 gap-1.5">
+        {Array.from({ length: of }, (_, i) => (
+          <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e5eae7]">
+            <span
+              className="block h-full origin-left rounded-full bg-[#2a7a4f] transition-transform duration-500 motion-reduce:transition-none"
+              style={{ transform: `scaleX(${i < at ? 1 : 0})` }}
+            />
+          </span>
+        ))}
+      </span>
+      <span className="text-[14.5px] text-muted tabular-nums">
+        <span className="sr-only">Step </span>
+        {at} of {of}
+      </span>
+    </>
+  );
+}
+
 /** A few large choices: real radio or tick boxes, so arrow keys and screen readers work. */
 export function Choices({
   name,

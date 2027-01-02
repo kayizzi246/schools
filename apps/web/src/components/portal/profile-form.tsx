@@ -204,6 +204,52 @@ const EMPTY: Record<Kind, Form> = {
   },
 };
 
+/** One answer on its own, in a pop-up (step-dialog.tsx). */
+export type QuickField =
+  | 'phone'
+  | 'email'
+  | 'website'
+  | 'address'
+  | 'description'
+  | 'foundedYear'
+  | 'religion'
+  | 'ownership'
+  | 'lat';
+type Quick =
+  | 'map'
+  | { label: string; icon: LucideIcon; options: readonly { value: string; label: string }[] }
+  | (Pick<React.ComponentProps<typeof TextField>, 'label' | 'icon' | 'hint' | 'type' | 'multiline' | 'rows'> &
+      Pick<React.InputHTMLAttributes<HTMLInputElement>, 'placeholder' | 'inputMode' | 'maxLength'>);
+const QUICK: Record<QuickField, Quick> = {
+  phone: {
+    label: 'Phone number',
+    icon: Phone,
+    type: 'tel',
+    inputMode: 'tel',
+    placeholder: '07XX XXX XXX',
+    hint: 'People see this number and call it.',
+  },
+  email: { label: 'Email', icon: Mail, type: 'email', placeholder: 'office@yourschool.ug' },
+  website: { label: 'Website', icon: Globe, placeholder: 'www.example.ug' },
+  address: { label: 'Address', icon: MapPin, placeholder: 'e.g. Plot 12, Gayaza Road' },
+  description: {
+    label: 'About',
+    multiline: true,
+    rows: 7,
+    maxLength: 4000,
+    hint: 'What makes you different? 150+ characters.',
+  },
+  foundedYear: {
+    label: 'Year founded',
+    icon: CalendarDays,
+    inputMode: 'numeric',
+    placeholder: 'e.g. 1995',
+  },
+  religion: { label: 'Faith', icon: Church, options: FAITH_OPTIONS },
+  ownership: { label: 'Ownership', icon: Landmark, options: OWNERSHIP_OPTIONS },
+  lat: 'map',
+};
+
 /** The levels that follow from what is chosen in the form; none until there is a type. */
 const levelsOf = (f: Form): SchoolLevel[] =>
   f.type
@@ -227,7 +273,10 @@ export function ProfileForm({
   extra,
   extraPayload,
   head,
+  only,
 }: {
+  /** In the pop-up of a step on the home page: just this answer. The rest is sent as it is saved. */
+  only?: QuickField;
   kind: Kind;
   initial?: Record<string, unknown>;
   mode: 'create' | 'edit' | 'admin';
@@ -298,7 +347,15 @@ export function ProfileForm({
     const check = (kind === 'school' ? schoolProfileSchema : institutionProfileSchema).safeParse(payload());
     if (!check.success) {
       setClientErrors(Object.fromEntries(check.error.issues.map((i) => [i.path.join('.'), i.message])));
-      setError('Please check the highlighted fields.');
+      // In the pop-up the wrong answer may be one that is not on the screen: say which.
+      const wrong = check.error.issues.find((i) => i.path[0] !== only);
+      setError(
+        !only
+          ? 'Please check the highlighted fields.'
+          : wrong
+            ? `${wrong.message} (${label(String(wrong.path[0]))}, in the details of your page)`
+            : null,
+      );
       return;
     }
     setClientErrors({});
@@ -353,6 +410,60 @@ export function ProfileForm({
   };
 
   const name = kind === 'school' ? 'School' : 'Institution';
+  const mapPart = (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          Map location
+          {f.lat !== null ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[13px] font-semibold text-ok">
+              <CheckCircle2 className="size-3.5" aria-hidden /> Pinned ({f.lat.toFixed(5)},{' '}
+              {Number(f.lng).toFixed(5)})
+            </span>
+          ) : (
+            <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-[13px] font-semibold text-warn">
+              Not set
+            </span>
+          )}
+        </p>
+        <Button variant="outline" size="sm" onClick={locate} disabled={locating}>
+          <LocateFixed className="size-4" aria-hidden />{' '}
+          {locating ? 'Finding you…' : 'Use my current location'}
+        </Button>
+      </div>
+      <div className="isolate overflow-hidden rounded-[12px]">
+        <Picker lat={f.lat} lng={f.lng} onChange={(lat, lng) => setF((prev) => ({ ...prev, lat, lng }))} />
+      </div>
+      <p className="text-xs text-muted">Put the pin on your gate.</p>
+      {(errors.lat || errors.lng) && <p className="text-sm text-bad">The location must be inside Uganda.</p>}
+    </div>
+  );
+  if (only) {
+    const q = QUICK[only];
+    return (
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <FormAlert>{error}</FormAlert>
+        {q === 'map' ? (
+          mapPart
+        ) : 'options' in q ? (
+          <SelectField
+            label={q.label}
+            icon={q.icon}
+            value={f[only] as string}
+            onChange={set(only)}
+            options={[...q.options]}
+            placeholder="Choose…"
+            error={errors[only]}
+          />
+        ) : (
+          <TextField {...q} value={f[only] as string} onChange={set(only)} error={errors[only]} autoFocus />
+        )}
+        <Button type="submit" className="w-full" disabled={pending || !dirty}>
+          {pending ? 'Saving…' : 'Save'}
+        </Button>
+      </form>
+    );
+  }
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <SectionJump watch={kind} />
@@ -608,38 +719,7 @@ export function ProfileForm({
             placeholder="e.g. Plot 12, Gayaza Road, near the Total station"
           />
         </div>
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              Map location
-              {f.lat !== null ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-[13px] font-semibold text-ok">
-                  <CheckCircle2 className="size-3.5" aria-hidden /> Pinned ({f.lat.toFixed(5)},{' '}
-                  {Number(f.lng).toFixed(5)})
-                </span>
-              ) : (
-                <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-[13px] font-semibold text-warn">
-                  Not set
-                </span>
-              )}
-            </p>
-            <Button variant="outline" size="sm" onClick={locate} disabled={locating}>
-              <LocateFixed className="size-4" aria-hidden />{' '}
-              {locating ? 'Finding you…' : 'Use my current location'}
-            </Button>
-          </div>
-          <div className="isolate overflow-hidden rounded-[12px]">
-            <Picker
-              lat={f.lat}
-              lng={f.lng}
-              onChange={(lat, lng) => setF((prev) => ({ ...prev, lat, lng }))}
-            />
-          </div>
-          <p className="text-xs text-muted">Put the pin on your gate.</p>
-          {(errors.lat || errors.lng) && (
-            <p className="text-sm text-bad">The location must be inside Uganda.</p>
-          )}
-        </div>
+        {mapPart}
       </FormSection>
 
       <div className="save-bar sticky bottom-3 z-20 flex items-center gap-2 rounded-[12px] p-2 pl-4 sm:gap-3 sm:p-2.5 sm:pl-5 shadow-[0_0_0_1px_rgb(16_24_40/0.06),0_16px_36px_-14px_rgb(16_24_40/0.35)]">

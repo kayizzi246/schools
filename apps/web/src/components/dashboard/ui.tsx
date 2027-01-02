@@ -59,8 +59,11 @@ export function firstName(name: string) {
   return second && TITLE.test(name.trim()) ? `${first} ${second}` : first;
 }
 
-/** True inside a page made of several pages (components/admin/listing-all.tsx): their titles are then second-level. */
-export const InPart = createContext(false);
+/**
+ * True inside a page made of several pages (components/admin/listing-all.tsx): their titles are then second-level.
+ * 'popup' inside a pop-up that has the title itself (components/portal/step-dialog.tsx): only the buttons stay.
+ */
+export const InPart = createContext<boolean | 'popup'>(false);
 
 /**
  * Page header: the title with the page's actions on the right. On a section's home page `welcome` makes it "Welcome,
@@ -84,8 +87,10 @@ export function PageHeader({
   // The name comes from the browser only: after mounting, so server and browser draw the same first page.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const Title = useContext(InPart) ? 'h2' : 'h1';
+  const part = useContext(InPart);
+  const Title = part ? 'h2' : 'h1';
   const sub = intro ?? (home && welcome ? today : null);
+  if (part === 'popup') return actions ? <div className="mb-4 flex flex-wrap gap-2">{actions}</div> : null;
   return (
     <div className={cn(home ? 'dash-band' : 'mb-5')}>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
@@ -238,11 +243,18 @@ export function Panel({
   id?: string;
 }) {
   const head = title || actions;
+  // The pop-up is the card already.
+  const popup = useContext(InPart) === 'popup';
   return (
     <section id={id} className="min-w-0">
-      <div className="dash-card h-full overflow-hidden">
+      <div className={popup ? undefined : 'dash-card h-full overflow-hidden'}>
         {head && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-5 md:pt-5">
+          <div
+            className={cn(
+              'flex flex-wrap items-center justify-between gap-2',
+              popup ? 'pb-3' : 'px-4 pt-4 md:px-5 md:pt-5',
+            )}
+          >
             <div className="min-w-0">
               {title && <h2 className="text-[18px] leading-tight text-ink md:text-[20px]">{title}</h2>}
               {subtitle && <p className="mt-1 text-[13.5px] text-muted">{subtitle}</p>}
@@ -250,7 +262,9 @@ export function Panel({
             {actions && <div className="dash-panel-actions flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
         )}
-        <div className={cn('p-4 md:p-5', head && 'pt-3 md:pt-4', className)}>{children}</div>
+        <div className={cn(!popup && 'p-4 md:p-5', !popup && head && 'pt-3 md:pt-4', className)}>
+          {children}
+        </div>
       </div>
     </section>
   );

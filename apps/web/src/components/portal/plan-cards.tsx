@@ -33,11 +33,11 @@ import {
 } from '@edu/shared';
 import { FillBar, RollNumber } from '@/components/dashboard/animated';
 import {
+  PLAN_LINE,
   PLAN_ORDER as ORDER,
   PriceCard,
+  planItems,
   priceButton,
-  schoolPlanCopy,
-  institutionPlanCopy,
 } from '@/components/plans/price-card';
 import { Button } from '@/components/ui/button';
 import { date } from '@/lib/format';
@@ -98,7 +98,7 @@ export function planSide(kind: Kind, code: ListingPlanCode) {
     );
     return {
       title,
-      line: schoolPlanCopy(code).line,
+      line: PLAN_LINE.school[code],
       items: code === 'FEATURED' ? [FEATURED_ITEM, ...added] : added,
     };
   }
@@ -109,7 +109,7 @@ export function planSide(kind: Kind, code: ListingPlanCode) {
   };
   return {
     title,
-    line: institutionPlanCopy(code).line,
+    line: PLAN_LINE.institution[code],
     items:
       code === 'FEATURED'
         ? [FEATURED_ITEM, photos]
@@ -211,7 +211,6 @@ export function PlanCards({
     <div className="grid items-stretch gap-3 lg:grid-cols-3">
       {plans.map((p, i) => {
         const isCurrent = p.code === current;
-        const copy = kind === 'school' ? schoolPlanCopy(p.code) : institutionPlanCopy(p.code);
         return (
           <motion.div
             key={p.code}
@@ -223,7 +222,7 @@ export function PlanCards({
               id={p.code}
               as="h2"
               name={p.name}
-              {...copy}
+              items={planItems(kind, p.code)}
               priceUGX={p.priceUGX}
               periodDays={p.periodDays}
               main={p.code === main}

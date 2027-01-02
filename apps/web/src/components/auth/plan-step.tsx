@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AuthLoading } from '@/components/auth/auth-loading';
 import { AuthHeading, authSubmit } from '@/components/auth/auth-ui';
+import { Progress } from '@/components/auth/onboarding-parts';
 import { useAuth } from '@/components/auth-provider';
 import { FormAlert, useSubmit } from '@/components/forms';
 import { PayHelp } from '@/components/payments/pay-help';
@@ -15,13 +16,13 @@ import {
   usePaymentWatch,
   type Checkout,
 } from '@/components/payments/pay-parts';
-import { institutionPlanCopy, schoolPlanCopy } from '@/components/plans/price-card';
+import { PlanItems, planItems } from '@/components/plans/price-card';
 import type { Plan } from '@/components/portal/plan-cards';
 import type { Overview } from '@/components/portal/types';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { ugx } from '@/lib/format';
-import { homeOf, paidPlan, planStep } from '@/lib/onboarding';
+import { barsFor, homeOf, pageSteps, paidPlan, planStep } from '@/lib/onboarding';
 import { plansSeen } from '@/lib/plans-first';
 import { useApi } from '@/lib/use-api';
 import { cn } from '@/lib/utils';
@@ -29,8 +30,9 @@ import { cn } from '@/lib/utils';
 type Screen = 'choose' | 'pay' | 'done' | 'failed';
 
 /**
- * The last step of the sign-up (owner, 2027-01-02): choose a plan and pay on the same page, or start free with one
- * tap. It has its own address, so a reload or a lost connection comes back here.
+ * Right after the SMS code (owner, 2027-01-02): choose a plan and pay on the same page, or start free with one tap.
+ * A school that was here already goes on to its dashboard; a new one to the questions about it, and the paid plan waits
+ * for it on this person. It has its own address, so a reload or a lost connection comes back here.
  */
 export function PlanStep() {
   const router = useRouter();
@@ -39,10 +41,18 @@ export function PlanStep() {
   /** Picked on the prices page. */
   const picked = paidPlan(params.get('plan'));
   const { user, loading } = useAuth();
+  /** Their number is on a school here, but they add another. */
+  const add = params.has('add');
+  const role = kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN';
+  const member = Boolean(user?.memberships.length);
+  /** No school yet: it comes after this page. A parent's account becomes the school's when they pay or save it. */
+  const fresh = !member && (user?.role === role || user?.role === 'LEARNER');
   /** Only the owner can pay; for staff the dashboard opens. */
-  const owner = user?.role === (kind === 'school' ? 'SCHOOL_ADMIN' : 'INSTITUTION_ADMIN');
+  const owner = member && user?.role === role;
   const plans = useApi<Plan[]>('/plans');
   const overview = useApi<Overview>(owner ? `/manage/${kind}/overview` : null);
+  /** Paid on an earlier visit, and the school is not saved yet. */
+  const waiting = useApi<{ plan: string | null }>(fresh ? '/subscriptions/waiting' : null);
   const [choice, setChoice] = useState<string>(picked || 'STANDARD');
   const [screen, setScreen] = useState<Screen>('choose');
   const [checkout, setCheckout] = useState<Checkout | null>(null);
@@ -50,7 +60,8 @@ export function PlanStep() {
   const box = useRef<HTMLDivElement>(null);
 
   const listing = overview.data?.listing;
-  const home = homeOf(kind, '');
+  /** Where they go on from here. */
+  const home = fresh ? pageSteps(role, add) : homeOf(kind, '');
   /** Nothing to sell here: they have a plan, or the page is paused. */
   const settled =
     listing &&
@@ -60,12 +71,14 @@ export function PlanStep() {
   const away = loading
     ? null
     : !user
-      ? `/login?${new URLSearchParams({ next: planStep(kind, picked) })}`
-      : !owner || overview.error || plans.error
-        ? home
-        : settled
-          ? homeOf(kind, picked)
-          : null;
+      ? `/login?${new URLSearchParams({ next: planStep(kind, picked, add) })}`
+      : fresh && user.manage?.length && !add
+        ? pageSteps(role) // "Is this yours?" first
+        : (!fresh && !owner) || overview.error || waiting.error || plans.error || waiting.data?.plan
+          ? home
+          : settled
+            ? homeOf(kind, picked)
+            : null;
   useEffect(() => {
     if (away) router.replace(away);
   }, [away, router]);
@@ -93,17 +106,18 @@ export function PlanStep() {
     () => show('failed'),
   );
 
-  if (away || !listing || !plans.data) return <AuthLoading />;
+  if (away || !(listing || waiting.data) || !plans.data) return <AuthLoading />;
   const paid = plans.data.filter((p) => p.priceUGX > 0);
   const chosen = paid.find((p) => p.code === choice) ?? paid[0];
   if (!chosen) return <AuthLoading />;
-  const copy = kind === 'school' ? schoolPlanCopy(chosen.code) : institutionPlanCopy(chosen.code);
-  const verified = listing.status === 'VERIFIED';
+  const verified = listing?.status === 'VERIFIED';
+  const bars = barsFor(role, add);
 
   const pay = async () => {
-    const c = await run(() =>
-      api<Checkout>('/subscriptions', { method: 'POST', json: { kind, planCode: chosen.code } }),
-    );
+    const c = await run(async () => {
+      if (user?.role === 'LEARNER') await api('/me/owner', { method: 'POST', json: { role } });
+      return api<Checkout>('/subscriptions', { method: 'POST', json: { kind, planCode: chosen.code } });
+    });
     if (!c) return;
     setCheckout(c);
     show('pay');
@@ -122,12 +136,14 @@ export function PlanStep() {
           text={
             verified
               ? `${chosen.name} is on for ${listing.name}.`
-              : `${chosen.name} starts the day we verify ${listing.name}.`
+              : listing
+                ? `${chosen.name} starts the day we verify ${listing.name}.`
+                : `${chosen.name} starts the day we verify your ${kind}. Now add it.`
           }
         />
         {/* A full page load, so every part of the site sees the new plan. */}
         <a href={home} className={cn(buttonVariants({ variant: 'navy' }), authSubmit, 'mt-6')}>
-          Open my dashboard <ArrowRight className="size-5" aria-hidden />
+          {listing ? 'Open my dashboard' : `Add my ${kind}`} <ArrowRight className="size-5" aria-hidden />
         </a>
       </div>
     );
@@ -163,11 +179,17 @@ export function PlanStep() {
 
   return (
     <div ref={box}>
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#dff3e6] px-3.5 py-1.5 text-[15px] font-semibold text-[#1d6b37]">
-        <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />
-        <span className="min-w-0 break-words">{listing.name} is saved</span>
-      </p>
-      <AuthHeading title="Choose your plan" text="Last step. Pay now, or start free." />
+      {listing ? (
+        <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#dff3e6] px-3.5 py-1.5 text-[15px] font-semibold text-[#1d6b37]">
+          <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />
+          <span className="min-w-0 break-words">{listing.name} is yours</span>
+        </p>
+      ) : (
+        <div className="mb-6 flex items-center gap-3">
+          <Progress at={bars.indexOf('plan') + 1} of={bars.length} />
+        </div>
+      )}
+      <AuthHeading title="Choose your plan" text="Pay now, or start free." />
       <div className="mt-5 space-y-3">
         <FormAlert>{error}</FormAlert>
         <fieldset className="grid gap-2.5">
@@ -186,17 +208,6 @@ export function PlanStep() {
             />
           ))}
         </fieldset>
-        <div aria-live="polite" className="rounded-[14px] bg-page px-4 py-3.5">
-          <p className="text-[15px] font-bold text-ink">{copy.title}</p>
-          <ul className="mt-2 grid gap-1.5">
-            {copy.items.map((t) => (
-              <li key={t} className="flex gap-2.5 text-[15.5px] leading-snug text-ink">
-                <Check className="mt-0.5 size-4 shrink-0 text-[#15803d]" strokeWidth={3} aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
         <PayButton
           priceUGX={chosen.priceUGX}
           busy={pending}
@@ -204,6 +215,14 @@ export function PlanStep() {
           promise={verified ? 'Never renews by itself' : 'Starts the day we verify you'}
         />
         <StartFree href={home} />
+        {/* Under the buttons: on a phone "Pay" stays on the first screen. */}
+        <div aria-live="polite" className="rounded-[14px] bg-page px-4 py-3.5">
+          <p className="text-[15px] font-bold text-ink">What’s included in {chosen.name}</p>
+          <PlanItems
+            items={planItems(kind, chosen.code)}
+            className="mt-1 grid gap-x-4 *:py-1 sm:grid-cols-2"
+          />
+        </div>
         <PayHelp />
       </div>
     </div>

@@ -83,6 +83,13 @@ export class PaymentsController {
     return this.payments.buyPlan(user, b.kind, b.planCode, id);
   }
 
+  /** Sign-up: paid already, before there is a school? */
+  @Get('subscriptions/waiting')
+  @Auth()
+  waiting(@CurrentUser() user: RequestUser) {
+    return this.payments.waitingWithoutListing(user);
+  }
+
   @Get('subscriptions/mine')
   @Auth('SCHOOL_ADMIN', 'SCHOOL_STAFF', 'INSTITUTION_ADMIN', 'INSTITUTION_STAFF', 'SUPER_ADMIN')
   mySubscriptions(@CurrentUser() user: RequestUser, @Query('kind') kind?: string, @Query('id') id?: string) {

@@ -9,9 +9,9 @@
    `NEXT_PUBLIC_API_URL` to it in Coolify and redeploy.
 2. **Take off the demo schools and put in real ones.** Start with 50 real schools in Kampala and Wakiso, with real fees
    and real photos. Dashboard → Upload schools takes an Excel table.
-3. **Tell Google.** Open search.google.com/search-console, add your address, choose "HTML tag", and copy only the code
-   inside `content="…"` into `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Coolify. Redeploy, press Verify, then open
-   Sitemaps and add `sitemap.xml`.
+3. **Tell Google.** The code of Google Search Console is in the site already (2027-01-02, `apps/web/src/app/layout.tsx`;
+   `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Coolify replaces it). Open search.google.com/search-console, press Verify,
+   then open Sitemaps and add `sitemap.xml`. Never take the code out: Google checks it again and again.
 4. **Count visits.** Make a free Google Analytics 4 property and put its id (`G-…`) in `NEXT_PUBLIC_GA_ID`. Redeploy.
 
 ## Every week

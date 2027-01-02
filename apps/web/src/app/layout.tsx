@@ -33,8 +33,10 @@ export const metadata: Metadata = {
   },
   openGraph: SHARE_DEFAULTS,
   twitter: { card: 'summary_large_image' },
-  // Google Search Console: the code of its "HTML tag" check.
-  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },
+  // Google Search Console: the code of its "HTML tag" check (public, it stands in every page).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'fY76DPLzVPQlkbsKpuiPsJnVBtL2cEdSZgTOzwIw-Vw',
+  },
 };
 export const viewport: Viewport = { themeColor: '#14532d', width: 'device-width', initialScale: 1 };
 
